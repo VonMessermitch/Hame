@@ -12,6 +12,7 @@ nombre correlativo de la serie (v16…v39). No modifica la v39 original.
 Uso:
   python3 v40/tools/build_v40.py                 # reproduce la v40
   python3 v40/tools/build_v40.py --version 41    # v41: + detalle de modelos
+  python3 v40/tools/build_v40.py --version 42    # v42: + esqueleto ampliado
 """
 import os
 import sys
@@ -39,6 +40,7 @@ GLTF_LOADER = os.path.join(ROOT, "vendor", "GLTFLoader.r128.js")
 ASSETS_GLB = os.path.join(ROOT, "v40", "src", "assets_glb.js")
 ASSETS_CATALOGO = os.path.join(ROOT, "v40", "data", "assets_catalogo.js")
 MODELOS = os.path.join(ROOT, "v40", "src", "modelos_v40.js")
+ESQUELETO = os.path.join(ROOT, "v40", "src", "esqueleto_v42.js")
 VOICES = os.path.join(ROOT, "v40", "data", "voces_v40.js")
 VOICE_PLAYER = os.path.join(ROOT, "tools", "voz", "voz40.js")
 
@@ -86,6 +88,13 @@ BOOTSTRAP = """
   }
 })();
 """
+
+
+def _numero(version):
+    try:
+        return int(version)
+    except ValueError:
+        return 0
 
 
 def read(path):
@@ -146,6 +155,14 @@ def main():
             sys.exit("la capa de modelos contiene </script y rompería el HTML")
         chunks.append("<script>/* v40/src/modelos_v40.js */\n%s\n</script>" % modelos)
         total_scripts += 1
+    # Esqueleto ampliado (v42 en adelante): articulaciones extra sobre la
+    # misma jerarquía. Tampoco es obligatorio para las versiones anteriores.
+    if _numero(VERSION) >= 42 and os.path.exists(ESQUELETO):
+        esqueleto = read(ESQUELETO)
+        if "</script" in esqueleto.lower():
+            sys.exit("la capa de esqueleto contiene </script y rompería el HTML")
+        chunks.append("<script>/* v40/src/esqueleto_v42.js */\n%s\n</script>" % esqueleto)
+        total_scripts += 1
     voces = read(VOICES)
     if "</script" in voces.lower():
         sys.exit("el módulo de voces contiene </script y rompería el HTML")
@@ -159,7 +176,12 @@ def main():
 
     payload = "\n".join(chunks)
     out = base.replace("</body>", "\n<!-- ===== Aethrion v40: cerebro universal + capa de fusión ===== -->\n" + payload + "\n</body>", 1)
-    edicion = "Edición Aethrion" if VERSION == "40" else "Edición Aethrion · modelos mejorados"
+    if VERSION == "40":
+        edicion = "Edición Aethrion"
+    elif VERSION == "41":
+        edicion = "Edición Aethrion · modelos mejorados"
+    else:
+        edicion = "Edición Aethrion · esqueletos articulados"
     out = out.replace(
         "<title>Sombras sobre el Nilo — 1909 (v39 · Motor embebido)</title>",
         "<title>Sombras sobre el Nilo — 1909 (v%s · %s)</title>" % (VERSION, edicion),
@@ -184,6 +206,9 @@ def main():
     ]
     if VERSION != "40":
         marcadores.append("V.modelos = {")
+    if _numero(VERSION) >= 42:
+        marcadores.append("V.esqueleto = {")
+        marcadores.append("AETH.v42")
     for marker in marcadores:
         if marker not in out:
             sys.exit("falta el marcador esperado: " + marker)
