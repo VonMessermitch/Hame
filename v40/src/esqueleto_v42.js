@@ -20,9 +20,12 @@
    Después, en cada frame, mueve SÓLO esos grupos nuevos (más el alabeo de
    cadera en ejes que el juego no usa, b.rotation.z y b.position.x) a partir
    del paso que el propio juego ya calcula: la amplitud de la marcha sale de
-   la rotación de los muslos, y de ahí se derivan el contrapeso de la cadera,
-   la flexión de la columna, la nivelación de la cabeza, el encogimiento de
-   hombros y la orientación de las rodillas.
+   la ALTERNANCIA entre los muslos (giran en sentidos opuestos al caminar), y
+   de ahí se derivan el contrapeso de la cadera, la flexión de la columna, la
+   nivelación de la cabeza, el encogimiento de hombros y la orientación de las
+   rodillas. Las figuras sentadas o agachadas (dos piernas adelante) no
+   alternan y por tanto no reciben vaivén; los cadáveres quedan en manos del
+   ragdoll (v40/src/fisica_v42.js) y esta capa no los toca.
 
    Reglas
    ------
@@ -123,7 +126,8 @@
       sh1: sh1,
       sh2: sh2,
       ph: (contador * 1.37) % 6.283,
-      fase: (contador * 2.11) % 6.283
+      fase: (contador * 2.11) % 6.283,
+      amp: 0
     };
     u.esq42 = rig;
     registro.esqueletos++;
@@ -136,18 +140,29 @@
   function posar(rig, dt, ahora) {
     var u = rig.u, b = u.b;
     if (!b) return;
+    /* Un cadáver lo gobierna el ragdoll (v40/src/fisica_v42.js): no se toca. */
+    if (u.esq42Cadaver) return;
 
-    /* amplitud de la marcha: 0 quieto, 1 corriendo */
-    var amp = clamp((Math.abs(u.l1.rotation.x) + Math.abs(u.l2.rotation.x)) * 0.7, 0, 1);
+    /* Amplitud de la marcha: 0 quieto, 1 corriendo. Se mide por ALTERNANCIA
+       entre las piernas (l1 y l2 giran en sentidos opuestos al caminar), no
+       por el valor absoluto: así una figura agachada, sentada o con las dos
+       piernas adelante (conductor, artillero, puesto de rodillas) no recibe
+       vaivén de paso. Se suaviza para que idle↔walk no dé un salto. */
+    var objetivo = clamp(Math.abs(u.l1.rotation.x - u.l2.rotation.x) * 0.7, 0, 1);
+    rig.amp += (objetivo - rig.amp) * Math.min(1, dt * 8);
+    var amp = rig.amp;
     rig.ph += dt * (1.6 + 10 * amp);
     var ph = rig.ph;
     var sw = Math.sin(ph), cw = Math.cos(ph);
     var resp = Math.sin(ahora * 1.5 + rig.fase);
 
     /* cadera: alabeo y desplazamiento del peso (ejes que el juego no toca) */
+    /* Las piernas cuelgan de `g`, no de `b`: desplazar la cadera en X separa
+       el torso de la pelvis. Sólo un apoyo mínimo, con el giro haciendo el
+       trabajo del contrapeso. */
     var roll = sw * 0.05 * amp;
     b.rotation.z = roll;
-    b.position.x = sw * 0.02 * amp;
+    b.position.x = sw * 0.008 * amp;
 
     /* columna: reparte la inclinación del torso en dos tramos y le suma el
        contoneo del paso y la respiración */
@@ -313,6 +328,19 @@
     instalar: instalar,
     estado: estado,
     paso: paso,
+    /* Posa una figura concreta una vez (QA y herramientas de depuración). */
+    posarGrupo: function (grupo, dt, ahora) {
+      try {
+        var rig = grupo && grupo.userData && grupo.userData.esq42;
+        if (!rig) rig = esqueletoDe(grupo);
+        if (!rig) return false;
+        posar(rig, dt || 1 / 60, ahora || 0);
+        return true;
+      } catch (e) {
+        registro.errores.push('posarGrupo: ' + (e && e.message));
+        return false;
+      }
+    },
     aplicar: function (grupo) {
       try {
         return esqueletoDe(grupo) ? true : false;
@@ -321,7 +349,8 @@
         return false;
       }
     },
-    huesos: ['sp1', 'sp2', 'nk', 'cvR', 'cvL', 'sh1', 'sh2', 'b.rotation.z']
+    huesos: ['sp1', 'sp2', 'nk', 'cvR', 'cvL', 'sh1', 'sh2', 'b.rotation.z'],
+    articulaciones: ['sp1', 'sp2', 'nk', 'cvR', 'cvL', 'sh1', 'sh2']
   };
 
   if (activo) {

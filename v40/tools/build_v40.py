@@ -12,7 +12,8 @@ nombre correlativo de la serie (v16…v39). No modifica la v39 original.
 Uso:
   python3 v40/tools/build_v40.py                 # reproduce la v40
   python3 v40/tools/build_v40.py --version 41    # v41: + detalle de modelos
-  python3 v40/tools/build_v40.py --version 42    # v42: + esqueleto ampliado
+  python3 v40/tools/build_v40.py --version 42    # v42: + esqueleto, física de
+                                                 #   ragdoll y QA
 """
 import os
 import sys
@@ -41,6 +42,8 @@ ASSETS_GLB = os.path.join(ROOT, "v40", "src", "assets_glb.js")
 ASSETS_CATALOGO = os.path.join(ROOT, "v40", "data", "assets_catalogo.js")
 MODELOS = os.path.join(ROOT, "v40", "src", "modelos_v40.js")
 ESQUELETO = os.path.join(ROOT, "v40", "src", "esqueleto_v42.js")
+FISICA = os.path.join(ROOT, "v40", "src", "fisica_v42.js")
+QA = os.path.join(ROOT, "v40", "src", "qa_v42.js")
 VOICES = os.path.join(ROOT, "v40", "data", "voces_v40.js")
 VOICE_PLAYER = os.path.join(ROOT, "tools", "voz", "voz40.js")
 
@@ -163,6 +166,22 @@ def main():
             sys.exit("la capa de esqueleto contiene </script y rompería el HTML")
         chunks.append("<script>/* v40/src/esqueleto_v42.js */\n%s\n</script>" % esqueleto)
         total_scripts += 1
+    # Física del ragdoll (v42 en adelante): contacto con el suelo y reposo de
+    # las articulaciones nuevas al morir. Aditiva: envuelve mkRag/updRag.
+    if _numero(VERSION) >= 42 and os.path.exists(FISICA):
+        fisica = read(FISICA)
+        if "</script" in fisica.lower():
+            sys.exit("la capa de física contiene </script y rompería el HTML")
+        chunks.append("<script>/* v40/src/fisica_v42.js */\n%s\n</script>" % fisica)
+        total_scripts += 1
+    # QA (v42 en adelante): pruebas de geometría, fusión, animación, apuntado,
+    # ragdoll y rendimiento. No se ejecuta sola: expone AETH.v42.qa.
+    if _numero(VERSION) >= 42 and os.path.exists(QA):
+        qa = read(QA)
+        if "</script" in qa.lower():
+            sys.exit("la capa de QA contiene </script y rompería el HTML")
+        chunks.append("<script>/* v40/src/qa_v42.js */\n%s\n</script>" % qa)
+        total_scripts += 1
     voces = read(VOICES)
     if "</script" in voces.lower():
         sys.exit("el módulo de voces contiene </script y rompería el HTML")
@@ -208,6 +227,8 @@ def main():
         marcadores.append("V.modelos = {")
     if _numero(VERSION) >= 42:
         marcadores.append("V.esqueleto = {")
+        marcadores.append("V.fisica = {")
+        marcadores.append("V.qa = {")
         marcadores.append("AETH.v42")
     for marker in marcadores:
         if marker not in out:
