@@ -49,3 +49,7 @@
   - Ametrallador tanquista de Veyrn asomado en la torreta con MG pesada: gira con la torreta, retrocede al disparar y suena con la muestra mg15.
 - **Mira hacia arriba ampliada** en todos los niveles: de −0,25 a −1,2 rad, para poder apuntar a los grifos.
 - **Vehículos de FRUST (nivel 18):** tractor, cañón autopropulsado, camión de munición, vehículo de observación y obús verificados. Cargan completos y con dotación.
+
+## v50.6
+- **Dotaciones de FRUST con soldados reales de Volskaya** (`volsk32` 'frust', cuero y antiparras): conductores, pasajeros, apuntadores, cargadores y observadores con pose propia. Las animaciones de dotación de `v37_veh` las mueven.
+- **MG 08 en primera persona:** la bala, el fogonazo y el humo salen de la boca del arma.

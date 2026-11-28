@@ -35480,6 +35480,44 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     return r;
   };
 })();
+/* =============================================================================
+   v50.6 · dotaciones de FRUST con soldados reales de Volskaya y MG 08
+   - frCrew38 (lado volsk) crea soldados mkSoldier vestidos con volsk32 'frust' (cuero y
+     antiparras), con poses de conductor, sentado, de pie, binoculares y rodilla en tierra;
+     siguen llevando el mismo nombre (crew/pax/crw) para que las animaciones de dotación
+     (v37_veh) los muevan: apuntador inclinado sobre la mira, cargador, proveedor y observador.
+   - MG 08: la bala, el fogonazo y el humo salen de la boca del arma en 1.ª persona.
+   ============================================================================= */
+(function () {
+  'use strict';
+  if (typeof frCrew38 === 'function' && typeof mkSoldier === 'function') {
+    const _f = frCrew38;
+    frCrew38 = function (par, side, pose, x, y, z, ry, name) {
+      if (side !== 'volsk') return _f.apply(this, arguments);
+      try {
+        const o = { g: mkSoldier({ scale: .92 }) }; if (typeof volsk32 === 'function') try { volsk32(o, 'frust') } catch (e) {}
+        const g = o.g, u = g.userData, seat = pose === 'drv' || pose === 'sit';
+        if (seat) { for (const l of [u.l1, u.l2]) if (l) l.rotation.x = -1.45; for (const k of [u.k1, u.k2]) if (k) k.rotation.x = 1.4; }
+        if (pose === 'drv') for (const a of [u.aR, u.aL]) if (a) a.rotation.x = -.9;
+        if (pose === 'bino') { for (const a of [u.aR, u.aL]) if (a) a.rotation.x = -2.3; if (u.eR) u.eR.rotation.x = -.6; if (u.eL) u.eL.rotation.x = -.6; }
+        if (pose === 'kneel') { if (u.l1) u.l1.rotation.x = -1.4; if (u.k1) u.k1.rotation.x = 1.5; if (u.k2) u.k2.rotation.x = 1.3; if (u.l2) u.l2.rotation.x = .2; }
+        if (pose === 'stand') { if (u.aR) u.aR.rotation.x = -.7; if (u.aL) u.aL.rotation.x = -.5; }
+        const dy = seat ? -.74 : pose === 'kneel' ? -.38 : 0;
+        g.position.set(x, y + dy, z); g.rotation.y = ry || 0; g.name = name || 'crew'; par.add(g); return g;
+      } catch (e) { return _f.apply(this, arguments); }
+    };
+  }
+  if (typeof mgFire === 'function') {
+    const _m = mgFire, dv0 = new THREE.Vector3();
+    mgFire = function () {
+      const M = curMG; if (!M || typeof fpv === 'undefined' || !fpv) return _m.apply(this, arguments);
+      const ox = M.x, oy = M.y, oz = M.z; cam.getWorldDirection(dv0);
+      const mx = cam.position.x + dv0.x * .95, my = cam.position.y + dv0.y * .95 - .09, mz = cam.position.z + dv0.z * .95;
+      M.x = mx - dv0.x * 1.3; M.y = my - dv0.y * 1.3 - 1.25; M.z = mz - dv0.z * 1.3;
+      try { return _m.apply(this, arguments); } finally { M.x = ox; M.y = oy; M.z = oz; }
+    };
+  }
+})();
 
 </script>
 </body></html>
