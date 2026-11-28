@@ -53,3 +53,10 @@
 ## v50.6
 - **Dotaciones de FRUST con soldados reales de Volskaya** (`volsk32` 'frust', cuero y antiparras): conductores, pasajeros, apuntadores, cargadores y observadores con pose propia. Las animaciones de dotación de `v37_veh` las mueven.
 - **MG 08 en primera persona:** la bala, el fogonazo y el humo salen de la boca del arma.
+
+## v50.7 · Campaña de Veyrn
+- **XIX «Operación Rompeolas»** (mapa de Karsk). Desembarco de la infantería de marina de Veyrn, de norte a sur, al mando del General Hanno Varrek. Seis fases: Drovna, el muelle, la toma de Drovna, el riel de Terek, las Tres Cruces por la espalda y el faro.
+- **XX «Bastión de Hierro»** (mapa de Varnholt). Tropas de montaña e infantería con grifos aliados, al mando del General León Belnóvar. Seis fases: la cresta este, la Cota 214, la trinchera, la defensa, la meseta y la ciudadela.
+- **Estilo CoD1:** sin escuadra controlable. Vas con un oficial a cargo, que da órdenes con marcador, y 4 soldados que avanzan por su cuenta. La orden «¡Al suelo!» es real: hay que agacharse ante la artillería.
+- **Menú:** grupo «CAMPAÑA DE VEYRN» con informe y 6 puntos de control.
+- **Voces:** 69 líneas generadas con Kokoro-82M en local (`assets/voz/v50`), empaquetadas en `v50/data/voces_v50.js` y sincronizadas con los subtítulos.

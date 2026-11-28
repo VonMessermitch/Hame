@@ -1,0 +1,557 @@
+{
+  "_nota": "v50 · Campaña de Veyrn (XIX Operación Rompeolas · General Hanno Varrek, voz em_alex; XX Bastión de Hierro · General León Belnóvar, voz em_santa). Formato de tools/voz/guion.json; el texto coincide EXACTAMENTE con el subtítulo (talk/say) para que voz40 lo encuentre por texto normalizado.",
+  "lineas": [
+    {
+      "id": "v50_r01",
+      "texto": "Señores, el enemigo mira al sur, donde lo esperan nuestros cañones. Nosotros llegamos por el norte, donde nadie nos espera.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r02",
+      "texto": "¡Al suelo, muchachos! ¡Que la arena de Drovna los reciba como a hijos!",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r03",
+      "texto": "¡Ahora, adelante! ¡Quien se queda en la playa es un blanco, quien corre es una leyenda!",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r04",
+      "texto": "Esa ametralladora del almacén norte nos escupe fuego. Brandt, silenciala y que suba el telón.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r05",
+      "texto": "¡Brandt! La ametralladora está entre los almacenes, a las doce. ¡Granada y adelante!",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r06",
+      "texto": "¡Bravo! Así se abre una puerta: de una patada y sonriendo.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r07",
+      "texto": "Los almacenes serán nuestros cuando calle el último fusil. Entrá por el norte, yo sigo por el muelle.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r08",
+      "texto": "Brandt, cubrí el flanco del muelle. Si el Fronterizo nos muerde por ahí, el tiro nos sale por la culata.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r09",
+      "texto": "¡Volvé al muelle, Brandt! ¡Un flanco abierto es una invitación a cenar!",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r10",
+      "texto": "Flanco asegurado. Un ejército que no mira de costado es un ejército de ciegos.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r11",
+      "texto": "Ahora la calle del almacén. Drovna nos espera, y está despeinada.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r12",
+      "texto": "Si encontrás el cable del telégrafo del puerto, cortalo. Que sus cañones se enteren tarde de todo.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r13",
+      "texto": "¡Telégrafo mudo! Sus baterías van a llegar tarde a su propio funeral.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "Obermatrose Kühn"
+    },
+    {
+      "id": "v50_r14",
+      "texto": "¡Adelante, a la bomba de agua! Quien domina el agua domina el pueblo.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r15",
+      "texto": "Calle por calle, puerta por puerta. Drovna es un tablero y ustedes son mis alfiles.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r16",
+      "texto": "Van a contraatacar desde el sur con su blindado. Que vengan: aguantamos Drovna con fuego y con teatro.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r17",
+      "texto": "¡Aguanten! ¡Los hombres de mar, en tierra también somos tormenta!",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r18",
+      "texto": "¡Blindado por el riel! ¡Granadas bajo las orugas, o el AT-18 de la caja!",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r19",
+      "texto": "Se retiran. Perfecto: ya saben que somos reales. Y mientras miran Drovna, nosotros les damos la vuelta.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r20",
+      "texto": "Ahora el golpe de mano: por el riel, hacia el sur. Fortificaron el frente y se olvidaron de su espalda.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r21",
+      "texto": "Brandt, el flanco este, junto al carbón. Que nadie nos toque la costura.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r22",
+      "texto": "Terek es el nudo del ferrocarril. Tomalo, y las Tres Cruces se quedan sin sangre.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r23",
+      "texto": "En la caseta de la estación el comandante guarda un mapa de baterías. Traémelo y su artillería queda ciega.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r24",
+      "texto": "Cruzamos su campo de tiro. ¡Cuando silben los obuses, al suelo!",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r25",
+      "texto": "¡Al suelo! ¡Cúbranse!",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r26",
+      "texto": "La trinchera de las Tres Cruces mira al sur. Hoy les mostramos el norte. ¡Asalto!",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r27",
+      "texto": "Weber, las cargas a las casamatas, por la espalda. ¡Que el cemento aprenda a volar!",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r28",
+      "texto": "Las Tres Cruces cayeron sin disparar un tiro hacia el mar. Una obra de arte, caballeros.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r29",
+      "texto": "Barranco Sokol, hacia el sur. Mi flota espera una señal en el mar, y esa señal es el faro.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r30",
+      "texto": "El Puesto de Karsk. Tomalo, y el golfo es nuestro.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r31",
+      "texto": "¡El faro, Brandt! Encendelo: que la flota vea el camino y que Karsk vea el final.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r32",
+      "texto": "A todas las unidades: el faro de Karsk está encendido. Desembarco principal, ¡adelante a toda máquina!",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek (radio)"
+    },
+    {
+      "id": "v50_r33",
+      "texto": "El desierto, el mar o la montaña: da igual. Quien sorprende, vence. Brindo por ustedes, señores.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "General Varrek"
+    },
+    {
+      "id": "v50_r34",
+      "texto": "¡Pegados al muro del malecón, Herr Oberleutnant! ¡Es lo único que nos cubre!",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "Obermatrose Kühn"
+    },
+    {
+      "id": "v50_r35",
+      "texto": "Las cargas están puestas. ¡Retrocedan, que el cemento va a volar!",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "Pionier Weber"
+    },
+    {
+      "id": "v50_r36",
+      "texto": "¡Contacto al frente! Fronterizos entre los almacenes.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "Obermatrose Kühn"
+    },
+    {
+      "id": "v50_r37",
+      "texto": "Por acá, Herr Oberleutnant. El General quiere el flanco cubierto.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05,
+      "hablante": "Obermatrose Kühn"
+    },
+    {
+      "id": "v50_b01",
+      "texto": "Hace dieciocho días perdimos Falkenbrück. No vengo a vengar a nadie: vengo a traer a casa a los míos.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "General Belnóvar"
+    },
+    {
+      "id": "v50_b02",
+      "texto": "Bajamos por la cresta en silencio. Nieve fresca: las huellas hablan. Pisen donde yo piso.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "General Belnóvar"
+    },
+    {
+      "id": "v50_b03",
+      "texto": "Dos puestos de escucha en los pinos. Sin ruido, Brandt: cada disparo se oye hasta el pueblo.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "General Belnóvar"
+    },
+    {
+      "id": "v50_b04",
+      "texto": "Cubrí el flanco, Brandt. Una patrulla viene por el camino de la capilla.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "General Belnóvar"
+    },
+    {
+      "id": "v50_b05",
+      "texto": "Volvé al flanco, Brandt. Yo cuido a mis hombres; vos cuidá ese camino.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "General Belnóvar"
+    },
+    {
+      "id": "v50_b06",
+      "texto": "Bien. Nadie quedó atrás. Es la única victoria que cuenta.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "General Belnóvar"
+    },
+    {
+      "id": "v50_b07",
+      "texto": "Hay un herido junto al sendero: Pohl. Atendelo si podés. No dejamos a nadie.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "General Belnóvar"
+    },
+    {
+      "id": "v50_b08",
+      "texto": "Gracias, Herr Oberleutnant. Todavía puedo disparar.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "Jäger Pohl"
+    },
+    {
+      "id": "v50_b09",
+      "texto": "A la capilla. Allí repartimos munición y reagrupamos.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "General Belnóvar"
+    },
+    {
+      "id": "v50_b10",
+      "texto": "La Cota 214 domina el muro. Subí, Brandt: desde ahí los grifos verán lo que vemos nosotros.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "General Belnóvar"
+    },
+    {
+      "id": "v50_b11",
+      "texto": "Bengalas sobre la trinchera. Los grifos de Aldric ya están en el aire.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "General Belnóvar"
+    },
+    {
+      "id": "v50_b12",
+      "texto": "Aquí Aldric, escuadrilla de grifos. Vemos las bengalas. ¡Bajamos en picada sobre el muro!",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "Capitán Aldric (grifos)"
+    },
+    {
+      "id": "v50_b13",
+      "texto": "El muro tiembla. Es la hora de entrar por detrás.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "General Belnóvar"
+    },
+    {
+      "id": "v50_b14",
+      "texto": "¡Al suelo! ¡Morteros! ¡Cabeza abajo: la patria no necesita héroes muertos!",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "General Belnóvar"
+    },
+    {
+      "id": "v50_b15",
+      "texto": "Trinchera por el flanco, de este a oeste. Sin prisa y sin descuidos.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "General Belnóvar"
+    },
+    {
+      "id": "v50_b16",
+      "texto": "Haas, la carga al búnker central. Brandt, cubrilo.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "General Belnóvar"
+    },
+    {
+      "id": "v50_b17",
+      "texto": "Crucemos el foso. La columna del sur ya llega: nos encontramos en el paso.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "General Belnóvar"
+    },
+    {
+      "id": "v50_b18",
+      "texto": "Van a contraatacar desde el norte, con su carro. Aguantamos aquí: esta trinchera es la puerta de Falkenbrück.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "General Belnóvar"
+    },
+    {
+      "id": "v50_b19",
+      "texto": "Mantengan la línea. Los de mi derecha, cuiden a los heridos.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "General Belnóvar"
+    },
+    {
+      "id": "v50_b20",
+      "texto": "¡El carro Sokol rompe nuestra línea! El AT-18 está en la caja de la trinchera: usalo, Brandt.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "General Belnóvar"
+    },
+    {
+      "id": "v50_b21",
+      "texto": "Resistimos. Ahora, la meseta.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "General Belnóvar"
+    },
+    {
+      "id": "v50_b22",
+      "texto": "La batería de la meseta nos barre. Dos piezas: que no disparen otra vez.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "General Belnóvar"
+    },
+    {
+      "id": "v50_b23",
+      "texto": "Las ametralladoras antiaéreas detienen a los grifos. Silencialas y vuelan por nosotros.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "General Belnóvar"
+    },
+    {
+      "id": "v50_b24",
+      "texto": "Cielo despejado. Escuadrilla, ¡en picada sobre la muralla!",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "Capitán Aldric (grifos)"
+    },
+    {
+      "id": "v50_b25",
+      "texto": "La puerta del riel está abierta. Entremos a Falkenbrück por donde no nos esperan.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "General Belnóvar"
+    },
+    {
+      "id": "v50_b26",
+      "texto": "Los obuses FRUST de la playa de vías castigan la ciudad. Saboteálos, Brandt.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "General Belnóvar"
+    },
+    {
+      "id": "v50_b27",
+      "texto": "La plaza. Un carro Sokol y fusileros. Con calma y con cabeza.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "General Belnóvar"
+    },
+    {
+      "id": "v50_b28",
+      "texto": "La ciudadela. Falkenbrück vuelve a casa hoy.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "General Belnóvar"
+    },
+    {
+      "id": "v50_b29",
+      "texto": "Izá la bandera, Brandt. Con tus manos, para que tus hijos lo cuenten.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "General Belnóvar"
+    },
+    {
+      "id": "v50_b30",
+      "texto": "A todas las unidades: el Bastión de Hierro es de Veyrn. Hoy no quedó ningún hombre sin que alguien lo llevara. Gracias.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "General Belnóvar (radio)"
+    },
+    {
+      "id": "v50_b31",
+      "texto": "La línea está cortada. Aquí no pasa ni una orden.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "Pionier Haas"
+    },
+    {
+      "id": "v50_b32",
+      "texto": "Que pasen los carros. Tenemos la trinchera, y ellos tienen prisa.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95,
+      "hablante": "General Belnóvar"
+    }
+  ]
+}

@@ -9,7 +9,7 @@ SRC = ROOT / "Sombras_sobre_el_Nilo_1909_V.GAI.1.0.html"
 MODULES = ["brain_v50.js", "doors_all_v50.js", "veyrn_v50.js", "v50.js"]
 def main():
     html = SRC.read_text(encoding="utf-8")
-    code = "\n".join("/* ==== v50/src/%s ==== */\n" % m + (ROOT / "v50" / "src" / m).read_text(encoding="utf-8") for m in MODULES)
+    code = (ROOT/"v50"/"data"/"voces_v50.js").read_text(encoding="utf-8") + "\n" + "\n".join("/* ==== v50/src/%s ==== */\n" % m + (ROOT / "v50" / "src" / m).read_text(encoding="utf-8") for m in MODULES)
     code = code.replace("</script>", "<\\/script>")
     # v50.5 · ángulo de mira hacia arriba ampliado (antes −0,25 rad ≈ 14°; ahora −1,2 rad ≈ 69°)
     import re
