@@ -305,21 +305,30 @@ Prueba común (todas): arrancar con `#ex11 = E:<id>`; `AudioContext` deshabilita
 
 Prueba de integración (agente de misión): recorrido completo con todas las estaciones activas y sin ellas (`EIS50.on=false` debe dar el flujo v21 idéntico); `end` agrega el informe; `localStorage.tokovsky21` se escribe como antes; regresión `xr25.js` (niveles 1–16) sin PAGEERROR.
 
-## 9. Pruebas ya ejecutadas con el esqueleto (honesto)
+## 9. Estado real (FASE 3: integración con los módulos reales)
 
-| Prueba | Resultado |
-|---|---|
-| `node --check` del módulo | aprobado |
-| Build con `v50/tools/build_eis_v50.py` (sin tocar `build_v50.py`) | aprobado, 8,69 MB |
-| Arranque del nivel 11 (ejercicio II, AudioContext deshabilitado), 10 cuadros | **0 PAGEERROR**; `EIS50.v=1`; 11 estaciones registradas (9 *stub*); `#ex11` conserva sus 10 opciones; rótulos del menú: «Stahlwall · fuego y cobertura» etc. |
-| Flujo sin estaciones implementadas | `L11.ph=2`, objetivo y posición idénticos a v21 |
-| Secuenciador con `selftest_a/b` (`EIS50.debug`) | `go11(3)` entra en `ph=103` con `cur=selftest_a`, `L11.cp` colocado; al llegar al ancla pasa a `selftest_b`; al terminar `L11.ph=3` y el objetivo original «III · Recogé el fusil…»; `done=[a,b]`; `err.n=0` |
-| Layout contra el build real (`obstB`, `obst`, empujables v22, entre anclas, r ≤ 205 por esquina) | **0 solapes** tras mover dos anclas (Offiziersschule y Übungsgraben) |
-| `EIS50.bake` sobre un `npc11` | 63 mallas → 1 (modo `flat`), 5 238 vértices, color de vértice conservado; captura revisada |
-| Ejercicio suelto `E:selftest_b` desde el menú (sin recarga) y reintento por muerte | el selector gana `E:selftest_a/b`; arranca en `ph=103` con el jugador en la entrada; `respawnP()` → `fails=1`, vuelve a `L11.cp` y la estación sigue activa; al llegar, `L11.ph=3`; `err.n=0` |
-| **No ejecutado** | ejercicio suelto con recarga de página (`eis50sel`); estaciones reales (todas son *stub*); recorrido completo de la misión con el esqueleto; reintento con cinemática; prueba en dispositivo (G84) |
+`eis_mision_v50.js` implementa las 9 estaciones. Cada una elige en `enter()` el modo **n** (módulo real) o **o** (respaldo propio) y lo anota en `EIS50.rep[id].mode`. Con todos los módulos cargados, el respaldo no se usa en ninguna (`EIS50.fb` queda vacío).
 
-Script de solapes (para repetirlo en el build real): recorre `EIS50.A` (sin `ex`) y compara cada huella ampliada 1 m con `obstB` (`hw,hd`), `obst` (`r`), `PUSH22` y el resto de las anclas; imprime `[]` si está todo bien. Vive en `v50/tools/eis/` (`s1.js` secuenciador, `s2.js` medición y solapes, `s3.js` solapes y `bake`); se corren con `node <scratchpad>/t/run.js <html> <script> <salida>`.
+| Estación | Módulos reales que usa | Respaldo (solo si falta el módulo) |
+|---|---|---|
+| `truppen` | `campo` (Ehrenhof, slots), `tropas.gallery` y `named`, `hud` (ficha por `userData.eis`) | figuras propias congeladas y ficha DOM |
+| `doktrin` | `campo` (edificio y porche), `tropas.named`, `hud.doctrinePanel`, `EIS50.doctrine` | panel DOM propio |
+| `verband` | `campo` (carpa y camillas), `tropas.wounded` (`carry`, `bandage`) y `tropas.stretcher` (`load`) | herido propio |
+| `pionier` | `herr.equip('pala')` y `herr.place.start('graben'/'nest')` (fantasma, cava 4 s), `campo.segment` / `campo.nest`, `hud.placeBar` | fantasma y cavado propios |
+| `mg` | MG 08 del nido de `campo`/`herr`, `MG50.crew` | nido propio |
+| `moerser` | `campo` (torre y mortero), `herr.equip('prismaticos')` y evento `herr:mark` | prismáticos propios |
+| `panzer` | `blindados.list()` (E-1…E-4 estacionados), `blindados.board('E3')`, `shell`, `on('hit')` | vehículos y blanco propios |
+| `reiter` | `caballos` (`nearest`, `mount`/`dismount`, `charge({n:6,quick:true})`, sección del picadero) | caballos y jinetes propios |
+| `draken` | `caballos.practiceDraco` (pasadas por zonas de impacto, eventos) y `caballos.flak` | draco y antiaérea propios |
+
+**Pruebas ejecutadas** (Chromium + SwiftShader, `AudioContext` deshabilitado, render apagado salvo capturas):
+- Recorrido encadenado (`go11` 1→8 y cierre): las 9 estaciones en orden, 0 reintentos, `L11.won=1`, informe final con todas las estaciones, 0 PAGEERROR y `EIS50.err.n=0`.
+- Cada estación suelta (`E:<id>`): aprobada con módulos reales.
+- Capturas revisadas: Ehrenhof, Offiziersschule, Panzerpark, picadero con jinete, trinchera de tres segmentos, torre de observación, puesto antiaéreo con el draco a lo lejos.
+
+**Límites de la prueba**: el recorrido salta las fases originales con `go11(n)`; la colocación, la marca de prismáticos y el disparo del E-3 se simulan con las funciones públicas de cada módulo (`place.confirm`, evento `herr:mark`, `blindados.shell`), no con toques reales; no se probó en un dispositivo (G84).
+
+**Pendientes de otros módulos**: con `herr.place`, dos segmentos de 6 m no pueden quedar pegados (la guía los alinea a 6 m y la validación los rechaza por margen), así que hay que dejar al menos unos 3 m entre ellos; conviene alinear `DIM.graben` con la huella de `campo` (6,4 m). Las frases del observador y de Varga («¡Pasada por el norte!», «¡Carga!») no tienen voz.
 
 ## 10. Reparto por agente
 

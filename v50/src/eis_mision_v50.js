@@ -450,7 +450,7 @@ function buildGallery() {
     if (!CB()) stat(() => { for (const sx of [14, 46]) { cp(.08, .1, 7, 0x6a6a6a, X + sx, 3.5, -43); box(2, 1.3, .06, 0x7a1a24, X + sx + 1.05, 6.2, -43); const hx = mesh(new T.CylinderGeometry(.45, .45, .05, 6), 0x26292c, X + sx + 1.05, 6.2, -42.96); hx.rotation.x = 1.5708; box(.5, .5, .05, 0xc9a23a, X + sx + 1.05, 6.2, -42.92).rotation.z = .785; } });
     for (const g of GAL.figs) obst.push({ x: g.position.x, z: g.position.z, r: .45 });
   }
-  for (const g of GAL.figs) E.cullList.push({ g, r: 60 });
+  for (const g of GAL.figs) { if (!g.userData.eis && g.userData.role) g.userData.eis = { kind: 'troop', role: g.userData.role }; E.cullList.push({ g, r: 60 }); }
   const el = ui('eis-ficha', '', 'left:50%;top:92px;transform:translateX(-50%);padding:6px 12px;background:rgba(20,20,24,.78);border:1px solid #a77b35;border-radius:6px;max-width:80vw;text-align:center;pointer-events:none');
 }
 E.reg({ id: 'truppen',
@@ -463,7 +463,8 @@ E.reg({ id: 'truppen',
     c.s.ft -= dt; if (c.s.ft <= 0) {
       c.s.ft = .25; cam.getWorldDirection(dv); let best = null, bd = 0;
       for (const g of GAL.figs) { const vx = g.position.x - p.x, vz = g.position.z - p.z, d = HY(vx, vz); if (d > 9 || d < .5) continue; const dot = (dv.x * vx + dv.z * vz) / d; if (dot > .93 && dot > bd) { bd = dot; best = g; } }
-      if (el) { if (best) { el.style.display = 'block'; el.innerHTML = '<span style="color:#e0b050">' + nm(best.userData.lbl) + '</span> · ' + nm(best.userData.gl); c.s.seen.add(best.userData.role); } else el.style.display = 'none'; }
+      if (el && Mo('hud')) el.style.display = 'none';
+      if (el && !Mo('hud')) { if (best) { el.style.display = 'block'; el.innerHTML = '<span style="color:#e0b050">' + nm(best.userData.lbl) + '</span> · ' + nm(best.userData.gl); c.s.seen.add(best.userData.role); } else el.style.display = 'none'; }
     }
     const s = c.s.stops[c.s.i];
     if (!s) { if (c.st === 0) { c.step(1); sayIds(['eis_k05']); } else if (c.st === 1 && idle()) { c.step(2); sayIds(['eis_k06']); } else if (c.st === 2 && idle()) { if (c.s.seen.size >= 12 && !bonus.conoce) { bonus.conoce = 1; feed('★ Conocés a la Marca (12 figuras vistas)'); } E.stats(c).sec = c.s.seen.size >= 12; c.finish(); } return; }
@@ -523,7 +524,9 @@ const MGLV = { on: false };
 E.reg({ id: 'verband',
   enter(c) {
     buildVerband(); c.s.halm = inst(c, 'halm', -24, -64); c.s.hurt = npc11(X - 12, -80, { name: 'Herido', act: 'faint', f: 1, hat: 'helm', hatC: CAMP.helm });
-    c.s.hurt.keep = 1; track(c, { _npc: c.s.hurt }); c.s.hp0 = P.hp; c.s.hit = 0; c.s.carry = false; c.s.px = null;
+    c.s.hurt.keep = 1; track(c, { _npc: c.s.hurt });
+    if (hasT()) { try { const T_ = Mo('tropas'), o = c.s.hurt; const w = T_.wounded(X - 12, -80); if (w) { const i = NPC11.indexOf(o); if (i >= 0) NPC11.splice(i, 1); rmObj(o.g); c.s.hurt = w; c.s.tw = true; track(c, { _npc: w }); c.s.str = T_.stretcher(X - 28, -60.8, { ry: 1.5708 }); track(c, c.s.str.g); } } catch (e) { c.s.tw = false; } }
+    c.s.hp0 = P.hp; c.s.hit = 0; c.s.carry = false; c.s.px = null;
     sayIds(['eis_b01']); goal(c, 'IVa · Verbandplatz: llegá hasta el herido (cruzando el fogueo)', -12, -80);
     Object.assign(MGL11, { on: true, x: X - 20, z: -100, axis: 'x', x0: X - 34, x1: X - 6, z0: -70, lx0: X - 34, lx1: X - 6, lz0: -73.5, lz1: -66.5, slow: true, msg: '¡Fogueo! ¡AL SUELO para cruzar!' }); c.s.mgl = 1;
   },
@@ -532,26 +535,30 @@ E.reg({ id: 'verband',
     if (P.hp < c.s.hp0 && !c.s.carryHit) { c.s.hit = 1; } c.s.hp0 = Math.min(c.s.hp0, P.hp) === P.hp ? P.hp : c.s.hp0;
     if (c.s.carry) {
       if (c.s.px) { p.x -= (p.x - c.s.px) * .35; p.z -= (p.z - c.s.pz) * .35; } c.s.px = p.x; c.s.pz = p.z;
-      h.g.position.set(p.x + Math.sin(yaw) * .8, .95, p.z + Math.cos(yaw) * .8); h.g.rotation.y = yaw; h.act = 'faint';
+      if (!c.s.tw) { h.g.position.set(p.x + Math.sin(yaw) * .8, .95, p.z + Math.cos(yaw) * .8); h.g.rotation.y = yaw; h.act = 'faint'; }
       if (P.hp < 30) { MGL11.on = false; E.retry('Se te cayó el herido, recluta. ¡Otra vez!'); return; }
     }
     if (c.st === 0) { goal(c, 'IVa · Llegá hasta el herido', -12, -80); if (E.near(X - 12, -80, 5) && idle()) { c.step(1); sayIds(['eis_b02']); } }
-    else if (c.st === 1) goal(c, 'IVa · Vendá al herido (mantené USAR)', -12, -80);
+    else if (c.st === 1) { goal(c, 'IVa · Vendá al herido (mantené USAR)', -12, -80); if (c.s.tw && L11.work && /Vendar/.test(L11.work.lbl)) h.bandage(L11.work.t / L11.work.dur); }
     else if (c.st === 2) { goal(c, 'IVa · Cargá al herido (USAR)', -12, -80); }
     else if (c.st === 3) goal(c, 'IVa · Llevalo a la camilla del Verbandplatz (cruzá el fogueo agachado)', -28, -62);
     else if (c.st === 4 && idle()) { MGL11.on = false; heal(); if (!c.s.hit) { bonus.medkit = 1; E.stats(c).sec = true; feed('★ Sin heridas: botiquín extra para la fase VIII'); } c.finish(); }
   },
   works(c) {
     const h = c.s.hurt; if (!h) return [];
-    if (c.st === 1) return [{ x: h.g.position.x, z: h.g.position.z, r: 3, dur: 3, lbl: 'Vendar al herido', fn: () => { c.step(2); feed('Hemorragia detenida'); } }];
-    if (c.st === 2) return [{ x: h.g.position.x, z: h.g.position.z, r: 3, dur: .8, lbl: 'Cargar al herido', fn: () => { c.s.carry = true; c.s.px = null; c.step(3); sayIds(['eis_b03']); } }];
-    if (c.st === 3) return [{ x: X - 28, z: -62, r: 3.4, dur: .8, lbl: 'Dejar en la camilla', fn: () => { c.s.carry = false; MGL11.on = false; h.g.position.set(X - 28, .7, -62); h.g.rotation.y = 1.5708; c.step(4); sayIds(['eis_b04', 'eis_k07']); } }];
+    if (c.st === 1) return [{ x: h.g.position.x, z: h.g.position.z, r: 3, dur: 3, lbl: 'Vendar al herido', fn: () => { if (c.s.tw) h.bandage(1); c.step(2); feed('Hemorragia detenida'); } }];
+    if (c.st === 2) return [{ x: h.g.position.x, z: h.g.position.z, r: 3, dur: .8, lbl: 'Cargar al herido', fn: () => { c.s.carry = true; c.s.px = null; if (c.s.tw) h.carry(true); c.step(3); sayIds(['eis_b03']); } }];
+    if (c.st === 3) return [{ x: X - 28, z: -62, r: 3.4, dur: .8, lbl: 'Dejar en la camilla', fn: () => { c.s.carry = false; MGL11.on = false; if (c.s.tw) { h.carry(false); c.s.str.load(h); } else { h.g.position.set(X - 28, .7, -62); h.g.rotation.y = 1.5708; } c.step(4); sayIds(['eis_b04', 'eis_k07']); } }];
     return [];
   },
   leave(c) { MGL11.on = false; cleanup(c); }
 });
 
 /* ================================================================ IVb · Pioniere */
+const hasT = () => { const T_ = Mo('tropas'); return !!(T_ && T_.wounded && T_.stretcher); };
+const hasH = () => { const H = Mo('herr'); return !!(H && H.place && H.equip); };
+const hasK = () => { const K = Mo('caballos'); return !!(K && K.ready && K.practiceDraco && K.flak); };
+const hasB = () => { const B = Mo('blindados'); return !!(B && B.list && B.on); };
 const PN = { n: 0, nest: 0, pala: 0, segs: [], list: [] };
 const SLOTS = [81, 87, 93];
 const PALA = () => cpos('pala', [X + 54, -15]);
@@ -576,7 +583,7 @@ function mkSeg(slot, c) {
   burst(x, .5, z, 0x6a5a3a, 14, .6, 4); sfx('sack', x, z);
 }
 function mkNest() {
-  if (PN.nest) return; PN.nest = 1; const x = X + 100, z = -30;
+  if (PN.nest) return; PN.nest = 1; const x = X + 100, z = -30; PN.nestPos = [x, z];
   if (Mo('campo') && Mo('campo').nest) { try { Mo('campo').nest(x, z, Math.PI, { estado: 3, mg: true }); return; } catch (e) {} }
   FB.pionier = true; sb9(x - 2.2, z, .8, 3.2, 1.0); sb9(x + 2.2, z, .8, 3.2, 1.0); sb9(x, z - 2, 3.6, .8, 1.0); sb9(x, z + 2, 3.6, .8, .8);
   PN.mg = mkMG08(x, z, 0, 11); PN.mg.g.rotation.y = Math.PI;
@@ -619,7 +626,7 @@ const mgOn = M => !!(M && P.mg && typeof curMG !== 'undefined' && curMG && HY(cu
 const SEC = [['izquierdo', 90], ['central', 105], ['derecho', 120]];
 E.reg({ id: 'mg',
   enter(c) {
-    mkNest(); const M = c.s.M = PN.mg || (typeof MGS !== 'undefined' ? MGS.find(m => m.lv === 11 && Math.hypot(m.x - (X + 100), m.z + 30) < 2) : null);
+    mkNest(); const M = c.s.M = PN.mg || (typeof MGS !== 'undefined' ? MGS.filter(m => m.lv === 11).map(m => [m, HY(m.x - (PN.nestPos || [X + 100, -30])[0], m.z - (PN.nestPos || [X + 100, -30])[1])]).filter(q => q[1] < 9).sort((a, b) => a[1] - b[1]).map(q => q[0])[0] : null);
     c.s.lind = inst(c, 'lindner', 96.2, -27); c.s.asst = npc11(X + 98.4, -26.6, { name: 'Asistente de cinta', act: 'crouch', hat: 'helm', hatC: CAMP.helm, pack: true }); c.s.asst.keep = 1; c.s.asst.look = [X + 100, -30]; track(c, { _npc: c.s.asst });
     if (M && window.MG50 && MG50.crew) { try { MG50.crew(M, c.s.asst, 'ld'); } catch (e) {} }
     c.s.tg = SEC.map(([, x]) => [-3, 0, 3].map(dx => { const t = tgt11(X + x + dx, -92 - (dx ? 2 : 0), { col: 0x8a7a5a }); tgtDown(t); return t; }));
@@ -695,6 +702,9 @@ E.reg({ id: 'moerser',
 function mark(c) {
   cam.getWorldDirection(dv); if (dv.y > -.02) { say('Mirá hacia el suelo, al blanco.', 1.8); return; }
   const t = -cam.position.y / dv.y, mx = cam.position.x + dv.x * t, mz = cam.position.z + dv.z * t;
+  markAt(c, mx, mz);
+}
+function markAt(c, mx, mz) {
   if (HY(mx - (X + TGT[0]), mz - TGT[1]) > 28) { say('Ese no es el blanco: buscá el anillo rojo.', 2); return; }
   c.step(2); sayIds(c.s.shots ? [] : ['eis_m03']);
   const ix = mx + c.s.bias[0], iz = mz + c.s.bias[1]; c.s.shots++; if (c.s.shots > 1) c.s.corr++;
@@ -896,6 +906,150 @@ E.reg({ id: 'draken',
   leave(c) { cleanup(c); }
 });
 E.sub('tick', (c, dt) => { if (c.id === 'draken' && c.st === 2 && idle()) { if (c.s.best >= 5) { bonus.aa = 1; E.stats(c).sec = true; feed('★ ≥ 5 impactos en una pasada: munición AA'); } c.finish(); } });
+
+/* ===========================================================================
+   FASE 3 · integración con los módulos reales. Cada estación elige en enter() el modo 'n' (módulo real) o 'o'
+   (respaldo propio de arriba) según lo que haya publicado EIS50.mod. Un solo modo por pasada, sin versiones duplicadas.
+   =========================================================================== */
+const hud = () => Mo('hud');
+function dual(id, N) {
+  const O = { enter: E.S[id].enter, tick: E.S[id].tick, works: E.S[id].works, leave: E.S[id].leave };
+  const pick = c => (c.s.m === 'n' ? N : O);
+  E.reg({ id,
+    enter(c) { c.s.m = N.ok() ? 'n' : 'o'; E.rep[id] = E.rep[id] || {}; E.stats(c).mode = c.s.m; const r = pick(c).enter(c, O); return r; },
+    tick(c, dt) { return pick(c).tick && pick(c).tick(c, dt, O); },
+    works(c) { const f = pick(c).works; return f ? f(c, O) : []; },
+    leave(c) { const f = pick(c).leave; if (f) f(c, O); } });
+}
+/* ---- pionier: herr.place (fantasma verde/rojo, cava 4 s, campo.segment / campo.nest) ---- */
+E.sub('herr:placed', o => {
+  const c = E.cur; if (!c || c.id !== 'pionier' || c.s.m !== 'n') return;
+  try { if (o.obj && o.obj.set) o.obj.set(3); } catch (e) {}
+  if (o.kind === 'graben') { PN.n++; } else if (o.kind === 'nest') { PN.nest = 1; PN.nestPos = [o.x, o.z]; PN.mg = (o.obj && o.obj.mg) || null; }
+});
+dual('pionier', {
+  ok: hasH,
+  enter(c) {
+    buildDepot(); c.s.t0 = time; c.s.hart = inst(c, 'hartwig', 52, -14.5);
+    sayIds(PN.n || PN.pala ? [] : ['eis_h01']); c.step(PN.nest ? 9 : PN.n >= 3 ? 3 : PN.pala ? 2 : 0);
+  },
+  tick(c, dt) {
+    look(c.s.hart); const H = Mo('herr'), ps = PALA();
+    const hu = hud(); if (hu && hu.set) try { hu.set('graben', { segs: PN.n, nest: PN.nest ? 1 : 0 }); } catch (e) {}
+    if (c.st === 0) goal(c, 'IVb · Retirá la pala en el Pionierdepot (USAR)', ps[0] - X, ps[1]);
+    else if (c.st === 2) {
+      if (!H.place.active || !c.s.pk) { c.s.pk = 'graben'; H.equip('pala'); H.place.start('graben', { zone: { x: X + 78, z: -30, r: 24 }, repeat: true }); sayIds(['eis_h02']); }
+      goal(c, 'IVb · Segmento ' + Math.min(3, PN.n + 1) + '/3: apuntá (fantasma verde) y FUEGO para cavar', 78, -30);
+      if (PN.n >= 3) { H.place.cancel(true); c.s.pk = null; c.step(3); sayIds(['eis_h03']); }
+    }
+    else if (c.st === 3 && idle()) { c.step(4); sayIds(['eis_h04']); }
+    else if (c.st === 4) {
+      if (!H.place.active || c.s.pk !== 'nest') { c.s.pk = 'nest'; H.place.start('nest', { zone: { x: X + 99, z: -30, r: 14 } }); }
+      goal(c, 'IVb · Construí el MG-Nest al final de la línea: FUEGO sobre el fantasma', 99, -30);
+      if (PN.nest) { H.place.cancel(true); c.step(9); }
+    }
+    else if (c.st === 9) { sayIds(['eis_h05']); c.step(5); }
+    else if (c.st === 5 && idle()) { if (time - c.s.t0 < 150) { bonus.cinta = 1; E.stats(c).sec = true; feed('★ Línea terminada a tiempo: cinta extra para la MG'); } c.finish(); }
+  },
+  works(c) {
+    if (c.st !== 0) return [];
+    const ps = PALA(); return [{ x: ps[0], z: ps[1], r: 3.4, dur: .8, lbl: 'Retirar la pala', fn: () => { PN.pala = 1; try { Mo('herr').equip('pala'); } catch (e) {} feed('Pala de zapador equipada'); c.step(2); } }];
+  },
+  leave(c) { try { const H = Mo('herr'); H.place.cancel(true); H.equip(null); const hu = hud(); if (hu && hu.placeBar) hu.placeBar(false); if (hu && hu.clear) hu.clear('graben'); } catch (e) {} cleanup(c); }
+});
+/* ---- moerser: herr.equip('prismaticos') + binoc.mark() / evento herr:mark ---- */
+E.sub('herr:mark', o => { const c = E.cur; if (c && c.id === 'moerser' && c.s.m === 'n' && c.st === 1 && o) markAt(c, o.x, o.z); });
+dual('moerser', {
+  ok: hasH,
+  enter(c, O) { O.enter(c); c.s.zoom = false; },
+  tick(c, dt, O) {
+    O.tick(c, dt);
+    for (const id of ['eis-bino', 'eis-ret']) { const e = document.getElementById(id); if (e) e.style.display = 'none'; }
+    const H = Mo('herr'), near = c.s.op && E.near(c.s.op[0], c.s.op[1], 5);
+    if (c.st === 1 && near && H.current() !== 'prismaticos') { H.equip('prismaticos'); feed('Prismáticos: FUEGO marca el blanco · REC cambia el zoom'); }
+    if (c.st >= 2 && H.current() === 'prismaticos') H.equip(null);
+  },
+  works(c) { return []; },
+  leave(c, O) { try { Mo('herr').equip(null); Mo('herr').binoc.clear(); } catch (e) {} O.leave(c); }
+});
+/* ---- panzer: blindados.list() + board('E3') y on('hit') ---- */
+let pzHook = false;
+dual('panzer', {
+  ok: hasB,
+  enter(c, O) {
+    O.enter(c); const B = Mo('blindados');
+    for (const [id] of BAYS) { const g = vg(id); if (g) g.userData.vid = id; }
+    if (PZ.mock) PZ.mock.visible = false;
+    if (!pzHook && B.on) { pzHook = true; B.on('hit', () => { const k = E.cur; if (k && k.id === 'panzer' && k.s.m === 'n' && k.s.i >= 3) k.s.shot = true; }); }
+  },
+  tick(c, dt, O) {
+    O.tick(c, dt); if (c.s.i >= 3 && !c.s.shot) { goal(c, 'Vc · Subí al Stahlpanzer E-3 (USAR) y dispará al blanco (FUEGO)', 166, -41); }
+    for (const [id] of BAYS) { const g = vg(id); if (g && g.userData.vid !== id) g.userData.vid = id; }
+  },
+  works() { return []; },
+  leave(c, O) { try { const B = Mo('blindados'); if (B.driving && B.driving()) B.exit(); } catch (e) {} O.leave(c); }
+});
+/* ---- reiter: caballos (sección del picadero, montar, carga de 6) ---- */
+const RG = [[-117, -20], [-124, -25.5], [-134, -25.5]];
+E.sub('mount', h => { const c = E.cur; if (c && c.id === 'reiter' && c.s.m === 'n') sayIds(['eis_v03']); });
+dual('reiter', {
+  ok: hasK,
+  enter(c) {
+    const K = Mo('caballos'); c.s.K = K; K.allow = true; c.s.varga = inst(c, 'varga', -112, -10); c.s.gi = 0; c.s.hits = 0; c.s.poles = [];
+    for (const [gx, gz] of RG) for (const sx of [-1.6, 1.6]) { const p = cp(.07, .07, 1.5, 0xd8d0c0, X + gx + sx, .75, gz), b = cp(.2, .2, .15, 0xc02020, X + gx + sx, 1.55, gz); track(c, p); track(c, b); c.s.poles.push([X + gx + sx, gz]); }
+    const b = ui('eis-carga', 'VER LA CARGA', 'right:150px;bottom:230px;padding:14px 12px;background:rgba(40,40,44,.85);border:2px solid #c9a23a;border-radius:10px;touch-action:manipulation'); press(b, () => carga2(c));
+    sayIds(['eis_v01', 'eis_v02']);
+  },
+  tick(c, dt) {
+    look(c.s.varga); const K = c.s.K, b = document.getElementById('eis-carga'); if (b) b.style.display = (c.st === 0 && !L9.cine) ? 'block' : 'none';
+    const riding = P.veh && P.veh.kind === 'horse';
+    if (c.st === 0) {
+      if (riding) {
+        const g = P.veh.h.g.position; for (const q of c.s.poles) if (HY(q[0] - g.x, q[1] - g.z) < .6 && !c.s.hitT) { c.s.hits++; c.s.hitT = 1; feed('Baliza tocada'); later11(1.5, () => { c.s.hitT = 0; }); }
+        const gt = RG[c.s.gi];
+        if (gt) { goal(c, 'VIb · Puerta ' + (c.s.gi + 1) + '/3 (paso, trote, galope)', gt[0], gt[1]); if (HY(g.x - (X + gt[0]), g.z - gt[1]) < 1.7) { c.s.gi++; snd(880, .06, 'sine', .04); } }
+        else { K.dismount(); c.step(2); sayIds(['eis_v05']); if (!c.s.hits) { E.stats(c).sec = true; feed('★ Sin tocar balizas: elogio de Varga'); } }
+      } else { const h = K.nearest(500); if (h) goal(c, 'VIb · Montá el caballo (USAR) o tocá «VER LA CARGA»', h.g.position.x - X, h.g.position.z); else goal(c, 'VIb · Acercate al caballo del picadero', -118, -5); }
+    }
+    if (c.st === 2 && idle()) c.finish();
+  },
+  works() { return []; },
+  leave(c) { const K = c.s.K; try { if (P.veh && P.veh.kind === 'horse') K.dismount(); K.stopCharge(); } catch (e) {} const b = document.getElementById('eis-carga'); if (b) b.style.display = 'none'; cleanup(c); }
+});
+function carga2(c) {
+  const K = c.s.K; if (c.st !== 0) return; if (P.veh && P.veh.kind === 'horse') K.dismount(); c.step(1); sayIds(['eis_v04']);
+  const S = K.charge({ n: 6, quick: true, lead: 'schwere_reiter' }), cx = X - 130, cz = -12, lead = () => (S.ag && S.ag[0] ? S.ag[0].h.g.position : { x: cx, z: cz });
+  E.cine([{ d: 3.6, a: [cx - 18, 3, cz + 14], b: [cx - 10, 2.2, cz + 17], la: () => [lead().x, 1.6, lead().z], txt: 'Reiterhof: la carga del escuadrón.' }, { d: 3.4, a: [cx + 6, 1.4, cz + 10], b: [cx + 2, 1.5, cz + 9], la: () => [lead().x, 1.6, lead().z] }], () => { try { K.stopCharge(); } catch (e) {} c.step(2); sayIds(['eis_v05']); }, []);
+}
+/* ---- draken: caballos.practiceDraco (pasadas con zonas de impacto) + caballos.flak ---- */
+dual('draken', {
+  ok: hasK,
+  enter(c) {
+    const K = Mo('caballos'); c.s.K = K; const f = c.s.f = K.flak(); c.s.M = f.mg; const D = c.s.D = K.practiceDraco({ auto: false }); D.auto = false; D.gap = 2; try { D.stop(); } catch (e) {}
+    c.s.adl = inst(c, 'adler', -128, -90); c.s.pass = 0; c.s.cur = 0; c.s.fail = 0; c.s.best = 0; c.s.tot = 0; c.s.was = D.st; c.s.go = 0;
+    if (f.addAmmo) f.addAmmo(250);
+    sayIds(['eis_a01', 'eis_a02']); goal(c, 'VIc · Montá la ametralladora antiaérea (USAR)', f.x - X, f.z + 1);
+  },
+  tick(c, dt) {
+    look(c.s.adl); const D = c.s.D, mounted = mgOn(c.s.M), hu = hud();
+    if (c.st === 0) { if (mounted) { c.step(1); sayIds(['eis_a03']); D.begin(0); D.run = true; D.cd = 3; } return; }
+    if (c.st >= 2) return;
+    c.s.tot += dt; if (c.s.tot > 300 || c.s.fail >= 6) { E.retry('Adler: «Otra vez desde el principio. Seguilo con la mira.»'); return; }
+    if (!mounted) goal(c, 'VIc · Volvé a montar la antiaérea (USAR)', c.s.f.x - X, c.s.f.z + 1);
+    else if (D.st === 'fly') { const p = D.A.root.position; goal(c, 'VIc · Pasada ' + (c.s.pass + 1) + '/3: impactos ' + Math.min(3, D.passHits) + '/3 (adelantate al vuelo)', p.x - X, p.z); }
+    else if (D.st === 'away') goal(c, 'VIc · Pasada ' + (c.s.pass + 1) + '/3: atento al aviso del observador', c.s.f.x - X, c.s.f.z + 1);
+    if (D.st === 'fly') c.s.cur = Math.max(c.s.cur, D.passHits); else if (D.st === 'fall') c.s.cur = Math.max(c.s.cur, 3);
+    const was = c.s.was; c.s.was = D.st;
+    if ((was === 'fly' && D.st === 'away') || (was === 'fall' && D.st === 'wreck')) {
+      if (c.s.cur >= 3) { c.s.pass++; c.s.best = Math.max(c.s.best, c.s.cur); feed('★ Pasada ' + c.s.pass + '/3 acertada'); if (c.s.pass >= 3) { c.step(2); try { D.stop(); } catch (e) {} sayIds(['eis_a04', 'eis_k10']); } }
+      else { c.s.fail++; say('Adler: «Sin impactos suficientes. Otra pasada.»', 2); }
+      c.s.cur = 0;
+    }
+  },
+  works() { return []; },
+  leave(c) { const D = c.s.D; try { if (D) { D.stop(); D.run = false; if (D.st === 'fly' || D.st === 'fall' || D.st === 'wreck') { D.st = 'away'; D.A.root.visible = false; D.reset(); D.cd = 8; } } } catch (e) {} if (P.mg) { P.mg = false; curMG = null; } cleanup(c); }
+});
+E.sub('reset', () => { pzHook = false; });
 
 /* ---------------------------------------------------------------- menú: opciones de ejercicio por estación implementada */
 E.syncMenu = () => {
