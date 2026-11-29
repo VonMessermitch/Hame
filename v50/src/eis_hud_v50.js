@@ -380,7 +380,7 @@ function applyDoc(k) {
 }
 function doctrinePanel(cb) {
   if (DP) closeDoc();
-  const h = h37(), pl = document.pointerLockElement; try { if (pl) document.exitPointerLock(); } catch (e) {}
+  const h = h37(), pl = document.pointerLockElement; try { if (pl) { if (typeof V16 !== 'undefined') V16.hadLock = false; document.exitPointerLock(); } } catch (e) {}
   try { if (typeof reset37 === 'function') reset37(); } catch (e) {}
   const root = document.createElement('div'); root.className = 'eh-ov'; root.id = 'eh-dp';
   let sel = curDoc();
