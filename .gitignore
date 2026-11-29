@@ -3,3 +3,4 @@
 assets/voz/*.wav
 tools/voz/modelo/
 tools/voz/.venv/
+__pycache__/

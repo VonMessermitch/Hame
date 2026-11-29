@@ -447,6 +447,11 @@
     }
     S.cov.n = pts.length;
   }
+  function rayClear(x0, z0, x1, z1, m) {
+    const L = hyp(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(L / .7));
+    for (let i = 1; i < n; i++) { const t = i / n; if (boxH(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t, m) > 0) return false; }
+    return true;
+  }
   function cvRelease(b) { if (b.cv) { if (b.cv.p && b.cv.p.res === b.id) b.cv.p.res = 0; b.cv = null; } }
   /* mejor cobertura frente a una amenaza en (tx,tz). adv: busca avanzar (más cerca del enemigo) */
   function findCover(b, tx, tz, adv) {
@@ -780,7 +785,14 @@
         if (b.sT > 0) { b.sT -= dt; ttx = p.x + b.sx * 4; ttz = p.z + b.sz * 4; }
         const d = stepTo(b, ttx, ttz, sp, dt); moving = true;
         b.face = Math.atan2(ttx - p.x, ttz - p.z);
-        if (fin ? d < 3 : hyp(S.X + n[0] - p.x, n[1] - p.z) < 3.8) { b.pn = tn; b.ci = tn; if (tn === gi) b.arrived = true; }
+        const dn = hyp(S.X + n[0] - p.x, n[1] - p.z);
+        let reach = fin ? d < 3 : dn < 3.8;
+        if (reach && !fin && tn !== gi) {   // v50.10: no cortar la esquina si el tramo siguiente no está libre desde acá (rincón de N18 en (89,-679))
+          const nx = M.chain[tn + (gi > tn ? 1 : -1)];
+          if (b.rcn !== tn) { b.rcn = tn; b.rcT = 0; } b.rcT += dt;
+          if (nx && dn > 1.3 && b.rcT < 2 && !rayClear(p.x, p.z, S.X + nx[0], nx[1], .45)) reach = false;
+        }
+        if (reach) { b.pn = tn; b.ci = tn; if (tn === gi) b.arrived = true; }
         b.acc += dt; if (b.acc > 1.4) { b.acc = 0; const mx = hyp(p.x - (b.lx || 0), p.z - (b.lz || 0)); b.lx = p.x; b.lz = p.z; if (mx < .35 * sp) { b.stk++; let a = Math.atan2(ttx - p.x, ttz - p.z) + (b.stk % 2 ? 1.57 : -1.57), sT = 1.1; if (b.stk >= 3) { const pv = M.chain[b.pn]; a = Math.atan2(S.X + pv[0] - p.x, pv[1] - p.z); sT = 1.8; b.off = (rnd() - .5) * 9; }   /* v50.10: salir de rincones (p.ej. N18 (89,-679)) retrocediendo y cambiando de carril */ b.sx = Math.sin(a); b.sz = Math.cos(a); b.sT = sT; if (b.stk >= 3) { S.st.stuck++; if (S.stuckLog && S.stuckLog.length < 40) S.stuckLog.push([Math.round(p.x - S.X), Math.round(p.z), b.id, b.ci]); } if (b.stk >= 4) { if (snapToLane(b)) { S.st.stuckSnap++; b.stk = 0; b.tn = b.pn; } } } else if (b.stk && hyp(p.x - b.sax, p.z - b.saz) > 5) b.stk = 0; if (b.stk === 1 && b.sax === undefined) { b.sax = p.x; b.saz = p.z; } if (!b.stk) b.sax = undefined; }   /* el contador solo se reinicia si el bot se aleja >5 m del punto donde se trabó */
       } else { b.vx = b.vz = 0; }
     }
