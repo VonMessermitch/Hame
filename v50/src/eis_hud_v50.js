@@ -260,7 +260,7 @@ function paintBar() {
 function layBar() {
   if (!B.mode) { N.b.classList.remove('on'); unplace('b'); return; }
   const u = U(), W = innerWidth, H = innerHeight, ord = B.mode === 'ord';
-  const s = Math.round(Math.max(48, Math.min(76, 10.5 * u))), g = Math.max(6, Math.round(.9 * u)), bw = ord ? Math.round(Math.max(s * 1.9, 24 * u)) : s * 1.25 | 0, bh = ord ? Math.max(48, Math.round(9.5 * u)) : s;
+  const s = Math.round(Math.max(48, Math.min(76, 10.5 * u))), g = Math.max(6, Math.round(.9 * u)), bw = ord ? Math.round(Math.max(s * 1.9, 24 * u)) : Math.round(Math.max(s * 1.45, 15 * u)), bh = ord ? Math.max(48, Math.round(9.5 * u)) : s;
   const shapes = [[2, 2], [4, 1], [1, 4]], obs = obstacles('b'), cur = R.lay.b && R.lay.b.s ? R.lay.b : null;
   let best = null;
   for (const sh of shapes) {

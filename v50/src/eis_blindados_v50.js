@@ -12,7 +12,7 @@
 if (typeof T === 'undefined' || !window.EIS50 || typeof VEH32 === 'undefined' || typeof vhInst32 !== 'function' || typeof vhMount32 !== 'function') return;
 const E = window.EIS50; if (E.mod.blindados) return;
 const X0 = E.X, HY = Math.hypot, PI = Math.PI, $e = id => document.getElementById(id);
-const C = { hg: 0x4f6272, hgD: 0x404a56, hgL: 0x5d7284, coal: 0x1c1e22, iron: 0x26292c, gar: 0x7a1a24, ocre: 0xc9a23a, ocreD: 0xb08a30, steel: 0x6a6a6a, steelL: 0x8a8a80, leather: 0x3a2414, wood: 0x5a3a20 };
+const C = { hg: 0x4f6272, hgD: 0x404a56, hgL: 0x5d7284, coal: 0x1c1e22, iron: 0x26292c, gar: 0x7a1a24, ocre: 0xc9a23a, ocreD: 0xb08a30, steel: 0x6a6a6a, steelL: 0x8a8a80, leather: 0x3a2414, wood: 0x2e2218 };
 
 /* ------------------------------------------------------------------ fichas */
 const FICHA = {
@@ -29,7 +29,7 @@ const CLS = {
 };
 
 /* ------------------------------------------------------------------ utilidades de modelado */
-function riv(q, x0, y0, z0, x1, y1, z1, n, col) { const D = vhDet32(); n = Math.max(2, Math.round(n * (D > 1 ? 1 : D ? .7 : .45))); for (let i = 0; i < n; i++) { const t = i / (n - 1); pBox(q, .045, .045, .045, col, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t, 0, 0, 0, .02); } }
+function riv(q, x0, y0, z0, x1, y1, z1, n, col) { const D = vhDet32(); n = Math.max(2, Math.round(n * (D > 1 ? .6 : D ? .45 : .3))); for (let i = 0; i < n; i++) { const t = i / (n - 1); pBox(q, .045, .045, .045, col, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t, 0, 0, 0, .02); } }
 const SEG = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', E: 'adefg', '-': 'g' };
 const SP = { a: [0, .5, 1], d: [0, -.5, 1], g: [0, 0, 1], b: [.5, .25, 0], c: [.5, -.25, 0], f: [-.5, .25, 0], e: [-.5, -.25, 0] };
 const VR = { 'x+': [0, 0, -1], 'x-': [0, 0, 1], 'z+': [1, 0, 0], 'z-': [-1, 0, 0] };
@@ -62,12 +62,12 @@ function mgModel(par, x, y, z, base, s) { /* ametralladora de barbeta: bola + ca
 const WG = {};
 function wheelGeo(kind, r, w) {
   const k = kind + r + '|' + w + vhDet32(); if (WG[k]) return WG[k]; const q = PB(), D = vhDet32();
-  if (kind === 'disc') { pa(q, gTor(r - .08, .08, 6, D ? 16 : 12), C.coal, 0, 0, 0, 0, 1.5708, 0, 1, 1, w / .16); pCyl(q, r - .1, r - .1, w * .7, C.steel, 0, 0, 0, 0, 0, 1.5708, D ? 16 : 10); pCyl(q, r * .3, r * .34, w * 1.05, C.iron, 0, 0, 0, 0, 0, 1.5708, 10); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.2832; pBox(q, w * 1.1, .05, .05, C.steelL, 0, Math.cos(a) * r * .22, Math.sin(a) * r * .22); } }
-  else if (kind === 'road') { pCyl(q, r, r, w, C.coal, 0, 0, 0, 0, 0, 1.5708, D ? 14 : 10); pCyl(q, r * .7, r * .7, w * 1.06, C.steel, 0, 0, 0, 0, 0, 1.5708, 10); for (let i = 0; i < 4; i++) { const a = i / 4 * 6.2832; pBox(q, w * 1.15, .05, .05, C.iron, 0, Math.cos(a) * r * .4, Math.sin(a) * r * .4); } }
-  else { pCyl(q, r, r, w * .8, C.iron, 0, 0, 0, 0, 0, 1.5708, 14); pCyl(q, r * .6, r * .6, w, C.steel, 0, 0, 0, 0, 0, 1.5708, 10); const n = D ? 12 : 8; for (let i = 0; i < n; i++) { const a = i / n * 6.2832; pBox(q, w * .8, .12, .14, C.coal, 0, Math.cos(a) * r, Math.sin(a) * r, a, 0, 0); } for (let i = 0; i < 4; i++) { const a = i / 4 * 6.2832 + .4; pBox(q, w * 1.1, .06, .06, C.steelL, 0, Math.cos(a) * r * .35, Math.sin(a) * r * .35); } }
+  if (kind === 'disc') { pa(q, gTor(r - .08, .08, 6, D ? 16 : 12), C.coal, 0, 0, 0, 0, 1.5708, 0, 1, 1, w / .16); pCyl(q, r - .1, r - .1, w * .7, 0x3c4048, 0, 0, 0, 0, 0, 1.5708, D ? 16 : 10); pCyl(q, r * .3, r * .34, w * 1.05, C.iron, 0, 0, 0, 0, 0, 1.5708, 10); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.2832; pBox(q, w * 1.1, .05, .05, C.steelL, 0, Math.cos(a) * r * .22, Math.sin(a) * r * .22); } }
+  else if (kind === 'road') { pCyl(q, r, r, w, C.coal, 0, 0, 0, 0, 0, 1.5708, D ? 14 : 10); pCyl(q, r * .7, r * .7, w * 1.06, 0x3c4048, 0, 0, 0, 0, 0, 1.5708, 10); for (let i = 0; i < 4; i++) { const a = i / 4 * 6.2832; pBox(q, w * 1.15, .05, .05, C.iron, 0, Math.cos(a) * r * .4, Math.sin(a) * r * .4); } }
+  else { pCyl(q, r, r, w * .8, C.iron, 0, 0, 0, 0, 0, 1.5708, 14); pCyl(q, r * .6, r * .6, w, 0x3c4048, 0, 0, 0, 0, 0, 1.5708, 10); const n = D ? 12 : 8; for (let i = 0; i < n; i++) { const a = i / n * 6.2832; pBox(q, w * .8, .12, .14, C.coal, 0, Math.cos(a) * r, Math.sin(a) * r, a, 0, 0); } for (let i = 0; i < 4; i++) { const a = i / 4 * 6.2832 + .4; pBox(q, w * 1.1, .06, .06, C.steelL, 0, Math.cos(a) * r * .35, Math.sin(a) * r * .35); } }
   return WG[k] = pbGeo(q);
 }
-function roadW(q, xs, y, zs, r, w) { /* ruedas de apoyo fusionadas en el casco (sin llamadas extra) */ for (const x of xs) for (const z of zs) { pCyl(q, r, r, w, C.coal, x, y, z, 0, 0, 1.5708, vhDet32() ? 12 : 8); pCyl(q, r * .66, r * .66, w * 1.06, C.steel, x, y, z, 0, 0, 1.5708, 8); pBox(q, w * 1.12, .05, .05, C.iron, x, y, z); } }
+function roadW(q, xs, y, zs, r, w) { /* ruedas de apoyo fusionadas en el casco (sin llamadas extra) */ for (const x of xs) for (const z of zs) { pCyl(q, r, r, w, C.coal, x, y, z, 0, 0, 1.5708, 8); pCyl(q, r * .66, r * .66, w * 1.06, 0x3c4048, x, y, z, 0, 0, 1.5708, 6); } }
 function bigW(g, xs, ys, zs, r, w) { const geo = wheelGeo('big', r, w); xs.forEach((x, i) => vhWheel32(g, geo, x, ys[i % ys.length], zs[i], r, null)); }
 const TRK = { E2: [[.1, -1.7], [.1, 1.45], [.55, 2.15], [1.2, 2.4], [1.38, 2.05], [1.38, -1.3], [.95, -2], [.4, -2.05], [.1, -1.7]],
   E3: [[.1, -2.9], [.1, 2.3], [.75, 3.15], [1.75, 3.35], [2, 2.9], [2, -2], [1.3, -3.05], [.5, -3.15], [.1, -2.9]],

@@ -427,12 +427,12 @@ M.stretcher = function (x, z, o) {
 const GROWS = [['A', ['linie', 'uffz', 'grenadier', 'jaeger', 'sturm', 'pionier', 'sani_feld', 'nachricht', 'offizier'], -27, 3.6], ['B', ['mg_schuetze', 'mg_assistent', 'mg_munition', 'moerser', 'geschuetz', 'panzerabwehr', 'scharfschuetze', 'sanitaet', 'funker', 'bauleitung'], -33, 3.2], ['C', ['flieger', 'drachenjaeger', 'panzerfahrer'], -39, 4.5]];
 const GAL = [];
 function slots() {
-  const C_ = E.mod.campo; if (C_ && C_.ehrenhofSlots) { try { const s = C_.ehrenhofSlots(); if (s && s.length) return s; } catch (e) {} }
-  const S = []; for (const [, rl, z, sp] of GROWS) { const ids = rl.filter(r => r !== 'uffz'); ids.forEach((r, i) => S.push({ role: r, x: 30 + (i - (ids.length - 1) / 2) * sp, z, ry: 0 })); } return S;
+  const C_ = E.mod.campo; if (C_ && C_.ehrenhofSlots) { try { const s = C_.ehrenhofSlots(); if (s && s.length) return s.map(q => Object.assign({ abs: 1, y: .44 }, q)); } catch (e) {} }
+  const S = []; for (const [, rl, z, sp] of GROWS) { const ids = rl.filter(r => r !== 'uffz'); ids.forEach((r, i) => S.push({ role: r, x: X + 30 + (i - (ids.length - 1) / 2) * sp, z, ry: 0 })); } return S;
 }
 M.gallery = function () {
   if (GAL.length) return GAL; const sl = slots();
-  for (const s of sl) { const r = resolve(s.role) || s.role; const f = M.make(r, { stat: true, x: X + s.x, z: s.z, y: s.y || 0, ry: s.ry || 0, seed: 1000 + GAL.length * 17 }); if (!f) continue; f.userData.slot = s; GAL.push(f); if (typeof obst !== 'undefined') obst.push({ x: f.position.x, z: f.position.z, r: .5 }); }
+  for (const s of sl) { const r = resolve(s.role) || s.role; const f = M.make(r, { stat: true, x: s.x, z: s.z, y: s.y || 0, ry: s.ry || 0, plinth: !s.abs, seed: 1000 + GAL.length * 17 }); if (!f) continue; f.userData.slot = s; GAL.push(f); if (!s.abs && typeof obst !== 'undefined') obst.push({ x: f.position.x, z: f.position.z, r: .5 }); }
   return GAL;
 };
 let cullT = 0;

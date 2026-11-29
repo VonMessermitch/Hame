@@ -341,6 +341,9 @@ end = function (w) { _end.apply(this, arguments); if (level === 11 && w) { try {
 const Mo = n => E.mod[n] || null, FB = E.fb = {};
 const BLD = E.built_ = {};                      /* escenario permanente ya construido */
 const nm = s => String(s || '');
+/* campo ya construyó los edificios (coordenadas absolutas en campo.pos): el respaldo propio solo se usa si falta */
+const CB = () => { const C = Mo('campo'); return !!(C && C.built); };
+const cpos = (n, d) => { const C = Mo('campo'); return (C && C.pos && C.pos[n]) || d; };
 const pp_ = () => P.g.position;
 const rel = (x, z) => [X + x, z];
 const stat = fn => { sBegin(); try { fn(); } finally { scene.updateMatrixWorld(true); sEnd(); } };
@@ -442,9 +445,9 @@ function buildGallery() {
   if (tg) { try { const r = tg(); if (r) { GAL.figs = (Array.isArray(r) ? r : r.figs || []).map(g => g.g || g); } } catch (e) { E.err.n++; E.err.last = 'gallery: ' + e.message; } }
   if (!GAL.figs.length) {
     FB.truppen = true;
-    stat(() => { box(32, .1, 20, 0x8a8070, X + 30, .05, -34); for (const z of [-27, -33, -39]) box(31, .2, 1.6, 0x5a5448, X + 30, .1, z); });
+    if (!CB()) stat(() => { box(32, .1, 20, 0x8a8070, X + 30, .05, -34); for (const z of [-27, -33, -39]) box(31, .2, 1.6, 0x5a5448, X + 30, .1, z); });
     for (const s of slotsEhrenhof()) { const r = ROLES.find(q => q[0] === s.role); if (!r) continue; GAL.figs.push(mkFig(r, X + s.x, s.z)); }
-    stat(() => { for (const sx of [14, 46]) { cp(.08, .1, 7, 0x6a6a6a, X + sx, 3.5, -43); box(2, 1.3, .06, 0x7a1a24, X + sx + 1.05, 6.2, -43); const hx = mesh(new T.CylinderGeometry(.45, .45, .05, 6), 0x26292c, X + sx + 1.05, 6.2, -42.96); hx.rotation.x = 1.5708; box(.5, .5, .05, 0xc9a23a, X + sx + 1.05, 6.2, -42.92).rotation.z = .785; } });
+    if (!CB()) stat(() => { for (const sx of [14, 46]) { cp(.08, .1, 7, 0x6a6a6a, X + sx, 3.5, -43); box(2, 1.3, .06, 0x7a1a24, X + sx + 1.05, 6.2, -43); const hx = mesh(new T.CylinderGeometry(.45, .45, .05, 6), 0x26292c, X + sx + 1.05, 6.2, -42.96); hx.rotation.x = 1.5708; box(.5, .5, .05, 0xc9a23a, X + sx + 1.05, 6.2, -42.92).rotation.z = .785; } });
     for (const g of GAL.figs) obst.push({ x: g.position.x, z: g.position.z, r: .45 });
   }
   for (const g of GAL.figs) E.cullList.push({ g, r: 60 });
@@ -474,9 +477,8 @@ E.reg({ id: 'truppen',
 const DOCS = [['stahlwall', 'STAHLWALL', 'Muro de acero\nfuego y cobertura', '#5a6068', -38], ['sturmfaust', 'STURMFAUST', 'Puño de asalto\nasalto y concentración', '#7a1a24', -34], ['eisenbewegung', 'EISENBEWEGUNG', 'Acero en movimiento\nmaniobra y flanqueo', '#8a6a24', -30]];
 function buildSchule() {
   if (BLD.schule) return; BLD.schule = 1;
-  if (Mo('campo') && Mo('campo').buildings) { try { Mo('campo').buildings(); BLD.campoB = 1; } catch (e) {} }
-  FB.doktrin = true;
-  stat(() => {
+  if (!CB()) FB.doktrin = true;
+  if (!CB()) stat(() => {
     shack(X - 34, -33, 12, 8, 3.4, 0x8a8070); box(12.6, .3, 3.6, 0x3a3028, X - 34, 3.2, -27.4);
     for (const sx of [-39.5, -28.5]) cp(.12, .12, 3.2, 0x4a3018, X + sx, 1.6, -26);
     box(3.2, .12, 1.1, 0x6a4a2a, X - 34, .9, -28.2, 0, 0, woodTex); for (const sx of [-35.4, -32.6]) cp(.05, .05, .9, 0x3a2a1a, X + sx, .45, -28.2);
@@ -509,7 +511,7 @@ function choose(c, k) { if (c.st === 3 || E.cur !== c) return; E.doctrine(k); do
 
 /* ================================================================ IVa · Verbandplatz */
 function buildVerband() {
-  if (BLD.verband) return; BLD.verband = 1; FB.verband = true;
+  if (BLD.verband) return; BLD.verband = 1; if (CB()) return; FB.verband = true;
   stat(() => {
     for (const [sx, sz] of [[-32.5, -65], [-23.5, -65], [-32.5, -59], [-23.5, -59]]) cp(.08, .08, 2.6, 0x4a3018, X + sx, 1.3, sz);
     box(10, .1, 7.4, 0xc8b898, X - 28, 2.65, -62).rotation.x = .08; box(2.2, .5, .9, 0x6a5a3a, X - 28, .25, -62); box(2.2, .06, .9, 0xe0e0d8, X - 28, .53, -62);
@@ -552,8 +554,9 @@ E.reg({ id: 'verband',
 /* ================================================================ IVb · Pioniere */
 const PN = { n: 0, nest: 0, pala: 0, segs: [], list: [] };
 const SLOTS = [81, 87, 93];
+const PALA = () => cpos('pala', [X + 54, -15]);
 function buildDepot() {
-  if (BLD.depot) return; BLD.depot = 1; FB.pionier = true;
+  if (BLD.depot) return; BLD.depot = 1; if (CB()) return; FB.pionier = true;
   stat(() => {
     box(10, 3, 8, 0x8a7a5a, X + 54, 1.5, -20, 0, 0, woodTex); box(11, .3, 9, 0x4a3a2a, X + 54, 3.1, -20); box(1.4, 2.2, .1, 0x3a2818, X + 54, 1.1, -15.95);
     box(4.5, .9, .08, 0xc9a23a, X + 54, 3.6, -15.9).material.map = plate('PIONIERDEPOT\nBefestigungsamt', '#2a2e34', '#c9a23a', 512, 128);
@@ -563,7 +566,7 @@ function buildDepot() {
 }
 function mkSeg(slot, c) {
   const x = X + slot, z = -30, s = PN.segs.length;
-  const C = Mo('campo'); let seg = null; if (C && C.segment) { try { seg = C.segment(x, z, 0, { sacos: 2 }); } catch (e) { seg = null; } }
+  const C = Mo('campo'); let seg = null; if (C && C.segment) { try { seg = C.segment(x, z, Math.PI, { estado: 0 }); if (seg && seg.set) seg.set(3); } catch (e) { seg = null; } }
   if (!seg) {
     FB.pionier = true; const a = box(6, .05, 2.2, 0x6a4a2a, x, .04, z, 0, 0, woodTex), b = box(6, .02, 2.6, 0x1e1a14, x, .02, z);
     sb9(x, z - 1.6, 6, .8, 1.1); sb9(x, z + 1.6, 6, .8, 1.1); seg = { g: a };
@@ -574,7 +577,7 @@ function mkSeg(slot, c) {
 }
 function mkNest() {
   if (PN.nest) return; PN.nest = 1; const x = X + 100, z = -30;
-  if (Mo('campo') && Mo('campo').nest) { try { Mo('campo').nest(x, z, 0); return; } catch (e) {} }
+  if (Mo('campo') && Mo('campo').nest) { try { Mo('campo').nest(x, z, Math.PI, { estado: 3, mg: true }); return; } catch (e) {} }
   FB.pionier = true; sb9(x - 2.2, z, .8, 3.2, 1.0); sb9(x + 2.2, z, .8, 3.2, 1.0); sb9(x, z - 2, 3.6, .8, 1.0); sb9(x, z + 2, 3.6, .8, .8);
   PN.mg = mkMG08(x, z, 0, 11); PN.mg.g.rotation.y = Math.PI;
 }
@@ -583,12 +586,12 @@ E.reg({ id: 'pionier',
     buildDepot(); c.s.t0 = time; c.s.hart = inst(c, 'hartwig', 52, -14.5);
     c.s.ghost = new T.Mesh(new T.BoxGeometry(6, .7, 2.6), new T.MeshBasicMaterial({ color: 0x40ff60, transparent: true, opacity: .35, depthWrite: false })); c.s.ghost.visible = false; scene.add(c.s.ghost); track(c, c.s.ghost);
     sayIds(PN.n || PN.pala ? [] : ['eis_h01']); c.step(PN.nest ? 9 : PN.n >= 3 ? 3 : PN.pala ? 2 : 0);
-    if (c.st === 0) goal(c, 'IVb · Retirá la pala en el Pionierdepot', 54, -15);
+    if (c.st === 0) goal(c, 'IVb · Retirá la pala en el Pionierdepot', PALA()[0] - X, PALA()[1]);
   },
   tick(c, dt) {
     look(c.s.hart); const g = c.s.ghost; g.visible = false;
     if (PN.pala) $('ammo').textContent = 'PALA DE ZAPADOR · ' + PN.n + '/3 segmentos' + (PN.nest ? ' · nido listo' : '');
-    if (c.st === 0) { goal(c, 'IVb · Retirá la pala en el Pionierdepot (USAR)', 54, -15); }
+    if (c.st === 0) { goal(c, 'IVb · Retirá la pala en el Pionierdepot (USAR)', PALA()[0] - X, PALA()[1]); }
     else if (c.st === 1) { c.step(2); sayIds(['eis_h02']); }
     else if (c.st === 2) {
       const sl = SLOTS[PN.n]; if (sl === undefined) { c.step(3); sayIds(['eis_h03']); return; }
@@ -602,7 +605,7 @@ E.reg({ id: 'pionier',
     else if (c.st === 9) { sayIds(['eis_h05']); c.step(5); }
   },
   works(c) {
-    if (c.st === 0) return [{ x: X + 54, z: -15, r: 3.2, dur: .8, lbl: 'Retirar la pala', fn: () => { PN.pala = 1; c.step(1); feed('Pala de zapador equipada'); const H = Mo('herr'); if (H && H.equip) try { H.equip('pala'); } catch (e) {} } }];
+    if (c.st === 0) return [{ x: PALA()[0], z: PALA()[1], r: 3.4, dur: .8, lbl: 'Retirar la pala', fn: () => { PN.pala = 1; c.step(1); feed('Pala de zapador equipada'); const H = Mo('herr'); if (H && H.equip) try { H.equip('pala'); } catch (e) {} } }];
     if (c.st === 2 && SLOTS[PN.n] !== undefined) { const sl = SLOTS[PN.n]; return [{ x: X + sl, z: -30, r: 8.5, dur: 4, lbl: 'Cavar el segmento ' + (PN.n + 1) + '/3', fn: () => { mkSeg(sl, c); } }]; }
     if (c.st === 4) return [{ x: X + 100, z: -30, r: 8.5, dur: 5, lbl: 'Construir el MG-Nest', fn: () => { mkNest(); c.step(9); } }];
     return [];
@@ -646,31 +649,37 @@ E.sub('tick', (c, dt) => { if (c.id !== 'mg' || c.st !== 2) return; if (idle()) 
 
 /* ================================================================ Vb · Mörsergruppe con observador */
 const TGT = [140, -120];
+const OPC = () => { const q = cpos('beobachtung', null); return q ? [q[0], q[1]] : [X + 132, -67]; };
 function buildOP() {
-  if (BLD.op) return; BLD.op = 1; FB.moerser = true;
-  stat(() => {
-    box(5, 1.4, 5, 0x6a4a2a, X + 132, .7, -67, 0, 0, woodTex); box(5.4, .12, 5.4, 0x4a3a2a, X + 132, 1.45, -67);
-    box(5, .45, 1, 0x6a4a2a, X + 132, .22, -63); box(5, .9, 1, 0x6a4a2a, X + 132, .45, -64);
-    for (const sx of [-2.3, 2.3]) cp(.08, .08, 2, 0x4a3018, X + 132 + sx, 2.5, -69.3); box(5.2, .08, 1.4, 0x3a3028, X + 132, 3.6, -69.2);
-    box(3.4, .9, .08, 0xc9a23a, X + 132, 1.9, -69.5).material.map = plate('BEOBACHTUNGSPOSTEN', '#2a2e34', '#c9a23a', 512, 128);
-    for (const [px, pz, rr] of [[116, -34, 3]]) { const r = mesh(new T.RingGeometry(1.7, 2.3, 10), 0x4a3a2a, X + px, .06, pz); r.rotation.x = -1.5708; }
+  if (BLD.op) return; BLD.op = 1; const cb = CB(); if (!cb) FB.moerser = true;
+  if (!cb) {
+    stat(() => {
+      box(5, 1.4, 5, 0x6a4a2a, X + 132, .7, -67, 0, 0, woodTex); box(5.4, .12, 5.4, 0x4a3a2a, X + 132, 1.45, -67);
+      box(5, .45, 1, 0x6a4a2a, X + 132, .22, -63); box(5, .9, 1, 0x6a4a2a, X + 132, .45, -64);
+      for (const sx of [-2.3, 2.3]) cp(.08, .08, 2, 0x4a3018, X + 132 + sx, 2.5, -69.3); box(5.2, .08, 1.4, 0x3a3028, X + 132, 3.6, -69.2);
+      box(3.4, .9, .08, 0xc9a23a, X + 132, 1.9, -69.5).material.map = plate('BEOBACHTUNGSPOSTEN', '#2a2e34', '#c9a23a', 512, 128);
+      const r = mesh(new T.RingGeometry(1.7, 2.3, 10), 0x4a3a2a, X + 116, .06, -34); r.rotation.x = -1.5708;
+    });
+    obstB.push({ x: X + 132, z: -67, hw: 2.5, hd: 2.5, h: 1.4, step: true }, { x: X + 132, z: -64, hw: 2.5, hd: .5, h: .9, step: true }, { x: X + 132, z: -63, hw: 2.5, hd: .5, h: .45, step: true });
+  }
+  stat(() => {   /* zona de impacto (siempre nuestra) */
     const ring = mesh(new T.RingGeometry(8, 9.4, 24), 0xc02020, X + TGT[0], .08, TGT[1]); ring.rotation.x = -1.5708;
     for (const a of [0, 1.57, 3.14, 4.71]) { cp(.05, .05, 3, 0x6a6a6a, X + TGT[0] + Math.cos(a) * 9, 1.5, TGT[1] + Math.sin(a) * 9); box(.9, .6, .04, 0xc02020, X + TGT[0] + Math.cos(a) * 9 + .5, 2.8, TGT[1] + Math.sin(a) * 9); }
   });
-  obstB.push({ x: X + 132, z: -67, hw: 2.5, hd: 2.5, h: 1.4, step: true }, { x: X + 132, z: -64, hw: 2.5, hd: .5, h: .9, step: true }, { x: X + 132, z: -63, hw: 2.5, hd: .5, h: .45, step: true });
 }
 E.reg({ id: 'moerser',
   enter(c) {
-    buildOP(); c.s.pit = mkMortar(); c.s.pit.position.set(X + 116, 0, -34); c.s.pit.rotation.y = Math.PI; scene.add(c.s.pit); track(c, c.s.pit);
-    for (const [dx, dz] of [[-1.4, 0], [1.4, .3]]) { const n = npc11(X + 116 + dx, -34 + dz, { act: 'crouch', hat: 'helm', hatC: CAMP.helm, tab: 0x9a3a22 }); n.keep = 1; n.look = [X + 116, -60]; track(c, { _npc: n }); }
-    c.s.kov = inst(c, 'kovac', 129.6, -64.5); c.s.fun = inst(c, 'funker', 134.4, -65); c.s.fun.look = [X + 132, -64];
+    buildOP(); const mp = cpos('mortero', [X + 116, -34]), op = OPC(); c.s.mp = mp; c.s.op = op;
+    if (CB()) c.s.pit = { position: { x: mp[0], z: mp[1] } }; else { c.s.pit = mkMortar(); c.s.pit.position.set(mp[0], 0, mp[1]); c.s.pit.rotation.y = Math.PI; scene.add(c.s.pit); track(c, c.s.pit); }
+    for (const [dx, dz] of [[-1.4, 0], [1.4, .3]]) { const n = npc11(mp[0] + dx, mp[1] + dz, { act: 'crouch', hat: 'helm', hatC: CAMP.helm, tab: 0x9a3a22 }); n.keep = 1; n.look = [mp[0], mp[1] - 26]; track(c, { _npc: n }); }
+    c.s.kov = inst(c, 'kovac', op[0] - X - 2.4, op[1] + 2.5); c.s.fun = inst(c, 'funker', op[0] - X + 2.4, op[1] + 2); c.s.fun.look = [op[0], op[1] + 3];
     c.s.shots = 0; c.s.bias = [0, (R() < .5 ? -1 : 1) * 42]; c.s.corr = 0; c.s.zoom = false;
     const b = ui('eis-bino', 'PRISMÁTICOS', 'right:150px;bottom:230px;padding:14px 12px;background:rgba(40,40,44,.85);border:2px solid #c9a23a;border-radius:10px;touch-action:manipulation'); press(b, () => { c.s.zoom = !c.s.zoom; });
     const r = ui('eis-ret', '', 'left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border:2px solid rgba(240,230,190,.7);border-radius:50%;pointer-events:none');
-    sayIds(['eis_m01']); goal(c, 'Vb · Subí al Beobachtungsposten', 132, -64);
+    sayIds(['eis_m01']); goal(c, 'Vb · Subí al Beobachtungsposten', op[0] - X, op[1] + 3);
   },
   tick(c, dt) {
-    look(c.s.kov); const near = E.near(X + 132, -67, 5), b = document.getElementById('eis-bino'), r = document.getElementById('eis-ret');
+    look(c.s.kov); const near = E.near(c.s.op[0], c.s.op[1], 5), b = document.getElementById('eis-bino'), r = document.getElementById('eis-ret');
     if (b) b.style.display = near ? 'block' : 'none'; const z = c.s.zoom && near; if (r) r.style.display = z ? 'block' : 'none';
     const f = z ? 24 : 65; if (Math.abs(cam.fov - f) > .2 && (z || c.s.zoomed)) { cam.fov += (f - cam.fov) * Math.min(1, dt * 8); cam.updateProjectionMatrix(); } c.s.zoomed = z || Math.abs(cam.fov - 65) > .5;
     if (c.st === 0) { if (near) { c.step(1); sayIds(['eis_m02']); } }
@@ -678,7 +687,7 @@ E.reg({ id: 'moerser',
     else if (c.st === 3 && idle()) { if (c.s.corr <= 2) { bonus.gran = 1; E.stats(c).sec = true; P.grenades += 1; feed('★ ≤ 2 correcciones: +1 granada'); } c.finish(); }
   },
   works(c) {
-    if (c.st !== 1 || !E.near(X + 132, -67, 5)) return [];
+    if (c.st !== 1 || !E.near(c.s.op[0], c.s.op[1], 5)) return [];
     return [{ x: pp_().x, z: pp_().z, r: 9, dur: .6, lbl: 'Marcar el blanco', fn: () => mark(c) }];
   },
   leave(c) { cam.fov = 65; cam.updateProjectionMatrix(); for (const id of ['eis-bino', 'eis-ret']) { const e = document.getElementById(id); if (e) e.style.display = 'none'; } cleanup(c); }
@@ -715,7 +724,7 @@ function makeVeh(id, z) {
 }
 function buildPanzer() {
   if (BLD.panzer) return; BLD.panzer = 1;
-  if (!(Mo('campo') && Mo('campo').buildings && BLD.campoB)) stat(() => {
+  if (!CB()) stat(() => {
     box(26, .06, 60, 0x6a6050, X + 171, .03, -34); box(8, .04, 38, 0x7a7060, X + 160, .03, 15);
     box(.5, 6.5, 50, 0x4a4e52, X + 198.5, 3.25, -34); box(14, .3, 52, 0x3a3e42, X + 192, 6.6, -34); for (const sz of [-8, -34, -60]) cp(.18, .18, 6.5, 0x4a4e52, X + 185.5, 3.25, sz);
     box(4.5, .9, .08, 0xc9a23a, X + 160, 3.2, -7).material.map = plate('PANZERPARK\nPanzerwerk · acero', '#2a2e34', '#c9a23a', 512, 128); cp(.08, .08, 3, 0x4a3018, X + 160, 1.5, -7);
@@ -771,7 +780,7 @@ function mkHorseRider(coat, rider) {
 }
 const RD = { ph: 0, riders: [], mount: null, built: false };
 function buildPicadero() {
-  if (BLD.pic) return; BLD.pic = 1; FB.reiter = true;
+  if (BLD.pic) return; BLD.pic = 1; if (CB()) return; FB.reiter = true;
   stat(() => {
     const cx = X + RC[0], cz = RC[1], W = 36, D = 30;
     for (const s of [-1, 1]) { for (const rail of [.5, 1.0]) { box(W, .08, .1, 0x6a4a2a, cx, rail, cz + s * D / 2); } }
@@ -838,7 +847,7 @@ function mkPracticeDraco() {
   return D;
 }
 function buildFlak() {
-  if (BLD.flak) return; BLD.flak = 1; FB.draken = true;
+  if (BLD.flak) return; BLD.flak = 1; if (CB()) return; FB.draken = true;
   stat(() => {
     box(16, 3.2, 12, 0x8a8a7a, X - 165, 1.6, -60, 0, 0, woodTex); box(17, .4, 13, 0x3a4048, X - 165, 3.4, -60); box(5, 2.4, .2, 0x2a2e34, X - 165, 1.2, -53.9); cp(.07, .07, 8, 0x6a6a6a, X - 153, 4, -60);
     box(3.6, .8, .08, 0xc9a23a, X - 165, 3.2, -53.8).material.map = plate('LUFTSTÜTZPUNKT\nDrachenhorst', '#2a2e34', '#c9a23a', 512, 128);
