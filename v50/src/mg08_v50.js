@@ -50,8 +50,8 @@
     const L = (o) => new T.MeshLambertMaterial(o);
     MT = {
       steel: L({ color: 0x9aa3a8, map: steelTex }), steelLt: L({ color: 0xd0d6da, map: steelTex }), plate: L({ color: 0xb4bcc2, map: plateTex, side: T.DoubleSide }),
-      brass: L({ color: 0xc09a3c, emissive: 0x2a1e06 }), wood: L({ color: 0xd8b088, map: woodTex }), rub: L({ color: 0x3a3e32 }), dark: L({ color: 0x07080a }),
-      cloth: L({ color: 0xcfcab0, map: clothTex }), tip: L({ color: 0x8a5a38 }), box: L({ map: boxTex, color: 0xffffff }), glove: L({ color: 0x4a4636 }), sleeve: L({ color: 0x55604a }),
+      brass: L({ color: 0x8c6c2a }), wood: L({ color: 0xa8886a, map: woodTex }), rub: L({ color: 0x3a3e32 }), dark: L({ color: 0x07080a }),
+      cloth: L({ color: 0xcfcab0, map: clothTex }), tip: L({ color: 0x8a5a38 }), box: L({ map: boxTex, color: 0xa89878 }), glove: L({ color: 0x4a4636 }), sleeve: L({ color: 0x55604a }),
       flash: null
     };
     return MT;
@@ -59,7 +59,8 @@
 
   /* ------------------------------------------------------------------ fusión de geometría por material */
   const _m = new T.Matrix4(), _q = new T.Quaternion(), _e = new T.Euler(), _v = new T.Vector3(), _s = new T.Vector3(), _n3 = new T.Matrix3(), _w = new T.Vector3();
-  const Bk = () => ({ p: [], n: [], u: [], i: [] });
+  let CC = null;
+  const Bk = () => ({ p: [], n: [], u: [], i: [], c: [] });
   function put(bk, geo, x, y, z, rx, ry, rz, sx, sy, sz) {
     _e.set(rx || 0, ry || 0, rz || 0, 'YXZ'); _q.setFromEuler(_e); _v.set(x || 0, y || 0, z || 0); _s.set(sx === undefined ? 1 : sx, sy === undefined ? 1 : sy, sz === undefined ? 1 : sz);
     _m.compose(_v, _q, _s); _n3.getNormalMatrix(_m);
@@ -67,13 +68,14 @@
     for (let i = 0; i < pa.count; i++) {
       _w.fromBufferAttribute(pa, i).applyMatrix4(_m); bk.p.push(_w.x, _w.y, _w.z);
       _w.fromBufferAttribute(na, i).applyMatrix3(_n3).normalize(); bk.n.push(_w.x, _w.y, _w.z);
-      bk.u.push(ua ? ua.getX(i) : 0, ua ? ua.getY(i) : 0);
+      bk.u.push(ua ? ua.getX(i) : 0, ua ? ua.getY(i) : 0); if (CC) bk.c.push(CC[0], CC[1], CC[2]);
     }
     if (geo.index) for (let i = 0; i < geo.index.count; i++) bk.i.push(geo.index.getX(i) + base); else for (let i = 0; i < pa.count; i++) bk.i.push(base + i);
   }
   function geoOf(bk) {
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(bk.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(bk.n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(bk.u, 2));
+    if (bk.c.length) g.setAttribute('color', new T.Float32BufferAttribute(bk.c, 3));
     g.setIndex(bk.i); g.computeBoundingSphere(); return g;
   }
   /* primitivas cacheadas (caja unitaria, cilindros por (segmentos, r2/r1)) */
@@ -132,8 +134,8 @@
     box(gs, .06, .06, .1, 0, -.15, -.3);                                            /* orejeta de elevación */
     cylX(gs, .02, .1, 0, -.18, -.3, 6);
     /* alza de cuadrante: base, hoja alta plegable, cursor y tambor */
-    box(gs, .075, .05, .08, 0, .17, -.1); box(gs, .03, .21, .014, 0, .29, -.115, -.12, 0, 0);
-    box(gs, .06, .035, .03, 0, .31, -.12); box(gs, .012, .012, .03, 0, .43, -.135);
+    box(gs, .075, .05, .08, 0, .17, -.1); box(gs, .03, .15, .014, 0, .25, -.115, -.12, 0, 0);
+    box(gs, .06, .03, .03, 0, .27, -.12); box(gs, .014, .02, .03, 0, .335, -.13);
     cylX(gb, .02, .09, 0, .2, -.07, 8);
     /* punto de mira en la boca de la camisa, con orejas */
     box(gs, .05, .03, .06, 0, .085, 1.22); box(gs, .008, .05, .016, 0, .12, 1.22); for (const s of [-1, 1]) box(gs, .008, .06, .03, s * .028, .115, 1.22);
@@ -172,10 +174,10 @@
     /* camisa de agua (material propio por instancia: calentamiento) */
     TPLX.jacket = new T.CylinderGeometry(.075, .075, 1.1, 28, 1); TPLX.jacket.rotateX(PI / 2); TPLX.jacket.translate(0, 0, .75);
     /* escudo: chapa con esquinas biseladas, ventana de puntería y abertura para la camisa */
-    const sh = new T.Shape(), W = .5, H0 = -.37, H1 = .58, c = .13;
+    const sh = new T.Shape(), W = .5, H0 = -.27, H1 = .68, c = .13;
     sh.moveTo(-W + c, H0); sh.lineTo(W - c * .4, H0); sh.lineTo(W, H0 + c * .4); sh.lineTo(W, H1 - c); sh.lineTo(W - c, H1); sh.lineTo(-W + c * .5, H1); sh.lineTo(-W, H1 - c * .5); sh.lineTo(-W, H0 + c); sh.closePath();
-    const h1 = new T.Path(); h1.moveTo(-.16, -.2); h1.lineTo(-.16, .27); h1.lineTo(.16, .27); h1.lineTo(.16, -.2); h1.closePath();
-    const h2 = new T.Path(); h2.moveTo(-.085, .34); h2.lineTo(-.085, .46); h2.lineTo(.085, .46); h2.lineTo(.085, .34); h2.closePath();
+    const h1 = new T.Path(); h1.moveTo(-.12, -.2); h1.lineTo(-.12, .2); h1.lineTo(.12, .2); h1.lineTo(.12, -.2); h1.closePath();
+    const h2 = new T.Path(); h2.moveTo(-.08, .3); h2.lineTo(-.08, .42); h2.lineTo(.08, .42); h2.lineTo(.08, .3); h2.closePath();
     sh.holes.push(h1, h2);
     TPLX.shield = new T.ExtrudeGeometry(sh, { depth: .035, bevelEnabled: false }); TPLX.shield.translate(0, 0, -.0175);
     /* piezas animadas pequeñas */
@@ -200,7 +202,7 @@
   const SHIELD_LV_OFF = { 18: 1 };                               /* nidos antiaéreos: sin escudo (apuntan alto) */
   function dress(o) {
     const M = mats(), G = template(), g = o.g, bar = o.bar;
-    for (const grp of [g, bar]) while (grp.children.length) grp.remove(grp.children[0]);
+    while (g.children.length) g.remove(g.children[0]); while (bar.children.length) bar.remove(bar.children[0]); g.add(bar);
     const mk = (geo, mat, par, x, y, z) => { const m = new T.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); (par || bar).add(m); return m; };
     const sm = {};
     /* montaje */
@@ -210,7 +212,7 @@
     const lid = new T.Mesh(G.boxLid, M.wood); lid.position.set(.43, .73, .04 - .26); g.add(lid); sm.lid = lid;
     mk(G.coil, M.brass, g, .43, .731, .04);
     const shield = new T.Group(); shield.position.set(0, 1.15, .42); shield.rotation.x = -.12; g.add(shield);
-    const shm = new T.Mesh(G.shield, M.plate); shm.position.y = 1.15 - 1.15 + .105; shield.add(shm);
+    const shm = new T.Mesh(G.shield, M.plate); shm.position.y = 0; shield.add(shm);
     sm.shield = shield; shield.visible = !SHIELD_LV_OFF[o.lv];
     const rod = new T.Mesh(G.rod, M.steelLt); rod.position.set(0, .74, -.32); g.add(rod); sm.rod = rod;
     const wheel = new T.Mesh(G.wheel, M.steelLt); wheel.position.set(.075, .74, -.32); g.add(wheel); sm.wheel = wheel;
@@ -277,5 +279,350 @@
   };
   window.mkMG08 = mkMG08;
 
-  window.MG50 = { v: 50, ST, mats, template, dress, setBolt, setRod };
+
+  /* ================================================================== ANIMACIÓN DE INSTANCIAS */
+  const V3 = () => new T.Vector3();
+  const w0 = V3(), w1 = V3(), w2 = V3(), w3 = V3();
+  const GL = ['b', .13, -.01, -.58], GR = ['b', -.13, -.01, -.58];
+  const KEYL = [[0, GL], [.08, ['b', .24, .2, -.02]], [.14, ['b', .25, .07, 0]], [.3, ['b', .27, -.35, .03]], [.38, ['m', .43, .9, .05]], [.46, ['m', .43, .82, .05]], [.56, ['m', .43, .9, .04]],
+    [.7, ['b', .26, .1, .02]], [.8, ['b', .22, .2, 0]], [.9, ['b', .22, .2, -.1]], [1, GL]];
+  const KEYR = [[0, GR], [.8, GR], [.84, ['b', -.15, .04, -.13]], [.9, ['b', -.27, .04, -.255]], [.95, ['b', -.15, .04, -.13]], [1, GR]];
+  const KEYLD = [[0, ['b', .27, -.2, .03]], [.12, ['b', .27, -.2, .03]], [.3, ['b', .27, -.35, .03]], [.38, ['m', .43, .9, .05]], [.46, ['m', .43, .82, .05]], [.56, ['m', .43, .9, .04]], [.7, ['b', .26, .1, .02]], [.8, ['b', .24, .12, .02]], [.9, ['b', .27, -.2, .03]], [1, ['b', .27, -.2, .03]]];
+  const KEYLDR = [[0, ['m', .43, .84, .1]], [1, ['m', .43, .84, .1]]];
+  function kpos(o, k, out) { (k[0] === 'b' ? o.bar : o.g).updateWorldMatrix(true, false); (k[0] === 'b' ? o.bar : o.g).localToWorld(out.set(k[1], k[2], k[3])); return out; }
+  function path(o, keys, u, out) {
+    let i = 0; while (i < keys.length - 2 && u > keys[i + 1][0]) i++;
+    const a = keys[i], b = keys[i + 1], t = sst((u - a[0]) / Math.max(1e-4, b[0] - a[0]));
+    kpos(o, a[1], w2); kpos(o, b[1], w3); return out.copy(w2).lerp(w3, t);
+  }
+  const rl = {
+    cover: u => u < .1 ? u / .1 : u < .72 ? 1 : u < .82 ? 1 - (u - .72) / .1 : 0,
+    lid: u => u < .3 ? 0 : u < .38 ? (u - .3) / .08 : u < .62 ? 1 : u < .7 ? 1 - (u - .62) / .08 : 0,
+    handle: u => u < .84 ? 0 : u < .9 ? (u - .84) / .06 : u < .95 ? 1 - (u - .9) / .05 : 0,
+    belt: u => u < .2 || u > .55
+  };
+  /* progreso de recarga: jugador (M.rl, TRL) o NPC (st.rlN) */
+  function rlU(o) {
+    const st = o.mg50;
+    if (typeof curMG !== 'undefined' && curMG === o && P.mg && o.rl > 0) return cl(1 - o.rl / (st.rlDur || 3.2), 0, 1);
+    if (st.rlN > 0) return cl(1 - st.rlN / TRL, 0, 1);
+    return -1;
+  }
+  /* casquillos (pool) */
+  const CAS = []; let casI = 0;
+  function initCas() {
+    if (CAS.length) return; const G = template(), M = mats();
+    for (let i = 0; i < 20; i++) { const m = new T.Mesh(G.cas, M.brass); m.visible = false; scene.add(m); CAS.push({ m, vx: 0, vy: 0, vz: 0, t: 0, on: false }); }
+  }
+  function eject(o) {
+    initCas(); const c = CAS[casI]; casI = (casI + 1) % CAS.length; o.bar.updateWorldMatrix(true, false);
+    o.bar.localToWorld(w0.set(-.12, .06, -.1)); c.m.position.copy(w0); c.m.visible = true; c.on = true; c.t = 0;
+    w1.set(-1, .5, -.2).transformDirection(o.bar.matrixWorld); c.vx = w1.x * (1.5 + rnd()) + (rnd() - .5); c.vy = 1.5 + rnd() * 1.2; c.vz = w1.z * (1.5 + rnd()) + (rnd() - .5);
+    c.m.rotation.set(rnd() * 6, rnd() * 6, rnd() * 6);
+  }
+  function tickCas(dt) {
+    for (const c of CAS) if (c.on) {
+      c.t += dt; c.vy -= 9.8 * dt; const p = c.m.position; p.x += c.vx * dt; p.y += c.vy * dt; p.z += c.vz * dt; c.m.rotation.x += dt * 14;
+      if (p.y < .03) { p.y = .03; c.vy *= -.35; c.vx *= .5; c.vz *= .5; }
+      if (c.t > 2.2) { c.on = false; c.m.visible = false; }
+    }
+  }
+  function muzzleW(o, out) { o.bar.updateWorldMatrix(true, false); return o.bar.localToWorld(out.copy(o.muzzle)); }
+  function flashOf(o) {
+    const st = o.mg50; if (st.fl) return st.fl; const G = template();
+    const m = new T.Mesh(G.flash, new T.MeshBasicMaterial({ color: 0xffc060, transparent: true, opacity: .9, blending: T.AdditiveBlending, depthWrite: false }));
+    m.position.copy(o.muzzle); m.visible = false; o.bar.add(m); st.fl = m; return m;
+  }
+  const nearCam = o => hyp(o.x - cam.position.x, o.z - cam.position.z) < 70;
+  /* un disparo (jugador o NPC): retroceso, cerrojo, cinta, casquillo, fogonazo, humo */
+  function onShot(o, ply) {
+    const st = o.mg50; st.k = 1; st.adv++; ST.shots++;
+    if (!ply && !(st.k0 > 0)) { }
+    if (!nearCam(o) && !ply) return;
+    eject(o); const f = flashOf(o); f.visible = true; f.scale.setScalar(.7 + rnd() * .6); f.rotation.z = rnd() * 6; st.flashT = .045;
+    if (rnd() < .4) { muzzleW(o, w1); smoke(w1.x, w1.y, w1.z, .22, .5, 0xb8b8b4, .5, .22); }
+    o.bar.position.z = -.06; st.hz = rnd();
+  }
+  function tickInst(o, dt) {
+    const st = o.mg50, sm = st.sm; if (st.rest === undefined) st.rest = o.g.rotation.y;
+    if (o.belt === undefined) { o.belt = 250; o.heat = 0; }
+    st.k *= Math.exp(-dt * 11); if (st.k < .01) st.k = 0;
+    if (st.flashT > 0) { st.flashT -= dt; if (st.flashT <= 0 && st.fl) st.fl.visible = false; }
+    const using = typeof curMG !== 'undefined' && curMG === o && P.mg;
+    /* enfriado de las MG que no usa el jugador (la lógica existente solo enfría la propia) */
+    if (!using) { o.heat = Math.max(0, o.heat - (o.oh > 0 ? .3 : .18) * dt); if (o.oh > 0) { o.oh -= dt; if (o.oh <= 0) o.heat = 0; } if (o.bar.position.z < 0) o.bar.position.z *= Math.exp(-dt * 12); if (o.bar.position.z > -.002) o.bar.position.z = 0; }
+    const bv = st.k > .02 ? st.k : 0; if (bv !== st.bolt || bv) { st.bolt = bv; setBolt(o, bv); }
+    st.advD += (st.adv * template().PITCH - st.advD) * Math.min(1, dt * 28); sm.belt.position.y = -.03 + (st.advD % template().PITCH);
+    /* recarga */
+    const u = rlU(o);
+    let cv = 0, ld = 0, hd = 0, bt = true;
+    if (u >= 0) { cv = rl.cover(u); ld = rl.lid(u); hd = rl.handle(u); bt = rl.belt(u); if (hd > .9 && !st.hk) { st.hk = 1; st.k = 1; if (typeof snd === 'function') try { snd(500, .05, 'square', .05); } catch (e) { } } if (hd < .1) st.hk = 0; if (u < .32 && !st.sc) { st.sc = 1; try { snd(180, .06, 'square', .04); } catch (e) { } } if (u > .9) st.sc = 0; }
+    else if (o.rl > 0 && !using) bt = false;
+    st.cover += (cv - st.cover) * Math.min(1, dt * 14); st.lidA += (ld - st.lidA) * Math.min(1, dt * 14); st.handle += (hd - st.handle) * Math.min(1, dt * 20);
+    sm.cov.rotation.z = -st.cover * 1.45; sm.lid.rotation.x = -st.lidA * 1.3; sm.hnd.rotation.y = -st.handle * 1.3;
+    sm.belt.visible = bt && (o.belt > 0 || u >= 0);
+    /* calor y vapor de la camisa */
+    const hh = Math.max(0, (o.heat || 0) - .35) / .65; sm.jm.emissive.setRGB(hh * .5, hh * .12, 0);
+    if ((o.heat || 0) > .55 || o.oh > 0) { st.steamT -= dt; if (st.steamT <= 0) { st.steamT = (o.oh > 0 ? .08 : .16); o.bar.updateWorldMatrix(true, false); o.bar.localToWorld(w0.set(0, .09, .95)); smoke(w0.x, w0.y, w0.z, .22 + hh * .3, .6, 0xeef2f4, .9, .3); } }
+    setRod(o);
+    if (st.k > .05 && (using || st.k0)) { o.bar.position.x = (rnd() - .5) * .006 * st.k; o.bar.position.y = 1.15 + (rnd() - .5) * .005 * st.k; } else { o.bar.position.x = 0; o.bar.position.y = 1.15; }
+  }
+
+  /* ================================================================== JUGADOR */
+  let inFire = null;
+  const _mfx = muzzleFX;
+  muzzleFX = function (o, v, big) { if (inFire) { o = muzzleW(inFire, w0).clone(); } return _mfx.call(this, o, v, big); };
+  const _mgF = mgFire;
+  mgFire = function () {
+    const M = typeof curMG !== 'undefined' ? curMG : null;
+    if (!M || !M.mg50 || !P.mg || level === 7) return _mgF.apply(this, arguments);
+    const n0 = bullets.length, rl0 = M.rl, st = M.mg50; inFire = M;
+    try { _mgF.apply(this, arguments); } finally { inFire = null; }
+    if (M.rl > 0 && !(rl0 > 0) && M.rl === 3.2) { M.rl = TRL; st.rlDur = TRL; }
+    if (bullets.length > n0) {
+      cam.getWorldDirection(dv); w3.copy(cam.position).addScaledVector(dv, 120); muzzleW(M, w0);
+      for (let i = n0; i < bullets.length; i++) {
+        const b = bullets[i], sp = b.v.length(); w1.copy(b.v).normalize().sub(dv).multiplyScalar(120);   /* dispersión original */
+        w2.copy(w3).add(w1).sub(w0).normalize().multiplyScalar(sp); b.v.copy(w2); b.m.position.copy(w0); b.m.lookAt(w1.copy(w0).add(w2));
+      }
+      onShot(M, true); M.bar.position.z = -.08;
+    }
+  };
+  /* recarga manual de la cinta (botón REC) mientras se usa la MG */
+  if (typeof reload === 'function') {
+    const _rl = reload;
+    reload = function () { const M = typeof curMG !== 'undefined' ? curMG : null; if (P.mg && M && M.mg50 && level !== 7 && level !== 12) { if (!(M.rl > 0) && M.belt < 250) { M.rl = TRL; M.mg50.rlDur = TRL; if (typeof say === 'function') say('Recargando cinta…', 1.5); } return; } return _rl.apply(this, arguments); };
+  }
+  const SH_L = V3(.45, -.6, -1.6), SH_R = V3(-.45, -.6, -1.6);
+  function playerTick(o, dt) {
+    const st = o.mg50;
+    if (o.y0 === undefined) {
+      const th = yaw + PI, d = angd(th, st.rest), lim = st.lim;
+      if (Math.abs(d) > lim) yaw = st.rest + cl(d, -lim, lim) - PI;
+      pitch = cl(pitch, -st.elUp, st.elDn);
+    }
+    o.g.rotation.y = Math.atan2(-sin(yaw), -cos(yaw)); o.bar.rotation.x = pitch;
+    o.g.updateMatrixWorld(true);
+    const hands = st.sm.hands, using1 = typeof fpv !== 'undefined' && fpv;
+    hands.visible = using1; st.sm.shield.visible = using1 ? false : !SHIELD_LV_OFF[o.lv];
+    if (hands.visible) {
+      const u = rlU(o); const hl = w0, hr = w1;
+      if (u >= 0) { path(o, KEYL, u, hl); path(o, KEYR, u, hr); } else { kpos(o, GL, hl); kpos(o, GR, hr); }
+      const j = st.k * .012; hl.x += (rnd() - .5) * j; hl.y += (rnd() - .5) * j; hr.y += (rnd() - .5) * j;
+      o.bar.worldToLocal(hl); o.bar.worldToLocal(hr);
+      st.sm.hL.position.copy(hl); st.sm.hR.position.copy(hr);
+      for (const [h, a, S] of [[st.sm.hL, st.sm.aL, SH_L], [st.sm.hR, st.sm.aR, SH_R]]) { a.position.copy(h.position); o.bar.localToWorld(w2.copy(S)); a.lookAt(w2); a.scale.z = h.position.distanceTo(S); }
+    }
+    if (using1 && playing && !(L9.cine)) {
+      o.bar.updateWorldMatrix(true, false); o.bar.localToWorld(w0.set(0, .39, -.9));
+      const k = st.k, jx = (rnd() - .5) * .004 * k, jy = (rnd() - .5) * .004 * k;
+      cam.position.set(w0.x + jx, w0.y + jy, w0.z + jx);
+      const cp = cos(pitch + (rnd() - .5) * .004 * k);
+      cam.lookAt(cam.position.x - sin(yaw) * cp, cam.position.y - sin(pitch), cam.position.z - cos(yaw) * cp);
+    }
+  }
+  /* la 1.ª persona de vGAI (viewmodel) queda apagada: el arma real y las manos del modelo la reemplazan */
+  function lockVM() {
+    try {
+      const r = VM32 && VM32.R && VM32.R.MG && VM32.R.MG.root; if (r && !r.__mg50) { r.__mg50 = 1; Object.defineProperty(r, 'visible', { get: () => false, set: () => { }, configurable: true }); }
+    } catch (e) { }
+  }
+
+  /* ================================================================== SERVIDORES NPC */
+  /* funda + pistola: geometría con colores de vértice, una por facción; material propio por soldado */
+  const EQG = {};
+  function eqGeo(fac) {
+    if (EQG[fac]) return EQG[fac]; const lea = fac === 'E' ? [.1, .1, .11] : [.33, .2, .1], wd = [.25, .15, .08], st = [.08, .08, .09];
+    const h = Bk(); CC = lea; box(h, .085, .2, .15, 0, -.1, 0); box(h, .09, .035, .16, 0, .0, 0); box(h, .02, .17, .02, .045, -.1, .075); CC = [lea[0] * .6, lea[1] * .6, lea[2] * .6]; box(h, .09, .1, .03, 0, -.02, .09);
+    const pi = Bk(); CC = wd; box(pi, .03, .09, .05, 0, .09, -.02, -.25, 0, 0); CC = st; box(pi, .032, .035, .1, 0, .13, .01);
+    const pd = Bk(); CC = wd; box(pd, .032, .045, .09, 0, 0, 0, .0, 0, 0); box(pd, .03, .09, .04, 0, -.01, -.03, .0, 0, 0); CC = st; box(pd, .03, .045, .2, 0, -.12, .0);
+    /* orientación en mano: cañón hacia -y del marcador de mano */
+    const pd2 = Bk(); CC = wd; box(pd2, .036, .05, .09, 0, .02, -.02); CC = st; box(pd2, .03, .18, .045, 0, -.1, .0); box(pd2, .016, .03, .03, 0, -.2, .0);
+    CC = null; return EQG[fac] = { hol: geoOf(h), pin: geoOf(pi), pis: geoOf(pd2) };
+  }
+  function equip(n) {
+    if (n.mg50eq) return n.mg50eq; const u = n.u; if (!u || !u.b || !u.mR) return null;
+    const fac = String(n.v32k || '').charAt(0) === 'E' ? 'E' : 'V', G = eqGeo(fac);
+    const mat = () => new T.MeshLambertMaterial({ vertexColors: true });
+    const m1 = mat(), hol = new T.Mesh(G.hol, m1); hol.position.set(-.31, .02, .04); u.b.add(hol);
+    const pin = new T.Mesh(G.pin, m1); pin.position.set(-.31, .02, .04); u.b.add(pin);
+    const pis = new T.Mesh(G.pis, mat()); pis.visible = false; u.mR.add(pis);
+    n.pis = pis; n.mg50eq = { hol, pin, pis, fac }; return n.mg50eq;
+  }
+  /* IK de 2 huesos para un brazo (marco del pecho) */
+  const A1 = .36, A2 = .42, UY = V3(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), vS = V3(), vD = V3(), vP = V3(), vE = V3(), vH = V3(), vX = V3();
+  UY.set(0, -1, 0);
+  function ik(n, side, tw, rise) {
+    const u = n.u, arm = side === 'L' ? u.aL : u.aR, el = side === 'L' ? u.eL : u.eR, ch = u.ch;
+    vH.copy(tw); ch.worldToLocal(vH); vS.copy(arm.position); vD.subVectors(vH, vS); let D = vD.length(); const mx = (A1 + A2) * .995; if (D > mx) { D = mx; } if (D < .12) D = .12;
+    vD.normalize(); const x = (D * D + A1 * A1 - A2 * A2) / (2 * D), h = Math.sqrt(Math.max(0, A1 * A1 - x * x));
+    vP.set(side === 'L' ? .7 : -.7, -.8 + (rise || 0), -.4); vP.addScaledVector(vD, -vP.dot(vD)).normalize();
+    vE.copy(vS).addScaledVector(vD, x).addScaledVector(vP, h);
+    vX.copy(vE).sub(vS).normalize(); q1.setFromUnitVectors(UY, vX); arm.quaternion.copy(q1);
+    vX.copy(vS).addScaledVector(vD, D).sub(vE).normalize(); q2.setFromUnitVectors(UY, vX); el.quaternion.copy(q1.clone().invert().multiply(q2));
+  }
+  function releaseOp(n) {
+    if (!n.mg50on) return; n.mg50on = false; const u = n.u; u.l1.position.y = u.l2.position.y = .8; u.hd.rotation.z = 0;
+    const e = n.mg50eq; if (e) { e.pin.visible = true; e.pis.visible = false; }
+  }
+  const CREW = new Map();
+  function scan(dt) {
+    CREW.clear(); const list = typeof NPC11 !== 'undefined' ? NPC11 : [];
+    for (const n of list) {
+      if (n.lv !== level || !n.g.visible) { if (n.mg50on) releaseOp(n); continue; }
+      let M = null, role = null;
+      if (n.mgM && n.mgM.mg50) { M = n.mgM; role = 'op'; }
+      else if (n.gmg && n.gmg.mg50 && n.gr === 'mg') { M = n.gmg; role = n.act === 'mgload' ? 'ld' : 'op'; }
+      else if (n.mgOp18 && n.mgOp18.mg50) { M = n.mgOp18; role = 'op'; }
+      else if (n.mg50x && n.mg50x.mg50) { M = n.mg50x; role = n.mg50role || 'op'; }
+      const dead = n.dead17 || n.down17 || (n.hp !== undefined && n.hp <= 0);
+      if (!M || dead) { if (n.mg50op) { n.mg50op = null; releaseOp(n); } continue; }
+      equip(n); if (n.rif) n.rif.visible = false; if (n.grip) n.grip.visible = false;
+      const c = n.mg50op && n.mg50op.M === M ? n.mg50op : (n.mg50op = { M, role, mode: 'idle', pt: 0, tg: null });
+      c.role = role; c.dt = dt; const e = CREW.get(M) || (CREW.set(M, {}), CREW.get(M)); if (role === 'op') e.op = n; else e.ld = n; c.e = e;
+    }
+    ST.ops = 0;
+    for (const [M, e] of CREW) {
+      const st = M.mg50, r = M.g.rotation.y, playerOn = P.mg && curMG === M;
+      if (e.op && !playerOn) {
+        const n = e.op, c = n.mg50op, p = n.g.position, px = M.x - sin(r) * 1.2, pz = M.z - cos(r) * 1.2;
+        if (hyp(p.x - px, p.z - pz) < 1.25) {            /* en el puesto: se acomoda detrás del afuste */
+          const k = Math.min(1, dt * 6); p.x += (px - p.x) * k; p.z += (pz - p.z) * k; n.g.rotation.y = r; n.f = r; n.vx = n.vz = 0; if (n.post18) { n.post18[0] = px; n.post18[1] = pz; }
+          c.on = true; n.mg50on = true; ST.ops++;
+        } else c.on = false;
+        /* objetivo: apuntar el cañón en elevación (la travesía ya la mueve la lógica existente) */
+        const tg = n.tg && n.tg.hp > 0 && enemies.includes(n.tg) ? n.tg : null; c.tg = tg;
+        const want = tg ? -Math.atan2((tg.g.position.y + 1.1) - ((M.y || 0) + 1.25), Math.max(4, hyp(tg.g.position.x - M.x, tg.g.position.z - M.z))) : 0;
+        M.bar.rotation.x += (cl(want, -.5, .25) - M.bar.rotation.x) * Math.min(1, dt * 3);
+        /* recarga de cinta */
+        if (st.rlN > 0) { st.rlN -= dt; if (st.rlN <= 0) { M.belt = 250; M.heat = 0; } n.mc = Math.max(n.mc || 0, .25); }
+        else if (M.belt <= 0) { st.rlN = TRL; }
+        if (M.oh > 0) n.mc = Math.max(n.mc || 0, .25);
+        st.k0 = 1;
+        /* defensa con pistola si hay un enemigo encima */
+        c.pt -= dt; let foe = null, bd = 6; for (const en of enemies) { if (en.hp <= 0) continue; const q = en.g.position, d = hyp(q.x - p.x, q.z - p.z); if (d < bd) { bd = d; foe = en; } }
+        c.foe = foe && c.on ? foe : null;
+      }
+      if (e.ld && !playerOn) {
+        const n = e.ld, c = n.mg50op, p = n.g.position, px = M.x + cos(r) * .95 - sin(r) * .05, pz = M.z - sin(r) * .95 - cos(r) * .05;
+        if (hyp(p.x - px, p.z - pz) < 1.3) { const k = Math.min(1, dt * 6); p.x += (px - p.x) * k; p.z += (pz - p.z) * k; n.g.rotation.y = r - PI / 2; n.f = r - PI / 2; n.vx = n.vz = 0; c.on = true; n.mg50on = true; ST.ops++; } else c.on = false;
+        let foe = null, bd = 22; for (const en of enemies) { if (en.hp <= 0) continue; const q = en.g.position, d = hyp(q.x - p.x, q.z - p.z); if (d < bd) { bd = d; foe = en; } }
+        c.foe = foe; c.pt -= dt;
+        /* sin servidor: el cargador no empuña la MG, se defiende con la pistola */
+        if (foe && !e.op && c.pt <= 0) pistolShot(n, foe, c);
+      } else if (e.ld) e.ld.mg50op.on = false;
+      if (e.op && e.op.mg50op.foe && !playerOn && e.op.mg50op.pt <= 0) pistolShot(e.op, e.op.mg50op.foe, e.op.mg50op);
+    }
+    /* operadores que quedaron sin MG libre (el jugador la usa): pistola */
+    for (const n of list) {
+      const c = n.mg50op; if (!c || n.lv !== level) continue; const playerOn = P.mg && curMG === c.M;
+      if (playerOn && !(n.dead17 || n.down17)) {
+        c.on = false; releaseOp(n); c.pt -= dt; let foe = null, bd = 20; for (const en of enemies) { if (en.hp <= 0) continue; const q = en.g.position, d = hyp(q.x - n.g.position.x, q.z - n.g.position.z); if (d < bd) { bd = d; foe = en; } }
+        c.foe = foe; if (foe && c.pt <= 0) pistolShot(n, foe, c);
+      }
+    }
+  }
+  function pistolShot(n, foe, c) {
+    c.pt = 1 + rnd() * .9; const e = n.mg50eq; if (!e) return; c.draw = 1.2;
+    const u = n.u; u.mR.updateWorldMatrix(true, false); const o = u.mR.localToWorld(V3().set(0, -.35, 0)), q = foe.g.position, t = V3().set(q.x + (rnd() - .5) * 1.4, 1.1, q.z + (rnd() - .5) * 1.4);
+    if (typeof trc16 === 'function') trc16(o, t, 0xffe0a0); if (typeof burst === 'function') burst(o.x, o.y, o.z, 0xffd080, 2, .1, 2);
+    if (typeof npcShot === 'function') npcShot('pistol', n.g.position.x, n.g.position.z);
+    if (rnd() < .3 && typeof hurt === 'function') hurt(foe, 14, 'b', { name: n.name });
+  }
+  /* pose del servidor / cargador, aplicada después de la animación base del soldado */
+  const _na = npcAnim11;
+  npcAnim11 = function (n, dt) {
+    _na.call(this, n, dt); const c = n.mg50op; if (!c) return;
+    if (c.draw > 0) c.draw -= dt;
+    try {
+      if (c.on) poseOp(n, c, dt); else if (c.draw > 0 && n.mg50eq) poseDraw(n, c);
+      else if (n.mg50eq) { n.mg50eq.pin.visible = true; n.mg50eq.pis.visible = false; }
+    } catch (e) { ST.errs++; ST.err = String(e && e.stack || e).slice(0, 300); }
+  };
+  function poseDraw(n, c) {
+    const e = n.mg50eq, u = n.u; e.pin.visible = false; e.pis.visible = true; const f = c.foe; if (!f) return;
+    n.g.updateMatrixWorld(true); const q = f.g.position; w0.set(q.x, 1.2, q.z);
+    u.ch.localToWorld(w1.copy(u.aR.position)); w2.subVectors(w0, w1).normalize(); w3.copy(w1).addScaledVector(w2, .72); ik(n, 'R', w3, 0);
+    u.ch.localToWorld(w1.copy(u.aL.position)); w3.copy(w1).addScaledVector(w2, .35); w3.y -= .1; ik(n, 'L', w3, 0);
+  }
+  function poseOp(n, c, dt) {
+    const u = n.u, M = c.M, st = M.mg50, e = c.e, t = n.t, role = c.role, fire = st.k > .2, ru = rlU(M);
+    const draw = c.draw > 0 && c.foe && role === 'op' && hyp(c.foe.g.position.x - n.g.position.x, c.foe.g.position.z - n.g.position.z) < 6;
+    const k = Math.min(1, dt * 10), bl = (a, b) => a + (b - a) * k;
+    /* postura: arrodillado sobre la rodilla derecha, pie izquierdo adelante, torso inclinado hacia las empuñaduras */
+    u.l1.position.y = u.l2.position.y = .58; u.b.position.y = bl(u.b.position.y, .58);
+    u.l1.rotation.x = bl(u.l1.rotation.x, .05); u.k1.rotation.x = bl(u.k1.rotation.x, 1.55); u.l2.rotation.x = bl(u.l2.rotation.x, -1.05); u.k2.rotation.x = bl(u.k2.rotation.x, 1.05);
+    const lean = role === 'op' ? .2 : .32; u.b.rotation.x = bl(u.b.rotation.x, lean + (fire ? .03 : 0));
+    u.ch.rotation.x = Math.sin(t * 1.8) * .012 + (fire ? st.k * .02 : 0);
+    const look = Math.sin(t * .45 + st.ph) * (fire || c.tg ? .08 : .55);
+    u.hd.rotation.y = bl(u.hd.rotation.y, role === 'op' ? look : .6 * Math.sin(t * .6) - 1.0); u.hd.rotation.x = bl(u.hd.rotation.x, role === 'op' ? (c.tg || fire ? .12 : .02) : .25);
+    n.g.updateMatrixWorld(true); M.g.updateMatrixWorld(true);
+    if (draw) { poseDraw(n, c); return; }
+    const e2 = n.mg50eq; if (e2) { e2.pin.visible = true; e2.pis.visible = false; }
+    const hl = w0, hr = w1, j = fire ? st.k * .014 : .0015;
+    if (role === 'op') {
+      if (ru >= 0) { if (e.ld) kpos(M, GL, hl); else path(M, KEYL, ru, hl); path(M, KEYR, ru, hr); }
+      else { kpos(M, GL, hl); kpos(M, GR, hr); }
+      hl.x += (rnd() - .5) * j; hl.y += (rnd() - .5) * j; hr.y += (rnd() - .5) * j; hr.z += (rnd() - .5) * j;
+      ik(n, 'L', hl, 0); ik(n, 'R', hr, 0);
+    } else {
+      if (ru >= 0) path(M, KEYLD, ru, hl); else { kpos(M, KEYLD[0][1], hl); hl.y += Math.sin(st.advD * 20) * .01; }
+      kpos(M, KEYLDR[0][1], hr);
+      if (ru >= 0 && ru > .3 && ru < .7) hr.y += .06 * Math.sin((ru - .3) / .4 * 3.14);
+      ik(n, 'L', hl, 0); ik(n, 'R', hr, 0);
+    }
+  }
+
+  /* tiros de las dotaciones: el trazador sale de la bocacha real; cuenta cinta, calor y retroceso */
+  const _trc = trc16;
+  trc16 = function (a, b, col) {
+    try {
+      for (const [M, e] of CREW) {
+        if (!e.op || M.lv !== level || (P.mg && curMG === M)) continue;
+        if (hyp(a.x - M.x, a.z - M.z) < 2.4 && Math.abs(a.y - ((M.y || 0) + 1.25)) < .6) {
+          M.mg50.sht = (M.mg50.sht || 0); M.belt--; M.heat += .02; if (M.heat >= 1 && !(M.oh > 0)) M.oh = 2.6;
+          muzzleW(M, w0); a.copy(w0); onShot(M, false); break;
+        }
+      }
+    } catch (er) { ST.errs++; ST.err = String(er && er.stack || er).slice(0, 200); }
+    return _trc.call(this, a, b, col);
+  };
+  /* la lógica de tiro del servidor existente se detiene mientras recarga/sobrecalienta (ver scan: n.mc) */
+  if (typeof aaNest18 === 'function') {
+    const _aa = aaNest18;
+    aaNest18 = function () { const r = _aa.apply(this, arguments); try { if (r && r.gn && r.M) { r.gn.mgOp18 = r.M; } } catch (e) { } return r; };
+  }
+
+  /* ------------------------------------------------------------------ bucle principal */
+  const _upd = update;
+  update = function (dt) {
+    const r = _upd.apply(this, arguments);
+    if (typeof playing === 'undefined' || !playing) return r;
+    const t0 = performance.now();
+    try {
+      const d = Math.min(dt || .016, .06); lockVM();
+      for (const o of MGS) {
+        if (!o.mg50 || o.lv !== level) continue;
+        if (o.mg50.rest === undefined) o.mg50.rest = o.g.rotation.y;
+        if (P.mg && curMG === o && level !== 7 && !o.k15) playerTick(o, d);
+        tickInst(o, d);
+      }
+      scan(d); tickCas(d);
+    } catch (e) { ST.errs++; ST.err = String(e && e.stack || e).slice(0, 300); if (ST.errs < 4) console.warn('mg08_v50', e); }
+    ST.ms += (performance.now() - t0 - ST.ms) * .05;
+    return r;
+  };
+
+  /* ------------------------------------------------------------------ API / costo */
+  function cost() {
+    const G = template(), n = k => vcount(G[k]);
+    const mg = ['mount', 'mbox', 'mboxS', 'mboxB', 'gunS', 'gunB', 'gunW', 'gunR', 'gunD', 'jacket', 'shield', 'rounds', 'tips', 'tape', 'wheel', 'rod', 'link', 'blk', 'lid', 'hnd', 'boxLid', 'coil', 'fist', 'arm'].reduce((a, k) => a + n(k), 0) + 4 + 8 * 2 + vcount(G.link);
+    const sol = eqGeo('V'); return { mgVertsPerInstance: mg, holsterPistolVertsPerSoldier: vcount(sol.hol) + vcount(sol.pin) + vcount(sol.pis), meshesPerMG: 22 };
+  }
+  window.MG50 = {
+    v: 50, ST, cost, mats, template, dress, setBolt, CREW, TRL,
+    stats: () => ({ inst: ST.inst, shots: ST.shots, errs: ST.errs, err: ST.err, ops: ST.ops, ms: +ST.ms.toFixed(3) }),
+    crew: (M, n, role) => { n.mg50x = M; n.mg50role = role || 'op'; },     /* registrar un servidor/cargador en cualquier NPC */
+    startReload: M => { if (M && M.mg50) { if (P.mg && curMG === M) { M.rl = TRL; M.mg50.rlDur = TRL; } else M.mg50.rlN = TRL; } }
+  };
 })();

@@ -239,7 +239,7 @@
     try { if (team === 0) { if (typeof volsk32 === 'function') volsk32(ent, kk); } else if (typeof veyrn32 === 'function') veyrn32(ent, kk); } catch (e) { try { (team === 0 ? volsk32 : veyrn32)(ent, 'rifle'); } catch (e2) { } }
   }
   function mkBot(team, kind, x, z) {
-    const ally = team === S.pt, b = { id: ++uid, team, kind, ally, dead: false, hp: 100, sq: null, ci: 0, gi: 0, off: (rnd() - .5) * 5, mode: 'move', tgt: null, tgtT: 0, los: false, cd: 1 + rnd() * 1.5, mag: BW[kind].mag, rel: 0, thk: rnd() * .3, acc: 0, respAt: 0, inv: 0, stk: 0, sx: 0, sz: 0, sT: 0, wx: 0, wz: 0, wT: 0, yaw: 0, lod: 0, vx: 0, vz: 0, lastHit: -9, fT: 0, arrived: false, strT: 0, strD: 1, push: 0, kills: 0, spd: 1 + (rnd() - .5) * .2 };
+    const ally = team === S.pt, b = { id: ++uid, team, kind, ally, dead: false, hp: 100, sq: null, ci: 0, gi: 0, off: (rnd() - .5) * 5, mode: 'move', tgt: null, tgtT: 0, los: false, cd: 1 + rnd() * 1.5, mag: BW[kind].mag, rel: 0, thk: rnd() * .3, acc: 0, respAt: 0, inv: 0, stk: 0, sx: 0, sz: 0, sT: 0, wx: 0, wz: 0, wT: 0, yaw: 0, lod: 0, vx: 0, vz: 0, lastHit: -9, sup: 0, cv: null, cvT: 0, gn: 0, grCd: 0, fleeT: 0, thr: null, thrT: -9, grp: 0, fT: 0, arrived: false, strT: 0, strD: 1, push: 0, kills: 0, spd: 1 + (rnd() - .5) * .2 };
     const w = BW[kind];
     if (ally) {
       const n = npc11(x, z, { name: NAMES[team][b.id % 8], coat: team ? 0x3a3f4a : 0x56604a, hat: 'helm', hatC: team ? 0x2a2c2e : 0x56604c, officer: kind === 'officer', f: team ? Math.PI : 0 });
@@ -259,7 +259,7 @@
     S.bots = []; S.sq = [[], []]; S.eb = [];
     const N = S.size, nSq = Math.ceil(N / 6);
     for (let team = 0; team < 2; team++) {
-      for (let s = 0; s < nSq; s++) S.sq[team].push({ id: s, team, m: [], goal: -1, gT: rnd() * 4, ldr: null });
+      for (let s = 0; s < nSq; s++) S.sq[team].push({ id: s, team, m: [], goal: -1, gT: rnd() * 4, ldr: null, contact: -99, grCd: 0 });
       for (let i = 0; i < N; i++) {
         const s = S.sq[team][i % nSq], pos = i < nSq ? 'officer' : (i % 5 === 1 ? 'assault' : i % 5 === 3 ? 'mg' : 'rifle');
         const kind = pos;
@@ -312,6 +312,7 @@
     g.position.set(x, lvFloor(x - S.X, z), z);
     e.hp = e.max = 100; b.hp = 100; b.dead = false; b.tgt = null; b.mode = 'move'; b.mag = BW[b.kind].mag; b.rel = 0; b.inv = 2.5; b.arrived = false; b.stk = 0; b.vx = b.vz = 0;
     b.off = (rnd() - .5) * 6; b.ci = b.pn = b.tn = ci; b.thk = rnd() * .3;
+    cvRelease(b); b.sup = 0; b.fleeT = 0; b.gn = { officer: 1, assault: 2, rifle: 1, mg: 0 }[b.kind] | 0; b.grCd = 15 + rnd() * 20; b.grp = b.id & 1;
     if (b.form === 'E') { e.flash = 0; e.stun = 0; e.alert = 99; e.lastBy = null; e.vx = e.vz = 0; e.aim = 0; if (enemies.indexOf(e) < 0) enemies.push(e); } else { e.act = 'idle'; e.vx = e.vz = 0; }
     b.yaw = b.team ? Math.PI : 0; g.rotation.y = b.yaw;
     b.gi = b.sq.goal >= 0 ? S.M.marks[b.sq.goal + 1] : ci;
@@ -333,6 +334,201 @@
           }
         }
       }
+    }
+  }
+
+
+  /* ------------------------------------------------------------------ COBERTURAS puntuadas y reservadas */
+  const CELL = 8, hk = (x, z) => (Math.floor((x - S.X) / CELL) + 128) * 1024 + (Math.floor(z / CELL) + 160);
+  function boxH(x, z, m) {        // altura de la caja más alta que contiene (x,z) con margen m (0 si libre)
+    const g = S.cg.get((Math.floor((x - S.X) / 16) + 64) * 256 + (Math.floor(z / 16) + 96)); let h = 0;
+    if (g) for (let i = 0; i < g.length; i++) { const b = g[i]; if (Math.abs(x - b.x) < b.hw + m && Math.abs(z - b.z) < b.hd + m && b.h > h) h = b.h; }
+    return h;
+  }
+  function buildCover() {
+    const X = S.X, cg = new Map(), pts = [], boxes = [];
+    const add = (b) => {
+      const x0 = Math.floor((b.x - b.hw - X) / 16), x1 = Math.floor((b.x + b.hw - X) / 16), z0 = Math.floor((b.z - b.hd) / 16), z1 = Math.floor((b.z + b.hd) / 16);
+      for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) { const k = (i + 64) * 256 + (j + 96); let a = cg.get(k); if (!a) cg.set(k, a = []); a.push(b); }
+    };
+    for (const b of obstB) { if (b.step || (b.y0 || 0) > 1.2 || b.h < .6 || Math.abs(b.x - X) > 400 || b.z > 200 || b.z < -1100) continue; if (b.hw < .5 && b.hd < .5 && b.h > 6) continue; add(b); if (b.h >= .8 && b.h <= 6 && b.hw < 14 && b.hd < 14) boxes.push(b); }
+    S.cg = cg;
+    const grid = new Map(); S.cov = { grid, pts };
+    const put = (b, hx, hz, nx, nz, px, pz, hi) => {
+      if (boxH(hx, hz, .45) > 0) return;                        // el punto cae dentro de otra caja
+      const p = { x: hx, z: hz, px, pz, nx, nz, h: b.h, hi, res: 0, resT: 0, bad: 0, box: b }; pts.push(p);
+      const k = hk(hx, hz); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(p);
+    };
+    for (const b of boxes) {
+      const hi = b.h >= 1.45, off = .85;
+      for (let side = 0; side < 4; side++) {
+        const ax = side < 2, sg = side & 1 ? 1 : -1, L = (ax ? b.hd : b.hw) * 2, n = Math.max(1, Math.min(6, Math.floor(L / 4)));
+        for (let i = 0; i < n; i++) {
+          const u = hi ? (i & 1 ? 1 : -1) * Math.max(0, (ax ? b.hd : b.hw) - .9) * (n > 1 ? 1 : 1) : ((i + .5) / n - .5) * L;   // alto: puntas (esquinas); bajo: a lo largo
+          if (hi && i > 1) break;
+          const hx = ax ? b.x + sg * (b.hw + off) : b.x + u, hz = ax ? b.z + u : b.z + sg * (b.hd + off);
+          const nx = ax ? sg : 0, nz = ax ? 0 : sg;
+          let px = hx, pz = hz;
+          if (hi) { const sgn = Math.sign(u) || 1; px = ax ? hx : hx + sgn * 1.7; pz = ax ? hz + sgn * 1.7 : hz; }
+          put(b, hx, hz, nx, nz, px, pz, hi);
+        }
+      }
+    }
+    S.cov.n = pts.length;
+  }
+  function cvRelease(b) { if (b.cv) { if (b.cv.p && b.cv.p.res === b.id) b.cv.p.res = 0; b.cv = null; } }
+  /* mejor cobertura frente a una amenaza en (tx,tz). adv: busca avanzar (más cerca del enemigo) */
+  function findCover(b, tx, tz, adv) {
+    if (!S.cov) return null;
+    const p0 = b.g.position, W = BW[b.kind], R = adv ? 24 : 17, c0 = Math.floor((p0.x - S.X - R) / CELL), c1 = Math.floor((p0.x - S.X + R) / CELL), r0 = Math.floor((p0.z - R) / CELL), r1 = Math.floor((p0.z + R) / CELL);
+    const dT0 = hyp(tx - p0.x, tz - p0.z);
+    let best = null, bs = -9;
+    for (let i = c0; i <= c1; i++) for (let j = r0; j <= r1; j++) {
+      const a = S.cov.grid.get((i + 128) * 1024 + (j + 160)); if (!a) continue;
+      for (let k = 0; k < a.length; k++) {
+        const p = a[k]; if ((p.res && p.res !== b.id && S.t < p.resT) || p.bad > S.t) continue;
+        const dx = tx - p.x, dz = tz - p.z, dT = hyp(dx, dz); if (dT < (adv ? 12 : 8) || dT > W.rng * .9) continue;
+        const sh = -(p.nx * dx + p.nz * dz) / dT;            // >0: la amenaza está del otro lado de la caja
+        if (sh < .35) continue;
+        const d = hyp(p.x - p0.x, p.z - p0.z); if (d > R || (adv && d < 5)) continue;
+        let sc = 2.2 * sh - d * .1 + (p.hi ? .3 : .6);
+        if (adv) { sc += (dT0 - dT) * .18; if (dT0 - dT < 3) continue; }
+        sc += rnd() * .35;
+        if (sc > bs) { bs = sc; best = p; }
+      }
+    }
+    return best;
+  }
+  function cvTake(b, p, tx, tz, adv) {
+    cvRelease(b); p.res = b.id; p.resT = S.t + 30;
+    b.cv = { p, st: 'go', t: 0, tx, tz, peeks: 0, nolos: 0, fail: 0, born: S.t, bound: adv ? 1 : 0, ax: p.x, az: p.z };
+    S.st.cvTaken++; if (adv) S.st.cvBounds++;
+  }
+  function cvThink(b) {
+    if (b.lod === 2 && ((S.fr + b.id) & 1)) return;
+    const W = BW[b.kind], cv = b.cv;
+    if (cv) {
+      // soltar: sin enemigos hace rato, o el enemigo ya está encima
+      if (!b.tgt) { cv.idle = (cv.idle || 0) + .25; if (cv.idle > 7) { cvRelease(b); b.cvT = 2; return; } } else cv.idle = 0;
+      if (b.tgt && b.td < 6) { cvRelease(b); b.cvT = 4; return; }
+      if (S.t - cv.born > 38) { cvRelease(b); b.cvT = 1; return; }
+      // fuego y maniobra: el grupo que toca avanza a la siguiente cobertura mientras el otro cubre
+      const sq = b.sq, ph = (Math.floor(S.t / 7) & 1);
+      if (cv.st !== 'go' && b.tgt && S.t - sq.contact < 5 && ph === b.grp && cv.peeks >= 2 && b.td > 15 && S.cvN < S.cvMax && b.cvT <= 0) {
+        S.cvN++; const q = b.tgt === 'P' ? P.g.position : b.tgt.g.position, np = findCover(b, q.x, q.z, true);
+        if (np) { cvTake(b, np, q.x, q.z, true); return; } else b.cvT = 3;
+      }
+      if (b.tgt) { const q = b.tgt === 'P' ? P.g.position : b.tgt.g.position; cv.tx = q.x; cv.tz = q.z; }
+      return;
+    }
+    if (b.cvT > 0 || b.fleeT > 0) return;
+    const hot = b.tgt && b.los && b.td >= 9 && b.td < W.rng * .95;
+    const sup = b.sup > .3 && S.t - b.thrT < 4;
+    if ((hot || sup) && S.cvN < S.cvMax) {
+      S.cvN++; S.st.cvSearch++;
+      const tx = sup && !hot ? b.thr.x : (b.tgt === 'P' ? P.g.position.x : b.tgt.g.position.x), tz = sup && !hot ? b.thr.z : (b.tgt === 'P' ? P.g.position.z : b.tgt.g.position.z);
+      const p = findCover(b, tx, tz, false);
+      if (p) { cvTake(b, p, tx, tz, false); if (sup) S.st.cvSup++; } else { b.cvT = 2.5; S.st.cvFail++; }
+    }
+  }
+  function cvMove(b, dt, sp) {   // devuelve true si se mueve
+    const p = b.g.position, cv = b.cv, c = cv.p;
+    cv.t -= dt;
+    b.face = Math.atan2(cv.tx - p.x, cv.tz - p.z);
+    if (cv.st === 'go') {
+      const d = stepTo(b, c.x, c.z, sp * 1.12, dt);
+      b.face = Math.atan2(c.x - p.x, c.z - p.z);
+      if (d < .8) { cv.st = 'hide'; cv.t = .7 + rnd() * 1.2 + b.sup * 1.5; b.vx = b.vz = 0; S.st.cvArr++; b.face = Math.atan2(cv.tx - p.x, cv.tz - p.z); return false; }
+      b.acc += dt; if (b.acc > 1.4) { b.acc = 0; const mx = hyp(p.x - (b.lx || 0), p.z - (b.lz || 0)); b.lx = p.x; b.lz = p.z; if (mx < .35 * sp) { cv.fail++; S.st.cvStuck++; if (cv.fail >= 2) { c.bad = S.t + 40; cvRelease(b); b.cvT = 3; } } }
+      return true;
+    }
+    if (cv.st === 'hide') {
+      b.vx = b.vz = 0; if (hyp(c.x - p.x, c.z - p.z) > .3) stepTo(b, c.x, c.z, 2.5, dt);
+      if (cv.t <= 0 && b.sup < .25) { cv.st = 'peek'; cv.t = 1.1 + rnd() * 1.6; S.st.peeks++; cv.sh = 0; }
+      return false;
+    }
+    // asomarse: baja = se pone de pie; alta = da un paso a la esquina
+    b.vx = b.vz = 0;
+    if (c.hi) stepTo(b, c.px, c.pz, 2.6, dt);
+    if (cv.t <= 0 || b.sup > .55) { cv.st = 'hide'; cv.t = .9 + rnd() * 1.5; cv.peeks++; if (!b.los) { cv.nolos++; if (cv.nolos >= 3) { c.bad = S.t + 30; cvRelease(b); b.cvT = 2; } } else cv.nolos = 0; }
+    return c.hi && hyp(c.px - p.x, c.pz - p.z) > .3;
+  }
+
+  /* ------------------------------------------------------------------ GRANADAS de los bots */
+  const GRAV = 18;
+  function mkGren() { const m = new T.Mesh(new T.SphereGeometry(.15, 8, 6), new T.MeshLambertMaterial({ color: 0x2a3a1a, emissive: 0x0a1204 })); m.visible = false; scene.add(m); return m; }
+  function clusterAround(b, q) {
+    let n = 0; for (const o of S.bots) if (!o.dead && o.team !== b.team && hyp(o.g.position.x - q.x, o.g.position.z - q.z) < 4.5) n++;
+    if (b.team === S.pt && false) n++;
+    if (S.pt !== b.team && !S.dead && hyp(P.g.position.x - q.x, P.g.position.z - q.z) < 4.5) n++;
+    return n;
+  }
+  function friendlyNear(b, x, z, r) {
+    for (const o of S.bots) if (!o.dead && o.team === b.team && hyp(o.g.position.x - x, o.g.position.z - z) < r) return true;
+    if (S.pt === b.team && !S.dead && hyp(P.g.position.x - x, P.g.position.z - z) < r) return true;
+    return false;
+  }
+  function tryGrenade(b) {
+    if (b.gn <= 0 || b.grCd > 0 || b.sq.grCd > 0 || !b.tgt || b.fleeT > 0 || (b.cv && b.cv.st === 'go')) return;
+    const p = b.g.position, tg = b.tgt, q = tg === 'P' ? P.g.position : tg.g.position, d = hyp(q.x - p.x, q.z - p.z);
+    S.st.grD++; if (d < 10 || d > 30) return;
+    S.st.grW++;
+    const n = clusterAround(b, q), entr = tg !== 'P' && tg.cv && tg.cv.st !== 'go';
+    if (n < 2 && !entr) return;
+    S.st.grC++;
+    if (rnd() > .4) return;
+    if (friendlyNear(b, q.x, q.z, 8.5)) { S.st.grF++; return; }
+    const T0 = cl(.9 + d * .045, 1.1, 2.3), ox = p.x, oy = p.y + 1.5, oz = p.z;
+    const ex = q.x + (rnd() - .5) * d * .1, ez = q.z + (rnd() - .5) * d * .1, ey = lvFloor(ex - S.X, ez) + .15;
+    const vx = (ex - ox) / T0, vz = (ez - oz) / T0, vy = (ey - oy + .5 * GRAV * T0 * T0) / T0;
+    for (let i = 1; i < 9; i++) { const t = i / 9 * T0, x = ox + vx * t, z = oz + vz * t, y = oy + vy * t - .5 * GRAV * t * t; if (i < 8 && boxH(x, z, .1) > y - .1) { b.grCd = 4; return; } }   // el arco choca con un muro
+    S.gr.push({ x: ox, y: oy, z: oz, vx, vy, vz, fuse: T0 + .25, team: b.team, by: b, m: null, tr: 0 });
+    b.gn--; b.grCd = 28 + rnd() * 18; b.sq.grCd = 14 + rnd() * 8; b.cd = Math.max(b.cd, 1); S.st.gren++;
+    if (b.form === 'E') b.ent.aim = .6;
+    // aviso al jugador si cae cerca
+    if (b.team !== S.pt && !S.dead && hyp(ex - P.g.position.x, ez - P.g.position.z) < 18) {
+      const a = Math.atan2(ex - P.g.position.x, -(ez - P.g.position.z)) - (Math.atan2(-Math.sin(yaw), Math.cos(yaw)) * 0 + 0);
+      const rel = (((Math.atan2(-(ex - P.g.position.x), -(ez - P.g.position.z)) - yaw) + 9.4248) % 6.2832) - 3.1416;   // 0 = al frente
+      const arrow = Math.abs(rel) < .8 ? '↑' : Math.abs(rel) > 2.3 ? '↓' : rel > 0 ? '←' : '→';
+      toast('¡GRANADA! ' + arrow, '#ff7a4a'); S.st.grWarn++; try { snd(260, .12, 'square', .06); } catch (e) { }
+    }
+  }
+  function grUpd(dt) {
+    for (let i = S.gr.length - 1; i >= 0; i--) {
+      const g = S.gr[i]; g.fuse -= dt;
+      g.vy -= GRAV * dt;
+      const nx = g.x + g.vx * dt, nz = g.z + g.vz * dt, ny = g.y + g.vy * dt;
+      if (boxH(nx, nz, .1) > ny) { g.vx *= -.35; g.vz *= -.35; } else { g.x = nx; g.z = nz; }
+      g.y = ny; const fy = lvFloor(g.x - S.X, g.z) + .12;
+      if (g.y < fy) { g.y = fy; g.vy *= -.35; g.vx *= .6; g.vz *= .6; }
+      const dc = hyp(g.x - cam.position.x, g.z - cam.position.z);
+      if (dc < 140) {
+        if (!g.m) { g.m = S.grPool.pop() || mkGren(); }
+        g.m.visible = true; g.m.position.set(g.x, g.y, g.z); g.m.rotation.x += dt * 8;
+        g.tr -= dt; if (g.tr <= 0 && dc < 90) { g.tr = .07; try { smoke(g.x, g.y, g.z, .3, .55, 0xd8d8d0, .1, .28); } catch (e) { } }
+      } else if (g.m) { g.m.visible = false; }
+      // los bots cercanos huyen de la granada
+      if (g.fuse > .4 && g.fuse < 1.8) for (const b of S.bots) { if (b.dead || b.fleeT > 0 || b.lod === 2) continue; const bp = b.g.position, d = hyp(bp.x - g.x, bp.z - g.z); if (d < 6) { b.fleeT = 1.3; b.fx = bp.x - g.x; b.fz = bp.z - g.z; } }
+      if (g.fuse <= 0) { gExplode(g); if (g.m) { g.m.visible = false; S.grPool.push(g.m); } S.gr.splice(i, 1); }
+    }
+  }
+  function gExplode(g) {
+    const pos = new T.Vector3(g.x, g.y + .1, g.z), dp = hyp(g.x - P.g.position.x, g.z - P.g.position.z);
+    const friendly = g.team === S.pt || S.dead, pinv = P.inv; let hp0 = P.hp;
+    const saved = enemies.slice(); enemies.length = 0;   // el daño a bots lo aplico yo, con equipos
+    if (friendly) P.inv = 1e9;
+    try {
+      if (dp < 60) boom(pos);
+      else { burst(g.x, g.y, g.z, 0xff6600, 10, .7, 8); smoke(g.x, g.y + 1, g.z, 3, 2, 0x4a4640, 1, .5); try { expSnd(g.x, g.z, .8); } catch (e) { } }
+    } catch (e) { console.warn('CQ gren boom', e); }
+    finally { for (const e of saved) enemies.push(e); if (friendly) P.inv = pinv; }
+    try { if (typeof sbHit === 'function') sbHit(g.x, g.z, 2.2); } catch (e) { }
+    if (!friendly && P.hp < hp0) S.st.grHitP++;
+    for (const o of S.bots) {
+      if (o.dead || o.team === g.team) continue;
+      const d = hyp(o.g.position.x - g.x, o.g.position.z - g.z); if (d >= 7.5 || o.inv > 0) continue;
+      let k = 1; if (o.cv && o.cv.st === 'hide' && o.cv.p) k = .55;   // la cobertura baja amortigua
+      dmgBot(o, 130 * (1 - d / 7.5 * .6) * k, g.by); o.sup = 1; if (o.dead) S.st.grKills++; else S.st.grHurt++;
     }
   }
 
@@ -378,6 +574,9 @@
     else if (b.tgt) { b.tgtT -= dt; if (b.tgtT <= 0) b.tgt = null; else { const q = b.tgt === 'P' ? P.g.position : b.tgt.g.position; b.los = S.losN < S.losMax ? (S.losN++, los(p.x, p.z, q.x, q.z)) : b.los; } }
     if (b.tgt) { const q = b.tgt === 'P' ? P.g.position : b.tgt.g.position; b.td = hyp(q.x - p.x, q.z - p.z); b.mode = b.td < W.rng * .5 && b.los ? 'fight' : (b.arrived ? 'cap' : 'move'); }
     else { b.mode = b.arrived ? 'cap' : 'move'; b.los = false; }
+    if (b.tgt && b.los) b.sq.contact = S.t;
+    if (S.cvOn) { cvThink(b); if (b.cv) b.mode = 'cover'; }
+    if (b.tgt && b.gn > 0) tryGrenade(b);
   }
 
   function botShoot(b, t) {
@@ -389,16 +588,26 @@
     try { if (typeof LOCO50 !== 'undefined') LOCO50.fired(b.ent); } catch (e) { }
     if (b.form === 'E') b.ent.aim = .3;
     // visuales y sonido solo si importa
-    const dc = hyp(p.x - cam.position.x, p.z - cam.position.z);
-    if (dc < 130) {
-      v3a.set(p.x, p.y + 1.45, p.z); v3b.set(tp.x + (rnd() - .5) * .6, tp.y + 1.2, tp.z + (rnd() - .5) * .6);
-      if (S.trc < 10) { S.trc++; try { trc16(v3a, v3b, b.team ? 0xffb070 : 0xffe0a0); } catch (e) { } }
+    const dc = hyp(p.x - cam.position.x, p.z - cam.position.z), tm = t === 'P' ? null : t;
+    if (dc < 160) {
+      v3a.set(p.x + Math.sin(b.yaw) * .7, p.y + 1.4, p.z + Math.cos(b.yaw) * .7); v3b.set(tp.x + (rnd() - .5) * .8, tp.y + 1.2 + (rnd() - .5) * .5, tp.z + (rnd() - .5) * .8);
+      try {
+        if (window.COMBAT50) {
+          b.tn2 = (b.tn2 || 0) + 1;
+          const tr = b.kind === 'mg' ? (b.tn2 % 5 === 0) : b.kind === 'assault' ? (b.tn2 % 7 === 0) : rnd() < .08;
+          COMBAT50.shot(v3a, v3b, tr ? 1 : 0, b.team ? 0xffa860 : 0xffd090);
+        } else if (S.trc < 10) { S.trc++; trc16(v3a, v3b, b.team ? 0xffb070 : 0xffe0a0); }
+      } catch (e) { }
       if (dc < 95 && S.snd < 5) { S.snd++; try { if (typeof samp34 === 'function') samp34(W.snd, .55, .95 + rnd() * .1, p.x, p.z); } catch (e) { } }
     }
     // impacto
     const mv = hyp(b.vx, b.vz) > .3 ? .6 : 1;
-    const pr = cl(W.acc * mv - d * .0048, .06, .7) * (t === 'P' ? .62 : 1);
-    if (rnd() < pr) {
+    let pr = cl(W.acc * mv - d * .0048, .06, .7) * (t === 'P' ? .62 : 1);
+    if (tm && tm.cv) pr *= tm.cv.st === 'hide' ? .14 : tm.cv.st === 'peek' ? .65 : .85;   // blanco cubierto
+    const hit = rnd() < pr;
+    if (tm) { tm.sup = Math.min(1.2, tm.sup + (hit ? .4 : .22)); tm.thr = tm.thr || { x: 0, z: 0 }; tm.thr.x = p.x; tm.thr.z = p.z; tm.thrT = S.t; }
+    else if (!hit && window.COMBAT50 && dc < 60) { if (rnd() < .5) COMBAT50.crack(1 + rnd()); }
+    if (hit) {
       if (t === 'P') { if (!S.dead && P.inv <= 0) { hitP(W.pd * (.8 + rnd() * .4)); S.st.hitsOnP++; } }
       else if (t.inv <= 0) dmgBot(t, W.dmg * (.75 + rnd() * .5), b);
     }
@@ -406,7 +615,7 @@
 
   function dmgBot(b, d, from) {
     if (b.dead) return;
-    const e = b.ent; e.hp -= d; b.hp = e.hp; b.lastHit = S.t; if (b.form === 'E') e.flash = .08;
+    const e = b.ent; e.hp -= d; b.hp = e.hp; b.lastHit = S.t; b.sup = Math.min(1.2, b.sup + .3); if (from && from !== 'P' && from.g) { b.thr = b.thr || { x: 0, z: 0 }; b.thr.x = from.g.position.x; b.thr.z = from.g.position.z; b.thrT = S.t; } if (b.form === 'E') e.flash = .08;
     if (from && !b.tgt && from !== 'P') { b.tgt = from; b.tgtT = 3; }
     if (e.hp <= 0) killInternal(b, from);
   }
@@ -419,7 +628,7 @@
   }
   function botDown(b) {
     if (b.dead) return;
-    b.dead = true; b.respAt = S.t + 6 + rnd() * 4; b.tgt = null;
+    b.dead = true; b.respAt = S.t + 6 + rnd() * 4; b.tgt = null; cvRelease(b);
     S.tf[b.team] = Math.max(0, S.tf[b.team] - 1); S.st.deaths[b.team]++;
     S.allyDirty = 1; refreshTickets();
   }
@@ -437,7 +646,11 @@
   function moveBot(b, dt) {
     const p = b.g.position, M = S.M, W = BW[b.kind], sp = W.mv * b.spd * S.spdK;
     let tx = 0, tz = 0, moving = false;
-    if (b.mode === 'fight') {
+    if (b.fleeT > 0) {
+      b.fleeT -= dt; const fl = hyp(b.fx, b.fz) || 1; stepTo(b, p.x + b.fx / fl * 4, p.z + b.fz / fl * 4, sp * 1.2, dt); b.face = Math.atan2(b.fx, b.fz); b.fleeing = 1; moving = true;
+    } else if (b.mode === 'cover' && b.cv) {
+      b.fleeing = 0; b.push = 0; moving = cvMove(b, dt, sp);
+    } else if (b.mode === 'fight') {
       // se queda disparando; a veces un paso lateral
       b.strT -= dt; if (b.strT <= 0) { b.strT = 1.2 + rnd() * 2.2; b.strD = rnd() < .5 ? -1 : 1; b.stp = rnd() < .55 ? 1 : 0; }
       const q = b.tgt === 'P' ? P.g.position : b.tgt.g.position;
@@ -469,7 +682,7 @@
         const d = stepTo(b, ttx, ttz, sp, dt); moving = true;
         b.face = Math.atan2(ttx - p.x, ttz - p.z);
         if (fin ? d < 3 : hyp(S.X + n[0] - p.x, n[1] - p.z) < 3.8) { b.pn = tn; b.ci = tn; if (tn === gi) b.arrived = true; }
-        b.acc += dt; if (b.acc > 1.4) { b.acc = 0; const mx = hyp(p.x - (b.lx || 0), p.z - (b.lz || 0)); b.lx = p.x; b.lz = p.z; if (mx < .35 * sp) { b.stk++; const a = Math.atan2(ttx - p.x, ttz - p.z) + (b.stk % 2 ? 1.57 : -1.57); b.sx = Math.sin(a); b.sz = Math.cos(a); b.sT = 1.1; if (b.stk > 5) { snapToLane(b); b.stk = 0; } } else b.stk = 0; }
+        b.acc += dt; if (b.acc > 1.4) { b.acc = 0; const mx = hyp(p.x - (b.lx || 0), p.z - (b.lz || 0)); b.lx = p.x; b.lz = p.z; if (mx < .35 * sp) { b.stk++; const a = Math.atan2(ttx - p.x, ttz - p.z) + (b.stk % 2 ? 1.57 : -1.57); b.sx = Math.sin(a); b.sz = Math.cos(a); b.sT = 1.1; if (b.stk >= 3) { S.st.stuck++; if (S.stuckLog && S.stuckLog.length < 40) S.stuckLog.push([Math.round(p.x - S.X), Math.round(p.z), b.id, b.ci]); } if (b.stk > 5) { snapToLane(b); S.st.stuckSnap++; b.stk = 0; } } else b.stk = 0; }
       } else { b.vx = b.vz = 0; }
     }
     // terreno
@@ -497,13 +710,14 @@
     const ddt = Math.min(b.fa, .25); b.fa = 0;
     b.thk -= ddt; if (b.thk <= 0) { b.thk = (b.lod === 2 ? .7 : .2) + rnd() * .15; think(b, b.lod === 2 ? .7 : .25); }
     if (b.rel > 0) b.rel -= ddt;
-    b.cd -= ddt;
+    b.cd -= ddt; if (b.sup > 0) b.sup = Math.max(0, b.sup - ddt * .35); if (b.cvT > 0) b.cvT -= ddt; if (b.grCd > 0) b.grCd -= ddt;
     if (b.tgt && (b.tgt === 'P' ? S.dead : b.tgt.dead)) { b.tgt = null; b.los = false; }
+    if (!b.cv && b.mode === 'cover') b.mode = b.arrived ? 'cap' : 'move';
     if (!b.tgt && b.mode === 'fight') b.mode = b.arrived ? 'cap' : 'move';
     const moving = moveBot(b, ddt);
     if (b.tgt && b.tgt !== 'P' && b.tgt.dead) { b.tgt = null; b.los = false; }
     if (b.lod === 0 && b.kind !== 'mg' && b.tgt && b.td < 14 && (b.bayT = (b.bayT || 0) - ddt) <= 0) { b.bayT = 4; try { if (typeof BAY50 !== 'undefined' && BAY50.state(b.ent) === 'sheathed') BAY50.fix(b.ent); } catch (e) { } }
-    if (b.tgt && b.los && b.cd <= 0 && b.rel <= 0 && b.td < BW[b.kind].rng) {
+    if (b.tgt && b.los && b.cd <= 0 && b.rel <= 0 && b.td < BW[b.kind].rng && !b.fleeing && !(b.cv && b.cv.st !== 'peek')) {
       if (b.td < 3.2 && b.kind !== 'mg') { // bayoneta
         let hit = false; try { if (typeof BAY50 !== 'undefined' && BAY50.thrust) hit = BAY50.thrust(b.ent, b.tgt === 'P' ? { g: P.g } : b.tgt); } catch (e) { hit = rnd() < .5; }
         b.cd = 1.3; if (hit || rnd() < .4) { if (b.tgt === 'P') { if (P.inv <= 0 && !S.dead) hitP(26); } else if (b.tgt.inv <= 0) dmgBot(b.tgt, 55, b); }
@@ -513,9 +727,9 @@
     // animación (LOCO50 se engancha en animE / npcAnim11)
     if (b.lod < 2 && b.g.visible) {
       const e = b.ent; e.vx = b.vx; e.vz = b.vz;
-      const aiming = b.tgt && b.los && b.mode !== 'move';
-      if (b.form === 'E') { e.aim = aiming || b.cd > BW[b.kind].cd * .7 ? .3 : 0; S.anim = 1; try { animE(e, moving ? 1 : 0, 0, ddt, false); } catch (er) { } S.anim = 0; }
-      else { e.act = aiming ? 'aim' : moving ? (b.mode === 'move' ? 'run' : 'walk') : 'idle'; try { npcAnim11(e, ddt); } catch (er) { } }
+      const hid = b.cv && b.cv.st === 'hide', aiming = b.tgt && b.los && b.mode !== 'move' && !hid;
+      if (b.form === 'E') { e.aim = aiming || b.cd > BW[b.kind].cd * .7 ? .3 : 0; S.anim = 1; try { animE(e, moving ? 1 : 0, 0, ddt, !!hid && !moving); } catch (er) { } S.anim = 0; }
+      else { e.act = hid && !moving ? 'crouch' : aiming ? 'aim' : moving ? (b.mode === 'move' ? 'run' : 'walk') : 'idle'; try { npcAnim11(e, ddt); } catch (er) { } }
     }
   }
 
@@ -819,7 +1033,7 @@
     S = CQ.S = {
       map: cfg.map, M, X: M.X, cfg, pt: cfg.faction === 'veyrn' ? 1 : 0, size: cl(+cfg.size || 12, 4, 40), cls: cfg.cls in CLS ? cfg.cls : 'fusilero',
       t: 0, fr: 0, tf: [TK0, TK0], c0: 2, c1: 2, over: false, dead: false, capK: +cfg.capK || 1, spdK: 1, log: [], here: null,
-      st: { kills: 0, pdeaths: 0, caps: 0, botKills: [0, 0], bvb: 0, deaths: [0, 0], respawns: [0, 0], vehLost: [0, 0], vehRespawn: 0, hitsOnP: 0, fbSpawn: 0, visSpawn: 0 },
+      st: { kills: 0, pdeaths: 0, caps: 0, botKills: [0, 0], bvb: 0, deaths: [0, 0], respawns: [0, 0], vehLost: [0, 0], vehRespawn: 0, hitsOnP: 0, fbSpawn: 0, visSpawn: 0, cvTaken: 0, cvArr: 0, cvBounds: 0, cvSearch: 0, cvFail: 0, cvSup: 0, cvStuck: 0, peeks: 0, gren: 0, grKills: 0, grHurt: 0, grHitP: 0, grWarn: 0, stuck: 0, stuckSnap: 0, grD: 0, grW: 0, grC: 0, grF: 0 }, gr: [], grPool: [], cvOn: true, cvN: 0, cvMax: 3,
       veh: [], vq: [], allyEnts: [], allyDirty: 1, losN: 0, losMax: 8, trc: 0, snd: 0, capT: 0, hudT: 0, medT: 0, respT: 0, vehT: 0, lodT: 0,
       draw: [85, 125, 175][cl(G.detail | 0, 0, 2)], lod0: 70, lod1: 150, msgT: 0
     };
@@ -830,7 +1044,7 @@
     try { if (cfg.map === 17 && typeof atmo17 === 'function') atmo17(2); else if (cfg.map === 18) sky18(M.sky); } catch (e) { }
     $('fade12').style.opacity = 0; $('tc').style.display = 'block'; playing = true;
     S.vr = densify(M.vroute, 18);
-    buildLos(); buildFlags(); buildUI();
+    S.stuckLog = []; buildLos(); buildCover(); buildFlags(); buildUI();
     S.frames = 0; for (const id of ['score', 'combo', 'style']) { const e = document.getElementById(id); if (e) e.style.display = 'none'; }
     createArmies();
     // jugador
@@ -863,7 +1077,9 @@
     const t0 = performance.now();
     if (S.over) return;
     dt = Math.min(dt, .12);
-    S.t += dt; S.fr++; S.losN = 0; S.snd = 0; S.trc = 0;
+    S.t += dt; S.fr++; S.losN = 0; S.snd = 0; S.trc = 0; S.cvN = 0;
+    for (const t of [0, 1]) for (const q of S.sq[t]) if (q.grCd > 0) q.grCd -= dt;
+    if (S.gr.length) grUpd(dt);
     if (S.fr % 3 === 0) frustumUpd();
     if (S.pt >= 0) { S.capT += dt; if (S.capT >= .25) { capture(S.capT); S.capT = 0; } }
     // escuadras: objetivos
@@ -921,7 +1137,7 @@
         return r;
       }
       return _k.apply(this, arguments); }; }
-  { const _p = pick; pick = function (x, z, t) { if (CQ.on && S) { if (picks.length >= 10) { const o = picks.shift(); scene.remove(o.m); } if (rnd() < .55) return; } return _p.apply(this, arguments); }; }
+  /* drops: los regula COMBAT50 (combat_v50.js) con tabla por tipo y dificultad */
   { const _a = animE; animE = function (e, ax, az, dt, c) { if (e && e.cq && !(S && S.anim)) return; return _a.apply(this, arguments); }; }
   { const _f = fire; fire = function () { if (CQ.on && S && S.dead) return; return _f.apply(this, arguments); }; }
   { const _f = throwG; throwG = function () { if (CQ.on && S && S.dead) return; return _f.apply(this, arguments); }; }
