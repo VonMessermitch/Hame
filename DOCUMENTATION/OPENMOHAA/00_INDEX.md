@@ -51,7 +51,6 @@ Ej.: 256 u ≈ 6,5 m · 768 u ≈ 19,5 m · 1280 u ≈ 32,5 m · 2048 u ≈ 52 m
 | 13 | Barriles y explosiones | `REF_04_vehiculos_navegacion_mundo.md` | no leído |
 | 14 | Esqueleto: cajas de impacto, IK, root motion | `REF_05_esqueleto_y_misiones.md` | cabeceras |
 | 15 | Misiones como script (hilos) | `REF_05_esqueleto_y_misiones.md` | solo docs del lenguaje |
-
 | 16 | Humo que bloquea la visión | `REF_07_adiciones_revision.md` | a fondo |
 | 17 | Pistas de granada | `REF_07_adiciones_revision.md` | no leído |
 | 18 | Generador de oleadas (`spawners`) | `REF_07_adiciones_revision.md` | no leído |
