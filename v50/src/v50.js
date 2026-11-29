@@ -247,6 +247,7 @@
   if (C.medium) Object.assign(C.medium, { speed: 4.2, road: 5.5 });
   const T = THREE, tb = new T.Box3(), tv = new T.Vector3();
   function gunner(v) {
+    return; /* v50.7: el tanquista ametrallador ahora vive en vehfix_v50.js */
     try {
       const m0 = v.mounts && v.mounts[0]; if (!m0 || !m0.y || typeof mkSoldier !== 'function') return;
       const o = { g: mkSoldier({}) }; if (typeof veyrn32 === 'function') try { veyrn32(o, 'crew') } catch (e) {}
