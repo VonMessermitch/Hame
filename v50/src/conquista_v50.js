@@ -300,6 +300,7 @@
     return null;
   }
   function blockedAt(x, z) {
+    if (S.cg && boxH(x, z, .6) > 0) return true;   // v50.10: también cajas bajas (cajones, sacos): antes los bots podían nacer enterrados
     const g = S.losG.get((Math.floor((x - S.X) / 16) + 64) * 256 + (Math.floor(z / 16) + 96));
     if (g) for (const b of g) if (Math.abs(x - b.x) < b.hw + .6 && Math.abs(z - b.z) < b.hd + .6) return true;
     return false;
@@ -638,8 +639,9 @@
     const p = b.g.position, dx = tx - p.x, dz = tz - p.z, d = hyp(dx, dz);
     if (d < .05) return d;
     const ux = dx / d, uz = dz / d, s = Math.min(spd * dt, d + 1);
-    p.x += ux * s; p.z += uz * s;
-    resolve(p, .5);
+    /* v50.10: subpasos de ≤0,4 m; con dt grandes (LOD lejano) un paso de 1 m saltaba muros finos (N18 (89,-677)) */
+    const ns = Math.max(1, Math.ceil(s / .4)), sd = s / ns;
+    for (let i = 0; i < ns; i++) { p.x += ux * sd; p.z += uz * sd; resolve(p, .5); }
     b.vx = ux * spd; b.vz = uz * spd;
     return d;
   }
@@ -676,13 +678,23 @@
       if (!b.arrived) {
         const tn = b.tn, n = M.chain[tn], prev = M.chain[b.pn === tn ? Math.max(0, tn - 1) : b.pn];
         let ox = 0, oz = 0; { const sx = n[0] - prev[0], sz = n[1] - prev[1], sl = hyp(sx, sz) || 1; ox = -sz / sl * b.off; oz = sx / sl * b.off; }
+        if (b.offTn !== tn || b.offPn !== b.pn) {   // v50.10: el desvío lateral del carril no puede meter al bot en rincones/pared (N18 (89,-679))
+          b.offTn = tn; b.offPn = b.pn; let k = 1;
+          for (; k > 0; k -= .34) {
+            const x1 = S.X + n[0] + ox * k, z1 = n[1] + oz * k, x0 = S.X + prev[0] + ox * k, z0 = prev[1] + oz * k, L = hyp(x1 - x0, z1 - z0), m = Math.max(2, Math.ceil(L / .7)); let ok = boxH(x1, z1, .7) === 0;
+            for (let i = 1; ok && i < m; i++) { const t = i / m; if (boxH(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t, .65) > 0) ok = false; }
+            if (ok) break;
+          }
+          b.offS = Math.max(0, k);
+        }
+        ox *= b.offS; oz *= b.offS;
         let ttx = S.X + n[0] + ox, ttz = n[1] + oz, fin = false;
         if (tn === gi && b.sq.goal >= 0) { const f = S.flags[b.sq.goal]; const a = b.id * 2.399, r = 4 + (b.id % 5); ttx = f.x + Math.cos(a) * r; ttz = f.z + Math.sin(a) * r; fin = true; }
         if (b.sT > 0) { b.sT -= dt; ttx = p.x + b.sx * 4; ttz = p.z + b.sz * 4; }
         const d = stepTo(b, ttx, ttz, sp, dt); moving = true;
         b.face = Math.atan2(ttx - p.x, ttz - p.z);
         if (fin ? d < 3 : hyp(S.X + n[0] - p.x, n[1] - p.z) < 3.8) { b.pn = tn; b.ci = tn; if (tn === gi) b.arrived = true; }
-        b.acc += dt; if (b.acc > 1.4) { b.acc = 0; const mx = hyp(p.x - (b.lx || 0), p.z - (b.lz || 0)); b.lx = p.x; b.lz = p.z; if (mx < .35 * sp) { b.stk++; const a = Math.atan2(ttx - p.x, ttz - p.z) + (b.stk % 2 ? 1.57 : -1.57); b.sx = Math.sin(a); b.sz = Math.cos(a); b.sT = 1.1; if (b.stk >= 3) { S.st.stuck++; if (S.stuckLog && S.stuckLog.length < 40) S.stuckLog.push([Math.round(p.x - S.X), Math.round(p.z), b.id, b.ci]); } if (b.stk > 5) { snapToLane(b); S.st.stuckSnap++; b.stk = 0; } } else b.stk = 0; }
+        b.acc += dt; if (b.acc > 1.4) { b.acc = 0; const mx = hyp(p.x - (b.lx || 0), p.z - (b.lz || 0)); b.lx = p.x; b.lz = p.z; if (mx < .35 * sp) { b.stk++; let a = Math.atan2(ttx - p.x, ttz - p.z) + (b.stk % 2 ? 1.57 : -1.57), sT = 1.1; if (b.stk >= 3) { const pv = M.chain[b.pn]; a = Math.atan2(S.X + pv[0] - p.x, pv[1] - p.z); sT = 1.8; b.off = (rnd() - .5) * 9; }   /* v50.10: salir de rincones (p.ej. N18 (89,-679)) retrocediendo y cambiando de carril */ b.sx = Math.sin(a); b.sz = Math.cos(a); b.sT = sT; if (b.stk >= 3) { S.st.stuck++; if (S.stuckLog && S.stuckLog.length < 40) S.stuckLog.push([Math.round(p.x - S.X), Math.round(p.z), b.id, b.ci]); } if (b.stk >= 4) { if (snapToLane(b)) { S.st.stuckSnap++; b.stk = 0; b.tn = b.pn; } } } else b.stk = 0; }
       } else { b.vx = b.vz = 0; }
     }
     // terreno
@@ -692,8 +704,8 @@
     return moving;
   }
   function snapToLane(b) {  // último recurso: si está trabado y oculto, vuelve al carril
-    const p = b.g.position; if (!hiddenFromPlayer(p.x, p.z)) return;
-    const n = S.M.chain[b.ci]; p.x = S.X + n[0] + (rnd() - .5) * 4; p.z = n[1] + (rnd() - .5) * 4;
+    const p = b.g.position; if (!hiddenFromPlayer(p.x, p.z)) return false;
+    const n = S.M.chain[b.pn]; p.x = S.X + n[0] + (rnd() - .5) * 4; p.z = n[1] + (rnd() - .5) * 4; return true;
   }
 
   function botFrame(b, dt) {

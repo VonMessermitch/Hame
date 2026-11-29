@@ -24,8 +24,8 @@
     const p = POOL[pi]; pi = (pi + 1) % TN;
     p.a.copy(a); p.d.subVectors(b, a); p.L = p.d.length(); if (p.L < 1) return; p.d.multiplyScalar(1 / p.L);
     p.t = 0; p.on = true; p.len = len || 2.6;
-    const dc = hyp(a.x - cam.position.x, a.z - cam.position.z), w = .014 + dc * .00045;
-    p.m.scale.set(w, w, p.len); p.m.material.color.setHex(col || 0xffc27a); p.m.material.opacity = .55;
+    const dc = hyp(a.x - cam.position.x, a.z - cam.position.z), w = .02 + dc * .0007;
+    p.m.scale.set(w, w, p.len); p.m.material.color.setHex(col || 0xffc27a); p.m.material.opacity = .85;
     p.m.lookAt(p.d.x, p.d.y, p.d.z); p.m.quaternion.setFromUnitVectors(v0.set(0, 0, 1), p.d);
     p.m.position.copy(a); p.m.visible = true; C.st.trShown++;
   };
@@ -121,7 +121,7 @@
   const tmpA = new T.Vector3();
 
   /* ------------------------------------------------------------ balas del jugador y enemigas: aspecto + muros */
-  const THIN_E = new T.MeshBasicMaterial({ color: 0xffc27a, vertexColors: true, transparent: true, opacity: .5, blending: T.AdditiveBlending, depthWrite: false });
+  const THIN_E = new T.MeshBasicMaterial({ color: 0xffc27a, vertexColors: true, transparent: true, opacity: .8, blending: T.AdditiveBlending, depthWrite: false });
   if (typeof eshoot === 'function') {
     const _e = eshoot;
     eshoot = function (o, d, dmg, spd, mat) {
@@ -266,6 +266,63 @@
     } catch (er) { if (!C.err) { C.err = String(er); console.warn('COMBAT50 drop', er); } }
     return r;
   };
+
+
+  /* ------------------------------------------------------------ LÍNEA DE LAS TRES CRUCES (nivel 17): refuerzo v50.10 */
+  /* Segunda alambrada con concertinas, dientes de dragón delante de pozos AT y casamatas, tres puestos de escucha de sacos
+     adelantados y dos flancos. Solo geometría estática + colisión (obstB) + cobertura (covers); no toca MG ni servidores. */
+  const LN = { done: 0, n: 0 };
+  C.line = LN;
+  function addLine17() {
+    if (LN.done || typeof K17 === 'undefined' || !K17 || !K17.lanes || typeof PB !== 'function' || typeof pBox !== 'function' || typeof pbMesh !== 'function') return;
+    LN.done = 1;
+    const X = (typeof X17 !== 'undefined' ? X17 : 160000), q = PB(), lanes = K17.lanes.map(l => l.x !== undefined ? l.x : l[0]);
+    const cmX = (K17.casemates || []).map(c => c.x !== undefined ? c.x : (c.door ? c.door[0] - 2 : -999)), atX = (K17.at || []).map(a => a.x);
+    const fy = (x, z) => { try { return floor17(x, z) || 0; } catch (e) { return 0; } };
+    const OB = (x, z, hw, hd, h) => { obstB.push({ x: X + x, z, hw, hd, h }); LN.n++; };
+    const CV = (x, z, r) => { try { covers.push({ x: X + x, z, r }); } catch (e) { } };
+    const nearLane = (x, m) => lanes.some(l => Math.abs(l - x) < m);
+    const SAND = 0xa49470, WOOD = 0x4a3a2a, WIRE = 0x6a645a, CONC = 0x8a8780;
+    /* sacos apilados (hileras) de x0..x1 a z, 3 hiladas */
+    const bags = (x0, x1, z, rows, ry) => { const L = Math.abs(x1 - x0), n = Math.max(1, Math.round(L / .9)); for (let r = 0; r < rows; r++) for (let i = 0; i < n; i++) { const t = (i + .5 + (r & 1 ? .5 : 0)) / n; if (t > 1) continue; const x = x0 + (x1 - x0) * t; pBox(q, .9, .3, .55, SAND, X + x, fy(x, z) + .15 + r * .3, z, 0, (Math.sin(x * 7.1 + z) * .08) + (ry || 0), 0); } };
+    /* 1) segunda alambrada (z=-221) con pasos en los carriles y concertinas */
+    {
+      const z = -221, gaps = lanes.map(x => [x, 5]).sort((a, b) => a[0] - b[0]); let s0 = -122; const segs = [];
+      for (const g of gaps.concat([[110, 0]])) { const e = Math.min(104, g[0] - g[1] / 2); if (e > s0) segs.push([s0, e]); s0 = g[0] + g[1] / 2; }
+      for (const [a, b] of segs) {
+        for (let x = a; x <= b; x += 2.6) { pBox(q, .09, 1.15, .09, WOOD, X + x, fy(x, z) + .57, z, 0, 0, 0); }
+        for (const y of [.3, .65, 1.0]) for (const dz of [-.35, .35]) pBox(q, b - a, .022, .022, WIRE, X + (a + b) / 2, fy((a + b) / 2, z) + y, z + dz, 0, 0, 0);
+        for (let x = a + 1; x < b; x += 2.2) pBox(q, .5, .5, .5, WIRE, X + x, fy(x, z) + .3, z + (x * 3 % 1 > .5 ? .5 : -.5), x, x * .7, 0);   // concertinas
+        OB((a + b) / 2, z, (b - a) / 2, .55, 1.1);
+      }
+      for (const x of lanes) for (const sd of [-1, 1]) pBox(q, .1, 1.3, .1, 0xe8e4d8, X + x + sd * 2.6, fy(x, z) + .65, z, 0, 0, 0);
+    }
+    /* 2) dientes de dragón (z=-232) salvo carriles, casamatas y pozos AT */
+    for (let x = -120; x <= 100; x += 3.4) {
+      if (nearLane(x, 3.6) || cmX.some(c => Math.abs(c - x) < 7.5) || atX.some(a => Math.abs(a - x) < 4)) continue;
+      const z = -232 + (Math.round(x) % 2 ? .5 : -.5), y0 = fy(x, z);
+      pBox(q, 1.2, .5, 1.2, CONC, X + x, y0 + .25, z, 0, .4, 0); pBox(q, .8, .4, .8, CONC, X + x, y0 + .7, z, 0, .4, 0); pBox(q, .4, .3, .4, 0x7a776f, X + x, y0 + 1.05, z, 0, .4, 0);
+      OB(x, z, .62, .62, 1.2);
+    }
+    /* 3) puestos de escucha adelantados: tres lados de sacos (abiertos a la trinchera) */
+    const posts = [-98, -62, -8, 52, 82];
+    for (const px of posts) {
+      if (nearLane(px, 5)) continue;
+      const z = -224.5, y0 = fy(px, z);
+      bags(px - 2.2, px + 2.2, z + 1.1, 3);            // frente (sur)
+      bags(px - 2.2, px - 2.2, z - .3, 3); bags(px + 2.2, px + 2.2, z - .3, 3);
+      for (const sd of [-1, 1]) { const zz = z + .4; for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) pBox(q, .55, .3, .9, SAND, X + px + sd * 2.2, y0 + .15 + r * .3, zz - k * .8, 0, 0, 0); }
+      pBox(q, 4.2, .08, 2, 0x3e352a, X + px, y0 + .04, z - .3, 0, 0, 0);
+      OB(px, z + 1.1, 2.5, .38, .95); OB(px - 2.2, z - .5, .38, 1.4, .95); OB(px + 2.2, z - .5, .38, 1.4, .95);
+      CV(px, z + .3, 1.8);
+    }
+    /* 4) flancos: muros de sacos escalonados cerrando los extremos de la línea (oeste -124 / este 106) */
+    for (const fx of [-124, 106]) for (let k = 0; k < 3; k++) { const z = -238 + k * 5, x = fx + (fx < 0 ? -k * 1.2 : k * 1.2); bags(x - 1.4, x + 1.4, z, 3); OB(x, z, 1.6, .4, .95); CV(x, z + .8, 1.4); }
+    /* 5) caballos de frisa sueltos en tierra de nadie (sin colisión alta: 0,9 m) */
+    for (let x = -115; x < 105; x += 13) { if (nearLane(x, 6)) continue; const z = -210 - ((x * 7) % 5), y0 = fy(x, z); for (const sg of [-1, 1]) pBox(q, .08, .08, 1.5, WOOD, X + x, y0 + .45, z, sg * .8, 0, 0), pBox(q, 1.5, .08, .08, WOOD, X + x, y0 + .45, z, 0, 0, sg * .8); OB(x, z, .5, .5, .9); }
+    pbMesh(q, scene, VCV);
+  }
+  if (typeof go17 === 'function') { const _g = go17; go17 = function () { try { addLine17(); } catch (e) { console.warn('COMBAT50 line17', e); } return _g.apply(this, arguments); }; }
 
   /* ------------------------------------------------------------ bucle */
   const _upd = update;
