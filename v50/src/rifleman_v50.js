@@ -90,8 +90,8 @@
   function facKey(o, side) {
     var k = '';
     try { if (hasB() && BAY50.faction) k = String(BAY50.faction(o) || '').toLowerCase(); } catch (er) { }
-    if (/volsk/.test(k)) return 'volsk'; if (/veyrn/.test(k)) return 'veyrn';
-    if (/austri|nilo|mannl|hier|praga|zheng|eisen/.test(k)) return 'mannlicher';
+    if (k === 'volsk') return 'volsk'; if (k === 'veyrn') return 'veyrn';
+    if (k === 'austro' || k === 'hiero' || k === 'eisen' || k === 'praga' || k === 'zheng') return 'mannlicher';
     if (level <= 16) return side === 'e' && level >= 13 ? 'volsk' : 'mannlicher';
     if (level === 17 || level === 18) return side === 'e' ? 'veyrn' : 'volsk';
     return side === 'e' ? 'volsk' : 'veyrn';
@@ -171,7 +171,7 @@
   }
   function initE(e) {
     var r = mkR(e, 'e'), a = e.a33, d = dfk();
-    e.r50 = r;
+    e.r50 = r; try { if (typeof BAY50 !== 'undefined' && BAY50.mark) BAY50.mark(e, true); } catch (er) { }
     var cyc = r.rt.cyc * (.55 + a.pf.react * .45) * r.v.cyc * d.cycE;
     r.cyc = cyc;
     a.W = Object.assign({}, a.W, { mag: r.cap, kb: 1, kcd: cyc, kc2: cyc * 1.12, rel: r.rt.rel, rng: MIN(a.W.rng, r.rt.rng) });
@@ -182,7 +182,8 @@
   }
   function initA(n) {
     var r = mkR(n, 'a'), d = dfk();
-    n.r50 = r; r.cyc = r.rt.cyc * 1.3 * r.v.cyc;
+    n.r50 = r; try { if (typeof BAY50 !== 'undefined' && BAY50.mark) BAY50.mark(n, true); } catch (er) { }
+    r.cyc = r.rt.cyc * 1.3 * r.v.cyc;
     n.mag = r.cap;
     RIF.list.push(n);
     return r;
@@ -266,6 +267,7 @@
     if (!topup) { if (mag > 0 && r.rt.enbloc) { load = MIN(r.cap, r.res); mag = 0; } else load = MIN(r.cap - mag, r.res); }
     if (load <= 0) return false;
     var t = reloadTime(o, r) * (topup ? (.4 + .12 * load) : 1);
+    locoReload(o, r, t);
     r.rel = r.relMax = t; r.load = load; r.baseMag = mag; r.res -= load; r.rels++;
     if (r.side === 'e') { S.relE++; var a = o.a33; a.W.mag = mag + load; a.rel = t; a.mag = mag; }
     else { S.relA++; o.rl = t; o.mag = mag; }
@@ -361,9 +363,9 @@
   /* 6. Bayoneta (BAY50 si existe; si no, equivalente temporizado)        */
   /* ------------------------------------------------------------------ */
   function syncBay(o, r) {
-    if (hasB() && typeof BAY50.state === 'function') {
-      var s = BAY50.state(o);
-      r.bay = s === 'fixed' ? 'fixed' : (s === 'drawing' || s === 'fixing') ? 'fixing' : (s === 'unfixing' || s === 'returning') ? 'unfixing' : 'sheathed';
+    if (hasB() && !r.bsim && typeof BAY50.state === 'function') {
+      var st = BAY50.state(o);
+      r.bay = st === 'fixed' ? 'fixed' : (st === 'drawing' || st === 'fixing') ? 'fixing' : (st === 'unfixing' || st === 'returning') ? 'unfixing' : 'sheathed';
     } else {
       if (r.bay === 'fixing' && time >= r.bayT) { r.bay = 'fixed'; var cb = r.bayCb; r.bayCb = null; if (cb) cb(); }
       else if (r.bay === 'unfixing' && time >= r.bayT) { r.bay = 'sheathed'; var cb2 = r.bayCb; r.bayCb = null; if (cb2) cb2(); }
@@ -374,14 +376,14 @@
     if (r.bay === 'fixing') { r.bayCb = cb || r.bayCb; return; }
     S.fix++;
     r.bay = 'fixing';
-    if (hasB()) { try { BAY50.fix(o, function () { r.bay = 'fixed'; if (cb) cb(); }); return; } catch (er) { } }
+    if (hasB() && !r.bsim) { try { if (BAY50.fix(o, function () { r.bay = BAY50.state(o) === 'fixed' ? 'fixed' : r.bay; if (r.bay === 'fixed' && cb) cb(); }) === false) { r.bsim = true; } else return; } catch (er) { r.bsim = true; } }
     r.bayT = time + rnd(1.5, 2.5) * r.v.react; r.bayCb = cb || null;
   }
   function bayUnfix(o, r) {
     if (r.bay === 'sheathed' || r.bay === 'unfixing') return;
     S.unfix++;
     r.bay = 'unfixing';
-    if (hasB() && typeof BAY50.unfix === 'function') { try { BAY50.unfix(o, function () { r.bay = 'sheathed'; }); return; } catch (er) { } }
+    if (hasB() && !r.bsim && typeof BAY50.unfix === 'function') { try { BAY50.unfix(o, function () { r.bay = 'sheathed'; }); return; } catch (er) { } }
     r.bayT = time + rnd(1.0, 1.6); r.bayCb = null;
   }
   function hurtAlly(n, d) {
@@ -395,7 +397,7 @@
     S.thrust++;
     var hit = false, tg = F.o;
     if (!tg) return false;
-    if (hasB() && typeof BAY50.thrust === 'function') { try { hit = !!BAY50.thrust(o, tg); } catch (er) { hit = R() < .7; } }
+    if (hasB() && !r.bsim && typeof BAY50.thrust === 'function') { try { hit = !!BAY50.thrust(o, tg); } catch (er) { hit = R() < .7; } }
     else hit = R() < (.55 + (r.side === 'e' ? .12 : .2) * cl(1.2 - (o.a33 ? o.a33.pf.react - .65 : 0) * .4, .6, 1.3));
     if (!hit) return false;
     S.thrustHit++;
@@ -462,7 +464,7 @@
       if (c.lv !== level || c.rounds < 5 || c.res >= RIF.cfg.crateSlots) continue;
       if (r.bad && r.bad[i] > time) continue;
       d = HYP(c.x - p.x, c.z - p.z);
-      if (d > rg || (r.side === 'a' && r.mov && HYP(c.x - A33.ax, c.z - A33.az) > 52)) continue;
+      if (d > rg || (r.side === 'a' && r.mov && HYP(c.x - A33.ax, c.z - A33.az) > 36)) continue;
       ex = exposedAt(r, c.x, c.z, list, o);
       if (ex === 2) continue;                    /* adversario encima de la caja */
       if (ex === 1 && fear > .45) continue;      /* con miedo no se cruza una zona batida */
@@ -485,10 +487,11 @@
   /* ------------------------------------------------------------------ */
   /* 9. Ordenes                                                          */
   /* ------------------------------------------------------------------ */
-  var PRIO = { cover: 3, advance: 3, hold: 3, resupply: 2, regroup: 4, fixbay: 4, retreat: 6, charge: 7 };
-  var TTL = { cover: 10, advance: 20, hold: 40, resupply: 20, regroup: 14, fixbay: 12, retreat: 10, charge: 14 };
+  var PRIO = { follow: 2, cover: 3, advance: 3, hold: 3, resupply: 2, regroup: 4, fixbay: 4, retreat: 6, charge: 7 };
+  var TTL = { follow: 6, cover: 10, advance: 20, hold: 40, resupply: 20, regroup: 14, fixbay: 12, retreat: 10, charge: 14 };
   function giveUnit(o, k, o2) {
     var r = o.r50; if (!r || o.hp <= 0) return false;
+    if (r.side === 'a' && !r.mov && k !== 'fixbay' && k !== 'hold') { S.ordSkip++; return false; }
     var pr = PRIO[k] || 3, cur = r.ord;
     if (cur && cur.state !== 'done' && cur.prio > pr) { S.ordSkip++; return false; }
     var b = o.b50, fear = b ? b.fear : 0, comply = 1;
@@ -524,7 +527,7 @@
     var _o = orderLt;
     orderLt = function () {
       var o0 = AI30.ord, res = _o.apply(this, arguments);
-      if (AI30.ord !== o0 && RIF.on) { var us = unitsOf('allies'); for (var i = 0; i < us.length; i++) giveUnit(us[i], AI30.ord === 'hold' ? 'hold' : AI30.ord === 'advance' ? 'advance' : 'regroup', { src: 'player' }); }
+      if (AI30.ord !== o0 && RIF.on) { var us = unitsOf('allies'); for (var i = 0; i < us.length; i++) giveUnit(us[i], AI30.ord === 'hold' ? 'hold' : AI30.ord === 'advance' ? 'advance' : 'follow', { src: 'player' }); }
       return res;
     };
   }
@@ -637,7 +640,7 @@
         var d = HYP(c2.x - p.x, c2.z - p.z);
         var danger = (time - r.hitT < 1.2) || (F.vis && F.d < 9 && total(o, r) === 0 && viable(o, r, F));
         if (danger || time - r.subT > 30) { S.resupAbort++; var wy = danger ? 'danger' : 'timeout'; S.why[wy] = (S.why[wy] || 0) + 1; (r.bad || (r.bad = {}))[c2.idx] = time + 20; release(o, r); r.resBlock = time + 6; return false; }
-        if (d < 2.4) { setSub(o, r, 'take'); r.takeT = time + rnd(1.2, 2.2); stopHere(o, r); face(o, r, c2.x, c2.z); setMode(o, r, 'reload'); return true; }
+        if (d < (r.side === 'a' ? 3.4 : 2.4)) { setSub(o, r, 'take'); r.takeT = time + rnd(1.2, 2.2); stopHere(o, r); face(o, r, c2.x, c2.z); locoReload(o, r, 1.6); return true; }
         if (e && (o.a33.s !== 'TAKE_COVER' || time - r.subT > 6) && time - (r.rm || 0) > 2) { r.rm = time; var ap2 = approachPt(c2, p); moveTo(o, r, ap2[0], ap2[1], 'TAKE_COVER'); }
         else if (!e) moveTo(o, r, c2.x, c2.z);
         return true;
@@ -688,7 +691,6 @@
         if (F.d <= 2.4) { setSub(o, r, 'melee'); return true; }
         var tp = tgtPos(r, F);
         if (tp && time - (r.rm || 0) > .35) { r.rm = time; var l = HYP(tp.x - p.x, tp.z - p.z) || 1; moveTo(o, r, tp.x - (tp.x - p.x) / l * 1.2, tp.z - (tp.z - p.z) / l * 1.2, 'ADVANCE'); }
-        setMode(o, r, 'charge');
         return true;
       }
       case 'melee': {
@@ -730,7 +732,7 @@
     if (as === 'out' && r.rel <= 0) {
       if (time < r.outT) return; r.outT = time + rnd(.8, 1.8);
       /* E cuerpo a cuerpo */
-      if (F.vis && F.d <= 2.6 && r.mov) { S.outE++; if (r.bay === 'fixed') { setSub(o, r, 'melee'); } else if (hasB() || true) { setSub(o, r, 'equip'); bayFix(o, r); } return; }
+      if (F.vis && F.d <= 2.6) { S.outE++; if (r.bay === 'fixed' && r.mov) setSub(o, r, 'melee'); return; /* sin bayoneta: culatazo de AI33 (MELEE) */ }
       /* A reabastecer */
       if (r.mov && time > r.resBlock && time > r.noCrate && !(F.vis && F.d < 7)) { S.outA++; if (beginSearch(o, r, 'out')) return; }
       /* C bayoneta si amenaza cercana viable */
@@ -764,6 +766,7 @@
     if (r.rel > 0) return 'Reload';
     var e = r.side === 'e', a = e ? o.a33 : null, sp = HYP(o.vx || 0, o.vz || 0);
     var od = r.ord && r.ord.state === 'active' ? r.ord.k : '';
+    if (e && r.ammoSt === 'out') { var s0 = a.s; if (s0 === 'MELEE') return 'Melee'; if (s0 === 'RETREAT' || a.ret) return 'Retreat'; if (s0 === 'REGROUP') return 'Regroup'; }
     if (r.ammoSt === 'out') return 'OutOfAmmo';
     if (e) {
       var s = a.s;
@@ -792,11 +795,13 @@
     if (st === 'DEFEND') return od === 'hold' ? 'FollowOrder' : 'Idle';
     return sp > .8 ? 'Move' : 'Idle';
   }
-  var MODE = { Idle: 'idle', Patrol: 'walk', Move: 'run', Alert: 'idle', SeekCover: 'run', Aim: 'aim', Fire: 'fire', Reload: 'reload', LowAmmo: 'aim', OutOfAmmo: 'idle', SearchAmmo: 'walk', Resupply: 'run', ReturnToPosition: 'run', EquipBayonet: 'idle', BayonetReady: 'idle', Melee: 'fire', BayonetCharge: 'charge', Retreat: 'run', Regroup: 'run', FollowOrder: 'march', Dead: 'idle' };
+  /* intencion de locomocion para ANIMACION (LOCO50): 'auto' deja que ella decida por velocidad */
+  var MODE = { Idle: 'auto', Patrol: 'auto', Move: 'auto', Alert: 'auto', SeekCover: 'auto', Aim: 'aim', Fire: 'aim', Reload: 'auto', LowAmmo: 'aim', OutOfAmmo: 'auto', SearchAmmo: 'auto', Resupply: 'auto', ReturnToPosition: 'auto', EquipBayonet: 'auto', BayonetReady: 'auto', Melee: 'charge', BayonetCharge: 'charge', Retreat: 'auto', Regroup: 'auto', FollowOrder: 'auto', Dead: 'auto' };
   function setMode(o, r, m) {
     if (r.mode === m) return; r.mode = m;
     if (hasL()) { try { LOCO50.setMode(o, m); } catch (er) { } }
   }
+  function locoReload(o, r, dur) { if (hasL()) { try { LOCO50.setMode(o, 'reload', { dur: dur }); } catch (er) { } } }
   function validate(o, r) {
     var st = r.st, mag = getMag(o, r), bad = false;
     if (st === 'Fire' && (mag <= 0 || r.rel > 0 || r.sub)) bad = true;

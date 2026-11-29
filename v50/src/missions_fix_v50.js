@@ -19,17 +19,22 @@ const cooldown=(k,gap)=>{MX._c=MX._c||{};const t=typeof time==='number'?time:0;i
    VEYRN 19/20 · ayuda de orientación cuando queda un resto de enemigos
    --------------------------------------------------------------------- */
 const vy=()=>window.VEYRN50&&VEYRN50.on&&VEYRN50.S?VEYRN50:null;
-let acc=0,ovr=null;
+let acc=0,ovr=null,cache=null,qOnly=0;
 function foesOf(tag){const o=[];if(!tag)return o;for(const e of enemies)if(e.hp>0&&e.g&&String(e.t13).startsWith(tag))o.push(e);return o}
 function queued(S,tag){let n=0;for(const q of S.q||[])if(String(q.o&&q.o.tag).startsWith(tag))n++;return n}
+function apply(S,c){S.ot=c.txt;const o=$e('obj');if(o&&o.textContent!==c.txt)o.textContent=c.txt;if(c.mk)L9.obj=c.mk}
 function vyPost(dt){
-  const V=vy();if(!V||!playing||L9.cine)return;const S=V.S,st=S.cur;if(!st||S.st!==0||!S.sx)return;
-  acc+=dt;if(acc<.2)return;acc=0;
+  const V=vy();if(!V||!playing||L9.cine){cache=null;return}const S=V.S,st=S.cur;if(!st||S.st!==0||!S.sx){cache=null;return}
+  const key=S.ph+':'+S.si;
+  if(cache&&cache.key!==key){cache=null;qOnly=0}
+  acc+=dt;
+  if(acc<.2){if(cache)apply(S,cache);return}
+  acc=0;
   const X=S.X||0,pp=P.g.position,x=S.sx,tag=st.tag,n0=st.n||0;
   let txt=null,mk=null;
   /* hold con blindado: pasado el tiempo, hay que destruirlo; el texto lo dice */
   if(st.k==='hold'&&st.vk){const v=st.vk.map(k=>S[k]).find(q=>q&&q.alive&&q.on);
-    if(v&&x.t>=st.t){const d=Math.round(HY(v.g.position.x-pp.x,v.g.position.z-pp.z));txt=S.ot.replace(/ · resist[ií] .*$/,'')+' · aguantaste el tiempo: falta destruir el blindado ('+d+' m) · antitanque, granadas o cargas por el flanco';mk=[v.g.position.x,v.g.position.z]}}
+    if(v&&x.t>=st.t){const d=Math.round(HY(v.g.position.x-pp.x,v.g.position.z-pp.z));txt=S.ot.replace(/ · resist[ií] .*$/,'')+' · tiempo cumplido: falta destruir el blindado enemigo ('+d+' m) · antitanque, granadas o cargas por el flanco';mk=[v.g.position.x,v.g.position.z]}}
   /* pasos con etiqueta: el resto de enemigos puede estar lejos del punto marcado */
   else if(tag&&(st.k==='clear'||st.k==='flank'||st.k==='hold'||st.k==='go'||st.k==='cap')){
     const F=foesOf(tag),qn=queued(S,tag),tot=F.length+qn;
@@ -40,23 +45,24 @@ function vyPost(dt){
       else if(st.k==='hold')cond=x.t>=st.t;
       else if(st.k==='go')cond=A&&HY(pp.x-A[0],pp.z-A[1])<at[2];
       else if(st.k==='cap')cond=(S.cap&&S.cap[st.key]||0)/(st.d||10)>=1;
+      const base=S.ot.replace(/ · (cubriendo|resist[ií]|quedan|volv[eé]|► faltan|► llegan).*$/,'').replace(/ \[[■□]+\]$/,'');
       if(cond&&F.length){
-        let b=null,bd=1e9;for(const e of F){const d=HY(e.g.position.x-pp.x,e.g.position.z-pp.z);if(d<bd){bd=d;b=e}}
+        qOnly=0;let b=null,bd=1e9;for(const e of F){const d=HY(e.g.position.x-pp.x,e.g.position.z-pp.z);if(d<bd){bd=d;b=e}}
         const far=A?HY(b.g.position.x-A[0],b.g.position.z-A[1]):99;
         /* sólo se reencauza si el enemigo está fuera de la zona que ya muestra la brújula */
         if(st.k!=='clear'||far>28||x.t>40){
-          const rest=tot-n0;
-          const base=S.ot.replace(/ · (cubriendo|resist[ií]|quedan|volv[eé]).*$/,'').replace(/ \[[■□]+\]$/,'');
-          const dirn=bd>60?'se retiran hacia el '+(b.g.position.z<pp.z?'norte':'sur'):'a '+Math.round(bd)+' m';
-          txt=base+' · ► faltan '+rest+' enemigo'+(rest>1?'s':'')+' de la posición: el más cercano '+dirn+' · marcado en la brújula';
+          const rest=tot-n0,dirn=bd>60?'se replegaron al '+(b.g.position.z<pp.z?'norte':'sur')+' ('+Math.round(bd)+' m)':'a '+Math.round(bd)+' m';
+          txt=base+' · ► faltan '+rest+' enemigo'+(rest>1?'s':'')+' de este sector: el más cercano '+dirn+', marcado en la brújula';
           mk=[b.g.position.x,b.g.position.z]}
-      }else if(cond&&!F.length&&qn&&x.t>30&&cooldown('vyq'+S.ph+'_'+S.si,25)){
-        /* sólo quedan refuerzos en cola: avisar que vienen, no dejar al jugador adivinando */
-        dlg('Refuerzos enemigos en camino: mantené la posición y esperá su llegada.',{prio:'normal',dur:3})}
+      }else if(cond&&!F.length&&qn){
+        /* sólo quedan refuerzos en cola (no pudieron entrar sin verse): se avisa y, si tardan, se descartan */
+        qOnly+=.2;txt=base+' · ► llegan '+qn+' refuerzo'+(qn>1?'s':'')+' enemigo'+(qn>1?'s':'')+': mantené la posición';
+        if(qOnly>35){qOnly=0;S.q=S.q.filter(q=>!String(q.o&&q.o.tag).startsWith(tag));dlg('El resto del enemigo se replegó. Seguí con la orden.',{prio:'normal',dur:3})}}
     }
   }
-  if(txt){ovr=S.si+':'+S.ph;S.ot=txt;const o=$e('obj');if(o&&o.textContent!==txt)o.textContent=txt;if(mk)L9.obj=mk}
-  else if(ovr===S.si+':'+S.ph&&st.at&&tag&&!foesOf(tag).length){/* restaura la marca del paso */ovr=null;L9.obj=[X+st.at[0],st.at[1]]}
+  cache=txt?{key,txt,mk}:null;
+  if(cache){ovr=key;apply(S,cache)}
+  else if(ovr===key&&st.at&&tag&&!foesOf(tag).length){ovr=null;L9.obj=[X+st.at[0],st.at[1]]}
 }
 
 /* ---------------------------------------------------------------------
@@ -71,7 +77,7 @@ function ensure(){
   const inner=window.update;
   mine=function(dt){depth++;let r;try{r=inner.apply(this,arguments)}finally{depth--}if(depth===0)post(dt);return r};
   mine._mx50=1;window.update=mine}
-ensure();setInterval(ensure,700);
+MX.ensure=ensure;ensure();setInterval(ensure,700);
 try{if(typeof rend!=='undefined'&&rend&&!rend._mx50){const _r=rend.render.bind(rend);rend.render=function(){ensure();return _r.apply(this,arguments)};rend._mx50=1}}catch(e){}
 
 /* ---------------------------------------------------------------------
@@ -102,6 +108,21 @@ try{if(typeof rend!=='undefined'&&rend&&!rend._mx50){const _r=rend.render.bind(r
     if(d<14){since=45;return}
     since=0;mv=0;
     dlg('Seguimos con el mismo objetivo: el marcador queda a '+Math.round(d)+' m hacia el '+card(L9.obj[0]-P.g.position.x,L9.obj[1]-P.g.position.z)+'.',{prio:'low',dur:3.2});
+  });
+})();
+
+/* ---------------------------------------------------------------------
+   XVIII · Cota 214: con la barra de captura completa pero el contraataque aún vivo, el
+   texto no decía por qué no avanzaba la misión. Se indica quién falta y dónde.
+   --------------------------------------------------------------------- */
+(function(){let acc=0;
+  MX.posts.push(function(dt){
+    if(typeof level==='undefined'||level!==18||typeof N18==='undefined'||!N18.on||L9.cine||typeof foes18!=='function')return;
+    acc+=dt;if(acc<.3)return;acc=0;const o=$e('obj');if(!o||!/Asegur[aá] la Cota 214 \[■{10}\]/.test(o.textContent))return;
+    const F=foes18('hc'),qn=typeof qN18==='function'?qN18('hc'):0,pp=P.g.position;if(!F.length&&!qn)return;
+    let b=null,bd=1e9;for(const e of F){const d=HY(e.g.position.x-pp.x,e.g.position.z-pp.z);if(d<bd){bd=d;b=e}}
+    const t='Cota 214 tomada · rechazá el contraataque de Veyrn (quedan '+(F.length+qn)+')'+(b?' · el más cercano a '+Math.round(bd)+' m, marcado':' · refuerzos en camino, mantené la cota');
+    o.textContent=t;if(b)L9.obj=[b.g.position.x,b.g.position.z];
   });
 })();
 })();
