@@ -163,7 +163,11 @@
   function fixAT(){try{const R=VM32&&VM32.R,A=R&&R.AT,B=R&&(R.Rf||VM13.Rf);if(!A||!B||A.fix50)return;A.fix50=1;
     if(!A.hip)A.hip=(A.k&&A.k.p)||[.19,-.18,-.28];if(!A.aim)A.aim=(A.k&&A.k.ap)||[.03,-.115,-.24];
     for(const k in B)if(A[k]===undefined&&k!=='root'&&k!=='piv'&&k!=='gun')A[k]=Array.isArray(B[k])?B[k].slice():(typeof B[k]==='object'&&B[k]&&!B[k].isObject3D?Object.assign({},B[k]):B[k]);
-    if(!A.gun)A.gun=A.piv;}catch(e){}}
+    if(!A.gun)A.gun=A.piv;
+    }catch(e){}}
+  /* guarda v50.QA: VM32.R.MG (MG08 de 1.ª persona, vGAI) no trae R.W/hip/kick: vmPose32 lanzaba «reading 'sw'» (nivel 17) y, peor,
+     dejaba VM32.err puesto y apagaba la pose de TODAS las armas. La pose del MG la maneja vGAI (vmTick32): se omite vmPose32 para ese registro. */
+  if(typeof vmPose32==='function'&&!vmPose32._v50g){const _vp=vmPose32;vmPose32=function(dt){const R=VM32&&VM32.R&&VM32.R[VM32.key];if(R&&!R.W)return;return _vp.apply(this,arguments)};vmPose32._v50g=1}
   const _u=update;update=function(dt){if(level>=17)fixAT();return _u(dt)};
   if(typeof vmCur13==='function'){const _c=vmCur13;vmCur13=function(){fixAT();const w=_c.apply(this,arguments);return w&&w.hip?w:(VM13.Rf||w)}}
 })();

@@ -60,3 +60,23 @@
 - **Estilo CoD1:** sin escuadra controlable. Vas con un oficial a cargo, que da órdenes con marcador, y 4 soldados que avanzan por su cuenta. La orden «¡Al suelo!» es real: hay que agacharse ante la artillería.
 - **Menú:** grupo «CAMPAÑA DE VEYRN» con informe y 6 puntos de control.
 - **Voces:** 69 líneas generadas con Kokoro-82M en local (`assets/voz/v50`), empaquetadas en `v50/data/voces_v50.js` y sincronizadas con los subtítulos.
+
+## v50.8 · Directiva AAA (v51)
+- **Cola de diálogos `DLG50`:** las frases del general ya no se pisan en las cinemáticas. Tienen prioridad, carril de historia y espera a que termine la voz.
+- **Locomoción `LOCO50`:** reposo, caminata, trote, carrera, marcha táctica y movimiento bajo fuego, con transiciones, variación por soldado y empuñe del fusil.
+- **Bayonetas `BAY50`:** 7 modelos por facción y vaina en el cinturón. Están enfundadas por defecto. Animaciones de desenvainar, calar, retirar, estocada y carga. Nunca se duplican.
+- **Fusileros `RIF50`:**
+  - **Munición y recarga:** peines de 5 y reserva finita según la dificultad. Recargan y solo disparan con línea de tiro.
+  - **Cajas de munición:** las cajas existentes tienen una cantidad finita.
+  - **Sin munición:** reabastecerse, aguantar, replegarse, calar la bayoneta o cargar si lo ordena el oficial.
+  - **Cerebro Aethrion:** se puede activar o desactivar (`RIF50.brain`).
+- **Misiones `MX50`:**
+  - marcadores hacia los enemigos que quedan;
+  - aviso cuando hay que aguantar contra los blindados;
+  - tiempo máximo para los refuerzos;
+  - protección al saltar cinemáticas en los niveles 9 a 18;
+  - marcador de Falkenbrück alineado con su disparador.
+- **Control de calidad:**
+  - corregido el error `vmPose32 'sw'` (MG 08 en primera persona) al final del nivel 17;
+  - vainas curvas para Veyrn e Hierosolima;
+  - se puede pedir calar la bayoneta mientras todavía se está guardando.

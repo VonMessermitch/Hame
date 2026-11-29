@@ -125,4 +125,16 @@ try{if(typeof rend!=='undefined'&&rend&&!rend._mx50){const _r=rend.render.bind(r
     o.textContent=t;if(b)L9.obj=[b.g.position.x,b.g.position.z];
   });
 })();
+/* ---------------------------------------------------------------------
+   XVIII · «Entrá en Falkenbrück por la puerta sur»: el marcador y la baliza estaban en z=-548
+   pero el disparador del tramo (avenida) es pp.z<-552: el jugador llegaba al marcador 4 m
+   antes de que pasara nada. Se alinean con el disparador.
+   --------------------------------------------------------------------- */
+(function(){const TRG=-552.5;
+  MX.posts.push(function(){
+    if(typeof level==='undefined'||level!==18||typeof N18==='undefined'||!N18.on||L9.cine||N18.st!==0||!/Entr[aá] en Falkenbr/.test(N18.ot||''))return;
+    try{if(L9.obj&&L9.obj[1]>TRG+.01&&L9.obj[1]<-540)L9.obj=[L9.obj[0],TRG];
+      for(const b of N18.bc||[])if(b&&b.g&&b.g.position.z>TRG+.01&&b.g.position.z<-540)b.g.position.z=TRG}catch(e){}
+  });
+})();
 })();

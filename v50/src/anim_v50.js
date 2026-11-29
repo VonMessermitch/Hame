@@ -93,7 +93,9 @@ const SHE={ /* vaina: tubo/escabarda + portabayoneta de cuero; punto de agarre e
 const BGC={};   /* cachés: hoja y vaina */
 function bayGeo(f){const c=BGC['b'+f];if(c)return c;const q=PB();const len=BAYB[f](q);const g=pbGeo(q);g.userData={len};BGC['b'+f]=g;return g}
 function sheGeo(f){const c=BGC['s'+f];if(c)return c;const S=SHE[f],q=PB();
- bw(q,S.w,S.l,S.d,S.c,0,-S.l/2+.02,0);bw(q,S.w+.01,.04,S.d+.01,S.tip,0,-S.l+.03,0);bw(q,S.w+.012,.025,S.d+.012,S.tip,0,.02,0);
+ /* QA v50: las hojas curvas (veyrn, hiero) asomaban de la vaina recta → vaina curva con la misma directriz que la hoja y más ancha */
+ if(f==='veyrn'||f==='hiero'){const bl=f==='veyrn'?.5:.46,kk=f==='veyrn'?.55:-.9;arc(q,bl+.035,S.d+.03,S.w-.004,kk*(bl+.035)/bl,S.c,6,.03,-.002*Math.sign(kk),false);arc(q,.05,S.d+.036,S.w+.008,kk*.05/bl,S.tip,1,.03,-.002*Math.sign(kk),false);bw(q,S.w+.012,.025,S.d+.012,S.tip,0,.02,0)}
+ else{bw(q,S.w,S.l,S.d,S.c,0,-S.l/2+.02,0);bw(q,S.w+.01,.04,S.d+.01,S.tip,0,-S.l+.03,0);bw(q,S.w+.012,.025,S.d+.012,S.tip,0,.02,0)}
  bw(q,.07,.1,.02,S.leather,-.002,.07,-.006);bw(q,.02,.2,.012,S.leather,-.03,.22,-.03,0,0,.18);bw(q,.05,.04,.03,STD,0,.05,.02);
  if(f==='volsk')bc(q,.028,.028,S.l,S.c,0,-S.l/2+.02,0,0,0,0,8);
  const g=pbGeo(q);BGC['s'+f]=g;return g}
@@ -222,7 +224,10 @@ function bayTo(s,st,cb){const b=s.bay;b.st=st;b.t=0;b.dur=BD[st]||0;b.ph=0;if(cb
 function bmParent(s,p,x,y,z){const bm=s.bm;if(bm.parent!==p){if(bm.parent)bm.parent.remove(bm);p.add(bm)}bm.position.set(x,y,z);bm.rotation.set(0,0,0);bm.scale.setScalar(p===s.gun?1/GS:1)}
 let bW=0,bTy=0,bK=0;   /* peso de la mano izquierda, tipo de objetivo (1 vaina, 2 transporte, 3 boca) y parámetro */
 function near(s){const g=s.g,c=typeof cam!=='undefined'?cam.position:null;if(!c||!g)return false;const dx=g.position.x-c.x,dz=g.position.z-c.z;return dx*dx+dz*dz<1600}
-function bayDone(s,st){const b=s.bay;b.st=st;b.t=0;b.ph=0;bW=0;bTy=0;const cb=b.cb;b.cb=null;if(cb)try{cb(s.e)}catch(er){}}
+function bayDone(s,st){const b=s.bay;b.st=st;b.t=0;b.ph=0;bW=0;bTy=0;
+ /* QA v50: BAY50.fix pedido durante unfixing/returning → al enfundar se consume b.after y se vuelve a desenfundar (el cb se mantiene hasta quedar acoplada) */
+ if(b.after==='fix'){b.after=null;if(st==='sheathed'){bayTo(s,'drawing');return}}
+ const cb=b.cb;b.cb=null;if(cb)try{cb(s.e)}catch(er){}}
 function bayStep(s,dt){
  const b=s.bay;if(!b||b.st==='sheathed'||b.st==='fixed'){bW=0;bTy=0;return false}
  b.t+=dt;const f=min(1,b.t/b.dur),mzY=WP[s.gk].muzzleY+.06,mzZ=WP[s.gk].mz;
@@ -504,7 +509,7 @@ const BAY50={
   else if(b.st==='fixing'&&b.ph===2){bayTo(s,'unfixing',cb||null)}
   else if(b.st==='drawing'&&s.bm.parent===s.sg){bmParent(s,s.sg,0,.025,0);b.st='sheathed';b.t=0;bW=0;bTy=0;if(cb)try{cb(e)}catch(er){}}
   else if(b.st==='fixing'||b.st==='drawing'){bmParent(s,s.u.mL,0,-.08,0);bayTo(s,'returning',cb||null);b.ph=1;bK=1}
-  else if(cb)b.cb=cb;return true},
+  else{b.after=null;if(cb)b.cb=cb}return true},
  /* estocada con recuperación: true si conectó (el daño lo aplica FUSILEROS) */
  thrust:function(e,target){const s=ensure(e);if(!s||!s.bay||s.bay.st!=='fixed'||s.th||s.rl)return false;
   const tp=target&&(target.g?target.g.position:target.position||target);let hit=false;
