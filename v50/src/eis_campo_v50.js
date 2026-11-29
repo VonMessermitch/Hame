@@ -250,7 +250,6 @@ function roofG(S, F, w, d, H, o) {
   }
   if (!o.noRoofCol) F.col(0, 0, w + .6, d + .6, H + (kind === 'gable' ? rise * .5 : .3) + .2, { y0: H });
 }
-function chimBrick(B, x, z, y0, h, w) { boxB(B, 'brick', 0x9a8478, x, y0, z, w || .9, h, w || .9, 0); boxB(B, 'stone', STN, x, y0 + h, z, (w || .9) + .2, .2, (w || .9) + .2, 0); }
 function banner(B, x, z, ry, h, big) {   /* mástil con gonfalón de granate y dragón de hierro; doble cara */
   h = h || 6; cylV(B, 'flat', STL, x, 0, z, .07, .09, h, 6); const ax = Math.cos(ry), az = -Math.sin(ry), nx = Math.sin(ry), nz = Math.cos(ry), ww = big ? 1.6 : 1.1, hh = ww * 2;
   bar(B, 'flat', STL, [x - ax * (ww / 2 + .1), h - .2, z - az * (ww / 2 + .1)], [x + ax * (ww / 2 + .1), h - .2, z + az * (ww / 2 + .1)], .06);

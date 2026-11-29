@@ -34,9 +34,9 @@
       X: 200000, title: 'Varnholt · Martillo de Nieve',
       names: ['Cota 214', 'Granja de Borgoña', 'Puerta Sur', 'Fábrica de Municiones', 'Ciudadela'],
       bases: ['Claro de Dravik', 'Orilla norte'],
-      chain: [[1, 39], [26.3, -113.7], [68.8, -156.2], [93.8, -156.2], [93.8, -161.2], [1.3, -186.2], [1.3, -193.7], [71, -251], [-61.2, -343.7], [-63.7, -361.2], [-59, -364], [-58.7, -378.7], [-58.7, -381.2], [-16.2, -448.7], [1, -556], [6.3, -626.2], [16.3, -641.2], [51.3, -653.7], [76.3, -653.7], [101.3, -678.7], [101.3, -686.2], [106, -691], [108.8, -703.7], [61.3, -721.2], [3.8, -721.2], [-1, -761], [1, -886]],
-      marks: [0, 7, 10, 14, 21, 25, 26],
-      vroute: [[1, 39], [23.8, -108.7], [58.8, -146.2], [63.8, -153.7], [93.8, -153.7], [93.8, -161.2], [1.3, -186.2], [1.3, -193.7], [71, -251], [-61.2, -343.7], [-63.7, -361.2], [-59, -364], [-68.7, -361.2], [-78.7, -361.2], [-81.2, -366.2], [-86.2, -366.2], [-86.2, -383.7], [-66.2, -396.2], [-48.7, -421.2], [-16.2, -448.7], [1, -556], [6.3, -603.7], [43.8, -606.2], [61.3, -621.2], [61.3, -646.2], [83.8, -661.2], [101.3, -678.7], [106.3, -681.2], [106, -691], [108.8, -701.2], [108.8, -706.2], [58.8, -721.2], [3.8, -721.2], [-1, -761]],
+      chain: [[1, 39], [26.3, -113.7], [68.8, -156.2], [93.8, -156.2], [93.8, -161.2], [-35, -160], [-35, -182], [1.3, -186.2], [1.3, -193.7], [71, -251], [-61.2, -343.7], [-63.7, -361.2], [-59, -364], [-58, -377.5], [-50, -378.7], [-50, -382.5], [-52, -401], [-3, -399], [-3, -440], [-16.2, -448.7], [1, -556], [6.3, -626.2], [16.3, -641.2], [51.3, -653.7], [76.3, -653.7], [101.3, -678.7], [101.3, -686.2], [106, -691], [108.8, -703.7], [61.3, -721.2], [3.8, -721.2], [-1, -761], [1, -886]],
+      marks: [0, 9, 12, 19, 27, 31, 32],   /* v50.10: +2 nodos (vado de x=-35 en la barrera de z=-172), +1 (brecha de x=-50 en el muro de z=-380) y +3 (rodeo del edificio de z=-408 y del muro de z=-450); validado con resolve() tramo a tramo */
+      vroute: [[1, 39], [23.8, -108.7], [58.8, -146.2], [63.8, -153.7], [93.8, -153.7], [93.8, -161.2], [-35, -160], [-35, -182], [1.3, -186.2], [1.3, -193.7], [71, -251], [-61.2, -343.7], [-63.7, -361.2], [-59, -364], [-68.7, -361.2], [-78.7, -361.2], [-81.2, -366.2], [-86.2, -366.2], [-86.2, -383.7], [-66.2, -396.2], [-48.7, -421.2], [-16.2, -448.7], [1, -556], [6.3, -603.7], [43.8, -606.2], [61.3, -621.2], [61.3, -646.2], [83.8, -661.2], [101.3, -678.7], [106.3, -681.2], [106, -691], [108.8, -701.2], [108.8, -706.2], [58.8, -721.2], [3.8, -721.2], [-1, -761]],
       vdep: [[1, 39], [3.8, -721.2]],
       bounds: [-315, 315, -915, 118], sky: 'morning'
     }
@@ -539,7 +539,6 @@
   function mkGren() { const m = new T.Mesh(new T.SphereGeometry(.15, 8, 6), new T.MeshLambertMaterial({ color: 0x2a3a1a, emissive: 0x0a1204 })); m.visible = false; scene.add(m); return m; }
   function clusterAround(b, q) {
     let n = 0; for (const o of S.bots) if (!o.dead && o.team !== b.team && hyp(o.g.position.x - q.x, o.g.position.z - q.z) < 4.5) n++;
-    if (b.team === S.pt && false) n++;
     if (S.pt !== b.team && !S.dead && hyp(P.g.position.x - q.x, P.g.position.z - q.z) < 4.5) n++;
     return n;
   }
@@ -556,18 +555,19 @@
     const n = clusterAround(b, q), entr = tg !== 'P' && tg.cv && tg.cv.st !== 'go';
     if (n < 2 && !entr) return;
     S.st.grC++;
-    if (b.br && b.br.on) { if (b.br.fear > .75 || rnd() > .15 + b.br.agg * .55) return; } else if (rnd() > .4) return;   // cerebro: la agresión decide; el pánico impide
+    if (!S.grLast) S.grLast = [-99, -99];
+    if (S.t - S.grLast[b.team] < 55) return;   // v50.10: separación por bando (las granadas llegaron a ser el 39 % de las bajas)
+    if (b.br && b.br.on) { if (b.br.fear > .75 || rnd() > .15 + b.br.agg * .55) { b.grCd = 6 + rnd() * 8; return; } } else if (rnd() > .4) { b.grCd = 6 + rnd() * 8; return; }   // cerebro: la agresión decide; el pánico impide; si no tira, espera antes de reintentar
     if (friendlyNear(b, q.x, q.z, 8.5)) { S.st.grF++; return; }
     const T0 = cl(.9 + d * .045, 1.1, 2.3), ox = p.x, oy = p.y + 1.5, oz = p.z;
     const ex = q.x + (rnd() - .5) * d * .1, ez = q.z + (rnd() - .5) * d * .1, ey = lvFloor(ex - S.X, ez) + .15;
     const vx = (ex - ox) / T0, vz = (ez - oz) / T0, vy = (ey - oy + .5 * GRAV * T0 * T0) / T0;
     for (let i = 1; i < 9; i++) { const t = i / 9 * T0, x = ox + vx * t, z = oz + vz * t, y = oy + vy * t - .5 * GRAV * t * t; if (i < 8 && boxH(x, z, .1) > y - .1) { b.grCd = 4; return; } }   // el arco choca con un muro
-    S.gr.push({ x: ox, y: oy, z: oz, vx, vy, vz, fuse: T0 + .25, team: b.team, by: b, m: null, tr: 0 });
-    b.gn--; b.grCd = 28 + rnd() * 18; b.sq.grCd = 14 + rnd() * 8; b.cd = Math.max(b.cd, 1); S.st.gren++;
+    S.gr.push({ x: ox, y: oy, z: oz, vx, vy, vz, fuse: T0 + .25, team: b.team, by: b, m: null, tr: 0 }); S.grLast[b.team] = S.t;
+    b.gn--; b.grCd = 55 + rnd() * 35; b.sq.grCd = 30 + rnd() * 16;   /* v50.10: antes 28-46 / 14-22 s; las granadas hacían ~39 % de las bajas en el 18 (meta ≤ 25 %) */ b.cd = Math.max(b.cd, 1); S.st.gren++;
     if (b.form === 'E') b.ent.aim = .6;
     // aviso al jugador si cae cerca
     if (b.team !== S.pt && !S.dead && hyp(ex - P.g.position.x, ez - P.g.position.z) < 18) {
-      const a = Math.atan2(ex - P.g.position.x, -(ez - P.g.position.z)) - (Math.atan2(-Math.sin(yaw), Math.cos(yaw)) * 0 + 0);
       const rel = (((Math.atan2(-(ex - P.g.position.x), -(ez - P.g.position.z)) - yaw) + 9.4248) % 6.2832) - 3.1416;   // 0 = al frente
       const arrow = Math.abs(rel) < .8 ? '↑' : Math.abs(rel) > 2.3 ? '↓' : rel > 0 ? '←' : '→';
       toast('¡GRANADA! ' + arrow, '#ff7a4a'); S.st.grWarn++; try { snd(260, .12, 'square', .06); } catch (e) { }
@@ -608,7 +608,7 @@
       if (o.dead || o.team === g.team) continue;
       const d = hyp(o.g.position.x - g.x, o.g.position.z - g.z); if (d >= 7.5 || o.inv > 0) continue;
       let k = 1; if (o.cv && o.cv.st === 'hide' && o.cv.p) k = .55;   // la cobertura baja amortigua
-      dmgBot(o, 130 * (1 - d / 7.5 * .6) * k, g.by); o.sup = 1; if (o.dead) S.st.grKills++; else S.st.grHurt++;
+      dmgBot(o, 115 * (1 - d / 7.5 * .6) * k, g.by);   /* v50.10: 130 → 115 (letal a ≤1,5 m en vez de ≤2,8 m) */ o.sup = 1; if (o.dead) S.st.grKills++; else S.st.grHurt++;
     }
   }
 
@@ -730,7 +730,7 @@
     const ux = dx / d, uz = dz / d, s = Math.min(spd * dt, d + 1);
     /* v50.10: subpasos de ≤0,4 m; con dt grandes (LOD lejano) un paso de 1 m saltaba muros finos (N18 (89,-677)) */
     const ns = Math.max(1, Math.ceil(s / .4)), sd = s / ns;
-    for (let i = 0; i < ns; i++) { p.x += ux * sd; p.z += uz * sd; resolve(p, .5); }
+    for (let i = 0; i < ns; i++) { p.x += ux * sd; p.z += uz * sd; resolve(p, .5, .55); }   /* v50.10: py=.55 → los bordillos/terraplenes de ≤0,7 m (p. ej. N18 (3,-167), 188 trabas por partida) se pisan; el carril A* ya los ignoraba */
     b.vx = ux * spd; b.vz = uz * spd;
     return d;
   }
@@ -793,6 +793,12 @@
           if (nx && dn > 1.3 && b.rcT < 2 && !rayClear(p.x, p.z, S.X + nx[0], nx[1], .45)) reach = false;
         }
         if (reach) { b.pn = tn; b.ci = tn; if (tn === gi) b.arrived = true; }
+        /* v50.10: vigilante de progreso: si el bot no se acerca a su nodo destino en 18 s (rebota entre rincones sin llegar a stk 4: N18 (-60,-380), (80,-680)), se recoloca */
+        const dn0 = hyp(S.X + n[0] - p.x, n[1] - p.z);
+        if (S.t - (b.wdL || -99) > 1.5) b.wdTn = -1;   // venía de combate/cobertura: el reloj arranca de nuevo
+        b.wdL = S.t;
+        if (b.wdTn !== tn || b.wdPn !== b.pn || !(dn0 > b.wdD - 3)) { b.wdTn = tn; b.wdPn = b.pn; b.wdD = dn0; b.wdT = S.t; }   // progreso = acercarse ≥3 m al nodo destino
+        else if (S.t - b.wdT > 18 && snapToLane(b, true)) { S.st.stuckSnap++; b.stk = 0; b.tn = b.pn; b.wdT = S.t; }
         b.acc += dt; if (b.acc > 1.4) { b.acc = 0; const mx = hyp(p.x - (b.lx || 0), p.z - (b.lz || 0)); b.lx = p.x; b.lz = p.z; if (mx < .35 * sp) { b.stk++; let a = Math.atan2(ttx - p.x, ttz - p.z) + (b.stk % 2 ? 1.57 : -1.57), sT = 1.1; if (b.stk >= 3) { const pv = M.chain[b.pn]; a = Math.atan2(S.X + pv[0] - p.x, pv[1] - p.z); sT = 1.8; b.off = (rnd() - .5) * 9; }   /* v50.10: salir de rincones (p.ej. N18 (89,-679)) retrocediendo y cambiando de carril */ b.sx = Math.sin(a); b.sz = Math.cos(a); b.sT = sT; if (b.stk >= 3) { S.st.stuck++; if (S.stuckLog && S.stuckLog.length < 40) S.stuckLog.push([Math.round(p.x - S.X), Math.round(p.z), b.id, b.ci]); } if (b.stk >= 4) { if (snapToLane(b)) { S.st.stuckSnap++; b.stk = 0; b.tn = b.pn; } } } else if (b.stk && hyp(p.x - b.sax, p.z - b.saz) > 5) b.stk = 0; if (b.stk === 1 && b.sax === undefined) { b.sax = p.x; b.saz = p.z; } if (!b.stk) b.sax = undefined; }   /* el contador solo se reinicia si el bot se aleja >5 m del punto donde se trabó */
       } else { b.vx = b.vz = 0; }
     }
@@ -802,9 +808,10 @@
     if (b.face !== undefined) { b.yaw = angL(b.yaw, b.face, Math.min(1, dt * 9)); }
     return moving;
   }
-  function snapToLane(b) {  // último recurso: si está trabado y oculto, vuelve al carril
-    const p = b.g.position; if (!hiddenFromPlayer(p.x, p.z) && !(b.stk >= 6 && hyp(p.x - cam.position.x, p.z - cam.position.z) > 25)) return false;   // trabado ≥8 s y a >25 m: se recoloca aunque se vea
-    const n = S.M.chain[b.pn]; p.x = S.X + n[0] + (rnd() - .5) * 4; p.z = n[1] + (rnd() - .5) * 4; return true;
+  function snapToLane(b, force) {  // último recurso: si está trabado y oculto, vuelve al carril
+    const p = b.g.position; if (!hiddenFromPlayer(p.x, p.z) && !((force || b.stk >= 6) && hyp(p.x - cam.position.x, p.z - cam.position.z) > 25)) return false;   // trabado ≥8 s y a >25 m: se recoloca aunque se vea
+    const fw = b.snT !== undefined && S.t - b.snT < 45 && b.tn !== undefined && S.M.chain[b.tn], k = fw ? b.tn : b.pn; b.snT = S.t;   // v50.10: si ya volvió al nodo anterior hace <45 s y sigue trabado, salta al nodo SIGUIENTE (si no, repite la traba)
+    const n = S.M.chain[k]; p.x = S.X + n[0] + (rnd() - .5) * 4; p.z = n[1] + (rnd() - .5) * 4; if (fw) { b.pn = b.tn; b.ci = b.tn; } return true;
   }
 
   function botFrame(b, dt) {

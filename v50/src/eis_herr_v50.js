@@ -216,10 +216,8 @@ const place = M.place = {
       let bd = 3.2;
       for (const s of G_) for (const sg of [-1, 1]) {
         const ax = Math.cos(s.ry), az = -Math.sin(s.ry), L = (DIM[s.kind || 'graben'] || d)[0] / 2;
-        for (const sg2 of [-1, 1]) {
-          const cx = s.x + ax * sg * (L + d[0] / 2) , cz = s.z + az * sg * (L + d[0] / 2); void sg2;
-          const dd = Math.hypot(cx - x, cz - z); if (dd < bd) { bd = dd; x = cx; z = cz; p.ry = s.ry; snap = true }
-        }
+        const cx = s.x + ax * sg * (L + d[0] / 2), cz = s.z + az * sg * (L + d[0] / 2);
+        const dd = Math.hypot(cx - x, cz - z); if (dd < bd) { bd = dd; x = cx; z = cz; p.ry = s.ry; snap = true }
       }
       if (!snap) { x = Math.round(x); z = Math.round(z) }
     }
@@ -267,11 +265,13 @@ function footprintFree(p, d) {
   const stackOk = p.kind === 'sacos' && stackTarget(p);
   if (stackOk) return true;
   _pt.length = 0;
+  /* v50.10 · a lo largo del eje de la trinchera se descuenta el margen (+.2): dos segmentos de 6 m deben poder encastrar tope con tope
+     (la huella de eis_campo es 6,4 m porque incluye 0,4 m de tolerancia de postes; el paso real entre centros es 6) */
+  const mg = p.kind === 'sacos' ? .08 : .3, ul = p.kind === 'sacos' ? d[0] * .96 : Math.max(.5, d[0] - 2 * mg - .2);
   for (let i = 0; i <= nl; i++) for (let j = 0; j <= nw; j++) {
-    const u = (i / nl - .5) * d[0] * .96, v = (j / nw - .5) * d[2] * .96;
+    const u = (i / nl - .5) * ul, v = (j / nw - .5) * d[2] * .96;
     _pt.push(p.x + ax * u + bx_ * v, p.z + az * u + bz_ * v);
   }
-  const mg = p.kind === 'sacos' ? .08 : .3;
   for (const b of obstB) {
     if (b.step || (b.h || 1) < .3 || b.hw > 70 || b.hd > 70) continue;
     if (Math.abs(b.x - p.x) > b.hw + d[0] + 1 || Math.abs(b.z - p.z) > b.hd + d[0] + 1) continue;

@@ -183,7 +183,10 @@ function tplE4() {
     mounts: [{ n: '0', kind: 'mortar', cal: 1.6, rng: 320, yr: .5, arc: 9, cd: 9, dmg: 170, r: 9, vs: 'both' }, { n: '1', kind: 'mg', rng: 120, yr: 1.4, arc: .9, cd: 1.5, dmg: 7 }, { n: '2', kind: 'mg', rng: 120, yr: 1.4, arc: .9, cd: 1.5, dmg: 7 }, { n: '3', kind: 'mg', rng: 120, yr: 1.4, arc: 1.1, base: 1.5708, cd: 1.5, dmg: 7 }, { n: '4', kind: 'mg', rng: 120, yr: 1.4, arc: 1.1, base: -1.5708, cd: 1.5, dmg: 7 }] } };
 }
 /* decorado de números/insignia grandes del E-4 y E-3 en una pasada propia (usa la geometría de q ya fusionada arriba): se agregan como mallas pequeñas no; ver extras() */
-const TPL = { E1: tplE1, E2: tplE2, E3: tplE3, E4: tplE4 };
+/* v50.10 · el E-4 se veía chico junto al E-3: casco y torreta a escala 1,3 (mismos vértices); caja de impacto y alturas acordes */
+const E4K = 1.3;
+function tplE4big() { const r = tplE4(); r.g.scale.setScalar(E4K); const sp = r.spec; for (const k of ['hw', 'hd', 'h', 'zf', 'zb']) if (sp[k] !== undefined) sp[k] *= E4K; return r; }
+const TPL = { E1: tplE1, E2: tplE2, E3: tplE3, E4: tplE4big };
 
 /* ------------------------------------------------------------------ registro en VEH32 */
 for (const id of ['E1', 'E2', 'E3', 'E4']) { VEH32.cls['eis' + id[1]] = CLS[id]; VEH32.clsOf['eis_' + id.toLowerCase()] = 'eis' + id[1]; }

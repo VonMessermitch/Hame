@@ -98,7 +98,6 @@
   }
   function getMag(o, r) { return r.side === 'e' ? o.a33.mag : (o.mag === undefined ? r.mag : o.mag); }
   function setMag(o, r, v) { if (r.side === 'e') o.a33.mag = v; o.mag = r.side === 'a' ? v : o.mag; r.mag = v; }
-  function posOf(o) { return o.g.position; }
 
   /* ------------------------------------------------------------------ */
   /* 3. Cajas de municion EXISTENTES como fuentes finitas                 */

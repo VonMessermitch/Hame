@@ -524,13 +524,16 @@
     for (const n of list) {
       const c = n.mg50op; if (!c || n.lv !== level) continue; const M = c.M, playerOn = P.mg && curMG === M;
       if (playerOn && c.role === 'op' && !(n.dead17 || n.down17)) {
-        const r = M.g.rotation.y, p = n.g.position, px = M.x + cos(r) * .95 - sin(r) * .05, pz = M.z - sin(r) * .95 - cos(r) * .05, k = Math.min(1, dt * 6);
-        if (hyp(p.x - px, p.z - pz) < 1.3) { p.x += (px - p.x) * k; p.z += (pz - p.z) * k; n.g.rotation.y = r - PI / 2; n.f = r - PI / 2; n.vx = n.vz = 0; c.on = true; n.mg50on = true; c.role2 = 'ld'; } else c.on = false;
+        const r = M.g.rotation.y, p = n.g.position, px = M.x + cos(r) * DSP_X + sin(r) * DSP_Z, pz = M.z - sin(r) * DSP_X + cos(r) * DSP_Z, k = Math.min(1, dt * 6);
+        if (hyp(p.x - px, p.z - pz) < 1.9) { p.x += (px - p.x) * k; p.z += (pz - p.z) * k; n.g.rotation.y = r - PI / 2; n.f = r - PI / 2; n.vx = n.vz = 0; c.on = true; n.mg50on = true; c.role2 = 'ld'; } else c.on = false;
         c.pt -= dt; let foe = null, bd = 20; for (const en of enemies) { if (en.hp <= 0) continue; const q = en.g.position, d = hyp(q.x - p.x, q.z - p.z); if (d < bd) { bd = d; foe = en; } }
         c.foe = foe; if (foe && c.pt <= 0) pistolShot(n, foe, c);
       } else if (c.role2) c.role2 = null;
     }
   }
+  /* v50.10 · puesto del servidor desplazado cuando el jugador usa la MG: a la izquierda y ATRÁS del plano de la cámara (cámara en z=-.9 del marco del arma),
+     así su casco queda fuera del cono de visión (antes x=.95, z=-.05: a ~50° del eje, tapaba el borde izquierdo de la pantalla) */
+  const DSP_X = 1.5, DSP_Z = -1.35;
   function pistolShot(n, foe, c) {
     c.pt = 1 + rnd() * .9; const e = n.mg50eq; if (!e) return; c.draw = 1.2;
     const u = n.u; u.mR.updateWorldMatrix(true, false); const o = u.mR.localToWorld(V3().set(0, -.35, 0)), q = foe.g.position, t = V3().set(q.x + (rnd() - .5) * 1.4, 1.1, q.z + (rnd() - .5) * 1.4);
@@ -589,7 +592,7 @@
       const M = n.mgM;
       if (M && M.mg50) {
         if (P.mg && curMG === M) {              /* el jugador la usa: el servidor se corre al lado de la caja (no delante de la cámara) */
-          const r = M.g.rotation.y, tx = M.x + cos(r) * .95 - sin(r) * .05, tz = M.z - sin(r) * .95 - cos(r) * .05, p = n.g.position;
+          const r = M.g.rotation.y, tx = M.x + cos(r) * DSP_X + sin(r) * DSP_Z, tz = M.z - sin(r) * DSP_X + cos(r) * DSP_Z, p = n.g.position;
           if (hyp(p.x - tx, p.z - tz) > .7) { n.tgt = [tx, tz]; n.sp = 4; } else { n.tgt = null; n.act = 'crouch'; }
           return;
         }

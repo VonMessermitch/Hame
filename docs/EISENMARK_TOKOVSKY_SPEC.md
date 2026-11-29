@@ -328,7 +328,7 @@ Prueba de integración (agente de misión): recorrido completo con todas las est
 
 **Límites de la prueba**: el recorrido salta las fases originales con `go11(n)`; la colocación, la marca de prismáticos y el disparo del E-3 se simulan con las funciones públicas de cada módulo (`place.confirm`, evento `herr:mark`, `blindados.shell`), no con toques reales; no se probó en un dispositivo (G84).
 
-**Pendientes de otros módulos**: con `herr.place`, dos segmentos de 6 m no pueden quedar pegados (la guía los alinea a 6 m y la validación los rechaza por margen), así que hay que dejar al menos unos 3 m entre ellos; conviene alinear `DIM.graben` con la huella de `campo` (6,4 m). Las frases del observador y de Varga («¡Pasada por el norte!», «¡Carga!») no tienen voz.
+**Control de calidad v50.10** (corregido): `herr.place` ya deja pegar dos segmentos de 6 m (la guía queda a 6 m de paso y `footprintFree` descuenta el margen a lo largo del eje; la huella de `campo` sigue siendo 6,4 m con 0,4 m de tolerancia de postes); el Belagerungspanzer E-4 se escaló ×1,3 (≈9 k vértices, no se maneja); `draken` pasó de ~120 s a ~85 s con `practiceDraco({short:true})` (solo en la estación). Las frases del observador y de Varga («¡Pasada por el norte!», «¡Carga!») siguen sin voz.
 
 ## 10. Reparto por agente
 

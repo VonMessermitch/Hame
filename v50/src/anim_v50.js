@@ -556,7 +556,6 @@ function drive(e,u,dt,ctx){
  }catch(er){ST.errs++;ST.err=String(er&&er.stack||er).slice(0,300);s.bad=(s.errN=(s.errN||0)+1)>4}
  ST.ms+=performance.now()-t0;ST.calls++;return true}
 const CTX={act:'',aim:false,crouch:false,alert:false};
-function anyLegsManaged(e,u){return !!u&&!!u.l1&&!!u.k1}
 /* enemigos: animE */
 const _animE=animE;
 animE=function(e,ax,az,dt,crouch){

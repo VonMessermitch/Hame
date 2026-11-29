@@ -1025,7 +1025,7 @@ function carga2(c) {
 dual('draken', {
   ok: hasK,
   enter(c) {
-    const K = Mo('caballos'); c.s.K = K; const f = c.s.f = K.flak(); c.s.M = f.mg; const D = c.s.D = K.practiceDraco({ auto: false }); D.auto = false; D.gap = 2; try { D.stop(); } catch (e) {}
+    const K = Mo('caballos'); c.s.K = K; const f = c.s.f = K.flak(); c.s.M = f.mg; const D = c.s.D = K.practiceDraco({ auto: false, short: true }); D.auto = false; D.gap = 2; try { D.stop(); } catch (e) {}
     c.s.adl = inst(c, 'adler', -128, -90); c.s.pass = 0; c.s.cur = 0; c.s.fail = 0; c.s.best = 0; c.s.tot = 0; c.s.was = D.st; c.s.go = 0;
     if (f.addAmmo) f.addAmmo(250);
     sayIds(['eis_a01', 'eis_a02']); goal(c, 'VIc · Montá la ametralladora antiaérea (USAR)', f.x - X, f.z + 1);
@@ -1047,7 +1047,7 @@ dual('draken', {
     }
   },
   works() { return []; },
-  leave(c) { const D = c.s.D; try { if (D) { D.stop(); D.run = false; if (D.st === 'fly' || D.st === 'fall' || D.st === 'wreck') { D.st = 'away'; D.A.root.visible = false; D.reset(); D.cd = 8; } } } catch (e) {} if (P.mg) { P.mg = false; curMG = null; } cleanup(c); }
+  leave(c) { const D = c.s.D; try { if (D) { if (D.opt) D.opt.short = false; D.stop(); D.run = false; if (D.st === 'fly' || D.st === 'fall' || D.st === 'wreck') { D.st = 'away'; D.A.root.visible = false; D.reset(); D.cd = 8; } } } catch (e) {} if (P.mg) { P.mg = false; curMG = null; } cleanup(c); }
 });
 E.sub('reset', () => { pzHook = false; });
 
