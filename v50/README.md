@@ -80,3 +80,13 @@
   - corregido el error `vmPose32 'sw'` (MG 08 en primera persona) al final del nivel 17;
   - vainas curvas para Veyrn e Hierosolima;
   - se puede pedir calar la bayoneta mientras todavía se está guardando.
+
+## v50.9 · Modo Conquista
+Módulo `src/conquista_v50.js` (API global `CQ50`), último de la lista del build. Se activa **solo** al apretar DESPLEGAR en el menú «MODO BATTLEFIELD (CONQUISTA)» de V.GAI; la campaña no cambia (los niveles 1 a 20 arrancan igual).
+- **Cómo arranca:** carga el nivel 17 (Karsk) o el 18 (Varnholt) con el escenario, las puertas y las cajas de munición, pero sin misión (se anulan `go17/go18` y el `updT17/updT18`; no hay oleadas, cinemáticas ni fin por objetivos). Si ya se jugó algo en esa página, recarga y relanza solo (`sessionStorage`).
+- **Menú:** se reutiliza el modal de V.GAI. Se agregaron el tamaño de los ejércitos (8, 12, 20 o 32 por bando; sugerido 8/12/20 según el detalle gráfico), las banderas A–E como punto de despliegue y los textos reales de las clases.
+- **Banderas:** 5 por mapa sobre puntos caminables (ver tabla abajo), mástil con colisión, paño de Volkskaya, de Veyrn o gris neutro (`flag38`), captura por presencia en 12 m (más hombres, más rápido; disputada si hay de ambos). Tickets 300 por bando, −1 por baja, sangrado de 0,2/s por bandera de diferencia al bando que tiene menos. Marcadores en brújula y minimapa.
+- **Bots:** pool de soldados con los uniformes de `volsk32/veyrn32` (en el 18: `r12`, `storm`), escuadras de 4 a 6, objetivo por distancia/valor/estado, combate bot contra bot, reaparición de 6 a 10 s en la base o en una bandera propia **fuera de la vista** del jugador. Los del bando del jugador son aliados `npc11` (sin fuego amigo); los rivales están en `enemies[]` (las armas del jugador los matan y cuentan) con la IA nativa dormida (`alert=99`). Animación con LOCO50 y bayoneta BAY50 (`mark` + `thrust`). Carriles de movimiento calculados con A* sobre la grilla real de `obstB/obst`. IA escalonada y con LOD por distancia.
+- **Vehículos:** 2 por bando (tanque + blindado; 3 con 20 o más por bando) con la IA de `VEH32` y ruta propia por mapa; destruidos, reaparecen a los 90 s en su parque.
+- **Jugador:** las 9 clases usan solo armas reales (`rifle`, `smg`, `revolver`, `atrifle`); el médico cura aliados a 9 m y a sí mismo de a poco. Al morir: pantalla de reaparición (base o bandera propia, 5 s, cambio de clase), sin game over. Pantalla final con bajas, capturas y tiempo.
+- **Pendiente / límites:** no hay tanque jugable en estos mapas (el de tercera persona es del nivel 14); no hay MG portátil, minas ni ordenanza (se usan las armas más cercanas); los bots no usan RIF50 (solo maneja a los fusileros de la IA de campaña); no se probó en un Moto G84 real.
