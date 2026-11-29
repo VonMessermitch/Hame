@@ -2,7 +2,7 @@
    v50 · eis_blindados_v50 · «EISENMARK» — blindados E-1…E-4 (Panzerwagen, Kampfwagen, Stahlpanzer,
    Belagerungspanzer), Panzerpark, dotaciones y conducción. API: EIS50.mod.blindados
    · Modelos cacheados por clase (plantillas VEH32 por tipo/detalle; instancias = clone con geometría compartida).
-   · Ruedas en 1–2 InstancedMesh por vehículo (animadas); orugas con textura desplazable.
+   · Ruedas motrices/directrices como mallas con giro; ruedas de apoyo fusionadas al casco; orugas con textura desplazable.
    · Registra VEH32.cls (eis1…eis4) y VEH32.eis32(id,side,variant) para usarlos fuera del nivel 11.
    · Conducción (E-1/E-2/E-3) con P.veh={kind:'eis'} reutilizando el esquema de vehUpd11 (joystick + FUEGO + USAR).
    Insignia: dragón de hierro geométrico sobre escudo hexagonal (sin aves).
@@ -67,14 +67,8 @@ function wheelGeo(kind, r, w) {
   else { pCyl(q, r, r, w * .8, C.iron, 0, 0, 0, 0, 0, 1.5708, 14); pCyl(q, r * .6, r * .6, w, C.steel, 0, 0, 0, 0, 0, 1.5708, 10); const n = D ? 12 : 8; for (let i = 0; i < n; i++) { const a = i / n * 6.2832; pBox(q, w * .8, .12, .14, C.coal, 0, Math.cos(a) * r, Math.sin(a) * r, a, 0, 0); } for (let i = 0; i < 4; i++) { const a = i / 4 * 6.2832 + .4; pBox(q, w * 1.1, .06, .06, C.steelL, 0, Math.cos(a) * r * .35, Math.sin(a) * r * .35); } }
   return WG[k] = pbGeo(q);
 }
-/* ruedas por modelo: [geo,r,w, [x,y,z,steer]...] */
-function ring(xs, y, zs, r) { const L = []; for (const x of xs) for (const z of zs) L.push([x, y, z, 0]); return L; }
-const WH = {
-  E1: () => [['disc', .5, .32, [[-1.02, .5, 1.75, 1], [1.02, .5, 1.75, 1], [-1.02, .5, -1.5, 0], [1.02, .5, -1.5, 0]]]],
-  E2: () => [['road', .24, .3, ring([-1.02, 1.02], .34, [-1.2, -.4, .4, 1.2])], ['big', .42, .3, [[-1.02, .75, -1.6, 0], [1.02, .75, -1.6, 0], [-1.02, .78, 1.85, 0], [1.02, .78, 1.85, 0]]]],
-  E3: () => [['road', .3, .4, ring([-1.35, 1.35], .4, [-2.1, -1.05, 0, 1.05, 2.1])], ['big', .5, .4, [[-1.35, .85, -2.7, 0], [1.35, .85, -2.7, 0], [-1.35, .9, 2.75, 0], [1.35, .9, 2.75, 0]]]],
-  E4: () => [['road', .28, .4, ring([-1.75, -1, 1, 1.75], .38, [-2.4, -.8, .8, 2.4])], ['big', .5, .4, [].concat(...[-1.75, -1, 1, 1.75].map(x => [[x, .8, -3.1, 0], [x, .85, 3.3, 0]]))]]
-};
+function roadW(q, xs, y, zs, r, w) { /* ruedas de apoyo fusionadas en el casco (sin llamadas extra) */ for (const x of xs) for (const z of zs) { pCyl(q, r, r, w, C.coal, x, y, z, 0, 0, 1.5708, vhDet32() ? 12 : 8); pCyl(q, r * .66, r * .66, w * 1.06, C.steel, x, y, z, 0, 0, 1.5708, 8); pBox(q, w * 1.12, .05, .05, C.iron, x, y, z); } }
+function bigW(g, xs, ys, zs, r, w) { const geo = wheelGeo('big', r, w); xs.forEach((x, i) => vhWheel32(g, geo, x, ys[i % ys.length], zs[i], r, null)); }
 const TRK = { E2: [[.1, -1.7], [.1, 1.45], [.55, 2.15], [1.2, 2.4], [1.38, 2.05], [1.38, -1.3], [.95, -2], [.4, -2.05], [.1, -1.7]],
   E3: [[.1, -2.9], [.1, 2.3], [.75, 3.15], [1.75, 3.35], [2, 2.9], [2, -2], [1.3, -3.05], [.5, -3.15], [.1, -2.9]],
   E4: [[.1, -3.7], [.1, 3.2], [.8, 4], [1.65, 4.1], [1.85, 3.7], [1.85, -3], [1.2, -3.8], [.5, -3.9], [.1, -3.7]] };
@@ -108,6 +102,7 @@ function tplE1() {
   pbMesh(tq, M.y); lid(M.y, 'lid0', -.16, .9, -.32, .18, A2); hat(M.y, 'hat0', -.16, .92, -.14);
   M.p.position.set(0, .4, .62); const gq = PB(); pCyl(gq, .075, .075, .62, IR, 0, 0, .3, 1.5708, 0, 0, 10); pCyl(gq, .026, .03, .55, DK, 0, 0, .9, 1.5708, 0, 0, 6); pBox(gq, .16, .2, .28, A2, 0, 0, -.1); pbMesh(gq, M.p); M.m.position.set(0, 0, 1.25);
   lid(g, 'lid1', -.45, 2.2, .12, .2, A2); hat(g, 'hat1', -.45, 2.22, .32);
+  const dg = wheelGeo('disc', .5, .32); for (const s of [-1, 1]) { vhWheel32(g, dg, s * 1.02, .5, 1.75, .5, null, true); vhWheel32(g, dg, s * 1.02, .5, -1.5, .5, null); }
   return { g, spec: { type: 'car', name: 'el Panzerwagen E-1', hp: 700, armB: .14, armX: .9, vmax: 7, turn: .6, acc: 2, wb: 3.3, hw: 1.1, hd: 2.95, h: 2.95, cz: .05, zf: 3, zb: -2.7, crewHp: 300, mounts: [{ n: '0', kind: 'mg', rng: 140, yr: 2.2, arc: 9, cd: 1.2, dmg: 8 }] } };
 }
 function tplE2(arg) {
@@ -121,7 +116,8 @@ function tplE2(arg) {
   for (const s of [-1, 1]) { pBox(q, .03, .07, 3, C.gar, s * .76, 1.45, -.35); }
   pBox(q, 1.2, .3, .08, C.gar, 0, 1.05, -2.12);
   insig(q, 'z-', 0, 1.35, -1.96, .26);
-  pbMesh(q, g, VCV); tracks(g, [-1.02, 1.02], .42, TRK.E2);
+  roadW(q, [-1.02, 1.02], .34, [-1.2, -.4, .4, 1.2], .24, .3);
+  pbMesh(q, g, VCV); tracks(g, [-1.02, 1.02], .42, TRK.E2); bigW(g, [-1.02, 1.02, -1.02, 1.02], [.75, .75, .78, .78], [-1.6, -1.6, 1.85, 1.85], .42, .3);
   const M = vhMount32(g, '0', 0, 1.55, -.2), tq = PB();
   pa(tq, gCyl(.52, .52, .62, 8), A, 0, .31, 0, 0, .3927); pa(tq, gCyl(.3, .52, .12, 8), A2, 0, .68, 0, 0, .3927); pCyl(tq, .2, .22, .2, A2, .15, .82, -.1, 0, 0, 0, 10);
   pBox(tq, .06, .18, .06, DK, -.2, .84, .05); pBox(tq, .06, .18, .06, DK, -.3, .84, .0); pBox(tq, .7, .4, .35, A2, 0, .32, -.65); pBox(tq, .3, .26, .14, A2, 0, .38, .52);
@@ -148,7 +144,8 @@ function tplE3() {
   riv(q, -.9, 2.4, 3.3, .9, 2.4, 3.3, 8, IR); riv(q, -1, 2.45, -2.75, 1, 2.45, -2.75, 8, IR); pBox(q, 1.2, .4, .5, IR, .3, 2.55, -3);
   pCyl(q, .12, .12, 1.3, IR, -.8, 2.7, -2.7, 0, 0, 0, 8); pCyl(q, .2, .2, .55, IR, -.8, 3.35, -2.7, 0, 0, 0, 8);
   for (const s of [-1, 1]) { insig(q, s > 0 ? 'x+' : 'x-', s * 1.96, 2.55, -.75, .25); num(q, '301', s > 0 ? 'x+' : 'x-', s * 1.97, 2.2, -.2, .2, C.ocre); }
-  pbMesh(q, g, VCV); tracks(g, [-1.35, 1.35], .55, TRK.E3);
+  roadW(q, [-1.35, 1.35], .4, [-2.1, -1.05, 0, 1.05, 2.1], .3, .4);
+  pbMesh(q, g, VCV); tracks(g, [-1.35, 1.35], .55, TRK.E3); bigW(g, [-1.35, 1.35, -1.35, 1.35], [.85, .85, .9, .9], [-2.7, -2.7, 2.75, 2.75], .5, .4);
   const M = vhMount32(g, '0', 0, 2.4, .2), tq = PB();
   pa(tq, gCyl(.8, .8, .85, 8), A, 0, .43, 0, 0, .3927); pa(tq, gCyl(.55, .8, .2, 8), A2, 0, .95, 0, 0, .3927); pBox(tq, 1.2, .6, .7, A2, 0, .4, -1.05); pCyl(tq, .3, .34, .28, A2, -.3, 1.15, -.2, 0, 0, 0, 10);
   for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; pBox(tq, .09, .07, .03, DK, -.3 + Math.sin(a) * .33, 1.17, -.2 + Math.cos(a) * .33, 0, a, 0); }
@@ -175,7 +172,8 @@ function tplE4() {
   for (let i = 0; i < 5; i++) pCyl(q, .11, .11, .55, C.steelL, -1.6 + i * .3, 3.2, -2.2, 0, 0, 0, 8);
   pCyl(q, .02, .02, 2.2, IR, 1.7, 4, -2.4, 0, 0, 0, 5); pBox(q, .03, .4, .9, C.gar, 1.7, 4.8, -2.9);
   for (const s of [-1, 1]) { const f = s > 0 ? 'x+' : 'x-'; insig(q, f, s * 2.16, 2.4, 1.3, .45); num(q, '404', f, s * 2.17, 2.4, -.5, .45, C.ocre); }
-  pbMesh(q, g, VCV); tracks(g, [-1.75, -1, 1, 1.75], .6, TRK.E4);
+  roadW(q, [-1.75, -1, 1, 1.75], .38, [-2.4, -.8, .8, 2.4], .28, .4); roadW(q, [-1, 1], .8, [-3.1], .5, .4); roadW(q, [-1, 1], .85, [3.3], .5, .4);
+  pbMesh(q, g, VCV); tracks(g, [-1.75, -1, 1, 1.75], .6, TRK.E4); bigW(g, [-1.75, 1.75, -1.75, 1.75], [.8, .8, .85, .85], [-3.1, -3.1, 3.3, 3.3], .5, .4);
   const M = vhMount32(g, '0', 0, 3.4, -.6), tq = PB();
   pCyl(tq, .85, .9, .28, A2, 0, .1, 0, 0, 0, 0, 12); pBox(tq, .8, .6, .7, IR, 0, .4, -.2); for (const s of [-1, 1]) pBox(tq, .15, .4, .9, A2, s * .6, .3, 0); pbMesh(tq, M.y);
   M.p.position.set(0, .4, 0); const gq = PB(); pCyl(gq, .3, .34, 2.4, IR, 0, 0, 1.2, 1.5708, 0, 0, 12); pCyl(gq, .36, .36, .2, A2, 0, 0, 2.2, 1.5708, 0, 0, 12); pCyl(gq, .38, .38, .2, DK, 0, 0, .5, 1.5708, 0, 0, 12); pCyl(gq, .1, .1, 1.2, C.steel, .35, 0, 1, 1.5708, 0, 0, 8); pbMesh(gq, M.p); M.m.position.set(0, 0, 2.5); M.p.rotation.x = -.9;
@@ -192,13 +190,9 @@ for (const id of ['E1', 'E2', 'E3', 'E4']) { VEH32.cls['eis' + id[1]] = CLS[id];
 function eis32(id, side, variant) {
   id = String(id).toUpperCase(); if (!TPL[id]) return null;
   const v = vhInst32('eis_' + id.toLowerCase(), vhSideEis(side), (arg, sd) => TPL[id](arg, sd), variant);
-  v.eis = { id, wh: [], lids: [], hats: [], crew: [], lidT: 0 };
+  v.eis = { id, lids: [], hats: [], crew: [], lidT: 0 };
   for (const n of ['lid0', 'lid1']) { const l = v.g.getObjectByName(n); if (l) v.eis.lids.push(l); }
   for (const n of ['hat0', 'hat1']) { const h = v.g.getObjectByName(n); if (h) v.eis.hats.push(h); }
-  for (const [kind, r, w, L] of WH[id]()) {
-    const m = new T.InstancedMesh(wheelGeo(kind, r, w), VCV, L.length); m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.frustumCulled = false; m.name = 'eiswh'; v.g.add(m);
-    v.eis.wh.push({ m, L: L.map(a => ({ x: a[0], y: a[1], z: a[2], steer: a[3], r, s: Math.sign(a[0]), a: 0 })), hw: v.spec.hw - .3 }); wheelMat(v.eis.wh[v.eis.wh.length - 1], v, 0);
-  }
   return v;
 }
 function vhSideEis(s) { return vhSide32(s === undefined ? 'volsk' : s); }
@@ -206,20 +200,16 @@ VEH32.eis32 = eis32; window.eis32 = eis32;
 
 /* ------------------------------------------------------------------ animación (ruedas, orugas, tapas) */
 const _m = new T.Matrix4(), _q = new T.Quaternion(), _e = new T.Euler(0, 0, 0, 'YXZ'), _p = new T.Vector3(), _s = new T.Vector3(1, 1, 1), _w = new T.Vector3(), _w2 = new T.Vector3();
-function wheelMat(W, v, dt) {
-  const sp = v.v || 0, yr = v.yr || 0, tr = !(CLS[v.eis.id].wheeled);
-  W.L.forEach((w, i) => { const vs = tr ? sp - w.s * yr * W.hw : sp; w.a += vs * dt / w.r; _e.set(w.a, w.steer ? (v.steerA || 0) : 0, 0, 'YXZ'); _q.setFromEuler(_e); _p.set(w.x, w.y, w.z); _m.compose(_p, _q, _s); W.m.setMatrixAt(i, _m); });
-  W.m.instanceMatrix.needsUpdate = true;
-}
 let _alT = -1;
 function animAll(dt, full) {
   if (!(dt > 0)) return; const t0 = typeof time === 'number' ? time : 0; if (full && _alT === t0) return; if (full) _alT = t0;
   for (const v of VEH32.list) {
     const e = v.eis; if (!e || !v.on || !v.g.visible) continue;
     if (Math.abs(v.g.position.x - cam.position.x) + Math.abs(v.g.position.z - cam.position.z) > 150) continue;
-    if (Math.abs(v.v || 0) > .02 || Math.abs(v.yr || 0) > .02 || e.dirty) { for (const W of e.wh) wheelMat(W, v, dt); e.dirty = (Math.abs(v.v || 0) > .02); }
     if (full) {
       const sp = v.v || 0, yr = v.yr || 0;
+      for (let i = 0; i < v.wh.length; i++) { v.wh[i].rotation.x += sp * dt / v.whr[i]; if (v.steer.length === 0 && v.wh[i].parent !== v.g) { } }
+      for (const s of v.steer) s.rotation.y = v.steerA || 0;
       for (const t of v.trk) if (t.material.map) t.material.map.offset.x -= (sp - (t.userData.s || 0) * yr * 1.2) * dt * .18;
       for (const m of v.mounts) { m.rec = Math.max(0, m.rec - dt * 2.5); if (m.p !== m.y) m.p.position.z = m.p0z - m.rec * .22 * m.cal; }
     }
@@ -318,6 +308,7 @@ function make(id, o) {
   v.eisH = H; S.list.push(H); return H;
 }
 function park() {
+  S.parks = (S.parks || 0) + 1;
   if (level !== 11) return null; cleanup(); const out = {};
   for (const id of ['E1', 'E2', 'E3', 'E4']) {
     const z = BAYS[id], H = make(id, { x: X0 + 171, z, ry: -PI / 2 }); out[id] = H;

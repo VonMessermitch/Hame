@@ -345,7 +345,7 @@ function garXf(v) {
   if (!lv11() || typeof v !== 'string') return v;
   const m = /ESCUADRA DE INSTRUCCI[ÓO]N <b>([^<]*)<\/b>\s*·\s*ORDEN:\s*<b>([^<]*)<\/b>/.exec(v); if (!m) return v;
   const o = ORDS.find(x => x.es === m[2].toUpperCase()); if (!o) return v; const r = vetRank();
-  return 'GRUPPE <b>' + m[1] + '</b> · <b>' + o.de.toUpperCase() + '</b><br><span style="color:#cbb37a">' + o.es + '</span> · <span style="color:#9fb0c0">' + r.name.toUpperCase() + ' ' + (r.next ? r.n + '/' + r.next : '★ ' + r.n) + '</span>';
+  return '<b>' + m[1] + '</b> · <b>' + o.de.toUpperCase() + '</b> <small style="color:#cbb37a">' + o.es + '</small>';
 }
 (function () {
   const gar = $('gar'); if (!gar) return;
@@ -489,6 +489,8 @@ let vx = { x: 0, z: 0, v: 0, t: 0 };
 function lines() {
   const out = [], p = P.g.position, now = performance.now();
   const fresh = k => ST[k] && (!ST[k].ttl || now - ST[k]._t < ST[k].ttl);
+  /* veteranía de la escuadra (HUD de mando) */
+  if (typeof L11 !== 'undefined' && L11.sq && L11.sq.length) { const r = vetRank(); out.push('<u>GRUPPE</u> ' + r.name.toUpperCase() + ' ' + (r.next ? segs(Math.min(3, Math.floor((r.n - r.base) / (r.next - r.base) * 3)), 3) + ' ' + r.n + '/' + r.next + ' bajas' : '★ ' + r.n + ' bajas')); }
   /* trinchera por segmentos */
   if (cid() === 'pionier' || fresh('graben')) {
     let d = fresh('graben') ? ST.graben : null;
@@ -527,7 +529,7 @@ function lines() {
   return out;
 }
 function paintIn() {
-  const ln = lines().slice(0, 3), sig = ln.join('\n');
+  const ln = lines().slice(0, 4), sig = ln.join('\n');
   if (!ln.length) { if (N.in.classList.contains('on')) { N.in.classList.remove('on'); unplace('in'); N.in._s = ''; } return false; }
   if (sig === N.in._s && N.in.classList.contains('on')) return false;
   N.in._s = sig; N.in.innerHTML = ln.map(l => '<div>' + l + '</div>').join(''); N.in.classList.add('on'); const r = N.in.getBoundingClientRect(); place('in', N.in, 'ind', r.width, r.height); return true;

@@ -60,17 +60,17 @@ function mkPala() {
   cz(b, null, .019, .019, .02, 0xb89a50, 0, 0, .3);
   F32(B, g);
   B = B32();
-  hand32(B, FH32([.03, .0, .235], [-.05, -1, -.22], [1, 0, -.1]), 1, { c: [1.35, 1.4, 1.45, 1.5], c2: [1.2, 1.2, 1.2, 1.15], th: [.5, .3, .6, .3], el: [.22, -.4, .62] });
+  hand32(B, FH32([.03, .0, .13], [-.05, -1, -.22], [1, 0, -.1]), 1, { c: [1.35, 1.4, 1.45, 1.5], c2: [1.2, 1.2, 1.2, 1.15], th: [.5, .3, .6, .3], el: [.22, -.4, .62] });
   F32(B, g);
   B = B32();
-  hand32(B, FH32([-.03, .0, -.05], [.05, -1, -.2], [-1, 0, -.1]), -1, { c: [1.35, 1.4, 1.45, 1.5], c2: [1.2, 1.2, 1.2, 1.15], th: [.5, .3, .6, .3], el: [-.26, -.42, .42] });
+  hand32(B, FH32([-.03, .0, -.1], [.05, -1, -.2], [-1, 0, -.1]), -1, { c: [1.35, 1.4, 1.45, 1.5], c2: [1.2, 1.2, 1.2, 1.15], th: [.5, .3, .6, .3], el: [-.26, -.42, .42] });
   F32(B, g);
   /* tierra sobre la hoja */
   const D = R.dirt = grp32(g, 0, -.012, -.32); B = B32();
   bx(B.l, null, .12, .03, .13, 0x5a4228, 0, .018, 0); bx(B.l, null, .08, .03, .08, 0x6a5035, .01, .042, -.01); bx(B.l, null, .04, .025, .05, 0x4a361f, -.02, .06, .01, 0, .4, 0);
   bx(B.l, null, .03, .02, .03, 0x6a5035, .04, .035, .05, 0, .6, 0);
   F32(B, D); D.visible = false;
-  return finishRig(R, [.12, -.3, -.5]);
+  return finishRig(R, [.1, -.2, -.42]);
 }
 /* saco terrero: lona rellena, boca atada, costura; dos manos por debajo */
 function mkSaco() {
@@ -393,7 +393,7 @@ function poseTool(dt) {
   const R = H.R[H.vk]; if (!R) return; const g = R.gun, r = R.root, t = H.t;
   let px = 0, py = 0, pz = 0, rx = 0, ry = 0, rz = 0, grx = 0, gry = 0, grz = 0, vis = true;
   if (H.vk === 'pala') {
-    grx = .5; grz = -.2; gry = .1;
+    grx = .12; grz = -.15; gry = .1;
     if (H.dig.on) { const u = H.dig.t / H.dig.T, k = keyframe(KD, u); px = k[0]; py = k[1]; pz = k[2]; rx = k[3]; ry = k[4]; rz = k[5]; R.dirt.visible = u > .5 && u < .86 && !H.dig.thrown }
     else { R.dirt.visible = false; py = Math.sin(t * 1.7) * .004 }
     if (H.dig.on && H.dig.job) { const w = Math.sin(H.dig.t * 9) * .003; px += w }

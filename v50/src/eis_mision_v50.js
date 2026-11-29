@@ -611,6 +611,8 @@ E.reg({ id: 'pionier',
 });
 
 /* ================================================================ Va · MG-Trupp */
+/* mkMG08 puede dejar dos registros en MGS en el mismo punto: «montada» = curMG a < 1 m de la MG de la estación */
+const mgOn = M => !!(M && P.mg && typeof curMG !== 'undefined' && curMG && HY(curMG.x - M.x, curMG.z - M.z) < 1);
 const SEC = [['izquierdo', 90], ['central', 105], ['derecho', 120]];
 E.reg({ id: 'mg',
   enter(c) {
@@ -624,16 +626,17 @@ E.reg({ id: 'mg',
   },
   tick(c, dt) {
     const M = c.s.M; look(c.s.lind); if (!M) { E.retry('MG no disponible'); return; }
-    const mounted = P.mg && curMG === M;
-    if (M.rl > 0 || (M.rlT > 0)) c.s.rl = 1;
-    if (M.oh > 0) c.s.oh = 1;
+    const mounted = mgOn(M), CM = mounted ? curMG : M;
+    if (CM.rl > 0 || (CM.rlT > 0)) c.s.rl = 1;
+    if (CM.oh > 0) c.s.oh = 1;
     if (c.st === 0) { if (mounted) { c.step(1); c.s.pause = 6; sayIds(['eis_w03']); } return; }
+    if (c.st >= 2) return;
     if (!mounted) { goal(c, 'Va · Volvé a montar la MG 08 (USAR)', 100, -29); return; }
-    if (c.s.pause > 0) { c.s.pause -= dt; goal(c, 'Va · Sector ' + SEC[c.s.w][0] + ' en ' + Math.ceil(c.s.pause) + ' s', SEC[c.s.w][1], -92); if (c.s.pause <= 2 && !c.s.warn) { c.s.warn = 1; bigBeep(); say('¡Sector ' + SEC[c.s.w][0] + '!', 1.8); } if (c.s.pause <= 0) { c.s.warn = 0; for (const t of c.s.tg[c.s.w]) tgtUp(t); if (c.s.w === 1) { M.belt = 45; M.heat = 0; } } return; }
+    if (c.s.pause > 0) { c.s.pause -= dt; goal(c, 'Va · Sector ' + SEC[c.s.w][0] + ' en ' + Math.ceil(c.s.pause) + ' s', SEC[c.s.w][1], -92); if (c.s.pause <= 2 && !c.s.warn) { c.s.warn = 1; bigBeep(); say('¡Sector ' + SEC[c.s.w][0] + '!', 1.8); } if (c.s.pause <= 0) { c.s.warn = 0; for (const t of c.s.tg[c.s.w]) tgtUp(t); if (c.s.w === 1) { CM.belt = 45; CM.heat = 0; } } return; }
     const left = c.s.tg[c.s.w].filter(t => t.up).length; goal(c, 'Va · Sector ' + SEC[c.s.w][0] + ': ráfagas cortas (' + (3 - left) + '/3)' + (c.s.w === 1 ? ' · se te va a acabar la cinta' : ''), SEC[c.s.w][1], -92);
-    if (c.s.w === 1 && M.belt <= 5 && !c.s.l4) { c.s.l4 = 1; sayIds(['eis_w04']); }
+    if (c.s.w === 1 && CM.belt <= 5 && !c.s.l4) { c.s.l4 = 1; sayIds(['eis_w04']); }
     c.s.tt = (c.s.tt || 0) + dt; if (c.s.tt > 70) { c.s.tt = 0; say('Cabo Lindner: «Ráfagas cortas. Apuntá al muñeco, no al paisaje.»', 2.5); }
-    if (!left) { c.s.w++; c.s.tt = 0; if (c.s.w >= 3) { if (!c.s.rl) { M.belt = 0; M.rl = 3.2; c.s.rl = 1; } c.step(2); sayIds(['eis_w05', 'eis_w06']); } else c.s.pause = 6; }
+    if (!left) { c.s.w++; c.s.tt = 0; if (c.s.w >= 3) { if (!c.s.rl) { CM.belt = 0; CM.rl = 3.2; c.s.rl = 1; } c.step(2); sayIds(['eis_w05', 'eis_w06']); } else c.s.pause = 6; }
     if (c.st === 2) { }
   },
   post() { },
@@ -859,7 +862,7 @@ E.reg({ id: 'draken',
     sayIds(['eis_a01', 'eis_a02']); goal(c, 'VIc · Montá la ametralladora antiaérea (USAR)', -132, -91);
   },
   tick(c, dt) {
-    look(c.s.adl); const M = c.s.M, D = c.s.D, mounted = P.mg && curMG === M;
+    look(c.s.adl); const M = c.s.M, D = c.s.D, mounted = mgOn(M);
     if (c.st === 0) { if (mounted) { c.step(1); sayIds(['eis_a03']); } return; }
     c.s.tot += dt; if (c.s.tot > 150 + c.s.pass * 40 && c.s.pass === 0 || c.s.fail >= 6) { E.retry('Adler: «Otra vez desde el principio. Seguilo con la mira.»'); return; }
     if (!mounted) { goal(c, 'VIc · Volvé a montar la antiaérea (USAR)', -132, -91); }

@@ -218,7 +218,7 @@ function hall(S, o) {
     const nw = o.win && o.win[s] || 0, wy = o.wy || 1.5, wh = o.wh || 1.3, ww = o.ww || 1.1;
     for (let i = 0; i < nw; i++) {
       const c = -e.len / 2 + (i + .5) * e.len / nw; if (list.some(p => Math.abs(c - p.c) < p.w / 2 + ww / 2 + .4)) continue;
-      const pl = e.ax === 'x' ? [c, e.z + t / 2] : [e.z + (e.z > 0 ? t / 2 : -t / 2), c], sg = e.ax === 'x' ? (s === 'f' ? 1 : -1) : (s === 'r' ? 1 : -1);
+      const sg = e.ax === 'x' ? (s === 'f' ? 1 : -1) : (s === 'r' ? 1 : -1), pl = e.ax === 'x' ? [c, e.z + sg * t / 2] : [e.z + sg * t / 2, c];
       const px = e.ax === 'x' ? c : pl[0], pz = e.ax === 'x' ? pl[1] : c;
       if (det > 0) F.Q(B, 'flat', STN2, px + (e.ax === 'x' ? 0 : sg * .015), pz + (e.ax === 'x' ? sg * .015 : 0), e.ang, -ww / 2 - .12, ww / 2 + .12, wy - .12, wy + wh + .12);
       F.Q(B, 'flat', WIN, px + (e.ax === 'x' ? 0 : sg * .03), pz + (e.ax === 'x' ? sg * .03 : 0), e.ang, -ww / 2, ww / 2, wy, wy + wh);
