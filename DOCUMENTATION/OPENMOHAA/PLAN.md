@@ -46,20 +46,27 @@ Base = el HTML existente · no reconstruir ni eliminar sistemas · mantener cont
 - *Leer antes:* `CalcThrowVelocity`, `PriorityForEventType`, resto de `actor_cover.cpp`.
 
 ### Fase 4 · Comportamientos nuevos (ítems 8, 9, 10)
-- **8 Infiltración** (misiones de Veyrn), **9** estados de torreta/ametrallador/correr-disparar, **10** perro.
-- *Leer antes:* todos los `actor_disguise_*`, `actor_turret.cpp`, `actor_dog.cpp`.
+- **8 Infiltración** (`disguise_vgai.js`; piloto: puesto de control del nivel 19), **9a** avance disparando, **9b** ametrallador con arco de tiro y abandono, **9c** soldado sin arma, **10** perro (`dogs_vgai.js`, reusa `mkDog13`).
+- Diseño detallado en `REF_06_fusion_ia_8_9_10.md`. *Leer antes:* `actor_turret.cpp`, `actor_balcony.cpp`, `PassesTransitionConditions_Disguise`.
 
 ### Fase 5 · Mundo (ítems 11, 12, 13)
 - **11** vehículos (acelerador gradual, torreta independiente) con el agente `aethrion-vehiculos`.
 - **12** navegación (opción ligera sobre la rejilla `NV`), **13** barriles/explosiones.
 - *Leer antes:* todos los archivos citados en `REF_04`.
 
+### Fase 5b · Visión y ambiente (ítems 16, 21) — encaja tras la Fase 1
+- **16 Humo** (`CORE_VGAI.smokeObfuscation`, granada de humo) y **21** sacudida con radio/decaimiento. Ver `REF_07`.
+
+### Fase 7 · Exportar a MoHAA (ítem 23) — `tools/export_mohaa_map.js`
+- Prueba mínima de compilación con `ommap`, exportador de cajas a `.map`, `.scr` de misión, nivel 19 como piloto. Ver `REF_08`.
+- Usar desde el principio en `vGAI` los **mismos nombres de parámetros** que MoHAA (`sight`, `fov`, `noticescale`, `sound_awareness`, `gren_awareness`, `leash`, `mindist`, `maxdist`…).
+
 ### Fase 6 · Cuerpo y misiones (ítems 14, 15)
 - **14** cajas de impacto por hueso, IK de brazos, desplazamiento de raíz, LOD.
 - **15** ejecutor de misión por hilos; piloto en el nivel 19.
 
 ## Orden recomendado
-1 → 3 → 5 → 6 → 2 → 4 → 7 → 15 → 14 → 8 → 9 → 11 → 13 → 10 → 12.
+1 → 16 → 3 → 5 → 6 → 2 → 4 → 7 → 15 → 14 → 8 → 9 → 10 → 21 → 23 → 11 → 13 → 12.
 (Los primeros cuatro dan el mayor cambio perceptible con menor riesgo.)
 
 ## Riesgos conocidos
@@ -85,3 +92,11 @@ Base = el HTML existente · no reconstruir ni eliminar sistemas · mantener cont
 | 13 | Barriles y explosiones | 5 | pendiente |
 | 14 | Esqueleto (cajas, IK, raíz, LOD) | 6 | pendiente |
 | 15 | Misiones por hilos | 6 | pendiente |
+| 16 | Humo que bloquea la visión | 5b | pendiente |
+| 17 | Pistas de granada | 3 | pendiente (leer `grenadehint.cpp`) |
+| 18 | Generador de oleadas | — | por leer |
+| 19 | Cámaras por spline | — | por leer |
+| 20 | Daño por estados | — | por leer |
+| 21 | Sacudida con radio y decaimiento | 5b | pendiente |
+| 22 | Movimiento de aliados (bots) | — | por leer |
+| 23 | Exportar a MoHAA | 7 | pendiente (probar `ommap` primero) |
