@@ -728,6 +728,10 @@
     /* peticion de carga: acoplar */
     if (od && od.state === 'active' && od.k === 'charge' && !r.sub) { if (r.bay === 'fixed') { setSub(o, r, 'charge'); return; } setSub(o, r, 'equip'); bayFix(o, r); stopHere(o, r); return; }
     if (od && od.state === 'active' && od.k === 'fixbay' && r.bay !== 'fixed' && !r.sub && r.bay !== 'fixing') { bayFix(o, r); }
+    /* soldados de guion/guarnicion (sin movimiento propio): toman de una caja solo si pasan a <4 m */
+    if (!r.mov && r.res < r.resCap * .7 && time > r.resBlock) {
+      for (var ci = 0; ci < RIF.crates.length; ci++) { var cc0 = RIF.crates[ci]; if (cc0.lv === level && cc0.rounds >= 5 && HYP(cc0.x - p.x, cc0.z - p.z) < 4) { var tk0 = MIN(r.resCap - r.res, RIF.cfg.takeMax, cc0.rounds); cc0.rounds -= tk0; r.res += tk0; cc0.uses++; S.resup++; S.ammoTaken += tk0; if (cc0.rounds <= 0 && !cc0.empty) { cc0.empty = true; S.crateEmpty++; } r.resBlock = time + 10; break; } }
+    }
     /* ARBOL SIN MUNICION */
     if (as === 'out' && r.rel <= 0) {
       if (time < r.outT) return; r.outT = time + rnd(.8, 1.8);
