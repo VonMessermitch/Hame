@@ -16,7 +16,7 @@
   const cl = (x, a, b) => x < a ? a : x > b ? b : x;
   const sst = t => { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); };
   const angd = (a, b) => { let d = (a - b) % (2 * PI); if (d > PI) d -= 2 * PI; if (d < -PI) d += 2 * PI; return d; };
-  const ST = { inst: 0, errs: 0, err: '', shots: 0, ms: 0, ops: 0 };
+  const ST = { mx: 0, inst: 0, errs: 0, err: '', shots: 0, ms: 0, ops: 0 };
   const TRL = 4.0;                       /* duración de la recarga de cinta (s) */
 
   /* ------------------------------------------------------------------ texturas y materiales */
@@ -350,6 +350,7 @@
     if (st.flashT > 0) { st.flashT -= dt; if (st.flashT <= 0 && st.fl) st.fl.visible = false; }
     const using = typeof curMG !== 'undefined' && curMG === o && P.mg;
     /* enfriado de las MG que no usa el jugador (la lógica existente solo enfría la propia) */
+    if (!using && sm.hands.visible) { sm.hands.visible = false; sm.shield.visible = !SHIELD_LV_OFF[o.lv]; }
     if (!using) { o.heat = Math.max(0, o.heat - (o.oh > 0 ? .3 : .18) * dt); if (o.oh > 0) { o.oh -= dt; if (o.oh <= 0) o.heat = 0; } if (o.bar.position.z < 0) o.bar.position.z *= Math.exp(-dt * 12); if (o.bar.position.z > -.002) o.bar.position.z = 0; }
     const bv = st.k > .02 ? st.k : 0; if (bv !== st.bolt || bv) { st.bolt = bv; setBolt(o, bv); }
     st.advD += (st.adv * template().PITCH - st.advD) * Math.min(1, dt * 28); sm.belt.position.y = -.03 + (st.advD % template().PITCH);
@@ -363,7 +364,7 @@
     sm.belt.visible = bt && (o.belt > 0 || u >= 0);
     /* calor y vapor de la camisa */
     const hh = Math.max(0, (o.heat || 0) - .35) / .65; sm.jm.emissive.setRGB(hh * .5, hh * .12, 0);
-    if ((o.heat || 0) > .55 || o.oh > 0) { st.steamT -= dt; if (st.steamT <= 0) { st.steamT = (o.oh > 0 ? .08 : .16); o.bar.updateWorldMatrix(true, false); o.bar.localToWorld(w0.set(0, .09, .95)); smoke(w0.x, w0.y, w0.z, .22 + hh * .3, .6, 0xeef2f4, .9, .3); } }
+    if ((o.heat || 0) > .55 || o.oh > 0) { st.steamT -= dt; if (st.steamT <= 0) { st.steamT = (o.oh > 0 ? .08 : .16); o.bar.updateWorldMatrix(true, false); o.bar.localToWorld(w0.set(0, .09, .95)); { const pl = using && typeof fpv !== 'undefined' && fpv; smoke(w0.x, w0.y, w0.z, pl ? .12 + hh * .1 : .22 + hh * .3, .6, 0xeef2f4, .9, pl ? .14 : .3); } } }
     setRod(o);
     if (st.k > .05 && (using || st.k0)) { o.bar.position.x = (rnd() - .5) * .006 * st.k; o.bar.position.y = 1.15 + (rnd() - .5) * .005 * st.k; } else { o.bar.position.x = 0; o.bar.position.y = 1.15; }
   }
@@ -394,6 +395,7 @@
     reload = function () { const M = typeof curMG !== 'undefined' ? curMG : null; if (P.mg && M && M.mg50 && level !== 7 && level !== 12) { if (!(M.rl > 0) && M.belt < 250) { M.rl = TRL; M.mg50.rlDur = TRL; if (typeof say === 'function') say('Recargando cinta…', 1.5); } return; } return _rl.apply(this, arguments); };
   }
   const SH_L = V3(.45, -.6, -1.6), SH_R = V3(-.45, -.6, -1.6);
+  let hid = false;
   function playerTick(o, dt) {
     const st = o.mg50;
     if (o.y0 === undefined) {
@@ -404,6 +406,7 @@
     o.g.rotation.y = Math.atan2(-sin(yaw), -cos(yaw)); o.bar.rotation.x = pitch;
     o.g.updateMatrixWorld(true);
     const hands = st.sm.hands, using1 = typeof fpv !== 'undefined' && fpv;
+    if (using1) { P.g.visible = false; hid = true; }
     hands.visible = using1; st.sm.shield.visible = using1 ? false : !SHIELD_LV_OFF[o.lv];
     if (hands.visible) {
       const u = rlU(o); const hl = w0, hr = w1;
@@ -424,7 +427,11 @@
   /* la 1.ª persona de vGAI (viewmodel) queda apagada: el arma real y las manos del modelo la reemplazan */
   function lockVM() {
     try {
-      const r = VM32 && VM32.R && VM32.R.MG && VM32.R.MG.root; if (r && !r.__mg50) { r.__mg50 = 1; Object.defineProperty(r, 'visible', { get: () => false, set: () => { }, configurable: true }); }
+      if (!VM32 || !VM32.R) return;
+      for (const k in VM32.R) {
+        const r = VM32.R[k] && VM32.R[k].root; if (!r || r.__mg50) continue; r.__mg50 = 1; let v = r.visible;
+        Object.defineProperty(r, 'visible', { get: () => k !== 'MG' && !(P.mg && curMG && curMG.mg50 && level !== 7 && !curMG.k15) && v, set: x => { v = x; }, configurable: true });
+      }
     } catch (e) { }
   }
 
@@ -513,13 +520,15 @@
       } else if (e.ld) e.ld.mg50op.on = false;
       if (e.op && e.op.mg50op.foe && !playerOn && e.op.mg50op.pt <= 0) pistolShot(e.op, e.op.mg50op.foe, e.op.mg50op);
     }
-    /* operadores que quedaron sin MG libre (el jugador la usa): pistola */
+    /* operadores desplazados por el jugador: pasan a cargador junto a la caja (o pistola si hay un enemigo cerca) */
     for (const n of list) {
-      const c = n.mg50op; if (!c || n.lv !== level) continue; const playerOn = P.mg && curMG === c.M;
-      if (playerOn && !(n.dead17 || n.down17)) {
-        c.on = false; releaseOp(n); c.pt -= dt; let foe = null, bd = 20; for (const en of enemies) { if (en.hp <= 0) continue; const q = en.g.position, d = hyp(q.x - n.g.position.x, q.z - n.g.position.z); if (d < bd) { bd = d; foe = en; } }
+      const c = n.mg50op; if (!c || n.lv !== level) continue; const M = c.M, playerOn = P.mg && curMG === M;
+      if (playerOn && c.role === 'op' && !(n.dead17 || n.down17)) {
+        const r = M.g.rotation.y, p = n.g.position, px = M.x + cos(r) * .95 - sin(r) * .05, pz = M.z - sin(r) * .95 - cos(r) * .05, k = Math.min(1, dt * 6);
+        if (hyp(p.x - px, p.z - pz) < 1.3) { p.x += (px - p.x) * k; p.z += (pz - p.z) * k; n.g.rotation.y = r - PI / 2; n.f = r - PI / 2; n.vx = n.vz = 0; c.on = true; n.mg50on = true; c.role2 = 'ld'; } else c.on = false;
+        c.pt -= dt; let foe = null, bd = 20; for (const en of enemies) { if (en.hp <= 0) continue; const q = en.g.position, d = hyp(q.x - p.x, q.z - p.z); if (d < bd) { bd = d; foe = en; } }
         c.foe = foe; if (foe && c.pt <= 0) pistolShot(n, foe, c);
-      }
+      } else if (c.role2) c.role2 = null;
     }
   }
   function pistolShot(n, foe, c) {
@@ -546,7 +555,7 @@
     u.ch.localToWorld(w1.copy(u.aL.position)); w3.copy(w1).addScaledVector(w2, .35); w3.y -= .1; ik(n, 'L', w3, 0);
   }
   function poseOp(n, c, dt) {
-    const u = n.u, M = c.M, st = M.mg50, e = c.e, t = n.t, role = c.role, fire = st.k > .2, ru = rlU(M);
+    const u = n.u, M = c.M, st = M.mg50, e = c.e, t = n.t, role = c.role2 || c.role, fire = st.k > .2, ru = rlU(M);
     const draw = c.draw > 0 && c.foe && role === 'op' && hyp(c.foe.g.position.x - n.g.position.x, c.foe.g.position.z - n.g.position.z) < 6;
     const k = Math.min(1, dt * 10), bl = (a, b) => a + (b - a) * k;
     /* postura: arrodillado sobre la rodilla derecha, pie izquierdo adelante, torso inclinado hacia las empuñaduras */
@@ -573,20 +582,26 @@
     }
   }
 
-  /* tiros de las dotaciones: el trazador sale de la bocacha real; cuenta cinta, calor y retroceso */
-  const _trc = trc16;
-  trc16 = function (a, b, col) {
-    try {
-      for (const [M, e] of CREW) {
-        if (!e.op || M.lv !== level || (P.mg && curMG === M)) continue;
-        if (hyp(a.x - M.x, a.z - M.z) < 2.4 && Math.abs(a.y - ((M.y || 0) + 1.25)) < .6) {
-          M.mg50.sht = (M.mg50.sht || 0); M.belt--; M.heat += .02; if (M.heat >= 1 && !(M.oh > 0)) M.oh = 2.6;
-          muzzleW(M, w0); a.copy(w0); onShot(M, false); break;
+  /* tiros de las dotaciones: se detectan en mgCrew17 (cinta, calor, retroceso, cerrojo, casquillo, fogonazo) */
+  if (typeof mgCrew17 === 'function') {
+    const _mc = mgCrew17;
+    mgCrew17 = function (n, dt) {
+      const M = n.mgM;
+      if (M && M.mg50) {
+        if (P.mg && curMG === M) {              /* el jugador la usa: el servidor se corre al lado de la caja (no delante de la cámara) */
+          const r = M.g.rotation.y, tx = M.x + cos(r) * .95 - sin(r) * .05, tz = M.z - sin(r) * .95 - cos(r) * .05, p = n.g.position;
+          if (hyp(p.x - tx, p.z - tz) > .7) { n.tgt = [tx, tz]; n.sp = 4; } else { n.tgt = null; n.act = 'crouch'; }
+          return;
         }
+        if (M.mg50.rlN > 0 || M.oh > 0) n.mc = Math.max(n.mc || 0, .3);
       }
-    } catch (er) { ST.errs++; ST.err = String(er && er.stack || er).slice(0, 200); }
-    return _trc.call(this, a, b, col);
-  };
+      const mb0 = n.mb, r = _mc.apply(this, arguments);
+      if (M && M.mg50 && n.mb !== mb0 && !(P.mg && curMG === M)) {
+        M.belt--; M.heat += .02; if (M.heat >= 1 && !(M.oh > 0)) M.oh = 2.6; onShot(M, false);
+      }
+      return r;
+    };
+  }
   /* la lógica de tiro del servidor existente se detiene mientras recarga/sobrecalienta (ver scan: n.mc) */
   if (typeof aaNest18 === 'function') {
     const _aa = aaNest18;
@@ -607,9 +622,10 @@
         if (P.mg && curMG === o && level !== 7 && !o.k15) playerTick(o, d);
         tickInst(o, d);
       }
+      if (hid && !(P.mg && curMG && curMG.mg50)) { P.g.visible = true; hid = false; }
       scan(d); tickCas(d);
     } catch (e) { ST.errs++; ST.err = String(e && e.stack || e).slice(0, 300); if (ST.errs < 4) console.warn('mg08_v50', e); }
-    ST.ms += (performance.now() - t0 - ST.ms) * .05;
+    { const dtm = performance.now() - t0; ST.ms += (dtm - ST.ms) * .05; if (dtm > ST.mx) ST.mx = dtm; }
     return r;
   };
 
@@ -621,7 +637,7 @@
   }
   window.MG50 = {
     v: 50, ST, cost, mats, template, dress, setBolt, CREW, TRL,
-    stats: () => ({ inst: ST.inst, shots: ST.shots, errs: ST.errs, err: ST.err, ops: ST.ops, ms: +ST.ms.toFixed(3) }),
+    stats: () => ({ inst: ST.inst, shots: ST.shots, errs: ST.errs, err: ST.err, ops: ST.ops, ms: +ST.ms.toFixed(3), maxMs: +ST.mx.toFixed(2) }),
     crew: (M, n, role) => { n.mg50x = M; n.mg50role = role || 'op'; },     /* registrar un servidor/cargador en cualquier NPC */
     startReload: M => { if (M && M.mg50) { if (P.mg && curMG === M) { M.rl = TRL; M.mg50.rlDur = TRL; } else M.mg50.rlN = TRL; } }
   };
