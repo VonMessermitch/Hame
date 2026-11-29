@@ -472,7 +472,7 @@ M.practiceDraco = function (o) {
   const A = mkDracoP(), d = { A, opt: o, st: 'away', t: 0, pass: 0, hits: 0, passHits: 0, kills: 0, falls: 0, auto: o.auto !== false, gap: o.gap != null ? o.gap : 8, maxPass: o.passes || 0, ann: false, flap: 0, fp: 0, wd: [0, 0], roll: 0, pitch: 0, hdg: 0, v: 38, s: 0, path: null, post: POST(), onHit: o.hits || null, on: o.on || null, zones: [], smokeT: 0, near: false, cd: 6 };
   A.root.visible = false;
   const zone = (name, node, r, hp, fn) => { const z = { name, node, r, hp, max: hp, x: 0, y: 0, z: 0, fn, y0: 0, y1: 0 }; d.zones.push(z); return z; };
-  zone('cuello', A.neckN, 1.5, 90); zone('ala izquierda', A.W[1].el, 2.1, A.W[1].max); zone('ala derecha', A.W[0].el, 2.1, A.W[0].max); zone('cuerpo', A.bodyN, 2.0, 260);
+  zone('cuello', A.neckN, 1.9, 90); zone('ala izquierda', A.W[1].el, 2.6, A.W[1].max); zone('ala derecha', A.W[0].el, 2.6, A.W[0].max); zone('cuerpo', A.bodyN, 2.4, 260);
   d.zones[1].w = A.W[1]; d.zones[2].w = A.W[0];
   const HZ = typeof HIT9 !== 'undefined' ? HIT9 : null;
   for (const z of d.zones) { const e = { x: () => z.x, z: () => z.z, get y0() { return z.y - z.r * .9; }, get y1() { return z.y + z.r * .9; }, r: z.r, ok: () => d.st === 'fly' || d.st === 'fall' && d.t < 4, dmg: (v, k) => zoneHit(d, z, v, k), foe: false }; z.e = e; if (HZ) HZ.push(e); }
