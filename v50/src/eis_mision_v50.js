@@ -711,6 +711,8 @@ function mark(c) {
 /* ================================================================ Vc · Panzerpark */
 const BAYS = [['E1', -10, 'Panzerwagen E-1', 'blindado ligero de ruedas · MG', 'eis_p02'], ['E2', -25, 'Kampfwagen E-2', 'orugas · cañón de apoyo', 'eis_p03'], ['E3', -41, 'Stahlpanzer E-3', 'carro medio · cañón largo', 'eis_p04'], ['E4', -58, 'Belagerungspanzer E-4', 'carro de asedio · mortero pesado', 'eis_p05']];
 const PZ = { v: {}, mock: null };
+/* los vehículos los estaciona eis_blindados (park); se buscan en cada uso porque el módulo los recrea tras clearStage */
+const vg = id => { const B = Mo('blindados'); let h = null; try { h = B && B.list && B.list().find(q => q.id === id); } catch (e) {} return (h && h.v && h.v.g) || PZ.v[id] || null; };
 function makeVeh(id, z) {
   const B = Mo('blindados'); let g = null;
   if (B && B.make) { try { const r = B.make(id, { x: X + 171, z, ry: -1.5708 }); g = r && (r.g || r); } catch (e) { g = null; } }
@@ -737,7 +739,7 @@ function buildPanzer() {
 E.reg({ id: 'panzer',
   enter(c) {
     buildPanzer(); c.s.roth = inst(c, 'roth', 161, -3); c.s.i = 0; c.s.shot = false; c.s.seen = {}; c.s.cine = false;
-    for (const [id, z] of BAYS) if (!PZ.v[id]) makeVeh(id, z);
+    for (const [id, z] of BAYS) if (!vg(id)) makeVeh(id, z);
     sayIds(['eis_p01']); goal(c, 'Vc · Panzerpark: inspeccioná el E-1', 164, -10);
   },
   tick(c, dt) {
@@ -745,7 +747,7 @@ E.reg({ id: 'panzer',
     if (!b) { if (!c.s.shot) { goal(c, 'Vc · Subí al E-3 y disparale al blanco de madera (apuntá y USAR)', 166, -41); } else if (c.st === 0) { c.step(1); sayIds(['eis_p06']); } else if (c.st === 1 && idle()) c.finish(); return; }
     goal(c, 'Vc · Inspeccioná el ' + b[2] + ' (' + (c.s.i + 1) + '/4)', 164, b[1]);
     if (E.near(X + 164, b[1], 6.5) && idle()) {
-      if (b[0] === 'E4' && !c.s.cine) { c.s.cine = true; const v = PZ.v.E4.position; E.cine([{ d: 2.6, a: [v.x - 12, 3, v.z + 7], b: [v.x - 9, 3.2, v.z + 3], la: [v.x, 1.8, v.z], txt: 'Belagerungspanzer E-4: el carro de asedio arranca motores.' }, { d: 2.4, a: [v.x - 6, 1.4, v.z - 6], b: [v.x - 8, 1.8, v.z - 2], la: [v.x, 2.2, v.z] }], () => { c.s.i++; sayIds([b[4]]); }, [{ t: .2, fn: () => { for (let k = 0; k < 6; k++) smoke(v.x + 3.4, 3.2, v.z, 1, 2, 0x2a2a2a, 1, .5); snd(70, 1.2, 'sawtooth', .05); } }]); return; }
+      if (b[0] === 'E4' && !c.s.cine) { c.s.cine = true; const v = vg('E4').position; E.cine([{ d: 2.6, a: [v.x - 12, 3, v.z + 7], b: [v.x - 9, 3.2, v.z + 3], la: [v.x, 1.8, v.z], txt: 'Belagerungspanzer E-4: el carro de asedio arranca motores.' }, { d: 2.4, a: [v.x - 6, 1.4, v.z - 6], b: [v.x - 8, 1.8, v.z - 2], la: [v.x, 2.2, v.z] }], () => { c.s.i++; sayIds([b[4]]); }, [{ t: .2, fn: () => { for (let k = 0; k < 6; k++) smoke(v.x + 3.4, 3.2, v.z, 1, 2, 0x2a2a2a, 1, .5); snd(70, 1.2, 'sawtooth', .05); } }]); return; }
       if (b[0] !== 'E4') { sayIds([b[4]]); c.s.i++; }
     }
   },
@@ -753,7 +755,7 @@ E.reg({ id: 'panzer',
   leave(c) { cleanup(c); }
 });
 function fireE3(c) {
-  const g = PZ.v.E3, u = g.userData; cam.getWorldDirection(dv); let t = 8; for (; t < 140; t += 2) { if (cam.position.y + dv.y * t < .2) break; }
+  const g = vg('E3'), u = g.userData; cam.getWorldDirection(dv); let t = 8; for (; t < 140; t += 2) { if (cam.position.y + dv.y * t < .2) break; }
   const x = cam.position.x + dv.x * t, z = cam.position.z + dv.z * t; if (u && u.tur) u.tur.rotation.y = Math.atan2(x - g.position.x, z - g.position.z) - g.rotation.y;
   if (u && u.muz) { u.muz.getWorldPosition(_tv); burst(_tv.x, _tv.y, _tv.z, 0xffcc66, 10, .25, 8); } if (u) u.rec = 1; npcShot('big', g.position.x, g.position.z);
   later11(.4, () => { if (level !== 11) return; boom9(x, z, 1, false); if (HY(x - (X + 118), z + 41) < 8) { c.s.shot = true; PZ.mock.rotation.z = .5; PZ.mock.position.y = .6; feed('★ ¡Blanco destruido con el E-3!'); } else say('Roth: «Eso fue al paisaje. Apuntá al blanco de madera, al oeste.»', 2.6); });
