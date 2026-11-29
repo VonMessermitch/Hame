@@ -281,8 +281,8 @@ function mkAgent(role, coat, x, z, hd, o) {
 }
 function agStep(a, dt) {
   const h = a.h; let turn = 0;
-  if (a.delay > 0) { a.delay -= dt; a.vt = 0; }
-  const dv = a.vt - a.v; a.v += cl(dv, -a.dec * dt, a.acc * dt); if (a.v < .02 && a.vt === 0) a.v = 0;
+  let vt = a.vt; if (a.delay > 0) { a.delay -= dt; vt = 0; }
+  const dv = vt - a.v; a.v += cl(dv, -a.dec * dt, a.acc * dt); if (a.v < .02 && vt === 0) a.v = 0;
   if (a.path && !a.done) {
     a.s += a.v * dt; const o = a.o || (a.o = { x: 0, z: 0, h: 0 }); a.path.at(a.s, o);
     if (a.s >= a.path.len - .01 && !a.path.closed) { a.done = true; a.v = 0; a.vt = 0; }
@@ -339,6 +339,7 @@ function squadUpd(S, dt) {
       if (a.x > X - 134 && a.r.ak !== 'sabre') a.r.setArm('sabre');
       if (!a.hitD && a.x > dm.x - 1.4) { a.hitD = 1; a.r.strike(); dm.hit(); S.strikes++; emit(S, 'strike', a.i); }
       if (a.hitD && a.vt > 0) { a.vt = 0; a.dec = 6.5; a.h.play('brake'); }
+      if (a.hitD && a.v < .05) a.done = true;
       if (!a.done) alld = false;
     }
     if (alld && ag.every(a => a.v < .1)) { S.go('turn'); for (const a of ag) { a.fh = -PI / 2; a.r.setArm('rein'); } for (const d of S.dum) d.want = 0; }

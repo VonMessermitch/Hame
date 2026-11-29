@@ -188,7 +188,8 @@ function dirt(x, z, n, big) {
 /* ---------------------------------------------------------------- colocación */
 const DIM = { graben: [6, 1.1, 2.4, 6.5], nest: [6, 1.3, 5, 6.5], sacos: [1.1, .5, .55, 2.4] };
 const place = M.place = {
-  active() { return !!H.pl },
+  get active() { return !!H.pl },
+  setKind(k) { if (!DIM[k]) return false; const o = H.pl; return place.start(k, o ? { zone: o.zone, repeat: o.repeat, done: o.cb } : {}) },
   start(kind, o) {
     o = o || {}; if (!DIM[kind]) return false; ghostBuild();
     const ry0 = kind === 'sacos' ? 0 : Math.round(yaw / (Math.PI / 12)) * Math.PI / 12;
@@ -199,7 +200,7 @@ const place = M.place = {
   },
   rotate(dir) {
     if (!H.pl) return; const st = H.pl.kind === 'sacos' ? Math.PI / 2 : Math.PI / 12;
-    H.pl.ry += (dir || 1) * st; H.plT = 0; place.update(.2, true);
+    H.pl.ry += (dir < 0 ? -1 : 1) * st; H.plT = 0; place.update(.2, true);
   },
   update(dt, force) {
     const p = H.pl; if (!p) return;
@@ -243,7 +244,7 @@ const place = M.place = {
     place.update(0, true);
     if (!p.valid) { say_(p.why === 'lejos' ? 'Muy lejos: acercate.' : p.why === 'zona' ? 'Fuera de la zona de trabajo.' : p.why === 'cerca' ? 'Muy cerca de tus pies.' : 'No se puede poner ahí: hay algo en el medio.', 1.6); fx_('invalid', p.x, p.z); return false }
     if (p.kind === 'sacos') {
-      if (H.carry <= 0) return false;
+      if (H.carry <= 0) { say_('Agarrá un saco de la pila del Pionierdepot.', 1.8); return false }
       if (H.sk.ph === 'place') return false;
       H.sk = { ph: 'place', t: 0, done: false }; return true;
     }
@@ -545,7 +546,7 @@ function secondary() {
   const _r = reload; reload = function () { if (lv11() && playing && H.eq) { secondary(); return } return _r.apply(this, arguments) };
   if (typeof swap === 'function') { const _s = swap; swap = function () { if (lv11() && playing && H.eq) { equip(null); return } return _s.apply(this, arguments) } }
 }
-E.sub('hud:place', a => { if (a === 'confirm') place.confirm(); else if (a === 'rot') place.rotate(1); else if (a === 'rotl') place.rotate(-1); else if (a === 'cancel') { place.cancel(); if (H.eq === 'sacos') equip(null) } });
+E.sub('hud:place', a => { if (a && typeof a === 'object') a = a.act; if (a === 'rotate') a = 'rot'; if (a === 'confirm') place.confirm(); else if (a === 'rot') place.rotate(1); else if (a === 'rotl') place.rotate(-1); else if (a === 'cancel') { place.cancel(); if (H.eq === 'sacos') equip(null) } });
 E.sub('hud:binoc', a => { if (a === 'mark') binoc.mark(); else if (a === 'zoom') binoc.zoom(); else if (a === 'down') equip(null) });
 E.sub('reset', () => {
   try { equip(null); place.cancel(true); binoc.clear(); H.bu = 0; H.vk = null; H.carry = 0; H.dig.on = false; H.dig.job = null } catch (e) {}
