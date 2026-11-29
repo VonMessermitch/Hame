@@ -60,10 +60,10 @@ function mkPala() {
   cz(b, null, .019, .019, .02, 0xb89a50, 0, 0, .3);
   F32(B, g);
   B = B32();
-  hand32(B, FH32([.03, .0, .13], [-.05, -1, -.22], [1, 0, -.1]), 1, { c: [1.35, 1.4, 1.45, 1.5], c2: [1.2, 1.2, 1.2, 1.15], th: [.5, .3, .6, .3], el: [.22, -.4, .62] });
+  hand32(B, FH32([.0, .022, .13], [-1, -.1, -.25], [0, 1, 0]), 1, { c: [1.35, 1.4, 1.45, 1.5], c2: [1.2, 1.2, 1.2, 1.15], th: [.5, .3, .6, .3], el: [.22, -.4, .62] });
   F32(B, g);
   B = B32();
-  hand32(B, FH32([-.03, .0, -.1], [.05, -1, -.2], [-1, 0, -.1]), -1, { c: [1.35, 1.4, 1.45, 1.5], c2: [1.2, 1.2, 1.2, 1.15], th: [.5, .3, .6, .3], el: [-.26, -.42, .42] });
+  hand32(B, FH32([.0, .022, -.1], [1, -.1, -.25], [0, 1, 0]), -1, { c: [1.35, 1.4, 1.45, 1.5], c2: [1.2, 1.2, 1.2, 1.15], th: [.5, .3, .6, .3], el: [-.26, -.42, .42] });
   F32(B, g);
   /* tierra sobre la hoja */
   const D = R.dirt = grp32(g, 0, -.012, -.32); B = B32();
@@ -386,9 +386,9 @@ function ringBuild() {
 }
 
 /* ---------------------------------------------------------------- pose de herramientas (después de vmPose32) */
-const KD = [[0, 0, 0, 0, 0, 0, 0], [.2, .0, .13, .05, .75, 0, -.12], [.37, 0, -.2, -.16, -.55, 0, 0], [.46, 0, -.22, -.14, -.6, 0, 0],
+const KD = [[0, 0, 0, 0, 0, 0, 0], [.2, .0, .13, .05, .75, 0, -.12], [.37, 0, -.11, -.12, -.4, 0, 0], [.46, 0, -.12, -.1, -.42, 0, 0],
   [.68, .02, -.06, .05, .0, .06, .12], [.84, -.1, .04, -.03, .5, -.55, .7], [1, 0, 0, 0, 0, 0, 0]];
-const KP = [[0, .0, -.5, .1, .8, 0, 0], [.55, .02, -.2, .02, .35, -.1, .1], [1, .1, .1, -.02, .0, -.2, .6]];
+const KP = [[0, .0, -.5, .1, .8, 0, 0], [.55, .02, -.2, .02, .35, -.1, .1], [1, .14, .08, -.02, .0, -.2, .5]];
 function poseTool(dt) {
   const R = H.R[H.vk]; if (!R) return; const g = R.gun, r = R.root, t = H.t;
   let px = 0, py = 0, pz = 0, rx = 0, ry = 0, rz = 0, grx = 0, gry = 0, grz = 0, vis = true;
@@ -401,20 +401,20 @@ function poseTool(dt) {
     const s = H.sk; let k;
     if (s.ph === 'grab') { k = keyframe(KP, s.t / 1.05); }
     else if (s.ph === 'place') {
-      const u = s.t / .75; k = u < .4 ? keyframe([[0, .1, .1, -.02, 0, -.2, .6], [1, .02, -.02, -.26, -.25, 0, .1]], u / .4) : keyframe([[0, .02, -.02, -.26, -.25, 0, .1], [1, 0, -.5, -.2, -.1, 0, 0]], (u - .4) / .6);
+      const u = s.t / .75; k = u < .4 ? keyframe([[0, .14, .08, -.02, 0, -.2, .5], [1, .02, -.02, -.26, -.25, 0, .1]], u / .4) : keyframe([[0, .02, -.02, -.26, -.25, 0, .1], [1, 0, -.5, -.2, -.1, 0, 0]], (u - .4) / .6);
       if (u > .52) vis = false;
     } else if (s.ph === 'empty') { k = [0, -.5, 0, .5, 0, 0]; vis = s.t < .3 }
-    else { k = [.1, .1, -.02, 0, -.2, .6]; k[1] += Math.sin(t * 1.9) * .01; k[3] += Math.sin(t * 1.9 + 1) * .02 }
+    else { k = [.14, .08, -.02, 0, -.2, .5]; k[1] += Math.sin(t * 1.9) * .01; k[3] += Math.sin(t * 1.9 + 1) * .02 }
     px = k[0]; py = k[1]; pz = k[2]; rx = k[3]; ry = k[4]; rz = k[5];
     g.visible = vis; R.sackVis = vis;
-    px += -.1; /* en la lona: agarre bajo, brazo que carga */
+    px += -.02; g.scale.setScalar(.6);
   } else if (H.vk === 'fg') {
     const u = ez(H.bu); py = -.3 * (1 - u); pz = .17 * u; px = 0; rx = -.9 * (1 - u); py += .04 * u;
     vis = H.bu < .9; px += H.sw.x * .05; py += H.sw.y * .05;
   }
   r.position.x += px; r.position.y += py; r.position.z += pz; r.rotation.x += rx; r.rotation.y += ry; r.rotation.z += rz;
   g.rotation.set(grx, gry, grz); r.visible = vis || H.vk === 'saco';
-  if (H.vk !== 'saco') g.visible = true;
+  if (H.vk !== 'saco') { g.visible = true; g.scale.setScalar(1) }
 }
 /* terrones lanzados */
 function clodThrow(R) {
@@ -488,7 +488,7 @@ function step(dt) {
     if (ov > .6) { H.distT -= dt; if (H.distT <= 0) { H.distT = .2; const h = rayFar(900); H.dist = h ? Math.round(h.d) : 0; const txt = 'FERNGLAS ' + Z + '×  ·  ' + (H.dist ? H.dist + ' m' : '— — —'); if (txt !== H.ov.txt) { H.ov.txt = txt; H.ov.r.textContent = txt } } }
   }
   H.sw.x = Math.sin(H.t * 1.3) * .6 + Math.sin(H.t * 3.1) * .25; H.sw.y = Math.sin(H.t * 0.9 + 1) * .6 + Math.sin(H.t * 2.3) * .2;
-  if (H.mk) { H.mk.t += dt; if (H.ring) { const rr = Math.max(3, H.mk.dist * .018) * (1 + .12 * Math.sin(H.mk.t * 5)); H.ring.scale.set(rr, 1, rr); H.ring.material.opacity = .55 + .35 * Math.sin(H.mk.t * 5) } if (H.mk.t > 40) binoc.clear() }
+  if (H.mk) { H.mk.t += dt; if (H.ring) { const rr = Math.max(1.6, H.mk.dist * .012) * (1 + .12 * Math.sin(H.mk.t * 5)); H.ring.scale.set(rr, 1, rr); H.ring.material.opacity = .55 + .35 * Math.sin(H.mk.t * 5) } if (H.mk.t > 40) binoc.clear() }
   clodUpd(dt);
 }
 const j_x = j => j.x;

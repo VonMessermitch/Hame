@@ -576,7 +576,7 @@ if ($('doctrine')) menuCards(); else setTimeout(menuCards, 500);
 setTimeout(menuCards, 1500);
 
 E.mod.hud = {
-  v: 1, placeBar, doctrinePanel, ficha, track, aviso, set, clear, collect,
+  v: 1, placeBar, doctrinePanel, ficha, track, aviso, set, clear, collect, lines,
   orders: { open: openOrders, close: closeOrders, pick: ordAct, list: ORDS },
   vet: { add: vetAdd, rank: vetRank },
   modal: false, emblem: emb, effects: eff,

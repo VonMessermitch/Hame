@@ -203,17 +203,19 @@ M.label = role => { const id = resolve(role) || role, c = ROLES[id]; return c ? 
 
 /* ---------------------------------------------------------------- fusión por hueso (63 mallas → ~25) y recorte "lean" para figuras congeladas */
 const BONES = ['l1', 'l2', 'k1', 'k2', 'b', 'ch', 'hd', 'aR', 'aL', 'eR', 'eL'];
-function mergeBones(u) {
+function mergeBones(u, om) {
   let removed = 0;
   for (const bn of BONES) { const bo = u[bn]; if (!bo) continue; const by = new Map();
-    for (const m of bo.children) if (m.isMesh && m.geometry.attributes.color && m.material && !m.userData.bay50 && !m.userData.sheath50 && m.children.length === 0 && m.geometry.attributes.uv && m.visible) { const a = by.get(m.material) || []; a.push(m); by.set(m.material, a); }
+    for (const m of bo.children) if (m.isMesh && m.material && !m.userData.bay50 && !m.userData.sheath50 && m.children.length === 0 && m.geometry.attributes.uv && m.visible) {
+      let key = null; if (m.geometry.attributes.color) key = m.material; else if (om && m.material.isMeshLambertMaterial && !m.material.map && !m.material.vertexColors) key = om;
+      if (key) { const a = by.get(key) || []; a.push(m); by.set(key, a); } }
     for (const [mat, ms] of by) { if (ms.length < 2) continue; let nv = 0, ni = 0; for (const m of ms) { nv += m.geometry.attributes.position.count; ni += m.geometry.index.count; }
       const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), col = new Float32Array(nv * 3), idx = nv > 65000 ? new Uint32Array(ni) : new Uint16Array(ni), v = new T.Vector3(), nm = new T.Matrix3(); let vo = 0, io = 0;
       for (const m of ms) { m.updateMatrix(); const g = m.geometry, pa_ = g.attributes.position, na = g.attributes.normal, ua = g.attributes.uv, ca = g.attributes.color; nm.getNormalMatrix(m.matrix);
-        for (let i = 0; i < pa_.count; i++) { v.fromBufferAttribute(pa_, i).applyMatrix4(m.matrix); pos.set([v.x, v.y, v.z], (vo + i) * 3); v.fromBufferAttribute(na, i).applyMatrix3(nm).normalize(); nor.set([v.x, v.y, v.z], (vo + i) * 3); uv.set([ua.getX(i), ua.getY(i)], (vo + i) * 2); col.set([ca.getX(i), ca.getY(i), ca.getZ(i)], (vo + i) * 3); }
+        for (let i = 0; i < pa_.count; i++) { v.fromBufferAttribute(pa_, i).applyMatrix4(m.matrix); pos.set([v.x, v.y, v.z], (vo + i) * 3); v.fromBufferAttribute(na, i).applyMatrix3(nm).normalize(); nor.set([v.x, v.y, v.z], (vo + i) * 3); uv.set([ua.getX(i), ua.getY(i)], (vo + i) * 2); if (ca) col.set([ca.getX(i), ca.getY(i), ca.getZ(i)], (vo + i) * 3); else col.set([m.material.color.r, m.material.color.g, m.material.color.b], (vo + i) * 3); }
         for (let i = 0; i < g.index.count; i++) idx[io++] = g.index.getX(i) + vo; vo += pa_.count; }
       const G_ = new T.BufferGeometry(); G_.setAttribute('position', new T.BufferAttribute(pos, 3)); G_.setAttribute('normal', new T.BufferAttribute(nor, 3)); G_.setAttribute('uv', new T.BufferAttribute(uv, 2)); G_.setAttribute('color', new T.BufferAttribute(col, 3)); G_.setIndex(new T.BufferAttribute(idx, 1)); G_.computeBoundingSphere();
-      const nmesh = new T.Mesh(G_, mat); bo.add(nmesh); for (const m of ms) { bo.remove(m); if (!m.userData.k50) m.geometry.dispose(); removed++; } removed--; if (ms.some(m => m.userData.k50)) nmesh.userData.k50x = 1; }
+      const nmesh = new T.Mesh(G_, mat); bo.add(nmesh); for (const m of ms) { bo.remove(m); removed++; } removed--; if (ms.some(m => m.userData.k50)) nmesh.userData.k50x = 1; }
   }
   return removed;
 }
@@ -346,7 +348,7 @@ M.make = function (role, o) {
   if (o.M && window.MG50 && (id === 'mg_schuetze' || id === 'mg_assistent' || id === 'mg_munition')) MG50.crew(o.M, n, id === 'mg_schuetze' ? 'op' : 'ld');
   /* colocación y acción */
   g.position.set(o.x || 0, o.y || 0, o.z || 0); g.rotation.y = o.ry || 0; n.f = o.ry || 0;
-  if (!stat) { own(n); if (o.act) n.act = o.act; else n.act = cfg.pose === 'whistle' || cfg.pose === 'wounded' ? 'idle' : 'idle'; mergeBones(u); if (o.gunPose !== false && o.act === undefined) n.act = 'idle'; return n; }
+  if (!stat) { own(n); if (o.act) n.act = o.act; else n.act = cfg.pose === 'whistle' || cfg.pose === 'wounded' ? 'idle' : 'idle'; mergeBones(u, n.mat50); if (o.gunPose !== false && o.act === undefined) n.act = 'idle'; return n; }
   /* figura de galería congelada: pose característica, bayoneta calada, 1 malla */
   return freeze(n, cfg, kit, o);
 };
