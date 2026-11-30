@@ -40,7 +40,7 @@ function mkP(e, u) {
     lvl: 0, tl: 0, hold: 0, kv: 0, pk: 0, bl: 0, go: 0, cvg: null, cvKey: null, twist: 0, tws: 0,
     force: null, dec: r(5) * .25, ph: r(6) * 6.28, crawl: 0, slide: 0, wasFast: 0, vmax: 0,
     w: .3, wT: 0, b0: null, exp0: undefined, expSet: 0,
-    sox: 0, soz: 0, cox: 0, coz: 0, lx: 0, lz: 0, vsx: 0, vsz: 0, vvx: 0, vvz: 0, skx: 0, skz: 0, fInit: 0, sp: 0,
+    sox: 0, soz: 0, goT: -99, lx: 0, lz: 0, vsx: 0, vsz: 0, vvx: 0, vvz: 0, skx: 0, skz: 0, fInit: 0, sp: 0,
     clk: -1, lod: 0, ox: 0, oz: 0, dip: 0, mgT: -99, supT: 0, nkids: [0, 0]
   };
   return p
@@ -215,7 +215,7 @@ const NOCOV = { nx: 0, nz: 1, h: 1, hi: false, cor: false, sx: 0, sz: 0, ok: fal
 function decide(p, e, s) {
   const F = p.force;
   if (F) { p.tl = F.lvl || 0; p.cvg = F.cvg || null; if (p.cvg) p.cvgKeep = p.cvg; p.pk = F.pk || 0; p.bl = F.blind ? 1 : 0; p.go = F.go ? 1 : 0; return }
-  let tl = 0, cov = null, pk = 0, bl = 0, go = 0, sup = 0, mg = false, aim = false, dist = 30, kindMG = isMG(e);
+  let tl = 0, cov = null, pk = 0, bl = 0, go = 0, sup = 0, mg = false, aim = e.aim > 0, dist = 30, kindMG = isMG(e);
   const v = s ? s.v : 0, still = v < .45, b = e.cqb || (e.g && e.g.userData && e.g.userData.cqb), a = e.a33;
   p.cqb = b || null;
   if (b) {
@@ -263,7 +263,7 @@ function decide(p, e, s) {
     else { if (tl > p.tl && p.tl === 0 && tl >= 2) p.hold = max(p.hold, 1.2); p.dwell = .9; if (tl === 3) p.hold = max(p.hold, 2.4) }
   }
   p.tl = tl; p.cvgW = cov ? 1 : 0;
-  p.cvg = cov; if (cov) p.cvgKeep = cov; p.pk = pk; p.bl = bl; p.go = go
+  if (go) p.goT = NOW; p.cvg = cov; if (cov) p.cvgKeep = cov; p.pk = pk; p.bl = bl; p.go = go
 }
 
 /* ------------------------------------------------------------------ poses (por nivel) */
@@ -274,12 +274,10 @@ const PZ = [null,
   { hy: .22, l: [1.42, 1.42], k: [.10, .10], lz: [-.22, .22], bx: 1.28, cx: .16, hd: -1.05, fp: [1.05, 1.05] }];
 const LK = { a: 0, b: 0, ka: 0, kb: 0, za: 0, zb: 0, hy: 0, bx: 0, cx: 0, hd: 0, fa: 0, fb: 0 };
 function poseAt(lvl, side) { /* lvl ≥ 1; escribe LK. En rodillas la pierna delantera depende del lado del soldado */
-  const i = lvl >= 3 ? 2 : (lvl | 0), t = lvl >= 3 ? 1 : lvl - i, A = PZ[i], B = PZ[i + 1] || A;
-  const sw = x => side > 0 ? [x[1], x[0]] : x;
-  const la = sw(A.l), lb = sw(B.l), ka = sw(A.k), kb = sw(B.k), fa = sw(A.fp), fb = sw(B.fp);
-  LK.a = lerp(la[0], lb[0], t); LK.b = lerp(la[1], lb[1], t); LK.ka = lerp(ka[0], kb[0], t); LK.kb = lerp(ka[1], kb[1], t);
+  const i = lvl >= 3 ? 2 : (lvl | 0), t = lvl >= 3 ? 1 : lvl - i, A = PZ[i], B = PZ[i + 1] || A, i0 = side > 0 ? 1 : 0, i1 = 1 - i0;
+  LK.a = lerp(A.l[i0], B.l[i0], t); LK.b = lerp(A.l[i1], B.l[i1], t); LK.ka = lerp(A.k[i0], B.k[i0], t); LK.kb = lerp(A.k[i1], B.k[i1], t);
   LK.za = lerp(A.lz[0], B.lz[0], t); LK.zb = lerp(A.lz[1], B.lz[1], t); LK.hy = lerp(A.hy, B.hy, t); LK.bx = lerp(A.bx, B.bx, t); LK.cx = lerp(A.cx, B.cx, t); LK.hd = lerp(A.hd, B.hd, t);
-  LK.fa = lerp(fa[0], fb[0], t); LK.fb = lerp(fa[1], fb[1], t)
+  LK.fa = lerp(A.fp[i0], B.fp[i0], t); LK.fb = lerp(A.fp[i1], B.fp[i1], t)
 }
 /* modos extra del brazo de LOCO50 (espacio del torso): fusil en alto (oculto) y fusil por encima del parapeto (a ciegas) */
 LOCO50.MP.cv_hide = [-.20, .24, .16, .34, .90, .22, 0, .40, -.30, -.15, -.02, 0, 0];
@@ -306,9 +304,8 @@ function gaitFoot(f, v, D, wgt) {
 }
 
 /* ------------------------------------------------------------------ superposición principal (sobre lo que acaba de escribir LOCO50) */
-const _tl = [0, 0];
 function overlay(p, s, dt) {
-  const u = p.u, B = u.b, CH = u.ch, HD = u.hd, L = [u.l1, u.l2], K = [u.k1, u.k2], vr = s.vr, v = s.v;
+  const u = p.u, B = u.b, CH = u.ch, HD = u.hd, L = p.LL || (p.LL = [u.l1, u.l2]), K = p.KK || (p.KK = [u.k1, u.k2]), vr = s.vr, v = s.v;
   const lvl = p.lvl, w1 = clamp(lvl, 0, 1), cvW = p.kv;
   const hasFoot = p.ft === 1 && CFG.ankle && p.lod <= 1;
   const cr = 0;
@@ -447,7 +444,7 @@ function post(p, e, u, dt, clock0) {
   p.solved = ST.frame;
   if (!CFG.post) return;
   /* llegada rápida a una cobertura → deslizamiento */
-  const v = s.v; if (v > 2.6) p.wasFast = 1; else if (v < .8 && p.wasFast) { p.wasFast = 0; if (p.cvg && p.lod <= 1) p.slide = .45 }
+  const v = s.v; if (v > 2.6) p.wasFast = 1; else if (v < .8 && p.wasFast) { p.wasFast = 0; if ((p.cvg || NOW - p.goT < 1.6) && p.lod <= 1) p.slide = .45 }
   if (p.ft === 1 && p.lod <= 1 && (ST.frame + p.id) % 90 === 0) rescanFoot(p);
   overlay(p, s, min(dt, .1));
   if (p.lvl > 2.5) ST.prone++; else if (p.lvl > 1.7) ST.kneel++; if (p.kv > .5) ST.cover++; if (p.bl && p.kv > .5) ST.blind++
@@ -512,6 +509,12 @@ update = function (dt) {
   const t0 = performance.now(); ST.frame++; NOW += dt; decBudget = CFG.decidePerFrame; rigBudget = CFG.rigPerFrame;
   try {
     mgAcc -= dt; if (mgAcc <= 0) { mgAcc = .45; refreshMG() }
+    /* aliados clásicos (array allies): LOCO50 los resuelve dentro de update; esta capa se aplica justo después */
+    if (typeof allies !== 'undefined') for (let i = 0; i < allies.length; i++) {
+      const a = allies[i]; if (!a || !a.g || !a.g.visible || (a.hp !== undefined && a.hp <= 0)) continue;
+      const u = rigOf(a); if (!u) continue; const p = pre(a, u, dt), s = u.l50;
+      if (p && s) { const c0 = p.clk; p.clk = s.clock; post(p, a, u, dt, c0) }
+    }
     if (CFG.filter) for (let i = LIST.length - 1; i >= 0; i--) {
       const p = LIST[i];
       if (ST.frame - p.seen > 240) { LIST.splice(i, 1); if (p.u.l2s === p) { release(p); p.u.l2s = null } continue }
