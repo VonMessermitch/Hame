@@ -124,7 +124,7 @@ function tankHelm(q, D, o) {
   pBox(q, .4, .27, .07, c, 0, .2, -.19);
   pBox(q, .34, .1, .05, shade(c, .8), 0, .06, -.23, -.25, 0, 0);          /* cubrenuca */
   /* acolchado: tres costillas longitudinales + aro */
-  for (const x of [-.11, 0, .11]) { const k = Math.sqrt(Math.max(.1, 1 - (x / .27) * (x / .27))); pa(q, gTor(.25, .018, 4, D ? 12 : 8, 3.1416), shade(c, x ? .82 : 1.25), x, .2, 0, 0, 1.5708, 0, k * 1.1, k * 1.08, 1); }
+  for (const x of [-.11, 0, .11]) { const k = Math.sqrt(Math.max(.1, 1 - (x / .27) * (x / .27))); pa(q, gTor(.25, .018, 4, D ? 12 : 8, 3.1416), shade(c, x ? .7 : 1.55), x, .2, 0, 0, 1.5708, 0, k * 1.1, k * 1.08, 1); }
   pa(q, gTor(.262, .02, 4, seg, 6.2832), o.pipe, 0, .27, 0, 1.5708, 0, 0, 1.03, 1.12, 1);
   /* orejeras con auricular */
   for (const s of [-1, 1]) {
@@ -144,10 +144,11 @@ function tankHelm(q, D, o) {
   if (o.badge) o.badge(q, D);
 }
 function crewE50(q, D) {
-  const L = CUR.L || {}, hv = (L.hv | 0) & 3, c = shade(VE.lea, [1, 1.3, .8, 1.7][(L.hc | 0) & 3]);
+  const L = CUR.L || {}, hv = (L.hv | 0) & 3, c = [0x3a2a1c, 0x2e2a26, 0x4a3a28, 0x3a3a34][(L.hc | 0) & 3];
   tankHelm(q, D, { c, hv: hv & 1, pipe: 0x2a2622, strap: 0x2a2622, flap: hv === 2 ? 0x6a5a48 : 0, gF: 0x6a6a5a, gL: [0x1e3a44, 0x3a2a14, 0x1e3a44, 0x4a2a22][hv], buckle: 0x8a8670,
     badge: (qq, d) => { pBox(qq, .1, .06, .014, VE.badge, 0, .4, .262, -.55, 0, 0); if (d) wingBadge50(qq, .4, .27, -.55, 0, VE.ochre, 0x1a1814); } });
 }
+GE.orig = { hgHelmE32: W.hgHelmE32, hgSoft32: W.hgSoft32, hgCrew32: W.hgCrew32, hgLeather38: W.hgLeather38 };
 W.hgHelmE32 = helmE50; W.hgSoft32 = softE50; W.hgCrew32 = crewE50;
 W.partEL32 = withCtx('E', W.partEL32, STRIP_E);
 W.partVL32 = withCtx('V', W.partVL32, STRIP_V);
@@ -163,6 +164,7 @@ if (typeof W.lookE38 === 'function') { const lk = W.lookE38; W.lookE38 = functio
   W.hgLeather38 = function (q, c, D, flaps) {
     if (flaps) return orig.apply(this, arguments);      /* pilotos y caballeros: como estaban */
     const L = CUR.L || {}, P = VOLSK38;
+    c = [0x4a3220, 0x2c2826, 0x5a4228, 0x3a3a30][(L.hv | 0) & 3];
     tankHelm(q, D, { c, hv: (L.hv | 0) & 3, pipe: (L.hv & 1) ? P.crim : 0x5a4a3a, strap: P.leaD, flap: P.fur, gF: P.gog, gL: P.lens, gStrap: 0x3a2e22, buckle: P.brass,
       badge: (qq, d) => { pBox(qq, .08, .07, .014, P.brass, 0, .42, .245, -.6, 0, 0); if (d) { pBox(qq, .012, .05, .016, P.blk, 0, .42, .253, -.6, 0, 0); pBox(qq, .05, .012, .016, P.blk, 0, .42, .253, -.6, 0, 0); } } });
   };
@@ -187,42 +189,45 @@ const PAL = {
   E: { web: 0x5b5a3c, webD: 0x2a2820, pouch: 0x4e4e34, pouchF: 0x3e3e2a, brass: 0x8a8670, canv: [0x6a6a4e, 0x5a604a, 0x707058], roll: 0x7a7a60, cover: 0x4a4a42, steel: 0x3a3e3a, wood: 0x6a4a2a, egg: 0x3a3e3a, stick: 0x6a4a2a, tin: 0x4a4e44 },
   N: { web: 0xdedcd2, webD: 0xb8b6a8, pouch: 0xcfccbc, pouchF: 0xb8b4a2, brass: 0xb0a070, canv: [0x3c434c, 0x35404c, 0x424850], roll: 0xdedcd2, cover: 0x2e3a52, steel: 0x3a3e3a, wood: 0x6a4a2a, egg: 0x3a3e3a, stick: 0x6a4a2a, tin: 0x4a4e44 },
   S: { web: 0x3a2414, webD: 0x241608, pouch: 0x3a2818, pouchF: 0x2a1c10, brass: 0xc9a23a, canv: [0x4a4e3a, 0x4f5440, 0x585a44], roll: 0x6a6a50, cover: 0x4a4e3a, steel: 0x3a3e3a, wood: 0x5a3820, egg: 0x3a3e3a, stick: 0x5a3820, tin: 0x5a5e50 },   /* Eisenmark (complemento) */
+  P: { web: 0x4a3c2c, webD: 0x2a2018, pouch: 0x5a4a38, pouchF: 0x44382a, brass: 0x9a8a5a, canv: [0x7a7a66, 0x6a6e5c, 0x82806a], roll: 0x6a6a58, cover: 0x5a5e50, steel: 0x4a4e4a, wood: 0x6a4a2a, egg: 0x4a4e3a, stick: 0x6a4a2a, tin: 0x5a5e50 },   /* Praga (nivel 13) */
   X: { web: 0x5a4a30, webD: 0x3a2e1c, pouch: 0x5a4a30, pouchF: 0x4a3c26, brass: 0x9a8a5a, canv: [0x6a5a3c, 0x5e5a42, 0x707058], roll: 0x5a5a48, cover: 0x5a5e50, steel: 0x4a4e4a, wood: 0x6a4a2a, egg: 0x3a3e3a, stick: 0x6a4a2a, tin: 0x5a5e50 }
 };
-const FACN = { V: 'Volskaya', E: 'Veyrn', N: 'Veyrn · infantería de marina', S: 'Eisenmark', X: 'genérica' };
+GE.fac = { V: 'Volskaya', E: 'Veyrn', N: 'Veyrn · infantería de marina', S: 'Eisenmark (complemento)', P: 'Principado de Praga', X: 'genérica' };
 /* correa entre dos puntos (plano xy de la articulación) a profundidad z */
 function st(q, x1, y1, x2, y2, z, w, col, dz) {
   const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy);
   pBox(q, w, L, dz || .028, col, (x1 + x2) / 2, (y1 + y2) / 2, z, 0, 0, Math.atan2(-dx, dy), 0);
 }
-function pouch(q, x, y, z, w, h, d, col, colF, brass, D, ry) {
-  pBox(q, w, h, d, col, x, y, z, 0, ry || 0, 0, .05);
-  pBox(q, w + .008, h * .36, d + .012, colF, x, y + h * .32, z + .002, 0, ry || 0, 0, .05);
-  if (D) pBox(q, .022, .026, .014, brass, x + (ry ? Math.sin(ry) * d * .55 : 0), y + h * .2, z + (ry ? Math.cos(ry) * d * .55 : d * .54), 0, ry || 0, 0, 0);
+/* fila de n cartucheras: un cuerpo + una tapa (+ costuras y botones según el detalle) */
+function pouchRow(q, x0, dir, n, w, y, z, h, d, col, colF, brass, D) {
+  const W_ = n * w + (n - 1) * .01, xc = x0 + dir * W_ / 2;
+  pBox(q, W_, h, d, col, xc, y, z, 0, 0, 0, .05);
+  pBox(q, W_ + .008, h * .36, d + .014, colF, xc, y + h * .32, z + .002, 0, 0, 0, .05);
+  if (D > 1) for (let i = 0; i < n; i++) pBox(q, .022, .028, .014, brass, x0 + dir * (w * (i + .5) + i * .01), y + h * .2, z + d * .55 + .006);
 }
 function eggNade(q, x, y, z, P, D) {
-  pa(q, gSph(.036, D ? 7 : 5, D ? 5 : 4), P.egg, x, y, z, 0, 0, 0, 1, 1.25, 1, .05);
-  pBox(q, .014, .03, .014, 0x2a2a2a, x, y + .05, z); pBox(q, .012, .06, .012, P.steel, x + .02, y + .02, z, 0, 0, -.1);
-  pBox(q, .02, .06, .012, P.webD, x, y + .075, z, 0, 0, 0);
+  if (D) { pa(q, gSph(.036, D > 1 ? 7 : 5, D > 1 ? 5 : 4), P.egg, x, y, z, 0, 0, 0, 1, 1.25, 1, .05); pBox(q, .016, .05, .016, 0x2a2a2a, x, y + .06, z); }
+  else pBox(q, .07, .09, .07, P.egg, x, y, z, 0, 0, 0, .05);
+  if (D > 1) pBox(q, .012, .06, .012, P.steel, x + .02, y + .02, z, 0, 0, -.1);
 }
 function stickNade(q, x, y, z, P, D, tilt) {
-  pCyl(q, .014, .014, .19, P.stick, x, y - .04, z, 0, 0, tilt || 0, 6);
-  pCyl(q, .036, .036, .1, P.steel, x - Math.sin(tilt || 0) * .1, y + .1, z, 0, 0, tilt || 0, D ? 8 : 6);
-  if (D) pBox(q, .03, .012, .03, 0xb8b8a8, x - Math.sin(tilt || 0) * .155, y + .15, z, 0, 0, tilt || 0);
+  const t = tilt || 0, hx = x - Math.sin(t) * .1;
+  if (D) { pBox(q, .028, .19, .028, P.stick, x, y - .04, z, 0, 0, t); pCyl(q, .036, .036, .1, P.steel, hx, y + .1, z, 0, 0, t, D > 1 ? 8 : 5); }
+  else { pBox(q, .028, .19, .028, P.stick, x, y - .04, z, 0, 0, t); pBox(q, .07, .1, .07, P.steel, hx, y + .1, z, 0, 0, t); }
 }
 function canteen(q, P, D, style, c) {   /* en el espacio de la cadera */
   if (style === 0) {   /* redonda con funda de lana */
-    pCyl(q, .1, .1, .07, c, 0, 0, 0, 1.5708, 0, 0, D ? 10 : 7); pBox(q, .03, .04, .028, P.steel, 0, .1, 0); pBox(q, .028, .02, .03, 0x2a2a2a, 0, .112, 0);
-    pBox(q, .035, .16, .012, P.webD, -.02, .06, .04, 0, 0, .3);
+    pCyl(q, .1, .1, .07, c, 0, 0, 0, 1.5708, 0, 0, D > 1 ? 10 : 6); pBox(q, .03, .05, .03, P.steel, 0, .1, 0);
+    if (D > 1) pBox(q, .035, .16, .012, P.webD, -.02, .06, .04, 0, 0, .3);
   } else {            /* alta con funda de fieltro y tapa */
-    pCyl(q, .058, .066, .22, c, 0, 0, 0, 0, 0, 0, D ? 9 : 6); pCyl(q, .04, .045, .03, P.steel, 0, .125, 0, 0, 0, 0, 6); pBox(q, .035, .02, .04, P.webD, 0, .14, 0);
-    if (D) pBox(q, .07, .028, .07, P.webD, 0, .06, 0);
+    pCyl(q, .058, .066, .22, c, 0, 0, 0, 0, 0, 0, D > 1 ? 9 : 6); pBox(q, .05, .035, .05, P.steel, 0, .125, 0);
+    if (D > 1) pBox(q, .07, .028, .07, P.webD, 0, .06, 0);
   }
 }
 function spade(q, P, D, x, y, z, rz) {   /* pala corta de zapador: mango de madera + hoja de acero */
   const t = PB();
-  pBox(t, .036, .3, .036, P.wood, 0, 0, 0); pBox(t, .06, .035, .045, P.wood, 0, .165, 0);
-  pBox(t, .16, .18, .018, P.steel, 0, -.22, 0); pBox(t, .12, .04, .014, shade(P.steel, 1.3), 0, -.14, 0);
+  pBox(t, .036, .3, .036, P.wood, 0, 0, 0); pBox(t, .16, .18, .018, P.steel, 0, -.22, 0);
+  if (D > 1) pBox(t, .06, .035, .045, P.wood, 0, .165, 0);
   for (const it of t.L) q.L.push(Object.assign({}, it, { x: it.x * Math.cos(rz) - it.y * Math.sin(rz) + x, y: it.x * Math.sin(rz) + it.y * Math.cos(rz) + y, z: z, rz: (it.rz || 0) + rz }));
 }
 /* ---- tronco: tirantes, cruces, granadas de pecho, mochila, manta ---- */
@@ -230,64 +235,55 @@ function chestParts(q, fac, S, P, D) {
   const web = P.web, z = .228;
   if (S.h === 1) {          /* tirantes en Y */
     for (const s of [-1, 1]) { st(q, s * .2, .695, s * .035, .3, z, .056, web); st(q, s * .2, .695, s * .06, .3, -z, .056, web); pBox(q, .058, .026, .43, web, s * .2, .695, 0); }
-    st(q, 0, .31, 0, .015, z, .062, web); st(q, 0, .3, 0, .015, -z, .062, web);
-    pBox(q, .09, .05, .03, P.brass, 0, .3, z + .004); pBox(q, .07, .045, .03, P.brass, 0, .3, -z - .004);
+    st(q, 0, .31, 0, .015, z, .062, web); if (D > 1) { st(q, 0, .3, 0, .015, -z, .062, web); pBox(q, .09, .05, .03, P.brass, 0, .3, z + .004); }
   } else if (S.h === 2) {   /* cruzados */
     st(q, -.2, .695, .21, .03, z, .058, web); st(q, .2, .695, -.21, .03, z + .016, .058, web);
     st(q, -.2, .695, .2, .03, -z, .058, web); st(q, .2, .695, -.2, .03, -z - .016, .058, web);
     pBox(q, .058, .026, .43, web, -.2, .695, 0); pBox(q, .058, .026, .43, web, .2, .695, 0);
-    pBox(q, .07, .06, .03, P.brass, 0, .365, z + .026); pBox(q, .07, .06, .03, P.brass, 0, .365, -z - .026);
-  } else if (S.h === 3) {   /* bandolera de cartuchos (diagonal) */
-    st(q, -.18, .695, .24, .03, z, .07, S.hc || P.webD); st(q, -.18, .695, .24, .03, -z, .07, S.hc || P.webD); pBox(q, .07, .026, .43, S.hc || P.webD, -.18, .695, 0);
-    for (let i = 0; i < (D > 1 ? 6 : D ? 5 : 3); i++) { const t = (i + .6) / (D > 1 ? 6.6 : D ? 5.6 : 3.6); pBox(q, .052, .085, .04, P.pouchF, -.18 + t * .42, .695 - t * .665, z + .03, 0, 0, Math.atan2(-.42, .665) + 0, .04); }
+    if (D > 1) pBox(q, .07, .06, .03, P.brass, 0, .365, z + .026);
+  } else if (S.h === 3) {   /* bandolera (oficial / cartuchos) */
+    const hc = S.hc || P.webD;
+    st(q, -.18, .695, .24, .03, z, .07, hc); if (D > 1) st(q, -.18, .695, .24, .03, -z, .07, hc); pBox(q, .07, .026, .43, hc, -.18, .695, 0);
+    for (let i = 0; i < (D > 1 ? 5 : 0); i++) { const t = (i + .6) / (D > 1 ? 5.6 : 3.6); pBox(q, .052, .085, .04, P.pouchF, -.18 + t * .42, .695 - t * .665, z + .03, 0, 0, Math.atan2(-.42, .665), .04); }
   }
   /* granadas colgadas del correaje (pecho izquierdo) */
-  for (let i = 0; i < (S.gc | 0); i++) {
-    const x = -.12 - i * .075, y = .35 - (i % 2) * .03;
-    if (S.gt === 1) stickNade(q, x, y, z + .03, P, D, 0); else eggNade(q, x, y, z + .03, P, D);
-  }
+  for (let i = 0; i < (S.gc | 0); i++) { const x = -.12 - i * .075, y = .35 - (i % 2) * .03; if (S.gt === 1) stickNade(q, x, y, z + .03, P, D, 0); else eggNade(q, x, y, z + .03, P, D); }
   /* mochila / morral */
   const cc = P.canv[S.cc | 0], cd = shade(cc, .78);
-  if (S.k === 1) {   /* morral pequeño (haversack) */
-    pBox(q, .34, .28, .13, cc, 0, .27, -.275); pBox(q, .35, .1, .14, cd, 0, .4, -.28); pBox(q, .05, .12, .02, P.webD, 0, .38, -.352);
-    if (D) for (const s of [-1, 1]) st(q, s * .12, .62, s * .12, .14, -.27, .035, P.webD);
+  if (S.k === 1) {   /* morral pequeño */
+    pBox(q, .34, .28, .13, cc, 0, .27, -.275); pBox(q, .35, .1, .14, cd, 0, .4, -.28);
+    if (D > 1) pBox(q, .05, .12, .02, P.webD, 0, .38, -.352);
   } else if (S.k >= 2) { /* mochila */
     const big = S.k === 3, w = big ? .5 : .44, h = big ? .52 : .44, dd = big ? .24 : .2;
     pBox(q, w, h, dd, cc, 0, .36, -.3, 0, 0, 0, .05); pBox(q, w + .01, .1, dd + .02, cd, 0, .36 + h / 2 - .02, -.3);
-    for (const s of [-1, 1]) { pBox(q, .1, .26, .08, cd, s * (w / 2 + .04), .22, -.3); if (D) st(q, s * .12, .62, s * .12, .08, -.3 - dd / 2 - .012, .04, P.webD); }
-    pBox(q, .08, .04, .02, P.brass, 0, .5, -.3 - dd / 2 - .006);
-    if (big && D > 1) for (let i = 0; i < 3; i++) pBox(q, w + .012, .016, dd + .012, shade(cc, .65), 0, .16 + i * .13, -.3);
+    if (D) for (const s of [-1, 1]) pBox(q, .1, .26, .08, cd, s * (w / 2 + .04), .22, -.3);
+    if (D > 1) { for (const s of [-1, 1]) st(q, s * .12, .62, s * .12, .08, -.3 - dd / 2 - .012, .04, P.webD); pBox(q, .08, .04, .02, P.brass, 0, .5, -.3 - dd / 2 - .006); }
+    if (big && D > 1) for (let i = 0; i < 2; i++) pBox(q, w + .012, .016, dd + .012, shade(cc, .65), 0, .18 + i * .16, -.3);
   }
   if (S.k) {
-    const top = S.k === 1 ? .52 : (S.k === 3 ? .66 : .62), bz = S.k === 1 ? -.28 : -.3;
-    if (S.rl === 2) { pCyl(q, .075, .075, .54, P.roll, 0, top + .06, bz - .02, 0, 0, 1.5708, D ? 9 : 6); if (D) for (const x of [-.18, .18]) pBox(q, .02, .17, .17, P.webD, x, top + .06, bz - .02); pCyl(q, .076, .076, .02, shade(P.roll, .7), .27, top + .06, bz - .02, 0, 0, 1.5708, 6); }
-    if (S.tn) { pBox(q, .21, .13, .08, P.tin, 0, .2, bz - .15 - (S.k === 1 ? 0 : .02)); pBox(q, .21, .02, .085, P.steel, 0, .27, bz - .15 - (S.k === 1 ? 0 : .02)); }
+    const top = S.k === 1 ? .52 : (S.k === 3 ? .66 : .62), bz = S.k === 1 ? -.28 : -.3, ex = S.k === 1 ? 0 : .02;
+    if (S.rl === 2) { pCyl(q, .075, .075, .54, P.roll, 0, top + .06, bz - .02, 0, 0, 1.5708, D > 1 ? 9 : 6); if (D > 1) for (const x of [-.18, .18]) pBox(q, .02, .17, .17, P.webD, x, top + .06, bz - .02); }
+    if (S.tn && D) pBox(q, .21, .13, .08, P.tin, 0, .2, bz - .15 - ex);
     if (S.sh === 2) spade(q, P, D, .2, .3, bz - .13 - (S.k === 1 ? .01 : .06), .08);
   }
-  if (S.rl === 1) bedrollL32(q, P.roll, D);
+  if (S.rl === 1) bedrollL32(q, P.roll, D > 1 ? 1 : 0);
 }
 /* ---- cintura: cartucheras, cantimplora, pala, granadas de cinturón ---- */
 function beltParts(q, fac, S, P, D) {
-  const col = P.pouch, colF = P.pouchF, br = P.brass;
-  const n = S.p | 0;
-  if (n) for (const s of [-1, 1]) for (let i = 0; i < n; i++) {
-    const w = fac === 'E' || fac === 'N' ? .085 : .1, x = s * (.07 + w * .55 + i * (w + .012) + (n === 1 ? .03 : 0)), tall = fac === 'V' ? .17 : .15;
-    pouch(q, x, .17, .27, w, tall, .075, col, colF, br, D, 0);
-  }
-  pBox(q, .62, .045, .45, S.belt || P.webD, 0, .13, 0, 0, 0, 0, .03);           /* cinto reforzado */
-  pBox(q, .08, .06, .02, br, 0, .16, .23);
-  if (S.r) for (const s of [-1, 1]) pouch(q, s * .1, .13, -.23, .11, .13, .06, col, colF, br, D, 0);   /* riñoneras */
+  const col = P.pouch, colF = P.pouchF, br = P.brass, n = S.p | 0;
+  if (n) { const w = fac === 'E' || fac === 'N' ? .085 : .1, tall = fac === 'V' ? .17 : .15; for (const s of [-1, 1]) pouchRow(q, s * (.075 + (n === 1 ? .03 : 0)), s, n, w, .17, .27, tall, .075, col, colF, br, D); }
+  if (fac !== 'S') pBox(q, .62, .045, .45, S.belt || P.webD, 0, .13, 0, 0, 0, 0, .03);           /* cinto reforzado */
+  if (D > 1) pBox(q, .08, .06, .02, br, 0, .16, .23);
+  if (S.r && D > 1) for (const s of [-1, 1]) pouchRow(q, s * .045, s, 1, .11, .13, -.23, .13, .06, col, colF, br, D);   /* riñoneras */
   /* cantimplora al costado trasero */
   if (S.cn) {
     const t = PB(); canteen(t, P, D, S.cs | 0, S.cv ? P.cover : shade(P.cover, 1.2));
-    const x = S.cs ? -.26 : -.21, y = -.02, z = S.cs ? -.12 : -.22, ry = S.cs ? 0 : 0;
+    const x = S.cs ? -.26 : -.21, y = -.02, z = S.cs ? -.12 : -.22;
     for (const it of t.L) q.L.push(Object.assign({}, it, { x: it.x + x, y: it.y + y, z: it.z + z }));
-    pBox(q, .03, .12, .03, P.webD, x, .1, z + .0);
+    if (D > 1) pBox(q, .03, .12, .03, P.webD, x, .1, z);
   }
-  if (S.sh === 1) spade(q, P, D, .27, -.12, -.1, .12);
-  for (let i = 0; i < (S.gb | 0); i++) {
-    if (S.gt === 1) stickNade(q, -.08 + i * .075, .15, .3, P, D, 0); else eggNade(q, -.08 + i * .075, .09, .27, P, D);
-  }
+  if (S.sh === 1) { if (fac === 'S') spade(q, P, D, -.06, -.1, -.235, 0); else spade(q, P, D, .27, -.12, -.1, .12); }
+  for (let i = 0; i < (S.gb | 0); i++) { if (S.gt === 1) stickNade(q, -.08 + i * .075, .15, .3, P, D, 0); else eggNade(q, -.08 + i * .075, .09, .27, P, D); }
 }
 GE.parts = { chestParts, beltParts, PAL };
 
@@ -321,7 +317,7 @@ function specFor(fac, kind, L) {
     S.gt = 1; S.cs = 1;
     if (kind === 'rifle') { S.h = 2; S.p = rnd() < .5 ? 3 : 2; S.r = bern(.4); S.gc = bern(.35); S.gb = bern(.4) * (1 + bern(.5)); S.k = pickW([[3, .4], [2, .4], [1, .2]]); S.rl = S.k >= 2 ? (bern(.8) ? 2 : 0) : 0; S.cn = 1; S.tn = bern(.5); S.sh = bern(.45) ? (S.k ? 2 : 1) : 0; }
     else if (kind === 'assault') { S.h = 1; S.p = 2; S.gc = 3; S.gb = 2; S.k = bern(.5); S.cn = 1; }
-    else if (kind === 'gren') { S.h = 1; S.p = 1; S.gc = 4; S.gb = 3; S.k = 1; S.cn = 1; }
+    else if (kind === 'gren') { S.h = 1; S.p = 1; S.gc = 3; S.gb = 2; S.k = 1; S.cn = 1; }
     else if (kind === 'mg') { S.h = 1; S.r = 1; S.cn = 1; S.p = 0; }
     else if (kind === 'officer') { S.h = 3; S.hc = 0x2a2820; S.cn = 1; S.cs = 1; }
     else if (kind === 'eng') { S.h = 2; S.p = 2; S.gc = 1; S.k = 2; S.sh = 2; S.cn = 1; S.tn = 1; }
@@ -331,7 +327,10 @@ function specFor(fac, kind, L) {
     else if (kind === 'knight') { S.cn = 1; }
     else if (kind === 'crew') { S.cn = bern(.3); S.cs = 1; }
   } else if (fac === 'S') {   /* Eisenmark: sólo lo que falta (cantimplora de fieltro, pala, manta) */
-    S.cn = 1; S.cs = 1; S.sh = bern(.5); S.rl = 0;
+    S.cn = 0; S.sh = kind === 'pionier' ? 1 : bern(.5); S.rl = 0;   /* ya traen cantimplora, bolsa de pan y bayoneta (gear20) */
+  } else if (fac === 'P') {   /* Praga: el soldado base ya trae mochila y rollo; sólo correaje, cartucheras, granadas y cantimplora */
+    S.cs = 0; S.h = pickW([[1, .5], [2, .3], [0, .2]]); S.p = kind === 'mg' ? 0 : 1 + bern(.5); S.gc = bern(.3); S.gb = bern(.3); S.cn = 1; S.sh = bern(.3);
+    if (kind === 'officer') { S.h = 3; S.hc = 0x2a1a0e; S.p = 0; S.gc = 0; S.gb = 0; S.sh = 0; }
   } else { S.h = 1; S.p = 1; S.cn = 1; S.k = 1; }
   return S;
 }
@@ -350,8 +349,8 @@ function mergeGear(t, bone, geo) {
   if (!geo || !bone) return 0;
   const mat = (t.mat50 || (t.g.userData && t.g.userData.mat50)) || null;
   const m = bodyMesh(bone, mat);
-  if (m) { const old = m.geometry; m.geometry = catL32([old, geo]); try { old.dispose(); } catch (e) { } m.userData.gx50 = (m.userData.gx50 | 0); m.userData.gx50 = 1; }
-  else { const mm = new T.Mesh(geo, mat || VCM); mm.userData.gx50 = 1; mm.u32 = 1; bone.add(mm); GE.meshAdded = (GE.meshAdded | 0) + 1; }
+  if (m) { m.geometry = catL32([m.geometry, geo]); }
+  else { const mm = new T.Mesh(geo, mat || VCM); mm.userData.gx50 = 1; mm.u32 = 1; bone.add(mm); GE.meshAdded = (GE.meshAdded | 0) + 1; (GE.addLog = GE.addLog || []).length < 6 && GE.addLog.push(bone.children.map(c => (c.isMesh ? 'M' : 'G') + (c.u27 ? 'u27' : '') + (c.u32 ? 'u32' : '') + (c.material === VCM ? 'V' : c.material && c.material === mat ? 'O' : '?') + (c.geometry && c.geometry.attributes.color ? 'c' : '') + (c.geometry && c.geometry.attributes.uv ? 'v' : '') + (c.userData.k50 ? 'k' : '')).join(',')); }
   return geo.attributes.position.count;
 }
 function ownMat(t) {
@@ -367,7 +366,7 @@ function dress(t, fac, kind, o) {
   let nv = 0;
   if (GE.on) {
     if (GE.ownMat && !(t.mat50 && fac === 'S')) ownMat(t);
-    if (fac === 'S') { const b = t.g.userData.b, ge = gearGeo('S', 'b', S, D); if (b && ge) nv += mergeGear(t, b, ge); }
+    if (fac === 'S') { const b = t.g.userData.b, ge = S.sh ? gearGeo('S', 'b', S, D) : null; if (b && ge) nv += mergeGear(t, b, ge); }
     else for (const bn of bl) nv += mergeGear(t, u[bn], gearGeo(fac, bn, S, D));
   }
   u.gear50 = { fac, kind, spec: S, verts: nv, look: u.lk50 ? { coat: !!u.lk50.coat, roll: !!u.lk50.roll, hat: u.lk50.hat } : null };
@@ -395,6 +394,11 @@ for (const nm of ['bakeL32', 'bake38']) {
     try { const u = t && t.g && t.g.userData, vk = u && u.v32 && u.v32.kind; if (u && vk && GE.on) dress(t, vk === 'naval' ? 'N' : 'E', vk, o); } catch (e) { GE.err++; GE.last = 'E:' + e.message; }
     return r;
   };
+}
+/* Praga (nivel 13): enemigos de spawnE vestidos por prg13 */
+if (typeof W.prg13 === 'function') {
+  const pf = W.prg13;
+  W.prg13 = function (e, role) { const r = pf.apply(this, arguments); try { if (e && e.g && e.g.userData && e.g.userData.ch && GE.on) dress(e, 'P', role === 'lmg' ? 'mg' : role === 'off' ? 'officer' : 'rifle', {}); } catch (er) { GE.err++; GE.last = 'P:' + er.message; } return r; };
 }
 /* Eisenmark: sólo complementa (nivel 11 y galería viva). No toca los roles congelados. */
 if (W.EIS50 && EIS50.mod && EIS50.mod.tropas && typeof EIS50.mod.tropas.make === 'function') {
@@ -441,7 +445,7 @@ const KEXTRA = {   /* extras propios del rol que ya llevan los constructores exi
 const EISX = { radio: { radio: 1 }, chestradio: { radio_pecho: 1 }, reel: { carrete: 1 }, medic: { botiquin: 1 }, stretcherRoll: { camilla: 1 }, pack_pio: { herramientas: 1 }, shell: { morteros_proy: 3 }, pzfbag: { granada_palo: 2 }, camo: { capa: 1 }, cuirass: { coraza: 1 }, capote: { capote: 1 }, sabre: { sable: 1 }, nades: { granada_palo: 4 }, sturmbags: { cartuchera: 2, granada_palo: 2 }, binoc: { prismaticos: 1 }, holster: { pistola: 1 }, gunbag: { cintas_mg: 1 }, tube: { mapas: 1 }, apron: {} };
 function items(t) {
   const u = (t && (t.g || t).userData) || {}, G5 = u.gear50, out = {}, add = (k, n) => { if (n) out[k] = (out[k] || 0) + n; };
-  const sd = (typeof t.v32k === 'string' ? t.v32k : '') || (G5 ? (G5.fac === 'V' ? 'V:' : 'E:') + G5.kind : ''), fac = sd.charAt(0), kind = sd.slice(2);
+  const sd = (typeof t.v32k === 'string' ? t.v32k : '') || (G5 ? (G5.fac === 'V' ? 'V:' : G5.fac === 'P' ? 'P:' : 'E:') + G5.kind : ''), fac = sd.charAt(0), kind = sd.slice(2);
   add('uniforme', 1);
   const L = u.lk50 || {}; if (L.coat || kind === 'winter') add('capote', 1);
   const hat = L.hat; add(hat === 'helm' || hat === 'm22' || hat === 'steel' || !hat ? 'casco_acero' : hat === 'leather' || hat === 'crew' || hat === 'flight' ? 'casco_tanque' : 'casco_gorra', 1);
@@ -457,6 +461,7 @@ function items(t) {
   }
   if (fac === 'V' && (kind === 'r12' || kind === 'rifle') && L.roll) add('manta', 1);
   if (fac === 'V' && kind === 'r12' && !L.roll) add('cartuchera', 2);
+  if (fac === 'P') { add('mochila', 1); add('rollo_lona', 1); add('cartuchera', 2); }
   const ex = KEXTRA[kind]; if (ex) for (const k in ex) add(k, ex[k]);
   /* Eisenmark: equipo por rol (eis_tropas) */
   if (t.role && window.EIS50 && EIS50.mod && EIS50.mod.tropas && EIS50.mod.tropas.ROLES) {

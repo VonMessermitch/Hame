@@ -88,7 +88,7 @@ function splitMesh(m, an, to) {
   const hu = !!S.ux, hc = !!S.cx;
   const sh = new Bld(hu, hc, 0, 0, 0), he = new Bld(hu, hc, 0, ANK_Y, 0), tz = new Bld(hu, hc, 0, ANK_Y + TOE_Y, TOE_Z);
   const cut = []; /* puntos del plano de corte para tapar */
-  let capCol = null, capX0 = 9, capX1 = -9, capY0 = 9, capY1 = -9, hasCut = false;
+  let capCol = null, capLu = 9, capX0 = 9, capX1 = -9, capY0 = 9, capY1 = -9, hasCut = false;
   const px = S.px;
   for (let t = 0; t < n; t += 3) {
     const cy = (px[t * 3 + 1] + px[t * 3 + 4] + px[t * 3 + 7]) / 3;
@@ -109,7 +109,7 @@ function splitMesh(m, an, to) {
       const B_ = side ? tz : he;
       for (let k = 1; k + 1 < poly.length; k++) for (const q of [poly[0], poly[k], poly[k + 1]]) {
         const i = q[0], j = q[1], tt = q[2]; let x, y, z;
-        if (j < 0) { x = px[i * 3]; y = px[i * 3 + 1]; z = px[i * 3 + 2] } else { x = lerp(px[i * 3], px[j * 3], tt); y = lerp(px[i * 3 + 1], px[j * 3 + 1], tt); z = TOE_Z; if (side === 0) { hasCut = true; if (x < capX0) capX0 = x; if (x > capX1) capX1 = x; if (y < capY0) capY0 = y; if (y > capY1) capY1 = y; if (!capCol && hc) capCol = [lerp(S.cx[i * 3], S.cx[j * 3], tt), lerp(S.cx[i * 3 + 1], S.cx[j * 3 + 1], tt), lerp(S.cx[i * 3 + 2], S.cx[j * 3 + 2], tt)] } }
+        if (j < 0) { x = px[i * 3]; y = px[i * 3 + 1]; z = px[i * 3 + 2] } else { x = lerp(px[i * 3], px[j * 3], tt); y = lerp(px[i * 3 + 1], px[j * 3 + 1], tt); z = TOE_Z; if (side === 0) { hasCut = true; if (x < capX0) capX0 = x; if (x > capX1) capX1 = x; if (y < capY0) capY0 = y; if (y > capY1) capY1 = y; if (hc) { const cr_ = lerp(S.cx[i * 3], S.cx[j * 3], tt), cg_ = lerp(S.cx[i * 3 + 1], S.cx[j * 3 + 1], tt), cb_ = lerp(S.cx[i * 3 + 2], S.cx[j * 3 + 2], tt), lu = cr_ + cg_ + cb_; if (lu < capLu) { capLu = lu; capCol = [cr_ * 1.5, cg_ * 1.5, cb_ * 1.5] } } } }
         B_.v(S, i, x, y, z, tt, j)
       }
     }
@@ -251,13 +251,18 @@ function decide(p, e, s) {
   else {
     const heavy = (sup > 2.4 || (mg && sup > .5)) || (p.lvl > 2.5 && sup > 1.3);
     if (heavy && !(v > 3.2 && !mg)) { tl = 3; p.hold = 2.6 + p.vari * 1.5 }
-    else if (kindMG && still && aim && p.pref > .3) tl = hv && p.tl === 3 ? 3 : 3;
+    else if (kindMG && still && aim && p.pref > .3) tl = 3;
     else if (hv && p.tl === 3 && sup > .8) tl = 3;
     else if (aim && still && dist > 20 && p.pref < .55 && !kindMG) tl = 2;
     else if (hv && p.tl === 2) tl = 2;
     else if (p.tl === 3 && p.hold > 0) tl = 3;
   }
-  if (tl !== p.tl) { if (tl > p.tl && p.tl === 0 && tl >= 2) p.hold = max(p.hold, 1.2); p.tl = tl; if (tl === 3) p.hold = max(p.hold, 2.4) }
+  if (tl !== p.tl) {
+    /* histéresis: de pie ↔ rodillas no flota; prone y cobertura cambian al instante */
+    if (p.dwell > 0 && !cov && !p.cvgW && tl < 3 && p.tl < 3) tl = p.tl;
+    else { if (tl > p.tl && p.tl === 0 && tl >= 2) p.hold = max(p.hold, 1.2); p.dwell = .9; if (tl === 3) p.hold = max(p.hold, 2.4) }
+  }
+  p.tl = tl; p.cvgW = cov ? 1 : 0;
   p.cvg = cov; if (cov) p.cvgKeep = cov; p.pk = pk; p.bl = bl; p.go = go
 }
 
@@ -419,7 +424,7 @@ function pre(e, u, dt) { /* devuelve p o null; ajusta pesos y objetivos */
   vr.stride = b0.st * (1 - .22 * w); vr.cad = b0.cd * (1 - .07 * w); vr.lean = b0.ln + .045 * w; vr.slouch = b0.sl + .025 * w;
   if (p.ft === 0 && p.lod <= 1 && rigBudget > 0 && CFG.ankle) { rigBudget--; buildFoot(p) }
   p.dec -= dt; if (p.dec <= 0 && decBudget > 0) { decBudget--; p.dec = (p.lod === 0 ? .2 : .45) + p.vari * .1; decide(p, e, s) }
-  if (p.hold > 0) p.hold -= dt;
+  if (p.hold > 0) p.hold -= dt; if (p.dwell > 0) p.dwell -= dt;
   /* dinámica de nivel: caer es más rápido que levantarse; cada soldado con su ritmo */
   const tl = p.tl, up = tl > p.lvl, r = (p.lvl >= 2 || tl >= 2.5 ? (up ? 1.7 : 1.15) : p.lvl >= 1 ? 2.6 : 3.6) * p.rate;
   p.lvl = clamp(p.lvl + clamp(tl - p.lvl, -r * dt, r * dt), 0, 3);
@@ -455,10 +460,11 @@ animE = function (e, ax, az, dt, crouch) {
   const u = rigOf(e); if (!u) return _animE2.apply(this, arguments);
   const t0 = performance.now(); let p = null, r, clk = 0;
   try { p = pre(e, u, dt); const s = u.l50; clk = s ? s.clock : -1 } catch (er) { ST.errs++; ST.err = String(er && er.stack || er).slice(0, 300) }
-  const cr = crouch || (p && (p.lvl >= .45 || p.tl >= .5 && p.go) ? true : false);
+  const cr = crouch || (p && (p.lvl >= .45 || p.tl >= .5 && p.go) ? true : false), t1 = performance.now();
   r = _animE2.call(this, e, ax, az, dt, cr);
+  const t2 = performance.now();
   if (p) { try { post(p, e, u, dt, clk) } catch (er) { ST.errs++; ST.err = String(er && er.stack || er).slice(0, 300) } }
-  ST.ms += performance.now() - t0; ST.calls++; return r
+  ST.ms += (t1 - t0) + (performance.now() - t2); ST.calls++; return r
 };
 const _npc2 = npcAnim11;
 const POSE_ACT = { idle: 1, walk: 1, run: 1, aim: 1, crouch: 1, crouchaim: 1 };
@@ -469,9 +475,10 @@ npcAnim11 = function (n, dt) {
   try { p = pre(n, u, dt); const s = u.l50; clk = s ? s.clock : -1 } catch (er) { ST.errs++; ST.err = String(er && er.stack || er).slice(0, 300) }
   const a0 = n.act; let ch = false;
   if (p && (p.lvl >= .45) && (a0 === 'idle' || a0 === 'walk' || a0 === 'run')) { n.act = 'crouch'; ch = true } else if (p && p.lvl >= .45 && a0 === 'aim') { n.act = 'crouchaim'; ch = true }
-  const r = _npc2.call(this, n, dt); if (ch) n.act = a0;
+  const t1 = performance.now(), r = _npc2.call(this, n, dt); if (ch) n.act = a0;
+  const t2 = performance.now();
   if (p) { try { post(p, n, u, dt, clk) } catch (er) { ST.errs++; ST.err = String(er && er.stack || er).slice(0, 300) } }
-  ST.ms += performance.now() - t0; ST.calls++; return r
+  ST.ms += (t1 - t0) + (performance.now() - t2); ST.calls++; return r
 };
 /* inercia por peso: velocidad máxima menor y arranque más lento (posición lógica); el frenado se ve como deslizamiento (visual) */
 function filt(p, dt) {
@@ -509,16 +516,24 @@ update = function (dt) {
       const p = LIST[i];
       if (ST.frame - p.seen > 240) { LIST.splice(i, 1); if (p.u.l2s === p) { release(p); p.u.l2s = null } continue }
       const e = p.e, g = p.g;
+      if (e.hp !== undefined && e.hp <= 0) { if (p.act) release(p); p.fInit = 0; continue }
       if (ST.frame - p.seen > 3 || !g || !g.visible) { p.fInit = 0; continue }
-      if (e.hp !== undefined && e.hp <= 0) { if (p.act || p.ri) release(p); p.fInit = 0; continue }
       if (p.lod <= 1) filt(p, dt); else p.fInit = 0
     }
   } catch (er) { ST.errs++; ST.err = String(er && er.stack || er).slice(0, 300) }
   ST.tickMs += performance.now() - t0; ST.ticks++
 };
 
+/* perfiles de LOD: escritorio / móvil (Moto G84 y similares). Ajusta también el LOD de LOCO50 */
+const PROF = { desktop: { nearD: 46, midD: 96, farD: 150, rigPerFrame: 3, decidePerFrame: 8, l50: [48, 100, 175] }, mobile: { nearD: 24, midD: 52, farD: 85, rigPerFrame: 1, decidePerFrame: 3, l50: [26, 56, 92] } };
+function profile(n) {
+  const q = PROF[n]; if (!q) return false; CFG.nearD = q.nearD; CFG.midD = q.midD; CFG.farD = q.farD; CFG.rigPerFrame = q.rigPerFrame; CFG.decidePerFrame = q.decidePerFrame; CFG.profile = n;
+  try { const c = LOCO50.CFG; if (c) { c.nearD = q.l50[0]; c.midD = q.l50[1]; c.farD = q.l50[2] } } catch (er) { } return true
+}
+profile(MOB ? 'mobile' : 'desktop');
 /* ------------------------------------------------------------------ API */
 const LOCO2 = {
+  profile,
   v: 1, CFG, ST, PZ, mobile: MOB,
   state: e => { const u = rigOf(e); return u && u.l2s || null },
   load: e => { const u = rigOf(e); const p = u && u.l2s; return p ? p.w : null },
