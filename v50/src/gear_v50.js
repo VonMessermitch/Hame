@@ -35,12 +35,11 @@ const STRIP_V = { rifle: 1, r11: 1, winter: 1 }, STRIP_E = { rifle: 1, naval: 1,
 const VE = VEYRN32;
 const E_TINT = [.92, 1, 1.1, 1.2];
 const COVER = [0x6a6a50, 0x8a8470, 0x5a5e66, 0xcfcfc6];
-function chin50(q, lea, brass, D, y0) {   /* barbuquejo: dos tiras + copa + hebilla */
+function chin50(q, lea, brass, D, y0) {   /* barbuquejo: una tira por lado + copa (+ hebillas en detalle alto) */
   y0 = y0 === undefined ? .1 : y0;
   for (const s of [-1, 1]) {
-    pBox(q, .02, .17, .022, lea, s * .195, y0 - .01, .05, 0, 0, s * .16);
-    pBox(q, .02, .13, .022, lea, s * .165, y0 - .13, .11, -.25, 0, s * .45);
-    if (D) pBox(q, .034, .03, .03, brass, s * .178, y0 - .06, .085);
+    pBox(q, .02, .27, .022, lea, s * .185, y0 - .06, .09, -.12, 0, s * .22);
+    if (D > 1) pBox(q, .034, .03, .03, brass, s * .165, y0 - .09, .12);
   }
   pBox(q, .21, .022, .03, lea, 0, y0 - .2, .165);
 }
@@ -48,10 +47,9 @@ function wingBadge50(q, y, z, tilt, D, col, base) {   /* escudete con alas de gr
   pBox(q, .1, .085, .014, base, 0, y, z, tilt, 0, 0);
   for (const s of [-1, 1]) {
     pBox(q, .07, .016, .016, col, s * .075, y + .018, z - .008, tilt, 0, s * -.3);
-    if (D) pBox(q, .05, .014, .016, col, s * .07, y - .004, z - .008, tilt, 0, s * -.15);
-    if (D > 1) pBox(q, .035, .012, .016, col, s * .06, y - .024, z - .008, tilt, 0, s * -.02);
+    if (D > 1) pBox(q, .05, .014, .016, col, s * .07, y - .004, z - .008, tilt, 0, s * -.15);
   }
-  pBox(q, .022, .05, .016, col, 0, y, z + .002, tilt, 0, 0);
+  if (D) pBox(q, .022, .05, .016, col, 0, y, z + .002, tilt, 0, 0);
 }
 function helmE50(q, D, c, brow) {
   const X = CUR, L = X.L || {}, kind = X.kind || 'rifle', nav = kind === 'naval', hv = (L.hv | 0) & 3, hc = (L.hc | 0) & 3;
@@ -64,9 +62,8 @@ function helmE50(q, D, c, brow) {
     pa(q, gCyl(.2, .2, .026, seg), hv === 2 ? 0x9a2a2a : 0xe6e4da, 0, .43, 0, 0, 0, 0);   /* franja/botón de cima */
     pa(q, gTor(.262, .014, 4, seg, 6.2832), hv === 2 ? VE.ochre : 0xe6e4da, 0, .31, 0, 1.5708, 0, 0, 1.02, 1.06, 1);   /* banda blanca */
     pBox(q, .1, .085, .014, hv === 1 ? 0x3c434c : 0x1b2236, 0, .365, .277, -.4, 0, 0);
-    if (D) pBox(q, .016, .06, .016, VE.ochre, 0, .365, .287, -.4, 0, 0), pBox(q, .06, .014, .016, VE.ochre, 0, .38, .287, -.4, 0, 0);
+    if (D > 1) pBox(q, .016, .06, .016, VE.ochre, 0, .365, .287, -.4, 0, 0), pBox(q, .06, .014, .016, VE.ochre, 0, .38, .287, -.4, 0, 0);
     chin50(q, 0xcfccbc, 0xb0a070, D, .1);
-    if (D > 1) pBox(q, .05, .1, .02, 0xe6e4da, -.17, .3, .17, 0, 0, .5);   /* cinta suelta */
     return;
   }
   const Lh = latheL32('lhE50' + seg, [[0, .35], [.07, .342], [.16, .3], [.228, .235], [.256, .15], [.268, .06], [.278, -.012], [.262, -.022], [.248, .05], [.238, .1], [0, .13]], seg,
@@ -77,11 +74,11 @@ function helmE50(q, D, c, brow) {
   pBox(q, .37, .02, .14, shade(C, .94), 0, .222, .292, .26, 0, 0);
   pBox(q, .36, .012, .016, hv === 1 ? VE.ochre : shade(C, 1.25), 0, .206, .352, .26, 0, 0);
   pBox(q, .42, .02, .17, shade(C, .92), 0, .17, -.3, -.42, 0, 0);
-  if (D) for (const x of [-.1, 0, .1]) pBox(q, .016, .012, .15, shade(C, 1.2), x, .182, -.305, -.42, 0, 0);
+  if (D > 1) for (const x of [-.1, 0, .1]) pBox(q, .016, .012, .15, shade(C, 1.2), x, .182, -.305, -.42, 0, 0);
   /* orejeras angulares con respiradero */
   for (const s of [-1, 1]) {
     pBox(q, .036, .15, .2, shade(C, .96), s * .262, .105, -.01, 0, 0, s * -.1);
-    if (D) pCyl(q, .02, .02, .014, 0x15171a, s * .285, .12, .0, 0, 0, 1.5708, 6);
+    if (D > 1) pCyl(q, .02, .02, .014, 0x15171a, s * .285, .12, .0, 0, 0, 1.5708, 6);
   }
   if (hv !== 2) {
     pa(q, gTor(.2, .028, 4, D ? 12 : 7, 3.1416), hv === 1 ? VE.ochre : shade(C, 1.18), 0, .375, 0, 0, 1.5708, 0, 1, 1.2, .7);    /* comba */
@@ -94,7 +91,7 @@ function helmE50(q, D, c, brow) {
   if (hv === 1) pa(q, gTor(.262, .012, 4, seg, 6.2832), VE.ochre, 0, .235, 0, 1.5708, 0, 0, 1.03, 1.06, 1);
   if (hv === 3) {   /* red + hojas */
     const lc = [0x3c4a2c, 0x56603a, 0x6a5a34];
-    for (let i = 0; i < (D ? 9 : 5); i++) { const a = i * 2.4, rr = .13 + (i % 3) * .05; pBox(q, .06, .016, .035, lc[i % 3], Math.sin(a) * rr, .52 - rr * .5, Math.cos(a) * rr - .01, .3 * Math.cos(a), a, .3 * Math.sin(a)); }
+    for (let i = 0; i < (D > 1 ? 9 : 4); i++) { const a = i * 2.4, rr = .13 + (i % 3) * .05; pBox(q, .06, .016, .035, lc[i % 3], Math.sin(a) * rr, .52 - rr * .5, Math.cos(a) * rr - .01, .3 * Math.cos(a), a, .3 * Math.sin(a)); }
   }
   if (brow) { pBox(q, .4, .12, .03, VE.armor, 0, .335, .292, -.3, 0, 0); for (const s of [-1, 1]) pCyl(q, .016, .016, .02, 0x1a1a1a, s * .16, .335, .307, 1.27, 0, 0, 6); }
   chin50(q, lea, brass, D, .1);
@@ -119,25 +116,25 @@ function softE50(q, c, D) {
 }
 /* tanquista: casco acolchado con costuras, orejeras con auriculares, antiparras y correa (compartido por Veyrn y Volskaya) */
 function tankHelm(q, D, o) {
-  const c = o.c, hv = (o.hv | 0) & 3, seg = D > 1 ? 14 : D ? 12 : 8, lea = o.strap, fl = o.flap;
+  const c = o.c, hv = (o.hv | 0) & 3, seg = D > 1 ? 14 : D ? 10 : 8, lea = o.strap, fl = o.flap;
   pa(q, gSph(.245, seg, D ? 6 : 4, 0, 1.3), c, 0, .2, 0, 0, 0, 0, 1.06, 1.08, 1.12, .04);
   pBox(q, .4, .27, .07, c, 0, .2, -.19);
   pBox(q, .34, .1, .05, shade(c, .8), 0, .06, -.23, -.25, 0, 0);          /* cubrenuca */
   /* acolchado: tres costillas longitudinales + aro */
-  for (const x of [-.11, 0, .11]) { const k = Math.sqrt(Math.max(.1, 1 - (x / .27) * (x / .27))); pa(q, gTor(.25, .018, 4, D ? 12 : 8, 3.1416), shade(c, x ? .7 : 1.55), x, .2, 0, 0, 1.5708, 0, k * 1.1, k * 1.08, 1); }
-  pa(q, gTor(.262, .02, 4, seg, 6.2832), o.pipe, 0, .27, 0, 1.5708, 0, 0, 1.03, 1.12, 1);
+  for (const x of (D > 1 ? [-.11, 0, .11] : [0])) { const k = Math.sqrt(Math.max(.1, 1 - (x / .27) * (x / .27))); pa(q, gTor(.25, .018, 4, D ? 12 : 8, 2.45), shade(c, x ? .7 : 1.55), x, .2, 0, 0, 1.5708, 0, k * 1.1, k * 1.08, 1); }
+  if (D > 1) pa(q, gTor(.262, .02, 4, seg, 6.2832), o.pipe, 0, .27, 0, 1.5708, 0, 0, 1.03, 1.12, 1); else pBox(q, .42, .035, .02, o.pipe, 0, .27, .255);
   /* orejeras con auricular */
   for (const s of [-1, 1]) {
     pBox(q, .05, .27, .21, c, s * .2, .12, -.0);
-    pCyl(q, .066, .066, .05, 0x24211e, s * .232, .14, .0, 0, 0, 1.5708, D ? 10 : 6);
-    if (fl) pBox(q, .04, .09, .17, fl, s * .214, .0, .01);
+    pCyl(q, .066, .066, .05, 0x24211e, s * .232, .14, .0, 0, 0, 1.5708, D > 1 ? 10 : 6);
+    if (fl && D > 1) pBox(q, .04, .09, .17, fl, s * .214, .0, .01);
   }
   /* antiparras */
   const y = hv === 1 ? .205 : .34, z = hv === 1 ? .205 : .235;
   pBox(q, .42, .04, .4, o.gStrap || 0x2a2420, 0, y + .0, -.01);
   for (const s of [-1, 1]) {
-    pCyl(q, .058, .058, .04, o.gF, s * .082, y + .005, z + (hv === 1 ? .0 : .0), 1.5708 - (hv === 1 ? 0 : .3), 0, 0, D ? 10 : 6);
-    pCyl(q, .044, .044, .046, o.gL, s * .082, y + .005, z + .004, 1.5708 - (hv === 1 ? 0 : .3), 0, 0, D ? 10 : 6);
+    pCyl(q, .058, .058, .04, o.gF, s * .082, y + .005, z, 1.5708 - (hv === 1 ? 0 : .3), 0, 0, D > 1 ? 10 : 7);
+    if (D > 1) pCyl(q, .044, .044, .046, o.gL, s * .082, y + .005, z + .004, 1.5708 - (hv === 1 ? 0 : .3), 0, 0, 10); else pCyl(q, .04, .04, .044, o.gL, s * .082, y + .005, z + .003, 1.5708 - (hv === 1 ? 0 : .3), 0, 0, 7);
   }
   pBox(q, .05, .02, .03, o.gStrap || 0x2a2420, 0, y + .005, z);
   chin50(q, lea, o.buckle, D, .1);
@@ -179,6 +176,19 @@ if (typeof W.lookE38 === 'function') { const lk = W.lookE38; W.lookE38 = functio
   };
 }
 GE.helm = { helmE50, softE50, crewE50, tankHelm };
+/* costo de vértices de un casco (nuevo vs. original) para QA: GEAR50.helmCost('rifle'|'naval'|'scout'|'crew'|'vcrew', variante 0..3, detalle) */
+GE.helmCost = function (kind, hv, D) {
+  D = D === undefined ? dtl() : D; const pk = CUR.kind, pl = CUR.L; CUR.kind = kind === 'vcrew' ? 'frust' : kind; CUR.L = { hv: hv | 0, hc: 0 };
+  const cnt = fn => { const q = PB(); fn(q); return q.L.length ? pbGeo(q).attributes.position.count : 0; };
+  try {
+    const O = GE.orig;
+    if (kind === 'naval' || kind === 'rifle') return { nuevo: cnt(q => helmE50(q, D, undefined, false)), antes: cnt(q => O.hgHelmE32(q, D, kind === 'naval' ? VE.helmN : VE.helm, false)) };
+    if (kind === 'scout') return { nuevo: cnt(q => softE50(q, VE.tunicB, D)), antes: cnt(q => O.hgSoft32(q, VE.tunicB, D)) };
+    if (kind === 'crew') return { nuevo: cnt(q => crewE50(q, D)), antes: cnt(q => O.hgCrew32(q, D)) };
+    if (kind === 'vcrew') return { nuevo: cnt(q => W.hgLeather38(q, 0x2c2826, D, false)), antes: cnt(q => O.hgLeather38(q, 0x2c2826, D, false)) };
+  } finally { CUR.kind = pk; CUR.L = pl; }
+  return null;
+};
 
 /* =====================================================================
    3 · EQUIPO POR FACCIÓN — correaje, cinturón, granadas, mochila, manta, cantimplora, pala
@@ -468,6 +478,7 @@ function items(t) {
     const cfg = EIS50.mod.tropas.ROLES[t.role];
     if (cfg) { for (const e of cfg.eq || []) { const x = EISX[e]; if (x) for (const k in x) add(k, x[k]); } if (cfg.gear && cfg.gear.web) { add('correaje', 1); add('cartuchera', 6); } if (cfg.pack) add('morral', 1); if (cfg.officer) add('sable', 0); add('bayoneta', cfg.bay ? 1 : 0); add('casco_acero', cfg.helm === 'none' ? -1 : 0); }
   }
+  if (typeof P !== 'undefined' && t === P) { add('granada_huevo', Math.max(0, P.grenades | 0)); add('cantimplora', 1); add('cartuchera', 4); }
   const w = weaponKey(t); if (w && w !== 'nada') add(w, 1);
   if (w === 'fusil' || w === 'carabina') add('bayoneta', 1);
   if (typeof t.mag === 'number' && isFinite(t.mag) && w === 'ametralladora') add('cintas_mg', 0);
