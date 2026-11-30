@@ -62,7 +62,7 @@
       '.bf50-leg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 3px 0 6px;vertical-align:-1px}',
       /* host: pantalla ABATIDO */
       '#cq_dead.bf50h{padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));align-items:stretch}',
-      '#cq_dead.bf50h .cqc{max-width:1000px;width:100%;max-height:none;height:100%;margin:0 auto;display:flex;flex-direction:column;gap:6px;overflow:hidden;padding:8px 10px}',
+      '#cq_dead.bf50h .cqc{box-sizing:border-box;max-width:1000px;width:100%;max-height:none;height:100%;margin:0 auto;display:flex;flex-direction:column;gap:6px;overflow:hidden;padding:8px 10px}',
       '#cq_dead.bf50h .cqc>h2{margin:0;font-size:20px;letter-spacing:2px}',
       '#cq_dead.bf50h .bf50-top{flex:0 0 auto;display:flex;align-items:baseline;gap:12px;justify-content:center;flex-wrap:wrap}',
       '#cq_dead.bf50h .bf50-top .cqs{margin:0}',
@@ -70,7 +70,7 @@
       '#cq_dead.bf50h #cq_dgo{flex:0 0 auto;margin:0;min-height:44px;width:100%}',
       /* host: menú Battlefield */
       '#bf_modal.bf50h{padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))!important;align-items:stretch!important}',
-      '#bf_modal.bf50h .bf-card{max-width:1000px!important;max-height:none!important;height:100%;margin:0 auto;display:flex;flex-direction:column;gap:6px;overflow:hidden!important;padding:10px 12px}',
+      '#bf_modal.bf50h .bf-card{box-sizing:border-box!important;max-width:1000px!important;max-height:none!important;height:100%;margin:0 auto;display:flex;flex-direction:column;gap:6px;overflow:hidden!important;padding:10px 12px}',
       '#bf_modal.bf50h .bf-card>h2{margin:0!important;padding-bottom:4px!important;font-size:16px!important;flex:0 0 auto}',
       '.bf50-cfg{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:6px 8px}.bf50-cfg .bf-field{flex:1 1 130px;min-width:0;margin:0!important}.bf50-cfg .bf-field>div{display:none}',
       '.bf50-cfg .bf-lbl{font-size:10px!important;margin-bottom:2px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bf50-cfg .bf-sel{padding:6px!important;min-height:36px;font-size:12px!important}',
@@ -81,9 +81,10 @@
       '.bf50-sol{flex:0 0 auto;height:clamp(120px,24vh,230px)}',
       '.bf50-cls{display:flex;overflow-x:auto;overflow-y:hidden;gap:4px;-webkit-overflow-scrolling:touch;touch-action:pan-x;padding-bottom:2px}.bf50-chip{flex:0 0 auto;padding:2px 12px;min-height:40px}}',
       /* bajo de pantalla */
-      '@media (max-height:440px){.bf50{gap:6px}.bf50-chip{min-height:30px;font-size:11px}.bf50-info{font-size:11px}.bf50-info h3{font-size:14px;margin-bottom:2px}.bf50-info dd{font-size:11px}.bf50-info dt{margin-top:2px}.bf50-leg{display:none}',
+      '@media (max-height:440px){.bf50{gap:6px}.bf50-chip{min-height:30px;font-size:11px}.bf50-info{font-size:11px}.bf50-info h3{font-size:14px;margin-bottom:2px}.bf50-info dd{font-size:11px}.bf50-info dt{margin-top:2px;display:inline;margin-right:4px}.bf50-info dd{display:inline}.bf50-info dd::after{content:"";display:block}.bf50-leg{display:none}',
       '#cq_dead.bf50h .cqc{padding:5px 8px;gap:4px}#cq_dead.bf50h .cqc>h2{font-size:16px}#cq_dead.bf50h #cq_dgo{min-height:38px;padding:4px}',
       '#bf_modal.bf50h .bf-card{padding:6px 8px;gap:4px}#bf_modal.bf50h .bf-card>h2{font-size:13px!important}.bf50-cfg .bf-sel{min-height:30px;padding:3px!important}.bf50-cfg .bf-lbl{display:none}#bf_modal.bf50h .bf-card>div:last-child button{min-height:36px}}',
+      '@media (max-width:420px){#bf_modal.bf50h .bf-card>h2{font-size:13px!important;letter-spacing:1px!important}#bf_modal.bf50h .bf50-sol{height:clamp(96px,19vh,140px)}.bf50-cfg .bf-lbl{display:none}}',
       '@media (max-aspect-ratio:1/1) and (max-height:700px){.bf50-sol{height:clamp(110px,25vh,165px)}.bf50-leg{display:none}.bf50-chip{min-height:34px}}'
     ].join('\n');
     document.head.appendChild(s);
@@ -107,7 +108,9 @@
     const box = H.panel.querySelector('.bf50-cv'); const sv = { r: null, cv: null, sc: null, cam: null, g: null, ang: .6, idle: 0, w: 0, h: 0, ro: null };
     try {
       sv.cv = document.createElement('canvas'); box.insertBefore(sv.cv, box.firstChild);
-      sv.r = mkRenderer(sv.cv);
+      /* con la partida en marcha no se abre un 2.º contexto WebGL (memoria / móviles): se dibuja con el renderer del juego y se copia a un canvas 2D */
+      sv.shared = H.mode === 'dead' && typeof renderer !== 'undefined' && !!renderer && !!renderer.domElement && typeof renderer.render === 'function';
+      sv.r = sv.shared ? renderer : mkRenderer(sv.cv);
       sv.sc = new T.Scene(); sv.cam = new T.PerspectiveCamera(26, 1, .1, 30);
       sv.sc.add(new T.HemisphereLight(0xfff0d8, 0x3a3020, .95));
       const dl = new T.DirectionalLight(0xffe2b0, .85); dl.position.set(2.2, 3.2, 2.6); sv.sc.add(dl);
@@ -122,7 +125,7 @@
   }
   function svSize() {
     const sv = H.sv; if (!sv || !sv.r) return; const b = sv.cv.parentNode, w = b.clientWidth | 0, h = b.clientHeight | 0; if (w < 8 || h < 8) return;
-    if (w === sv.w && h === sv.h) return; sv.w = w; sv.h = h; sv.r.setSize(w, h, false); sv.cam.aspect = w / h; sv.cam.updateProjectionMatrix(); svFit();
+    if (w === sv.w && h === sv.h) return; sv.w = w; sv.h = h; if (sv.shared) { const k = Math.min(window.devicePixelRatio || 1, 1.5); sv.cv.width = Math.round(w * k); sv.cv.height = Math.round(h * k); sv.k = k; } else sv.r.setSize(w, h, false); sv.cam.aspect = w / h; sv.cam.updateProjectionMatrix(); svFit();
   }
   function svFit() {
     const sv = H.sv; if (!sv || !sv.g) return;
@@ -131,10 +134,22 @@
     const dh = (hh / 2 * 1.14) / tn, dw = (.62 * 1.14) / (tn * sv.cam.aspect);
     const d = Math.max(dh, dw) + .35, cy = hh * .5; sv.cam.position.set(0, cy + .08, d); sv.cam.lookAt(0, cy, 0);
   }
+  function svRender(sv) {
+    if (!sv.shared) { sv.r.render(sv.sc, sv.cam); return; }
+    const R = sv.r, k = sv.k || 1, w = sv.w, h = sv.h; if (!w || !h) return;
+    const vp = new T.Vector4(), sc = new T.Vector4(), cc = new T.Color(), st = { t: R.getScissorTest(), ac: R.autoClear, ca: R.getClearAlpha(), rt: R.getRenderTarget() };
+    R.getViewport(vp); R.getScissor(sc); R.getClearColor(cc);
+    try {
+      R.setRenderTarget(null); R.setViewport(0, 0, w, h); R.setScissor(0, 0, w, h); R.setScissorTest(true); R.setClearColor(0x2a2114, 1); R.autoClear = true;
+      R.render(sv.sc, sv.cam);
+      const x = sv.cv.getContext('2d'), pr = R.getPixelRatio(), cv = R.domElement;
+      x.clearRect(0, 0, sv.cv.width, sv.cv.height); x.drawImage(cv, 0, cv.height - h * pr, w * pr, h * pr, 0, 0, sv.cv.width, sv.cv.height);
+    } finally { R.setRenderTarget(st.rt); R.setViewport(vp); R.setScissor(sc); R.setScissorTest(st.t); R.setClearColor(cc, st.ca); R.autoClear = st.ac; }
+  }
   function svStop() {
     const sv = H.sv; if (!sv) return; H.sv = null; H.stats.stops++;
     try { if (sv.ro) sv.ro.disconnect(); } catch (e) { }
-    try { if (sv.g && sv.sc) sv.sc.remove(sv.g); if (sv.r) { sv.r.dispose(); if (sv.r.forceContextLoss) sv.r.forceContextLoss(); } } catch (e) { }
+    try { if (sv.g && sv.sc) sv.sc.remove(sv.g); if (sv.r && !sv.shared) { sv.r.dispose(); if (sv.r.forceContextLoss) sv.r.forceContextLoss(); } } catch (e) { }
     if (sv.cv) { sv.cv.remove(); sv.cv.width = sv.cv.height = 1; } if (sv.no) sv.no.remove();
     H.skey = '';
   }
@@ -212,7 +227,7 @@
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (const n of M.chain) { x0 = Math.min(x0, n[0]); x1 = Math.max(x1, n[0]); z0 = Math.min(z0, n[1]); z1 = Math.max(z1, n[1]); }
     if (M.bounds) { x0 = Math.min(x0, M.bounds[0]); x1 = Math.max(x1, M.bounds[1]); z0 = Math.min(z0, M.bounds[2]); z1 = Math.max(z1, M.bounds[3]); }
-    const pad = 0, mg = 14, sx = x1 - x0 + 2 * pad, sz = z1 - z0 + 2 * pad;
+    const pad = 0, mg = 28, sx = x1 - x0 + 2 * pad, sz = z1 - z0 + 2 * pad;
     const sV = Math.min((w - 2 * mg) / sx, (h - 2 * mg) / sz), sH = Math.min((w - 2 * mg) / sz, (h - 2 * mg) / sx);
     const hor = sH > sV, s = hor ? sH : sV, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
     return { hor, s, tr: (lx, z) => hor ? [w / 2 + (mz - z) * s, h / 2 + (lx - mx) * s] : [w / 2 + (lx - mx) * s, h / 2 + (z - mz) * s], mx, mz };
@@ -419,7 +434,7 @@
       if (sv && sv.r && sv.g && now - H.lastS > 33) {
         const dt = Math.min(.1, (now - H.lastS) / 1000); H.lastS = now;
         if (sv.idle > 0) sv.idle -= dt; else sv.ang += dt * .7;
-        sv.g.rotation.y = sv.ang; sv.r.render(sv.sc, sv.cam);
+        sv.g.rotation.y = sv.ang; svRender(sv);
       }
       if (now - H.lastM > 45) { H.lastM = now; drawMap(now); }
     } catch (e) { if (!H.err) { H.err = 1; console.warn('BFHUD50 loop', e); } }
