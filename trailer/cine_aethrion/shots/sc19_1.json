@@ -1,0 +1,1 @@
+{"id": "sc19_1", "level": 19, "cp": 1, "warm": 12, "dur": 0.25, "cam": "const v=(VEH32.list||[]).filter(x=>x.g&&x.g.position)[0];const tg=v?v.g.position:(enemies[0]?enemies[0].g.position:P.g.position);const a=u*3+0;cam.position.set(tg.x+Math.sin(a)*16,tg.y+4,tg.z+Math.cos(a)*16);cam.lookAt(tg.x,tg.y+1.5,tg.z);P.g.visible=false"}
