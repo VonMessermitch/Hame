@@ -16,6 +16,11 @@ def main():
     if vx.exists():
         i = h.rfind("</body>")
         h = h[:i] + "<script>\n/* ===== v52 · voces del nivel XXI ===== */\n" + vx.read_text(encoding="utf-8").replace("</script>", "<\\/script>") + "\n</script>\n" + h[i:]
+    # IA de combate / flujo / audio del nivel XXI (después de los módulos existentes y de las voces)
+    xi = ROOT/"v52"/"src"/"x21_ia_v52.js"
+    if xi.exists():
+        i = h.rfind("</body>")
+        h = h[:i] + "<script>\n/* ===== v52 · x21_ia_v52 · IA de combate, flujo y audio del nivel XXI ===== */\n" + xi.read_text(encoding="utf-8").replace("</script>", "<\\/script>") + "\n</script>\n" + h[i:]
     dst.write_text(h, encoding="utf-8"); print("OK v52", dst, len(h), "bytes")
 if __name__ == "__main__":
     main()
