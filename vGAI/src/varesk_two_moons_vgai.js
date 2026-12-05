@@ -48,7 +48,10 @@
     builtAt: 0, seaRefl: null, ground: null, wreck: null, lighthouse: null,
     shadowStep: null, airPlanes: null,
     w0: null, fpv0: true, dbg: { ms: 0, n: 0, msMax: 0 },
-    camp: null, objMarker: null
+    camp: null, objMarker: null,
+    /* dirección cinematográfica */
+    sched: [], tw: [], bk: null, glow: null, B: {}, extras: [], stars: null,
+    mortarAsk: 0, mortarMax: 3, mortarFire: 0, fc: 0, gSeen: [], gTrack: [], lastSat: 0, cineT: 0
   };
 
   var DIFF21 = function () {
@@ -2311,7 +2314,7 @@
         x: 58, z: rz[j], w: 22, d: 18, fl: j % 2 ? 3 : 4, flat: true, door: 'w', faces: 'nws', wall: 0xc8b498,
         mat: j % 3 === 2 ? 'bk' : 'pl', quoin: j % 2 === 0, boxes: true, arch: j === 2,
         shop: sopR[j] ? { face: 'w', wide: 4.6, sign: sopR[j], off: 0 } : null,
-        plate: j === 4 ? 'CASA KESSLER' : null
+        plate: j === 4 ? 'CASA TORVALD' : null
       });
     }
     /* Aduana: edificio grande con el puesto de radio */
@@ -3213,7 +3216,7 @@
         V.zep.g.visible = true;
       }
       if (typeof say === 'function') say('¡Dirigible enemigo sobre el puerto! ¡Cubríos!', 3.2);
-      if (typeof feed === 'function') feed('Cielo de Varesk · zepelín de Veyrn en aproximación');
+      if (typeof feed === 'function') feed('Cielo de Varesk · zepelín de Eisenmark en aproximación');
     });
     /* 4. dracos lo persiguen y abren fuego AA */
     later(19, function () {
@@ -3315,7 +3318,7 @@
     ['II', 'PLAZA DE LA ADUANA', 'Recuperad el puesto de radio y neutralizad la MG08'],
     ['III', 'CALLEJÓN DE LOS CURTIDORES', 'Atravesad el callejón · combate a bayoneta'],
     ['IV', 'DISTRITO DE LOS ALMACENES', 'Conseguid el Panzerfaust y destruid el blindado'],
-    ['V', 'ESTACIÓN FERROPORTUARIA', 'Cruad la playa de vías bajo fuego de la MG08'],
+    ['V', 'ESTACIÓN FERROPORTUARIA', 'Cruzad la playa de vías bajo fuego de la MG08'],
     ['VI', 'FORTALEZA DEL MUELLE', 'Resistid el contraataque en el puesto de mando'],
     ['VII', 'CARRETERA DE EVACUACIÓN', 'Solicitad fuego de morteros y romped el cerco'],
     ['VIII', 'EL ÚLTIMO MUELLE', 'Alcanzad el camión de evacuación']
@@ -3323,11 +3326,12 @@
   var SKY21 = [];
 
   var SQ_KEYS = [
-    { name: 'Sargento Kessler', role: 'off', officer: true, rank: 3 },
-    { name: 'Cabo Riedl', role: 'smg', rank: 1 },
-    { name: 'Ametrallador Falk', role: 'mg' },
-    { name: 'Sanitario Roth', role: 'medic' },
-    { name: 'Radiotelegrafista Weiss', role: 'radio' }
+    { name: 'Sargento Hallmann', role: 'off', officer: true, rank: 3, kind: 'officer', look: { coat: 1, hat: 'peak' } },
+    { name: 'Cabo Stein', role: 'smg', rank: 1, kind: 'assault' },
+    { name: 'Ametrallador Brauer', role: 'mg', kind: 'mg' },
+    { name: 'Sanitario Lenk', role: 'medic', kind: 'rifle' },
+    { name: 'Radiotelegrafista Merten', role: 'radio', kind: 'eng' },
+    { name: 'Soldado Vogt', role: 'rifle', kind: 'naval' }
   ];
 
   function nm21() { return 'Soldado ' + ['Auer', 'Brenner', 'Dorn', 'Ehlert', 'Fink', 'Gerlach'][(Math.random() * 6) | 0]; }
@@ -3347,11 +3351,67 @@
   }
 
   /* ---------------------------------------------------------- entidades --- */
+  /* Enemigo: fuerza mixta de Eisenmark (hechtgrau, EIS50 tropas) y Volskaya (volsk32). Son entidades reales de `enemies`. */
+  var EISTPL21 = {};
+  var BONES21 = ['l1', 'l2', 'k1', 'k2', 'b', 'ch', 'hd', 'aR', 'aL', 'eR', 'eL'];
+  var EISROLE21 = { rifle: 'linie', smg: 'sturm', gren: 'grenadier', mg: 'mg_schuetze', officer: 'sturm' };
+  var VOLKIND21 = { rifle: 'rifle', smg: 'sapper', gren: 'r11', mg: 'mg', officer: 'officer' };
+  function eisTemplate21(role) {
+    if (EISTPL21[role] !== undefined) return EISTPL21[role];
+    var M = window.EIS50 && window.EIS50.mod && window.EIS50.mod.tropas, tp = null;
+    try {
+      if (M && typeof M.make === 'function') {
+        tp = M.make(role, { x: X21 + 9000, z: 9000, name: 'plantilla' });
+        if (tp && tp.g) {
+          try { scene.remove(tp.g); } catch (e) { }
+          if (typeof NPC11 !== 'undefined') { var i = NPC11.indexOf(tp); if (i >= 0) NPC11.splice(i, 1); }
+        }
+      }
+    } catch (e2) { tp = null; }
+    EISTPL21[role] = tp || null;
+    return EISTPL21[role];
+  }
+  /* trasplanta el uniforme hechtgrau de Eisenmark (casco con dragón de hierro, correaje, cartucheras) al esqueleto del enemigo */
+  function eisDress21(e, role) {
+    var tp = eisTemplate21(role);
+    var u = e.g && e.g.userData, tu = tp && (tp.u || tp.g.userData);
+    if (!tp || !u || !tu || !u.ch || !tu.ch) return false;
+    var isBone = function (o) {
+      for (var k = 0; k < BONES21.length; k++) if (u[BONES21[k]] === o || tu[BONES21[k]] === o) return true;
+      return o === u.mR || o === u.mL || o === tu.mR || o === tu.mL;
+    };
+    for (var i = 0; i < BONES21.length; i++) {
+      var eb = u[BONES21[i]], tb = tu[BONES21[i]];
+      if (!eb || !tb) continue;
+      for (var c = eb.children.length - 1; c >= 0; c--) { if (!isBone(eb.children[c])) eb.remove(eb.children[c]); }
+      for (var d = 0; d < tb.children.length; d++) {
+        var tc = tb.children[d];
+        if (isBone(tc) || (tc.userData && (tc.userData.bay50 || tc.userData.sheath50))) continue;
+        eb.add(tc.clone());
+      }
+    }
+    return true;
+  }
+  /* respaldo sin EIS50: paleta hechtgrau por material */
+  function eisTint21(e) {
+    try {
+      e.g.traverse(function (m) {
+        if (m.isMesh && m.material && m.material.color && !m.userData.t21) {
+          m.material = m.material.clone();
+          m.material.color.setHex(0x9fb0c4);
+          m.userData.t21 = 1;
+        }
+      });
+    } catch (er) { }
+  }
+
   function spFoe21(kind, x, z, tag, o) {
     o = o || {};
     if (typeof sp13 !== 'function') return null;
     var Xref = typeof X13 !== 'undefined' ? X13 : 80000;
     var wk = kind === 'mg' ? 'bar' : (kind === 'smg' ? 'stv' : 'mosin');
+    var fac = o.fac || ((V.fc++ % 2) ? 'volsk' : 'eis');
+    if (kind === 'officer') fac = 'volsk';
     var e;
     try {
       e = sp13(wk, x + X21 - Xref, z, {
@@ -3362,9 +3422,17 @@
     if (!e) return null;
     e.t13 = tag || 'v21';
     e.kind21 = kind;
-    e.faction = 'veyrn';
-    e.k8n = { rifle: 'a un fusilero de Veyrn', smg: 'a un marine de asalto de Veyrn', mg: 'a un ametrallador de Veyrn', officer: 'a un oficial de Veyrn' }[kind] || 'a un marine de Veyrn';
-    try { if (typeof veyrn32 === 'function') veyrn32(e, kind === 'knight' ? 'knight' : 'storm'); } catch (er2) { }
+    e.faction = fac;
+    if (kind === 'gren') e.kind17 = 'gren';
+    if (fac === 'eis') {
+      e.k8n = { rifle: 'a un soldado de Eisenmark', smg: 'a un soldado de asalto de Eisenmark', gren: 'a un granadero de Eisenmark', mg: 'a un ametrallador de Eisenmark' }[kind] || 'a un soldado de Eisenmark';
+      var ok = false;
+      try { ok = eisDress21(e, EISROLE21[kind] || 'linie'); } catch (er3) { ok = false; }
+      if (!ok) eisTint21(e);
+    } else {
+      e.k8n = { rifle: 'a un fusilero de Volskaya', smg: 'a un zapador de Volskaya', gren: 'a un granadero de Volskaya', mg: 'a un ametrallador de Volskaya', officer: 'a un oficial de Volskaya' }[kind] || 'a un fusilero de Volskaya';
+      try { if (typeof volsk32 === 'function') volsk32(e, VOLKIND21[kind] === 'rifle' && (V.fc % 4 < 2) ? 'r11' : (VOLKIND21[kind] || 'rifle')); } catch (er2) { }
+    }
     if (!o.un) { e.unaware = false; e.active = true; e.alert = 0.25 + Math.random() * 0.9; }
     e.hp *= DK21(0.82, 1, 1.18) * (o.hp || 1);
     e.max = e.hp;
@@ -3398,14 +3466,15 @@
     var n;
     try {
       n = npc11(X21 + x, z, {
-        name: name, coat: 0x6a7a8c, hat: 'helm', hatC: 0x5e5c3a,
+        name: name, coat: 0x3a4048, hat: 'helm', hatC: 0x2c3032,
         rank: o.rank || 0, officer: !!o.officer, f: Math.PI
       });
     } catch (e) { return null; }
     if (!n) return null;
     n.lv = 21;
     try { arm13(n, role === 'mg' ? 'lmg' : role === 'smg' ? 'smg' : role === 'off' ? 'p' : 'r'); } catch (e2) { }
-    try { if (typeof volsk32 === 'function') volsk32(n, o.officer ? 'r12off' : role === 'mg' ? 'frust' : 'r12'); } catch (e3) { }
+    try { if (typeof veyrn32 === 'function') veyrn32(n, o.kind || (role === 'mg' ? 'mg' : role === 'smg' ? 'assault' : o.officer ? 'officer' : 'naval'), o.look || {}); } catch (e3) { }
+    n.kind50 = o.kind || 'naval';
     n.role21 = role;
     n.hp = 110;
     n.on = true;
@@ -3498,10 +3567,13 @@
   }
 
   /* ------------------------------------------------------------ blindado --- */
-  function spawnTank21(x, z, rot) {
+  function spawnTank21(x, z, rot, kind) {
     if (typeof tank32 !== 'function' || typeof VEH32 === 'undefined' || typeof vehSpawn32 !== 'function') return null;
-    var v;
-    try { v = tank32('veyrn', 'medium'); } catch (e) { return null; }
+    var v = null;
+    try {
+      if (kind === 'eis' && typeof VEH32.eis32 === 'function') v = VEH32.eis32('E2', 'volsk');
+    } catch (e0) { v = null; }
+    if (!v) { try { v = tank32('volsk', kind === 'eis' ? 'medium' : 'light'); } catch (e) { return null; } }
     if (!v) return null;
     try {
       VEH32.origin(X21);
@@ -3510,6 +3582,7 @@
     } catch (e2) { return null; }
     v.ally = false;
     v.t21 = true;
+    v.fac21 = kind === 'eis' ? 'eis' : 'volsk';
     V.tank = v;
     try {
       if (typeof vehPath32 === 'function') {
@@ -3693,7 +3766,7 @@
           e.mcd = DK21(2.0, 1.5, 1.15);
           if (Math.random() < 0.28) {
             try { if (typeof hitP === 'function') hitP(14); } catch (er) { }
-            try { if (typeof say === 'function') say('¡Forcejeo! ¡Apartá el fusil!', 1.4); } catch (er2) { }
+            try { if (typeof say === 'function') say('¡Forcejeo! ¡Aparta el fusil!', 1.4); } catch (er2) { }
           } else {
             try { if (typeof hitP === 'function') hitP(26); } catch (er3) { }
           }
@@ -3840,14 +3913,14 @@
         spFoe21(a === 2 ? 'smg' : 'rifle', spots0[a][0], spots0[a][1], 'p0');
       }
       mgNests21(2, -12, undefined, 0.4, 'mg0');
-      saySq('Sargento Kessler', '¡Todos a cubierto! ¡Esa artillería está barriendo el barrio!', 3.4);
+      saySq('Sargento Hallmann', '¡Todos a cubierto! ¡Esa artillería está barriendo el barrio!', 3.4);
       setTimeout(function () {
         if (level !== 21 || V.ph !== 0) return;
-        saySq('Sanitario Roth', '¡Kessler! ¡Tenemos dos heridos en la casa de la esquina!', 3.4);
+        saySq('Sanitario Lenk', '¡Hallmann! ¡Tenemos dos heridos en la casa de la esquina!', 3.4);
       }, 5000);
       setTimeout(function () {
         if (level !== 21 || V.ph !== 0) return;
-        saySq('Soldado Reuter', '¡No pienso entrar ahí! ¡Hay tiradores en las ventanas!', 3.2);
+        saySq('Soldado Vogt', '¡No pienso entrar ahí! ¡Hay tiradores en las ventanas!', 3.2);
       }, 9000);
     } else if (ph === 1) {
       obj21('II · Recuperad el puesto de radio de la Aduana y neutralizad la MG08', 8, -190);
@@ -3860,10 +3933,10 @@
         V.radioDone = 1;
         try { if (typeof score !== 'undefined') score += 400; } catch (e) { }
         try { if (typeof feed === 'function') feed('★ Radio de campaña recuperada'); } catch (e) { }
-        radio21('Aquí Cuervo 3. El puerto está perdido: Veyrn cierra el perímetro por el sur. Repliegaos hacia el último muelle antes del amanecer.', 6.0);
-        saySq('Radiotelegrafista Weiss', '¡Escuchá esto, sargento! ¡Nos quedan dos horas antes de que cierren el puerto!', 4.0);
+        radio21('Aquí Cuervo 3. El puerto está cercado: Eisenmark y Volskaya cierran el perímetro por el sur. Repliegaos hacia el último muelle antes del amanecer.', 6.0);
+        saySq('Radiotelegrafista Merten', '¡Escucha esto, sargento! ¡Nos quedan dos horas antes de que cierren el puerto!', 4.0);
       }, { dur: 2.2, color: 0x7ad0f0 });
-      saySq('Sargento Kessler', '¡Aduana! La MG08 domina la plaza desde el balcón. ¡O la buscamos por dentro o no pasamos!', 4.2);
+      saySq('Sargento Hallmann', '¡Aduana! La MG08 domina la plaza desde el balcón. ¡O la buscamos por dentro o no pasamos!', 4.2);
     } else if (ph === 2) {
       obj21('III · Atravesad el Callejón de los Curtidores', 0, -250);
       var spots2 = [[0, -214], [-2, -232], [2, -252], [-1, -274], [1, -296], [0, -318]];
@@ -3871,11 +3944,11 @@
         spFoe21(c % 3 === 0 ? 'smg' : 'rifle', spots2[c][0], spots2[c][1], 'p2');
       }
       addChargers21([[-6, -240], [6, -262], [-4, -286]]);
-      saySq('Sargento Kessler', '¡Callejón! Distancias de tres metros. ¡Bayoneta y granada, nada de mirar a lo lejos!', 4.2);
-      saySq('Cabo Riedl', '¡No disparéis hasta verlos! ¡Rebotes por todos lados!', 3.0);
+      saySq('Sargento Hallmann', '¡Callejón! Distancias de tres metros. ¡Bayoneta y granada, nada de mirar a lo lejos!', 4.2);
+      saySq('Cabo Stein', '¡No disparéis hasta verlos! ¡Rebotes por todos lados!', 3.0);
       setTimeout(function () {
         if (level !== 21 || V.ph !== 2) return;
-        saySq('Soldado Reuter', '¡Están saliendo de las puertas!', 2.4);
+        saySq('Soldado Vogt', '¡Están saliendo de las puertas!', 2.4);
       }, 4000);
     } else if (ph === 3) {
       obj21('IV · Conseguid el Panzerfaust y destruid el blindado de la calle', -20, -364);
@@ -3889,17 +3962,17 @@
         try { if (typeof tn18 === 'function') tn18('square', 500, 480, 0.08, 0.04); } catch (e3) { }
         try { if (typeof feed === 'function') feed('★ Panzerfaust recogido · apuntad al blindado'); } catch (e4) { }
       }, { dur: 1.2, color: 0x9ad06a });
-      spawnTank21(6, -420, 1.5708);
-      saySq('Ametrallador Falk', '¡Blindado en la calle de los almacenes! ¡No tengo nada que le haga cosquillas!', 3.6);
+      spawnTank21(6, -420, 1.5708, 'sokol');
+      saySq('Ametrallador Brauer', '¡Blindado en la calle de los almacenes! ¡No tengo nada que le haga cosquillas!', 3.6);
     } else if (ph === 4) {
-      obj21('V · Cruad la Estación Ferroportuaria', 6, -610);
+      obj21('V · Cruzad la Estación Ferroportuaria', 6, -610);
       var spots4 = [[-40, -516], [-16, -528], [14, -520], [44, -516], [70, -540], [-56, -566], [22, -560], [58, -584], [-24, -600], [40, -616]];
       for (var f = 0; f < spots4.length; f++) {
         spFoe21(f % 4 === 0 ? 'smg' : f === 7 ? 'officer' : 'rifle', spots4[f][0], spots4[f][1], 'p4');
       }
       mgNests21(12, -640, 9.4, 0.2, 'mg4');
-      spawnTank21(66, -586, -1.2);
-      saySq('Sargento Kessler', '¡Playa de vías! ¡Vamos a cruzar por el andén, no por el descampado!', 3.6);
+      spawnTank21(66, -586, -1.2, 'eis');
+      saySq('Sargento Hallmann', '¡Playa de vías! ¡Vamos a cruzar por el andén, no por el descampado!', 3.6);
       setTimeout(function () {
         if (level !== 21 || V.ph !== 4) return;
         radio21('Cuervo 3, blindado en la estación. Si tenéis Panzerfaust, usadlo.', 3.6);
@@ -3916,11 +3989,11 @@
       mgNests21(-2, -760, undefined, 1.2, 'mg5b');
       marker21(-30, -702, '[E] Puesto de mando: recuperar la radio de campaña', 3.6, function () {
         V.radioDone = 1;
-        saySq('Radiotelegrafista Weiss', '¡Radio enlazada con la batería de morteros! Podemos pedir fuego cuando queramos.', 4.0);
+        saySq('Radiotelegrafista Merten', '¡Radio enlazada con la batería de morteros! Podemos pedir fuego cuando queramos.', 4.0);
         try { if (typeof feed === 'function') feed('★ Radio de campaña asegurada'); } catch (e) { }
       }, { dur: 2.0, color: 0x7ad0f0 });
-      saySq('Sargento Kessler', '¡Aquí nos quedamos! ¡Aguantad la posición hasta que la columna cruce el muelle!', 4.0);
-      radio21('A todas las unidades: Veyrn lanza el contraataque sobre el muelle. Resistid y replegaos por la carretera costera.', 5.4);
+      saySq('Sargento Hallmann', '¡Aquí nos quedamos! ¡Aguantad la posición hasta que la columna cruce el muelle!', 4.0);
+      radio21('A todas las unidades: Eisenmark y Volskaya lanzan el contraataque sobre el muelle. Resistid y replegaos por la carretera costera.', 5.4);
     } else if (ph === 6) {
       obj21('VII · Solicitad fuego de morteros y alcanzad la carretera de evacuación', 46, -876);
       var spots6 = [[20, -840], [34, -856], [50, -870], [66, -886], [82, -902], [96, -920], [-14, -856]];
@@ -3930,17 +4003,17 @@
       mgNests21(56, -884, undefined, 1.9, 'mg6');
       var wMortar = marker21(24, -844, '[E] Solicitar fuego de morteros sobre la carretera', 3.8, function () {
         if (V.mortarCd > 0) {
-          try { if (typeof say === 'function') say('La batería recarga. Esperá ' + Math.ceil(V.mortarCd) + ' s.', 2.4); } catch (e) { }
+          try { if (typeof say === 'function') say('La batería recarga. Espera ' + Math.ceil(V.mortarCd) + ' s.', 2.4); } catch (e) { }
           wMortar.done = false;
           if (wMortar.mesh) wMortar.mesh.visible = true;
           return;
         }
         requestMortarFire21(72, -898, 3);
       }, { dur: 0, color: 0xff9a50 });
-      saySq('Sargento Kessler', '¡Carretera costera! ¡Weiss, pedí fuego sobre la curva antes de que nos encierren!', 4.2);
+      saySq('Sargento Hallmann', '¡Carretera costera! ¡Merten, pide fuego sobre la curva antes de que nos encierren!', 4.2);
       setTimeout(function () {
         if (level !== 21 || V.ph !== 6) return;
-        saySq('Cabo Riedl', '¡Vienen por el flanco este! ¡Fuego de supresión!', 3.0);
+        saySq('Cabo Stein', '¡Vienen por el flanco este! ¡Fuego de supresión!', 3.0);
       }, 8000);
     } else {
       obj21('VIII · ¡AL CAMIÓN! Corred hacia el último muelle', 112, -962);
@@ -3948,19 +4021,19 @@
       for (var k = 0; k < spots7.length; k++) {
         spFoe21(k === 3 ? 'smg' : 'rifle', spots7[k][0], spots7[k][1], 'p7');
       }
-      saySq('Sargento Kessler', '¡No os detengáis por nada del mundo! ¡Al camión, corred!', 3.4);
+      saySq('Sargento Hallmann', '¡No os detengáis por nada del mundo! ¡Al camión, corred!', 3.4);
       setTimeout(function () {
         if (level !== 21 || V.ph !== 7) return;
         try {
           if (V.sq[3]) { downAlly21(V.sq[3]); }
-          saySq('Sargento Kessler', '¡Roth ha caído! ¡Lo cargamos en el camión, no lo dejamos!', 3.6);
+          saySq('Sargento Hallmann', '¡Lenk ha caído! ¡Lo cargamos en el camión, no lo dejamos!', 3.6);
           if (typeof burst === 'function') burst(cam.position.x + 6, 1.5, cam.position.z - 6, 0xff8020, 14, 0.7, 8);
           if (typeof shake !== 'undefined') shake = Math.max(shake || 0, 1.4);
         } catch (e) { }
       }, 9000);
       setTimeout(function () {
         if (level !== 21 || V.ph !== 7) return;
-        saySq('Sargento Kessler', '¡El camión está en el muelle! ¡Últimos metros!', 3.0);
+        saySq('Sargento Hallmann', '¡El camión está en el muelle! ¡Últimos metros!', 3.0);
       }, 18000);
     }
     try { if (typeof VERESK_HUD !== 'undefined') { } } catch (e) { }
@@ -4054,12 +4127,12 @@
         V.ev.wave2 = 1;
         var spots = [[-6, -700], [26, -700], [14, -812], [-2, -812]];
         for (var w = 0; w < spots.length; w++) spFoe21(w % 2 ? 'smg' : 'rifle', spots[w][0], spots[w][1], 'p5b');
-        saySq('Sargento Kessler', '¡Segunda oleada por los flancos! ¡Falk, fuego de supresión!', 3.4);
+        saySq('Sargento Hallmann', '¡Segunda oleada por los flancos! ¡Brauer, fuego de supresión!', 3.4);
       } else if (!V.ev.wave3 && V.holdT > V.holdGoal * 0.75) {
         V.ev.wave3 = 1;
         var sp2 = [[10, -816], [0, -820], [20, -812]];
         for (var w2 = 0; w2 < sp2.length; w2++) spFoe21('smg', sp2[w2][0], sp2[w2][1], 'p5c');
-        saySq('Sargento Kessler', '¡Última oleada! ¡Aguantad, ya están cruzando el muelle!', 3.6);
+        saySq('Sargento Hallmann', '¡Última oleada! ¡Aguantad, ya están cruzando el muelle!', 3.6);
       }
     } else if (V.ph === 6) {
       if (V.mortarUsed && pp.z < -828) go21(7);
@@ -4096,7 +4169,7 @@
     try { if (typeof boom === 'function') boom(new T.Vector3(X21 + 118, 3, -940)); } catch (e2) { }
     try {
       if (typeof feed === 'function') feed('★ El camión arranca. Varesk queda atrás.');
-      if (typeof talk === 'function') talk([['Sargento Kessler', '¡Arriba! ¡Todos al camión! ¡No miramos atrás!', 3.4]]);
+      if (typeof talk === 'function') talk([['Sargento Hallmann', '¡Arriba! ¡Todos al camión! ¡No miramos atrás!', 3.4]]);
     } catch (e3) { }
     try { if (window.AUDIO_VGAI) window.AUDIO_VGAI.playEvent('truck_engine', { vol: 0.7 }); } catch (e4) { }
     /* el camión acelera por el muelle */
@@ -4115,12 +4188,12 @@
     if (tx) {
       tx.innerHTML =
         '<b style="font-size:19px;color:#e0b050">OBJETIVO CUMPLIDO: EVACUACIÓN PARCIAL</b><br><br>' +
-        '• Bajas causadas a Veyrn: <b>' + st.kills + '</b><br>' +
+        '• Bajas causadas a Eisenmark y Volskaya: <b>' + st.kills + '</b><br>' +
         '• Compañeros perdidos: <b>' + st.lost + '</b> · reanimados: <b>' + st.saved + '</b><br>' +
         '• Blindado neutralizado: <b>' + (st.tankDown || !st.tank || !st.tank.alive ? 'Sí' : 'No') + '</b><br>' +
         '• Apoyo de morteros: <b>' + (st.mortarUsed ? 'Solicitado' : 'No solicitado') + '</b><br>' +
         '• Tiempo de operación: <b>' + mins + ' min</b><br><br>' +
-        '<i>«El camión acelera por el muelle. Las dos lunas siguen sobre Varesk, y el puerto continúa en manos de Veyrn.»</i><br><br>' +
+        '<i>«El camión acelera por el muelle. Las dos lunas siguen sobre Varesk, y el puerto sigue cercado por Eisenmark y Volskaya, pero la columna de Veyrn llegó al muelle.»</i><br><br>' +
         '<b style="font-size:20px;color:#e0b050">PUNTUACIÓN: ' + (typeof score !== 'undefined' ? score : 0) + '</b>';
     }
     try { localStorage.setItem('doslunas21', '1'); } catch (e3) { }
@@ -4180,7 +4253,7 @@
     try {
       if (typeof refill === 'function') refill(0);
       if (P && P.weapons) {
-        Object.assign(P.weapons.rifle, { mag: 5, max: 5, reserve: 45, cd: 0.52, dmg: 46, reload: 2.1, fov: 4, n: 'Fusil Eisenmark M11' });
+        Object.assign(P.weapons.rifle, { mag: 5, max: 5, reserve: 45, cd: 0.52, dmg: 46, reload: 2.1, fov: 4, n: 'Fusil Veyrn V98' });
         Object.assign(P.weapons.revolver, { mag: 8, max: 8, reserve: 32, cd: 0.30, dmg: 36, reload: 1.9, fov: 4 });
         Object.assign(P.weapons.smg, { mag: 32, max: 32, reserve: 96, cd: 0.085, dmg: 18, reload: 2.1, fov: 1 });
         P.cur = 'rifle';
@@ -4218,7 +4291,7 @@
     aerialEvent21();
     try {
       if (typeof say === 'function') say('VARESK · 1922 · OPERACIÓN LAS DOS LUNAS', 5.0);
-      if (typeof talk === 'function') talk([['Sargento Kessler', 'Escuadra, esto es el último muelle. Si perdemos el puerto, perdemos la isla.', 4.4]]);
+      if (typeof talk === 'function') talk([['Sargento Hallmann', 'Escuadra, esto es el último muelle. Si perdemos el puerto, perdemos la isla.', 4.4]]);
     } catch (e14) { }
     try { if (typeof DOORS_VGAI !== 'undefined' && window.DOORS_VGAI.ensureDoorsForLevel) window.DOORS_VGAI.ensureDoorsForLevel(21); } catch (e15) { }
     try { if (typeof document !== 'undefined') document.title = 'AETHRION 1922 · Las Dos Lunas — El Último Muelle'; } catch (e16) { }
@@ -4305,7 +4378,7 @@
             for (var i = 0; i < V.sq.length; i++) { if (V.sq[i] && V.sq[i].g && V.sq[i].g.visible) { tot++; if (V.sq[i].down17) down++; } }
             if (tot) {
               el.style.display = 'block';
-              el.innerHTML = 'ESCUADRA KESSLER <b>' + tot + '</b>' +
+              el.innerHTML = 'ESCUADRA HALLMANN <b>' + tot + '</b>' +
                 (down ? ' · <b style="color:#ff8a6a">' + down + ' HERIDO' + (down > 1 ? 'S' : '') + '</b>' : '') +
                 (V.ph === 5 ? ' · DEFENSA ' + Math.max(0, Math.round(V.holdGoal - V.holdT)) + ' s' : '') +
                 (V.mortarCd > 0 ? ' · MORTEROS ' + Math.ceil(V.mortarCd) + ' s' : '');
@@ -4318,7 +4391,7 @@
             var w = P.weapons[P.cur];
             var am = document.getElementById('ammo');
             if (am && w) {
-              var nm = { rifle: 'FUSIL EISENMARK M11', smg: 'SUBFUSIL V-22', revolver: 'PISTOLA DE OFICIAL' }[P.cur] || '';
+              var nm = { rifle: 'FUSIL VEYRN V98', smg: 'SUBFUSIL STURM V22', revolver: 'PISTOLA V-08' }[P.cur] || '';
               am.textContent = (P.pzfOn && P.pzf > 0 ? 'PANZERFAUST · LISTO (FUEGO)' :
                 nm + (P.rel > 0 ? ' · RECARGANDO' : ' · ' + w.mag + ' / ' + w.reserve)) +
                 ' · GRANADAS ' + P.grenades;
