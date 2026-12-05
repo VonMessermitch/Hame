@@ -407,6 +407,10 @@ E.sub('frame', dt => {
   if ((level !== 11 && !(window.LAB50 && LAB50.on))) return;
   if (L11.built && (!S.parked || !S.list.length || !S.list[0].v.g.parent || !S.list[0].v.on)) { try { park(); } catch (e) { E.err.n++; E.err.last = 'blindados.repark: ' + e.message; } }
   animAll(dt, true);
+  /* dotación: al destruirse el blindado sale por la escotilla y pelea a pie unos segundos */
+  for (const h of S.list) { if (h.v.alive === false && !h.bailed) { h.bailed = 1; try { bailOut(h); } catch (e) { E.err.n++; E.err.last = 'blindados.bail: ' + e.message; } } }
+  for (const c of BAIL) { c.t += dt; for (const n of c.n) { if (c.t > 7 && n.act === 'run') { n.act = 'aim'; n.tgt = null; } } if (c.t > 25) { for (const n of c.n) { const i = NPC11.indexOf(n); if (i >= 0) NPC11.splice(i, 1); if (n.g.parent) n.g.parent.remove(n.g); } c.dead = 1; } }
+  for (let i = BAIL.length - 1; i >= 0; i--) if (BAIL[i].dead) BAIL.splice(i, 1);
   S.cullT -= dt; const cull = S.cullT <= 0; if (cull) S.cullT = .5;
   for (const h of S.list) { const v = h.v; if (cull) { const far = HY(v.g.position.x - cam.position.x, v.g.position.z - cam.position.z) > 95; v.g.visible = !far; } if (v.g.visible) crewUpd(v, dt); else for (const c of v.eis.crew) c.m.visible = false; }
   if (cull) { const far = S.list.length && HY(S.list[0].v.g.position.x - cam.position.x, S.list[0].v.g.position.z - cam.position.z) > 110; for (const m of S.cards) m.visible = !far; if (BL.g) BL.g.visible = HY(BL.x - cam.position.x, BL.z - cam.position.z) < 140; }
@@ -421,9 +425,16 @@ E.sub('frame', dt => {
 { const _in = interact; interact = function () { if ((level === 11 || (window.LAB50 && LAB50.on)) && playing && !L9.cine) { if (P.veh && P.veh.kind === 'eis') { exit(); return; } if (!P.veh && S.near && canBoard() && nearBoard()) { board(S.near); return; } } return _in.apply(this, arguments); }; }
 { const _fi = fire; fire = function () { if ((level === 11 || (window.LAB50 && LAB50.on)) && playing && P.veh && P.veh.kind === 'eis') { eisFire(); return; } return _fi.apply(this, arguments); }; }
 
+const BAIL = [];
+function bailOut(h) {
+  const T_ = E.mod.tropas; if (!T_ || !T_.make) return; const g = h.v.g.position, n = [];
+  const cnt = h.id === 'E1' ? 2 : 3, pl = P.g.position;
+  for (let i = 0; i < cnt; i++) { const a = h.v.g.rotation.y + Math.PI / 2 + i * .9, m = T_.make(i === 0 ? 'panzerfahrer' : 'linie', { x: g.x + Math.sin(a) * 2.6, z: g.z + Math.cos(a) * 2.6, ry: a }); if (!m) continue; m.lv = level; m.keep = 1; const dx = pl.x - g.x, dz = pl.z - g.z, d = HY(dx, dz) || 1; m.act = 'run'; m.sp = 4.5; m.tgt = [g.x + Math.sin(a) * 9 + dx / d * 6, g.z + Math.cos(a) * 9 + dz / d * 6]; n.push(m); if (window.LAB50 && level !== 11) LAB50.npcs.push(m); }
+  BAIL.push({ n, t: 0 }); try { if (typeof feed === 'function') feed('★ La dotación abandona el ' + h.id); } catch (e) {}
+}
 /* ------------------------------------------------------------------ API */
 E.mod.blindados = {
-  v: 1, ids: ['E1', 'E2', 'E3', 'E4'], FICHA, CLS, GATES, make, park, board, exit, fire: eisFire, shell: fireShell, circuit, blanco, on, eis32,
+  v: 1, bail: h => bailOut(h), bailed: () => BAIL.length, ids: ['E1', 'E2', 'E3', 'E4'], FICHA, CLS, GATES, make, park, board, exit, fire: eisFire, shell: fireShell, circuit, blanco, on, eis32,
   ficha: id => FICHA[String(id).toUpperCase()] || null, list: () => S.list, driving: () => S.drv, state: S,
   nearest: r => { let b = null, bd = r || 25; for (const h of S.list) { const d = HY(h.v.g.position.x - P.g.position.x, h.v.g.position.z - P.g.position.z); if (d < bd) { bd = d; b = h; } } return b; },
   works: () => S.list.filter(h => DRIVABLE[h.id]).map(h => ({ x: h.v.g.position.x, z: h.v.g.position.z, r: h.v.spec.hd + 2, dur: .4, lbl: 'Subir al ' + FICHA[h.id].de, fn: () => board(h) })),

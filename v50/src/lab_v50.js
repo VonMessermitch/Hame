@@ -68,13 +68,36 @@ L.report = function () {
     const r = _u.apply(this, arguments);
     if (L.on && level !== 11 && playing) safe('frame', () => {
       for (const n of L.npcs) { if (n._lt === n.t) { n.lv = level; if (typeof npcAnim11 === 'function' && n.g.visible) { const p = n.g.position; if (n.tgt) { const dx = n.tgt[0] - p.x, dz = n.tgt[1] - p.z, d = HY(dx, dz); if (d > .3) { p.x += dx / d * n.sp * dt; p.z += dz / d * n.sp * dt; n.g.rotation.y = Math.atan2(dx, dz); } } npcAnim11(n, dt); } } n._lt = n.t; }
-      E.emit('frame', dt); const K = M('caballos'); if (K && K.ready !== false && !K.ready) { K.ready = true; K.tick(dt); K.ready = false; } else if (K) K.tick(dt);
+      E.emit('frame', dt); const K = M('caballos'); if (K) { if (!K.ready) { K.ready = true; try { K.tick(dt); } finally { K.ready = false; } } else K.tick(dt); }
       brainTick(dt);
     });
     return r;
   };
 })();
 E.sub('reset', () => { L.made.length = 0; L.npcs.length = 0; if (level === 11 || L.lvl !== level) L.on = false; });
+
+
+/* ------------------------------------------------------------------ peso del jugador (todos los niveles)
+   kg del equipo = armas + munición + granadas; penaliza la velocidad hasta -15 % (se reduce el desplazamiento horizontal del cuadro) y se muestra en el HUD. */
+const PL = L.carga = { kg: 0, pen: 0, on: true };
+const WKG = { rifle: 4.2, smg: 4.0, revolver: 1.1, sword: 1.2, mg: 0 };
+PL.calc = function () { let kg = 6.5; try { for (const k in P.weapons) { const w = P.weapons[k]; if (!w) continue; kg += (WKG[k] != null ? WKG[k] : 2.5) * (typeof L11 !== 'undefined' && level === 11 && L11.arm && L11.arm.indexOf(k) < 0 ? 0 : 1) + ((w.mag || 0) + (w.reserve || 0)) * .012; } kg += (P.grenades || 0) * .6; } catch (e) {} PL.kg = Math.round(kg * 10) / 10; PL.pen = Math.min(.15, Math.max(0, (kg - 9) / 16 * .15)); return PL; };
+(function () {
+  if (typeof update !== 'function') return; const _u = update; let ox = 0, oz = 0, t = 0, hud = null;
+  update = function (dt) {
+    const p = P.g.position; ox = p.x; oz = p.z; const r = _u.apply(this, arguments); if (L.squad.npcs.length && playing) safe('squad', () => L.squadTick(dt));
+    if (PL.on && playing && !P.veh && !P.mg && !(typeof L9 !== 'undefined' && L9.cine)) { t -= dt; if (t <= 0) { t = .5; PL.calc(); if (!hud && document.getElementById('ammo')) { hud = document.createElement('div'); hud.id = 'carga50'; hud.style.cssText = 'position:fixed;left:50%;bottom:4px;transform:translateX(-50%);font:11px sans-serif;color:#d9cfa8;z-index:20;pointer-events:none;opacity:.85'; document.body.appendChild(hud); } if (hud) hud.textContent = 'CARGA ' + PL.kg + ' kg' + (PL.pen > .005 ? ' · velocidad -' + Math.round(PL.pen * 100) + ' %' : ''); }
+      if (PL.pen > 0 && p.y < 1 && Math.abs(p.x - ox) + Math.abs(p.z - oz) < 3) { p.x -= (p.x - ox) * PL.pen; p.z -= (p.z - oz) * PL.pen; } }
+    return r;
+  };
+})();
+
+
+/* ------------------------------------------------------------------ escuadra de prueba + órdenes con nombre alemán (cualquier nivel) */
+const ORD = { halten: ['MANTENER', 'Halten!'], stellung: ['CUBRIR', 'Stellung beziehen'], sturm: ['ASALTAR', 'Sturmangriff'], sammeln: ['SEGUIR', 'Sammeln'] };
+L.squad = { npcs: [], order: 'sammeln' };
+L.order = function (k) { const S = L.squad; if (!ORD[k]) return false; S.order = k; const pp = P.g.position; S.npcs.forEach((n, i) => { n.lv = level; const o = ORD[k]; if (k === 'halten') { n.tgt = null; n.act = 'idle'; } else if (k === 'stellung') { n.tgt = [pp.x + (i - 1.5) * 3 - Math.sin(yaw) * 6, pp.z - Math.cos(yaw) * 6]; n.act = 'crouch'; } else if (k === 'sturm') { n.tgt = [pp.x - Math.sin(yaw) * 28 + (i - 1.5) * 2.5, pp.z - Math.cos(yaw) * 28]; n.act = 'run'; n.sp = 5; } else { n.act = 'march'; n.sp = 3.2; } }); toast(ORD[k][1] + ' (' + ORD[k][0] + ')'); L.learned.tropas = true; return true; };
+L.squadTick = function (dt) { const S = L.squad; if (!S.npcs.length) return; S._t = (S._t || 0) - dt; if (S._t > 0) return; S._t = .6; const pp = P.g.position; S.npcs.forEach((n, i) => { if (S.order === 'sammeln') { n.tgt = [pp.x + (i - 1.5) * 2.4 + Math.sin(yaw) * 3, pp.z + 3 + (i % 2) * 1.5 + Math.cos(yaw) * 3]; if (HY(n.g.position.x - pp.x, n.g.position.z - pp.z) < 4) { n.act = 'idle'; } else n.act = 'march'; } else if (S.order === 'sturm' && n.tgt && HY(n.g.position.x - n.tgt[0], n.g.position.z - n.tgt[1]) < 1.5) { n.act = 'aim'; } else if (S.order === 'stellung' && n.tgt && HY(n.g.position.x - n.tgt[0], n.g.position.z - n.tgt[1]) < 1.2) n.act = 'crouch'; }); };
 
 /* ------------------------------------------------------------------ soldados de facción (reutiliza npc11 + vestidores) */
 function npcAt(x, z, o) { const n = npc11(x, z, Object.assign({ name: 'Soldado', act: 'idle', f: o.ry || 0 }, o.npc || {})); n.lv = level; n.keep = 1; n.lab = 1; n.g.rotation.y = o.ry || 0; L.npcs.push(n); return n; }
@@ -105,7 +128,7 @@ L.build = function () {
       L.reg({ id: 'caballo:' + coat, nombre: 'Caballo ' + nm, cat: 'monturas', desc: 'mkHorse con ciclos idle/paso/trote/galope; se monta con USAR', learn: 'caballos', tris: 3000, spawn: (x, z, o) => { const h = K.horse(x, z, { coat, ry: o.ry || 0, rider: o.rider, idles: ['graze', 'shake', 'stamp'] }); if (!h) return null; if (o.gait) h.vSet = K.speeds[o.gait] || 0; if (level !== 11) L.on = true; return { g: h.g, horse: h, remove() { scene.remove(h.g); const i = K.free.indexOf(h); if (i >= 0) K.free.splice(i, 1); const j = K.horses.indexOf(h); if (j >= 0) K.horses.splice(j, 1); } }; } });
     for (const r of ['reiter', 'dragoner', 'aufklaerer', 'schwer'])
       L.reg({ id: 'jinete:' + r, nombre: 'Jinete ' + r, cat: 'monturas', desc: 'caballo con jinete congelado salvo brazos', learn: 'caballos', tris: 4500, spawn: (x, z, o) => { const h = K.horse(x, z, { coat: 'bay', ry: o.ry || 0, rider: r }); if (!h) return null; h.vSet = K.speeds.walk; if (level !== 11) L.on = true; return { g: h.g, horse: h, remove() { scene.remove(h.g); const i = K.free.indexOf(h); if (i >= 0) K.free.splice(i, 1); const j = K.horses.indexOf(h); if (j >= 0) K.horses.splice(j, 1); } }; } });
-    L.reg({ id: 'draco:practica', nombre: 'Draco de práctica', cat: 'monturas', desc: 'draco con 3 zonas de impacto; vuela una curva de 8 sobre el campamento (solo ahí)', learn: 'antiaerea', ok: () => true, tris: 8000, draws: 8, spawn: () => { const d = K.practiceDraco({ auto: true, short: true, start: true }); return d ? { g: d.A && d.A.root, remove() { try { K.practiceDraco({ auto: false }); } catch (e) {} } } : null; } });
+    L.reg({ id: 'draco:practica', nombre: 'Draco de práctica', cat: 'monturas', desc: 'draco con 3 zonas de impacto que vuela pasadas sobre el punto elegido (cualquier nivel); dispará con una MG o antiaérea', learn: 'antiaerea', tris: 8000, draws: 8, spawn: (x, z) => { if (level !== 11) L.on = true; const prev = K.draco; const d = K.practiceDraco({ fresh: true, auto: false, short: level !== 11, post: [x, z], start: true }); if (!d) return null; d.run = true; d.cd = 3; if (prev && prev !== d) { try { prev.stop && prev.stop(); } catch (e) {} } return { g: d.A && d.A.root, remove() { try { d.run = false; d.dispose && d.dispose(); } catch (e) {} if (K.draco === d) K.draco = null; } }; } });
   }
   /* ---- armas y puestos ---- */
   L.reg({ id: 'mg08', nombre: 'MG 08 Maxim', de: 'Maschinengewehr 08', cat: 'armas', desc: 'ametralladora en pedestal con escudo; USAR para montar', learn: 'mg', tris: 2500,
@@ -153,6 +176,9 @@ L.build = function () {
     L.reg({ id: 'ordenes:aleman', nombre: 'Órdenes con nombre alemán', cat: 'mecanicas', desc: 'MANTENER (Halten!) · CUBRIR (Stellung beziehen) · ASALTAR (Sturmangriff) · SEGUIR (Sammeln)', learn: 'tropas', noPieza: true, demo: () => { toast(HU.orders.list.map(o => o[0] || o.k || o).join(' · ')); safe('ord', () => HU.orders.open()); return {}; } });
     L.reg({ id: 'veteranía:+1', nombre: 'Veteranía · +1 baja', cat: 'mecanicas', desc: 'suma una baja al contador de veteranía (rango sube cada 3)', noPieza: true, demo: () => { HU.vet.add(1); toast('Veteranía: rango ' + HU.vet.rank()); return {}; } });
   }
+  L.reg({ id: 'ordenes:escuadra', nombre: 'Escuadra de prueba (4 soldados)', cat: 'mecanicas', desc: 'cuatro soldados de Eisenmark a tus órdenes; usá los botones Halten / Stellung / Sturm / Sammeln', learn: 'tropas', noPieza: true,
+    spawn: (x, z, o) => { if (!T_) return null; const S = L.squad; const made = [0, 1, 2, 3].map(i => { const n = T_.make(i === 3 ? 'panzerabwehr' : 'linie', { x: x + (i - 1.5) * 2.2, z, ry: o.ry || 0 }); n.lv = level; n.sp = 3; if (level !== 11 && L.npcs.indexOf(n) < 0) L.npcs.push(n); return n; }); S.npcs.push(...made); L.order('sammeln'); return { g: made[0].g, remove() { for (const n of made) { const k = S.npcs.indexOf(n); if (k >= 0) S.npcs.splice(k, 1); const i = NPC11.indexOf(n); if (i >= 0) NPC11.splice(i, 1); const j = L.npcs.indexOf(n); if (j >= 0) L.npcs.splice(j, 1); if (n.g.parent) n.g.parent.remove(n.g); } } }; } });
+  for (const k of Object.keys(ORD)) L.reg({ id: 'orden:' + k, nombre: ORD[k][0] + ' · ' + ORD[k][1], cat: 'mecanicas', desc: 'orden con nombre alemán a la escuadra de prueba', learn: 'tropas', noPieza: true, demo: () => { if (!L.squad.npcs.length) L.demo('ordenes:escuadra'); L.order(k); return {}; } });
   L.reg({ id: 'hud:oleada', nombre: 'Aviso de oleada', cat: 'mecanicas', desc: 'barra superior con cuenta regresiva (hud.aviso)', noPieza: true, demo: () => { if (HU) HU.aviso('OLEADA · Pasada por el norte', 8); return {}; } });
   /* ---- cerebro Aethrion ---- */
   L.reg({ id: 'ia:soldado', nombre: 'Soldado de prueba con cerebro', cat: 'ia', desc: 'enemigo real (AI33 + BRAIN50) a 25 m; el panel muestra miedo, moral y dudas', learn: 'ia', noPieza: true,

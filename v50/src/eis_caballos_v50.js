@@ -351,11 +351,39 @@ function squadUpd(S, dt) {
   }
   for (const a of ag) agStep(a, dt);
 }
+/* ---------------------------------------------------------------- establo original transitable (v50.13)
+   build11 lo dejaba como pared de 18 m + techo con una caja de colisión de 7x18 (no se podía entrar). Se quita la pared y la caja, se
+   levanta una pared este con puerta de dos hojas (USAR), pared de fondo, pesebres y heno adentro. */
+const STB = { door: null, open: false, ob: [] };
+function buildStableShell() {
+  const x0 = X - 97, zc = -10; let w = null; scene.updateMatrixWorld(true);
+  for (const o of scene.children) { if (!o.isMesh || !o.geometry) continue; const b = new T.Box3().setFromObject(o), c = b.getCenter(new T.Vector3()), sz = b.getSize(new T.Vector3()); if (Math.abs(c.x - x0) < .3 && Math.abs(c.z - zc) < .6 && sz.z > 17 && sz.z < 19 && sz.x < .5) { w = o; break; } }
+  if (!w) return false; scene.remove(w);
+  for (let i = obstB.length - 1; i >= 0; i--) { const o = obstB[i]; if (Math.abs(o.x - (X - 100)) < .6 && Math.abs(o.z - zc) < .6 && o.hd > 8 && o.hw > 3) obstB.splice(i, 1); }
+  const q = PB(), WD = 0x6a4228, g = new T.Group();
+  for (const [zz, hd] of [[-15.2, 3.8], [-4.8, 3.8]]) { pBox(q, .3, 2.6, hd * 2, WD, 0, 1.3, zz); obstB.push({ x: x0, z: zz, hw: .2, hd, h: 2.6 }); }
+  pBox(q, .3, .7, 2.6, WD, 0, 2.25, zc); pBox(q, .3, 2.6, 18, WD, -14.2, 1.3, zc); obstB.push({ x: x0 - 14.2, z: zc, hw: .2, hd: 9, h: 2.6 });
+  for (let i = 0; i < 6; i++) { const z = -17.5 + i * 3.1; pBox(q, .7, .5, 2.2, 0x5a4026, -13.2, .25, z); pBox(q, .6, .06, 2.0, 0xb8a050, -13.2, .52, z); obstB.push({ x: x0 - 13.2, z, hw: .4, hd: 1.15, h: .5 }); pBox(q, .08, 1.0, .08, 0x4a3020, -12.6, .5, z + 1.55); }
+  const m = pbMesh(q, g, VCV); g.position.set(x0 - 0, 0, 0); g.position.x = X - X + x0; scene.add(g);
+  /* hojas de la puerta (pivotes en los postes) */
+  const mk = s => { const p = new T.Group(), qq = PB(); pBox(qq, .12, 2.1, .85, 0x7a5030, 0, 1.05, s * .43); pBox(qq, .14, .08, .85, 0x2a2a28, 0, 1.6, s * .43); pbMesh(qq, p, VCV); p.position.set(x0, 0, zc + s * .86); scene.add(p); return p; };
+  STB.door = [mk(-1), mk(1)]; STB.ob = [{ x: x0, z: zc - .45, hw: .12, hd: .45, h: 2.1 }, { x: x0, z: zc + .45, hw: .12, hd: .45, h: 2.1 }]; for (const o of STB.ob) obstB.push(o);
+  return true;
+}
+function stableDoor(open) {
+  if (!STB.door || STB.open === open) return; STB.open = open;
+  STB.door[0].rotation.y = open ? -1.55 : 0; STB.door[1].rotation.y = open ? 1.55 : 0;
+  for (const o of STB.ob) { const i = obstB.indexOf(o); if (open && i >= 0) obstB.splice(i, 1); else if (!open && i < 0) obstB.push(o); }
+  try { sn('neigh', X - 97, -10, .3); } catch (e) { }
+}
+{ const _w = works11; works11 = function () { const W = _w.apply(this, arguments); if (lv11() && STB.door && typeof L9 !== 'undefined' && !L9.cine) W.push({ x: X - 97, z: -10, r: 3.2, dur: .4, lbl: STB.open ? 'Cerrar la puerta del establo' : 'Abrir la puerta del establo', fn: () => stableDoor(!STB.open) }); return W; }; }
+E.sub('reset', () => { STB.door = null; STB.open = false; STB.ob = []; });
 /* ---------------------------------------------------------------- caballos del Reiterhof (establos + bebedero) */
 function buildStable() {
   /* oculta los mkHorse9 originales de build11 (se reemplazan por los nuevos) */
-  try { if (L11.horse) L11.horse.g.visible = false; for (const c of scene.children) if (c.isGroup && Math.abs(c.position.x - (X - 98)) < .1 && (Math.abs(c.position.z + 24) < .1 || Math.abs(c.position.z + 28) < .1) && Math.abs(c.rotation.y - 1.5708) < .01) c.visible = false; } catch (e) { }
+  try { if (L11.horse) { scene.remove(L11.horse.g); L11.horse.g.visible = false; L11.horse = null; } for (const c of [...scene.children]) if (c.isGroup && Math.abs(c.position.x - (X - 98)) < .1 && (Math.abs(c.position.z + 24) < .1 || Math.abs(c.position.z + 28) < .1) && Math.abs(c.rotation.y - 1.5708) < .01) { scene.remove(c); } } catch (e) { }
   const sp = [['bay', X - 100, -22, 0, ['graze', 'stamp', 'shake', 'neigh']], ['dark', X - 98.2, -26, 1.5708, ['drink', 'drink', 'shake', 'stamp']], ['grey', X - 98.2, -30, 1.5708, ['graze', 'neigh', 'shake']]];
+  try { buildStableShell(); } catch (e) { E.err.n++; E.err.last = 'establo: ' + e.message; }
   M.stable = sp.map(([c, x, z, ry, ai], i) => { const h = mkHorseE(c, { name: 'Stallpferd ' + (i + 1), blaze: i === 1, socks: i === 0 }); h.g.position.set(x, 0, z); h.g.rotation.y = ry; scene.add(h.g); h.autoIdle = ai; h.mountable = true; h.ob = { x, z, r: .95 }; obst.push(h.ob); h.aiT = 2 + i * 2.5; return h; });
   { const q = PB(); pBox(q, .6, .5, 2.4, 0x5a4026, 0, .25, 0); pBox(q, .5, .04, 2.2, 0x3a5a6a, 0, .46, 0); pBox(q, .08, .6, .08, 0x4a3020, .26, .3, 1.1); pBox(q, .08, .6, .08, 0x4a3020, -.26, .3, 1.1); pBox(q, .08, .6, .08, 0x4a3020, .26, .3, -1.1); pBox(q, .08, .6, .08, 0x4a3020, -.26, .3, -1.1); const m = pbMesh(q, null, VCM); m.position.set(X - 95.7, 0, -26); scene.add(m); obst.push({ x: X - 95.7, z: -26, r: .8 }); M.trough = m; }
   /* heno suelto junto al bebedero */
@@ -465,7 +493,7 @@ function dirName(dx, dz) { const a = Math.atan2(dx, -dz) * 180 / PI; return a > 
 function catmull(pts, n) { const o = []; for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)]; for (let k = 0; k < n; k++) { const t = k / n, t2 = t * t, t3 = t2 * t; o.push([0, 1, 2].map(c => .5 * ((2 * p1[c]) + (-p0[c] + p2[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2 + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t3))); } } o.push(pts[pts.length - 1].slice()); return o; }
 M.practiceDraco = function (o) {
   o = o || {}; if (M.draco && !o.fresh) { Object.assign(M.draco.opt, o); if (o.auto != null) M.draco.auto = o.auto; if (o.start) M.draco.begin(o.passes); return M.draco; }
-  const A = mkDracoP(), d = { A, opt: o, st: 'away', t: 0, pass: 0, hits: 0, passHits: 0, kills: 0, falls: 0, auto: o.auto !== false, gap: o.gap != null ? o.gap : 8, maxPass: o.passes || 0, ann: false, flap: 0, fp: 0, wd: [0, 0], roll: 0, pitch: 0, hdg: 0, v: 38, s: 0, path: null, post: POST(), onHit: o.hits || null, on: o.on || null, zones: [], smokeT: 0, near: false, cd: 6 };
+  const A = mkDracoP(), d = { A, opt: o, st: 'away', t: 0, pass: 0, hits: 0, passHits: 0, kills: 0, falls: 0, auto: o.auto !== false, gap: o.gap != null ? o.gap : 8, maxPass: o.passes || 0, ann: false, flap: 0, fp: 0, wd: [0, 0], roll: 0, pitch: 0, hdg: 0, v: 38, s: 0, path: null, post: o.post || POST(), onHit: o.hits || null, on: o.on || null, zones: [], smokeT: 0, near: false, cd: 6 };
   A.root.visible = false;
   const zone = (name, node, r, hp, fn) => { const z = { name, node, r, hp, max: hp, x: 0, y: 0, z: 0, fn, y0: 0, y1: 0 }; d.zones.push(z); return z; };
   zone('cuello', A.neckN, 1.9, 90); zone('ala izquierda', A.W[1].el, 2.6, A.W[1].max); zone('ala derecha', A.W[0].el, 2.6, A.W[0].max); zone('cuerpo', A.bodyN, 2.4, 260);

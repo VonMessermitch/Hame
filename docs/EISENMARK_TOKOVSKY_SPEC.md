@@ -337,6 +337,16 @@ Prueba de integración (agente de misión): recorrido completo con todas las est
 - **Medido** (SwiftShader, sin shadows): llamadas de dibujo por sector, antes → después: spawn 768 → 711; Ehrenhof 250 → 250; Offiziersschule 298 → 280; Panzerpark 188 → 188; picadero 231 → 231; MG 298 → 298; polígono 1274 → 857; norte 191 → 167. El costo restante es de soldados (≈ 70 mallas cada uno).
 - **Pendientes honestos**: frases sin voz («¡Pasada por el norte!», «¡Carga!»: requieren Kokoro); establos originales siguen siendo una caja sólida sin puerta (los caballos están afuera); ventanas de edificios nuevos decorativas; los kg de `GEAR50` afectan a los soldados (LOCO2) en todos los niveles pero no a la velocidad del jugador; los caballos viejos de `build11` se ocultan todavía por posición; dotación de blindados que baje a pelear no se tocó; prueba en dispositivo (Moto G84) no realizada; `draken` con una persona real sigue sin medirse.
 
+### Ronda 2 (v50.14)
+- Voces: 83 líneas nuevas (Kokoro, 32 kbps, `v50/data/voces_eis_extra_v50.js`, ≈1,7 MB base64; incluidas por `build_v50.py`; mp3 en `assets/voz/eis/eis_x*/y*/z*`). Cubren las líneas de las fases I–VIII, «¡Pasada por el norte/sur/este/oeste!», «¡Carga!», correcciones del mortero y el selector de color. Sin voz quedan solo textos de ayuda de pantalla («mantén FUEGO…», «CUBRIR») y bromas situacionales que no se dispararon en la prueba.
+- Establo original: pared este con puerta de dos hojas (USAR), pared de fondo, 6 pesebres con heno; se puede entrar y llegar al fondo. Caballos viejos de build11 eliminados de la escena (ya no se ocultan).
+- `#ex11` conserva el ejercicio en `sessionStorage` tras recargar.
+- Peso del jugador: kg del equipo (armas, munición, granadas) → −0…15 % de velocidad (se descuenta del desplazamiento horizontal del cuadro; la aceleración no se tocó) y línea «CARGA x kg» en el HUD, en todos los niveles.
+- Dotación de blindados: al destruirse sale por la escotilla y corre/apunta 25 s (`blindados.bail`), dentro y fuera del campamento.
+- Draco de práctica y escuadra con órdenes (`orden:halten|stellung|sturm|sammeln`) desde `LAB50` en cualquier nivel.
+- Alcance BFS (rejilla 1 m, `obstB`+`obst`, radio 0,6) desde el spawn a los 14 destinos: todos alcanzables. Las 5 caminatas fallidas eran de mi algoritmo en línea recta, no del nivel.
+- Pendiente: ventanas de HQ/Kasernen siguen decorativas; Conquista no se re-ejecutó en esta ronda; caminata a pie con capturas del interior del establo solo parcial.
+
 ## 10. Reparto por agente
 
 | Agente | Archivo | Entrega | Depende de |

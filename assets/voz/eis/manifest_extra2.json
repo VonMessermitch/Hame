@@ -1,0 +1,23 @@
+{
+ "eis_y000": {
+  "archivo": "eis_y000.mp3",
+  "texto": "¡El amarillo! ¡El de la derecha!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 7.8
+ },
+ "eis_y001": {
+  "archivo": "eis_y001.mp3",
+  "texto": "¡El verde! ¡El de la derecha!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 6.9
+ },
+ "eis_y002": {
+  "archivo": "eis_y002.mp3",
+  "texto": "¡SANITARIO!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 4.2
+ }
+}

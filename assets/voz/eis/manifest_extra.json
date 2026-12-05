@@ -1,0 +1,527 @@
+{
+ "eis_x000": {
+  "archivo": "eis_x000.mp3",
+  "texto": "Primera lección: las piernas son gratis. ¡Carrera corta hasta aquel barracón! ¡Ya!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 18.8
+ },
+ "eis_x001": {
+  "archivo": "eis_x001.mp3",
+  "texto": "¡Ahora sprint de verdad hasta la bandera roja! ¡Mantené CORRER!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 14.4
+ },
+ "eis_x002": {
+  "archivo": "eis_x002.mp3",
+  "texto": "¿A eso le llamás correr? En el frente, eso es un blanco caminando. Sigamos.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 17.7
+ },
+ "eis_x003": {
+  "archivo": "eis_x003.mp3",
+  "texto": "¡Circuito de obstáculos! Tronco, valla, barrera baja, alambre, barriles, escalones y la puerta del fondo. ¡Adelante!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 27.7
+ },
+ "eis_x004": {
+  "archivo": "eis_x004.mp3",
+  "texto": "¡Bien! No te moriste. Eso ya es más de lo que esperaba. ¡Al patio, que la disciplina no se negocia!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 22.0
+ },
+ "eis_x005": {
+  "archivo": "eis_x005.mp3",
+  "texto": "¡En formación! ¡A la izquierda!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 7.4
+ },
+ "eis_x006": {
+  "archivo": "eis_x006.mp3",
+  "texto": "¡No, imbécil! ¡Tu otra izquierda!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 8.0
+ },
+ "eis_x007": {
+  "archivo": "eis_x007.mp3",
+  "texto": "¡Mi sargento, tengo dos izquierdas!",
+  "hablante": "Recluta",
+  "idioma": "es",
+  "kb": 8.7
+ },
+ "eis_x008": {
+  "archivo": "eis_x008.mp3",
+  "texto": "¡Entonces te voy a enseñar cuál de las dos sirve para caminar!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 14.5
+ },
+ "eis_x009": {
+  "archivo": "eis_x009.mp3",
+  "texto": "Recluta: mirá la bandera ROJA. Cuando te diga, mirá, no bosteces.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 16.3
+ },
+ "eis_x010": {
+  "archivo": "eis_x010.mp3",
+  "texto": "Bien. Ahora la AZUL.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 5.9
+ },
+ "eis_x011": {
+  "archivo": "eis_x011.mp3",
+  "texto": "Bien. Ahora la AMARILLA.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 6.7
+ },
+ "eis_x012": {
+  "archivo": "eis_x012.mp3",
+  "texto": "¡Ahora seguí al cabo Brandt y no te separes! ¡Paso de marcha!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 14.1
+ },
+ "eis_x013": {
+  "archivo": "eis_x013.mp3",
+  "texto": "¡Alto! Mantené la posición en la marca. Ni un paso.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 13.0
+ },
+ "eis_x014": {
+  "archivo": "eis_x014.mp3",
+  "texto": "¡A cubierto detrás de los sacos! ¡Agachate o pegate a la cobertura!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 16.1
+ },
+ "eis_x015": {
+  "archivo": "eis_x015.mp3",
+  "texto": "¡De pie!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 3.5
+ },
+ "eis_x016": {
+  "archivo": "eis_x016.mp3",
+  "texto": "Paso lateral: a la marca izquierda y después a la derecha. Sin dar la espalda.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 19.1
+ },
+ "eis_x017": {
+  "archivo": "eis_x017.mp3",
+  "texto": "¡Al polígono! El fusil no es una herramienta para rascarse.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 13.8
+ },
+ "eis_x018": {
+  "archivo": "eis_x018.mp3",
+  "texto": "Si lo apuntás, hacelo con intención. Si disparás, sabé por qué. Si te quedás sin munición, no me mires como si yo fuera a fabricarla con las manos.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 35.3
+ },
+ "eis_x019": {
+  "archivo": "eis_x019.mp3",
+  "texto": "Tres siluetas: cercana, media y lejana. FUEGO para disparar; mantené apuntado para afinar.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 23.1
+ },
+ "eis_x020": {
+  "archivo": "eis_x020.mp3",
+  "texto": "Ahora se mueven. ¡El enemigo no se va a quedar quieto para que le hagas un retrato!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 18.9
+ },
+ "eis_x021": {
+  "archivo": "eis_x021.mp3",
+  "texto": "¡El rojo! ¡El de la izquierda!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 7.2
+ },
+ "eis_x022": {
+  "archivo": "eis_x022.mp3",
+  "texto": "Aceptable. Todavía no sos peligroso, pero ya no sos inofensivo. ¡A la trinchera!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 20.7
+ },
+ "eis_x023": {
+  "archivo": "eis_x023.mp3",
+  "texto": "Reglas del frente: la guerra no espera a que recargues. ¡Vaciá el cargador contra la berma y recargá!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 23.4
+ },
+ "eis_x024": {
+  "archivo": "eis_x024.mp3",
+  "texto": "Ahora la pistola (ARMA) y de vuelta al fusil. Rápido: en el frente se cambia de arma más rápido que de calcetines.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 27.4
+ },
+ "eis_x025": {
+  "archivo": "eis_x025.mp3",
+  "texto": "¡Cobertura! Pegate a los sacos (CUB o F). Agachado no te ven; asomado, sí.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 19.4
+ },
+ "eis_x026": {
+  "archivo": "eis_x026.mp3",
+  "texto": "Asomate (FUEGO te levanta) y derribá el blanco de enfrente. Después volvés abajo.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 19.5
+ },
+ "eis_x027": {
+  "archivo": "eis_x027.mp3",
+  "texto": "¡Tu turno! Cuerpo a tierra (TUM) y arrastrate bajo el fuego hasta la bandera.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 17.9
+ },
+ "eis_x028": {
+  "archivo": "eis_x028.mp3",
+  "texto": "Granadas de instrucción: ¡quitá la seguridad, apuntá, lanzá y buscá cobertura! ¡No te quedes mirando el resultado como si estuvieras esperando fuegos artificiales!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 40.3
+ },
+ "eis_x029": {
+  "archivo": "eis_x029.mp3",
+  "texto": "¡Dentro! Ahora detrás de la barricada: parábola, no línea recta.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 15.0
+ },
+ "eis_x030": {
+  "archivo": "eis_x030.mp3",
+  "texto": "¿Qué pasó?",
+  "hablante": "Recluta",
+  "idioma": "es",
+  "kb": 3.4
+ },
+ "eis_x031": {
+  "archivo": "eis_x031.mp3",
+  "texto": "¡Tenemos un idiota con iniciativa!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 9.7
+ },
+ "eis_x032": {
+  "archivo": "eis_x032.mp3",
+  "texto": "Bayoneta: dos muñecos. Golpe con MEL, como si te debieran dinero.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 17.6
+ },
+ "eis_x033": {
+  "archivo": "eis_x033.mp3",
+  "texto": "Sprint táctico: cruzá ese tramo corriendo hasta la bandera verde. ¡Sin pararte a pensar!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 20.5
+ },
+ "eis_x034": {
+  "archivo": "eis_x034.mp3",
+  "texto": "Estás sangrando… de vergüenza, sobre todo. Hay un botiquín en la mesa: usalo.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 18.9
+ },
+ "eis_x035": {
+  "archivo": "eis_x035.mp3",
+  "texto": "Bien. ¡Exposición de armas! El que no conoce sus armas, carga las de los demás.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 18.7
+ },
+ "eis_x036": {
+  "archivo": "eis_x036.mp3",
+  "texto": "Mortero: apoyo indirecto. Disparás sin ver, así que mirá dónde caen y corregí. Tres disparos.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 23.0
+ },
+ "eis_x037": {
+  "archivo": "eis_x037.mp3",
+  "texto": "Impacto corto… ¡corrigiendo!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 7.7
+ },
+ "eis_x038": {
+  "archivo": "eis_x038.mp3",
+  "texto": "Cañón de campaña: cargá, orientá y dispará contra el blindado de madera.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 17.2
+ },
+ "eis_x039": {
+  "archivo": "eis_x039.mp3",
+  "texto": "Tres de tres. Ni la artillería lo haría peor.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 11.2
+ },
+ "eis_x040": {
+  "archivo": "eis_x040.mp3",
+  "texto": "Y la pistola: arma de emergencia. Tres blancos, rápido, como si te fueran a morder.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 20.3
+ },
+ "eis_x041": {
+  "archivo": "eis_x041.mp3",
+  "texto": "¡Suficiente! Ahora vehículos. Y ni se te ocurra chocar nada que tenga ruedas.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 18.8
+ },
+ "eis_x042": {
+  "archivo": "eis_x042.mp3",
+  "texto": "¡Sector izquierdo!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 5.4
+ },
+ "eis_x043": {
+  "archivo": "eis_x043.mp3",
+  "texto": "¡Sector central!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 5.3
+ },
+ "eis_x044": {
+  "archivo": "eis_x044.mp3",
+  "texto": "¡Sector derecho!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 5.3
+ },
+ "eis_x045": {
+  "archivo": "eis_x045.mp3",
+  "texto": "Gefreiter Wolff, artillería. El mortero no ve el blanco. Vos sí. Sos los ojos de la batería.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 22.4
+ },
+ "eis_x046": {
+  "archivo": "eis_x046.mp3",
+  "texto": "¡Yo llegué primero!",
+  "hablante": "Recluta",
+  "idioma": "es",
+  "kb": 5.1
+ },
+ "eis_x047": {
+  "archivo": "eis_x047.mp3",
+  "texto": "¡Perfecto! ¡Entonces vas a ser el primero en bajar cuando nos encontremos con el enemigo!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 20.9
+ },
+ "eis_x048": {
+  "archivo": "eis_x048.mp3",
+  "texto": "Vos, recluta: al otro asiento. USAR para subir.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 12.2
+ },
+ "eis_x049": {
+  "archivo": "eis_x049.mp3",
+  "texto": "Ese camión averiado no se arregla rezando. Ayudá al mecánico.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 16.0
+ },
+ "eis_x050": {
+  "archivo": "eis_x050.mp3",
+  "texto": "¡Ahí, ahí! ¡Apretá esa tuerca, no la acaricies!",
+  "hablante": "Mecanico",
+  "idioma": "es",
+  "kb": 10.7
+ },
+ "eis_x051": {
+  "archivo": "eis_x051.mp3",
+  "texto": "Listo. Ahora probá la tanqueta, y si la chocás…",
+  "hablante": "Mecanico",
+  "idioma": "es",
+  "kb": 11.7
+ },
+ "eis_x052": {
+  "archivo": "eis_x052.mp3",
+  "texto": "¡Si la choca, la repara! ¡Si la rompe, duerme dentro de los restos!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 15.5
+ },
+ "eis_x053": {
+  "archivo": "eis_x053.mp3",
+  "texto": "El joystick conduce; FUEGO dispara el cañón. Pasá por las puertas de conos y destruí el blindado de madera.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 25.2
+ },
+ "eis_x054": {
+  "archivo": "eis_x054.mp3",
+  "texto": "¡Milagro! Ni un rasguño.",
+  "hablante": "Mecanico",
+  "idioma": "es",
+  "kb": 6.7
+ },
+ "eis_x055": {
+  "archivo": "eis_x055.mp3",
+  "texto": "La caballería y los dracos, en los establos. Andá a verlos: un animal de guerra no es una mascota.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 23.0
+ },
+ "eis_x056": {
+  "archivo": "eis_x056.mp3",
+  "texto": "El caballo te lleva al frente. El draco te lleva a través del frente. Ninguno de los dos te quiere.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 22.4
+ },
+ "eis_x057": {
+  "archivo": "eis_x057.mp3",
+  "texto": "Al draco no se le mira a los ojos, recluta. Ni se le da la espalda. Ni se le habla de comida.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 22.3
+ },
+ "eis_x058": {
+  "archivo": "eis_x058.mp3",
+  "texto": "Montarlos te lo enseñan los catafractos. Hoy, aprendé a no ponerte delante.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 18.8
+ },
+ "eis_x059": {
+  "archivo": "eis_x059.mp3",
+  "texto": "¡Pasada por el este!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 6.3
+ },
+ "eis_x060": {
+  "archivo": "eis_x060.mp3",
+  "texto": "¡Escuadrón, en línea! ¡Carga!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 7.5
+ },
+ "eis_x061": {
+  "archivo": "eis_x061.mp3",
+  "texto": "Montaste. Joystick: paso, trote, galope. USAR para desmontar. FUEGO: sablazo.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 19.5
+ },
+ "eis_x062": {
+  "archivo": "eis_x062.mp3",
+  "texto": "Gefreiter Adler, Luftstützpunkt. Un draco no se esquiva: se derriba. Esto es la Drachenjäger.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 22.3
+ },
+ "eis_x063": {
+  "archivo": "eis_x063.mp3",
+  "texto": "¡Pasada por el oeste!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 6.7
+ },
+ "eis_x064": {
+  "archivo": "eis_x064.mp3",
+  "texto": "Éstos son tus cuatro. No son soldados todavía; vos tampoco. Dales órdenes con ORD (o T).",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 23.9
+ },
+ "eis_x065": {
+  "archivo": "eis_x065.mp3",
+  "texto": "¡Recluta! ¡Llevá a tu grupo hasta el edificio! ¡No quiero cuatro cadáveres decorando el patio!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 21.7
+ },
+ "eis_x066": {
+  "archivo": "eis_x066.mp3",
+  "texto": "Primero: ordená que dos te cubran (ORD hasta CUBRIR).",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 13.6
+ },
+ "eis_x067": {
+  "archivo": "eis_x067.mp3",
+  "texto": "Ahora avanzá con el resto hasta el edificio grande. ORD → ASALTAR para que entren contigo.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 22.9
+ },
+ "eis_x068": {
+  "archivo": "eis_x068.mp3",
+  "texto": "¡Despejad el área! Muñecos y blancos de práctica: todo lo que tenga brazalete rojo.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 20.7
+ },
+ "eis_x069": {
+  "archivo": "eis_x069.mp3",
+  "texto": "¡Reagrupad! ORD → SEGUIR y que estén todos contigo.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 13.0
+ },
+ "eis_x070": {
+  "archivo": "eis_x070.mp3",
+  "texto": "Bien. Os quedan vivos 4 de 4. En la guerra eso sería un éxito. Aquí es apenas aceptable.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 23.7
+ },
+ "eis_x071": {
+  "archivo": "eis_x071.mp3",
+  "texto": "¡La casamata! No la ataques de frente: flanqueá y metele una granada.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 16.5
+ },
+ "eis_x072": {
+  "archivo": "eis_x072.mp3",
+  "texto": "Te dan un arma, un cargador extra y un objetivo. Aplicá todo lo de hoy. ¡Sector Norte!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 21.1
+ },
+ "eis_x073": {
+  "archivo": "eis_x073.mp3",
+  "texto": "¡Tres objetivos marcados! Destruílos: granadas o fuego concentrado.",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 17.4
+ },
+ "eis_x074": {
+  "archivo": "eis_x074.mp3",
+  "texto": "¡Último tramo bajo fuego! ¡A la zona de extracción!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 12.2
+ }
+}

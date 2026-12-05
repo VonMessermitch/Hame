@@ -1080,8 +1080,8 @@ E.syncMenu = () => {
 try {
   const l = $e('lvsel'); if (l) l.addEventListener('change', () => { relabel(); E.syncMenu(); });
   const go = $e('go'), g0 = go && go.onclick;
-  if (go && g0) go.onclick = function () { try { if ($e('lvsel').value === '11' && L11.built) sessionStorage.setItem('eis50sel', $e('ex11').value); } catch (e) {} return g0.apply(this, arguments); };
-  const k = sessionStorage.getItem('eis50sel'); if (k) { sessionStorage.removeItem('eis50sel'); E.syncMenu(); const s = $e('ex11'); if (s && [...s.options].some(o => o.value === k)) s.value = k; }
+  if (go && g0) go.onclick = function () { try { if ($e('lvsel').value === '11') sessionStorage.setItem('eis50sel', $e('ex11').value); } catch (e) {} return g0.apply(this, arguments); };
+  const k = sessionStorage.getItem('eis50sel'); const ex = $e('ex11'); if (ex) ex.addEventListener('change', () => { try { sessionStorage.setItem('eis50sel', ex.value); } catch (e) {} }); if (k) { E.syncMenu(); const s = $e('ex11'); if (s && [...s.options].some(o => o.value === k)) s.value = k; }
   setTimeout(() => { relabel(); E.syncMenu(); }, 0);
 } catch (e) {}
 E.sub('doctrine', relabel);
