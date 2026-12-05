@@ -9,6 +9,7 @@ Repositorio de un FPS HTML5/Three.js r128 de un solo archivo (Android y PC), con
 | Archivo | Qué es | Base |
 |---|---|---|
 | `Sombras_sobre_el_Nilo_1909_V.GAI.1.0.html` (raíz y `V.GAI.1.0/`) | **Versión más nueva.** Niveles 1–20, incluidos XIX «Operación Rompeolas» (Karsk) y XX «Bastión de Hierro» (Varnholt), más puertas 3D, IA táctica, audio contextual y fusil antitanque AT-18. Es la que sirve `server.js`. | v41 + módulos `vGAI/src/` |
+| `Las_Dos_Lunas_Varesk_Demo.html` + `varesk_demo/` | **Demo autónoma del nivel XXI**: sólo el mapa de Varesk, menú reducido, todos los sistemas del repositorio. Se genera con `python3 vGAI/tools/build_varesk_demo.py`. | V.GAI + `varesk_two_moons_vgai.js` |
 | `Sombras_sobre_el_Nilo_1909_v41.html` (raíz y `v41/`) | v40 con modelos más detallados (correas, cartucheras, MG 08, props). | v40 + `v40/src/modelos_v40.js` |
 | `Sombras_sobre_el_Nilo_1909_v40.html` (raíz y `v40/`) | v39 + **cerebro Aethrion** en cada soldado de infantería, panel ⬢ AETHRION (tecla K), creación de NPC por descripción, voces Kokoro y carga de GLB con respaldo procedural. | v39 + `v40/src/` |
 | `Sombras_sobre_el_Nilo_1909_v39.html` | Última versión del pipeline clásico (`src/build.py`): Three.js embebido y gráficos avanzados. | `src/v16…v39` |
@@ -21,7 +22,8 @@ Todas son autónomas: Three.js va embebido, no necesitan internet. `npm start` s
 
 1. `python3 src/build.py` → `v39` (original_v15.html + módulos `src/v16.js … v39`, Three.js desde `vendor/three.r128.min.js`).
 2. `python3 v40/tools/build_v40.py [--version 41]` → `v40` o `v41`: sobre la v39 inyecta `v40/src/aethrion_v40.js`, `aethrion_soldiers.js`, `assets_glb.js`, `modelos_v40.js`, voces y catálogo de assets.
-3. `python3 vGAI/tools/build_vgai.py` → `V.GAI.1.0` sobre la v41, con los 13 módulos de `vGAI/src/`: core, registry, audio, hud_compass, doors, missions_veyrn, ai_tactical, levels_arch, weapons, vehicles_at, paratroopers, battlefield y perf.
+3. `python3 vGAI/tools/build_vgai.py` → `V.GAI.1.0` sobre la v41, con los 14 módulos de `vGAI/src/`: core, registry, audio, hud_compass, doors, missions_veyrn, ai_tactical, levels_arch, weapons, vehicles_at, paratroopers, battlefield, perf y **varesk_two_moons** (nivel XXI).
+4. `python3 vGAI/tools/build_varesk_demo.py` → `Las_Dos_Lunas_Varesk_Demo.html` + `varesk_demo/`, la demo del nivel XXI sola (mismo HTML con el menú filtrado y la portada de la operación).
 
 **Cuidado:** un cambio en `src/` solo llega a V.GAI si se reconstruye la cadena entera, en orden v39 → v41 → V.GAI.
 
@@ -61,12 +63,18 @@ Todas son autónomas: Three.js va embebido, no necesitan internet. `npm start` s
 | Prueba | Resultado |
 |---|---|
 | `node vGAI/tests/vgai_unit.test.mjs` | 14/14 OK |
+| `node vGAI/tests/nivel18_recorrido.mjs` (Playwright, con `npm start` en otra consola) | **7/7 actos encadenan** y el nivel 18 termina (`martillo38=1`), sin excepciones (2026-12-01) |
+| `node vGAI/tests/varesk_recorrido.mjs` (nivel XXI) | **26/26 OK en este sandbox** (Chromium headless con SwiftShader; el sysroot se prepara con `bash vGAI/tests/setup_chromium_sysroot.sh`): 8/8 actos, Panzerfaust (blindado 2400 → 0), apoyo de morteros (cd 95 s), extracción, guardado `doslunas21` y pantalla final. Ver `DOCUMENTATION/TEST_RESULTS.md` §6. |
 | `node iron-v1-demo/tests/engine_tests.js` | **Falla al arrancar:** `package.json` ahora declara `"type": "module"` y esta prueba usa `require`. Arreglo: renombrar las pruebas de Iron a `.cjs` o agregar un `package.json` `{"type":"commonjs"}` dentro de `iron-v1-demo/`. |
 | Recorridos completos con Playwright (`nf.js` nivel 16, `nf17.js` nivel 17) | Pasaban en la v39. No se volvieron a correr sobre la v40, la v41 ni la V.GAI. |
 
 ## 6. Pendientes conocidos
 
-- **Martillo de Nieve (nivel 18):** los 7 actos están escritos, pero falta el recorrido completo y la misión todavía no coloca los vehículos FRUST del Acto III.
+- **Nivel XXI:** ver §8 y las limitaciones al final de `DOCUMENTATION/TEST_RESULTS.md` (navegación interior no recorrida a pie, combate cuerpo a cuerpo no medido en partida real).
+
+- **Martillo de Nieve (nivel 18):** los 7 actos están escritos y **el recorrido completo ya está verificado** con `vGAI/tests/nivel18_recorrido.mjs` (actos I→VII, cierre y guardado). Los vehículos FRUST sí se colocan: acto I (3 obuses, 2 tractores, autopropulsado, camión de municiones y coche de observación), acto III (3 tractores remolcando 3 obuses que se desenganchan en la loma) y acto VI (2 autopropulsados, tractor con obús y camión de municiones). Queda pendiente de pulido:
+  - Cuando el jugador se queda quieto mirando el punto de aparición, la cola de oleadas (`N18.q`) puede retener enemigos hasta el descarte de los 90 s y frenar el objetivo. Conviene bajar ese descarte o forzar la aparición pasados unos segundos.
+  - El arnés es una prueba de flujo (conduce y despeja por código): no mide dificultad, puntería ni rendimiento en dispositivo.
 - **Mapa de Varnholt:** pesado en calidad Media (~1 M de vértices).
 - **Limpieza:** falta quitar el menú viejo y el código sin uso.
 - **Batalla 3D masiva y vehículos jugables de la v40:** pendientes (ver `v40/docs/INFORME_V40.md`).
@@ -80,6 +88,72 @@ Todas son autónomas: Three.js va embebido, no necesitan internet. `npm start` s
 4. **Campaña de Veyrn y Martillo de Nieve:** cerrar el nivel 18 y pulir el 19 y el 20, con objetivos secundarios encadenados entre capítulos.
 5. **Plataforma de creación:** un editor de escenarios que use la creación de NPC por descripción.
 6. **Calidad:** volver a correr las regresiones de Playwright sobre V.GAI, unificar las tres cadenas de build en una sola y arreglar las pruebas de Iron.
+
+## 8. Nivel XXI · Operación: Las Dos Lunas — El Último Muelle (2026-12-01)
+
+Misión completa en el puerto de **Varesk** (Eisenmark, 1922), añadida como módulo nuevo
+`vGAI/src/varesk_two_moons_vgai.js` al final de la cadena V.GAI. Menú → **CAPÍTULO** →
+«XXI · OPERACIÓN LAS DOS LUNAS», o la demo suelta `Las_Dos_Lunas_Varesk_Demo.html`.
+
+### El mapa
+Siete sectores en un solo espacio continuo (sur → norte), con origen de mundo propio
+`X21 = 240000` y *culling* por sector:
+
+| Sector | Contenido |
+|---|---|
+| I · Barrio de los Pescadores | casas estrechas, balcones, ropa tendida, carros, fachadas agujereadas, tiradores en ventanas |
+| II · Plaza de la Aduana | edificios de tres y cuatro plantas, pórtico, puestos, tranvía abandonado, monumento derribado y **MG08** en el balcón de la aduana |
+| III · Callejón de los Curtidores | callejón de 3,4 m con puertas que se abren, habitaciones interiores, escaleras, tejados y asalto a la bayoneta |
+| IV · Distrito de los Almacenes | naves de ladrillo con interiores, depósito militar con **Panzerfaust**, puesto antitanque y blindado en la calle |
+| V · Estación Ferroportuaria | vías, andén, marquesina, locomotora, vagones, depósitos, **MG08** sobre el andén y blindado de apoyo |
+| VI · Fortaleza del Muelle | cuartel, muralla almenada, torre, depósitos de combustible, grúas, faro y la defensa final con oficiales y reservas |
+| VII · Carretera de Evacuación | carretera costera, barricadas, alambre y el **camión** de extracción bajo fuego |
+
+Mar al este (`x > 118`), muelle, barcaza, malecones, vegetación patagónica y malgache
+(alerces, helechos gigantes, palmeras), charcos, barro, ceniza, incendios, reflectores
+y humo. Toda la arquitectura asienta a nivel 0 para que colisiones y jugador coincidan.
+
+### La misión
+Ocho actos con puntos de control (`checkpoint` en el menú y por `sessionStorage`):
+
+| Acto | Objetivo |
+|---|---|
+| I | Sobrevivir al bombardeo y alcanzar la barricada del barrio |
+| II | Recuperar el puesto de radio de la Aduana y neutralizar la MG08 |
+| III | Atravesar el Callejón de los Curtidores (asalto a la bayoneta) |
+| IV | Conseguir el Panzerfaust y destruir (o esquivar) el blindado |
+| V | Cruzar la Estación Ferroportuaria con blindado y MG08 de apoyo |
+| VI | Resistir el contraataque en la Fortaleza del Muelle |
+| VII | Pedir fuego de morteros por radio y alcanzar la carretera |
+| VIII | ¡Al camión! Extracción bajo fuego |
+
+Cierre: «OPERACIÓN LAS DOS LUNAS · OBJETIVO CUMPLIDO: EVACUACIÓN PARCIAL», con bajas
+propias, bajas causadas, blindado neutralizado, apoyo solicitado y tiempo de operación.
+
+### Sistemas nuevos
+- **Mapa por lotes**: un buffer por sector (`pBox`/`pCyl`/`pbGeo`/`pbTriUV17`) con
+  *culling* por distancia; 15 mallas para toda la ciudad.
+- **Escuadra Kessler** (sargento, joven, ametrallador, sanitario, radio): siguen al
+  jugador, combaten, caen heridos y el sanitario los reanima; frases contextuales
+  con enfriamiento para no repetirse.
+- **Asalto a la bayoneta**: ataque del jugador y de la IA con alcance real, empuje y
+  contraataque, integrado en el melé existente del motor.
+- **Panzerfaust propio** (`fireFaust21`, `rokTick21`, `blast21`): el de v18 sólo daña
+  blindados bajo `LX(level)`, que no incluye el 21; este sí, y destruye el blindado.
+- **Morteros por radio**: marcador en el puesto de mando, confirmación del operador,
+  retardo, tres impactos y enfriamiento de 95 s (no disponible siempre).
+- **Evento aéreo ambiental** sin bloquear el control: zepelín con cañones, dracos que
+  lo persiguen, dragón, biplano en llamas y una sombra gigante, sobre el cielo de
+  las dos lunas (`nightSky` de v16, forzado visible fuera del capítulo VIII).
+- **Trabajos con duración** avanzados con el `dt` del bucle (no con `setInterval`).
+- **QA**: `window.VARESK21` con `qa()`, `selfTest()`, `setPhase(n)` y `routes`.
+
+### Reutilización
+Se usan los sistemas existentes: `nightSky`/`NIGHT`, `AIR38`/`airSpawn38`,
+`VEH32`/`tank32`/`vehSpawn32`, `mkMG08`/`MGS`, `npc11`, `arm13`, `volsk32`,
+`veyrn32`, `mkTruck13`, `mkFire`, `smoke`, `burst`, `trc16`, `obj9`, `talk`, `say`,
+`feed`, `end`, `score`, `HIT9`, `vhVehDmg32`, puertas de `doors_vgai` y el HUD/brújula.
+No se eliminó ni sustituyó ninguna mecánica anterior.
 
 ---
 

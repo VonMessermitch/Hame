@@ -6,10 +6,17 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node --check server.js && node --check vGAI/src/core_vgai.js && node --check vGAI/src/registry_vgai.js && node --check vGAI/src/audio_vgai.js && node --check vGAI/src/hud_compass_vgai.js && node --check vGAI/src/doors_vgai.js && node --check vGAI/src/missions_veyrn_vgai.js && node --check vGAI/src/ai_tactical_vgai.js && node --check vGAI/src/levels_arch_vgai.js && node --check vGAI/src/weapons_vgai.js && node --check vGAI/src/vehicles_at_vgai.js && node --check vGAI/src/paratroopers_vgai.js && node --check vGAI/src/battlefield_vgai.js && node --check vGAI/src/perf_vgai.js",
-    "lint": "node --check server.js && node --check vGAI/src/core_vgai.js && node --check vGAI/src/registry_vgai.js && node --check vGAI/src/audio_vgai.js && node --check vGAI/src/hud_compass_vgai.js && node --check vGAI/src/doors_vgai.js && node --check vGAI/src/missions_veyrn_vgai.js && node --check vGAI/src/ai_tactical_vgai.js && node --check vGAI/src/levels_arch_vgai.js && node --check vGAI/src/weapons_vgai.js && node --check vGAI/src/vehicles_at_vgai.js && node --check vGAI/src/paratroopers_vgai.js && node --check vGAI/src/battlefield_vgai.js && node --check vGAI/src/perf_vgai.js"
+    "test:nivel18": "node vGAI/tests/nivel18_recorrido.mjs",
+    "build": "node --check server.js && node --check vGAI/src/core_vgai.js && node --check vGAI/src/registry_vgai.js && node --check vGAI/src/audio_vgai.js && node --check vGAI/src/hud_compass_vgai.js && node --check vGAI/src/doors_vgai.js && node --check vGAI/src/missions_veyrn_vgai.js && node --check vGAI/src/ai_tactical_vgai.js && node --check vGAI/src/levels_arch_vgai.js && node --check vGAI/src/weapons_vgai.js && node --check vGAI/src/vehicles_at_vgai.js && node --check vGAI/src/paratroopers_vgai.js && node --check vGAI/src/battlefield_vgai.js && node --check vGAI/src/perf_vgai.js && node --check vGAI/src/varesk_two_moons_vgai.js",
+    "lint": "node --check server.js && node --check vGAI/src/core_vgai.js && node --check vGAI/src/registry_vgai.js && node --check vGAI/src/audio_vgai.js && node --check vGAI/src/hud_compass_vgai.js && node --check vGAI/src/doors_vgai.js && node --check vGAI/src/missions_veyrn_vgai.js && node --check vGAI/src/ai_tactical_vgai.js && node --check vGAI/src/levels_arch_vgai.js && node --check vGAI/src/weapons_vgai.js && node --check vGAI/src/vehicles_at_vgai.js && node --check vGAI/src/paratroopers_vgai.js && node --check vGAI/src/battlefield_vgai.js && node --check vGAI/src/perf_vgai.js && node --check vGAI/src/varesk_two_moons_vgai.js",
+    "build:varesk": "python3 vGAI/tools/build_vgai.py && python3 vGAI/tools/build_varesk_demo.py",
+    "test:nivel21": "node vGAI/tests/varesk_recorrido.mjs",
+    "test:nivel21:sysroot": "bash vGAI/tests/setup_chromium_sysroot.sh && bash -c '. /tmp/playwright_sysroot/env.sh && exec node vGAI/tests/varesk_recorrido.mjs'"
   },
   "dependencies": {
     "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.1"
   }
 }
