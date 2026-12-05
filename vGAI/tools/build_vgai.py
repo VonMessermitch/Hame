@@ -28,6 +28,7 @@ MODULES = [
     "vGAI/src/paratroopers_vgai.js",
     "vGAI/src/battlefield_vgai.js",
     "vGAI/src/perf_vgai.js",
+    "vGAI/src/varesk_two_moons_vgai.js",
 ]
 
 

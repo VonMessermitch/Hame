@@ -4,6 +4,7 @@ assets/voz/*.wav
 tools/voz/modelo/
 tools/voz/.venv/
 __pycache__/
+node_modules/
 trailer/cine_aethrion/frames/
 trailer/cine_aethrion/work/
 trailer/cine_aethrion/shots/
