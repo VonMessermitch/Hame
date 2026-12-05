@@ -17,7 +17,7 @@ if (typeof T === 'undefined' || !window.EIS50 || typeof VM32 === 'undefined' || 
 const E = window.EIS50;
 const M = E.mod.herr = E.mod.herr || {};
 const ez = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t), c01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
-const lv11 = () => typeof level !== 'undefined' && level === 11;
+const lv11 = () => typeof level !== 'undefined' && (level === 11 || !!(window.LAB50 && window.LAB50.on));
 const KEY = { pala: 'pala', sacos: 'saco', prismaticos: 'fg' };
 const ZOOMS = [3, 6, 10];
 const H = {

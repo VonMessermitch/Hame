@@ -18,7 +18,7 @@ const $e = id => document.getElementById(id);
 const C = { burg: 0x7a1a24, ocre: 0xb8923a, cuero: 0x3a2414, cuero2: 0x2a1a10, acero: 0x8a9096, carbon: 0x2e3640, hecht: 0x4f6272, casco: 0x3a4148 };
 const sn = (f, ...a) => { try { const s = E.snd; if (s && s[f]) return s[f](...a); } catch (e) { } return false; };
 const M = E.mod.caballos = { v: 1, horses: [], riders: [], squads: [], dummies: [], stats: { calls: 0 }, ready: false, snd: sn };
-const lv11 = () => typeof level !== 'undefined' && level === 11;
+const lv11 = () => typeof level !== 'undefined' && (level === 11 || !!(window.LAB50 && window.LAB50.on));
 
 /* ---------------------------------------------------------------- caballo */
 const COATS = { bay: [0x5a3a22, 0x1a1410], dark: [0x3a2618, 0x120e0c], grey: [0x7d8186, 0x4a4e54], black: [0x26211f, 0x0e0c0c], chestnut: [0x8a4a28, 0xb8924a], roan: [0x6a5a4a, 0x2a2220] };
@@ -481,7 +481,7 @@ M.practiceDraco = function (o) {
   d.run = !!o.start; M.draco = d; return d;
 };
 function launchPass(d) {
-  const p = d.post, A = d.A, th = (M.dracoBearings || (M.dracoBearings = [PI * 1.5, PI, PI * .75, PI * 1.25])) [d.pass % 4] + (rnd() - .5) * .5, sh = !!d.opt.short, RM = sh ? 190 : 330, R0 = sh ? 290 + rnd() * 40 : 560 + rnd() * 260, R1 = sh ? 290 + rnd() * 40 : 560 + rnd() * 260, lat = (rnd() < .5 ? -1 : 1) * (30 + rnd() * 25);
+  const p = d.post, A = d.A, th = (M.dracoBearings || (M.dracoBearings = [PI * 1.5, PI, PI * .75, PI * 1.25])) [d.pass % 4] + (rnd() - .5) * .5, sh = !!d.opt.short, RM = sh ? 190 : 330, R0 = sh ? 235 + rnd() * 30 : 560 + rnd() * 260, R1 = sh ? 235 + rnd() * 30 : 560 + rnd() * 260, lat = (rnd() < .5 ? -1 : 1) * (30 + rnd() * 25);
   const ax = Math.sin(th), az = Math.cos(th), bx = -az * lat, bz = ax * lat;           /* x este, z sur; th=0 => entra desde el sur */
   const pts = [[p[0] + ax * R0, 70, p[1] + az * R0], [p[0] + ax * RM, 42, p[1] + az * RM], [p[0] + ax * 120 + bx * .6, 24 + rnd() * 6, p[1] + az * 120 + bz * .6], [p[0] + bx * .5, 18 + rnd() * 10, p[1] + bz * .5], [p[0] - ax * 120 + bx * .3, 22 + rnd() * 6, p[1] - az * 120 + bz * .3], [p[0] - ax * RM - bx, 50, p[1] - az * RM - bz], [p[0] - ax * R1 - bx * 2, 80, p[1] - az * R1 - bz * 2]];
   d.sp = catmull(pts, 14); d.cum = [0]; for (let i = 1; i < d.sp.length; i++) d.cum.push(d.cum[i - 1] + HY(d.sp[i][0] - d.sp[i - 1][0], d.sp[i][1] - d.sp[i - 1][1], d.sp[i][2] - d.sp[i - 1][2]));
@@ -508,7 +508,7 @@ function dracoUpd(d, dt) {
   d.t += dt; const o = d.o || (d.o = [0, 0, 0, 0, 0]);
   if (d.st === 'fly') {
     const dx = r.position.x - p[0], dz = r.position.z - p[1], dist = HY(dx, dz), vt = lerp(27, 46, ss((dist - 70) / 240));
-    d.v += (vt - d.v) * Math.min(1, dt * 1.5); d.s += d.v * dt * (d.opt.short ? 1.25 : 1); if (d.s >= d.len) { d.st = 'away'; r.visible = false; d.cd = d.gap; for (const z of d.zones) z.x = z.z = 1e9; M.stats.passes = d.pass; return; }
+    d.v += (vt - d.v) * Math.min(1, dt * 1.5); d.s += d.v * dt * (d.opt.short ? 1.5 : 1); if (d.s >= d.len) { d.st = 'away'; r.visible = false; d.cd = d.gap; for (const z of d.zones) z.x = z.z = 1e9; M.stats.passes = d.pass; return; }
     sampleSp(d, d.s, o); const dh = angd(o[3], d.hdg); d.roll += (cl(dh / Math.max(dt, 1e-3) * -.9, -.7, .7) + (d.wd[1] - d.wd[0]) * .5 - d.roll) * Math.min(1, dt * 3); d.hdg += dh * Math.min(1, dt * 5);
     r.position.set(o[0], o[1] + (d.wd[0] + d.wd[1]) * -1.5 * 0, o[2]); r.rotation.set(-o[4] * .8, d.hdg, d.roll, 'YXZ');
     /* aviso 3 s antes de la pasada más cercana, con el observador */

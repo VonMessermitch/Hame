@@ -393,7 +393,23 @@ E.sub('frame', dt => {
     if (d > R2) { if (n.g.visible) { n.g.visible = false; cul.hid.add(n); } } else if (cul.hid.has(n)) { n.g.visible = true; cul.hid.delete(n); }
   }
   for (const o of E.cullList) { const q = o.g.position, d = HY(q.x - p.x, q.z - p.z); o.g.visible = d < (o.r || 120); }
+  lodNpc(p);
 });
+/* LOD de soldados (v50.13): a > 22 m se ocultan las piezas sueltas de 24 vértices (correaje, bolsas, charreteras: ~30 mallas de
+   ~70 por soldado). Se restauran a < 18 m. Recorre una lista cacheada por NPC cada 0,5 s (no por cuadro). */
+E.lod = { far: 22, near: 18, hid: 0, on: true };
+function lodNpc(p) {
+  let hid = 0; const F2 = E.lod.far * E.lod.far, N2 = E.lod.near * E.lod.near;
+  for (const n of NPC11) {
+    if (n.lv !== level || !n.g.visible) continue;
+    const q = n.g.position, d = (q.x - p.x) * (q.x - p.x) + (q.z - p.z) * (q.z - p.z);
+    if (!n._lm) { n._lm = []; n.g.traverse(o => { if (o.isMesh && o.geometry && o.geometry.attributes.position.count <= 24 && !o.material.map && !o.userData.k50 && o.parent !== n.g) { let dd = 0, a = o; while (a !== n.g && a) { dd++; a = a.parent; } if (dd >= 3) n._lm.push(o); } }); n._lodH = false; }
+    if (!E.lod.on) { if (n._lodH) { for (const o of n._lm) o.visible = true; n._lodH = false; } continue; }
+    if (d > F2 && !n._lodH) { for (const o of n._lm) o.visible = false; n._lodH = true; } else if (d < N2 && n._lodH) { for (const o of n._lm) o.visible = true; n._lodH = false; }
+    if (n._lodH) hid += n._lm.length;
+  }
+  E.lod.hid = hid;
+}
 { const _c9 = cine9; cine9 = function () { cullRestore(); return _c9.apply(this, arguments); }; }
 E.sub('reset', () => { cul.hid.clear(); E.cullList.length = 0; for (const k in BLD) delete BLD[k]; for (const k in bonus) delete bonus[k]; PN.n = 0; PN.nest = 0; PN.pala = 0; PN.segs = []; });
 /* bonus de la estación sanitaria: un botiquín al empezar la fase VIII */
@@ -1036,12 +1052,12 @@ dual('draken', {
     if (c.st >= 2) return;
     c.s.tot += dt; if (c.s.tot > 300 || c.s.fail >= 6) { E.retry('Adler: «Otra vez desde el principio. Seguilo con la mira.»'); return; }
     if (!mounted) goal(c, 'VIc · Volvé a montar la antiaérea (USAR)', c.s.f.x - X, c.s.f.z + 1);
-    else if (D.st === 'fly') { const p = D.A.root.position; goal(c, 'VIc · Pasada ' + (c.s.pass + 1) + '/3: impactos ' + Math.min(3, D.passHits) + '/3 (adelantate al vuelo)', p.x - X, p.z); }
+    else if (D.st === 'fly') { const p = D.A.root.position; goal(c, 'VIc · Pasada ' + (c.s.pass + 1) + '/3: impactos ' + Math.min(2, D.passHits) + '/2 (adelantate al vuelo)', p.x - X, p.z); }
     else if (D.st === 'away') goal(c, 'VIc · Pasada ' + (c.s.pass + 1) + '/3: atento al aviso del observador', c.s.f.x - X, c.s.f.z + 1);
     if (D.st === 'fly') c.s.cur = Math.max(c.s.cur, D.passHits); else if (D.st === 'fall') c.s.cur = Math.max(c.s.cur, 3);
     const was = c.s.was; c.s.was = D.st;
     if ((was === 'fly' && D.st === 'away') || (was === 'fall' && D.st === 'wreck')) {
-      if (c.s.cur >= 3) { c.s.pass++; c.s.best = Math.max(c.s.best, c.s.cur); feed('★ Pasada ' + c.s.pass + '/3 acertada'); if (c.s.pass >= 3) { c.step(2); try { D.stop(); } catch (e) {} sayIds(['eis_a04', 'eis_k10']); } }
+      if (c.s.cur >= 2) { c.s.pass++; c.s.best = Math.max(c.s.best, c.s.cur); feed('★ Pasada ' + c.s.pass + '/3 acertada'); if (c.s.pass >= 3) { c.step(2); try { D.stop(); } catch (e) {} sayIds(['eis_a04', 'eis_k10']); } }
       else { c.s.fail++; say('Adler: «Sin impactos suficientes. Otra pasada.»', 2); }
       c.s.cur = 0;
     }

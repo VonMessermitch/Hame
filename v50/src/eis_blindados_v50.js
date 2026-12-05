@@ -312,7 +312,7 @@ function make(id, o) {
 }
 function park() {
   S.parks = (S.parks || 0) + 1;
-  if (level !== 11) return null; cleanup(); const out = {};
+  if ((level !== 11 && !(window.LAB50 && LAB50.on))) return null; cleanup(); const out = {};
   for (const id of ['E1', 'E2', 'E3', 'E4']) {
     const z = BAYS[id], H = make(id, { x: X0 + 171, z, ry: -PI / 2 }); out[id] = H;
     S.cards.push(...cardMesh(FICHA[id], X0 + 171, z + 4.6, -PI / 2));
@@ -327,7 +327,7 @@ function find(id) { if (id && id.v) return id; id = String(id).toUpperCase(); re
 const DRIVABLE = { E1: 1, E2: 1, E3: 1 };
 const SEAT = { E1: 2.5, E2: 1.9, E3: 3.1 };
 function pointIn(x, z) { for (const b of obstB) if (Math.abs(x - b.x) < b.hw && Math.abs(z - b.z) < b.hd) return true; return false; }
-function canBoard() { return S.canBoard ? S.canBoard() : (level === 11 && playing && !L9.cine && !P.veh && !P.mg && P.hp > 0); }
+function canBoard() { return S.canBoard ? S.canBoard() : ((level === 11 || (window.LAB50 && LAB50.on)) && playing && !L9.cine && !P.veh && !P.mg && P.hp > 0); }
 function board(h, o) {
   h = find(h); if (!h || !canBoard()) return false; if (!DRIVABLE[h.id]) { try { say('El ' + FICHA[h.id].de + ' es experimental: no se maneja.', 2.5); } catch (e) { } return false; }
   try { coverExit(); } catch (e) { } P.pr = false; P.veh = { kind: 'eis', id: h.id }; const v = h.v;
@@ -400,9 +400,11 @@ function nearBoard() {
   return best;
 }
 E.sub('build', () => { try { park(); } catch (e) { E.err.n++; E.err.last = 'blindados.park: ' + e.message; } });
+/* startLevel11 llama a clearStage() DESPUÉS de build11 y borra el parque: se vuelve a estacionar al terminar el arranque (antes quedaba vacío durante la cinemática de apertura) */
+{ const _sl = startLevel11; startLevel11 = function () { const r = _sl.apply(this, arguments); try { if (level === 11 && L11.built) park(); } catch (e) { E.err.n++; E.err.last = 'blindados.start: ' + e.message; } return r; }; }
 E.sub('reset', () => { if (S.drv) { P.veh = null; S.drv = null; } S.circ = null; });
 E.sub('frame', dt => {
-  if (level !== 11) return;
+  if ((level !== 11 && !(window.LAB50 && LAB50.on))) return;
   if (L11.built && (!S.parked || !S.list.length || !S.list[0].v.g.parent || !S.list[0].v.on)) { try { park(); } catch (e) { E.err.n++; E.err.last = 'blindados.repark: ' + e.message; } }
   animAll(dt, true);
   S.cullT -= dt; const cull = S.cullT <= 0; if (cull) S.cullT = .5;
@@ -416,8 +418,8 @@ E.sub('frame', dt => {
 });
 { const _vu = vehUpd11; vehUpd11 = function (dt) { if (P.veh && P.veh.kind === 'eis') return; return _vu.apply(this, arguments); }; }
 { const _ve = vehExit11; vehExit11 = function () { if (P.veh && P.veh.kind === 'eis') { exit(); return; } return _ve.apply(this, arguments); }; }
-{ const _in = interact; interact = function () { if (level === 11 && playing && !L9.cine) { if (P.veh && P.veh.kind === 'eis') { exit(); return; } if (!P.veh && S.near && canBoard() && nearBoard()) { board(S.near); return; } } return _in.apply(this, arguments); }; }
-{ const _fi = fire; fire = function () { if (level === 11 && playing && P.veh && P.veh.kind === 'eis') { eisFire(); return; } return _fi.apply(this, arguments); }; }
+{ const _in = interact; interact = function () { if ((level === 11 || (window.LAB50 && LAB50.on)) && playing && !L9.cine) { if (P.veh && P.veh.kind === 'eis') { exit(); return; } if (!P.veh && S.near && canBoard() && nearBoard()) { board(S.near); return; } } return _in.apply(this, arguments); }; }
+{ const _fi = fire; fire = function () { if ((level === 11 || (window.LAB50 && LAB50.on)) && playing && P.veh && P.veh.kind === 'eis') { eisFire(); return; } return _fi.apply(this, arguments); }; }
 
 /* ------------------------------------------------------------------ API */
 E.mod.blindados = {

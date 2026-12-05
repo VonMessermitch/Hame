@@ -19,7 +19,7 @@ const E = window.EIS50;
 if (E.mod && E.mod.hud) return;
 E.mod = E.mod || {};
 const HY = Math.hypot, $ = id => document.getElementById(id);
-const lv11 = () => typeof level !== 'undefined' && level === 11;
+const lv11 = () => typeof level !== 'undefined' && (level === 11 || !!(window.LAB50 && window.LAB50.on));
 const play = () => typeof playing !== 'undefined' && !!playing;
 const cine = () => typeof L9 !== 'undefined' && !!L9.cine;
 const h37 = () => (typeof H37 !== 'undefined' ? H37 : null);
