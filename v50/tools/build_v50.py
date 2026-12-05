@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "Sombras_sobre_el_Nilo_1909_V.GAI.1.0.html"
-MODULES = ["brain_v50.js", "doors_all_v50.js", "veyrn_v50.js", "v50.js", "dialog_v50.js", "anim_v50.js", "rifleman_v50.js", "missions_fix_v50.js", "conquista_v50.js", "mg08_v50.js", "vehfix_v50.js", "combat_v50.js", "menu_bf_v50.js", "eis_mision_v50.js", "eis_campo_v50.js", "eis_tropas_v50.js", "eis_caballos_v50.js", "eis_blindados_v50.js", "eis_herr_v50.js", "eis_hud_v50.js", "gear_v50.js", "loco2_v50.js", "bfhud_v50.js", "fixtex_v50.js", "piezas_v50.js", "editor_v50.js"]
+MODULES = ["brain_v50.js", "doors_all_v50.js", "veyrn_v50.js", "v50.js", "dialog_v50.js", "anim_v50.js", "rifleman_v50.js", "missions_fix_v50.js", "conquista_v50.js", "mg08_v50.js", "vehfix_v50.js", "combat_v50.js", "menu_bf_v50.js", "eis_mision_v50.js", "eis_campo_v50.js", "eis_tropas_v50.js", "eis_caballos_v50.js", "eis_blindados_v50.js", "eis_herr_v50.js", "eis_hud_v50.js", "gear_v50.js", "loco2_v50.js", "bfhud_v50.js", "fixtex_v50.js", "piezas_v50.js", "editor_v50.js", "ma1909_v50.js"]
 def main():
     html = SRC.read_text(encoding="utf-8")
     code = (ROOT/"v50"/"data"/"voces_v50.js").read_text(encoding="utf-8") + "\n" + ((ROOT/"v50"/"data"/"voces_eis_v50.js").read_text(encoding="utf-8") + "\n" if (ROOT/"v50"/"data"/"voces_eis_v50.js").exists() else "") + "\n".join("/* ==== v50/src/%s ==== */\n" % m + (ROOT / "v50" / "src" / m).read_text(encoding="utf-8") for m in MODULES)
