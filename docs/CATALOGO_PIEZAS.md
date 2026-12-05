@@ -298,6 +298,20 @@ Presupuesto de referencia (Moto G84 / Adreno 619, el editor admite ≈50 000 tri
 - `node v50/tools/grid_piezas_v50.cjs <html> <carpeta> [categoría]` genera las capturas en grilla por categoría.
 - Caminata verificada con `floorAt`/`resolve` del juego: `torre_vigia_madera` (3 y 6 m), `plataforma_escalera` (1,5 / 3 / 4,5 m) y `muralla_adarve` se suben hasta la cota esperada; puerta de casa cerrada bloquea y abierta deja pasar; el vano de `casa_sin_techo` es transitable; `bunker_nilo` abre su puerta fuera del nivel 8.
 
+## Piezas del nivel XXI «Las Dos Lunas» (2026-12)
+
+Registradas con `PIEZAS50.reg` al cargar el nivel XXI (ver `docs/ARQUITECTURA_MAPA_LAS_DOS_LUNAS.md`). También con `VARESK21.inst(id,x,z,ry)`.
+
+| id | tags | descripción |
+|---|---|---|
+| `v21_casa_vecindad` | building | casa maciza de 2-3 plantas, ventanas empotradas, puerta con jambas, tejado a dos aguas o azotea con parapeto |
+| `v21_edificio_entrable` | building, interior, loot_spawn, poi | edificio hueco con escalera, forjado caminable, puerta pasable y azotea |
+| `v21_cobertura_sacos` | cover | parapeto de sacos con colisión igual a lo visible |
+| `v21_cobertura_cajas` | cover | pila de cajas |
+| `v21_cobertura_barriles` | cover | grupo de barriles |
+| `v21_limite_zona` | zone_boundary | marcador de límite de zona |
+| `v21_punto_aparicion` | spawn_point | punto de aparición (solo marcador) |
+
 ## Recomendaciones para el repaso
 
 1. Fusionar las piezas heredadas con muchos dibujos (`bunker_nilo` 25, `casa_nilo` 8–10, `mezquita` 10) con el mismo bake de vértices que usan las demás (`fuseNodes`), o llevarlas a atlas.
