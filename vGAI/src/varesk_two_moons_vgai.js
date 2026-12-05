@@ -1515,6 +1515,7 @@
       var Fq = fc21(K, oo, doorFace), pst = Fq.P(pierAt(doorFace, w / 4 + 0.6), 0.04);
       poster21(pst[0], 1.75, pst[1], a + (doorFace === 'n' ? 0 : doorFace === 's' ? Math.PI : doorFace === 'w' ? -Math.PI / 2 : Math.PI / 2), 0.9, 1.25, o.poster);
     }
+    regBld21(o, 'solid', K);
     BID21 = 0;
     return K;
   }
@@ -1673,6 +1674,7 @@
       var Fq2 = fc21(K, oo, doorFace), pst2 = Fq2.P(dOff + doorW / 2 + 1.0, 0.04);
       poster21(pst2[0], 1.75, pst2[1], a + (doorFace === 'n' ? 0 : doorFace === 's' ? Math.PI : doorFace === 'w' ? -Math.PI / 2 : Math.PI / 2), 0.9, 1.25, o.poster);
     }
+    regBld21(o, 'hollow', K);
     BID21 = 0;
     return K;
   }
@@ -2672,7 +2674,7 @@
     var c0 = {};
     for (k in Q21) c0[k] = Q21[k].L.length;
     INFRAME21 = true;
-    var ob0 = obstB.length, cv0 = covers.length, mo0 = MOUND21.length, vg0 = V.g.children.length, sc0 = scene.children.length;
+    var bl0 = BLD21.length, ob0 = obstB.length, cv0 = covers.length, mo0 = MOUND21.length, vg0 = V.g.children.length, sc0 = scene.children.length;
     var rt0 = {};
     for (k in K21.routes) rt0[k] = K21.routes[k];
     try { fn(); } finally { INFRAME21 = false; }
@@ -2692,6 +2694,11 @@
       if (odd) { var t = b.hw; b.hw = b.hd; b.hd = t; }
     }
     for (var v = cv0; v < covers.length; v++) { var cp = T2(covers[v].x - X21, covers[v].z); covers[v].x = X21 + cp[0]; covers[v].z = cp[1]; }
+    for (var bl = bl0; bl < BLD21.length; bl++) {
+      var be = BLD21[bl], bp = T2(be.x, be.z); be.x = bp[0]; be.z = bp[1]; be.rot = f.rot;
+      if (odd) { var tw = be.w; be.w = be.d; be.d = tw; }
+      (be.loot || []).forEach(function (lp) { var q2 = T2(lp[0], lp[2]); lp[0] = +q2[0].toFixed(1); lp[2] = +q2[1].toFixed(1); });
+    }
     for (var m = mo0; m < MOUND21.length; m++) { var mp = T2(MOUND21[m][0], MOUND21[m][1]); MOUND21[m][0] = mp[0]; MOUND21[m][1] = mp[1]; MOUND21[m].fin = true; }
     var qy = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), phi);
     var movObj = function (ob) {
@@ -3451,11 +3458,13 @@
     frame21('s7', secEvac21);
     hills21();
     props21();
+    coverPass21();
     BUILD21 = false;
     if (V.truck) V.truck.rotation.set(0, 0.06 + Math.PI, 0);
     gates21();
     yardWall21();
     merge21();
+    try { registerPieces21(); } catch (ePz) { }
     sky21();
     stars21();
     fires21();
@@ -5775,6 +5784,208 @@
   }
 
   /* ==========================================================================
+     17.b COBERTURAS, REGISTRO DE EDIFICIOS Y DATOS PARA BATTLE ROYALE
+     ========================================================================== */
+  var BLD21 = [];            /* edificios construidos: {id,kind,x,z,w,d,h,fl,door,loot:[[x,y,z]],tags} (coords de mundo-local) */
+  var COVERS21 = [];         /* coberturas añadidas por coverPass21 */
+  var CAP21 = false;         /* true mientras una pieza reutilizable se construye aislada */
+  var ZONES21 = [
+    ['pescadores', 'Barrio de los Pescadores', -380, -230, 75, 14],
+    ['plaza', 'Plaza de la Aduana', -80, -266, 52, 16],
+    ['almacenes', 'Distrito de los Almacenes', 62, -120, 45, 8],
+    ['estacion', 'Estación Ferroportuaria', 285, -335, 62, 12],
+    ['fortaleza', 'Fortaleza del Muelle', 440, -380, 55, 12],
+    ['carretera', 'Carretera de Evacuación', 440, -228, 45, 8]
+  ];
+  function routeList21() {
+    var out = [], R = K21.routes;
+    for (var k in R) for (var s in R[k]) for (var i = 0; i + 1 < R[k][s].length; i++) out.push([R[k][s][i][0], R[k][s][i][1], R[k][s][i + 1][0], R[k][s][i + 1][1]]);
+    return out;
+  }
+  /* sitio libre para una cobertura: sobre tierra, sin colisiones, lejos de rutas, puntos de control y del eje de las calles */
+  function freeSpot21(x, z, r, segs, onRoad) {
+    var i;
+    if (!landOK21(x, z) || coastZ21(x) - z < 6) return false;
+    for (i = 0; i < obstB.length; i++) {
+      var b = obstB[i];
+      if (b.step || (b.y0 || 0) >= 1.6 || b.h < 0.5) continue;
+      if (Math.abs(X21 + x - b.x) < b.hw + r && Math.abs(z - b.z) < b.hd + r) return false;
+    }
+    for (i = 0; i < obst.length; i++) if (Math.hypot(X21 + x - obst[i].x, z - obst[i].z) < obst[i].r + r) return false;
+    for (i = 0; i < K21.cps.length; i++) if (Math.hypot(x - K21.cps[i][0], z - K21.cps[i][1]) < 7) return false;
+    for (i = 0; i < segs.length; i++) if (segD21(x, z, segs[i])[0] < 4.5) return false;
+    if (!onRoad) for (i = 0; i < ROADS21.length; i++) if (segD21(x, z, ROADS21[i])[0] < ROADS21[i][4] * 0.30) return false;
+    if (x > CANAL21.x0 - 3 && x < CANAL21.x1 + 3) return false;
+    return true;
+  }
+  /* coberturas bajas (sacos, cajas, barriles) repartidas por las zonas de combate, sin cortar rutas ni calles */
+  function coverPass21() {
+    SEC21 = 'cvp';
+    var segs = routeList21(), placed = 0;
+    for (var zi = 0; zi < ZONES21.length; zi++) {
+      var Z = ZONES21[zi], n = Z[5], tries = 0, got = 0;
+      while (got < n && tries++ < 160) {
+        var a = rn21() * 6.283, rr = 8 + rn21() * (Z[4] - 8), x = Z[2] + Math.cos(a) * rr, z = Z[3] + Math.sin(a) * rr * 0.8, kind = got % 3;
+        var ax = rn21() < 0.5;
+        if (!freeSpot21(x, z, kind === 0 ? 2.6 : 1.8, segs)) continue;
+        if (kind === 0) {
+          var L = 3.6 + rn21() * 1.8;
+          if (ax) sandbag21(x - L / 2, z, x + L / 2, z, 0.9); else sandbag21(x, z - L / 2, x, z + L / 2, 0.9);
+        } else if (kind === 1) crate21(x, z, 2 + ((rn21() * 3) | 0), 0x5a4a32, ax ? 0 : 1.5708);
+        else drum21(x, z, 3);
+        COVERS21.push({ id: 'cv' + (COVERS21.length + 1), kind: ['sacos', 'cajas', 'barriles'][kind], x: +x.toFixed(1), z: +z.toFixed(1), zone: Z[0] });
+        got++; placed++;
+      }
+    }
+    V.B.coverPass = placed;
+  }
+
+  /* puntos de loot de un edificio entrable (planta baja y primer piso), en coordenadas locales del kit */
+  function lootPts21(K, w, d, F1) {
+    var pts = [[w / 4, 0.2, -d / 4], [w / 4, 0.2, d / 4], [-w / 6, 0.2, -d / 4], [w / 4, F1 + 0.1, -d / 4], [0, F1 + 0.1, -d / 4]], out = [];
+    for (var i = 0; i < pts.length; i++) { var p = K.P(pts[i][0], pts[i][2]); out.push([+p[0].toFixed(1), pts[i][1], +p[1].toFixed(1)]); }
+    return out;
+  }
+  function regBld21(o, kind, K, extra) {
+    if (CAP21) return;
+    var e = { id: 'b' + BID21, kind: kind, x: o.x, z: o.z, w: o.w, d: o.d, h: o.h || 0, fl: o.fl || 2, door: o.door || 'n', rot: 0, tags: ['building'] };
+    if (kind === 'hollow') { e.tags.push('interior', 'loot_spawn'); e.loot = lootPts21(K, o.w, o.d, 3.17); }
+    if ((o.shop && o.shop.sign) || o.poster) e.tags.push('poi');
+    e.name = o.shop && o.shop.sign ? o.shop.sign : '';
+    BLD21.push(e);
+  }
+
+  /* ---------- piezas reutilizables: se construyen aisladas y se colocan en cualquier lugar ---------- */
+  function inst21(build, x, z, ry, y) {
+    var Q0 = Q21, S0 = SEC21, vg0 = V.g, ob0 = obstB.length, cv0 = covers.length, cap0 = CAP21, bid0 = BID21;
+    var outer = new T.Group(), cap = new T.Group(), res = { g: outer, ob: [], cov: [], doors: [], loot: [], info: null };
+    cap.position.x = -X21; outer.add(cap);
+    Q21 = {}; SEC21 = 'pz'; V.g = cap; CAP21 = true;
+    var Qn, err = null;
+    try { res.info = build(); } catch (e) { err = e; }
+    Qn = Q21; Q21 = Q0; SEC21 = S0; V.g = vg0; CAP21 = cap0; BID21 = bid0;
+    if (err) { obstB.length = ob0; covers.length = cv0; throw err; }
+    for (var k in Qn) {
+      var q = Qn[k]; if (!q.L.length) continue;
+      for (var li = 0; li < q.L.length; li++) q.L[li].x -= X21;
+      var geo = pbGeo(q); try { triUV17(geo, TILE21[k.split('|')[1] || 'pl'] || 0.5); } catch (e2) { }
+      var m = new T.Mesh(geo, material21(k.split('|')[1] || 'pl')); outer.add(m);
+    }
+    ry = ry || 0;
+    var c = Math.round(Math.cos(ry)), s = Math.round(Math.sin(ry)), odd = Math.abs(s) === 1;
+    obstB.splice(ob0).forEach(function (b) {
+      var lx = b.x - X21, lz = b.z; b.x = x + lx * c + lz * s; b.z = z - lx * s + lz * c;
+      if (odd) { var t = b.hw; b.hw = b.hd; b.hd = t; }
+      obstB.push(b); res.ob.push(b);
+    });
+    covers.splice(cv0).forEach(function (b) {
+      var lx = b.x - X21, lz = b.z; b.x = x + lx * c + lz * s; b.z = z - lx * s + lz * c; covers.push(b); res.cov.push(b);
+    });
+    outer.position.set(x, y || 0, z); outer.rotation.y = ry; scene.add(outer);
+    res.quitar = function () {
+      scene.remove(outer);
+      res.ob.forEach(function (b) { var i = obstB.indexOf(b); if (i >= 0) obstB.splice(i, 1); });
+      res.cov.forEach(function (b) { var i = covers.indexOf(b); if (i >= 0) covers.splice(i, 1); });
+      try { if (typeof NV !== 'undefined') NV.sig = ''; } catch (e3) { }
+    };
+    try { if (typeof NV !== 'undefined') NV.sig = ''; } catch (e4) { }
+    return res;
+  }
+  var PIECES21 = [];
+  function regPiece21(p) {
+    PIECES21.push(p);
+    try { if (window.PIEZAS50 && window.PIEZAS50.reg) window.PIEZAS50.reg(p); } catch (e) { }
+    return p;
+  }
+  function registerPieces21() {
+    if (PIECES21.length) return;
+    var rn = function (v, d) { return v === undefined ? d : v; };
+    regPiece21({
+      id: 'v21_casa_vecindad', nombre: 'Casa de vecindad XXI (vanos reales, tejado o azotea)', cat: 'casa', origen: 'nivel 21 · hs21',
+      tags: ['building'], params: { w: [8, 22], d: [8, 20], fl: [1, 4], flat: [false, true] },
+      crear: function (x, z, ry, o) {
+        o = o || {};
+        return inst21(function () {
+          var oo = {}; for (var k in o) oo[k] = o[k];
+          oo.x = 0; oo.z = 0; oo.w = rn(o.w, 12); oo.d = rn(o.d, 10); oo.fl = rn(o.fl, 2); oo.a = 0; oo.mat = o.mat || 'pl';
+          hs21(oo); return { w: oo.w, d: oo.d };
+        }, x, z, ry, o.y);
+      }
+    });
+    regPiece21({
+      id: 'v21_edificio_entrable', nombre: 'Edificio entrable XXI (puerta, escalera, planta alta, azotea)', cat: 'casa', origen: 'nivel 21 · hollow21',
+      tags: ['building', 'interior', 'loot_spawn', 'poi'], params: { w: [14, 30], d: [10, 24], h: [6.6, 9.4], furn: ['fisher', 'curtiembre', 'almacen', 'aduana', 'estacion', 'fortaleza', 'evac'] },
+      crear: function (x, z, ry, o) {
+        o = o || {};
+        var r = inst21(function () {
+          var oo = {}; for (var k in o) oo[k] = o[k];
+          oo.x = 0; oo.z = 0; oo.w = rn(o.w, 18); oo.d = rn(o.d, 12); oo.h = rn(o.h, 7); oo.a = 0; oo.door = o.door || 's'; oo.furn = o.furn || 'fisher'; oo.int = true;
+          var K = hollow21(oo); return { loot: lootPts21(K, oo.w, oo.d, 3.17) };
+        }, x, z, ry, o.y);
+        var c = Math.round(Math.cos(ry || 0)), s = Math.round(Math.sin(ry || 0));
+        r.loot = (r.info.loot || []).map(function (p) { return [x + p[0] * c + p[2] * s, p[1], z - p[0] * s + p[2] * c]; });
+        return r;
+      }
+    });
+    var cov = function (id, nombre, fn) {
+      regPiece21({ id: id, nombre: nombre, cat: 'utileria', origen: 'nivel 21', tags: ['cover'], params: {}, crear: function (x, z, ry, o) { return inst21(function () { fn(o || {}); }, x, z, ry, (o || {}).y); } });
+    };
+    cov('v21_cobertura_sacos', 'Muro de sacos terreros (4 m)', function (o) { sandbag21(-2, 0, 2, 0, rn(o.h, 0.9)); });
+    cov('v21_cobertura_cajas', 'Pila de cajas de madera', function (o) { crate21(0, 0, rn(o.n, 3), 0x5a4a32, 0); });
+    cov('v21_cobertura_barriles', 'Grupo de barriles', function (o) { drum21(0, 0, rn(o.n, 3)); });
+    regPiece21({
+      id: 'v21_limite_zona', nombre: 'Límite de zona (balizas cada 12 m sobre un rectángulo)', cat: 'utileria', origen: 'nivel 21', tags: ['zone_boundary'], params: { w: [20, 400], d: [20, 400] },
+      crear: function (x, z, ry, o) {
+        o = o || {};
+        return inst21(function () {
+          var w = rn(o.w, 60), d = rn(o.d, 60);
+          mt21('ru', function () {
+            for (var i = 0; i < 4; i++) {
+              var L = i % 2 ? d : w, n = Math.max(2, Math.round(L / 12));
+              for (var j = 0; j <= n; j++) {
+                var u = -L / 2 + L * j / n, px = i % 2 ? (i === 1 ? w / 2 : -w / 2) : u, pz = i % 2 ? u : (i === 0 ? -d / 2 : d / 2);
+                bx21(0.18, 3.2, 0.18, 0xb03a2a, px, 1.6, pz); bx21(0.5, 0.4, 0.5, 0xd8c8a0, px, 3.4, pz);
+              }
+            }
+          });
+        }, x, z, ry, o.y);
+      }
+    });
+    regPiece21({
+      id: 'v21_punto_aparicion', nombre: 'Punto de aparición (sólo datos: devuelve .puntos)', cat: 'utileria', origen: 'nivel 21', tags: ['spawn_point'], params: {},
+      crear: function (x, z, ry, o) {
+        var g = new T.Group(); g.position.set(x, 0, z);
+        return { g: g, ob: [], cov: [], doors: [], puntos: [{ x: x, z: z, ry: ry || 0 }], quitar: function () { } };
+      }
+    });
+  }
+
+  /* datos del mapa para un futuro Battle Royale (sólo datos, no implementa el modo) */
+  function brData21() {
+    var segs = routeList21(), spawns = [], i, tries = 0;
+    for (i = 0; i < ROADS21.length && spawns.length < 40; i++) {
+      var r = ROADS21[i], L = Math.hypot(r[2] - r[0], r[3] - r[1]);
+      for (var d = 15; d < L - 10 && spawns.length < 40; d += 70) {
+        var x = r[0] + (r[2] - r[0]) * d / L, z = r[1] + (r[3] - r[1]) * d / L;
+        if (freeSpot21(x, z, 1.2, [], true)) spawns.push({ x: +x.toFixed(1), z: +z.toFixed(1) });
+      }
+    }
+    var pois = ZONES21.map(function (Z) { return { id: Z[0], name: Z[1], x: Z[2], z: Z[3], r: Z[4], tags: ['poi'] }; });
+    BLD21.forEach(function (b) { if (b.tags.indexOf('poi') >= 0 && b.name) pois.push({ id: b.id, name: b.name, x: b.x, z: b.z, r: Math.max(b.w, b.d) / 2 + 4, tags: ['poi', 'building'] }); });
+    var loot = [];
+    BLD21.forEach(function (b) { (b.loot || []).forEach(function (p) { loot.push({ b: b.id, x: p[0], y: p[1], z: p[2] }); }); });
+    var cov = COVERS21.slice();
+    covers.forEach(function (c) { if (c.x > X21 - 700 && c.x < X21 + 700) cov.push({ kind: 'base', x: +(c.x - X21).toFixed(1), z: +c.z.toFixed(1), r: c.r }); });
+    return {
+      version: 1, X21: X21,
+      bounds: { xmin: -545, xmax: 545, zmin: -532, coast: COAST21, canal: CANAL21, nota: 'el mar está al sur (z mayor que la costa); norte = z negativo' },
+      zone_boundary: { tipo: 'rectángulo de partida + círculos de cierre', inicio: { cx: 0, cz: -300, rx: 545, rz: 232 }, cierres: [{ cx: -80, cz: -266, r: 300 }, { cx: 62, cz: -250, r: 180 }, { cx: 285, cz: -335, r: 90 }] },
+      pois: pois, buildings: BLD21.map(function (b) { return { id: b.id, kind: b.kind, x: b.x, z: b.z, w: b.w, d: b.d, h: b.h, rot: b.rot, tags: b.tags }; }),
+      loot_spawn: loot, spawn_point: spawns, cover: cov, zones: ZONES21.map(function (Z) { return { id: Z[0], name: Z[1], cx: Z[2], cz: Z[3], r: Z[4] }; }), roads: ROADS21
+    };
+  }
+
+  /* ==========================================================================
      18. API Y ARRANQUE
      ========================================================================== */
   var api = {
@@ -5795,6 +6006,11 @@
     workTick: workTick21,
     routes: K21.routes,
     vfl: vfl21,
+    pieces: PIECES21,
+    registerPieces: registerPieces21,
+    inst: inst21,
+    get br() { return brData21(); },
+    buildings: BLD21,
     map: { roads: ROADS21 }
   };
   window.VARESK21 = api;
