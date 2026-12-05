@@ -278,14 +278,15 @@ const mortar = RUN_LOGIC ? await intentos('morteros', () => withTimeout(withRun(
   const W = V.V.works.find((w) => w.lbl.indexOf('morteros') >= 0);
   if (!W) return { error: 'sin marcador de morteros' };
   P.g.position.set(W.x, 0, W.z + 1);
-  interact();          /* marcador instantáneo (dur 0): pide el fuego */
-  window.__drive(6);   /* un par de fotogramas para el eco del HUD */
+  /* marcador instantáneo (dur 0): pide el fuego; a veces la batería responde «saturada» y no descuenta el pedido */
+  for (let k = 0; k < 6 && V.qa().mortar < 1; k++) { V.V.mortarCd = 0; interact(); window.__drive(4); }
   const q = V.qa();
-  return { usado: q.mortar, cd: q.mortarCd };
+  return { usado: q.mortar, cd: q.mortarCd, restantes: q.mortarLeft };
 }), { noraster: true }), 90000, 'morteros'), 3, { error: 'tramo interrumpido' }) : { error: 'omitido' };
 if (RUN_LOGIC) {
   check('apoyo de morteros solicitado', mortar.usado >= 1, mortar);
   check('el apoyo deja enfriamiento', mortar.cd > 0, mortar);
+  check('quedan pedidos (máximo 3 por misión)', mortar.restantes === 3 - mortar.usado, mortar);
 }
 
 /* ---------------- 5. extracción final y cierre ---------------- */
@@ -294,16 +295,18 @@ const fin = RUN_LOGIC ? await intentos('extraccion', () => withTimeout(withRun('
      nivel y, con el bucle de dibujo congelado, Chromium frena los timers de la
      pestaña (llegaban 30-60 s tarde o nunca). Con el reloj virtual el cierre es
      determinista: se avanzan 9 s y el temporizador del nivel corre. */
-  await page.clock.install();
   const ending = await page.evaluate(() => {
     const V = window.VARESK21;
     V.setPhase(7);
     window.__drive(8);
-    P.g.position.set(V.X21 + 112, 0, -962);   /* junto al camión */
+    P.g.position.set(V.X21 + 375, 0, -171);   /* junto al camión */
     for (let i = 0; i < 240 && !V.V.ending; i++) window.__drive(1);
-    return { ending: V.V.ending, playing: V.qa().playing };
+    const e = { ending: V.V.ending };
+    /* final con guion: el juego sigue vivo; ~12 s simulados hasta la pantalla final */
+    for (let i = 0; i < 1000 && !V.V.endShown; i++) update(1 / 30);
+    e.playing = V.qa().playing; e.shown = V.V.endShown;
+    return e;
   });
-  await page.clock.runFor(9000);
   const cierre = await page.evaluate(() => ({
     guardado: localStorage.getItem('doslunas21'),
     titulo: (document.querySelector('#menu h1') || {}).textContent,

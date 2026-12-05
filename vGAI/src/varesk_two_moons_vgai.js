@@ -1,20 +1,22 @@
 /* ============================================================================
    V.GAI.1.0 · OPERACIÓN «LAS DOS LUNAS» — EL ÚLTIMO MUELLE (NIVEL XXI)
-   Misión completa de Aethrion 1922 en el puerto de VARESK (mapa nuevo, X21).
+   Misión completa de Aethrion 1922 en el puerto de VARESK (mapa X21, fiel al plano de la directiva).
 
-   - Siete sectores urbanos encadenados con rutas alternativas e interiores:
-     I Barrio de los Pescadores · II Plaza de la Aduana · III Callejón de los
-     Curtidores · IV Distrito de los Almacenes · V Estación Ferroportuaria ·
-     VI Fortaleza del Muelle · VII Carretera de Evacuación · VIII El Último Muelle.
-   - Combate urbano de corta distancia con bayoneta (jugador y Veyrn), granadas,
-     MG08 utilizables, Panzerfaust (P.pzf del motor), blindado enemigo (VEH32),
-     apoyo de morteros limitado por radio y contraataque con tiempo límite.
-   - Evento cinematográfico ambiental continuo: noche de las dos lunas
-     (nightSky/NIGHT de v16), zepelín, dracos, dragón, biplanos y fuego AA,
-     sin bloquear nunca el control del jugador.
-   - Reutiliza: house/road/rail (equivalentes v38), PB+pBox+pbGeo, mkMG08/MGS,
-     sp13/veyrn32, npc11/arm13, AIR38, VEH32/tank32, mkCrate18, nightSky,
-     mkFire/smoke/burst/trc16, obj9/feed/talk/end y CORE_VGAI.
+   - Lore: la infantería de Veyrn (jugador y escuadra del sargento Hallmann) defiende el puerto contra una
+     fuerza mixta de Eisenmark (hechtgrau, EIS50 tropas) y Volskaya (volsk32).
+   - Mapa en red de ~1100 x 600 m (norte = z negativo): costa sur y este con mar; colinas de Veyrn al norte.
+     I Barrio de los Pescadores (O) · II Plaza de la Aduana (centro, monumento y tranvía) · III Callejón de los
+     Curtidores (junto al canal con puentes) · IV Distrito de los Almacenes (puerto, S) · V Estación Ferroportuaria
+     (E del canal, vías en abanico) · VI Fortaleza del Muelle (NE/E) · VII Carretera de Evacuación (SE) ·
+     VIII El Último Muelle. Los sectores heredados se colocan con marcos rígidos (frame21).
+   - Los actos avanzan por zonas de entrada (no por un eje). Las zonas aún no habilitadas se cierran con
+     vallas físicas (erizos, alambre, barriles ardiendo) que se abren al llegar al acto.
+   - Beats cinematográficos sin quitar el control: apertura in media res, biplano en llamas, rugido y sombra,
+     puertas/granada/bayoneta/herido en los Curtidores, muro derribado por el blindado, zepelín con dracos y
+     antiaéreos, depósito de combustible que ilumina la escena, caída del aliado, camión que arranca y fundido.
+   - Morteros: máximo 3 pedidos por misión, demora variable y a veces «batería saturada».
+   - Reutiliza: sp13/volsk32/veyrn32 + EIS50.mod.tropas (trasplante de uniforme), npc11/arm13, AIR38, VEH32/tank32,
+     VEH32.eis32, mkCrate18, nightSky, mkFire/smoke/burst/trc16 y CORE_VGAI.
 
    API pública: window.VARESK21 { start, setPhase, state, qa, selfTest }
    ============================================================================ */
@@ -51,6 +53,7 @@
     camp: null, objMarker: null,
     /* dirección cinematográfica */
     sched: [], tw: [], bk: null, glow: null, B: {}, extras: [], stars: null,
+    gates: [], gShout: 0, dracos: null, fin: null, endShown: false,
     mortarAsk: 0, mortarMax: 3, mortarFire: 0, fc: 0, gSeen: [], gTrack: [], lastSat: 0, cineT: 0
   };
 
@@ -70,7 +73,8 @@
   /* ==========================================================================
      2. TERRENO
      ========================================================================== */
-  var MOUND21 = [];   /* [x,z,r,h] montones de escombro transitables */
+  var MOUND21 = [];
+  var INFRAME21 = false, BUILD21 = false;   /* [x,z,r,h] montones de escombro transitables */
 
   function vfl21(x, z) {
     /* El puerto es una explanada: se mantiene a nivel 0 para que toda la
@@ -79,12 +83,13 @@
     var y = 0;
     for (var i = 0; i < MOUND21.length; i++) {
       var m = MOUND21[i];
+      if (INFRAME21 && m.fin) continue;
       var d = Math.hypot(x - m[0], z - m[1]);
       if (d < m[2]) y += m[3] * (1 - sm21(d / m[2]));
     }
     return y;
   }
-  function mound21(x, z, r, h) { MOUND21.push([x, z, r, h]); }
+  function mound21(x, z, r, h) { var m = [x, z, r, h]; if (!INFRAME21) m.fin = true; MOUND21.push(m); }
 
   /* ==========================================================================
      2.b MATERIALES PROCEDURALES
@@ -2049,382 +2054,10 @@
      7. CONSTRUCCIÓN DEL MAPA — VARESK 1922
      ========================================================================== */
   var K21 = {
-    routes: {}, spawn: [8, 70], truckAt: [112, -962],
-    cps: [[8, 70], [6, -78], [0, -196], [-26, -372], [0, -540], [-24, -706], [4, -836], [108, -946]]
+    routes: {}, spawn: [-440, -98], truckAt: [375, -170],
+    cps: [[-440, -98], [-168, -258], [62, -352], [62, -178], [152, -132], [330, -330], [470, -300], [425, -205]]
   };
 
-  function ground21() {
-    SEC21 = 'g0';
-    var seg = G21detail();
-    var W = 360, D = 1180;
-    var geo = new T.PlaneGeometry(W, D, seg.x, seg.z);
-    geo.rotateX(-1.5708);
-    var pos = geo.attributes.position;
-    var col = new Float32Array(pos.count * 3);
-    var c = new T.Color();
-    for (var i = 0; i < pos.count; i++) {
-      var x = pos.getX(i) + 18, z = pos.getZ(i) - 460;
-      var y = vfl21(x, z);
-      pos.setY(i, y);
-      var n = Math.sin(x * 0.09) * Math.cos(z * 0.07) + Math.sin(x * 0.31 + z * 0.2) * 0.4;
-      var base = z > -320 ? 0x4a463c : 0x3e3c36;
-      c.setHex(base).multiplyScalar(0.86 + n * 0.12 + (Math.abs(x) > 100 ? -0.06 : 0));
-      col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
-    }
-    geo.setAttribute('color', new T.BufferAttribute(col, 3));
-    geo.computeVertexNormals();
-    var tx = new T.CanvasTexture(tex21('tr'));
-    try {
-      tx.wrapS = tx.wrapT = T.RepeatWrapping;
-      tx.repeat.set(64, 200);
-      tx.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    } catch (e) { }
-    var m = new T.Mesh(geo, new T.MeshPhongMaterial({
-      vertexColors: true, map: tx, bumpMap: tx, bumpScale: 0.18,
-      specular: 0x0c0c0c, shininess: 2
-    }));
-    m.position.set(X21 + 18, 0, -460);
-    m.matrixAutoUpdate = false;
-    m.updateMatrix();
-    V.g.add(m);
-    V.ground = m;
-
-    /* mar con ondulación y brillo lunar */
-    var wtx = new T.CanvasTexture(tex21('wa'));
-    try {
-      wtx.wrapS = wtx.wrapT = T.RepeatWrapping;
-      wtx.repeat.set(90, 110);
-      wtx.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    } catch (e) { }
-    var sea = new T.Mesh(new T.PlaneGeometry(1400, 1500),
-      new T.MeshPhongMaterial({
-        color: 0x16202c, map: wtx, specular: 0x4a5a72,
-        shininess: 42, bumpMap: wtx, bumpScale: 0.35
-      }));
-    sea.rotation.x = -1.5708;
-    sea.position.set(X21 + 780, SEA_Y, -480);
-    V.g.add(sea);
-    V.sea = sea;
-    /* reflejo lunar sobre el agua */
-    var refl = new T.Mesh(new T.PlaneGeometry(60, 700),
-      new T.MeshBasicMaterial({
-        color: 0x9fb4d8, transparent: true, opacity: 0.10,
-        blending: T.AdditiveBlending, depthWrite: false
-      }));
-    refl.rotation.x = -1.5708;
-    refl.position.set(X21 + 210, SEA_Y + 0.05, -430);
-    V.g.add(refl);
-    V.seaRefl = refl;
-  }
-  function G21detail() {
-    var D = typeof G !== 'undefined' && G.detail !== undefined ? +G.detail : 1;
-    return D === 0 ? { x: 34, z: 90 } : D === 1 ? { x: 54, z: 150 } : { x: 76, z: 210 };
-  }
-
-  function quay21() {
-    SEC21 = 'sea';
-    /* muro del muelle: sillar, cornisa y pavimento de losas */
-    mt21('st', function () {
-      bx21(8, 3.4, 1160, 0x7a7468, 118, -1.0, -460, 0, 0, 0, 'c');
-      bx21(8.4, 0.3, 1160, 0x8a8478, 118, 0.6, -460, 0, 0, 0, 'c');
-      for (var zz = 88; zz > -1000; zz -= 8) {
-        bx21(8.2, 0.06, 7.6, 0x8e887a, 118, 0.64, zz, 0, 0, 0, 'r');
-      }
-    });
-    /* bolardos */
-    mt21('ru', function () {
-      for (var z = 90; z > -1000; z -= 12) {
-        cy21(0.24, 0.3, 0.7, 0x3a3a34, 114, 0.9, z, 0, 0, 0, 8, 'c');
-        cy21(0.34, 0.34, 0.10, 0x4a4a42, 114, 1.24, z, 0, 0, 0, 8);
-      }
-      /* escalerillas y defensas */
-      for (var z2 = 60; z2 > -980; z2 -= 40) {
-        bx21(0.5, 2.6, 3.0, 0x4a4a42, 121.5, -1.2, z2, 0, 0, 0, 'c');
-        bx21(3.0, 0.6, 0.6, 0x2a2a26, 116.6, -1.6, z2 + 14, 0, 0, 0, 'c');
-        for (var rz = 0; rz < 5; rz++) bx21(0.42, 0.06, 0.06, 0x2a2a26, 121.5, -0.3 - rz * 0.5, z2 - 1.2, 0, 0, 0);
-      }
-    });
-    /* cabos de amarre y cajas de aparejo en el borde */
-    for (var cz = 80; cz > -960; cz -= 44) {
-      mt21('cl', function () {
-        cy21(0.28, 0.28, 0.18, 0x8a8266, 114.9, 0.72, cz + 3, 0, 0, 0, 10);
-        cy21(0.22, 0.22, 0.16, 0x7a7256, 114.4, 0.74, cz + 4.1, 0, 0, 0, 10);
-      });
-    }
-    /* barco mercante hundido en la dársena */
-    var g = new T.Group(), q = PB();
-    pBox(q, 12, 5, 46, 0x2e3234, 0, 1.5, 0);
-    pBox(q, 10, 3, 14, 0x3a3e40, 0, 5, -12);
-    pBox(q, 0.6, 16, 0.6, 0x2a2e30, 0, 8, -4);
-    var mesh = pbMesh(q, g, VCM);
-    g.position.set(X21 + 172, SEA_Y, -760);
-    g.rotation.set(0.14, 0.5, 0.22);
-    V.g.add(g);
-    V.wreck = g;
-  }
-
-  /* ---------------------------------------------------------------- SECTOR I */
-  function secFisher21() {
-    SEC21 = 's1';
-    var zs = [72, 57, 42, 27, 12, -3, -18];
-    var shopsW = ['PESCADERÍA', 'POSADA DEL MUELLE', 'TABACOS', 'FERRETERÍA', null, null, 'PANADERÍA'];
-    var shopsE = [null, 'CARNICERÍA', null, 'SEGUROS MARÍTIMOS', null, 'FARMACIA', null];
-    for (var i = 0; i < zs.length; i++) {
-      var shopW = shopsW[i] ? { face: 'e', wide: 4.2, sign: shopsW[i], off: 0.4 } : null;
-      if (i === 5) {
-        hollow21({
-          x: -9, z: zs[i], w: 13, d: 12, a: 0.02, h: 6.8, fl: 2, door: 'e', dOff: 0.6, int: true,
-          furn: 'fisher', mat: 'pl', floor: 'fl', boxes: true, arch: true, poster: 'a'
-        });
-      } else {
-        hs21({
-          x: -9, z: zs[i], w: 13, d: 12, a: (r21() - 0.5) * 0.05, fl: i % 3 === 0 ? 3 : 2, door: 'e',
-          shop: shopW, boxes: i % 2 === 0, quoin: i % 3 === 0, arch: i === 1,
-          mat: i === 2 ? 'bk' : 'pl', plate: i === 4 ? 'CASA DEL FARERO' : null
-        });
-      }
-      if (i !== 2) {
-        var shopE = shopsE[i] ? { face: 'w', wide: 4.2, sign: shopsE[i], off: -0.2 } : null;
-        if (i === 3) hollow21({
-          x: 27, z: zs[i] + 6, w: 14, d: 12, h: 7.2, fl: 2, door: 'w', dOff: -0.4, int: true,
-          furn: 'fisher', mat: 'pl', floor: 'ti', poster: 'c', arch: true
-        });
-        else hs21({
-          x: 27, z: zs[i] + 6, w: 14, d: 12, fl: i % 2 ? 2 : 3, door: 'w',
-          shop: shopE, boxes: i % 3 === 0, quoin: i % 2 === 0, mat: i === 1 ? 'bk' : 'pl'
-        });
-      }
-    }
-    /* capilla y casa del farero al este */
-    hs21({
-      x: 62, z: 48, w: 18, d: 16, fl: 2, flat: true, door: 'w', wall: 0xd8ccb0,
-      mat: 'st', arch: true, plate: 'CAPILLA DE SAN VARESK', floor: 'ti'
-    });
-    /* pórtico de la capilla con columnas */
-    mt21('st', function () {
-      for (var pc = -1; pc <= 1; pc++) cy21(0.24, 0.28, 3.4, 0xd8ccb0, 53.4, vfl21(53, 48) + 1.7, 48 + pc * 2.6, 0, 0, 0, 10, 'c');
-      bx21(3.2, 0.30, 7.6, 0xd0c4a8, 53.4, vfl21(53, 48) + 3.5, 48, 0, 0, 0, 'c');
-    });
-    cy21(2.6, 2.6, 4.0, 0xb8a888, 62, 9.6, 48, 0, 0, 0, 12, 'c');
-    ge21(gSph(2.7, 12, 8), 0x8a4a32, 62, 13.8, 48, 0, 0, 0, 1, 0.7, 1, 'c');
-
-    /* calle principal */
-    rd21(8, 82, 8, -34, 13, 0x6e6a62);
-    /* aceras */
-    bx21(2.2, 0.22, 116, 0x8a867c, 0.8, vfl21(1, 20) + 0.11, 22, 0, 0, 0, 'r');
-    bx21(2.2, 0.22, 116, 0x8a867c, 15.2, vfl21(15, 20) + 0.11, 22, 0, 0, 0, 'r');
-    /* barricada derrumbada: carro volcado + sacos */
-    sandbag21(-1, 24, 5.5, 24, 1.15);
-    sandbag21(11, 24, 18, 24, 1.15);
-    bx21(2.6, 1.5, 4.6, 0x5a4632, 7.5, 1.1, 25, 0.9, 0.35, 0.2, 'c');
-    cy21(0.55, 0.55, 0.24, 0x2a2620, 6.2, 1.9, 26.4, 1.5708, 0, 0, 10);
-    cy21(0.55, 0.55, 0.24, 0x2a2620, 9.2, 1.4, 23.6, 1.5708, 0, 0, 10);
-    crater21(3, 32, 2.2); crater21(14, 12, 1.6); crater21(-2, -12, 2.0);
-    /* puestos de sacos de la primera línea enemiga */
-    sandbag21(0, -24, 6.5, -24, 0.9);
-    sandbag21(9.5, -24, 17, -24, 0.9);
-    ring21(-2, -12, 2.4, 0.9, -0.4);
-
-    /* tendederos y farolas */
-    for (var lz = 62; lz > -20; lz -= 22) {
-      var pole1 = [0.2, lz], pole2 = [15.8, lz];
-      cy21(0.07, 0.09, 5.6, 0x4a3a28, pole1[0], vfl21(pole1[0], lz) + 2.8, lz, 0, 0, 0, 6);
-      cy21(0.07, 0.09, 5.6, 0x4a3a28, pole2[0], vfl21(pole2[0], lz) + 2.8, lz, 0, 0, 0, 6);
-      bm21(0x2a2a28, pole1[0], vfl21(8, lz) + 5.3, lz, pole2[0], vfl21(8, lz) + 5.1, lz, 0.03);
-      for (var w = 0; w < 5; w++) {
-        bx21(1.0, 1.3 + r21() * 0.9, 0.04, [0xd8d0e0, 0xb8c0c8, 0xc8bca0, 0x9aa8b0][w % 4],
-          2.2 + w * 2.7, vfl21(8, lz) + 4.4, lz, 0, 0, 0.06, 'r');
-      }
-    }
-    lamp21(16.4, 40); lamp21(0.4, 0); lamp21(16.4, -18);
-    palm21(-20, 60, 7.4); palm21(-21, 34, 6.2); palm21(38, 58, 8.2);
-    fern21(20, 66, 1.2); ravenala21(-24, 12, 5.6);
-    crate21(19.5, 8, 4); barrelsAndPlanks21(-2, 44);
-    puddle21(6, 40, 4.2); puddle21(12, -2, 3.4); puddle21(2, 16, 3.8);
-    /* aparejo de los pescadores: redes, nasas, cubas y cajas de hielo */
-    net21(-2.6, 52, 2.2, 0.15); net21(18.4, 30, 2.1, -2.9);
-    net21(-2.4, 6, 2.0, 0.1);
-    mt21('wd', function () {
-      for (var nc = 0; nc < 4; nc++) {
-        bx21(0.9, 0.7, 0.7, 0x7a5c3c, 19.4 + (nc % 2) * 0.95, vfl21(19, 4) + 0.35, 4.4 + ((nc / 2) | 0) * 0.8, 0, 0.2, 0, 'c');
-      }
-    });
-    mt21('ru', function () {
-      cy21(0.46, 0.46, 0.9, 0x4a4a42, 17.6, vfl21(17, 8) + 0.46, 9.2, 0, 0, 0, 10, 'c');
-      cy21(0.40, 0.40, 0.85, 0x55554a, 18.6, vfl21(18, 9) + 0.44, 9.9, 0, 0, 0, 10, 'c');
-    });
-    /* tenderetes de secado de pescado */
-    mt21('wd', function () {
-      for (var dr = 0; dr < 3; dr++) {
-        var dz = 66 - dr * 3.2;
-        for (var s2 = -1; s2 <= 1; s2 += 2) cy21(0.06, 0.08, 2.0, 0x6a5238, 20.6 + s2 * 1.2, vfl21(20.6, dz) + 1.0, dz, 0, 0, 0, 5);
-        bx21(2.6, 0.06, 0.06, 0x6a5238, 20.6, vfl21(20.6, dz) + 1.95, dz);
-      }
-    });
-    mt21('cl', function () {
-      for (var fsh = 0; fsh < 6; fsh++) bx21(0.22, 0.4, 0.05, 0x9a8a72, 19.6 + (fsh % 3) * 0.9, vfl21(20, 66) + 1.7, 66 - ((fsh / 3) | 0) * 3.2, 0, 0, 0.2);
-    });
-    /* barricas y sacos junto a la lonja */
-    sacks21(21.6, 16, 5);
-    mt21('wd', function () {
-      cy21(0.44, 0.40, 0.95, 0x6a4a30, 20.8, vfl21(20.8, 21) + 0.48, 21, 0, 0, 0, 10, 'c');
-      cy21(0.42, 0.38, 0.9, 0x6a4a30, 21.6, vfl21(21.6, 22) + 0.45, 22, 0, 0, 0, 10, 'c');
-    });
-    /* postes de amarre con cabo al agua */
-    for (var mp = 0; mp < 3; mp++) {
-      mt21('wd', function () {
-        cy21(0.14, 0.16, 1.5, 0x5a4228, 108, vfl21(108, 52 - mp * 18) + 0.75, 52 - mp * 18, 0, 0, 0, 6);
-      });
-      wire21(108, 1.4, 52 - mp * 18, 118, -0.4, 50 - mp * 18, 0.9, 0x8a8266);
-    }
-    /* redes y barcas en el muelle */
-    for (var b = 0; b < 4; b++) boat21(128 + (b % 2) * 12, 40 - b * 32, 0.2 + b * 0.4, [0x3a4a4a, 0x4a3a34, 0x2e3e44, 0x454a3a][b]);
-    for (var n2 = 0; n2 < 6; n2++) {
-      bx21(3.4, 0.05, 2.6, 0x4a4a3a, 108 + (n2 % 3) * 4, 0.62, 20 - ((n2 / 3) | 0) * 6, 0, 0, 0, 'r');
-    }
-    K21.routes.I = {
-      main: [[8, 82], [8, 40], [8, 24], [8, 0], [8, -30]],
-      west: [[8, 60], [-1, 50], [-9, 45], [-9, 20], [-2, 2], [8, -10], [8, -30]],
-      east: [[8, 60], [20, 44], [27, 26], [20, 8], [10, -10], [8, -30]]
-    };
-  }
-
-  /* --------------------------------------------------------------- SECTOR II */
-  function secAduana21() {
-    SEC21 = 's2';
-    /* edificios que enmarcan la plaza */
-    var lz = [-56, -74, -92, -128, -150];
-    var sopL = ['CAFÉ DEL PUERTO', null, 'HOTEL ADRIÁTICO', null, 'FARMACIA'];
-    for (var i = 0; i < lz.length; i++) {
-      if (i === 2) hollow21({
-        x: -42, z: lz[i], w: 20, d: 16, h: 8.2, fl: 2, door: 'e', dOff: 0.5, int: true,
-        furn: 'estacion', mat: 'pl', floor: 'ti', arch: true, quoin: true,
-        shop: { face: 'e', wide: 5.0, sign: 'HOTEL ADRIÁTICO', off: 3.0 }
-      });
-      else hs21({
-        x: -42, z: lz[i], w: 20, d: 16, fl: i < 2 ? 3 : 4, flat: i % 2 === 0, door: 'e', faces: 'nes',
-        mat: i === 3 ? 'st' : 'pl', quoin: true, boxes: i % 2 === 0, poster: i === 0 ? 'a' : null,
-        shop: sopL[i] ? { face: 'e', wide: 4.6, sign: sopL[i], off: 2.0 } : null
-      });
-    }
-    var rz = [-56, -76, -96, -116, -136, -156];
-    var sopR = ['SOMBREROS', 'JOYERÍA', null, 'LIBRERÍA', 'BARBERÍA', null];
-    for (var j = 0; j < rz.length; j++) {
-      hs21({
-        x: 58, z: rz[j], w: 22, d: 18, fl: j % 2 ? 3 : 4, flat: true, door: 'w', faces: 'nws', wall: 0xc8b498,
-        mat: j % 3 === 2 ? 'bk' : 'pl', quoin: j % 2 === 0, boxes: true, arch: j === 2,
-        shop: sopR[j] ? { face: 'w', wide: 4.6, sign: sopR[j], off: 0 } : null,
-        plate: j === 4 ? 'CASA TORVALD' : null
-      });
-    }
-    /* Aduana: edificio grande con el puesto de radio */
-    hollow21({
-      x: 8, z: -196, w: 46, d: 22, h: 9.4, fl: 2, door: 'n', dOff: -6, int: true, wall: 0xd4c4a4,
-      mat: 'st', floor: 'ti', floor2: 'ti', arch: true, quoin: true, furn: 'aduana', poster: 'c',
-      shop: { face: 'n', wide: 6.0, sign: 'ADUANA DE VARESK', off: -6, trim: 0x4a3a28 }
-    });
-    mt21('ml', function () {
-      bx21(46, 1.0, 22, 0x8a8478, 8, 9.6, -196, 0, 0, 0, 'c');
-      bx21(46.6, 0.3, 22.6, 0x9a9484, 8, 10.2, -196, 0, 0, 0, 'c');
-    });
-    mt21('st', function () {
-      bx21(1.4, 2.6, 1.4, 0xd8ccb0, 8, 11.2, -196, 0, 0, 0, 'c');
-      bx21(2.0, 0.24, 2.0, 0xc8bca8, 8, 12.5, -196, 0, 0, 0, 'c');
-    });
-    ge21(gSph(1.1, 10, 6), 0x6a5a3a, 8, 12.8, -196, 0, 0, 0, 1, 0.6, 1, 'c');
-    /* esfera del reloj en la fachada */
-    mt21('ml', function () {
-      cy21(1.25, 1.25, 0.20, 0xe8e0c8, 8, 12.0, -184.8, 1.5708, 0, 0, 16, 'c');
-      cy21(1.30, 1.30, 0.09, 0x3a3a34, 8, 12.0, -185.0, 1.5708, 0, 0, 16);
-      bx21(0.10, 0.9, 0.06, 0x1a1a18, 8, 12.35, -184.6);
-      bx21(0.7, 0.10, 0.06, 0x1a1a18, 8.3, 12.0, -184.6, 0, 0, 0.4);
-    });
-
-    /* plaza */
-    rd21(-30, -110, 50, -110, 26, 0x76726a);
-    rd21(8, -40, 8, -180, 30, 0x726e66);
-    /* monumento derribado */
-    cy21(3.6, 4.0, 0.7, 0x8a8478, -30, vfl21(-30, -112) + 0.35, -112, 0, 0, 0, 12, 'c');
-    bx21(1.6, 9.0, 1.6, 0xb0a68e, -25, vfl21(-30, -112) + 1.1, -108, 0.1, 0.5, 1.35, 'c');
-    bx21(2.6, 1.0, 2.6, 0x8a8478, -22, 0.9, -104, 0.3, 0.6, 0, 'c');
-    crater21(-22, -106, 3.0);
-    /* tranvía descarrilado */
-    tram21(-13, -96, 0.55);
-    /* pila seca */
-    cy21(4.4, 4.4, 1.0, 0x8a8478, 30, vfl21(30, -132) + 0.5, -132, 0, 0, 0, 14, 'c');
-    cy21(3.6, 3.6, 0.5, 0x3a3a34, 30, vfl21(30, -132) + 1.2, -132, 0, 0, 0, 12, 'c');
-    /* puestos de mercado y escombros */
-    for (var m = 0; m < 5; m++) {
-      var mx = -22 + m * 12, mz = -160 + (m % 2) * 5;
-      bx21(3.2, 0.1, 1.4, 0x8a2e22, mx, vfl21(mx, mz) + 1.9, mz, 0.18, 0, 0, 'c');
-      for (var s = -1; s <= 1; s += 2) cy21(0.06, 0.06, 2.0, 0x4a3a28, mx + s * 1.5, vfl21(mx, mz) + 1.0, mz, 0, 0, 0, 6);
-      bx21(2.6, 0.7, 1.0, 0x5a4a32, mx, vfl21(mx, mz) + 0.4, mz, 0, 0, 0, 'c');
-      ob21(mx, mz, 1.6, 0.7, 1.0);
-    }
-    sandbag21(-6, -70, 6, -70, 1.0);
-    sandbag21(34, -152, 46, -152, 1.05);
-    ring21(48, -158, 3.0, 1.1, 1.6);
-    crater21(-4, -140, 2.6); crater21(20, -84, 2.2); crater21(-26, -110, 1.8);
-    /* terraza del café con veladores de hierro */
-    mt21('ru', function () {
-      for (var cf = 0; cf < 4; cf++) {
-        var cfx = -32 + (cf % 2) * 3.0, cfz = -62 - ((cf / 2) | 0) * 3.2;
-        cy21(0.44, 0.40, 0.07, 0x8a8478, cfx, vfl21(cfx, cfz) + 0.74, cfz, 0, 0, 0, 12, 'c');
-        cy21(0.06, 0.06, 0.72, 0x3a3a34, cfx, vfl21(cfx, cfz) + 0.36, cfz, 0, 0, 0, 6);
-        cy21(0.26, 0.20, 0.05, 0x3a3a34, cfx, vfl21(cfx, cfz) + 0.03, cfz, 0, 0, 0, 8);
-        for (var ch2 = -1; ch2 <= 1; ch2 += 2) {
-          cy21(0.20, 0.18, 0.05, 0x6a5238, cfx + ch2 * 0.78, vfl21(cfx, cfz) + 0.45, cfz, 0, 0, 0, 10, 'c');
-          cy21(0.18, 0.06, 0.5, 0x6a5238, cfx + ch2 * 0.96, vfl21(cfx, cfz) + 0.7, cfz, 0, 0, 0, 8);
-        }
-      }
-    });
-    mt21('cl', function () {
-      for (var aw2 = 0; aw2 < 3; aw2++) {
-        bx21(8.0, 0.07, 2.2, 0x8a3a2e, -30, vfl21(-30, -60) + 2.9, -60 - aw2 * 6.4, 0.22, 0, 0, 'c');
-      }
-    });
-    sign21(-30, 3.35, -58.4, 0, 4.4, 0.6, 'CAFÉ DEL PUERTO', 0xc8b48c);
-    /* puesto de fruta y pescado bajo toldo */
-    mt21('wd', function () {
-      for (var st2 = 0; st2 < 3; st2++) {
-        var sx2 = 26 + st2 * 5.2, sz2 = -168 + (st2 % 2) * 4;
-        bx21(3.4, 0.10, 1.3, 0x6a4a2e, sx2, vfl21(sx2, sz2) + 0.86, sz2, 0, 0, 0, 'c');
-        bx21(3.4, 0.62, 0.10, 0x5a3c24, sx2, vfl21(sx2, sz2) + 0.4, sz2 + 0.62, 0, 0, 0, 'c');
-      }
-    });
-    mt21('cl', function () {
-      for (var st3 = 0; st3 < 3; st3++) {
-        var sx3 = 26 + st3 * 5.2, sz3 = -168 + (st3 % 2) * 4;
-        for (var sf2 = 0; sf2 < 4; sf2++) bx21(1.0, 0.06, 1.8, [0xa8402a, 0x2e5a52, 0x8a6a2a, 0x3a4a5a][sf2], sx3 - 1.3 + sf2 * 0.9, vfl21(sx3, sz3) + 2.3, sz3, 0.26, 0, 0, 'c');
-      }
-    });
-    mt21('wd', function () {
-      for (var fr = 0; fr < 12; fr++) {
-        bx21(0.22, 0.18, 0.22, [0xa85a2a, 0x8a6a3a, 0x5a7a3a, 0xb8422a][fr % 4], 25.2 + (fr % 4) * 0.55, vfl21(26, -168) + 1.0, -167.4 + ((fr / 4) | 0) * 3.9, 0, fr, 0);
-      }
-    });
-    /* farolas de la plaza y bancos */
-    bench21(-24, -128, 0); bench21(-24, -132, 0); bench21(34, -110, 1.57);
-    /* carteles de reclutamiento en las esquinas */
-    poster21(-30.6, 1.6, -76.5, -1.5708, 0.95, 1.3, 'b');
-    poster21(46.6, 1.6, -96.5, 1.5708, 0.95, 1.3, 'a');
-    /* nido de MG08 en el balcón del edificio este */
-    bx21(0.4, 1.1, 3.2, 0xa49470, 46.6, 7.6, -146, 0, 0, 0, 'r');
-    for (var b = 0; b < 5; b++) bx21(0.85, 0.3, 0.5, 0x9b8b69, 46.6, 6.35 + b * 0.3, -146, 0, 0, 0, 'r');
-    /* cables del tranvía */
-    for (var p = 0; p < 5; p++) {
-      lamp21(-24 + p * 14, -74); lamp21(-24 + p * 14, -164);
-    }
-    bm21(0x2a2a28, -30, 6.2, -110, 48, 6.2, -110, 0.03);
-    palm21(-28, -60, 7.0); palm21(48, -62, 6.4); fern21(50, -168, 1.4);
-    crate21(-24, -150, 6); drum21(40, -140, 4);
-    puddle21(0, -120, 5); puddle21(-18, -84, 3.6);
-    K21.routes.II = {
-      main: [[8, -34], [8, -70], [8, -110], [8, -150], [8, -176]],
-      west: [[8, -50], [-18, -60], [-30, -90], [-30, -140], [-12, -168], [8, -176]],
-      interior: [[8, -50], [-36, -92], [-42, -100], [-42, -124], [-20, -150], [8, -176]]
-    };
-  }
 
   /* -------------------------------------------------------------- SECTOR III */
   function secCurtidores21() {
@@ -2590,44 +2223,44 @@
       }
       return K;
     };
-    wh(-38, -366, 28, 34, 8.2, 'e', 'ALMACENES VARESK');
-    wh(-38, -428, 28, 34, 8.6, 'e', 'MUELLES · Nº 4');
-    wh(-38, -478, 24, 22, 7.4, 'e', 'CEREALES');
-    wh(34, -352, 24, 28, 8.0, 'w', 'CARBÓN Y SAL');
-    wh(34, -412, 24, 26, 8.4, 'w', 'MAQUINARIA');
-    wh(34, -464, 24, 22, 7.8, 'w', 'AVELLANAS');
+    wh(-22, -366, 22, 34, 8.2, 'e', 'ALMACENES VARESK');
+    wh(-22, -428, 22, 34, 8.6, 'e', 'MUELLES · Nº 4');
+    wh(-22, -478, 22, 22, 7.4, 'e', 'CEREALES');
+    wh(22, -352, 22, 28, 8.0, 'w', 'CARBÓN Y SAL');
+    wh(22, -412, 22, 26, 8.4, 'w', 'MAQUINARIA');
+    wh(22, -464, 22, 22, 7.8, 'w', 'AVELLANAS');
 
     /* calle de los almacenes */
     rd21(0, -334, 0, -500, 18, 0x6a665e);
     bx21(2.0, 0.2, 168, 0x85817a, -10.5, vfl21(-10.5, -400) + 0.1, -417, 0, 0, 0, 'r');
     bx21(2.0, 0.2, 168, 0x85817a, 10.5, vfl21(10.5, -400) + 0.1, -417, 0, 0, 0, 'r');
     /* depósito de Panzerfaust junto a la nave oeste */
-    crate21(-20, -364, 3, 0x4a5a3a);
-    drum21(-22, -372, 4);
-    barrelsAndPlanks21(-16, -388);
-    crate21(16, -430, 5); crate21(18, -444, 3, 0x5a4a32);
+    crate21(-8.5, -364, 3, 0x4a5a3a);
+    drum21(-8.5, -374, 4);
+    barrelsAndPlanks21(-6, -388);
+    crate21(5, -430, 5); crate21(6, -444, 3, 0x5a4a32);
     /* patio de maniobras: palés, sacos, bidones y lonas */
-    pallet21(-13, -378, 0.2); pallet21(-11.8, -378.4, 0.2);
-    sacks21(-14.6, -404, 6); sacks21(12.8, -420, 4);
+    pallet21(-8, -380, 0.2); pallet21(-7, -380.4, 0.2);
+    sacks21(-8.4, -404, 6); sacks21(7.8, -420, 4);
     mt21('cl', function () {
-      bx21(4.4, 0.10, 5.0, 0x3a4a42, -14.6, vfl21(-14.6, -410) + 1.1, -410, 0.06, 0.2, 0.02, 'c');
-      bx21(3.6, 0.08, 4.0, 0x6a6a5a, 13.4, vfl21(13.4, -436) + 0.9, -436, 0.10, -0.3, 0.03, 'c');
+      bx21(2.6, 0.10, 4.0, 0x3a4a42, -7.6, vfl21(-7.6, -410) + 1.1, -410, 0.06, 0.2, 0.02, 'c');
+      bx21(2.6, 0.08, 3.4, 0x6a6a5a, 7.4, vfl21(7.4, -436) + 0.9, -436, 0.10, -0.3, 0.03, 'c');
     });
         mt21('ru', function () {
-      cy21(0.30, 0.30, 0.92, 0x5a4a3a, 11.6, vfl21(11.6, -382) + 0.46, -382, 0, 0, 0, 8, 'c');
-      cy21(0.30, 0.30, 0.92, 0x4a4a3a, 12.3, vfl21(12.3, -383) + 0.46, -383, 0, 0, 0, 8, 'c');
+      cy21(0.30, 0.30, 0.92, 0x5a4a3a, 6.6, vfl21(6.6, -382) + 0.46, -382, 0, 0, 0, 8, 'c');
+      cy21(0.30, 0.30, 0.92, 0x4a4a3a, 7.3, vfl21(7.3, -383) + 0.46, -383, 0, 0, 0, 8, 'c');
     });
     handcart21(-8, -352, 0.8);
-    sign21(-24.5, 4.2, -352, 0, 4.6, 0.7, 'DISTRITO DE ALMACENES', 0xb0a488);
-    poster21(-24.2, 1.7, -366, -1.5708, 0.9, 1.25, 'a');
-    poster21(24.2, 1.7, -418, 1.5708, 0.9, 1.25, 'b');
+    sign21(0, 5.0, -334.5, 0, 6.0, 0.7, 'DISTRITO DE ALMACENES', 0xb0a488);
+    poster21(-11.3, 1.7, -366, 1.5708, 0.9, 1.25, 'a');
+    poster21(11.3, 1.7, -418, -1.5708, 0.9, 1.25, 'b');
     /* cajas de munición y defensas */
     sandbag21(-9, -400, -9, -380, 0.9);
     sandbag21(9, -452, 9, -430, 0.9);
-    ring21(-14, -470, 2.6, 0.9, 1.0);
+    ring21(-6, -470, 2.6, 0.9, 1.0);
     crater21(0, -390, 2.4); crater21(-6, -448, 2.0); crater21(8, -416, 1.6);
-    lamp21(-11, -370); lamp21(11, -440);
-    palm21(-24, -340, 6.6); fern21(22, -336, 1.3);
+    lamp21(-9.5, -370); lamp21(9.5, -440);
+    palm21(-12, -340, 6.6); fern21(12, -336, 1.3);
     K21.routes.IV = {
       main: [[0, -334], [0, -380], [-2, -420], [0, -470], [0, -500]],
       west: [[0, -334], [-12, -360], [-20, -390], [-20, -430], [-8, -470], [0, -500]],
@@ -2783,7 +2416,7 @@
     ring21(10, -784, 3.6, 1.3, 3.14);
     /* depósitos de combustible */
     fueltank21(58, -700, 4.6, 6.4);
-    fueltank21(58, -740, 4.6, 6.4);
+    fuelLive21(58, -740, 4.6, 6.4);
     fueltank21(58, -780, 4.6, 6.4);
     /* grúas del muelle */
     crane21(96, -676, 24);
@@ -2926,16 +2559,516 @@
     };
   }
 
-  function propsGlobal21() {
-    /* puestos y coberturas repartidos para el combate */
-    var coversList = [
-      [-24, -340], [24, -344], [-30, -470], [30, -472], [-40, -530], [40, -534],
-      [-12, -640], [22, -646], [-40, -770], [44, -776], [20, -820], [60, -900]
-    ];
-    for (var i = 0; i < coversList.length; i++) {
-      SEC21 = 's' + Math.min(7, Math.max(1, Math.ceil((80 - coversList[i][1]) / 150)));
-      crate21(coversList[i][0], coversList[i][1], 3, 0x5a4a32);
+  /* ==========================================================================
+     7.b MAPA FIEL AL PLANO · red de calles, no un pasillo
+     Norte = z negativo. 1100 x 600 m aprox. Costa sur y este con mar; colinas de
+     Veyrn al norte. Pescadores (O), Plaza de la Aduana (centro), Curtidores (canal),
+     Almacenes (puerto, S), Estación (E del canal), Fortaleza (NE/E), Carretera (SE).
+     Los sectores heredados se colocan con marcos rígidos (traslación + giro de 90°).
+     ========================================================================== */
+  var COAST21 = [[-545, -40], [-420, -46], [-300, -62], [-260, -86], [170, -86], [230, -110], [330, -128], [420, -140], [500, -190], [545, -250]];
+  var PIERS21 = [];
+  var FR21 = {
+    s3: { cx: 0, cz: -260, wx: 62, wz: -260, rot: 0 },
+    s4: { cx: 0, cz: -417, wx: 20, wz: -127, rot: 1 },
+    s5: { cx: 0, cz: -570, wx: 235, wz: -335, rot: 1 },
+    s6: { cx: 26, cz: -775, wx: 440, wz: -380, rot: 0 },
+    s7: { cx: 59, cz: -904, wx: 428, wz: -228, rot: 2 }
+  };
+  function tf21(name, lx, lz) {
+    var f = FR21[name], phi = f.rot * Math.PI / 2, c = Math.round(Math.cos(phi)), s = Math.round(Math.sin(phi));
+    var dx = lx - f.cx, dz = lz - f.cz;
+    return [f.wx + dx * c + dz * s, f.wz - dx * s + dz * c];
+  }
+  function coastZ21(x) {
+    var C = COAST21;
+    if (x <= C[0][0]) return C[0][1];
+    for (var i = 1; i < C.length; i++) {
+      if (x <= C[i][0]) { var t = (x - C[i - 1][0]) / (C[i][0] - C[i - 1][0]); return C[i - 1][1] + (C[i][1] - C[i - 1][1]) * t; }
     }
+    return C[C.length - 1][1];
+  }
+  function landOK21(x, z) {
+    if (x < -545 || x > 545 || z < -532) return false;
+    if (z <= coastZ21(x) - 0.7) return true;
+    for (var i = 0; i < PIERS21.length; i++) { var p = PIERS21[i]; if (x > p[0] && x < p[1] && z > p[2] && z < p[3]) return true; }
+    return false;
+  }
+  function landClamp21(pp) {
+    if (landOK21(pp.x - X21, pp.z)) return;
+    var x = pp.x - X21, cz = coastZ21(x) - 0.8;
+    var onPier = false;
+    for (var i = 0; i < PIERS21.length; i++) { var p = PIERS21[i]; if (x > p[0] - 1 && x < p[1] + 1) onPier = true; }
+    if (!onPier || pp.z < -532) pp.z = Math.min(pp.z, cz);
+    else { for (var j = 0; j < PIERS21.length; j++) { var q = PIERS21[j]; if (x > q[0] - 1 && x < q[1] + 1) { pp.x = X21 + Math.max(q[0] + 0.3, Math.min(q[1] - 0.3, x)); pp.z = Math.min(pp.z, q[3] - 0.4); } } }
+    pp.z = Math.max(-532, pp.z);
+    pp.x = X21 + Math.max(-545, Math.min(545, pp.x - X21));
+  }
+
+  /* marco rígido: ejecuta un constructor heredado y reubica todo lo que añadió */
+  function frame21(name, fn) {
+    var f = FR21[name], k;
+    var c0 = {};
+    for (k in Q21) c0[k] = Q21[k].L.length;
+    INFRAME21 = true;
+    var ob0 = obstB.length, cv0 = covers.length, mo0 = MOUND21.length, vg0 = V.g.children.length, sc0 = scene.children.length;
+    var rt0 = {};
+    for (k in K21.routes) rt0[k] = K21.routes[k];
+    try { fn(); } finally { INFRAME21 = false; }
+    var phi = f.rot * Math.PI / 2, c = Math.round(Math.cos(phi)), s = Math.round(Math.sin(phi));
+    var T2 = function (x, z) { var dx = x - f.cx, dz = z - f.cz; return [f.wx + dx * c + dz * s, f.wz - dx * s + dz * c]; };
+    for (k in Q21) {
+      var L = Q21[k].L;
+      for (var i = c0[k] || 0; i < L.length; i++) {
+        var it = L[i], p = T2(it.x - X21, it.z);
+        it.x = X21 + p[0]; it.z = p[1]; it.ry += phi;
+      }
+    }
+    var odd = (f.rot % 2) === 1;
+    for (var o = ob0; o < obstB.length; o++) {
+      var b = obstB[o], pb = T2(b.x - X21, b.z);
+      b.x = X21 + pb[0]; b.z = pb[1];
+      if (odd) { var t = b.hw; b.hw = b.hd; b.hd = t; }
+    }
+    for (var v = cv0; v < covers.length; v++) { var cp = T2(covers[v].x - X21, covers[v].z); covers[v].x = X21 + cp[0]; covers[v].z = cp[1]; }
+    for (var m = mo0; m < MOUND21.length; m++) { var mp = T2(MOUND21[m][0], MOUND21[m][1]); MOUND21[m][0] = mp[0]; MOUND21[m][1] = mp[1]; MOUND21[m].fin = true; }
+    var qy = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), phi);
+    var movObj = function (ob) {
+      var pq = T2(ob.position.x - X21, ob.position.z);
+      ob.position.x = X21 + pq[0]; ob.position.z = pq[1];
+      ob.quaternion.premultiply(qy);
+    };
+    for (var g = vg0; g < V.g.children.length; g++) movObj(V.g.children[g]);
+    for (var h = sc0; h < scene.children.length; h++) { var so = scene.children[h]; if (so.parent === scene && so !== V.g) movObj(so); }
+    for (k in K21.routes) {
+      if (K21.routes[k] === rt0[k]) continue;
+      var R = K21.routes[k];
+      for (var rk in R) { var line = R[rk]; for (var li = 0; li < line.length; li++) line[li] = T2(line[li][0], line[li][1]); }
+    }
+  }
+
+  /* ---------- terreno, mar, costa, canal ---------- */
+  var CANAL21 = { x0: 121, x1: 135, z0: -536, z1: -88, bridges: [[-385, 10], [-250, 4], [-150, 10]] };
+  function ground21() {
+    SEC21 = 'g0';
+    var sh = new T.Shape(), i;
+    var pts = [[-545, -540], [545, -540], [545, -250]];
+    for (i = COAST21.length - 1; i >= 0; i--) pts.push(COAST21[i]);
+    for (i = 0; i < pts.length; i++) { if (i) sh.lineTo(pts[i][0], -pts[i][1]); else sh.moveTo(pts[i][0], -pts[i][1]); }
+    var hole = new T.Path();
+    hole.moveTo(CANAL21.x0, -CANAL21.z0); hole.lineTo(CANAL21.x0, -CANAL21.z1); hole.lineTo(CANAL21.x1, -CANAL21.z1); hole.lineTo(CANAL21.x1, -CANAL21.z0);
+    sh.holes.push(hole);
+    var geo = new T.ShapeGeometry(sh);
+    geo.rotateX(-1.5708);
+    var uv = geo.attributes.uv, pos = geo.attributes.position;
+    for (i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / 5.6, pos.getZ(i) / 5.6);
+    var tx = new T.CanvasTexture(tex21('tr'));
+    try { tx.wrapS = tx.wrapT = T.RepeatWrapping; tx.anisotropy = renderer.capabilities.getMaxAnisotropy(); } catch (e) { }
+    var m = new T.Mesh(geo, new T.MeshPhongMaterial({ color: 0x8c887c, map: tx, bumpMap: tx, bumpScale: 0.18, specular: 0x0c0c0c, shininess: 2 }));
+    m.position.set(X21, 0, 0);
+    V.g.add(m);
+    V.ground = m;
+    /* mar */
+    var wtx = new T.CanvasTexture(tex21('wa'));
+    try { wtx.wrapS = wtx.wrapT = T.RepeatWrapping; wtx.repeat.set(160, 160); wtx.anisotropy = renderer.capabilities.getMaxAnisotropy(); } catch (e2) { }
+    var sea = new T.Mesh(new T.PlaneGeometry(3200, 3000), new T.MeshPhongMaterial({ color: 0x16202c, map: wtx, specular: 0x4a5a72, shininess: 42, bumpMap: wtx, bumpScale: 0.35 }));
+    sea.rotation.x = -1.5708;
+    sea.position.set(X21, SEA_Y, 200);
+    V.g.add(sea); V.sea = sea;
+    var refl = new T.Mesh(new T.PlaneGeometry(90, 600), new T.MeshBasicMaterial({ color: 0x9fb4d8, transparent: true, opacity: 0.10, blending: T.AdditiveBlending, depthWrite: false }));
+    refl.rotation.x = -1.5708;
+    refl.position.set(X21 + 140, SEA_Y + 0.05, 140);
+    V.g.add(refl); V.seaRefl = refl;
+    /* canal: agua oscura, orillas de sillar y puentes */
+    var cw = new T.Mesh(new T.PlaneGeometry(CANAL21.x1 - CANAL21.x0, CANAL21.z0 - CANAL21.z1 + 4), new T.MeshPhongMaterial({ color: 0x0c141a, map: wtx.clone(), specular: 0x3a4a5a, shininess: 30, transparent: true, opacity: 0.94 }));
+    cw.material.map.needsUpdate = true; cw.material.map.repeat.set(3, 70);
+    cw.rotation.x = -1.5708;
+    cw.position.set(X21 + (CANAL21.x0 + CANAL21.x1) / 2, -1.05, (CANAL21.z0 + CANAL21.z1) / 2);
+    V.g.add(cw); V.canal = cw;
+  }
+  function G21detail() { return { x: 4, z: 4 }; }
+
+  function canal21() {
+    SEC21 = 'cn';
+    var L = CANAL21.z0 - CANAL21.z1, cz = (CANAL21.z0 + CANAL21.z1) / 2;
+    mt21('st', function () {
+      bx21(0.7, 1.8, L, 0x6a665c, CANAL21.x0 - 0.35, -0.7, cz, 0, 0, 0, 'c');
+      bx21(0.7, 1.8, L, 0x6a665c, CANAL21.x1 + 0.35, -0.7, cz, 0, 0, 0, 'c');
+      bx21(0.9, 0.18, L, 0x8a867a, CANAL21.x0 - 0.35, 0.09, cz);
+      bx21(0.9, 0.18, L, 0x8a867a, CANAL21.x1 + 0.35, 0.09, cz);
+      bx21(CANAL21.x1 - CANAL21.x0, 1.8, 0.6, 0x5a564e, (CANAL21.x0 + CANAL21.x1) / 2, -0.7, CANAL21.z1 - 0.3, 0, 0, 0, 'c');
+    });
+    /* colisión de las orillas con huecos en los puentes */
+    var cuts = CANAL21.bridges.slice().sort(function (a, b) { return a[0] - b[0]; });
+    var z = CANAL21.z0;
+    var segs = [];
+    for (var i = 0; i < cuts.length; i++) { segs.push([z, cuts[i][0] - cuts[i][1] / 2]); z = cuts[i][0] + cuts[i][1] / 2; }
+    segs.push([z, CANAL21.z1]);
+    for (var s = 0; s < segs.length; s++) {
+      var a = segs[s][0], b = segs[s][1];
+      if (b <= a) continue;
+      ob21(CANAL21.x0 - 0.2, (a + b) / 2, 0.6, (b - a) / 2, 1.6, -2);
+      ob21(CANAL21.x1 + 0.2, (a + b) / 2, 0.6, (b - a) / 2, 1.6, -2);
+    }
+    ob21((CANAL21.x0 + CANAL21.x1) / 2, CANAL21.z1 - 0.2, 7.5, 0.6, 1.6, -2);
+    ob21((CANAL21.x0 + CANAL21.x1) / 2, -86.6, 12, 1.4, 1.6);
+    ob21((CANAL21.x0 + CANAL21.x1) / 2, -534.5, 12, 1.6, 2.0);
+    /* puentes */
+    for (var bi = 0; bi < cuts.length; bi++) {
+      var bz = cuts[bi][0], bw = cuts[bi][1], stone = bi !== 1;
+      mt21(stone ? 'st' : 'wd', function () {
+        bx21(CANAL21.x1 - CANAL21.x0 + 4.4, 0.5, bw, stone ? 0x8a867a : 0x6a5238, (CANAL21.x0 + CANAL21.x1) / 2, -0.24, bz, 0, 0, 0, 'c');
+        for (var sd = -1; sd <= 1; sd += 2) {
+          bx21(CANAL21.x1 - CANAL21.x0 + 4.4, stone ? 1.1 : 0.9, 0.4, stone ? 0x9a968a : 0x5a4228, (CANAL21.x0 + CANAL21.x1) / 2, 0.6, bz + sd * (bw / 2 - 0.2), 0, 0, 0, 'c');
+        }
+      });
+      mt21('st', function () {
+        for (var sd2 = -1; sd2 <= 1; sd2 += 2) for (var pxn = -1; pxn <= 1; pxn += 2) {
+          bx21(0.7, 1.9, 0.7, 0x7a766a, (CANAL21.x0 + CANAL21.x1) / 2 + pxn * 5.2, -0.6, bz + sd2 * (bw / 2 - 0.4), 0, 0, 0, 'c');
+        }
+        if (stone) bx21(CANAL21.x1 - CANAL21.x0, 1.4, bw - 1.2, 0x6a665c, (CANAL21.x0 + CANAL21.x1) / 2, -1.2, bz, 0, 0, 0, 'c');
+      });
+      for (var sd3 = -1; sd3 <= 1; sd3 += 2) ob21((CANAL21.x0 + CANAL21.x1) / 2, bz + sd3 * (bw / 2 - 0.2), 9.2, 0.25, 1.1);
+      lamp21(CANAL21.x0 - 2, bz + bw / 2 + 0.6); lamp21(CANAL21.x1 + 2, bz - bw / 2 - 0.6);
+    }
+    /* esclusa al final del canal y escalerillas */
+    mt21('ru', function () {
+      bx21(CANAL21.x1 - CANAL21.x0, 2.6, 0.5, 0x3a3a34, (CANAL21.x0 + CANAL21.x1) / 2, 0.3, CANAL21.z1 + 0.6, 0, 0, 0, 'c');
+      for (var zz = CANAL21.z0 + 20; zz < CANAL21.z1; zz += 38) {
+        for (var sd4 = 0; sd4 < 2; sd4++) for (var r = 0; r < 4; r++) bx21(0.5, 0.08, 0.5, 0x2a2a26, sd4 ? CANAL21.x1 + 0.1 : CANAL21.x0 - 0.1, -0.2 - r * 0.38, zz);
+      }
+    });
+    /* barcazas varadas y faroles de gas junto al agua */
+    for (var lz = CANAL21.z0 + 30; lz < CANAL21.z1 - 10; lz += 46) {
+      if (Math.abs(lz - -385) < 14 || Math.abs(lz - -250) < 10 || Math.abs(lz - -150) < 14) continue;
+      lamp21(CANAL21.x0 - 2.2, lz); lamp21(CANAL21.x1 + 2.2, lz + 20);
+    }
+  }
+
+  /* ---------- costa: malecón, bolardos, muelles de pescadores ---------- */
+  function coast21() {
+    SEC21 = 'cs';
+    var C = COAST21;
+    for (var i = 0; i < C.length - 1; i++) {
+      var x0 = C[i][0], z0 = C[i][1], x1 = C[i + 1][0], z1 = C[i + 1][1];
+      var L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(L / 14)), ry = Math.atan2(x1 - x0, z1 - z0);
+      for (var k = 0; k < n; k++) {
+        var t = (k + 0.5) / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t;
+        mt21('st', function () {
+          bx21(1.8, 3.2, L / n + 0.4, 0x6a665c, x, -0.9, z + 0.9, 0, ry, 0, 'c');
+          bx21(2.0, 0.22, L / n + 0.4, 0x8a867a, x, 0.12, z + 0.5, 0, ry, 0);
+        });
+        if (k % 2 === 0) mt21('ru', function () { cy21(0.24, 0.3, 0.7, 0x3a3a34, x, 0.45, z - 0.6, 0, 0, 0, 8, 'c'); });
+      }
+    }
+    /* muelles de pescadores del oeste y botes */
+    var piers = [[-455, 44], [-395, 40], [-340, 38], [-290, 34]];
+    for (var p = 0; p < piers.length; p++) {
+      var px = piers[p][0], len = piers[p][1], zc = coastZ21(px);
+      mt21('wd', function () {
+        bx21(3.6, 0.22, len, 0x6a5238, px, 0.12, zc + len / 2 - 4, 0, 0, 0, 'c');
+        for (var q = 0; q < len; q += 6) {
+          bx21(0.28, 2.2, 0.28, 0x4a3a28, px - 1.6, -0.9, zc - 4 + q);
+          bx21(0.28, 2.2, 0.28, 0x4a3a28, px + 1.6, -0.9, zc - 4 + q);
+        }
+      });
+      PIERS21.push([px - 1.8, px + 1.8, zc - 5, zc + len - 4]);
+      boat21(px + 5.2, zc + 14 + p * 3, 0.1 + p * 0.3, [0x3a4a4a, 0x4a3a34, 0x2e3e44, 0x454a3a][p]);
+      boat21(px - 5.0, zc + 26, -0.2 + p * 0.2, [0x4a3a34, 0x3a4a4a, 0x454a3a, 0x2e3e44][p]);
+    }
+    /* embarcaderos del puerto (sur) y del este, con barcos y un mercante hundido */
+    for (var b = 0; b < 6; b++) boat21(-150 + b * 48, -76 + (b % 2) * 12, 0.1 * b, [0x3a4a4a, 0x4a3a34, 0x2e3e44, 0x454a3a][b % 4]);
+    for (var b2 = 0; b2 < 4; b2++) boat21(420 + b2 * 18, -112 + b2 * 6, 1.2 + b2 * 0.3, [0x4a3a34, 0x3a4a4a, 0x2e3e44, 0x454a3a][b2]);
+    var g = new T.Group(), q = PB();
+    pBox(q, 12, 5, 46, 0x2e3234, 0, 1.5, 0);
+    pBox(q, 10, 3, 14, 0x3a3e40, 0, 5, -12);
+    pBox(q, 0.6, 16, 0.6, 0x2a2e30, 0, 8, -4);
+    pbMesh(q, g, VCM);
+    g.position.set(X21 + 480, SEA_Y, -80);
+    g.rotation.set(0.14, 0.5, 0.22);
+    V.g.add(g);
+    V.wreck = g;
+  }
+
+  /* ---------- calles: anillo perimetral, ejes y calles transversales ---------- */
+  var ROADS21 = [
+    /* anillo sur (frente marítimo) */
+    [-470, -100, -380, -104, 10], [-380, -104, -300, -112, 10], [-300, -112, -230, -118, 12], [-230, -118, -63, -127, 12],
+    [103, -127, 113, -127, 12], [150, -150, 190, -130, 10], [190, -130, 230, -180, 12], [230, -180, 285, -262, 12],
+    /* anillo norte */
+    [-470, -380, -300, -385, 10], [-300, -385, -200, -385, 12], [-200, -385, 62, -385, 12], [62, -385, 113, -385, 12], [113, -385, 160, -385, 10],
+    [160, -385, 230, -440, 10], [230, -440, 285, -440, 10],
+    /* oeste: calles de los pescadores */
+    [-470, -104, -470, -380, 10], [-470, -250, -165, -258, 10], [-420, -104, -420, -380, 8], [-350, -110, -350, -382, 8], [-290, -112, -290, -382, 8],
+    [-470, -320, -200, -322, 8], [-470, -190, -200, -190, 8],
+    [-480, -130, -380, -200, 8], [-380, -200, -260, -290, 8], [-260, -290, -200, -340, 8],
+    /* plaza: calles a los cuatro lados */
+    [-165, -385, -165, -118, 10], [-5, -385, -5, -127, 10], [-165, -258, -5, -258, 8],
+    /* este: ribera, puentes, bocacalles hacia el callejón */
+    [113, -385, 113, -127, 8], [62, -334, 62, -385, 7],
+    [-5, -300, 57, -300, 6], [-5, -220, 57, -220, 6], [62, -186, 62, -127, 7],
+    [113, -250, 145, -250, 6], [113, -150, 150, -150, 10],
+    /* estación y fortaleza */
+    [145, -385, 145, -150, 8], [285, -265, 285, -435, 12], [285, -330, 368, -330, 10], [285, -440, 368, -440, 10],
+    /* hacia la carretera y el último muelle */
+    [440, -300, 481, -304, 12]
+  ];
+  function roads21() {
+    SEC21 = 'rd';
+    for (var i = 0; i < ROADS21.length; i++) {
+      var r = ROADS21[i];
+      rd21(r[0], r[1], r[2], r[3], r[4], 0x66625a);
+    }
+    /* farolas a lo largo de los ejes principales */
+    for (var k = 0; k < ROADS21.length; k++) {
+      var q = ROADS21[k], L = Math.hypot(q[2] - q[0], q[3] - q[1]);
+      if (L < 90 || q[4] < 10) continue;
+      var nx = -(q[3] - q[1]) / L, nz = (q[2] - q[0]) / L, off = q[4] / 2 + 1.0;
+      for (var d = 20; d < L - 10; d += 38) {
+        var x = q[0] + (q[2] - q[0]) * d / L + nx * off, z = q[1] + (q[3] - q[1]) * d / L + nz * off;
+        if (landOK21(x, z) && !(x > CANAL21.x0 - 4 && x < CANAL21.x1 + 4)) lamp21(x, z);
+      }
+    }
+  }
+
+  /* ---------- casas por cuadrícula (reutiliza hs21 / hollow21) ---------- */
+  var SHOPN21 = ['PESCADERÍA', 'POSADA DEL MUELLE', 'TABACOS', 'FERRETERÍA', 'PANADERÍA', 'CARNICERÍA', 'SEGUROS MARÍTIMOS', 'FARMACIA', 'SOMBREROS', 'LIBRERÍA'];
+  function segD21(px, pz, s) {
+    var dx = s[2] - s[0], dz = s[3] - s[1], L2 = dx * dx + dz * dz || 1;
+    var t = Math.max(0, Math.min(1, ((px - s[0]) * dx + (pz - s[1]) * dz) / L2));
+    var qx = s[0] + dx * t, qz = s[1] + dz * t;
+    return [Math.hypot(px - qx, pz - qz), qx, qz];
+  }
+  function houseGrid21(R, o) {
+    var out = [];
+    var n = 0;
+    for (var gx = R[0] + o.px / 2; gx < R[2]; gx += o.px) {
+      for (var gz = R[1] + o.pz / 2; gz < R[3]; gz += o.pz) {
+        var x = gx + (rn21() - 0.5) * 2.2, z = gz + (rn21() - 0.5) * 2.2;
+        if (rn21() < (o.gap === undefined ? 0.12 : o.gap)) continue;
+        var w = (o.w0 || 10) + rn21() * (o.wr || 5), d = (o.d0 || 9) + rn21() * (o.dr || 4);
+        if (!landOK21(x, z) || coastZ21(x) - z < d / 2 + 12 || landOK21(x + w / 2 + 1, z + d / 2 + 1) === false) continue;
+        var ok = true, near = null, nd = 1e9;
+        var rad = Math.hypot(w, d) / 2 * 0.86;
+        for (var si = 0; si < o.streets.length; si++) {
+          var sd = segD21(x, z, o.streets[si]);
+          if (sd[0] < o.streets[si][4] / 2 + rad + 0.6) { ok = false; break; }
+          if (sd[0] < nd) { nd = sd[0]; near = sd; }
+        }
+        if (!ok || (o.skip && o.skip(x, z, w, d))) continue;
+        var face = 's';
+        if (near) {
+          var vx = near[1] - x, vz = near[2] - z;
+          face = Math.abs(vx) / (w / 2) > Math.abs(vz) / (d / 2) ? (vx > 0 ? 'e' : 'w') : (vz > 0 ? 's' : 'n');
+        }
+        n++;
+        var hollowIt = o.hollowEvery && (n % o.hollowEvery === 0) && nd < 14;
+        var wall = PL21[(rn21() * PL21.length) | 0];
+        var fl = 2 + (rn21() < 0.3 ? 1 : 0);
+        var common = {
+          x: x, z: z, w: w, d: d, a: 0, door: face, wall: wall, mat: rn21() < (o.brick || 0.25) ? 'bk' : 'pl',
+          quoin: rn21() < 0.3, boxes: rn21() < 0.4, arch: rn21() < 0.12
+        };
+        if (hollowIt) {
+          common.h = 6.6 + (fl > 2 ? 3 : 0); common.fl = 2; common.int = true; common.dOff = (rn21() - 0.5) * 2;
+          common.furn = o.furn || 'fisher'; common.floor = ['fl', 'ti', 'cc'][n % 3]; common.floor2 = 'fl';
+          hollow21(common);
+        } else {
+          common.fl = fl; common.flat = rn21() < (o.flat === undefined ? 0.25 : o.flat); common.faces = 'nsew';
+          if (rn21() < 0.1) common.shop = { face: face, wide: 4.0, sign: SHOPN21[(rn21() * SHOPN21.length) | 0], off: 0 };
+          hs21(common);
+        }
+        out.push([x, z, w, d, face, hollowIt ? 1 : 0]);
+      }
+    }
+    return out;
+  }
+  var W1_STREETS = [
+    [-470, -104, -470, -380, 10], [-420, -104, -420, -380, 8], [-350, -110, -350, -382, 8], [-290, -112, -290, -382, 8],
+    [-470, -320, -200, -322, 8], [-470, -250, -165, -258, 10], [-470, -190, -200, -190, 8],
+    [-480, -130, -380, -200, 8], [-380, -200, -260, -290, 8], [-260, -290, -200, -340, 8],
+    [-470, -104, -230, -118, 10], [-470, -380, -200, -385, 10], [-165, -385, -165, -118, 10]
+  ];
+  function secFisher21() {
+    var hs = [];
+    /* cuatro cuarteles: cada uno se fusiona y se oculta por separado */
+    var Q = [['s1a', [-505, -400, -330, -250]], ['s1b', [-330, -400, -170, -250]], ['s1c', [-505, -250, -330, -60]], ['s1d', [-330, -250, -170, -60]]];
+    for (var i = 0; i < Q.length; i++) {
+      SEC21 = Q[i][0];
+      hs = hs.concat(houseGrid21(Q[i][1], {
+        px: 21, pz: 20, streets: W1_STREETS.concat(ROADS21), hollowEvery: 5, furn: i % 2 ? 'curtiembre' : 'fisher',
+        skip: function (x, z) { return Math.hypot(x + 440, z + 98) < 30; }
+      }));
+    }
+    V.B.s1houses = hs.length;
+    SEC21 = 's1a';
+    /* redes, nasas y tendederos de los pescadores */
+    for (var n = 0; n < 14; n++) {
+      var nx = -480 + rn21() * 280, nz = -380 + rn21() * 300;
+      if (!landOK21(nx, nz) || coastZ21(nx) - nz < 14) continue;
+      var onSt = false;
+      for (var si = 0; si < W1_STREETS.length; si++) if (segD21(nx, nz, W1_STREETS[si])[0] < 6) onSt = true;
+      if (onSt) net21(nx, nz, 2.1, rn21() * 3);
+    }
+    for (var c = 0; c < 26; c++) {
+      var cx = -490 + rn21() * 300, cz = -390 + rn21() * 320;
+      if (!landOK21(cx, cz) || coastZ21(cx) - cz < 10) continue;
+      var dst = 99;
+      for (var sj = 0; sj < W1_STREETS.length; sj++) dst = Math.min(dst, segD21(cx, cz, W1_STREETS[sj])[0]);
+      if (dst < 3.6) {
+        if (c % 3 === 0) crate21(cx + 3.5, cz, 3, 0x4a3a28); else if (c % 3 === 1) drum21(cx + 3.2, cz, 3); else barrelsAndPlanks21(cx + 3, cz);
+      }
+    }
+    /* barricada de sacos de la primera línea y puestos de combate */
+    sandbag21(-458, -150, -449, -150, 1.1); sandbag21(-433, -150, -427, -150, 1.1);
+    sandbag21(-343, -230, -335, -230, 1.1); sandbag21(-312, -246, -304, -246, 1.1);
+    ring21(-372, -236, 2.8, 1.0, 1.0);
+    crater21(-420, -150, 2.2); crater21(-355, -210, 2.0); crater21(-300, -300, 2.4); crater21(-440, -250, 1.8);
+    for (var p = 0; p < 18; p++) palm21(-540 + (p % 6) * 8, -140 - ((p / 6) | 0) * 80 + (p % 4) * 6, 6 + rn21() * 3);
+    K21.routes.I = {
+      main: [[-440, -98], [-420, -150], [-350, -230], [-290, -250], [-205, -258]],
+      south: [[-440, -98], [-380, -106], [-300, -114], [-230, -120], [-168, -130]],
+      north: [[-440, -98], [-470, -250], [-440, -322], [-290, -322], [-205, -322]]
+    };
+  }
+
+  /* ---------- Plaza de la Aduana (centro) ---------- */
+  var PLZ21 = { x0: -150, x1: -10, z0: -334, z1: -199, cx: -80, cz: -266 };
+  function secAduana21() {
+    SEC21 = 's2';
+    mt21('cb', function () {
+      bx21(PLZ21.x1 - PLZ21.x0, 0.14, PLZ21.z1 - PLZ21.z0, 0x8a8478, PLZ21.cx, 0.04, PLZ21.cz, 0, 0, 0, 'r');
+    });
+    mt21('ml', function () {
+      for (var e = 0; e < 4; e++) {
+        var hz = e < 2, sg = e % 2 ? 1 : -1;
+        if (hz) bx21(PLZ21.x1 - PLZ21.x0 + 1, 0.2, 0.9, 0xb0aa9a, PLZ21.cx, 0.1, sg < 0 ? PLZ21.z0 : PLZ21.z1, 0, 0, 0, 'r');
+        else bx21(0.9, 0.2, PLZ21.z1 - PLZ21.z0, 0xb0aa9a, sg < 0 ? PLZ21.x0 : PLZ21.x1, 0.1, PLZ21.cz, 0, 0, 0, 'r');
+      }
+    });
+    /* Aduana al norte */
+    hollow21({
+      x: -80, z: -352, w: 46, d: 22, h: 9.4, fl: 2, door: 's', dOff: -6, int: true, wall: 0xd4c4a4,
+      mat: 'st', floor: 'ti', floor2: 'ti', arch: true, quoin: true, furn: 'aduana', poster: 'c',
+      shop: { face: 's', wide: 6.0, sign: 'ADUANA DE VARESK', off: -6, trim: 0x4a3a28 }
+    });
+    mt21('ml', function () {
+      bx21(46, 1.0, 22, 0x8a8478, -80, 9.6, -352, 0, 0, 0, 'c');
+      bx21(46.6, 0.3, 22.6, 0x9a9484, -80, 10.2, -352, 0, 0, 0, 'c');
+    });
+    mt21('st', function () {
+      bx21(1.4, 2.6, 1.4, 0xd8ccb0, -80, 11.2, -352, 0, 0, 0, 'c');
+      bx21(2.0, 0.24, 2.0, 0xc8bca8, -80, 12.5, -352, 0, 0, 0, 'c');
+    });
+    /* gran edificio al sur de la plaza */
+    hollow21({
+      x: -80, z: -186, w: 54, d: 26, h: 9.0, fl: 2, door: 'n', dOff: 3.0, int: true, wall: 0xc8b898,
+      mat: 'pl', floor: 'ti', floor2: 'fl', arch: true, quoin: true, furn: 'estacion',
+      shop: { face: 'n', wide: 5.0, sign: 'HOTEL ADRIÁTICO', off: 3.0 }
+    });
+    /* flancos de la plaza, con calles que salen a los cuatro lados */
+    var west = [[-340, 14], [-300, 16], [-232, 18], [-210, 14]];
+    for (var i = 0; i < west.length; i++) {
+      hs21({ x: -179, z: west[i][0], w: 14, d: west[i][1], fl: 3 + (i % 2), flat: i % 2 === 0, door: 'e', faces: 'nsew', mat: i % 2 ? 'bk' : 'pl', quoin: true, boxes: true, poster: i === 0 ? 'a' : null, wall: PL21[i % PL21.length] });
+    }
+    var east = [[-334, 18], [-314, 16], [-288, 14], [-270, 14], [-252, 12], [-236, 14], [-210, 14]];
+    for (var j = 0; j < east.length; j++) {
+      hs21({ x: 15, z: east[j][0], w: 14, d: east[j][1], fl: 3 + (j % 2), flat: true, door: 'w', faces: 'nsew', mat: j === 3 ? 'bk' : 'pl', quoin: j % 2 === 0, boxes: true, wall: PL21[(j + 3) % PL21.length], shop: j === 6 ? { face: 'w', wide: 4.4, sign: 'LIBRERÍA', off: 0 } : null });
+    }
+    /* nido de MG08: balcón del edificio este que domina la plaza */
+    bx21(0.4, 1.1, 3.2, 0xa49470, 7.4, 7.6, -288, 0, 0, 0, 'r');
+    for (var b = 0; b < 5; b++) bx21(0.85, 0.3, 0.5, 0x9b8b69, 7.4, 6.35 + b * 0.3, -288, 0, 0, 0, 'r');
+    /* monumento central de tres gradas con estatua */
+    mt21('st', function () {
+      bx21(16, 0.3, 16, 0x8a867a, PLZ21.cx, 0.2, PLZ21.cz, 0, 0, 0, 'c');
+      bx21(12, 0.3, 12, 0x9a968a, PLZ21.cx, 0.5, PLZ21.cz, 0, 0, 0, 'c');
+      bx21(8, 0.3, 8, 0xaaa69a, PLZ21.cx, 0.8, PLZ21.cz, 0, 0, 0, 'c');
+      bx21(3.0, 3.6, 3.0, 0xb8b4a6, PLZ21.cx, 2.7, PLZ21.cz, 0, 0, 0, 'c');
+      bx21(3.6, 0.4, 3.6, 0xc4c0b2, PLZ21.cx, 4.7, PLZ21.cz, 0, 0, 0, 'c');
+      cy21(0.55, 0.7, 2.6, 0x4a5a52, PLZ21.cx, 6.2, PLZ21.cz, 0, 0, 0, 8, 'c');
+      ge21(gSph(0.5, 8, 6), 0x4a5a52, PLZ21.cx, 7.8, PLZ21.cz, 0, 0, 0, 1, 1, 1, 'c');
+      bx21(0.1, 2.2, 0.1, 0x6a6a62, PLZ21.cx + 0.9, 7.0, PLZ21.cz, 0, 0, 0.3);
+    });
+    ob21(PLZ21.cx, PLZ21.cz, 8, 8, 0.9);
+    ob21(PLZ21.cx, PLZ21.cz, 1.8, 1.8, 8);
+    cv21(PLZ21.cx + 6, PLZ21.cz, 3); cv21(PLZ21.cx - 6, PLZ21.cz, 3);
+    /* vías del tranvía que cruzan la plaza y tranvía averiado */
+    mt21('rl', function () {
+      for (var rz = -1; rz <= 1; rz += 2) bx21(PLZ21.x1 - PLZ21.x0 + 20, 0.1, 0.12, 0x8a8680, PLZ21.cx, 0.2, -226 + rz * 0.72, 0, 0, 0, 'r');
+    });
+    tram21(-48, -226, 1.5708);
+    for (var p = 0; p < 6; p++) palm21(-142 + p * 26, -202, 6.5 + (p % 3));
+    lamp21(-148, -332); lamp21(-12, -332); lamp21(-148, -201); lamp21(-12, -201);
+    bench21(-120, -292, 0); bench21(-40, -292, 0); bench21(-120, -240, 0); bench21(-40, -240, 0);
+    sandbag21(-125, -214, -105, -214, 1.0); sandbag21(-60, -318, -40, -318, 1.0);
+    crate21(-132, -318, 6); drum21(-28, -312, 4);
+    crater21(-98, -236, 2.6); crater21(-52, -300, 2.0);
+    poster21(-140.4, 1.6, -300, 1.5708, 0.95, 1.3, 'b');
+    K21.routes.II = {
+      main: [[-168, -258], [-120, -258], [-80, -222], [-40, -250], [-5, -258]],
+      west: [[-168, -330], [-120, -330], [-60, -330], [-5, -330]],
+      interior: [[-168, -214], [-120, -214], [-90, -190], [-40, -214], [-5, -214]]
+    };
+  }
+  function fillers21() {
+    /* norte de la plaza, entre S1 y la ribera */
+    SEC21 = 's2n';
+    houseGrid21([-240, -480, 112, -405], { px: 24, pz: 22, streets: ROADS21, hollowEvery: 6, furn: 'almacen', brick: 0.5, gap: 0.1 });
+    SEC21 = 's3e';
+    houseGrid21([86, -520, 112, -92], { px: 13, pz: 20, streets: ROADS21, w0: 7, wr: 2, d0: 9, dr: 3, gap: 0.3 });
+    SEC21 = 's4n';
+    houseGrid21([160, -250, 300, -140], { px: 26, pz: 24, streets: ROADS21, w0: 14, wr: 6, d0: 12, dr: 6, gap: 0.2, brick: 0.9, flat: 0.8, hollowEvery: 5, furn: 'almacen' });
+    SEC21 = 's1e';
+    houseGrid21([-262, -214, -168, -125], { px: 22, pz: 22, streets: ROADS21.concat(W1_STREETS), gap: 0.1 });
+  }
+
+  /* ---------- colinas de Veyrn (norte): vegetación densa, palmeras y helechos ---------- */
+  function hills21() {
+    SEC21 = 'hl';
+    for (var i = 0; i < 14; i++) {
+      var hx = -560 + i * 82 + (rn21() - 0.5) * 30, hz = -565 - rn21() * 60, r = 60 + rn21() * 40;
+      mt21('gr', function () { ge21(gSph(r, 10, 6), [0x3a5a30, 0x2e4a28, 0x44603a][i % 3], hx, -r * 0.35, hz, 0, 0, 0, 1.3, 0.5, 0.9, 'c'); });
+    }
+    for (var j = 0; j < 90; j++) {
+      var px = -540 + rn21() * 1080, pz = -535 - rn21() * 38;
+      if (j % 3 === 0) palm21(px, pz, 6 + rn21() * 4); else if (j % 3 === 1) fern21(px, pz, 1.2 + rn21()); else ravenala21(px, pz, 4 + rn21() * 2);
+    }
+    for (var k = 0; k < 40; k++) {
+      var qx = -540 + rn21() * 1080, qz = -500 - rn21() * 35;
+      if (qx > 100 && qx < 300) continue;
+      if (k % 2) palm21(qx, qz, 6 + rn21() * 3); else fern21(qx, qz, 1.4);
+    }
+    /* viaducto y boca del túnel por el que llegan las vías */
+    mt21('st', function () {
+      bx21(24, 9, 6, 0x6a665c, 251, 4.5, -478, 0, 0, 0, 'c');
+      bx21(12, 6, 3, 0x0a0a0a, 251, 3.0, -475.2, 0, 0, 0, 'c');
+      bx21(26, 1.2, 8, 0x8a867a, 251, 9.6, -478, 0, 0, 0, 'c');
+    });
+    ob21(251, -478, 12, 3, 9);
+    mt21('ru', function () { for (var s = -1; s <= 1; s += 2) bx21(0.12, 0.1, 40, 0x6a665c, 251 + s * 3.0, 0.2, -500, 0, 0, 0); });
+    /* ambiente: pescadores, humo industrial lejano */
+  }
+  function railFan21() {
+    SEC21 = 's5f';
+    var tunnel = [251, -472];
+    var heads = [[233, -435], [251, -435], [269, -435]];
+    var feet = [[205, -262], [225, -258], [245, -255], [270, -258], [292, -262]];
+    var addRail = function (x0, z0, x1, z1) {
+      var L = Math.hypot(x1 - x0, z1 - z0), ry = Math.atan2(x1 - x0, z1 - z0), mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+      mt21('rl', function () { bx21(3.0, 0.2, L, 0x5a5650, mx, 0.04, mz, 0, ry, 0, 'r'); });
+      mt21('ru', function () { for (var s = -1; s <= 1; s += 2) bx21(0.10, 0.14, L, 0x8a8680, mx + Math.cos(ry) * s * 0.72, 0.24, mz - Math.sin(ry) * s * 0.72, 0, ry, 0); });
+      mt21('wd', function () { for (var k = 1.5; k < L; k += 1.4) bx21(2.4, 0.1, 0.22, 0x3a2a1c, x0 + (x1 - x0) * k / L, 0.14, z0 + (z1 - z0) * k / L, 0, ry, 0, 'r'); });
+    };
+    for (var i = 0; i < heads.length; i++) addRail(tunnel[0] + (i - 1) * 3.4, tunnel[1], heads[i][0], heads[i][1]);
+    for (var j = 0; j < feet.length; j++) addRail(251 + (j - 2) * 4, -436, feet[j][0], feet[j][1]);
+    /* cambios de agujas, depósitos de máquinas y vagones en los ramales */
+    wagon21(205, -285, 0.12, 'box'); wagon21(225, -300, 0.05, 'tank'); wagon21(292, -300, -0.1, 'flat');
+    loco21(245, -420, 0);
+  }
+  function props21() {
+    SEC21 = 'pr';
+    var covs = [[-300, -300], [-210, -230], [-120, -290], [-40, -215], [30, -312], [95, -255], [118, -200], [150, -200], [260, -200], [300, -380], [345, -300], [400, -310], [470, -270], [-420, -160]];
+    for (var i = 0; i < covs.length; i++) crate21(covs[i][0], covs[i][1], 3, 0x5a4a32);
   }
 
   function merge21() {
@@ -3002,11 +3135,11 @@
 
   function fires21() {
     var spots = [
-      [4, 30, 1.5], [-12, -70, 2.0], [40, -150, 1.4], [-2, -230, 1.2],
-      [-38, -380, 1.8], [34, -420, 1.6], [-60, -540, 2.2], [30, -600, 1.5],
-      [58, -712, 2.6], [96, -690, 1.6], [-30, -790, 2.0], [64, -900, 2.4],
-      [100, -940, 1.8], [-20, -860, 1.5]
+      [-440, -150, 1.4], [-380, -250, 1.6], [-250, -300, 1.4], [-330, -160, 1.5], [-85, -228, 1.8], [-120, -335, 1.2],
+      [82, -250, 1.6], [82, -300, 1.2], [60, -130, 1.8], [110, -132, 1.4], [250, -300, 2.0], [200, -420, 1.5],
+      [300, -350, 1.6], [430, -330, 2.0], [410, -420, 1.8], [470, -250, 1.6], [-60, -420, 1.5]
     ];
+
     for (var i = 0; i < spots.length; i++) {
       var s = spots[i];
       try {
@@ -3016,7 +3149,7 @@
     }
     /* humo industrial lejano */
     for (var c = 0; c < 3; c++) {
-      smoke(X21 + 70 + (r21() - 0.5) * 60, 5 + r21() * 5, -620 - r21() * 220,
+      smoke(X21 + 330 + (r21() - 0.5) * 160, 5 + r21() * 5, -360 - r21() * 100,
         9, 9, 0x24242a, 2.4, 0.20);
     }
   }
@@ -3056,7 +3189,7 @@
   function atmos21(dt) {
     var cp = cam.position;
     /* culling por sector */
-    var lim = 300;
+    var lim = (typeof G !== 'undefined' && +G.detail === 0) ? 190 : 260;
     for (var i = 0; i < V.cull.length; i++) {
       var c = V.cull[i];
       c.m.visible = Math.hypot(c.c.x - cp.x, c.c.z - cp.z) - c.r < lim;
@@ -3100,49 +3233,43 @@
       L.m.rotation.x = -1.15 + Math.sin(L.t * L.sp) * 0.16;
       L.m.rotation.y = L.ry + Math.sin(L.t * L.sp * 0.7) * 0.3;
     }
-    /* zepelín en deriva lenta */
-    if (V.zep && V.zep.g) {
+    /* zepelín en deriva lenta (o guion de la estación) */
+    if (V.zep && V.zep.g && !zepUpd21(dt)) {
       var z = V.zep;
       z.t += dt * 0.04;
-      z.g.position.set(X21 - 100 + Math.sin(z.t) * 55, 96 + Math.sin(z.t * 1.7) * 2.4, -300 - Math.cos(z.t) * 120);
+      z.g.position.set(X21 + 200 + Math.sin(z.t) * 140, 96 + Math.sin(z.t * 1.7) * 2.4, -330 - Math.cos(z.t) * 150);
       z.g.rotation.y = 0.4 + Math.sin(z.t * 0.9) * 0.18;
       z.g.rotation.z = Math.sin(z.t * 1.3) * 0.02;
-      if (Math.random() < dt * 1.4 && Math.hypot(cp.x - z.g.position.x, cp.z - z.g.position.z) < 420) {
-        var o = new T.Vector3(z.g.position.x + (r21() - 0.5) * 20, z.g.position.y - 6, z.g.position.z + 10);
-        var e = new T.Vector3(z.g.position.x + (r21() - 0.5) * 90, z.g.position.y - 30 - r21() * 30, z.g.position.z + 60 + r21() * 60);
-        if (typeof trc16 === 'function') trc16(o, e, 0xffd070);
-        burst(o.x, o.y, o.z, 0xffe0a0, 2, 0.1, 3);
-      }
     }
-    /* dragón cruzando el cielo */
+    if (V.zep && V.zep.g && Math.random() < dt * 1.4 && Math.hypot(cp.x - V.zep.g.position.x, cp.z - V.zep.g.position.z) < 420) {
+      var zz = V.zep;
+      var o = new T.Vector3(zz.g.position.x + (r21() - 0.5) * 20, zz.g.position.y - 6, zz.g.position.z + 10);
+      var e = new T.Vector3(zz.g.position.x + (r21() - 0.5) * 90, zz.g.position.y - 30 - r21() * 30, zz.g.position.z + 60 + r21() * 60);
+      if (typeof trc16 === 'function') trc16(o, e, 0xffd070);
+      burst(o.x, o.y, o.z, 0xffe0a0, 2, 0.1, 3);
+    }
+    /* dragón cruzando el cielo (órbita lejana o paso con guion) */
     if (V.dragon) {
       var dg = V.dragon;
-      dg.t += dt * 0.055;
-      var a = dg.t;
-      dg.g.position.set(X21 - 260 + Math.cos(a) * 340, 118 + Math.sin(a * 2.1) * 10, -420 + Math.sin(a) * 520);
-      dg.g.rotation.y = -a + 1.5708;
-      dg.g.rotation.z = Math.sin(a * 3.1) * 0.12;
-      var fl = Math.sin(dg.t * 9) * 0.14;
-      if (dg.g.children[0]) dg.g.children[0].rotation.z = fl * 0.2;
-    }
-    /* biplano en llamas alejándose (evento único) */
-    if (V.planeFall) {
-      var pf = V.planeFall;
-      pf.t += dt;
-      pf.g.position.y -= dt * (2.5 + pf.t * 3.2);
-      pf.g.position.x += dt * 16;
-      pf.g.position.z += dt * 9;
-      pf.g.rotation.z += dt * 1.4;
-      pf.g.rotation.x += dt * 0.7;
-      if (Math.random() < dt * 22) {
-        burst(pf.g.position.x, pf.g.position.y, pf.g.position.z, 0xff8020, 3, 0.5, 5);
-        smoke(pf.g.position.x, pf.g.position.y, pf.g.position.z, 3, 3.2, 0x1a1614, 1.2, 0.5);
-      }
-      if (pf.t > 12) {
-        try { scene.remove(pf.g); } catch (e) { }
-        V.planeFall = null;
+      if (dg.scr) {
+        var S = dg.scr;
+        S.t += dt;
+        var kk = Math.min(1, S.t / S.dur);
+        dg.g.position.set(X21 + S.ax + (S.bx - S.ax) * kk, S.y + Math.sin(S.t * 1.3) * 2, S.az + (S.bz - S.az) * kk);
+        dg.g.rotation.y = Math.atan2(S.bx - S.ax, S.bz - S.az);
+        dg.g.rotation.z = Math.sin(S.t * 2.2) * 0.18;
+        if (S.hot) { S.fl = (S.fl || 0) - dt; if (S.fl <= 0) { S.fl = 0.18; flashLight(dg.g.position.x, dg.g.position.y - 6, dg.g.position.z, 3.0, 0.3, 0xff8a40); } }
+        if (S.t >= S.dur) dg.scr = null;
+      } else {
+        dg.t += dt * 0.03;
+        var a = dg.t;
+        dg.g.position.set(X21 + 100 + Math.cos(a) * 420, 130 + Math.sin(a * 2.1) * 10, -320 + Math.sin(a) * 260);
+        dg.g.rotation.y = -a + 1.5708;
+        dg.g.rotation.z = Math.sin(a * 3.1) * 0.12;
       }
     }
+    if (V.planeFall) planeUpd21(dt);
+    starsUpd21();
     ash21(dt);
     /* la aviación táctica la actualiza el gancho global de v38_air */
     /* luna sobre el agua */
@@ -3157,120 +3284,43 @@
   function airSetup21() {
     if (typeof AIR38 === 'undefined' || typeof airSpawn38 !== 'function') return;
     AIR38.origin(X21);
-    AIR38.center = [10, -430];
-    AIR38.home = [0, 820];
-    AIR38.max.g = DK21(2, 3, 5);
-    AIR38.max.p = DK21(2, 3, 4);
+    AIR38.center = [200, -330];
+    AIR38.home = [0, 200];
+    AIR38.max.g = 0;
+    AIR38.max.p = DK21(2, 2, 3);
     AIR38.fog = null;
     AIR38.ff = 0.4;
-    AIR38.ko = [{ x: 96, z: -690, r: 10, h: 24 }, { x: 58, z: -720, r: 14, h: 8 }];
+    AIR38.ko = [{ x: 480, z: -350, r: 10, h: 24 }, { x: 440, z: -380, r: 14, h: 8 }];
     AIR38.onKill = function (a) {
       if (level !== 21) return;
-      if (a.side === 'veyrn') { V.gk = (V.gk || 0) + 1; }
+      if (a.side === 'volsk') { V.gk = (V.gk || 0) + 1; }
     };
-    /* patrullas de grifos de Veyrn y cazas de Eisenmark */
-    for (var i = 0; i < 3; i++) {
-      var g = airSpawn38('griffin', i === 1 ? 'heavy' : 'line', {
-        from: ['n', 's', 'e'][i], jit: 140, y: 70 + i * 12,
-        tag: 'a21', patrol: [[10, -430, 260]], hpK: DK21(0.7, 1, 1.2)
-      });
-      if (g && g.alive) airOrder38(g, { mode: 'patrol', at: [10, -430, 260] });
-    }
+    /* biplanos de Volskaya sobre el puerto; el zepelín y los dracos de Eisenmark llegan por guion */
     for (var j = 0; j < 2; j++) {
       var p = airSpawn38('plane', j ? 'B' : 'A', { from: ['s', 'n'][j], jit: 120, y: 110 });
-      if (p && p.alive) airOrder38(p, { mode: 'patrol', at: [10, -430, 300] });
+      if (p && p.alive) airOrder38(p, { mode: 'patrol', at: [200, -330, 300] });
     }
   }
 
   function aerialEvent21() {
     var later = typeof later13 === 'function' ? later13 : function (t, f) { setTimeout(f, t * 1000); };
-    /* 1. explosiones lejanas */
+    /* explosiones lejanas y trazadoras entre las nubes (el resto del evento aéreo va sincronizado con el avance) */
     later(2.5, function () {
       if (level !== 21) return;
       for (var i = 0; i < 3; i++) {
-        var x = X21 + (r21() - 0.5) * 300, z = -300 - r21() * 500;
+        var x = X21 + (r21() - 0.5) * 500, z = -250 - r21() * 220;
         burst(x, 40 + r21() * 20, z, 0xffb060, 6, 0.6, 8);
         snd12boom(x, z, 0.7);
       }
-      if (typeof expSnd === 'function') expSnd(X21 + 80, -400, 0.8);
     });
-    /* 2. luces detrás de las nubes y aviones */
     later(9, function () {
       if (level !== 21) return;
-      var a = V.airPlanes && V.airPlanes[0];
       if (typeof trc16 === 'function') {
         for (var i = 0; i < 5; i++) {
           var y = 90 + i * 6;
-          trc16(new T.Vector3(X21 - 180 + i * 30, y, -520 + i * 20),
-            new T.Vector3(X21 - 60 + i * 40, y - 20, -460 + i * 30), 0xffd070);
+          trc16(new T.Vector3(X21 + 100 + i * 30, y, -420 + i * 20), new T.Vector3(X21 + 220 + i * 40, y - 20, -360 + i * 30), 0xffd070);
         }
       }
-      if (typeof smoke === 'function') smoke(X21 - 120, 110, -480, 22, 12, 0x1e2228, 2.4, 0.3);
-    });
-    /* 3. el zepelín aparece entre los edificios */
-    later(15, function () {
-      if (level !== 21) return;
-      if (!V.zep) zep21();
-      if (V.zep) {
-        V.zep.g.position.set(X21 - 70, 92, -420);
-        V.zep.g.visible = true;
-      }
-      if (typeof say === 'function') say('¡Dirigible enemigo sobre el puerto! ¡Cubríos!', 3.2);
-      if (typeof feed === 'function') feed('Cielo de Varesk · zepelín de Eisenmark en aproximación');
-    });
-    /* 4. dracos lo persiguen y abren fuego AA */
-    later(19, function () {
-      if (level !== 21) return;
-      if (!V.dragon) {
-        var dg = dragon21(1.0);
-        V.dragon = { g: dg, t: 0 };
-      }
-      if (typeof roar21 === 'function') roar21();
-      if (typeof AIR38 !== 'undefined') {
-        for (var i = 0; i < 4; i++) {
-          var o = new T.Vector3(X21 - 90 + i * 8, 90 + i * 3, -410 - i * 14);
-          var e = new T.Vector3(X21 - 20 + i * 20, 74, -380 + i * 10);
-          if (typeof trc16 === 'function') trc16(o, e, 0xffe0a0);
-        }
-      }
-      if (typeof say === 'function') say('¡Un draco sobre la aduana! ¡No dejéis de moveros!', 3.0);
-    });
-    /* 5. un biplano cae en llamas a lo lejos */
-    later(26, function () {
-      if (level !== 21) return;
-      try {
-        var g = new T.Group(), q = PB();
-        pBox(q, 1.1, 0.5, 4.4, 0x4a5a4a, 0, 0, 0);
-        pBox(q, 8.4, 0.14, 1.5, 0x3e4a3e, 0, 0.3, -0.4);
-        pBox(q, 3.2, 0.12, 1.1, 0x3e4a3e, 0, 0.3, 2.0);
-        pCyl(q, 0.4, 0.3, 1.0, 0x2a2a28, 0, 0, 2.4, 1.5708, 0, 0, 8);
-        pbMesh(q, g, VCM);
-        g.position.set(X21 - 40, 105, -520);
-        scene.add(g);
-        V.planeFall = { g: g, t: 0 };
-      } catch (e) { }
-      if (typeof say === 'function') say('¡Han derribado un Chaika! ¡Cae hacia el muelle!', 3.0);
-    });
-    /* 6. la sombra enorme cruza la ciudad */
-    later(34, function () {
-      if (level !== 21) return;
-      var sh = new T.Mesh(new T.PlaneGeometry(220, 460),
-        new T.MeshBasicMaterial({
-          color: 0x000000, transparent: true, opacity: 0.30,
-          depthWrite: false, side: T.DoubleSide
-        }));
-      sh.rotation.x = -1.5708;
-      sh.position.set(X21, 1.4, -400);
-      scene.add(sh);
-      var t0 = 0;
-      var step = function (dt) {
-        t0 += dt;
-        sh.position.z = -400 + t0 * 34;
-        sh.position.x = X21 - 100 + t0 * 10;
-        sh.material.opacity = 0.30 * Math.max(0, 1 - t0 / 12);
-        if (t0 > 12) { scene.remove(sh); sh.geometry.dispose(); sh.material.dispose(); V.shadowStep = null; }
-      };
-      V.shadowStep = step;
     });
   }
 
@@ -3292,18 +3342,29 @@
     V.built = true;
     V.g = new T.Group();
     scene.add(V.g);
+    BUILD21 = true;
     ground21();
-    quay21();
+    canal21();
+    coast21();
+    roads21();
     secFisher21();
+    frame21('s3', secCurtidores21);
     secAduana21();
-    secCurtidores21();
-    secAlmacenes21();
-    secEstacion21();
-    secFortaleza21();
-    secEvac21();
-    propsGlobal21();
+    fillers21();
+    frame21('s4', secAlmacenes21);
+    frame21('s5', secEstacion21);
+    railFan21();
+    frame21('s6', secFortaleza21);
+    frame21('s7', secEvac21);
+    hills21();
+    props21();
+    BUILD21 = false;
+    if (V.truck) V.truck.rotation.set(0, 0.06 + Math.PI, 0);
+    gates21();
+    yardWall21();
     merge21();
     sky21();
+    stars21();
     fires21();
     zep21();
     V.dragon = { g: dragon21(1.0), t: 0 };
@@ -3717,18 +3778,7 @@
       }
     }
   }
-  function requestMortarFire21(targetX, targetZ, n) {
-    n = n || 3;
-    for (var i = 0; i < n; i++) {
-      shell21(X21 + targetX + (Math.random() - 0.5) * 16, targetZ + (Math.random() - 0.5) * 16,
-        4.2 + Math.random() * 1.6, 11 + i * 2.4 + Math.random() * 2.2);
-    }
-    V.mortarUsed++;
-    V.mortarCd = 95;
-    radio21('Batería de morteros: solicitud recibida. Tres proyectiles en camino, demora once segundos. Corregid el tiro.', 5.2);
-    try { if (typeof feed === 'function') feed('★ Apoyo de morteros solicitado · impacto en ~11 s'); } catch (e) { }
-    try { if (typeof score !== 'undefined') score += 250; } catch (e2) { }
-  }
+  function requestMortarFire21() { return mortarRequest21(); }
 
   /* ------------------------------------------------------------- cargadores */
   function addChargers21(list) {
@@ -3881,8 +3931,847 @@
   }
 
   /* ==========================================================================
-     12. CARGA DE ACTOS
+     19. DIRECCIÓN CINEMATOGRÁFICA · beats en el mundo 3D (nunca quitan el control)
+     Lore: Veyrn (jugador y escuadra) defiende el puerto de Varesk contra una
+     fuerza mixta de Eisenmark y Volskaya.
      ========================================================================== */
+  function at21(delay, fn) { V.sched.push({ t: V.T + delay, fn: fn }); }
+  function tween21(dur, f, done) { V.tw.push({ t: 0, d: dur, f: f, done: done }); }
+  function fwd21() { var y = typeof yaw !== 'undefined' ? yaw : 0; return [-Math.sin(y), -Math.cos(y)]; }
+  function sfx21(name, x, z, vol) {
+    try { if (typeof samp34 === 'function') return samp34(name, vol || 1, 1, x, z, { reach: 70, max: 220 }); } catch (e) { }
+    return false;
+  }
+  function dust21(x, y, z, n, size) {
+    try {
+      for (var i = 0; i < (n || 3); i++) {
+        smoke(x + (r21() - 0.5) * 3, y + r21() * 1.2, z + (r21() - 0.5) * 3, size || 7, 5 + r21() * 2, 0xa89a80, 0.7 + r21() * 0.5, 0.5);
+      }
+      burst(x, y + 0.6, z, 0x8a7a60, 10, 0.9, 5);
+    } catch (e) { }
+  }
+  function kick21(k) { try { shake = Math.max(shake || 0, k); } catch (e) { } }
+  function hurtNear21(x, z, r, dmgFoe, dmgPl) {
+    var pp = P.g.position, dp = Math.hypot(pp.x - x, pp.z - z);
+    if (dp < r && dmgPl) { try { hitP(dmgPl * (1 - dp / r * 0.6)); } catch (e) { } }
+    for (var i = 0; i < enemies.length; i++) {
+      var e = enemies[i];
+      if (!e || e.hp <= 0 || !e.g) continue;
+      var d = Math.hypot(e.g.position.x - x, e.g.position.z - z);
+      if (d < r && dmgFoe) { try { hurt(e, dmgFoe * (1 - d / r * 0.5), 'm'); } catch (e2) { } }
+    }
+    for (var j = 0; j < V.sq.length; j++) {
+      var n = V.sq[j];
+      if (!n || n.down17 || !n.g.visible) continue;
+      var da = Math.hypot(n.g.position.x - x, n.g.position.z - z);
+      if (da < r * 0.7) hurtAlly21(n, 70 * (1 - da / r));
+    }
+  }
+
+  /* ---- luz de incendio que baña toda la escena unos segundos ---- */
+  function glow21(hex, peak, dur) {
+    if (typeof hemi === 'undefined' || typeof sunL === 'undefined') return;
+    var G = V.glow;
+    if (!G) {
+      G = V.glow = {
+        hc: hemi.color.clone(), hi: hemi.intensity, sc: sunL.color.clone(), si: sunL.intensity,
+        fc: scene.fog ? scene.fog.color.clone() : null, t: 0, d: dur, k: peak, col: new T.Color(hex)
+      };
+    } else { G.t = 0; G.d = Math.max(G.d - G.t, dur); G.k = Math.max(G.k, peak); G.col.setHex(hex); }
+  }
+  function glowTick21(dt) {
+    var G = V.glow;
+    if (!G) return;
+    G.t += dt;
+    var k = Math.max(0, 1 - G.t / G.d);
+    var f = Math.min(1, G.t / 0.25) * Math.pow(k, 1.4) * G.k;
+    if (G.t >= G.d) {
+      hemi.color.copy(G.hc); hemi.intensity = G.hi; sunL.color.copy(G.sc); sunL.intensity = G.si;
+      if (G.fc && scene.fog) scene.fog.color.copy(G.fc);
+      V.glow = null; return;
+    }
+    hemi.color.copy(G.hc).lerp(G.col, Math.min(1, f));
+    hemi.intensity = G.hi + 1.5 * f;
+    sunL.color.copy(G.sc).lerp(G.col, Math.min(1, f));
+    sunL.intensity = G.si + 1.1 * f;
+    if (G.fc && scene.fog) scene.fog.color.copy(G.fc).lerp(new T.Color(0x5a2c12), Math.min(0.7, f * 0.8));
+  }
+  function glowKill21() {
+    var G = V.glow;
+    if (!G) return;
+    try {
+      hemi.color.copy(G.hc); hemi.intensity = G.hi; sunL.color.copy(G.sc); sunL.intensity = G.si;
+      if (G.fc && scene.fog) scene.fog.color.copy(G.fc);
+    } catch (e) { }
+    V.glow = null;
+  }
+
+  /* ---- aliados extra (anónimos): caen en las escenas ---- */
+  function spawnExtra21(x, z, name) {
+    var n = spAlly21(name || nm21(), x, z, 'rifle', { kind: 'naval' });
+    if (n) { n.extra21 = true; V.extras.push(n); }
+    return n;
+  }
+  function clearExtras21() {
+    for (var i = 0; i < V.extras.length; i++) {
+      var n = V.extras[i];
+      try {
+        n.g.visible = false; n.lv = -1; scene.remove(n.g);
+        if (typeof NPC11 !== 'undefined') { var k = NPC11.indexOf(n); if (k >= 0) NPC11.splice(k, 1); }
+      } catch (e) { }
+    }
+    V.extras.length = 0;
+  }
+  function shootDown21(n, fromX, fromZ) {
+    if (!n || n.dead17) return;
+    var p = n.g.position;
+    try {
+      trc16(new T.Vector3(fromX, 4.2, fromZ), new T.Vector3(p.x, p.y + 1.3, p.z), 0xffe0a0);
+      burst(p.x, p.y + 1.3, p.z, 0xb02020, 8, 0.35, 4);
+      tn18('square', 900, 300, 0.12, 0.05);
+      samp34 && sfx21('ld_hurt', p.x, p.z, 1);
+    } catch (e) { }
+    n.tgt = null; n.lock = true; n.act = 'idle';
+    n.g.rotation.order = 'YXZ';
+    tween21(0.5, function (k) { n.g.rotation.x = -1.5708 * sm21(k); n.g.position.y = vfl21(p.x - X21, p.z) + 0.18 * sm21(k); }, function () { n.dead17 = true; n.act = 'lie'; });
+  }
+
+  /* ---- puertas de los curtidores: se abren de golpe ---- */
+  function door21(id, x, z, ry, swing) {
+    var D = window.DOORS_VGAI;
+    if (!D || !D.addDoor) return null;
+    var d = null;
+    for (var i = 0; i < D.list.length; i++) if (D.list[i].id === id) d = D.list[i];
+    if (!d) d = D.addDoor({ id: id, level: 21, kind: 'wood', x: X21 + x, z: z, width: 1.5, height: 2.4, ry: ry, swing: swing || 1, open: false });
+    return d;
+  }
+  function doorReset21(d) {
+    if (!d) return;
+    d.open = false; d.angle = 0; d.targetAngle = 0; d.pivot.rotation.y = 0;
+    try { window.DOORS_VGAI.toggleDoorCollider(d, obstB, typeof NV !== 'undefined' ? NV : null); } catch (e) { }
+  }
+  function slam21(d) {
+    if (!d) return;
+    d.open = true; d.targetAngle = d.swing * 1.62; d.angle = d.targetAngle * 0.85; d.pivot.rotation.y = d.angle;
+    try { window.DOORS_VGAI.toggleDoorCollider(d, obstB, typeof NV !== 'undefined' ? NV : null); } catch (e) { }
+    try { if (window.AUDIO_VGAI && AUDIO_VGAI.playDoor) AUDIO_VGAI.playDoor('wood', true, d.x, d.z); } catch (e2) { }
+    try { tn18('square', 160, 60, 0.18, 0.09); } catch (e3) { }
+    dust21(d.x, 1.2, d.z, 2, 4);
+    kick21(0.5);
+  }
+
+  /* ---- biplano en llamas que cruza sobre el jugador ---- */
+  function mkBiplane21() {
+    var g = new T.Group(), q = PB();
+    pBox(q, 1.1, 0.7, 5.2, 0x4a5a4a, 0, 0, 0);
+    pBox(q, 9.4, 0.16, 1.7, 0x3e4a3e, 0, 0.55, -0.3);
+    pBox(q, 9.4, 0.16, 1.7, 0x3e4a3e, 0, -0.45, -0.3);
+    pBox(q, 0.1, 1.0, 0.1, 0x2a2a28, 2.6, 0.05, -0.3); pBox(q, 0.1, 1.0, 0.1, 0x2a2a28, -2.6, 0.05, -0.3);
+    pBox(q, 3.6, 0.12, 1.2, 0x3e4a3e, 0, 0.3, 2.6);
+    pBox(q, 0.12, 1.2, 1.0, 0x3e4a3e, 0, 0.8, 2.7);
+    pCyl(q, 0.5, 0.35, 1.2, 0x2a2a28, 0, 0, -2.9, 1.5708, 0, 0, 8);
+    pbMesh(q, g, VCM);
+    g.scale.setScalar(1.5);
+    scene.add(g);
+    return g;
+  }
+  function planeBeat21() {
+    if (V.planeFall) { try { scene.remove(V.planeFall.g); } catch (e) { } V.planeFall = null; }
+    var pp = P.g.position;
+    var g = mkBiplane21();
+    var T0 = 4.4;
+    V.planeFall = { g: g, t: 0, sync: { T0: T0, bx: pp.x, bz: pp.z, vx: 30, vz: 21, alt: 24 } };
+    g.position.set(pp.x - 130, 40, pp.z - 90);
+    try { tn18('sawtooth', 120, 70, 3.6, 0.10); nz18(0.2, 3.2, 'bandpass', 700, 200, 0.18); } catch (e2) { }
+    saySq('Soldado Vogt', '¡Se nos viene encima!', 1.8);
+    at21(5.2, function () { saySq('Sargento Hallmann', '¡Pasa de largo! ¡Seguid avanzando!', 2.4); });
+    try { feed('Cielo de Varesk · un Chaika de Volskaya arde sobre el barrio'); } catch (e3) { }
+  }
+  function planeUpd21(dt) {
+    var pf = V.planeFall;
+    if (!pf || !pf.sync) return false;
+    pf.t += dt;
+    var S = pf.sync, pp = P.g.position, g = pf.g;
+    /* hasta poco antes del paso, la trayectoria se re-centra sobre el jugador */
+    if (pf.t < S.T0 - 1.2) { S.bx += (pp.x - S.bx) * Math.min(1, dt * 3); S.bz += (pp.z - S.bz) * Math.min(1, dt * 3); }
+    var k = pf.t - S.T0;
+    g.position.set(S.bx + S.vx * k, S.alt - k * 2.4 + Math.max(0, -k) * 0.6, S.bz + S.vz * k);
+    g.rotation.y = Math.atan2(S.vx, S.vz);
+    g.rotation.z = 0.5 * Math.sin(pf.t * 3.1) + 0.2 * k;
+    g.rotation.x = 0.1 * k;
+    if (Math.random() < dt * 24) {
+      burst(g.position.x, g.position.y, g.position.z, 0xff8020, 3, 0.5, 5);
+      smoke(g.position.x, g.position.y, g.position.z, 3.4, 3.2, 0x1a1614, 1.2, 0.5);
+    }
+    pf.fl = (pf.fl || 0) - dt;
+    if (pf.fl <= 0) { pf.fl = 0.12; flashLight(g.position.x, g.position.y, g.position.z, 4.2, 0.3, 0xff8a30); }
+    if (!pf.ov && Math.abs(k) < 0.4) {
+      pf.ov = 1; kick21(1.1);
+      try { tn18('sawtooth', 220, 90, 1.4, 0.12); nz18(0.05, 1.6, 'lowpass', 900, 150, 0.3); } catch (e) { }
+    }
+    if (pf.t > 15 || g.position.y < 1.0) {
+      if (g.position.y < 6 || pf.t > 15) {
+        burst(g.position.x, 2, g.position.z, 0xff7a20, 22, 0.9, 12);
+        try { expSnd(g.position.x, g.position.z, 1.3); } catch (e1) { }
+      }
+      try { scene.remove(g); } catch (e2) { }
+      V.planeFall = null;
+    }
+    return true;
+  }
+
+  /* ---- primer rugido de dragón y sombra sobre la plaza ---- */
+  function roarBeat21() {
+    roar21();
+    at21(1.4, function () { roar21(); kick21(0.6); });
+    var pp = P.g.position;
+    var sh = new T.Mesh(new T.PlaneGeometry(26, 86), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide }));
+    sh.rotation.x = -1.5708;
+    scene.add(sh);
+    var t0 = 0, bx = pp.x, bz = pp.z - 6;
+    V.shadowStep = function (dt) {
+      t0 += dt;
+      var k = t0 - 3.4;
+      sh.position.set(bx + k * 36, 1.3, bz);
+      sh.rotation.z = -0.1;
+      sh.material.opacity = 0.42 * Math.max(0, 1 - Math.abs(k) / 5.5);
+      if (t0 > 9.5) { scene.remove(sh); sh.geometry.dispose(); sh.material.dispose(); V.shadowStep = null; }
+    };
+    if (V.dragon) V.dragon.scr = { t: 0, dur: 11, ax: pp.x - 190, az: pp.z - 20, bx: pp.x + 190, bz: pp.z - 20, y: 96, hot: false };
+    saySq('Soldado Vogt', '¿Qué ha sido eso?', 1.8);
+    at21(2.8, function () { saySq('Sargento Hallmann', 'Un dragón. No miréis arriba. Seguid.', 3.0); });
+    try { feed('Sobre las nubes de Varesk pasa algo enorme'); } catch (e) { }
+  }
+
+  /* ---- cielos y estrellas destacadas (sólo nivel XXI) ---- */
+  function starSprite21(r, g, b, size) {
+    var c = document.createElement('canvas'); c.width = c.height = 128;
+    var x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(255,255,255,1)');
+    gr.addColorStop(0.10, 'rgba(' + r + ',' + g + ',' + b + ',0.95)');
+    gr.addColorStop(0.30, 'rgba(' + r + ',' + g + ',' + b + ',0.30)');
+    gr.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
+    x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+    x.strokeStyle = 'rgba(' + r + ',' + g + ',' + b + ',0.55)'; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(64, 6); x.lineTo(64, 122); x.moveTo(6, 64); x.lineTo(122, 64); x.stroke();
+    var s = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false }));
+    s.scale.setScalar(size);
+    return s;
+  }
+  function stars21() {
+    if (V.stars) return;
+    var g = new T.Group();
+    g.renderOrder = -1;
+    function dirv(az, el, d) { return new T.Vector3(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)).multiplyScalar(d); }
+    /* una blanco-azulada junto a «Selene de Hierro» y una rojiza junto a «la Ámbar» */
+    var a = starSprite21(170, 205, 255, 15); a.position.copy(dirv(2.62 + 0.34, 0.50, 268)); g.add(a);
+    var b = starSprite21(255, 120, 90, 11); b.position.copy(dirv(-2.35 + 0.30, 0.70, 268)); g.add(b);
+    g.visible = true; scene.add(g);
+    V.stars = { g: g, a: a, b: b };
+  }
+  function starsUpd21() {
+    var S = V.stars;
+    if (!S) return;
+    S.g.position.copy(cam.position);
+    var tt = typeof time !== 'undefined' ? time : 0;
+    S.a.material.opacity = 0.85 + 0.15 * Math.sin(tt * 2.1);
+    S.b.material.opacity = 0.80 + 0.2 * Math.sin(tt * 1.6 + 1.3);
+    S.g.visible = level === 21;
+  }
+
+  /* ---- Sector III: callejón de los curtidores (corre de norte a sur por x = 62) ---- */
+  function curtidores21() {
+    var D = {
+      a1: door21('x21_a1', 57, -307.2, Math.PI / 2, 1), g1: door21('x21_g1', 57, -275.2, Math.PI / 2, 1),
+      p1: door21('x21_p1', 67, -244, Math.PI / 2, -1), w1: door21('x21_w1', 57, -227.2, Math.PI / 2, 1)
+    };
+    for (var k in D) doorReset21(D[k]);
+    V.B.doors = D;
+    /* emboscada a bayoneta tras la pila de cajas (a ~2 m del paso) */
+    var amb = spFoe21('rifle', 58.2, -212, 'amb', { un: true, fac: 'eis' });
+    if (amb) { amb.hold = [X21 + 58.2, vfl21(58.2, -212), -212]; amb.fled = true; amb.act = 'crouchaim'; amb.bayo21 = true; amb.mcd = 0; V.B.amb = amb; }
+    /* herido que sigue resistiendo, contra el muro del fondo */
+    var w = spFoe21('rifle', 65.4, -197, 'wnd', { un: true, fac: 'volsk', hp: 0.4 });
+    if (w) { w.hold = [X21 + 65.4, 0, -197]; w.fled = true; w.wound21 = true; V.B.wnd = w; }
+  }
+  function curtidoresTick21(dt, pp) {
+    var D = V.B.doors, E = V.ev;
+    if (!D) return;
+    var px = pp.x - X21;
+    if (!E.dr1 && px > 40 && px < 90 && pp.z > -322 && pp.z < -290) {
+      E.dr1 = 1;
+      slam21(D.a1);
+      var e1 = spFoe21('rifle', 52, -307.2, 'p2d', { fac: 'eis' });
+      if (e1) { e1.tgt = [X21 + 62, -306]; e1.sp = 5; }
+      saySq('Soldado Vogt', '¡Se abren las puertas!', 1.8);
+    }
+    if (!E.dr2 && px > 40 && px < 90 && pp.z > -266 && pp.z < -236) {
+      E.dr2 = 1;
+      slam21(D.p1);
+      var e2 = spFoe21('smg', 72, -244, 'p2d', { fac: 'volsk' });
+      if (e2) { e2.tgt = [X21 + 62, -243]; e2.sp = 5; }
+    }
+    if (!E.gr && px > 40 && px < 90 && pp.z > -296 && pp.z < -262) {
+      E.gr = 1;
+      slam21(D.g1);
+      var g = mkStickGren21(X21 + 55.6, 0.3, -275.2);
+      var tx = pp.x - g.pos.x, tz = pp.z - g.pos.z;
+      var L = Math.hypot(tx, tz) || 1;
+      g.roll = { vx: 4.4 * tx / L, vz: 4.4 * tz / L, t: 0 };
+      g.fuse = 3.3;
+      V.B.roll = g;
+    }
+    if (!E.amb && V.B.amb && V.B.amb.hp > 0) {
+      var a = V.B.amb, d = Math.hypot(a.g.position.x - pp.x, a.g.position.z - pp.z);
+      if (d < 4.2) {
+        E.amb = 1;
+        a.hold = null; a.fled = false; a.unaware = false; a.active = true; a.kcd = 8;
+        if (V.chargers.indexOf(a) < 0) V.chargers.push(a);
+        saySq('Sargento Hallmann', '¡Bayoneta! ¡Cuerpo a cuerpo!', 2.0);
+        try { tn18('square', 300, 180, 0.12, 0.06); feed('¡Emboscada a bayoneta! Cuerpo a cuerpo'); kick21(0.6); } catch (e) { }
+      }
+    }
+    if (!E.wnd && V.B.wnd && V.B.wnd.hp > 0 && pp.z > -226) {
+      E.wnd = 1;
+      saySq('Cabo Stein', '¡Ese todavía respira!', 2.0);
+      at21(2.6, function () { saySq('Sargento Hallmann', 'Remátalo o déjalo. Tú decides.', 2.6); });
+    }
+    /* el herido sigue disparando desde el suelo mientras estés cerca */
+    var w = V.B.wnd;
+    if (w && w.hp > 0 && w.g) {
+      w.g.rotation.order = 'YXZ'; w.g.rotation.x = -1.25;
+      w.g.position.y = vfl21(w.g.position.x - X21, w.g.position.z) + 0.28;
+      w.cdW = (w.cdW || 2) - dt;
+      var dw = Math.hypot(w.g.position.x - pp.x, w.g.position.z - pp.z);
+      if (dw < 10 && w.cdW <= 0) {
+        w.cdW = 2.4 + r21() * 1.2;
+        w.g.rotation.y = Math.atan2(pp.x - w.g.position.x, pp.z - w.g.position.z);
+        try {
+          trc16(new T.Vector3(w.g.position.x, 0.5, w.g.position.z), new T.Vector3(pp.x, pp.y + 1.1, pp.z), 0xffe0a0);
+          if (typeof npcShot === 'function') npcShot('pistol', w.g.position.x, w.g.position.z);
+          if (r21() < 0.3) hitP(6);
+        } catch (e) { }
+      }
+    }
+  }
+  function mkStickGren21(x, y, z) {
+    var m;
+    try { m = window.mkStickG ? mkStickG() : null; } catch (e) { m = null; }
+    if (!m) m = new T.Mesh(new T.SphereGeometry(0.22, 8, 6), new T.MeshLambertMaterial({ color: 0x3a4a22, emissive: 0x331100 }));
+    m.position.set(x, y, z); scene.add(m);
+    var g = { m: m, pos: new T.Vector3(x, y, z), v: new T.Vector3(0, 0, 0), fuse: 3 };
+    egr.push(g);
+    return g;
+  }
+  function rollTick21(dt) {
+    var g = V.B.roll;
+    if (!g) return;
+    if (egr.indexOf(g) < 0) { V.B.roll = null; return; }
+    g.roll.t += dt;
+    var f = Math.max(0.15, 1 - g.roll.t / 3.2);
+    g.v.x = g.roll.vx * f; g.v.z = g.roll.vz * f;
+    g.m.rotation.z += dt * 9 * f;
+  }
+
+  /* ---- vallas de cierre: zonas aún no habilitadas (erizos checos, alambre y barriles ardiendo) ---- */
+  function gate21(x, z, w, ry, openPh) {
+    var g = new T.Group(), q = PB();
+    var n = Math.max(2, Math.round(w / (w > 40 ? 3.4 : 2.0)));
+    for (var i = 0; i < n; i++) {
+      var u = -w / 2 + (i + 0.5) * w / n;
+      pBox(q, 0.18, 1.8, 0.18, 0x4a4a42, u, 0.9, 0, 0, 0, 0.75);
+      pBox(q, 0.18, 1.8, 0.18, 0x4a4a42, u, 0.9, 0, 0, 0, -0.75);
+      pBox(q, 0.18, 1.8, 0.18, 0x4a4a42, u, 0.9, 0, 0.75, 0, 0);
+    }
+    for (var s = 0; s < 3; s++) pBox(q, w, 0.04, 0.04, 0x2a2a26, 0, 0.5 + s * 0.45, 0.35);
+    var np = Math.max(4, Math.round(w / 5));
+    for (var p = 0; p <= np; p++) pBox(q, 0.1, 1.6, 0.1, 0x3a3a34, -w / 2 + p * w / np, 0.8, 0.35);
+    pCyl(q, 0.32, 0.32, 0.9, 0x4a3a2a, -w / 2 - 0.9, 0.45, 0.6, 0, 0, 0, 8);
+    pCyl(q, 0.32, 0.32, 0.9, 0x4a3a2a, w / 2 + 0.9, 0.45, 0.6, 0, 0, 0, 8);
+    pbMesh(q, g, VCM);
+    var fl = [];
+    for (var f = -1; f <= 1; f += 2) {
+      var c = new T.Mesh(new T.ConeGeometry(0.3, 1.1, 6), new T.MeshBasicMaterial({ color: 0xff8a30, transparent: true, opacity: 0.85, depthWrite: false }));
+      c.position.set(f * (w / 2 + 0.9), 1.4, 0.6); g.add(c); fl.push(c);
+    }
+    g.position.set(X21 + x, vfl21(x, z), z);
+    g.rotation.y = ry;
+    V.g.add(g);
+    var sw = Math.abs(Math.sin(ry)) > 0.5;
+    var ob = { x: X21 + x, z: z, hw: sw ? 1.8 : w / 2 + 1, hd: sw ? w / 2 + 1 : 1.8, h: 3.0, y0: 0 };
+    V.gates.push({ g: g, ob: ob, openPh: openPh, fl: fl, on: false });
+  }
+  function gates21() {
+    V.gates = [];
+    var H = Math.PI / 2;
+    /* cierre del este de la plaza (x = 15): sólo se abre al llegar a los Curtidores */
+    gate21(15, -463, 138, H, 2); gate21(15, -300, 11, H, 2); gate21(15, -261, 6, H, 2); gate21(15, -244.5, 4, H, 2);
+    gate21(15, -223, 12, H, 2); gate21(15, -181, 44, H, 2);
+    /* Almacenes: bocas del callejón, extremo oeste de la calle y ribera */
+    gate21(54, -148, 33, 0, 3); gate21(-67, -132, 80, H, 3); gate21(103, -165, 36, 0, 3);
+    /* puentes del canal (la orilla este sólo se abre en el acto V) */
+    gate21(142, -150, 11, H, 4); gate21(142, -250, 6, H, 4); gate21(142, -385, 12, H, 4);
+    /* salida de la estación hacia la fortaleza (x = 335) */
+    gate21(335, -489, 86, H, 5); gate21(335, -385, 98, H, 5); gate21(335, -150, 52, H, 5);
+    gate21(335, -249, 98, H, 5);
+    gate21(335, -330, 12, H, 5); gate21(335, -440, 12, H, 5);
+    /* fortaleza -> carretera (z = -290) */
+    gate21(392, -290, 114, 0, 6); gate21(505, -290, 80, 0, 6); gate21(457, -290, 16, 0, 6);
+    /* carretera -> último muelle (z = -250) */
+    gate21(387, -250, 105, 0, 7); gate21(500, -250, 91, 0, 7); gate21(447, -250, 14, 0, 7);
+  }
+  function applyGates21(ph) {
+    for (var i = 0; i < V.gates.length; i++) {
+      var g = V.gates[i], close = ph < g.openPh;
+      g.g.visible = close;
+      var idx = obstB.indexOf(g.ob);
+      if (close && idx < 0) obstB.push(g.ob);
+      if (!close && idx >= 0) obstB.splice(idx, 1);
+    }
+    try { if (typeof NV !== 'undefined') NV.sig = ''; } catch (e) { }
+  }
+  function gatesTick21(dt) {
+    var t = typeof time !== 'undefined' ? time : 0;
+    for (var i = 0; i < V.gates.length; i++) {
+      var g = V.gates[i];
+      if (!g.g.visible) continue;
+      for (var k = 0; k < g.fl.length; k++) { g.fl[k].scale.set(1 + Math.sin(t * 11 + k) * 0.18, 1 + Math.sin(t * 7 + k * 2) * 0.3, 1); }
+    }
+  }
+
+  /* ---- patio tapiado entre dos almacenes: el blindado lo derriba (destrucción con guion) ---- */
+  function yardWall21() {
+    var panels = [], xs = [];
+    V.B.wall = { panels: panels, state: 0, rubble: null, mound: null, marker: null };
+    var q0 = PB();
+    for (var i = 0; i < 7; i++) {
+      var xc = -14 + 4 * i, q = PB();
+      pBox(q, 3.96, 4.4, 0.6, 0x8a5a46, 0, 2.2, 0);
+      pBox(q, 4.1, 0.3, 0.8, 0x6a4634, 0, 4.4, 0);
+      pBox(q, 4.0, 0.5, 0.7, 0x5a3a2a, 0, 0.25, 0);
+      pBox(q, 0.5, 4.0, 0.3, 0x7a4a36, -1.9, 2.0, 0.4);
+      var geo = pbGeo(q);
+      try { triUV17(geo, TILE21.bk); } catch (e) { }
+      var m = new T.Mesh(geo, material21('bk'));
+      m.position.set(X21 + xc, 0, -138.4);
+      V.g.add(m);
+      var ob = ob21(xc, -138.4, 2.0, 0.4, 4.4);
+      panels.push({ m: m, ob: ob, xc: xc, i: i, fall: 0 });
+    }
+    /* cerca del fondo y contenido del patio */
+    mt21('wd', function () {
+      bx21(28, 2.2, 0.3, 0x5a4a38, -2, 1.1, -160.4, 0, 0, 0, 'c');
+    });
+    ob21(-2, -160.4, 14, 0.4, 2.2);
+    crate21(-12, -152, 5, 0x4a5a3a); crate21(4, -154, 4, 0x5a4a32); drum21(-4, -148, 5);
+  }
+  function wallReset21() {
+    var W = V.B.wall;
+    if (!W) return;
+    for (var i = 0; i < W.panels.length; i++) {
+      var p = W.panels[i];
+      p.m.visible = true; p.m.rotation.set(0, 0, 0); p.m.position.set(X21 + p.xc, 0, -138.4);
+      if (obstB.indexOf(p.ob) < 0) obstB.push(p.ob);
+      p.fall = 0;
+    }
+    if (W.rubble) { try { V.g.remove(W.rubble); } catch (e) { } W.rubble = null; }
+    if (W.mound) { var k = MOUND21.indexOf(W.mound); if (k >= 0) MOUND21.splice(k, 1); W.mound = null; }
+    W.state = 0;
+    try { if (typeof NV !== 'undefined') NV.sig = ''; } catch (e2) { }
+  }
+  function wallCollapse21() {
+    var W = V.B.wall;
+    if (!W || W.state) return;
+    W.state = 1;
+    var tank = V.tank;
+    var from = tank && tank.g ? tank.g.position.clone().setY(2.3) : new T.Vector3(X21 + 30, 2.3, -127);
+    var tgt = new T.Vector3(X21 - 2, 2.2, -138.4);
+    try { if (window.AUDIO_VGAI && AUDIO_VGAI.playTankShot) AUDIO_VGAI.playTankShot(from.x, from.z); } catch (e) { }
+    try { burst(from.x, from.y, from.z, 0xffd080, 10, 0.3, 8); smoke(from.x, from.y, from.z, 4, 2.4, 0x888888, 0.5, 0.5); } catch (e1) { }
+    /* proyectil visible */
+    var sh = new T.Mesh(new T.SphereGeometry(0.25, 6, 5), new T.MeshBasicMaterial({ color: 0xffd890 }));
+    sh.position.copy(from); scene.add(sh);
+    tween21(0.55, function (k) {
+      sh.position.lerpVectors(from, tgt, k);
+      try { if (k > 0.05) trc16(sh.position.clone().addScaledVector(from.clone().sub(tgt).normalize(), 3), sh.position, 0xffe0a0); } catch (e) { }
+    }, function () {
+      scene.remove(sh);
+      /* impacto */
+      kick21(2.4);
+      try {
+        expSnd(tgt.x, tgt.z, 1.5);
+        burst(tgt.x, 2.4, tgt.z, 0xff9a40, 26, 0.8, 12);
+        burst(tgt.x, 2.0, tgt.z - 2, 0x7a5a3a, 40, 1.4, 9);
+        flashLight(tgt.x, 4, tgt.z, 7, 0.5, 0xffb060);
+        for (var d = 0; d < 6; d++) smoke(tgt.x + (r21() - 0.5) * 12, 1.4 + r21() * 3, tgt.z - 1 - r21() * 4, 9 + r21() * 4, 7, 0xa89a80, 0.6 + r21(), 0.55);
+        tn18('sawtooth', 90, 40, 1.2, 0.14);
+      } catch (e) { }
+      var W2 = V.B.wall;
+      for (var i = 0; i < W2.panels.length; i++) {
+        var p = W2.panels[i];
+        if (i < 2 || i > 4) continue;
+        var idx = obstB.indexOf(p.ob); if (idx >= 0) obstB.splice(idx, 1);
+        p.fall = 1;
+        (function (pp, delay) {
+          at21(delay, function () {
+            tween21(0.8, function (k) { pp.m.rotation.x = -1.45 * k * k; pp.m.position.y = -0.6 * k; }, function () {
+              pp.m.visible = false;
+            });
+          });
+        })(p, 0.05 * i);
+      }
+      try { if (typeof NV !== 'undefined') NV.sig = ''; } catch (e2) { }
+      /* escombros: un montón transitable y bloques sueltos */
+      at21(0.9, function () {
+        var q = PB();
+        for (var k = 0; k < 26; k++) {
+          pBox(q, 0.5 + r21() * 1.2, 0.3 + r21() * 0.7, 0.5 + r21() * 1.0, [0x8a5a46, 0x6a4634, 0x7a7468, 0x5a3a2a][k % 4],
+            -3.8 + r21() * 7.8, 0.25 + r21() * 0.5, -141 + r21() * 8, r21() * 0.5, r21() * 3, r21() * 0.5);
+        }
+        var mesh = pbMesh(q, null, VCM);
+        mesh.position.set(X21, 0, 0);
+        V.g.add(mesh);
+        V.B.wall.rubble = mesh;
+        mound21(-2, -139.5, 6.5, 0.9);
+        V.B.wall.mound = MOUND21[MOUND21.length - 1];
+        dust21(X21 - 2, 1, -139, 4, 9);
+        try { decalAt30('scorch', X21 - 2, -139, 7); } catch (e3) { }
+        /* granadas en el patio recién abierto */
+        var mk = marker21(-2, -150, '[E] Cajas de granadas del patio', 3.4, function () {
+          try { P.grenades = Math.min(8, P.grenades + 4); feed('★ +4 granadas del patio'); tn18('square', 500, 480, 0.08, 0.04); } catch (e) { }
+        }, { dur: 0.8, color: 0x9ad06a });
+        V.B.wall.marker = mk;
+        var a = spFoe21('rifle', -6, -150, 'yard', { fac: 'eis' }), b = spFoe21('smg', 4, -152, 'yard', { fac: 'volsk' });
+        if (a) { a.tgt = [X21 - 2, -134]; a.sp = 4.8; } if (b) { b.tgt = [X21 + 2, -134]; b.sp = 4.8; }
+      });
+      saySq('Sargento Hallmann', '¡Se ha abierto un paso por la nave! ¡Aprovechadlo!', 3.0);
+    });
+    saySq('Ametrallador Brauer', '¡Está disparando contra el muro!', 2.2);
+  }
+
+  /* ---- depósito de combustible vivo (Fortaleza) ---- */
+  function fuelLive21(x, z, r, h) {
+    var y = vfl21(x, z), g = new T.Group(), q = PB();
+    pCyl(q, r, r, h, 0x6a6a62, 0, h / 2, 0, 0, 0, 0, 14);
+    pa(q, gSph(r, 12, 6), 0x6a6a62, 0, h, 0, 0, 0, 0, 1, 0.35, 1);
+    pCyl(q, r + 0.12, r + 0.12, 0.3, 0x4a4a44, 0, h * 0.6, 0, 0, 0, 0, 14);
+    for (var i = 0; i < 8; i++) { var a = i / 8 * 6.283; pBox(q, 0.1, h, 0.1, 0x4a4a44, Math.cos(a) * r, h / 2, Math.sin(a) * r); }
+    pBox(q, 0.08, h, 0.7, 0x3a3a34, r + 0.1, h / 2, 0);
+    pCyl(q, 0.18, 0.18, 1.2, 0x8a6a3a, 0, h + 0.3, r * 0.5, 0, 0, 0, 8);
+    pbMesh(q, g, VCM);
+    g.position.set(X21 + x, y, z);
+    V.g.add(g);
+    V.B.fuel = { g: g, ob: ob21(x, z, r, r, h * 0.9), x: x, z: z, r: r, h: h, boom: 0 };
+    cv21(x + r * 0.8, z, r * 0.8);
+  }
+  function fuelExplode21() {
+    var F = V.B.fuel;
+    if (!F || F.boom) return;
+    F.boom = 1;
+    var p = tf21('s6', 58, -740), x = p[0], z = p[1];
+    V.B.fuelW = [x, z];
+    try { tn18('sine', 1500, 380, 1.1, 0.07); } catch (e) { }
+    saySq('Sargento Hallmann', '¡Han alcanzado el depósito! ¡Cubríos!', 2.6);
+    at21(1.1, function () {
+      F.g.visible = false;
+      var i = obstB.indexOf(F.ob); if (i >= 0) obstB.splice(i, 1);
+      glow21(0xff8a30, 1.0, 5.5);
+      kick21(2.6);
+      try {
+        expSnd(X21 + x, z, 2.4); snd12boom(X21 + x, z, 1.4);
+        flashLight(X21 + x, 14, z, 9, 1.6, 0xff9a40);
+        burst(X21 + x, 3, z, 0xff7a20, 40, 1.2, 18);
+        burst(X21 + x, 8, z, 0xffc060, 24, 1.0, 14);
+        burst(X21 + x, 14, z, 0x4a3a2a, 18, 1.6, 8);
+        for (var k = 0; k < 8; k++) smoke(X21 + x + (r21() - 0.5) * 4, 4 + k * 3.2, z + (r21() - 0.5) * 4, 11, 9, 0x1a1816, 3.2, 0.7);
+        decalAt30('scorch', X21 + x, z, 11);
+        mkFire(X21 + x, z, 3.4, 0, 0);
+      } catch (e2) { }
+      V.B.fireCol = { x: x, z: z, t: 0 };
+      var cone = new T.Mesh(new T.CylinderGeometry(2.2, 5.2, 30, 12, 1, true), new T.MeshBasicMaterial({ color: 0xff7a20, transparent: true, opacity: 0.55, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide }));
+      cone.position.set(X21 + x, 15, z); V.g.add(cone); V.B.fireCone = cone;
+      hurtNear21(X21 + x, z, 15, 320, 38);
+      /* restos ennegrecidos: la base sigue ardiendo */
+      var q = PB();
+      pCyl(q, 4.6, 4.8, 1.0, 0x1a1816, 0, 0.5, 0, 0, 0, 0, 12);
+      pBox(q, 1.2, 2.2, 0.4, 0x2a2824, 2.5, 1.0, -1.2, 0.3, 0.4, 0.2);
+      var st = pbMesh(q, null, VCM); st.position.set(X21 + x, 0, z); V.g.add(st); V.B.fuelStump = st;
+      ob21(x, z, 4.4, 4.4, 1.0);
+    });
+    at21(3.0, function () { saySq('Cabo Stein', '¡Qué calor! ¡Seguid en posición!', 2.4); });
+  }
+  function fuelTick21(dt) {
+    var C = V.B.fireCol;
+    if (!C) return;
+    C.t += dt;
+    if (V.B.fireCone) {
+      var kc = Math.max(0, 1 - C.t / 26);
+      V.B.fireCone.material.opacity = 0.5 * kc * (0.8 + 0.2 * Math.sin(C.t * 17));
+      V.B.fireCone.scale.set(1 + 0.12 * Math.sin(C.t * 9), 0.5 + 0.5 * kc, 1 + 0.12 * Math.cos(C.t * 11));
+    }
+    if (C.t > 26) { V.B.fireCol = null; if (V.B.fireCone) { try { V.g.remove(V.B.fireCone); } catch (e) { } V.B.fireCone = null; } return; }
+    C.e = (C.e || 0) - dt;
+    if (C.e <= 0) {
+      C.e = 0.11;
+      var k = Math.max(0.15, 1 - C.t / 26);
+      try {
+        burst(X21 + C.x + (r21() - 0.5) * 5, 2 + r21() * 24 * k, C.z + (r21() - 0.5) * 5, 0xff8a30, 3, 0.6, 8);
+        if (r21() < 0.5) smoke(X21 + C.x + (r21() - 0.5) * 3, 6 + r21() * 10, C.z + (r21() - 0.5) * 3, 9, 6, 0x1a1816, 3.0, 0.6);
+        if (C.t < 9 && r21() < 0.22) flashLight(X21 + C.x, 8, C.z, 4.5 * k, 0.4, 0xff8a40);
+      } catch (e) { }
+    }
+  }
+
+  /* ---- Sector V: zepelín de Eisenmark entre los edificios, dracos de escolta y antiaéreos de Veyrn ---- */
+  function zepBeat21() {
+    if (!V.zep) zep21();
+    var z = V.zep, pp = P.g.position;
+    z.scr = { t: 0, dur: 46, ax: pp.x - X21 - 230, az: pp.z - 190, bx: pp.x - X21 + 230, bz: pp.z - 330, ay: 54, by: 70 };
+    z.g.visible = true;
+    V.dracos = [];
+    for (var i = 0; i < 3; i++) { var d = dragon21(0.26); d.visible = true; V.dracos.push({ g: d, k: i }); }
+    radio21('Aquí Cuervo 3. Zepelín de Eisenmark sobre la estación, con dracos de escolta.', 4.6);
+    at21(4.8, function () { saySq('Radiotelegrafista Merten', '¡Los antiaéreos de Veyrn abren fuego!', 2.6); V.B.aa = { t: 0, until: V.T + 26 }; });
+    at21(10, function () { saySq('Sargento Hallmann', 'No os paréis. Que se encarguen los de arriba.', 3.0); });
+    at21(14, function () {
+      if (V.dragon) {
+        var q = P.g.position;
+        V.dragon.scr = { t: 0, dur: 13, ax: q.x - X21 + 220, az: q.z - 90, bx: q.x - X21 - 220, bz: q.z - 40, y: 48, hot: true };
+        roar21();
+        try { feed('Un dragón cruza la estación, iluminado por los incendios'); } catch (e) { }
+      }
+    });
+    try { feed('Cielo de Varesk · zepelín de Eisenmark sobre la estación'); } catch (e2) { }
+  }
+  function zepUpd21(dt) {
+    var z = V.zep;
+    if (!z || !z.scr) return false;
+    var S = z.scr;
+    S.t += dt;
+    var k = Math.min(1, S.t / S.dur);
+    var x = S.ax + (S.bx - S.ax) * k, zz = S.az + (S.bz - S.az) * k, y = S.ay + (S.by - S.ay) * k + Math.sin(S.t * 0.4) * 1.5;
+    z.g.position.set(X21 + x, y, zz);
+    z.g.rotation.y = Math.atan2(S.bx - S.ax, S.bz - S.az);
+    z.g.rotation.z = Math.sin(S.t * 0.5) * 0.03;
+    if (V.dracos) {
+      for (var i = 0; i < V.dracos.length; i++) {
+        var D = V.dracos[i], a = S.t * (0.9 + i * 0.12) + i * 2.1;
+        D.g.position.set(X21 + x + Math.sin(a) * (34 + i * 12) - 60, y - 14 + Math.sin(a * 1.3) * 8 + i * 3, zz + Math.cos(a) * (26 + i * 10));
+        D.g.rotation.y = z.g.rotation.y + Math.sin(a) * 0.5;
+        D.g.rotation.z = Math.sin(S.t * 5 + i) * 0.25;
+      }
+    }
+    if (V.B.aa && V.T < V.B.aa.until) {
+      V.B.aa.t -= dt;
+      if (V.B.aa.t <= 0) {
+        V.B.aa.t = 0.1 + r21() * 0.12;
+        var gx = [-10, 40, 100, 170][(r21() * 4) | 0], gz = [-300, -360, -420][(r21() * 3) | 0];
+        var o = new T.Vector3(X21 + 190 + gx * 0.4, 2, gz), tg = new T.Vector3(z.g.position.x + (r21() - 0.5) * 60, z.g.position.y - 6, z.g.position.z + (r21() - 0.5) * 40);
+        var dir = tg.clone().sub(o).normalize();
+        try {
+          trc16(o, o.clone().addScaledVector(dir, 90), 0xffe0a0);
+          if (r21() < 0.3) { burst(tg.x, tg.y, tg.z, 0xffc060, 3, 0.2, 5); flashLight(tg.x, tg.y, tg.z, 2.6, 0.2, 0xffc070); }
+          if (r21() < 0.2) tn18('square', 900, 300, 0.07, 0.03);
+        } catch (e) { }
+      }
+    }
+    if (S.t >= S.dur) {
+      z.scr = null;
+      if (V.dracos) { for (var j = 0; j < V.dracos.length; j++) { try { scene.remove(V.dracos[j].g); } catch (e) { } } V.dracos = null; }
+    }
+    return true;
+  }
+
+  /* ---- barks: frases de 2 a 5 palabras entre disparos, sin repetir, con personalidad ---- */
+  /*BARKS21*/
+  var BARK21 = {
+    sgt: ['Sargento Hallmann', ['Otra vez lo mismo.', 'Seguid avanzando.', 'Sin prisa. Sin ruido.', 'Ya hemos visto peor.', 'Mantened el intervalo.', 'Cubríos y avanzad.', 'Respirad. Y disparad.', 'Esto acabará pronto.', 'No gastéis munición.', 'Uno a uno.']],
+    nerv: ['Soldado Vogt', ['¡Dios, qué cerca!', '¡Me van a matar!', '¡Están por todas partes!', '¡No veo nada!', '¿Cuántos son?', '¡Sargento, sargento!', '¡Que alguien dispare!', '¡Me tiemblan las manos!', '¡Han fallado por poco!', '¡Quiero volver a casa!']],
+    mg: ['Ametrallador Brauer', ['Me quedan dos cintas.', 'Cinta casi vacía.', '¡Necesito munición!', 'Cambio de cinta.', 'Cañón al rojo.', 'Ráfagas cortas, ahorro cinta.', 'Dos cintas, no más.', 'Gasto cinta tras cinta.', 'Pesa menos sin balas.', 'Cuento mis balas.']],
+    med: ['Sanitario Lenk', ['Otro más al suelo.', 'No los dejo morir.', 'Vendas, siempre vendas.', '¿Estás herido?', 'Quedaos cerca de mí.', 'Aguanta, ya voy.']],
+    rad: ['Radiotelegrafista Merten', ['Cuervo 3, ¿me recibe?', 'Línea inestable, insisto.', 'Sin contacto con la batería.', 'Sigo en frecuencia.', 'Canal ocupado, reintento.', 'Aquí Cuervo, cambio.', 'Sin respuesta. Insisto.']]
+  };
+  /*FIN-BARKS21*/
+  function bark21(kind) {
+    var B = V.bk, P0 = BARK21[kind];
+    if (!B || !P0) return false;
+    var used = B.used[kind] || (B.used[kind] = {}), pool = [];
+    for (var i = 0; i < P0[1].length; i++) if (!used[i]) pool.push(i);
+    if (!pool.length) return false;
+    var pick = pool[(Math.random() * pool.length) | 0];
+    used[pick] = 1;
+    B.last = V.T;
+    try { say(P0[0] + ': «' + P0[1][pick] + '»', 1.9); } catch (e) { }
+    return true;
+  }
+  function barkTick21(dt) {
+    var B = V.bk;
+    if (!B) return;
+    var pp = P.g.position, near = 0;
+    for (var i = 0; i < enemies.length; i++) {
+      var e = enemies[i];
+      if (e && e.hp > 0 && e.g && !e.unaware && Math.hypot(e.g.position.x - pp.x, e.g.position.z - pp.z) < 38) near++;
+    }
+    B.cd -= dt * (near ? 1 : 0.35);
+    var killsNow = V.kills, lostNow = V.lost;
+    if (killsNow > B.k) { B.k = killsNow; if (killsNow % 3 === 0 && V.T - B.last > 3.5) { bark21(Math.random() < 0.5 ? 'nerv' : 'sgt'); B.cd = 5 + Math.random() * 3; return; } }
+    if (lostNow > B.l) { B.l = lostNow; bark21('med'); B.cd = 6; return; }
+    if (B.cd > 0 || V.T - B.last < 4) return;
+    B.cd = 6 + Math.random() * 5;
+    var r = Math.random(), kind;
+    if (!near) kind = r < 0.5 ? 'rad' : 'sgt';
+    else kind = r < 0.3 ? 'sgt' : r < 0.55 ? 'nerv' : r < 0.85 ? 'mg' : 'rad';
+    if (!bark21(kind)) bark21('sgt');
+  }
+
+  /* ---- granadas enemigas: aviso claro, aliados a cobertura (alguno no llega) ---- */
+  var GSHOUT21 = [['Cabo Stein', '¡Granada!'], ['Soldado Vogt', '¡Granada, al suelo!'], ['Ametrallador Brauer', '¡Granada! ¡Cubríos!']];
+  function warnGrenade21(g, lx, lz) {
+    var pp = P.g.position;
+    var rel = Math.atan2(lx - pp.x, lz - pp.z), yw = typeof yaw !== 'undefined' ? yaw : 0;
+    var a = rel - (Math.PI + yw);
+    a = Math.atan2(Math.sin(a), Math.cos(a));
+    var dirTxt = Math.abs(a) < 0.7 ? 'al frente' : Math.abs(a) > 2.3 ? 'a tu espalda' : (a > 0 ? 'a la izquierda' : 'a la derecha');
+    try {
+      feed('⚠ ¡GRANADA ENEMIGA! ' + dirTxt);
+      var ok = sfx21('g_pin', pp.x, pp.z, 1);
+      at21(0.2, function () { if (!sfx21('ld_metal', lx, lz, 1)) { try { tn18('triangle', 3400, 2200, 0.12, 0.07); tn18('square', 5200, 3000, 0.05, 0.03); } catch (e) { } } });
+      if (!ok) tn18('triangle', 3600, 2400, 0.1, 0.06);
+      kick21(0.25);
+    } catch (e) { }
+    var sh = GSHOUT21[V.gShout++ % GSHOUT21.length];
+    saySq(sh[0], sh[1], 1.6);
+    var close = [];
+    for (var i = 0; i < V.sq.length; i++) {
+      var n = V.sq[i];
+      if (!n || n.down17 || n.dead17 || !n.g.visible) continue;
+      var d = Math.hypot(n.g.position.x - lx, n.g.position.z - lz);
+      if (d < 11) close.push([d, n]);
+    }
+    close.sort(function (a, b) { return a[0] - b[0]; });
+    var unlucky = close.length >= 2 && Math.random() < 0.45 ? close[0][1] : null;
+    for (var j = 0; j < close.length; j++) {
+      var m = close[j][1];
+      if (m === unlucky) { m.dive21 = V.T + 0.9; m.unlucky21 = true; continue; }
+      var ux = m.g.position.x - lx, uz = m.g.position.z - lz, l = Math.hypot(ux, uz) || 1;
+      m.tgt = [m.g.position.x + ux / l * 8, m.g.position.z + uz / l * 8];
+      m.sp = 6.4; m.dive21 = V.T + 2.6;
+    }
+    V.gTrack.push({ g: g, lx: lx, lz: lz });
+  }
+  function grenTick21(dt) {
+    if (typeof egr === 'undefined') return;
+    var pp = P.g.position, i;
+    for (i = 0; i < egr.length; i++) {
+      var g = egr[i];
+      if (g.w21) continue;
+      g.w21 = 1;
+      var lx = g.pos.x + g.v.x * g.fuse, lz = g.pos.z + g.v.z * g.fuse;
+      if (g.roll) { lx = g.pos.x + g.roll.vx * 2.0; lz = g.pos.z + g.roll.vz * 2.0; }
+      var dl = Math.hypot(lx - pp.x, lz - pp.z);
+      if (dl < 26 || Math.hypot(g.pos.x - pp.x, g.pos.z - pp.z) < 34) warnGrenade21(g, lx, lz);
+    }
+    for (i = V.gTrack.length - 1; i >= 0; i--) {
+      var T2 = V.gTrack[i];
+      if (egr.indexOf(T2.g) >= 0) continue;
+      var q = T2.g.pos;
+      V.gTrack.splice(i, 1);
+      for (var j = 0; j < V.sq.length; j++) {
+        var n = V.sq[j];
+        if (!n || n.down17 || n.dead17 || !n.g.visible) continue;
+        var d = Math.hypot(n.g.position.x - q.x, n.g.position.z - q.z);
+        if (n.unlucky21 && d < 6.5) { n.unlucky21 = false; hurtAlly21(n, 400); }
+        else if (d < 3.4 && !(n.dive21 && n.dive21 > V.T - 0.6)) hurtAlly21(n, 200);
+        else if (d < 6) hurtAlly21(n, 24);
+        n.unlucky21 = false;
+      }
+    }
+  }
+
+  /* ---- morteros: máximo 3 pedidos en toda la misión, demora variable, a veces «saturada» ---- */
+  function mortarTarget21() {
+    var pp = P.g.position, sx = 0, sz = 0, n = 0;
+    for (var i = 0; i < enemies.length; i++) {
+      var e = enemies[i];
+      if (!e || e.hp <= 0 || !e.g) continue;
+      var d = Math.hypot(e.g.position.x - pp.x, e.g.position.z - pp.z);
+      if (d > 14 && d < 85) { sx += e.g.position.x; sz += e.g.position.z; n++; }
+    }
+    if (n) return [sx / n - X21, sz / n];
+    var f = V.ph === 5 ? tf21('s6', 10, -784) : tf21('s7', 72, -898);
+    return f;
+  }
+  function mortarRequest21() {
+    if (V.mortarAsk >= V.mortarMax) {
+      radio21('Batería de morteros: sin munición para más fuego.', 3.4);
+      return false;
+    }
+    if (V.mortarCd > 0) {
+      try { say('La batería recarga. Espera ' + Math.ceil(V.mortarCd) + ' s.', 2.4); } catch (e) { }
+      return false;
+    }
+    if (!V.lastSat && Math.random() < 0.32) {
+      V.lastSat = 1; V.mortarCd = 12;
+      radio21('Batería saturada. Reintentad en unos segundos.', 3.4);
+      try { feed('Morteros: batería saturada · el pedido no se descuenta'); } catch (e) { }
+      return false;
+    }
+    V.lastSat = 0;
+    var t = mortarTarget21(), delay = 8 + Math.random() * 7;
+    for (var i = 0; i < 3; i++) {
+      shell21(X21 + t[0] + (Math.random() - 0.5) * 16, t[1] + (Math.random() - 0.5) * 16, 4.2 + Math.random() * 1.6, delay + i * (1.4 + Math.random() * 1.2));
+    }
+    V.mortarAsk++; V.mortarUsed++; V.mortarCd = 40;
+    radio21('Batería de morteros: recibido. Tres proyectiles en camino. Corregid el tiro.', 5.2);
+    try { feed('★ Apoyo de morteros · impacto en ~' + Math.round(delay) + ' s · quedan ' + (V.mortarMax - V.mortarAsk) + ' de ' + V.mortarMax); } catch (e2) { }
+    try { if (typeof score !== 'undefined') score += 250; } catch (e3) { }
+    return true;
+  }
+  function mortarMarker21(x, z, label) {
+    var w = marker21(x, z, label, 3.8, function () {
+      mortarRequest21();
+      w.done = false;
+      if (w.mesh) w.mesh.visible = true;
+    }, { dur: 0, color: 0xff9a50 });
+    return w;
+  }
+
+  /* ==========================================================================
+     12. CARGA DE ACTOS (mapa en red: cada acto tiene zonas de entrada y salida)
+     ========================================================================== */
+  function S6p(x, z) { return tf21('s6', x, z); }
+  function S7p(x, z) { return tf21('s7', x, z); }
+  function foes21(list, tag, o) {
+    for (var i = 0; i < list.length; i++) {
+      var f = list[i];
+      spFoe21(f[0], f[1], f[2], tag, o);
+    }
+  }
+  function nestAt21(x, z, y, fx, fz, tag) { return mgNests21(x, z, y, Math.atan2(-fx, -fz), tag); }
+
+  function beatsReset21() {
+    V.sched.length = 0; V.tw.length = 0;
+    clearExtras21();
+    V.gTrack.length = 0;
+    V.B.roll = null; V.B.amb = null; V.B.wnd = null; V.B.doors = null; V.B.extra7 = null;
+    V.dracos = null;
+    if (V.zep) V.zep.scr = null;
+    if (V.dragon) V.dragon.scr = null;
+    if (V.planeFall) { try { scene.remove(V.planeFall.g); } catch (e) { } V.planeFall = null; }
+    if (V.shadowStep) { V.shadowStep = null; }
+    wallReset21();
+    glowKill21();
+    var F = V.B.fuel;
+    if (F && F.boom) {
+      F.boom = 0; F.g.visible = true;
+      if (obstB.indexOf(F.ob) < 0) obstB.push(F.ob);
+      if (V.B.fuelStump) { try { V.g.remove(V.B.fuelStump); } catch (e2) { } V.B.fuelStump = null; }
+    }
+    V.B.fireCol = null; V.B.aa = null;
+    if (V.B.fireCone) { try { V.g.remove(V.B.fireCone); } catch (e4) { } V.B.fireCone = null; }
+    if (typeof egr !== 'undefined') { for (var g = egr.length - 1; g >= 0; g--) { try { scene.remove(egr[g].m); } catch (e3) { } } egr.length = 0; }
+  }
+
   function load21(ph, isCheckpoint) {
     ph = Math.max(0, Math.min(AT21.length - 1, ph | 0));
     V.ph = ph;
@@ -3892,7 +4781,10 @@
     V.ev = {};
     V.holdT = 0;
     clearField21();
+    beatsReset21();
     V.chargers = [];
+    applyGates21(ph);
+    V.bk = { used: {}, last: -9, cd: 7, k: V.kills, l: V.lost };
 
     if (isCheckpoint) {
       var cp = K21.cps[ph] || K21.spawn;
@@ -3901,142 +4793,102 @@
         var n = V.sq[i];
         if (!n || !n.g) continue;
         n.g.position.set(X21 + cp[0] + (i - 2) * 2.6, vfl21(cp[0], cp[1]) + 0.1, cp[1] + 6.0);
-        n.on = true; n.g.visible = true; n.hp = Math.max(n.hp, 65); n.down17 = 0; n.lock = false; n.g.rotation.x = 0;
+        n.on = true; n.g.visible = true; n.hp = Math.max(n.hp, 65); n.down17 = 0; n.dead17 = 0; n.lock = false; n.g.rotation.x = 0; n.dive21 = 0;
       }
     }
     try { localStorage.setItem('doslunas21cp', String(Math.max(ph, +(localStorage.getItem('doslunas21cp') || 0)))); } catch (e) { }
 
     if (ph === 0) {
-      obj21('I · Sobrevivid al bombardeo · alcanzad la barricada del barrio pescador', 8, 24);
-      var spots0 = [[4, 2], [12, -4], [2, -14], [16, -12], [9, -22]];
-      for (var a = 0; a < spots0.length; a++) {
-        spFoe21(a === 2 ? 'smg' : 'rifle', spots0[a][0], spots0[a][1], 'p0');
-      }
-      mgNests21(2, -12, undefined, 0.4, 'mg0');
-      saySq('Sargento Hallmann', '¡Todos a cubierto! ¡Esa artillería está barriendo el barrio!', 3.4);
-      setTimeout(function () {
-        if (level !== 21 || V.ph !== 0) return;
-        saySq('Sanitario Lenk', '¡Hallmann! ¡Tenemos dos heridos en la casa de la esquina!', 3.4);
-      }, 5000);
-      setTimeout(function () {
-        if (level !== 21 || V.ph !== 0) return;
-        saySq('Soldado Vogt', '¡No pienso entrar ahí! ¡Hay tiradores en las ventanas!', 3.2);
-      }, 9000);
+      obj21('I · Sobrevivid al bombardeo · cruzad el barrio hasta la Plaza de la Aduana', -165, -258);
+      foes21([['rifle', -380, -190], ['smg', -352, -250], ['gren', -300, -190], ['rifle', -290, -232], ['rifle', -340, -300], ['smg', -250, -258]], 'p0');
+      nestAt21(-318, -252, undefined, -1, 0, 'mg0');
+      openingBeat21();
+      at21(5, function () { saySq('Sanitario Lenk', '¡Hallmann! ¡Tenemos dos heridos en la casa de la esquina!', 3.4); });
+      at21(9, function () { saySq('Soldado Vogt', '¡No pienso entrar ahí! ¡Hay tiradores en las ventanas!', 3.2); });
+      at21(13, function () { saySq('Sargento Hallmann', 'Escuadra, esto es el último muelle. Si perdemos el puerto, perdemos la isla.', 4.4); });
     } else if (ph === 1) {
-      obj21('II · Recuperad el puesto de radio de la Aduana y neutralizad la MG08', 8, -190);
-      var spots1 = [[8, -78], [-4, -96], [18, -100], [24, -128], [-8, -140], [34, -150], [10, -168], [-18, -164]];
-      for (var b = 0; b < spots1.length; b++) {
-        spFoe21(b === 3 ? 'smg' : b === 6 ? 'officer' : 'rifle', spots1[b][0], spots1[b][1], 'p1');
-      }
-      mgNests21(46.6, -146, 7.5, 1.6, 'mg1');
-      marker21(-30, -192, '[E] Recuperar el puesto de radio de la Aduana', 4.0, function () {
+      obj21('II · Recuperad el puesto de radio de la Aduana y neutralizad la MG08', -75, -348);
+      foes21([['rifle', -100, -296], ['rifle', -60, -290], ['smg', -30, -262], ['rifle', -122, -224], ['gren', -70, -216], ['rifle', -45, -322], ['officer', -92, -318], ['rifle', -140, -300]], 'p1');
+      nestAt21(7.2, -288, 7.5, -1, 0, 'mg1');
+      marker21(-75, -346, '[E] Recuperar el puesto de radio de la Aduana', 4.0, function () {
         V.radioDone = 1;
         try { if (typeof score !== 'undefined') score += 400; } catch (e) { }
-        try { if (typeof feed === 'function') feed('★ Radio de campaña recuperada'); } catch (e) { }
-        radio21('Aquí Cuervo 3. El puerto está cercado: Eisenmark y Volskaya cierran el perímetro por el sur. Repliegaos hacia el último muelle antes del amanecer.', 6.0);
+        try { feed('★ Radio de campaña recuperada'); } catch (e) { }
+        radio21('Aquí Cuervo 3. El puerto está cercado: Eisenmark y Volskaya cierran el perímetro por el este. Replegaos hacia el último muelle antes del amanecer.', 6.0);
         saySq('Radiotelegrafista Merten', '¡Escucha esto, sargento! ¡Nos quedan dos horas antes de que cierren el puerto!', 4.0);
       }, { dur: 2.2, color: 0x7ad0f0 });
       saySq('Sargento Hallmann', '¡Aduana! La MG08 domina la plaza desde el balcón. ¡O la buscamos por dentro o no pasamos!', 4.2);
     } else if (ph === 2) {
-      obj21('III · Atravesad el Callejón de los Curtidores', 0, -250);
-      var spots2 = [[0, -214], [-2, -232], [2, -252], [-1, -274], [1, -296], [0, -318]];
-      for (var c = 0; c < spots2.length; c++) {
-        spFoe21(c % 3 === 0 ? 'smg' : 'rifle', spots2[c][0], spots2[c][1], 'p2');
-      }
-      addChargers21([[-6, -240], [6, -262], [-4, -286]]);
+      obj21('III · Atravesad el Callejón de los Curtidores hasta su extremo sur', 62, -182);
+      foes21([['smg', 62, -292], ['gren', 64, -268], ['rifle', 60, -252], ['gren', 62, -236], ['smg', 60, -205]], 'p2');
+      addChargers21([[70, -262], [56, -228]]);
+      curtidores21();
       saySq('Sargento Hallmann', '¡Callejón! Distancias de tres metros. ¡Bayoneta y granada, nada de mirar a lo lejos!', 4.2);
       saySq('Cabo Stein', '¡No disparéis hasta verlos! ¡Rebotes por todos lados!', 3.0);
-      setTimeout(function () {
-        if (level !== 21 || V.ph !== 2) return;
-        saySq('Soldado Vogt', '¡Están saliendo de las puertas!', 2.4);
-      }, 4000);
     } else if (ph === 3) {
-      obj21('IV · Conseguid el Panzerfaust y destruid el blindado de la calle', -20, -364);
-      var spots3 = [[4, -350], [-6, -374], [10, -392], [-14, -404], [18, -420], [0, -436], [-10, -466], [16, -470]];
-      for (var d = 0; d < spots3.length; d++) {
-        spFoe21(d === 5 ? 'officer' : d % 3 === 0 ? 'smg' : 'rifle', spots3[d][0], spots3[d][1], 'p3');
-      }
-      marker21(-20, -362, '[E] Coger Panzerfaust (depósito de municiones)', 3.2, function () {
+      obj21('IV · Conseguid el Panzerfaust y destruid el blindado de la calle', 73, -118);
+      foes21([['rifle', -40, -125], ['smg', -10, -131], ['rifle', 14, -120], ['gren', 36, -134], ['rifle', -62, -124], ['officer', -28, -133], ['smg', 96, -121]], 'p3');
+      marker21(73, -118, '[E] Coger Panzerfaust (depósito de municiones)', 3.2, function () {
         try { P.pzf = 2; P.pzfOn = true; } catch (e) { }
-        try { if (typeof say === 'function') say('Panzerfaust al hombro. FUEGO para disparar · Q para guardarlo.', 3.6); } catch (e2) { }
-        try { if (typeof tn18 === 'function') tn18('square', 500, 480, 0.08, 0.04); } catch (e3) { }
-        try { if (typeof feed === 'function') feed('★ Panzerfaust recogido · apuntad al blindado'); } catch (e4) { }
+        try { say('Panzerfaust al hombro. FUEGO para disparar · Q para guardarlo.', 3.6); } catch (e2) { }
+        try { tn18('square', 500, 480, 0.08, 0.04); } catch (e3) { }
+        try { feed('★ Panzerfaust recogido · apuntad al blindado'); } catch (e4) { }
       }, { dur: 1.2, color: 0x9ad06a });
-      spawnTank21(6, -420, 1.5708, 'sokol');
+      spawnTank21(8, -127, 1.5708, 'sokol');
       saySq('Ametrallador Brauer', '¡Blindado en la calle de los almacenes! ¡No tengo nada que le haga cosquillas!', 3.6);
     } else if (ph === 4) {
-      obj21('V · Cruzad la Estación Ferroportuaria', 6, -610);
-      var spots4 = [[-40, -516], [-16, -528], [14, -520], [44, -516], [70, -540], [-56, -566], [22, -560], [58, -584], [-24, -600], [40, -616]];
-      for (var f = 0; f < spots4.length; f++) {
-        spFoe21(f % 4 === 0 ? 'smg' : f === 7 ? 'officer' : 'rifle', spots4[f][0], spots4[f][1], 'p4');
-      }
-      mgNests21(12, -640, 9.4, 0.2, 'mg4');
-      spawnTank21(66, -586, -1.2, 'eis');
+      obj21('V · Cruzad la Estación Ferroportuaria hasta la salida este', 285, -332);
+      foes21([['rifle', 200, -250], ['smg', 232, -292], ['rifle', 255, -312], ['gren', 215, -342], ['rifle', 280, -292], ['smg', 245, -382], ['rifle', 215, -412], ['gren', 280, -412], ['officer', 250, -352]], 'p4');
+      nestAt21(165, -347, 9.4, 1, 0, 'mg4');
+      spawnTank21(285, -300, Math.PI, 'eis');
       saySq('Sargento Hallmann', '¡Playa de vías! ¡Vamos a cruzar por el andén, no por el descampado!', 3.6);
-      setTimeout(function () {
-        if (level !== 21 || V.ph !== 4) return;
-        radio21('Cuervo 3, blindado en la estación. Si tenéis Panzerfaust, usadlo.', 3.6);
-      }, 6000);
+      at21(6, function () { radio21('Cuervo 3, blindado en la estación. Si tenéis Panzerfaust, usadlo.', 3.6); });
     } else if (ph === 5) {
-      obj21('VI · Resistid el contraataque en la Fortaleza del Muelle', 6, -760);
+      var c5 = S6p(6, -760);
+      obj21('VI · Resistid el contraataque en la Fortaleza del Muelle', c5[0], c5[1]);
       V.holdGoal = DK21(75, 95, 115);
       V.holdT = 0;
-      var spots5 = [[-2, -712], [18, -714], [34, -724], [-8, -752], [22, -770], [12, -798]];
-      for (var g = 0; g < spots5.length; g++) {
-        spFoe21(g === 1 ? 'officer' : g % 2 ? 'smg' : 'rifle', spots5[g][0], spots5[g][1], 'p5');
-      }
-      mgNests21(10, -784, undefined, 3.14, 'mg5a');
-      mgNests21(-2, -760, undefined, 1.2, 'mg5b');
-      marker21(-30, -702, '[E] Puesto de mando: recuperar la radio de campaña', 3.6, function () {
+      var l5 = [['rifle', -2, -712], ['officer', 18, -714], ['smg', 34, -724], ['rifle', -8, -752], ['smg', 22, -770], ['rifle', 12, -798]], q5;
+      for (var g = 0; g < l5.length; g++) { q5 = S6p(l5[g][1], l5[g][2]); spFoe21(l5[g][0], q5[0], q5[1], 'p5'); }
+      var n5a = S6p(10, -784), n5b = S6p(-2, -760);
+      mgNests21(n5a[0], n5a[1], undefined, 3.14, 'mg5a');
+      mgNests21(n5b[0], n5b[1], undefined, 1.2, 'mg5b');
+      var rm = S6p(-30, -702);
+      marker21(rm[0], rm[1], '[E] Puesto de mando: recuperar la radio de campaña', 3.6, function () {
         V.radioDone = 1;
         saySq('Radiotelegrafista Merten', '¡Radio enlazada con la batería de morteros! Podemos pedir fuego cuando queramos.', 4.0);
-        try { if (typeof feed === 'function') feed('★ Radio de campaña asegurada'); } catch (e) { }
+        try { feed('★ Radio de campaña asegurada · morteros disponibles (' + (V.mortarMax - V.mortarAsk) + ')'); } catch (e) { }
+        mortarMarker21(rm[0] + 5, rm[1] + 4, '[E] Pedir fuego de morteros');
       }, { dur: 2.0, color: 0x7ad0f0 });
       saySq('Sargento Hallmann', '¡Aquí nos quedamos! ¡Aguantad la posición hasta que la columna cruce el muelle!', 4.0);
       radio21('A todas las unidades: Eisenmark y Volskaya lanzan el contraataque sobre el muelle. Resistid y replegaos por la carretera costera.', 5.4);
     } else if (ph === 6) {
-      obj21('VII · Solicitad fuego de morteros y alcanzad la carretera de evacuación', 46, -876);
-      var spots6 = [[20, -840], [34, -856], [50, -870], [66, -886], [82, -902], [96, -920], [-14, -856]];
-      for (var h = 0; h < spots6.length; h++) {
-        spFoe21(h === 4 ? 'officer' : h % 3 === 0 ? 'smg' : 'rifle', spots6[h][0], spots6[h][1], 'p6');
-      }
-      mgNests21(56, -884, undefined, 1.9, 'mg6');
-      var wMortar = marker21(24, -844, '[E] Solicitar fuego de morteros sobre la carretera', 3.8, function () {
-        if (V.mortarCd > 0) {
-          try { if (typeof say === 'function') say('La batería recarga. Espera ' + Math.ceil(V.mortarCd) + ' s.', 2.4); } catch (e) { }
-          wMortar.done = false;
-          if (wMortar.mesh) wMortar.mesh.visible = true;
-          return;
-        }
-        requestMortarFire21(72, -898, 3);
-      }, { dur: 0, color: 0xff9a50 });
+      var c6 = S7p(46, -876);
+      obj21('VII · Pedid fuego de morteros y alcanzad el último muelle por la carretera', c6[0], c6[1]);
+      var l6 = [['rifle', 20, -840], ['smg', 34, -856], ['rifle', 50, -870], ['gren', 66, -886], ['officer', 82, -902], ['rifle', 96, -920], ['smg', -14, -856]], q6;
+      for (var h = 0; h < l6.length; h++) { q6 = S7p(l6[h][1], l6[h][2]); spFoe21(l6[h][0], q6[0], q6[1], 'p6'); }
+      var n6 = S7p(56, -884);
+      mgNests21(n6[0], n6[1], undefined, Math.atan2(-0.63, 0.78), 'mg6');
+      var m6 = S7p(24, -844);
+      mortarMarker21(m6[0], m6[1], '[E] Solicitar fuego de morteros sobre la carretera');
+      V.B.extra7 = { n: null, path: [S7p(6, -828), S7p(22, -852), S7p(46, -876), S7p(72, -898), S7p(96, -922), S7p(110, -948)] };
       saySq('Sargento Hallmann', '¡Carretera costera! ¡Merten, pide fuego sobre la curva antes de que nos encierren!', 4.2);
-      setTimeout(function () {
-        if (level !== 21 || V.ph !== 6) return;
-        saySq('Cabo Stein', '¡Vienen por el flanco este! ¡Fuego de supresión!', 3.0);
-      }, 8000);
+      at21(8, function () { saySq('Cabo Stein', '¡Vienen por el flanco este! ¡Fuego de supresión!', 3.0); });
     } else {
-      obj21('VIII · ¡AL CAMIÓN! Corred hacia el último muelle', 112, -962);
-      var spots7 = [[54, -886], [70, -900], [86, -916], [98, -936], [60, -940], [104, -952], [40, -906]];
-      for (var k = 0; k < spots7.length; k++) {
-        spFoe21(k === 3 ? 'smg' : 'rifle', spots7[k][0], spots7[k][1], 'p7');
-      }
+      obj21('VIII · ¡AL CAMIÓN! Corred hacia el último muelle', K21.truckAt[0], K21.truckAt[1]);
+      var l7 = [['rifle', 54, -886], ['smg', 70, -900], ['gren', 86, -916], ['rifle', 98, -936], ['rifle', 60, -940], ['smg', 104, -952], ['rifle', 40, -906]], q7;
+      for (var k = 0; k < l7.length; k++) { q7 = S7p(l7[k][1], l7[k][2]); spFoe21(l7[k][0], q7[0], q7[1], 'p7'); }
       saySq('Sargento Hallmann', '¡No os detengáis por nada del mundo! ¡Al camión, corred!', 3.4);
-      setTimeout(function () {
-        if (level !== 21 || V.ph !== 7) return;
+      at21(9, function () {
         try {
           if (V.sq[3]) { downAlly21(V.sq[3]); }
           saySq('Sargento Hallmann', '¡Lenk ha caído! ¡Lo cargamos en el camión, no lo dejamos!', 3.6);
-          if (typeof burst === 'function') burst(cam.position.x + 6, 1.5, cam.position.z - 6, 0xff8020, 14, 0.7, 8);
-          if (typeof shake !== 'undefined') shake = Math.max(shake || 0, 1.4);
+          burst(cam.position.x + 6, 1.5, cam.position.z - 6, 0xff8020, 14, 0.7, 8);
+          kick21(1.4);
         } catch (e) { }
-      }, 9000);
-      setTimeout(function () {
-        if (level !== 21 || V.ph !== 7) return;
-        saySq('Sargento Hallmann', '¡El camión está en el muelle! ¡Últimos metros!', 3.0);
-      }, 18000);
+      });
+      at21(18, function () { saySq('Sargento Hallmann', '¡El camión está en el muelle! ¡Últimos metros!', 3.0); });
     }
-    try { if (typeof VERESK_HUD !== 'undefined') { } } catch (e) { }
   }
 
   /* ==========================================================================
@@ -4047,6 +4899,11 @@
     for (var i = 0; i < V.sq.length; i++) {
       var n = V.sq[i];
       if (!n || !n.g || !n.g.visible || n.down17 || n.dead17) continue;
+      if (n.dive21 && n.dive21 > V.T) {
+        var dl = n.dive21 - V.T;
+        if (dl > 1.6 && n.tgt) n.act = 'run'; else { n.act = 'crouch'; n.tgt = null; }
+        continue;
+      }
       if (n.role21 === 'medic') {
         for (var m = 0; m < V.sq.length; m++) {
           var q = V.sq[m];
@@ -4099,48 +4956,156 @@
     }
   }
 
+  /* ---- apertura in media res: cae un aliado anónimo, polvo y una explosión cercana ---- */
+  function openingBeat21() {
+    var pp = P.g.position, f = fwd21(), rx = -f[1], rz = f[0];
+    var n = spawnExtra21(pp.x - X21 + rx * 2.4 + f[0] * 1.5, pp.z + rz * 2.4 + f[1] * 1.5, 'Soldado Auer');
+    if (n) {
+      n.tgt = [pp.x + rx * 2.4 + f[0] * 16, pp.z + rz * 2.4 + f[1] * 16]; n.sp = 5.2; n.act = 'run';
+      V.B.open = n;
+    }
+    at21(1.5, function () {
+      var q = P.g.position;
+      if (V.B.open) shootDown21(V.B.open, q.x + f[0] * 30 - rx * 6, q.z + f[1] * 30 - rz * 6);
+      saySq('Sargento Hallmann', '¡Auer! ¡Auer! ¡A cubierto, maldita sea!', 3.0);
+    });
+    at21(3.0, function () {
+      var q = P.g.position, ex = q.x + f[0] * 17 - rx * 9, ez = q.z + f[1] * 17 - rz * 9;
+      blast21(ex, ez, 0.3, 3.4, 0, false);
+      dust21(ex, 0.6, ez, 4, 9);
+      kick21(1.7);
+      for (var i = 0; i < V.sq.length; i++) { var m = V.sq[i]; if (m) m.dive21 = V.T + 2.2; }
+      try { glowAt21(ex, ez); } catch (e) { }
+    });
+    at21(4.4, function () { saySq('Sargento Hallmann', '¡Todos a cubierto! ¡Esa artillería está barriendo el barrio!', 3.4); });
+  }
+  function glowAt21(x, z) { try { flashLight(x, 5, z, 7, 0.6, 0xffb060); } catch (e) { } }
+
+  /* ---- sector VII: un aliado cae delante del jugador ---- */
+  function extra7Tick21(dt, pp) {
+    var X7 = V.B.extra7;
+    if (!X7 || V.ph !== 6) return;
+    if (!X7.n && !X7.done) {
+      var s = X7.path[0];
+      X7.n = spawnExtra21(s[0] + 4, s[1] + 2, 'Soldado Maric');
+      X7.i = 0;
+    }
+    var n = X7.n;
+    if (!n || X7.done) return;
+    /* avanza por la carretera unos 9 m por delante del jugador */
+    var best = 0, bd = 1e9;
+    for (var i = 0; i < X7.path.length; i++) { var d = Math.hypot(X7.path[i][0] - pp.x + X21, X7.path[i][1] - pp.z); if (d < bd) { bd = d; best = i; } }
+    var nx = X7.path[Math.min(X7.path.length - 1, best + 1)];
+    var ux = nx[0] - (pp.x - X21), uz = nx[1] - pp.z, l = Math.hypot(ux, uz) || 1;
+    if (!X7.fall) { n.tgt = [pp.x + ux / l * 9, pp.z + uz / l * 9]; n.sp = 5.6; n.act = 'run'; }
+    if (!X7.fall && best >= 2 && bd < 22) {
+      X7.fall = 1;
+      var p = n.g.position;
+      shootDown21(n, p.x + ux / l * 40, p.z + uz / l * 40);
+      X7.done = 1;
+      saySq('Sargento Hallmann', '¡NO TE DETENGAS!', 2.0);
+      at21(2.4, function () { saySq('Soldado Vogt', '¡Han matado a Maric!', 2.0); });
+      kick21(0.8);
+    }
+  }
+
+  /* ==========================================================================
+     13.b AVANCE POR ZONAS
+     ========================================================================== */
+  function zone21(pp, x, z, r) { return Math.hypot(pp.x - X21 - x, pp.z - z) < r; }
   function advanceCheck21(dt) {
     var pp = P.g.position, alive = 0;
     if (typeof enemies !== 'undefined') {
       for (var i = 0; i < enemies.length; i++) if (enemies[i] && enemies[i].hp > 0) alive++;
     }
-    var px = pp.x - X21;
+    var px = pp.x - X21, pz = pp.z;
     if (V.ph === 0) {
-      if (px !== px) return;
-      if (pp.z < -34 && alive <= 2) go21(1);
-      else if (V.T > 150 && pp.z < -20) go21(1);
+      var inPlaza = px > -158 && pz > -345 && pz < -200;
+      if (inPlaza && (alive <= 3 || V.T > 150)) go21(1);
+      else if (!V.ev.wave2 && V.T > 34) {
+        V.ev.wave2 = 1;
+        foes21([['rifle', -350, -345], ['smg', -300, -322], ['gren', -420, -322]], 'p0b');
+        saySq('Sargento Hallmann', '¡Más por el norte! ¡Mirad a los lados!', 2.6);
+      }
     } else if (V.ph === 1) {
-      if (V.radioDone && V.mgDown && pp.z < -176) go21(2);
-      else if (V.T > 240 && pp.z < -176) go21(2);
+      var east = px > -40 && pz > -345 && pz < -200;
+      if (V.radioDone && V.mgDown && east) go21(2);
+      else if (V.T > 240 && east) go21(2);
     } else if (V.ph === 2) {
-      if (pp.z < -330 && alive <= 3) go21(3);
+      if (zone21(pp, 62, -182, 16) && alive <= 3) go21(3);
     } else if (V.ph === 3) {
       var tankOk = !V.tank || !V.tank.alive;
-      if (pp.z < -492 && (tankOk || V.T > 130)) go21(4);
+      if (px > 138 && pz > -178 && pz < -122 && (tankOk || V.T > 130)) go21(4);
     } else if (V.ph === 4) {
-      if (pp.z < -652 && alive <= 5) go21(5);
-      else if (V.T > 210 && pp.z < -640) go21(5);
+      if (zone21(pp, 300, -335, 24) && alive <= 5) go21(5);
+      else if (V.T > 210 && zone21(pp, 300, -335, 30)) go21(5);
     } else if (V.ph === 5) {
       V.holdT += dt;
       if (V.holdT > V.holdGoal) go21(6);
+      else if (!V.ev.fuel && V.holdT > V.holdGoal * 0.32) { V.ev.fuel = 1; fuelExplode21(); }
       else if (!V.ev.wave2 && V.holdT > V.holdGoal * 0.45) {
         V.ev.wave2 = 1;
-        var spots = [[-6, -700], [26, -700], [14, -812], [-2, -812]];
-        for (var w = 0; w < spots.length; w++) spFoe21(w % 2 ? 'smg' : 'rifle', spots[w][0], spots[w][1], 'p5b');
+        var w2 = [S6p(-6, -700), S6p(26, -700), S6p(14, -812), S6p(-2, -812)];
+        for (var w = 0; w < w2.length; w++) spFoe21(w % 2 ? 'smg' : 'rifle', w2[w][0], w2[w][1], 'p5b');
         saySq('Sargento Hallmann', '¡Segunda oleada por los flancos! ¡Brauer, fuego de supresión!', 3.4);
       } else if (!V.ev.wave3 && V.holdT > V.holdGoal * 0.75) {
         V.ev.wave3 = 1;
-        var sp2 = [[10, -816], [0, -820], [20, -812]];
-        for (var w2 = 0; w2 < sp2.length; w2++) spFoe21('smg', sp2[w2][0], sp2[w2][1], 'p5c');
+        var w3 = [S6p(10, -816), S6p(0, -820), S6p(20, -812)];
+        for (var w4 = 0; w4 < w3.length; w4++) spFoe21(w4 ? 'smg' : 'gren', w3[w4][0], w3[w4][1], 'p5c');
         saySq('Sargento Hallmann', '¡Última oleada! ¡Aguantad, ya están cruzando el muelle!', 3.6);
       }
     } else if (V.ph === 6) {
-      if (V.mortarUsed && pp.z < -828) go21(7);
+      var e6 = S7p(60, -904);
+      if (V.mortarUsed && zone21(pp, e6[0], e6[1], 30)) go21(7);
+      else if (!V.ev.wave2 && V.T > 22) {
+        V.ev.wave2 = 1;
+        var q6 = [S7p(80, -905), S7p(92, -915), S7p(70, -890)];
+        for (var j = 0; j < q6.length; j++) spFoe21(j ? 'smg' : 'gren', q6[j][0], q6[j][1], 'p6b');
+      }
     } else if (V.ph === 7) {
       var d = Math.hypot(pp.x - (X21 + K21.truckAt[0]), pp.z - K21.truckAt[1]);
       if (d < 6.5) finish21();
+      else if (!V.ev.wave2 && V.T > 10) {
+        V.ev.wave2 = 1;
+        var q7 = [S7p(30, -890), S7p(48, -930)];
+        for (var j2 = 0; j2 < q7.length; j2++) spFoe21('rifle', q7[j2][0], q7[j2][1], 'p7b');
+      } else if (!V.ev.wave3 && V.T > 24) {
+        V.ev.wave3 = 1;
+        var q8 = [S7p(66, -950), S7p(100, -900), S7p(80, -930)];
+        for (var j3 = 0; j3 < q8.length; j3++) spFoe21(j3 === 0 ? 'gren' : 'smg', q8[j3][0], q8[j3][1], 'p7c');
+        saySq('Cabo Stein', '¡Más por la dársena! ¡Corred!', 2.4);
+      }
     }
     if (V.mortarCd > 0) V.mortarCd = Math.max(0, V.mortarCd - dt);
+  }
+
+  /* beats por posición y tiempo; nunca cortan el control del jugador */
+  function directTick21(dt) {
+    var pp = P.g.position, px = pp.x - X21, pz = pp.z, i;
+    /* programación y tweens */
+    for (i = V.sched.length - 1; i >= 0; i--) {
+      var s = V.sched[i];
+      if (V.T >= s.t) { V.sched.splice(i, 1); try { s.fn(); } catch (e) { } }
+    }
+    for (i = V.tw.length - 1; i >= 0; i--) {
+      var t = V.tw[i];
+      t.t += dt;
+      var k = Math.min(1, t.t / t.d);
+      try { t.f(k); } catch (e2) { }
+      if (k >= 1) { V.tw.splice(i, 1); if (t.done) { try { t.done(); } catch (e3) { } } }
+    }
+    var E = V.ev;
+    if (V.ph === 0 && !E.plane && Math.hypot(px + 440, pz + 98) > 40 && V.T > 8) { E.plane = 1; planeBeat21(); }
+    if (V.ph === 1 && !E.roar && px > -135 && pz > -345 && pz < -200) { E.roar = 1; roarBeat21(); }
+    if (V.ph === 2) curtidoresTick21(dt, pp);
+    if (V.ph === 3 && !E.wall && V.tank && V.tank.alive && V.T > 5 && Math.hypot(px + 2, pz + 138) < 75) { E.wall = 1; wallCollapse21(); }
+    if (V.ph === 4 && !E.zep && px > 150 && px < 330) { E.zep = 1; zepBeat21(); }
+    if (V.ph === 6) extra7Tick21(dt, pp);
+    rollTick21(dt);
+    grenTick21(dt);
+    fuelTick21(dt);
+    gatesTick21(dt);
+    barkTick21(dt);
   }
 
   function go21(ph) {
@@ -4155,27 +5120,37 @@
   }
 
   /* ==========================================================================
-     14. FINAL DE MISIÓN
+     14. FINAL DE MISIÓN: el camión arranca de verdad, la cámara gira, última explosión y fundido
      ========================================================================== */
+  function fade21(op, dur) {
+    var fd = document.getElementById('fade12');
+    if (!fd) {
+      document.body.insertAdjacentHTML('beforeend', '<div id="fade12" style="position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:11;transition:opacity 1.5s"></div>');
+      fd = document.getElementById('fade12');
+    }
+    fd.style.transition = 'opacity ' + (dur || 1.5) + 's';
+    fd.style.opacity = op;
+  }
   function finish21() {
     if (V.ending) return;
     V.ending = true;
     V.endT = 0;
+    V.fin = { sq: [], moon: null };
     try {
-      if (typeof P !== 'undefined' && P) { P.hp = Math.max(P.hp, 40); }
-      if (typeof playing !== 'undefined') playing = false;
+      if (typeof P !== 'undefined' && P) { P.hp = Math.max(P.hp, 40); V.fin.pp = P.g.position.clone(); }
       if (P && P.mg) { P.mg = false; curMG = null; }
+      for (var ei = 0; ei < enemies.length; ei++) { if (enemies[ei] && enemies[ei].g) scene.remove(enemies[ei].g); }
+      enemies.length = 0;
+      if (typeof ebul !== 'undefined') { for (var bi = 0; bi < ebul.length; bi++) scene.remove(ebul[bi].m); ebul.length = 0; }
     } catch (e) { }
-    try { if (typeof boom === 'function') boom(new T.Vector3(X21 + 118, 3, -940)); } catch (e2) { }
     try {
-      if (typeof feed === 'function') feed('★ El camión arranca. Varesk queda atrás.');
-      if (typeof talk === 'function') talk([['Sargento Hallmann', '¡Arriba! ¡Todos al camión! ¡No miramos atrás!', 3.4]]);
+      feed('★ El camión arranca. Varesk queda atrás.');
+      talk([['Sargento Hallmann', '¡Arriba! ¡Todos al camión! ¡No miramos atrás!', 3.4]]);
     } catch (e3) { }
     try { if (window.AUDIO_VGAI) window.AUDIO_VGAI.playEvent('truck_engine', { vol: 0.7 }); } catch (e4) { }
-    /* el camión acelera por el muelle */
-    setTimeout(function () { endScreen21(); }, 7000);
+    if (V.truck) { V.fin.ry0 = V.truck.rotation.y; V.fin.x0 = V.truck.position.x; V.fin.z0 = V.truck.position.z; }
+    V.fin.cam0 = cam.position.clone();
   }
-
   function endScreen21() {
     var st = V;
     var mins = Math.max(1, Math.round(((typeof time !== 'undefined' ? time : 60) - (st.t0 || 0)) / 60));
@@ -4191,7 +5166,7 @@
         '• Bajas causadas a Eisenmark y Volskaya: <b>' + st.kills + '</b><br>' +
         '• Compañeros perdidos: <b>' + st.lost + '</b> · reanimados: <b>' + st.saved + '</b><br>' +
         '• Blindado neutralizado: <b>' + (st.tankDown || !st.tank || !st.tank.alive ? 'Sí' : 'No') + '</b><br>' +
-        '• Apoyo de morteros: <b>' + (st.mortarUsed ? 'Solicitado' : 'No solicitado') + '</b><br>' +
+        '• Apoyo de morteros: <b>' + st.mortarAsk + ' de ' + st.mortarMax + ' pedidos</b><br>' +
         '• Tiempo de operación: <b>' + mins + ' min</b><br><br>' +
         '<i>«El camión acelera por el muelle. Las dos lunas siguen sobre Varesk, y el puerto sigue cercado por Eisenmark y Volskaya, pero la columna de Veyrn llegó al muelle.»</i><br><br>' +
         '<b style="font-size:20px;color:#e0b050">PUNTUACIÓN: ' + (typeof score !== 'undefined' ? score : 0) + '</b>';
@@ -4199,30 +5174,90 @@
     try { localStorage.setItem('doslunas21', '1'); } catch (e3) { }
     try { if (window.AUDIO_VGAI) window.AUDIO_VGAI.playEvent('kokoro_civil_01', { vol: 0.9 }); } catch (e4) { }
     try { if (window.codShow) window.codShow('cpM'); } catch (e5) { }
+    try { var fd = document.getElementById('fade12'); if (fd) { fd.style.transition = 'none'; fd.style.opacity = 0; } } catch (e6) { }
+    V.endShown = true;
   }
-
   function endCine21(dt) {
-    if (!V.ending) return;
+    if (!V.ending || V.endShown) return;
     V.endT += dt;
-    var t = V.endT;
+    var t = V.endT, F = V.fin, E = V.ev;
     try {
-      if (V.truck) {
-        V.truck.position.z += dt * Math.min(9, 2 + t * 2.2);
-        V.truck.position.x += dt * 0.8;
-        V.truck.position.y = vfl21(V.truck.position.x - X21, V.truck.position.z);
-        if (typeof truckDrive13 === 'function') truckDrive13(V.truck, dt * 6, true);
+      var tr = V.truck;
+      var tx0 = F.x0 !== undefined ? F.x0 : X21 + K21.truckAt[0], tz0 = F.z0 !== undefined ? F.z0 : K21.truckAt[1];
+      /* la escuadra sube al camión */
+      for (var i = 0; i < V.sq.length; i++) {
+        var n = V.sq[i];
+        if (!n || !n.g) continue;
+        if (t < 2.6) {
+          var k = Math.min(1, t / 2.4);
+          n.g.position.x += (tx0 - n.g.position.x) * Math.min(1, dt * 1.4 * (0.6 + i * 0.1));
+          n.g.position.z += (tz0 - 2 - n.g.position.z) * Math.min(1, dt * 1.4 * (0.6 + i * 0.1));
+          n.g.rotation.y = Math.atan2(tx0 - n.g.position.x, tz0 - n.g.position.z);
+          n.act = 'run';
+        } else n.g.visible = false;
       }
-      cam.position.set(X21 + 104 - Math.sin(t * 0.4) * 6, 4.2 + Math.sin(t * 0.6) * 0.4, -948 + t * 1.2);
-      if (V.truck) cam.lookAt(V.truck.position.x, V.truck.position.y + 1.6, V.truck.position.z);
-      if (t > 1.5 && !V.ev.endBoom) {
-        V.ev.endBoom = 1;
-        if (typeof boom === 'function') boom(new T.Vector3(X21 + 40, 3, -880));
+      var truckV = 0;
+      if (tr) {
+        if (t > 1.8) {
+          var tt = t - 1.8, turn = Math.min(1, tt / 1.8);
+          var ry = F.ry0 + (Math.PI / 2 - (F.ry0 % (Math.PI * 2))) * 0 ;
+          /* gira hasta mirar al este y acelera */
+          var target = Math.PI / 2, cur = F.ry0;
+          cur = Math.atan2(Math.sin(cur), Math.cos(cur));
+          var diff = Math.atan2(Math.sin(target - cur), Math.cos(target - cur));
+          tr.rotation.y = cur + diff * sm21(turn);
+          truckV = Math.min(11, Math.max(0, tt - 0.6) * 3.4);
+          tr.position.x += Math.sin(tr.rotation.y) * truckV * dt;
+          tr.position.z += Math.cos(tr.rotation.y) * truckV * dt;
+          tr.position.y = vfl21(tr.position.x - X21, tr.position.z);
+          if (typeof truckDrive13 === 'function') truckDrive13(tr, truckV * dt, true);
+          if (tt > 1.5 && Math.random() < dt * 14) smoke(tr.position.x - Math.sin(tr.rotation.y) * 3.4, 0.7, tr.position.z - Math.cos(tr.rotation.y) * 3.4, 2.4, 2.2, 0x666666, 0.5, 0.35);
+          if (!E.engF) { E.engF = 1; try { tn18('sawtooth', 60, 120, 3.6, 0.08); nz18(0, 3.4, 'lowpass', 300, 120, 0.2); } catch (e0) { } }
+        }
       }
-      if (t > 3.6 && !V.ev.endBoom2) {
-        V.ev.endBoom2 = 1;
-        if (typeof boom === 'function') boom(new T.Vector3(X21 + 70, 4, -820));
-        try { if (typeof flashLight === 'function') flashLight(X21 + 40, 8, -880, 9, 0.8, 0xffd090); } catch (e) { }
+      /* cámara: plano fijo, luego órbita siguiendo al camión y por fin giro hacia las lunas */
+      var cx, cy, cz, lx, ly, lz;
+      var trp = tr ? tr.position : { x: tx0, y: 0, z: tz0 };
+      if (t < 2.2) {
+        cx = F.cam0.x; cy = 1.9; cz = F.cam0.z;
+        lx = trp.x; ly = trp.y + 1.6; lz = trp.z;
+      } else {
+        var a = -2.2 + Math.min(1, (t - 2.2) / 5.4) * 2.6;
+        var rr = 15 + (t - 2.2) * 1.2;
+        cx = tx0 + Math.sin(a) * rr; cz = tz0 + Math.cos(a) * rr; cy = 2.2 + Math.min(4, (t - 2.2) * 0.5);
+        lx = trp.x; ly = trp.y + 1.6; lz = trp.z;
       }
+      if (t > 7.4) {
+        var m = typeof NIGHT !== 'undefined' && NIGHT.m1 ? NIGHT.m1.v : new T.Vector3(0.47, 0.35, -0.81).multiplyScalar(270);
+        var k2 = sm21(Math.min(1, (t - 7.4) / 1.6));
+        lx += (cam.position.x + m.x - lx) * k2; ly += (cam.position.y + m.y - ly) * k2; lz += (cam.position.z + m.z - lz) * k2;
+      }
+      cam.position.set(cx, cy, cz);
+      cam.lookAt(lx, ly, lz);
+      /* última explosión que ilumina las dos lunas */
+      if (t > 8.6 && !E.endBoom) {
+        E.endBoom = 1;
+        var p1 = S6p(58, -780), p2 = S6p(58, -700);
+        try {
+          boom(new T.Vector3(X21 + p1[0], 4, p1[1]));
+          burst(X21 + p1[0], 6, p1[1], 0xff8a30, 40, 1.2, 16);
+          flashLight(X21 + p1[0], 14, p1[1], 9, 2.0, 0xffb060);
+          glow21(0xffa050, 1.0, 4.0);
+          if (typeof NIGHT !== 'undefined') { NIGHT.m1.h.scale.setScalar(44 * 3.1 * 1.7); NIGHT.m2.h.scale.setScalar(17 * 2.8 * 1.9); }
+        } catch (e5) { }
+        E.endB2 = t + 0.7;
+      }
+      if (E.endB2 && t > E.endB2 && !E.endBoom2) {
+        E.endBoom2 = 1;
+        var q2 = S6p(58, -700);
+        try { boom(new T.Vector3(X21 + q2[0], 5, q2[1])); burst(X21 + q2[0], 8, q2[1], 0xffa040, 30, 1.0, 14); smoke(X21 + q2[0], 10, q2[1], 14, 9, 0x24242a, 3, 0.7); } catch (e6) { }
+      }
+      if (t > 9.8 && !E.endFade) { E.endFade = 1; fade21(1, 1.6); }
+      if (t > 11.8 && !V.endShown) {
+        try { if (typeof NIGHT !== 'undefined') { NIGHT.m1.h.scale.setScalar(44 * 3.1); NIGHT.m2.h.scale.setScalar(17 * 2.8); } } catch (e7) { }
+        endScreen21();
+      }
+      glowTick21(dt);
     } catch (e2) { }
   }
 
@@ -4234,7 +5269,7 @@
     buildVaresk21();
     try { if (typeof clearStage === 'function') clearStage(); } catch (e) { }
     try {
-      WC.x = X21 + 10; WC.z = -440; WC.r = 900;
+      WC.x = X21 + 0; WC.z = -300; WC.r = 1300;
       if (typeof mobs !== 'undefined' && mobs) { for (var m = 0; m < mobs.length; m++) if (mobs[m].g) scene.remove(mobs[m].g); mobs.length = 0; }
       if (typeof convoy !== 'undefined' && convoy) { for (var c = 0; c < convoy.length; c++) if (convoy[c].g) scene.remove(convoy[c].g); convoy.length = 0; }
       if (typeof npcs !== 'undefined' && npcs) { for (var n = 0; n < npcs.length; n++) if (npcs[n].g) scene.remove(npcs[n].g); npcs.length = 0; }
@@ -4246,6 +5281,8 @@
     V.kills = 0; V.lost = 0; V.saved = 0; V.vk = 0; V.gk = 0;
     V.mgDown = 0; V.radioDone = 0; V.pzfUsed = 0; V.tankDown = 0;
     V.mortarUsed = 0; V.mortarCd = 0; V.ending = false; V.endT = 0;
+    V.mortarAsk = 0; V.lastSat = 0; V.gShout = 0; V.endShown = false; V.fin = null;
+    try { fade21(0, 0.01); } catch (eF) { }
     V.t0 = typeof time !== 'undefined' ? time : 0;
     V.builtAt = V.t0;
 
@@ -4279,19 +5316,17 @@
     if (!isFinite(cp)) cp = 0;
     var sp = K21.cps[cp] || K21.spawn;
     camTo21(sp[0], sp[1]);
-    try { if (typeof yaw !== 'undefined') yaw = 0.02; if (typeof pitch !== 'undefined') pitch = 0.03; } catch (e12) { }
+    try { if (typeof yaw !== 'undefined') yaw = -1.1; if (typeof pitch !== 'undefined') pitch = 0.03; } catch (e12) { }
     V.sq = [];
     V.all = [];
     squad21(sp[0], sp[1]);
 
-    try { if (typeof obj9 === 'function') obj9('Acto I · Sobrevivid al bombardeo', X21 + 8, 24); } catch (e13) { }
     load21(cp, true);
 
     /* eventos ambientales */
     aerialEvent21();
     try {
       if (typeof say === 'function') say('VARESK · 1922 · OPERACIÓN LAS DOS LUNAS', 5.0);
-      if (typeof talk === 'function') talk([['Sargento Hallmann', 'Escuadra, esto es el último muelle. Si perdemos el puerto, perdemos la isla.', 4.4]]);
     } catch (e14) { }
     try { if (typeof DOORS_VGAI !== 'undefined' && window.DOORS_VGAI.ensureDoorsForLevel) window.DOORS_VGAI.ensureDoorsForLevel(21); } catch (e15) { }
     try { if (typeof document !== 'undefined') document.title = 'AETHRION 1922 · Las Dos Lunas — El Último Muelle'; } catch (e16) { }
@@ -4341,8 +5376,25 @@
           if (V.on) leave21();
           return;
         }
+        if (V.ending && !V.endShown) {
+          /* final con guion: el juego sigue vivo pero el jugador no se mueve ni recibe fuego */
+          try {
+            var fp = V.fin && V.fin.pp;
+            if (fp) { P.g.position.set(fp.x, fp.y, fp.z); P.vy = 0; }
+            P.hp = Math.max(P.hp, 60);
+            for (var kk in keys) keys[kk] = false;
+            var oe9 = document.getElementById('obj'); if (oe9) oe9.textContent = '';
+            var tc9 = document.getElementById('tc'); if (tc9) tc9.style.display = 'none';
+          } catch (eK) { }
+          var dt2 = Math.min(dt, 0.05);
+          for (var tq0 = V.tw.length - 1; tq0 >= 0; tq0--) { var tw0 = V.tw[tq0]; tw0.t += dt2; var tk0 = Math.min(1, tw0.t / tw0.d); try { tw0.f(tk0); } catch (e9) { } if (tk0 >= 1) { V.tw.splice(tq0, 1); if (tw0.done) { try { tw0.done(); } catch (e8) { } } } }
+          atmos21(dt2);
+          endCine21(dt2);
+          return;
+        }
         if (typeof playing === 'undefined' || !playing) {
           atmos21(Math.min(dt, 0.05));
+          if (V.ending) { for (var tq = V.tw.length - 1; tq >= 0; tq--) { var tw = V.tw[tq]; tw.t += dt; var tk = Math.min(1, tw.t / tw.d); try { tw.f(tk); } catch (e9) { } if (tk >= 1) { V.tw.splice(tq, 1); if (tw.done) { try { tw.done(); } catch (e8) { } } } } }
           endCine21(dt);
           return;
         }
@@ -4351,8 +5403,7 @@
         V.T += dt;
         /* terreno del jugador */
         var pp = P.g.position;
-        pp.x = cl21(pp.x, X21 - 100, X21 + 126);
-        pp.z = cl21(pp.z, -1000, 82);
+        landClamp21(pp);
         var fy = vfl21(pp.x - X21, pp.z);
         if (pp.y < fy) { pp.y = fy; P.vy = Math.max(0, P.vy); }
         /* sistemas */
@@ -4364,6 +5415,8 @@
         shellTick21(dt);
         checkpointLogic21(dt);
         advanceCheck21(dt);
+        directTick21(dt);
+        glowTick21(dt);
         try {
           var oe = document.getElementById('obj');
           if (oe && V.ot && !V.work) oe.textContent = V.ot;
@@ -4381,7 +5434,7 @@
               el.innerHTML = 'ESCUADRA HALLMANN <b>' + tot + '</b>' +
                 (down ? ' · <b style="color:#ff8a6a">' + down + ' HERIDO' + (down > 1 ? 'S' : '') + '</b>' : '') +
                 (V.ph === 5 ? ' · DEFENSA ' + Math.max(0, Math.round(V.holdGoal - V.holdT)) + ' s' : '') +
-                (V.mortarCd > 0 ? ' · MORTEROS ' + Math.ceil(V.mortarCd) + ' s' : '');
+                (V.ph >= 5 ? ' · MORTEROS ' + (V.mortarMax - V.mortarAsk) + '/' + V.mortarMax + (SHELL21.length ? ' · IMPACTO ' + Math.max(0, Math.ceil(SHELL21[0].t)) + ' s' : V.mortarCd > 0 ? ' · ' + Math.ceil(V.mortarCd) + ' s' : '') : '');
             }
           }
         } catch (e3) { }
@@ -4569,6 +5622,7 @@
   function leave21() {
     V.on = false;
     clearMarkers21();
+    try { if (V.stars) V.stars.g.visible = false; glowKill21(); fade21(0, 0.01); } catch (e0) { }
     try {
       if (V.w0 && P && P.weapons) for (var k in V.w0) Object.assign(P.weapons[k], V.w0[k]);
       if (V.fpv0 !== undefined) fpv = V.fpv0;
@@ -4593,7 +5647,7 @@
       en: alive, sq: V.sq.length, down: V.sq.filter(function (n) { return n.down17; }).length,
       mg: V.mgNests.map(function (n) { return n.down ? 0 : 1; }).join(''),
       mgDown: V.mgDown, radio: V.radioDone, tank: V.tank ? (V.tank.alive ? 'vivo' : 'destruido') : '-',
-      pzf: V.pzfUsed, mortar: V.mortarUsed, mortarCd: Math.round(V.mortarCd),
+      pzf: V.pzfUsed, mortar: V.mortarUsed, mortarAsk: V.mortarAsk, mortarLeft: V.mortarMax - V.mortarAsk, mortarCd: Math.round(V.mortarCd),
       hold: Math.round(V.holdT) + '/' + Math.round(V.holdGoal),
       kills: V.kills, lost: V.lost, saved: V.saved, air: (typeof AIR38 !== 'undefined') ? AIR38.list.filter(function (a) { return a.alive; }).length : 0,
       built: V.built, meshes: V.meshes.length, score: typeof score !== 'undefined' ? score : 0,

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""v52 · v51 (nivel XXI + carabina Ma. 1909) + laboratorio LAB50 y campamento corregido. No reemplaza a v51.
+"""v52 · v51 (nivel XXI + carabina Ma. 1909) + laboratorio LAB50 y campamento corregido + nivel XXI rediseñado
+(mapa fiel al plano, beats cinematográficos, voces x21). No reemplaza a v51.
 Uso: python3 v52/tools/build_v52.py [salida.html]"""
 import importlib.util, sys
 from pathlib import Path
@@ -10,6 +11,11 @@ def main():
     sys.argv = [sys.argv[0], str(dst)]
     b51.main()
     h = dst.read_text(encoding="utf-8").replace("v51 Edición Aethrion", "v52 Edición Aethrion", 1)
+    # voces del nivel XXI (Kokoro): se suman a VOZ40 después del menú del XXI
+    vx = ROOT/"v52"/"data"/"voces_x21_v52.js"
+    if vx.exists():
+        i = h.rfind("</body>")
+        h = h[:i] + "<script>\n/* ===== v52 · voces del nivel XXI ===== */\n" + vx.read_text(encoding="utf-8").replace("</script>", "<\\/script>") + "\n</script>\n" + h[i:]
     dst.write_text(h, encoding="utf-8"); print("OK v52", dst, len(h), "bytes")
 if __name__ == "__main__":
     main()

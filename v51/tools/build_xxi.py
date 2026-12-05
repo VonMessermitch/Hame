@@ -25,6 +25,9 @@ def main():
     mods = list(b50.MODULES)
     code = "\n".join("/* ==== v50/src/%s ==== */\n" % m + (ROOT/"v50"/"src"/m).read_text(encoding="utf-8") for m in mods)
     code += "\n/* ==== v51/src/varesk_menu_v51.js ==== */\n" + (ROOT/"v51"/"src"/"varesk_menu_v51.js").read_text(encoding="utf-8")
+    vx = ROOT/"v52"/"data"/"voces_x21_v52.js"
+    if vx.exists():
+        code += "\n/* ==== v52/data/voces_x21_v52.js (voces del nivel XXI) ==== */\n" + vx.read_text(encoding="utf-8")
     code += "\n/* ==== nivel XXI solo ==== */\n" + MENU
     code = code.replace("</script>", "<\\/script>")
     html = re.sub(r"(pitch=clamp\([^;]{0,60}?),-\.25,1\.1\)", r"\1,-1.2,1.1)", html)
