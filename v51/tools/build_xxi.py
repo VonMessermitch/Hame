@@ -31,6 +31,9 @@ def main():
     xi = ROOT/"v52"/"src"/"x21_ia_v52.js"
     if xi.exists():
         code += "\n/* ==== v52/src/x21_ia_v52.js (IA de combate, flujo y audio del nivel XXI) ==== */\n" + xi.read_text(encoding="utf-8")
+    xc = ROOT/"v52"/"src"/"x21_cielo_v52.js"
+    if xc.exists():
+        code += "\n/* ==== v52/src/x21_cielo_v52.js (guerra aérea sobre Varesk) ==== */\n" + xc.read_text(encoding="utf-8")
     code += "\n/* ==== nivel XXI solo ==== */\n" + MENU
     code = code.replace("</script>", "<\\/script>")
     html = re.sub(r"(pitch=clamp\([^;]{0,60}?),-\.25,1\.1\)", r"\1,-1.2,1.1)", html)

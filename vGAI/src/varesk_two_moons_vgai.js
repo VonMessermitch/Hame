@@ -2,8 +2,12 @@
    V.GAI.1.0 · OPERACIÓN «LAS DOS LUNAS» — EL ÚLTIMO MUELLE (NIVEL XXI)
    Misión completa de Aethrion 1922 en el puerto de VARESK (mapa X21, fiel al plano de la directiva).
 
-   - Lore: la infantería de Veyrn (jugador y escuadra del sargento Hallmann) defiende el puerto contra una
-     fuerza mixta de Eisenmark (hechtgrau, EIS50 tropas) y Volskaya (volsk32).
+   - Lore: el jugador y la escuadra del sargento Hallmann son infantes de marina de Veyrn (veyrn32 'naval'),
+     REZAGADOS de la 2.ª Compañía del 3.er Batallón de Marina, que cubrió la retirada y quedó aislada en el
+     barrio de los Pescadores. El batallón ya embarca en el Último Muelle; el último convoy sale al ponerse
+     la luna Ámbar. Volskaya desembarca por los muelles (Pescadores, Almacenes, Fortaleza) y Eisenmark entra
+     por tierra y aire (Aduana, Curtidores, Estación, Carretera) con zepelín, dracos y cazas. En el cielo,
+     la aviación naval de Veyrn disputa el aire a los cazas de Eisenmark.
    - Mapa en red de ~1100 x 600 m (norte = z negativo): costa sur y este con mar; colinas de Veyrn al norte.
      I Barrio de los Pescadores (O) · II Plaza de la Aduana (centro, monumento y tranvía) · III Callejón de los
      Curtidores (junto al canal con puentes) · IV Distrito de los Almacenes (puerto, S) · V Estación Ferroportuaria
@@ -1797,13 +1801,27 @@
     });
     ob21(x + 0.7, z + 0.35, 1.1, 0.75, 0.95);
   }
-  function lamp21(x, z, h) {
+  function freeLamp21(x, z) {
+    for (var i = 0; i < obstB.length; i++) {
+      var b = obstB[i];
+      if (Math.abs(X21 + x - b.x) < b.hw + 0.6 && Math.abs(z - b.z) < b.hd + 0.6) return false;
+    }
+    return true;
+  }
+  function lamp21(x, z, h, ry) {
     h = h || 5.4;
-    var y = vfl21(x, z);
-    cy21(0.10, 0.13, h, 0x2a2c2a, x, y + h / 2, z, 0, 0, 0, 6);
-    bx21(0.9, 0.1, 0.1, 0x2a2c2a, x + 0.4, y + h, z);
-    bx21(0.34, 0.3, 0.34, 0xffe0a0, x + 0.8, y + h - 0.18, z, 0, 0, 0, 'c');
-    ob21(x, z, 0.2, 0.2, h);
+    var y = vfl21(x, z), K = kit21(x, z, ry || 0);
+    mt21('ru', function () {
+      K.cy(0.22, 0.26, 0.6, 0x232523, 0, y + 0.3, 0, 0, 0, 0, 8);          /* basamento */
+      K.cy(0.08, 0.12, h, 0x2a2c2a, 0, y + h / 2, 0, 0, 0, 0, 6);          /* fuste */
+      K.cy(0.13, 0.13, 0.12, 0x232523, 0, y + h * 0.55, 0, 0, 0, 0, 8);    /* anillo */
+      K.b(1.0, 0.07, 0.07, 0x2a2c2a, 0.45, y + h, 0);                      /* brazo */
+      K.b(0.05, 0.5, 0.05, 0x2a2c2a, 0.3, y + h - 0.25, 0, 0, 0, 0.7);     /* tornapuntas */
+      K.b(0.44, 0.06, 0.44, 0x1e201e, 0.9, y + h - 0.03, 0);               /* sombrerete */
+      K.cy(0.02, 0.24, 0.22, 0x1e201e, 0.9, y + h + 0.1, 0, 0, 0, 0, 4);
+    });
+    mt21('gl', function () { K.b(0.30, 0.38, 0.30, 0xffd890, 0.9, y + h - 0.28, 0, 0, 0, 0, 'c'); });
+    ob21(x, z, 0.25, 0.25, h);
   }
   function palm21(x, z, h) {
     h = h || 8;
@@ -2220,67 +2238,91 @@
   function secAlmacenes21() {
     SEC21 = 's4';
     /* naves industriales de ladrillo */
+    /* naves industriales HUECAS y entrables (antes: cajas macizas con vanos pintados).
+       Muros con skin21 alrededor de vanos reales: portón grande a la calle, puerta trasera,
+       ventanas altas con vidrio al fondo del vano; cubierta de chapa con lucernarios. */
     var wh = function (x, z, w, d, h, face, sign) {
-      var K = kit21(x, z, 0);
-      mt21('bk', function () {
-        K.b(w, h, d, 0x8a5a46, 0, h / 2, 0, 0, 0, 0, 'c');
-        K.b(w + 0.3, 0.5, d + 0.3, 0x6a4634, 0, 0.25, 0, 0, 0, 0, 'c');
-        K.b(w + 0.4, 0.4, d + 0.4, 0x5a3a2a, 0, h, 0, 0, 0, 0, 'c');
-        /* pilastras de ladrillo entre vanos */
-        for (var pi = 0; pi < Math.round(d / 4.5); pi++) {
-          K.b(0.34, h * 0.9, 0.55, 0x7a4a36, (face === 'e' ? w / 2 : -w / 2) + (face === 'e' ? 0.04 : -0.04), h * 0.45, -d / 2 + 2.2 + pi * 4.5);
-        }
-      });
-      K.ob(0, 0, w / 2, d / 2, h);
-      /* cubierta de chapa ondulada a dos aguas con lucernarios */
-      mt21('wm', function () {
-        var n = Math.round(w / 6);
+      var K = kit21(x, z, 0), th = 0.4, oo = { w: w, d: d }, BRK = 0x8a5a46;
+      var f0 = vfl21(x, z);
+      /* solera interior */
+      mt21('cc', function () { K.b(w - 0.3, 0.12, d - 0.3, 0x5e5a52, 0, 0.06, 0, 0, 0, 0, 'c'); });
+      ['n', 's', 'e', 'w'].forEach(function (fc) {
+        var F = fc21(K, oo, fc), L = F.L, ns = F.ns, sg = F.sg, ops = [], wins = [];
+        var street = fc === face, back = (face === 'e' && fc === 'w') || (face === 'w' && fc === 'e');
+        if (street) ops.push({ a0: -2.9, a1: 2.9, y0: 0, y1: 4.4 });
+        if (back) ops.push({ a0: L / 4 - 0.8, a1: L / 4 + 0.8, y0: 0, y1: 2.5 });
+        var n = Math.max(1, Math.round((L - 2) / 4.2));
         for (var i = 0; i < n; i++) {
-          K.b(w / n, 1.1, d * 0.85, 0x6a4634, -w / 2 + (i + 0.5) * w / n, h + 0.6, 0, 0, 0, 0, 'c');
-          K.b(w / n - 0.3, 0.06, d * 0.5, 0x8a8a80, -w / 2 + (i + 0.5) * w / n, h + 1.15, 0, 0.16, 0, 0);
+          var al = -L / 2 + (i + 0.5) * L / n;
+          if (street && Math.abs(al) < 4.2) continue;
+          if (back && Math.abs(al - L / 4) < 1.6) continue;
+          ops.push({ a0: al - 0.75, a1: al + 0.75, y0: h - 2.6, y1: h - 1.2 });
+          wins.push(al);
         }
-        K.b(w + 0.5, 0.10, 0.30, 0x5a5a52, 0, h + 1.2, d * 0.42);
-        K.b(w + 0.5, 0.10, 0.30, 0x5a5a52, 0, h + 1.2, -d * 0.42);
+        var lo = ns ? -L / 2 : -(L / 2 - th), hi = -lo;
+        skin21(F, lo, hi, h, th, BRK, 'bk', ops, function (g) {
+          if (g.yb - g.ya < 0.05) return;
+          var mid = (g.a0 + g.a1) / 2, hl = (g.a1 - g.a0) / 2;
+          if (ns) K.ob(mid, sg * (d / 2 - th / 2), hl, th / 2, g.yb, g.ya);
+          else K.ob(sg * (w / 2 - th / 2), mid, th / 2, hl, g.yb, g.ya);
+        });
+        /* ventanas altas: vidrio al fondo del vano + alféizar y cabecero reales */
+        for (var j = 0; j < wins.length; j++) win21(F, { trim: 0x6a4634, int: true }, wins[j], h - 2.6, 1.5, 1.4, false, th, null);
+        /* zócalo y pilastras sólo en tramos ciegos (sin tapar vanos) */
+        mt21('bk', function () {
+          F.b(L, 0.5, 0.12, 0x6a4634, 0, 0.25, 0.06, 'c');
+          F.b(L + 0.2, 0.36, 0.18, 0x5a3a2a, 0, h - 0.18, 0.09, 'c');
+        });
+        if (street) {
+          mt21('ru', function () {
+            /* portón corredera ABIERTO (desplazado a un lado sobre su guía) */
+            F.b(5.8, 4.3, 0.12, 0x3a3a34, 5.9, 2.15, 0.12, 'c');
+            F.b(12.4, 0.2, 0.2, 0x2a2a26, 2.9, 4.55, 0.16);
+            for (var rb = 0; rb < 4; rb++) F.b(1.0, 0.1, 0.14, 0x4a4a42, 3.6 + rb * 1.5, 2.15, 0.19);
+            F.b(6.0, 0.2, 1.4, 0x5a5a52, 0, 0.1, 0.7, 'c');
+          });
+          mt21('wd', function () { F.b(6.2, 0.3, 0.3, 0x4a3424, 0, 4.55, -th / 2, 'c'); });
+        }
       });
-      /* ventanas altas y puerta corredera */
-      var nw = Math.round(d / 4);
-      for (var j = 0; j < nw; j++) {
-        var zz = -d / 2 + (j + 0.5) * d / nw;
-        mt21('gl', function () {
-          K.b(0.1, 1.1, 1.4, 0x8a98a4, (face === 'e' ? w / 2 : -w / 2) + 0.02, h - 1.6, zz, 0, 0, 0, 'c');
-          K.b(0.1, 1.1, 1.4, 0x8a98a4, (face === 'e' ? -w / 2 : w / 2) + 0.02, h - 1.6, zz, 0, 0, 0, 'c');
-        });
-        mt21('ru', function () {
-          K.b(0.12, 0.12, 1.6, 0x3a3a34, (face === 'e' ? w / 2 : -w / 2) + 0.06, h - 1.0, zz);
-          K.b(0.12, 0.12, 1.6, 0x3a3a34, (face === 'e' ? -w / 2 : w / 2) + 0.06, h - 1.0, zz);
-        });
-      }
-      var sx = face === 'e' ? w / 2 : -w / 2;
+      /* cubierta: forjado de chapa continuo + dientes de sierra con lucernarios */
+      mt21('wm', function () {
+        K.b(w + 0.4, 0.16, d + 0.4, 0x5a4a3c, 0, h + 0.08, 0, 0, 0, 0, 'c');
+        var nn = Math.round(w / 6);
+        for (var i2 = 0; i2 < nn; i2++) {
+          K.b(w / nn - 0.2, 0.9, d * 0.85, 0x6a4634, -w / 2 + (i2 + 0.5) * w / nn, h + 0.6, 0, 0, 0, 0, 'c');
+          K.b(w / nn - 0.5, 0.06, d * 0.5, 0x8a8a80, -w / 2 + (i2 + 0.5) * w / nn, h + 1.08, 0, 0.16, 0, 0);
+        }
+      });
+      K.ob(0, 0, w / 2, d / 2, h + 1.2, h);
+      /* cerchas interiores y columnas de fundición */
       mt21('ru', function () {
-        /* portón corredera con guía y rodillos */
-        K.b(0.3, 4.2, 5.6, 0x3a3a34, sx + (face === 'e' ? 0.1 : -0.1), 2.1, 0, 0, 0, 0, 'c');
-        K.b(0.34, 0.2, 6.2, 0x2a2a26, sx + (face === 'e' ? 0.2 : -0.2), 4.3, 0);
-        for (var rb2 = 0; rb2 < 5; rb2++) {
-          K.b(0.36, 0.12, 1.0, 0x4a4a42, sx + (face === 'e' ? 0.22 : -0.22), 2.1, -nw + rb2 * 2.4);
+        var nt = Math.max(2, Math.round(d / 6));
+        for (var t = 0; t < nt; t++) {
+          var tz = -d / 2 + (t + 0.5) * d / nt;
+          K.b(w - 0.8, 0.22, 0.18, 0x3a3a34, 0, h - 0.4, tz);
+          K.b(0.12, 1.2, 0.12, 0x3a3a34, 0, h - 1.0, tz);
+          if (t % 2 === 0) { K.cy(0.14, 0.16, h - 0.5, 0x2e2e2a, -w / 4, (h - 0.5) / 2, tz, 0, 0, 0, 8); K.cy(0.14, 0.16, h - 0.5, 0x2e2e2a, w / 4, (h - 0.5) / 2, tz, 0, 0, 0, 8); K.ob(-w / 4, tz, 0.2, 0.2, h - 0.5); K.ob(w / 4, tz, 0.2, 0.2, h - 0.5); }
         }
-        /* rampa de carga */
-        K.b(1.4, 0.20, 5.2, 0x5a5a52, sx + (face === 'e' ? 0.8 : -0.8), 0.10, 0, 0, 0, 0, 'c');
       });
-      /* interior: cajas, sacos y palés */
+      /* interior: pilas de cajas, sacos y palés como COBERTURA real */
       mt21('wd', function () {
         for (var c = 0; c < 6; c++) {
-          var cx = -w / 2 + 3 + (c % 3) * 4, cz = -d / 2 + 4 + ((c / 3) | 0) * 7;
-          bx21(1.2, 1.1, 1.2, 0x5a4228, x + cx, vfl21(x, z) + 0.55, z + cz, 0, 0.2, 0, 'c');
-          bx21(1.24, 0.10, 1.24, 0x4a3424, x + cx, vfl21(x, z) + 1.15, z + cz, 0, 0.2, 0);
+          var cu = (face === 'e' ? -1 : 1) * (w / 2 - 3.2 - (c % 2) * 5.2), cv = -d / 2 + 4.5 + ((c / 2) | 0) * (d - 9) / 2;
+          var p = K.P(cu, cv);
+          bx21(1.2, 1.1, 1.2, 0x5a4228, p[0], f0 + 0.55, p[1], 0, 0.2, 0, 'c');
+          bx21(1.2, 1.1, 1.2, 0x5e4630, p[0] + 1.3, f0 + 0.55, p[1], 0, 0.05, 0, 'c');
+          if (c % 2) bx21(1.2, 1.1, 1.2, 0x5a4228, p[0] + 0.6, f0 + 1.65, p[1], 0, 0.3, 0, 'c');
+          bx21(2.6, 0.12, 1.4, 0x4a3424, p[0] + 0.65, f0 + 0.06, p[1], 0, 0, 0);
+          ob21(p[0] + 0.65, p[1], 1.3, 0.65, c % 2 ? 2.2 : 1.1);
         }
       });
       mt21('sb', function () {
-        for (var sg2 = 0; sg2 < 5; sg2++) {
-          bx21(0.62, 0.36, 0.5, 0xb0a488, x + w / 2 - 3, vfl21(x, z) + 0.2 + sg2 * 0.34, z - d / 2 + 3, 0.1, 0.4, 0.02, 'c');
-        }
+        var p = K.P((face === 'e' ? 1 : -1) * (w / 2 - 3), -d / 2 + 3);
+        for (var sg2 = 0; sg2 < 5; sg2++) bx21(0.62, 0.36, 0.5, 0xb0a488, p[0], f0 + 0.2 + sg2 * 0.34, p[1], 0.1, 0.4, 0.02, 'c');
+        ob21(p[0], p[1], 0.4, 0.35, 1.8);
       });
       if (sign) {
-        var sp2 = K.P(0, face === 'e' ? w / 2 + 0.3 : -w / 2 - 0.3);
+        var sp2 = K.P(face === 'e' ? w / 2 + 0.3 : -w / 2 - 0.3, 0);
         sign21(sp2[0], 5.4, sp2[1], face === 'e' ? Math.PI / 2 : -Math.PI / 2, 5.2, 0.8, sign, 0xb0a488);
       }
       return K;
@@ -2890,11 +2932,13 @@
     /* farolas a lo largo de los ejes principales */
     for (var k = 0; k < ROADS21.length; k++) {
       var q = ROADS21[k], L = Math.hypot(q[2] - q[0], q[3] - q[1]);
-      if (L < 90 || q[4] < 10) continue;
-      var nx = -(q[3] - q[1]) / L, nz = (q[2] - q[0]) / L, off = q[4] / 2 + 1.0;
-      for (var d = 20; d < L - 10; d += 38) {
-        var x = q[0] + (q[2] - q[0]) * d / L + nx * off, z = q[1] + (q[3] - q[1]) * d / L + nz * off;
-        if (landOK21(x, z) && !(x > CANAL21.x0 - 4 && x < CANAL21.x1 + 4)) lamp21(x, z);
+      if (L < 40 || q[4] < 6) continue;
+      var nx = -(q[3] - q[1]) / L, nz = (q[2] - q[0]) / L, off = q[4] / 2 + 1.0, side = 1, ang = Math.atan2(q[3] - q[1], q[2] - q[0]);
+      for (var d = 14; d < L - 8; d += 24) {
+        var x = q[0] + (q[2] - q[0]) * d / L + nx * off * side, z = q[1] + (q[3] - q[1]) * d / L + nz * off * side;
+        /* el brazo mira a la calzada */
+        if (landOK21(x, z) && !(x > CANAL21.x0 - 4 && x < CANAL21.x1 + 4) && freeLamp21(x, z)) lamp21(x, z, 5.4, Math.atan2(-nz * side, -nx * side) * -1);
+        side = -side;
       }
     }
   }
@@ -3265,8 +3309,14 @@
         p[i * 3 + 2] = (r21() - 0.5) * 70;
       }
       g.setAttribute('position', new T.BufferAttribute(p, 3));
+      /* textura redonda y difusa: sin ella cada copo se dibuja como un cuadrado gris */
+      var cv = document.createElement('canvas'); cv.width = cv.height = 32;
+      var cx2 = cv.getContext('2d'), gr = cx2.createRadialGradient(16, 16, 0, 16, 16, 16);
+      gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      cx2.fillStyle = gr; cx2.fillRect(0, 0, 32, 32);
       var pm = new T.Points(g, new T.PointsMaterial({
-        color: 0xb0a89a, size: 0.07, transparent: true, opacity: 0.55, depthWrite: false
+        color: 0xb0a89a, size: 0.06, map: new T.CanvasTexture(cv), alphaTest: 0.02,
+        transparent: true, opacity: 0.5, depthWrite: false
       }));
       pm.frustumCulled = false;
       scene.add(pm);
@@ -3277,6 +3327,9 @@
     for (var j = 0; j < A.N; j++) {
       A.p[j * 3 + 1] -= dt * (1.4 + (j % 5) * 0.3);
       A.p[j * 3] -= dt * 1.6;
+      /* nunca dentro de un cilindro de 2,6 m alrededor de la cámara: de cerca se agrandan */
+      var qx = A.p[j * 3], qz = A.p[j * 3 + 2], q2 = qx * qx + qz * qz;
+      if (q2 < 6.76) { var kq = 2.6 / Math.sqrt(q2 || 0.01); A.p[j * 3] = qx * kq; A.p[j * 3 + 2] = qz * kq; }
       if (A.p[j * 3 + 1] < 0) {
         A.p[j * 3 + 1] = 24 + r21() * 4;
         A.p[j * 3] = (r21() - 0.5) * 70;
@@ -3395,11 +3448,11 @@
       if (level !== 21) return;
       if (a.side === 'volsk') { V.gk = (V.gk || 0) + 1; }
     };
-    /* biplanos de Volskaya sobre el puerto; el zepelín y los dracos de Eisenmark llegan por guion */
-    for (var j = 0; j < 2; j++) {
-      var p = airSpawn38('plane', j ? 'B' : 'A', { from: ['s', 'n'][j], jit: 120, y: 110 });
-      if (p && p.alive) airOrder38(p, { mode: 'patrol', at: [200, -330, 300] });
-    }
+    /* Los V-19 de AIR38 vienen del nivel 18, donde los enemigos de tierra eran Veyrn: aquí
+       ametrallaban a sus propios aliados (Eisenmark/Volskaya). La guerra aérea del XXI la lleva
+       ahora v52/src/x21_cielo_v52.js (cazas de Veyrn contra cazas y dracos de Eisenmark). */
+    AIR38.max.p = 0;
+    try { airClear38(); } catch (e) { }
   }
 
   function aerialEvent21() {
@@ -3489,11 +3542,12 @@
   var SKY21 = [];
 
   var SQ_KEYS = [
-    { name: 'Sargento Hallmann', role: 'off', officer: true, rank: 3, kind: 'officer', look: { coat: 1, hat: 'peak' } },
-    { name: 'Cabo Stein', role: 'smg', rank: 1, kind: 'assault' },
-    { name: 'Ametrallador Brauer', role: 'mg', kind: 'mg' },
-    { name: 'Sanitario Lenk', role: 'medic', kind: 'rifle' },
-    { name: 'Radiotelegrafista Merten', role: 'radio', kind: 'eng' },
+    /* todos infantes de marina de Veyrn (uniforme 'naval' de veyrn32); el rol sólo cambia el arma */
+    { name: 'Sargento Hallmann', role: 'off', officer: true, rank: 3, kind: 'naval', look: { coat: 1 } },
+    { name: 'Cabo Stein', role: 'smg', rank: 1, kind: 'naval' },
+    { name: 'Ametrallador Brauer', role: 'mg', kind: 'naval' },
+    { name: 'Sanitario Lenk', role: 'medic', kind: 'naval' },
+    { name: 'Radiotelegrafista Merten', role: 'radio', kind: 'naval' },
     { name: 'Soldado Vogt', role: 'rifle', kind: 'naval' }
   ];
 
@@ -4909,7 +4963,8 @@
       openingBeat21();
       at21(5, function () { saySq('Sanitario Lenk', '¡Hallmann! ¡Tenemos dos heridos en la casa de la esquina!', 3.4); });
       at21(9, function () { saySq('Soldado Vogt', '¡No pienso entrar ahí! ¡Hay tiradores en las ventanas!', 3.2); });
-      at21(13, function () { saySq('Sargento Hallmann', 'Escuadra, esto es el último muelle. Si perdemos el puerto, perdemos la isla.', 4.4); });
+      at21(13, function () { saySq('Sargento Hallmann', 'Somos lo que queda de la Segunda Compañía. El batallón ya embarca. Si no llegamos al último muelle, nos quedamos aquí.', 5.6); });
+      at21(20, function () { saySq('Cabo Stein', 'Marina de Veyrn hasta el final, sargento. Usted marque el camino.', 3.4); });
     } else if (ph === 1) {
       obj21('II · Recuperad el puesto de radio de la Aduana y neutralizad la MG08', -75, -348);
       foes21([['rifle', -100, -296], ['rifle', -60, -290], ['smg', -30, -262], ['rifle', -122, -224], ['gren', -70, -216], ['rifle', -45, -322], ['officer', -92, -318], ['rifle', -140, -300]], 'p1');
@@ -4918,8 +4973,8 @@
         V.radioDone = 1;
         try { if (typeof score !== 'undefined') score += 400; } catch (e) { }
         try { feed('★ Radio de campaña recuperada'); } catch (e) { }
-        radio21('Aquí Cuervo 3. El puerto está cercado: Eisenmark y Volskaya cierran el perímetro por el este. Replegaos hacia el último muelle antes del amanecer.', 6.0);
-        saySq('Radiotelegrafista Merten', '¡Escucha esto, sargento! ¡Nos quedan dos horas antes de que cierren el puerto!', 4.0);
+        radio21('Aquí Cuervo 3 a rezagados de marina. El último convoy sale del muelle al ponerse la Ámbar. Volskaya desembarca en los muelles y Eisenmark entra por la estación. No podremos esperaros.', 7.0);
+        saySq('Radiotelegrafista Merten', '¡Lo ha oído, sargento! ¡Cuando se ponga la luna pequeña se van sin nosotros!', 4.0);
       }, { dur: 2.2, color: 0x7ad0f0 });
       saySq('Sargento Hallmann', '¡Aduana! La MG08 domina la plaza desde el balcón. ¡O la buscamos por dentro o no pasamos!', 4.2);
     } else if (ph === 2) {
@@ -5790,12 +5845,12 @@
   var COVERS21 = [];         /* coberturas añadidas por coverPass21 */
   var CAP21 = false;         /* true mientras una pieza reutilizable se construye aislada */
   var ZONES21 = [
-    ['pescadores', 'Barrio de los Pescadores', -380, -230, 75, 14],
-    ['plaza', 'Plaza de la Aduana', -80, -266, 52, 16],
-    ['almacenes', 'Distrito de los Almacenes', 62, -120, 45, 8],
-    ['estacion', 'Estación Ferroportuaria', 285, -335, 62, 12],
-    ['fortaleza', 'Fortaleza del Muelle', 440, -380, 55, 12],
-    ['carretera', 'Carretera de Evacuación', 440, -228, 45, 8]
+    ['pescadores', 'Barrio de los Pescadores', -380, -230, 75, 24],
+    ['plaza', 'Plaza de la Aduana', -80, -266, 52, 24],
+    ['almacenes', 'Distrito de los Almacenes', 62, -120, 45, 16],
+    ['estacion', 'Estación Ferroportuaria', 285, -335, 62, 20],
+    ['fortaleza', 'Fortaleza del Muelle', 440, -380, 55, 18],
+    ['carretera', 'Carretera de Evacuación', 440, -228, 45, 14]
   ];
   function routeList21() {
     var out = [], R = K21.routes;
@@ -5818,6 +5873,45 @@
     if (x > CANAL21.x0 - 3 && x < CANAL21.x1 + 3) return false;
     return true;
   }
+  /* carro de mano (de pie o volcado) · cobertura baja */
+  function cart21(x, z, ry, tipped) {
+    var y = vfl21(x, z), K = kit21(x, z, ry);
+    mt21('wd', function () {
+      if (tipped) {
+        K.b(1.5, 1.1, 2.6, 0x5a4630, 0, 0.75, 0, 0, 0, 1.25, 'c');
+        K.b(1.6, 0.08, 2.7, 0x4a3826, 0.62, 0.62, 0, 0, 0, 1.25);
+        K.cy(0.62, 0.62, 0.1, 0x3a2c1c, 0.2, 1.45, 0.8, 0, 0, 0, 10);
+        K.cy(0.62, 0.62, 0.1, 0x3a2c1c, -0.3, 0.06, -0.6, 1.5708, 0, 0, 10);
+        bx21(0.6, 0.5, 0.6, 0x6a5232, x + 1.2, y + 0.25, z + 0.4, 0, 0.5, 0, 'c');
+      } else {
+        K.b(1.5, 0.12, 2.6, 0x5a4630, 0, 0.82, 0, 0, 0, 0, 'c');
+        K.b(0.08, 0.5, 2.6, 0x4a3826, 0.72, 1.1, 0, 0, 0, 0, 'c');
+        K.b(0.08, 0.5, 2.6, 0x4a3826, -0.72, 1.1, 0, 0, 0, 0, 'c');
+        K.b(1.5, 0.5, 0.08, 0x4a3826, 0, 1.1, -1.28, 0, 0, 0, 'c');
+        K.cy(0.55, 0.55, 0.1, 0x3a2c1c, 0.82, 0.55, 0.3, 0, 0, 1.5708, 10);
+        K.cy(0.55, 0.55, 0.1, 0x3a2c1c, -0.82, 0.55, 0.3, 0, 0, 1.5708, 10);
+        K.b(0.08, 0.08, 1.6, 0x4a3826, 0.45, 0.7, 2.0, 0.25, 0, 0);
+        K.b(0.08, 0.08, 1.6, 0x4a3826, -0.45, 0.7, 2.0, 0.25, 0, 0);
+        mt21('sb', function () { for (var i = 0; i < 3; i++) K.b(0.6, 0.34, 0.48, 0xb0a488, -0.3 + (i % 2) * 0.6, 1.07, -0.6 + i * 0.6, 0.1, 0.3 * i, 0, 'c'); });
+      }
+    });
+    K.ob(0, 0, 0.85, 1.35, tipped ? 1.5 : 1.3);
+  }
+  /* barricada callejera: tablones, puerta arrancada, muebles y alambre */
+  function barricade21(x, z, ry) {
+    var K = kit21(x, z, ry);
+    mt21('wd', function () {
+      K.b(3.4, 0.9, 0.5, 0x5a4630, 0, 0.45, 0, 0, 0, 0, 'c');
+      K.b(1.0, 2.0, 0.08, 0x6a5238, -0.9, 0.85, 0.32, 0.35, 0, 0.12, 'c');
+      K.b(0.7, 1.1, 0.5, 0x4a3424, 1.1, 1.35, 0, 0, 0.3, 0.15, 'c');
+      for (var i = 0; i < 4; i++) K.b(3.6, 0.12, 0.22, 0x4a3826, 0, 0.98 + i * 0.12, -0.08 + (i % 2) * 0.1, 0, 0, (i - 1.5) * 0.06, 'c');
+    });
+    mt21('ru', function () {
+      for (var j = 0; j < 3; j++) K.b(0.05, 1.3, 0.05, 0x2a2a28, -1.4 + j * 1.4, 0.65, -0.8, 0.3);
+      K.b(3.0, 0.03, 0.03, 0x4a4a44, 0, 1.1, -0.85); K.b(3.0, 0.03, 0.03, 0x4a4a44, 0, 0.6, -0.8);
+    });
+    K.ob(0, 0, 1.75, 0.45, 1.4);
+  }
   /* coberturas bajas (sacos, cajas, barriles) repartidas por las zonas de combate, sin cortar rutas ni calles */
   function coverPass21() {
     SEC21 = 'cvp';
@@ -5825,15 +5919,17 @@
     for (var zi = 0; zi < ZONES21.length; zi++) {
       var Z = ZONES21[zi], n = Z[5], tries = 0, got = 0;
       while (got < n && tries++ < 160) {
-        var a = rn21() * 6.283, rr = 8 + rn21() * (Z[4] - 8), x = Z[2] + Math.cos(a) * rr, z = Z[3] + Math.sin(a) * rr * 0.8, kind = got % 3;
+        var a = rn21() * 6.283, rr = 8 + rn21() * (Z[4] - 8), x = Z[2] + Math.cos(a) * rr, z = Z[3] + Math.sin(a) * rr * 0.8, kind = got % 5;
         var ax = rn21() < 0.5;
         if (!freeSpot21(x, z, kind === 0 ? 2.6 : 1.8, segs)) continue;
         if (kind === 0) {
           var L = 3.6 + rn21() * 1.8;
           if (ax) sandbag21(x - L / 2, z, x + L / 2, z, 0.9); else sandbag21(x, z - L / 2, x, z + L / 2, 0.9);
         } else if (kind === 1) crate21(x, z, 2 + ((rn21() * 3) | 0), 0x5a4a32, ax ? 0 : 1.5708);
-        else drum21(x, z, 3);
-        COVERS21.push({ id: 'cv' + (COVERS21.length + 1), kind: ['sacos', 'cajas', 'barriles'][kind], x: +x.toFixed(1), z: +z.toFixed(1), zone: Z[0] });
+        else if (kind === 2) drum21(x, z, 3);
+        else if (kind === 3) cart21(x, z, rn21() * 6.283, rn21() < 0.5);
+        else barricade21(x, z, ax ? 0 : 1.5708);
+        COVERS21.push({ id: 'cv' + (COVERS21.length + 1), kind: ['sacos', 'cajas', 'barriles', 'carro', 'barricada'][kind], x: +x.toFixed(1), z: +z.toFixed(1), zone: Z[0] });
         got++; placed++;
       }
     }
@@ -5990,6 +6086,7 @@
      ========================================================================== */
   var api = {
     version: 'V.GAI.1.0',
+    mkDragon: function (k) { return dragon21(k); },
     X21: X21,
     V: V,
     AT21: AT21,

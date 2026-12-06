@@ -145,24 +145,33 @@
  },
  "x21_016": {
   "archivo": "x21_016.mp3",
-  "texto": "Escuadra, esto es el último muelle. Si perdemos el puerto, perdemos la isla.",
+  "texto": "Somos lo que queda de la Segunda Compañía. El batallón ya embarca. Si no llegamos al último muelle, nos quedamos aquí.",
   "hablante": "Sargento Hallmann",
   "voz": "em_alex",
   "idioma": "es",
-  "segundos": 4.8,
-  "kb": 19.0
+  "segundos": 7.272,
+  "kb": 28.6
  },
  "x21_017": {
   "archivo": "x21_017.mp3",
-  "texto": "¡Escucha esto, sargento! ¡Nos quedan dos horas antes de que cierren el puerto!",
-  "hablante": "Radiotelegrafista Merten",
-  "voz": "ef_dora",
+  "texto": "Marina de Veyrn hasta el final, sargento. Usted marque el camino.",
+  "hablante": "Cabo Stein",
+  "voz": "em_santa+em_alex",
   "idioma": "es",
-  "segundos": 4.272,
-  "kb": 16.9
+  "segundos": 3.816,
+  "kb": 15.1
  },
  "x21_018": {
   "archivo": "x21_018.mp3",
+  "texto": "¡Lo ha oído, sargento! ¡Cuando se ponga la luna pequeña se van sin nosotros!",
+  "hablante": "Radiotelegrafista Merten",
+  "voz": "ef_dora",
+  "idioma": "es",
+  "segundos": 4.224,
+  "kb": 16.7
+ },
+ "x21_019": {
+  "archivo": "x21_019.mp3",
   "texto": "¡Aduana! La MG08 domina la plaza desde el balcón. ¡O la buscamos por dentro o no pasamos!",
   "hablante": "Sargento Hallmann",
   "voz": "em_alex",
@@ -170,8 +179,8 @@
   "segundos": 6.312,
   "kb": 24.9
  },
- "x21_019": {
-  "archivo": "x21_019.mp3",
+ "x21_020": {
+  "archivo": "x21_020.mp3",
   "texto": "¡Callejón! Distancias de tres metros. ¡Bayoneta y granada, nada de mirar a lo lejos!",
   "hablante": "Sargento Hallmann",
   "voz": "em_alex",
@@ -179,8 +188,8 @@
   "segundos": 5.04,
   "kb": 19.9
  },
- "x21_020": {
-  "archivo": "x21_020.mp3",
+ "x21_021": {
+  "archivo": "x21_021.mp3",
   "texto": "¡No disparéis hasta verlos! ¡Rebotes por todos lados!",
   "hablante": "Cabo Stein",
   "voz": "em_santa+em_alex",
@@ -188,8 +197,8 @@
   "segundos": 3.192,
   "kb": 12.7
  },
- "x21_021": {
-  "archivo": "x21_021.mp3",
+ "x21_022": {
+  "archivo": "x21_022.mp3",
   "texto": "¡Blindado en la calle de los almacenes! ¡No tengo nada que le haga cosquillas!",
   "hablante": "Ametrallador Brauer",
   "voz": "em_alex+em_santa",
@@ -197,8 +206,8 @@
   "segundos": 4.08,
   "kb": 16.2
  },
- "x21_022": {
-  "archivo": "x21_022.mp3",
+ "x21_023": {
+  "archivo": "x21_023.mp3",
   "texto": "¡Playa de vías! ¡Vamos a cruzar por el andén, no por el descampado!",
   "hablante": "Sargento Hallmann",
   "voz": "em_alex",
@@ -206,8 +215,8 @@
   "segundos": 4.032,
   "kb": 16.0
  },
- "x21_023": {
-  "archivo": "x21_023.mp3",
+ "x21_024": {
+  "archivo": "x21_024.mp3",
   "texto": "¡Radio enlazada con la batería de morteros! Podemos pedir fuego cuando queramos.",
   "hablante": "Radiotelegrafista Merten",
   "voz": "ef_dora",
@@ -215,8 +224,8 @@
   "segundos": 4.44,
   "kb": 17.6
  },
- "x21_024": {
-  "archivo": "x21_024.mp3",
+ "x21_025": {
+  "archivo": "x21_025.mp3",
   "texto": "¡Aquí nos quedamos! ¡Aguantad la posición hasta que la columna cruce el muelle!",
   "hablante": "Sargento Hallmann",
   "voz": "em_alex",
@@ -224,8 +233,8 @@
   "segundos": 4.632,
   "kb": 18.3
  },
- "x21_025": {
-  "archivo": "x21_025.mp3",
+ "x21_026": {
+  "archivo": "x21_026.mp3",
   "texto": "¡Carretera costera! ¡Merten, pide fuego sobre la curva antes de que nos encierren!",
   "hablante": "Sargento Hallmann",
   "voz": "em_alex",
@@ -233,8 +242,8 @@
   "segundos": 4.992,
   "kb": 19.7
  },
- "x21_026": {
-  "archivo": "x21_026.mp3",
+ "x21_027": {
+  "archivo": "x21_027.mp3",
   "texto": "¡Vienen por el flanco este! ¡Fuego de supresión!",
   "hablante": "Cabo Stein",
   "voz": "em_santa+em_alex",
@@ -242,8 +251,8 @@
   "segundos": 2.736,
   "kb": 10.9
  },
- "x21_027": {
-  "archivo": "x21_027.mp3",
+ "x21_028": {
+  "archivo": "x21_028.mp3",
   "texto": "¡No os detengáis por nada del mundo! ¡Al camión, corred!",
   "hablante": "Sargento Hallmann",
   "voz": "em_alex",
@@ -251,8 +260,8 @@
   "segundos": 3.432,
   "kb": 13.6
  },
- "x21_028": {
-  "archivo": "x21_028.mp3",
+ "x21_029": {
+  "archivo": "x21_029.mp3",
   "texto": "¡Lenk ha caído! ¡Lo cargamos en el camión, no lo dejamos!",
   "hablante": "Sargento Hallmann",
   "voz": "em_alex",
@@ -260,8 +269,8 @@
   "segundos": 3.408,
   "kb": 13.5
  },
- "x21_029": {
-  "archivo": "x21_029.mp3",
+ "x21_030": {
+  "archivo": "x21_030.mp3",
   "texto": "¡El camión está en el muelle! ¡Últimos metros!",
   "hablante": "Sargento Hallmann",
   "voz": "em_alex",
@@ -269,8 +278,8 @@
   "segundos": 2.712,
   "kb": 10.8
  },
- "x21_030": {
-  "archivo": "x21_030.mp3",
+ "x21_031": {
+  "archivo": "x21_031.mp3",
   "texto": "¡Auer! ¡Auer! ¡A cubierto, maldita sea!",
   "hablante": "Sargento Hallmann",
   "voz": "em_alex",
@@ -278,8 +287,8 @@
   "segundos": 2.544,
   "kb": 10.2
  },
- "x21_031": {
-  "archivo": "x21_031.mp3",
+ "x21_032": {
+  "archivo": "x21_032.mp3",
   "texto": "¡Todos a cubierto! ¡Esa artillería está barriendo el barrio!",
   "hablante": "Sargento Hallmann",
   "voz": "em_alex",
@@ -287,8 +296,8 @@
   "segundos": 3.672,
   "kb": 14.6
  },
- "x21_032": {
-  "archivo": "x21_032.mp3",
+ "x21_033": {
+  "archivo": "x21_033.mp3",
   "texto": "¡NO TE DETENGAS!",
   "hablante": "Sargento Hallmann",
   "voz": "em_alex",
@@ -296,8 +305,8 @@
   "segundos": 1.368,
   "kb": 5.6
  },
- "x21_033": {
-  "archivo": "x21_033.mp3",
+ "x21_034": {
+  "archivo": "x21_034.mp3",
   "texto": "¡Han matado a Maric!",
   "hablante": "Soldado Vogt",
   "voz": "em_santa",
@@ -305,8 +314,8 @@
   "segundos": 1.296,
   "kb": 5.3
  },
- "x21_034": {
-  "archivo": "x21_034.mp3",
+ "x21_035": {
+  "archivo": "x21_035.mp3",
   "texto": "¡Más por el norte! ¡Mirad a los lados!",
   "hablante": "Sargento Hallmann",
   "voz": "em_alex",
@@ -314,8 +323,8 @@
   "segundos": 2.256,
   "kb": 9.0
  },
- "x21_035": {
-  "archivo": "x21_035.mp3",
+ "x21_036": {
+  "archivo": "x21_036.mp3",
   "texto": "¡Segunda oleada por los flancos! ¡Brauer, fuego de supresión!",
   "hablante": "Sargento Hallmann",
   "voz": "em_alex",
@@ -323,8 +332,8 @@
   "segundos": 3.768,
   "kb": 15.0
  },
- "x21_036": {
-  "archivo": "x21_036.mp3",
+ "x21_037": {
+  "archivo": "x21_037.mp3",
   "texto": "¡Última oleada! ¡Aguantad, ya están cruzando el muelle!",
   "hablante": "Sargento Hallmann",
   "voz": "em_alex",
@@ -332,8 +341,8 @@
   "segundos": 3.384,
   "kb": 13.5
  },
- "x21_037": {
-  "archivo": "x21_037.mp3",
+ "x21_038": {
+  "archivo": "x21_038.mp3",
   "texto": "¡Más por la dársena! ¡Corred!",
   "hablante": "Cabo Stein",
   "voz": "em_santa+em_alex",
@@ -341,8 +350,8 @@
   "segundos": 1.728,
   "kb": 7.0
  },
- "x21_038": {
-  "archivo": "x21_038.mp3",
+ "x21_039": {
+  "archivo": "x21_039.mp3",
   "texto": "¡Arriba! ¡Todos al camión! ¡No miramos atrás!",
   "hablante": "Sargento Hallmann",
   "voz": "em_alex",
@@ -350,8 +359,8 @@
   "segundos": 2.76,
   "kb": 11.0
  },
- "x21_039": {
-  "archivo": "x21_039.mp3",
+ "x21_040": {
+  "archivo": "x21_040.mp3",
   "texto": "¡Granada!",
   "hablante": "Cabo Stein",
   "voz": "em_santa+em_alex",
@@ -359,8 +368,8 @@
   "segundos": 0.768,
   "kb": 3.2
  },
- "x21_040": {
-  "archivo": "x21_040.mp3",
+ "x21_041": {
+  "archivo": "x21_041.mp3",
   "texto": "¡Granada, al suelo!",
   "hablante": "Soldado Vogt",
   "voz": "em_santa",
@@ -368,8 +377,8 @@
   "segundos": 1.2,
   "kb": 4.9
  },
- "x21_041": {
-  "archivo": "x21_041.mp3",
+ "x21_042": {
+  "archivo": "x21_042.mp3",
   "texto": "¡Granada! ¡Cubríos!",
   "hablante": "Ametrallador Brauer",
   "voz": "em_alex+em_santa",
@@ -377,8 +386,8 @@
   "segundos": 1.296,
   "kb": 5.3
  },
- "x21_042": {
-  "archivo": "x21_042.mp3",
+ "x21_043": {
+  "archivo": "x21_043.mp3",
   "texto": "Aquí Cuervo 3. Zepelín de Eisenmark sobre la estación, con dracos de escolta.",
   "hablante": "RADIO",
   "voz": "ef_dora",
@@ -386,8 +395,8 @@
   "segundos": 4.464,
   "kb": 17.7
  },
- "x21_043": {
-  "archivo": "x21_043.mp3",
+ "x21_044": {
+  "archivo": "x21_044.mp3",
   "texto": "Batería de morteros: sin munición para más fuego.",
   "hablante": "RADIO",
   "voz": "ef_dora",
@@ -395,8 +404,8 @@
   "segundos": 2.76,
   "kb": 11.0
  },
- "x21_044": {
-  "archivo": "x21_044.mp3",
+ "x21_045": {
+  "archivo": "x21_045.mp3",
   "texto": "Batería saturada. Reintentad en unos segundos.",
   "hablante": "RADIO",
   "voz": "ef_dora",
@@ -404,8 +413,8 @@
   "segundos": 2.928,
   "kb": 11.7
  },
- "x21_045": {
-  "archivo": "x21_045.mp3",
+ "x21_046": {
+  "archivo": "x21_046.mp3",
   "texto": "Batería de morteros: recibido. Tres proyectiles en camino. Corregid el tiro.",
   "hablante": "RADIO",
   "voz": "ef_dora",
@@ -413,17 +422,17 @@
   "segundos": 4.44,
   "kb": 17.6
  },
- "x21_046": {
-  "archivo": "x21_046.mp3",
-  "texto": "Aquí Cuervo 3. El puerto está cercado: Eisenmark y Volskaya cierran el perímetro por el este. Replegaos hacia el último muelle antes del amanecer.",
+ "x21_047": {
+  "archivo": "x21_047.mp3",
+  "texto": "Aquí Cuervo 3 a rezagados de marina. El último convoy sale del muelle al ponerse la Ámbar. Volskaya desembarca en los muelles y Eisenmark entra por la estación. No podremos esperaros.",
   "hablante": "RADIO",
   "voz": "ef_dora",
   "idioma": "es",
-  "segundos": 8.496,
-  "kb": 33.4
+  "segundos": 10.68,
+  "kb": 42.0
  },
- "x21_047": {
-  "archivo": "x21_047.mp3",
+ "x21_048": {
+  "archivo": "x21_048.mp3",
   "texto": "Cuervo 3, blindado en la estación. Si tenéis Panzerfaust, usadlo.",
   "hablante": "RADIO",
   "voz": "ef_dora",
@@ -431,8 +440,8 @@
   "segundos": 4.2,
   "kb": 16.6
  },
- "x21_048": {
-  "archivo": "x21_048.mp3",
+ "x21_049": {
+  "archivo": "x21_049.mp3",
   "texto": "A todas las unidades: Eisenmark y Volskaya lanzan el contraataque sobre el muelle. Resistid y replegaos por la carretera costera.",
   "hablante": "RADIO",
   "voz": "ef_dora",
@@ -440,8 +449,8 @@
   "segundos": 7.584,
   "kb": 29.9
  },
- "x21_049": {
-  "archivo": "x21_049.mp3",
+ "x21_050": {
+  "archivo": "x21_050.mp3",
   "texto": "Otra vez lo mismo.",
   "hablante": "Sargento Hallmann",
   "voz": "em_alex",
@@ -449,8 +458,8 @@
   "segundos": 1.536,
   "kb": 6.2
  },
- "x21_050": {
-  "archivo": "x21_050.mp3",
+ "x21_051": {
+  "archivo": "x21_051.mp3",
   "texto": "Seguid avanzando.",
   "hablante": "Sargento Hallmann",
   "voz": "em_alex",
@@ -458,8 +467,8 @@
   "segundos": 1.44,
   "kb": 5.9
  },
- "x21_051": {
-  "archivo": "x21_051.mp3",
+ "x21_052": {
+  "archivo": "x21_052.mp3",
   "texto": "Sin prisa. Sin ruido.",
   "hablante": "Sargento Hallmann",
   "voz": "em_alex",
@@ -467,8 +476,8 @@
   "segundos": 1.704,
   "kb": 6.9
  },
- "x21_052": {
-  "archivo": "x21_052.mp3",
+ "x21_053": {
+  "archivo": "x21_053.mp3",
   "texto": "Ya hemos visto peor.",
   "hablante": "Sargento Hallmann",
   "voz": "em_alex",
@@ -476,8 +485,8 @@
   "segundos": 1.68,
   "kb": 6.8
  },
- "x21_053": {
-  "archivo": "x21_053.mp3",
+ "x21_054": {
+  "archivo": "x21_054.mp3",
   "texto": "Mantened el intervalo.",
   "hablante": "Sargento Hallmann",
   "voz": "em_alex",
@@ -485,8 +494,8 @@
   "segundos": 1.848,
   "kb": 7.5
  },
- "x21_054": {
-  "archivo": "x21_054.mp3",
+ "x21_055": {
+  "archivo": "x21_055.mp3",
   "texto": "Cubríos y avanzad.",
   "hablante": "Sargento Hallmann",
   "voz": "em_alex",
@@ -494,18 +503,9 @@
   "segundos": 1.656,
   "kb": 6.7
  },
- "x21_055": {
-  "archivo": "x21_055.mp3",
-  "texto": "Respirad. Y disparad.",
-  "hablante": "Sargento Hallmann",
-  "voz": "em_alex",
-  "idioma": "es",
-  "segundos": 1.608,
-  "kb": 6.5
- },
  "x21_056": {
   "archivo": "x21_056.mp3",
-  "texto": "Esto acabará pronto.",
+  "texto": "Respirad. Y disparad.",
   "hablante": "Sargento Hallmann",
   "voz": "em_alex",
   "idioma": "es",
@@ -514,6 +514,15 @@
  },
  "x21_057": {
   "archivo": "x21_057.mp3",
+  "texto": "Esto acabará pronto.",
+  "hablante": "Sargento Hallmann",
+  "voz": "em_alex",
+  "idioma": "es",
+  "segundos": 1.608,
+  "kb": 6.5
+ },
+ "x21_058": {
+  "archivo": "x21_058.mp3",
   "texto": "No gastéis munición.",
   "hablante": "Sargento Hallmann",
   "voz": "em_alex",
@@ -521,8 +530,8 @@
   "segundos": 1.656,
   "kb": 6.7
  },
- "x21_058": {
-  "archivo": "x21_058.mp3",
+ "x21_059": {
+  "archivo": "x21_059.mp3",
   "texto": "Uno a uno.",
   "hablante": "Sargento Hallmann",
   "voz": "em_alex",
@@ -530,18 +539,9 @@
   "segundos": 1.032,
   "kb": 4.3
  },
- "x21_059": {
-  "archivo": "x21_059.mp3",
-  "texto": "¡Dios, qué cerca!",
-  "hablante": "Soldado Vogt",
-  "voz": "em_santa",
-  "idioma": "es",
-  "segundos": 1.08,
-  "kb": 4.5
- },
  "x21_060": {
   "archivo": "x21_060.mp3",
-  "texto": "¡Me van a matar!",
+  "texto": "¡Dios, qué cerca!",
   "hablante": "Soldado Vogt",
   "voz": "em_santa",
   "idioma": "es",
@@ -550,6 +550,15 @@
  },
  "x21_061": {
   "archivo": "x21_061.mp3",
+  "texto": "¡Me van a matar!",
+  "hablante": "Soldado Vogt",
+  "voz": "em_santa",
+  "idioma": "es",
+  "segundos": 1.08,
+  "kb": 4.5
+ },
+ "x21_062": {
+  "archivo": "x21_062.mp3",
   "texto": "¡Están por todas partes!",
   "hablante": "Soldado Vogt",
   "voz": "em_santa",
@@ -557,18 +566,9 @@
   "segundos": 1.536,
   "kb": 6.2
  },
- "x21_062": {
-  "archivo": "x21_062.mp3",
-  "texto": "¡No veo nada!",
-  "hablante": "Soldado Vogt",
-  "voz": "em_santa",
-  "idioma": "es",
-  "segundos": 0.936,
-  "kb": 3.9
- },
  "x21_063": {
   "archivo": "x21_063.mp3",
-  "texto": "¿Cuántos son?",
+  "texto": "¡No veo nada!",
   "hablante": "Soldado Vogt",
   "voz": "em_santa",
   "idioma": "es",
@@ -577,6 +577,15 @@
  },
  "x21_064": {
   "archivo": "x21_064.mp3",
+  "texto": "¿Cuántos son?",
+  "hablante": "Soldado Vogt",
+  "voz": "em_santa",
+  "idioma": "es",
+  "segundos": 0.936,
+  "kb": 3.9
+ },
+ "x21_065": {
+  "archivo": "x21_065.mp3",
   "texto": "¡Sargento, sargento!",
   "hablante": "Soldado Vogt",
   "voz": "em_santa",
@@ -584,8 +593,8 @@
   "segundos": 1.32,
   "kb": 5.4
  },
- "x21_065": {
-  "archivo": "x21_065.mp3",
+ "x21_066": {
+  "archivo": "x21_066.mp3",
   "texto": "¡Que alguien dispare!",
   "hablante": "Soldado Vogt",
   "voz": "em_santa",
@@ -593,8 +602,8 @@
   "segundos": 1.152,
   "kb": 4.7
  },
- "x21_066": {
-  "archivo": "x21_066.mp3",
+ "x21_067": {
+  "archivo": "x21_067.mp3",
   "texto": "¡Me tiemblan las manos!",
   "hablante": "Soldado Vogt",
   "voz": "em_santa",
@@ -602,8 +611,8 @@
   "segundos": 1.344,
   "kb": 5.5
  },
- "x21_067": {
-  "archivo": "x21_067.mp3",
+ "x21_068": {
+  "archivo": "x21_068.mp3",
   "texto": "¡Han fallado por poco!",
   "hablante": "Soldado Vogt",
   "voz": "em_santa",
@@ -611,8 +620,8 @@
   "segundos": 1.392,
   "kb": 5.7
  },
- "x21_068": {
-  "archivo": "x21_068.mp3",
+ "x21_069": {
+  "archivo": "x21_069.mp3",
   "texto": "¡Quiero volver a casa!",
   "hablante": "Soldado Vogt",
   "voz": "em_santa",
@@ -620,8 +629,8 @@
   "segundos": 1.368,
   "kb": 5.6
  },
- "x21_069": {
-  "archivo": "x21_069.mp3",
+ "x21_070": {
+  "archivo": "x21_070.mp3",
   "texto": "Me quedan dos cintas.",
   "hablante": "Ametrallador Brauer",
   "voz": "em_alex+em_santa",
@@ -629,8 +638,8 @@
   "segundos": 1.488,
   "kb": 6.0
  },
- "x21_070": {
-  "archivo": "x21_070.mp3",
+ "x21_071": {
+  "archivo": "x21_071.mp3",
   "texto": "Cinta casi vacía.",
   "hablante": "Ametrallador Brauer",
   "voz": "em_alex+em_santa",
@@ -638,8 +647,8 @@
   "segundos": 1.512,
   "kb": 6.1
  },
- "x21_071": {
-  "archivo": "x21_071.mp3",
+ "x21_072": {
+  "archivo": "x21_072.mp3",
   "texto": "¡Necesito munición!",
   "hablante": "Ametrallador Brauer",
   "voz": "em_alex+em_santa",
@@ -647,8 +656,8 @@
   "segundos": 1.392,
   "kb": 5.7
  },
- "x21_072": {
-  "archivo": "x21_072.mp3",
+ "x21_073": {
+  "archivo": "x21_073.mp3",
   "texto": "Cambio de cinta.",
   "hablante": "Ametrallador Brauer",
   "voz": "em_alex+em_santa",
@@ -656,8 +665,8 @@
   "segundos": 1.152,
   "kb": 4.7
  },
- "x21_073": {
-  "archivo": "x21_073.mp3",
+ "x21_074": {
+  "archivo": "x21_074.mp3",
   "texto": "Cañón al rojo.",
   "hablante": "Ametrallador Brauer",
   "voz": "em_alex+em_santa",
@@ -665,8 +674,8 @@
   "segundos": 1.224,
   "kb": 5.0
  },
- "x21_074": {
-  "archivo": "x21_074.mp3",
+ "x21_075": {
+  "archivo": "x21_075.mp3",
   "texto": "Ráfagas cortas, ahorro cinta.",
   "hablante": "Ametrallador Brauer",
   "voz": "em_alex+em_santa",
@@ -674,8 +683,8 @@
   "segundos": 1.92,
   "kb": 7.7
  },
- "x21_075": {
-  "archivo": "x21_075.mp3",
+ "x21_076": {
+  "archivo": "x21_076.mp3",
   "texto": "Dos cintas, no más.",
   "hablante": "Ametrallador Brauer",
   "voz": "em_alex+em_santa",
@@ -683,8 +692,8 @@
   "segundos": 1.464,
   "kb": 6.0
  },
- "x21_076": {
-  "archivo": "x21_076.mp3",
+ "x21_077": {
+  "archivo": "x21_077.mp3",
   "texto": "Gasto cinta tras cinta.",
   "hablante": "Ametrallador Brauer",
   "voz": "em_alex+em_santa",
@@ -692,8 +701,8 @@
   "segundos": 1.68,
   "kb": 6.8
  },
- "x21_077": {
-  "archivo": "x21_077.mp3",
+ "x21_078": {
+  "archivo": "x21_078.mp3",
   "texto": "Pesa menos sin balas.",
   "hablante": "Ametrallador Brauer",
   "voz": "em_alex+em_santa",
@@ -701,8 +710,8 @@
   "segundos": 1.464,
   "kb": 6.0
  },
- "x21_078": {
-  "archivo": "x21_078.mp3",
+ "x21_079": {
+  "archivo": "x21_079.mp3",
   "texto": "Cuento mis balas.",
   "hablante": "Ametrallador Brauer",
   "voz": "em_alex+em_santa",
@@ -710,18 +719,9 @@
   "segundos": 1.224,
   "kb": 5.0
  },
- "x21_079": {
-  "archivo": "x21_079.mp3",
-  "texto": "Otro más al suelo.",
-  "hablante": "Sanitario Lenk",
-  "voz": "em_santa+em_alex",
-  "idioma": "es",
-  "segundos": 1.392,
-  "kb": 5.7
- },
  "x21_080": {
   "archivo": "x21_080.mp3",
-  "texto": "No los dejo morir.",
+  "texto": "Otro más al suelo.",
   "hablante": "Sanitario Lenk",
   "voz": "em_santa+em_alex",
   "idioma": "es",
@@ -730,6 +730,15 @@
  },
  "x21_081": {
   "archivo": "x21_081.mp3",
+  "texto": "No los dejo morir.",
+  "hablante": "Sanitario Lenk",
+  "voz": "em_santa+em_alex",
+  "idioma": "es",
+  "segundos": 1.392,
+  "kb": 5.7
+ },
+ "x21_082": {
+  "archivo": "x21_082.mp3",
   "texto": "Vendas, siempre vendas.",
   "hablante": "Sanitario Lenk",
   "voz": "em_santa+em_alex",
@@ -737,8 +746,8 @@
   "segundos": 1.56,
   "kb": 6.3
  },
- "x21_082": {
-  "archivo": "x21_082.mp3",
+ "x21_083": {
+  "archivo": "x21_083.mp3",
   "texto": "¿Estás herido?",
   "hablante": "Sanitario Lenk",
   "voz": "em_santa+em_alex",
@@ -746,8 +755,8 @@
   "segundos": 1.08,
   "kb": 4.5
  },
- "x21_083": {
-  "archivo": "x21_083.mp3",
+ "x21_084": {
+  "archivo": "x21_084.mp3",
   "texto": "Quedaos cerca de mí.",
   "hablante": "Sanitario Lenk",
   "voz": "em_santa+em_alex",
@@ -755,8 +764,8 @@
   "segundos": 1.464,
   "kb": 6.0
  },
- "x21_084": {
-  "archivo": "x21_084.mp3",
+ "x21_085": {
+  "archivo": "x21_085.mp3",
   "texto": "Aguanta, ya voy.",
   "hablante": "Sanitario Lenk",
   "voz": "em_santa+em_alex",
@@ -764,8 +773,8 @@
   "segundos": 1.368,
   "kb": 5.6
  },
- "x21_085": {
-  "archivo": "x21_085.mp3",
+ "x21_086": {
+  "archivo": "x21_086.mp3",
   "texto": "Cuervo 3, ¿me recibe?",
   "hablante": "Radiotelegrafista Merten",
   "voz": "ef_dora",
@@ -773,18 +782,9 @@
   "segundos": 1.512,
   "kb": 6.1
  },
- "x21_086": {
-  "archivo": "x21_086.mp3",
-  "texto": "Línea inestable, insisto.",
-  "hablante": "Radiotelegrafista Merten",
-  "voz": "ef_dora",
-  "idioma": "es",
-  "segundos": 1.728,
-  "kb": 7.0
- },
  "x21_087": {
   "archivo": "x21_087.mp3",
-  "texto": "Sin contacto con la batería.",
+  "texto": "Línea inestable, insisto.",
   "hablante": "Radiotelegrafista Merten",
   "voz": "ef_dora",
   "idioma": "es",
@@ -793,6 +793,15 @@
  },
  "x21_088": {
   "archivo": "x21_088.mp3",
+  "texto": "Sin contacto con la batería.",
+  "hablante": "Radiotelegrafista Merten",
+  "voz": "ef_dora",
+  "idioma": "es",
+  "segundos": 1.728,
+  "kb": 7.0
+ },
+ "x21_089": {
+  "archivo": "x21_089.mp3",
   "texto": "Sigo en frecuencia.",
   "hablante": "Radiotelegrafista Merten",
   "voz": "ef_dora",
@@ -800,8 +809,8 @@
   "segundos": 1.248,
   "kb": 5.1
  },
- "x21_089": {
-  "archivo": "x21_089.mp3",
+ "x21_090": {
+  "archivo": "x21_090.mp3",
   "texto": "Canal ocupado, reintento.",
   "hablante": "Radiotelegrafista Merten",
   "voz": "ef_dora",
@@ -809,8 +818,8 @@
   "segundos": 1.752,
   "kb": 7.1
  },
- "x21_090": {
-  "archivo": "x21_090.mp3",
+ "x21_091": {
+  "archivo": "x21_091.mp3",
   "texto": "Aquí Cuervo, cambio.",
   "hablante": "Radiotelegrafista Merten",
   "voz": "ef_dora",
@@ -818,8 +827,8 @@
   "segundos": 1.368,
   "kb": 5.6
  },
- "x21_091": {
-  "archivo": "x21_091.mp3",
+ "x21_092": {
+  "archivo": "x21_092.mp3",
   "texto": "Sin respuesta. Insisto.",
   "hablante": "Radiotelegrafista Merten",
   "voz": "ef_dora",

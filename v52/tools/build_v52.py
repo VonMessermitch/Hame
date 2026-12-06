@@ -21,6 +21,10 @@ def main():
     if xi.exists():
         i = h.rfind("</body>")
         h = h[:i] + "<script>\n/* ===== v52 · x21_ia_v52 · IA de combate, flujo y audio del nivel XXI ===== */\n" + xi.read_text(encoding="utf-8").replace("</script>", "<\\/script>") + "\n</script>\n" + h[i:]
+    xc = ROOT/"v52"/"src"/"x21_cielo_v52.js"
+    if xc.exists():
+        i = h.rfind("</body>")
+        h = h[:i] + "<script>\n/* ===== v52 · x21_cielo_v52 · guerra aérea sobre Varesk ===== */\n" + xc.read_text(encoding="utf-8").replace("</script>", "<\\/script>") + "\n</script>\n" + h[i:]
     dst.write_text(h, encoding="utf-8"); print("OK v52", dst, len(h), "bytes")
 if __name__ == "__main__":
     main()

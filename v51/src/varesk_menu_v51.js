@@ -6,8 +6,8 @@
  'use strict';
  const $e=id=>document.getElementById(id);
  const BR21=['XXI · Operación Las Dos Lunas — El Último Muelle',
-  'Puerto de Varesk · Aethrion 1922 · Escuadra del Sargento Kessler',
-  'Noche de las dos lunas. Veyrn cierra el perímetro del puerto por el sur y tu escuadra tiene que abrirse paso por siete sectores hasta el último muelle: barrio de pescadores, aduana, curtidores, almacenes, estación, fortaleza y carretera de evacuación. Combate urbano a corta distancia con bayoneta y granadas, MG 08 para usar, Panzerfaust contra un blindado, apoyo de morteros por radio y un contraataque con tiempo límite. Ocho actos con punto de control. Zepelín, dracos, dragón y biplanos cruzan el cielo sin quitarte el control.'];
+  'Puerto de Varesk · Aethrion 1922 · Rezagados de la Infantería de Marina de Veyrn',
+  'Noche de las dos lunas sobre Varesk. Volskaya desembarca por los muelles y Eisenmark entra por la estación con zepelín, dracos y cazas. El 3.er Batallón de Marina de Veyrn se retira por mar; la 2.ª Compañía cubrió la retirada y quedó aislada en el barrio de los Pescadores. Sos uno de los últimos infantes de marina de la escuadra del sargento Hallmann. El último convoy sale del Último Muelle cuando se ponga la luna Ámbar. Hay que cruzar la ciudad: pescadores, aduana, curtidores, almacenes, estación, fortaleza y la carretera de la costa. Tu escuadra avanza sola y te espera en cada sector. Bayoneta y granadas en las calles, MG 08, Panzerfaust contra los blindados y morteros por radio. Ocho actos con punto de control. Sobre tu cabeza, la aviación de Veyrn y la de Eisenmark se disputan el cielo.'];
  let fixing=false;
  function pickVs(){const sel=$e('lvsel'),list=$e('cmList');if(!sel||!list)return;sel.value='21';sel.dispatchEvent(new Event('change'));
   for(const b of list.querySelectorAll('button'))b.classList.toggle('on',b.dataset.v==='21');

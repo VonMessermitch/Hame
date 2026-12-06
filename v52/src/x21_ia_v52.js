@@ -230,10 +230,124 @@
   /* formación abierta (columna en cuña de 6 puestos, separados ≥3 m) */
   var SLOTS = [[-2.5, 3.5], [2.5, 4.0], [-5.0, 6.0], [5.0, 6.5], [0, 8.5], [-7.5, 8.0]];   /* [lateral, atrás] en metros (≤11 m del jugador) */
   function slotOf(i) {
-    var L = S.last, s = SLOTS[i % SLOTS.length], pp = P.g.position;
+    var L = S.last, s = SLOTS[i % SLOTS.length], pp = P.g.position, A = S.adv;
+    if (A && A.on && !A.offRoute) {                   /* avance autónomo: formación alrededor del ancla */
+      var hx = A.hx, hz = A.hz;
+      return [A.x - hz * s[0] - hx * (s[1] - 5), A.z + hx * s[0] - hz * (s[1] - 5)];
+    }
     var rx = -L.hz, rz = L.hx;                      /* derecha del rumbo */
     return [pp.x + rx * s[0] - L.hx * s[1], pp.z + rz * s[0] - L.hz * s[1]];
   }
+
+  /* ---------------------------------------------------------------------------------------------
+     AVANCE AUTÓNOMO DE LA ESCUADRA
+     La escuadra no espera a que el jugador abra camino: un «ancla» recorre la ruta del acto
+     (K21.routes, orientada hacia el objetivo) y la formación se arma alrededor de ella.
+       · Avanza a paso de marcha; bajo fuego (enemigos vivos a ≤24 m del ancla) progresa a saltos lentos.
+       · Si el jugador queda >25 m atrás, se detiene, se cubre y lo llama; si el jugador se adelanta,
+         el ancla salta a su altura (la escuadra lo sigue).
+       · Se detiene a 4 m del final de la ruta (el avance de acto lo sigue disparando el jugador).
+     --------------------------------------------------------------------------------------------- */
+  var ACTK = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+  S.adv = { on: false, ph: -1, path: null, cum: null, s: 0, x: 0, z: 0, hx: 0, hz: -1, waitT: 0, callT: 0, cfg: { lead: 30, spd: 2.3, spdFire: 0.7, fireR: 24 } };
+  function advBuild(ph) {
+    /* todas las variantes de ruta del acto, orientadas para terminar en el objetivo */
+    var A = S.adv, V = VV(), Xo = X(), R = VARESK21.routes || {}, key = ACTK[ph], obj = V.obj ? [V.obj[0] - Xo, V.obj[1]] : null;
+    var vars = [], rk = R[key], ref = obj || [P.g.position.x - Xo, P.g.position.z];
+    if (rk) for (var v in rk) {
+      var r = rk[v]; if (!r || r.length < 2) continue;
+      var a0 = r[0], a1 = r[r.length - 1];
+      var rr = hyp(a0[0] - ref[0], a0[1] - ref[1]) < hyp(a1[0] - ref[0], a1[1] - ref[1]) ? r.slice().reverse() : r.slice();
+      vars.push(rr);
+    }
+    if (!vars.length && obj) vars.push([[P.g.position.x - Xo, P.g.position.z], obj]);
+    if (!vars.length) { A.on = false; return; }
+    A.vars = vars.map(function (pts) {
+      pts = pts.map(function (q) { return [q[0] + Xo, q[1]]; });
+      if (obj && hyp(pts[pts.length - 1][0] - Xo - obj[0], pts[pts.length - 1][1] - obj[1]) > 6) pts.push([obj[0] + Xo, obj[1]]);
+      var cum = [0];
+      for (var i = 1; i < pts.length; i++) cum.push(cum[i - 1] + hyp(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+      return { path: pts, cum: cum };
+    });
+    A.ph = ph; A.on = true; A.waitT = 0; A.vi = -1; A.pickT = 0;
+    advPick(true);
+  }
+  /* la escuadra va por la variante de ruta más cercana al jugador; lejos de todas, lo sigue a él */
+  function advPick(force) {
+    var A = S.adv, pp = P.g.position, best = -1, bd = 1e9;
+    for (var i = 0; i < A.vars.length; i++) {
+      A.path = A.vars[i].path; A.cum = A.vars[i].cum;
+      var sp = advProj(pp.x, pp.z), q = advAt(sp), d = hyp(q[0] - pp.x, q[1] - pp.z);
+      if (d < bd) { bd = d; best = i; }
+    }
+    A.offRoute = bd > 30;
+    if (best !== A.vi || force) {
+      A.vi = best; A.path = A.vars[best].path; A.cum = A.vars[best].cum;
+      A.s = Math.max(0, advProj(pp.x, pp.z) - 3);
+    } else { A.path = A.vars[A.vi].path; A.cum = A.vars[A.vi].cum; }
+    advPlace();
+  }
+  function advAt(s) {
+    var A = S.adv, P_ = A.path, i = 0;
+    while (i + 2 < P_.length && A.cum[i + 1] < s) i++;
+    var L = A.cum[i + 1] - A.cum[i] || 1, t = Math.max(0, Math.min(1, (s - A.cum[i]) / L));
+    return [P_[i][0] + (P_[i + 1][0] - P_[i][0]) * t, P_[i][1] + (P_[i + 1][1] - P_[i][1]) * t];
+  }
+  function advProj(x, z) {               /* abscisa del punto (x,z) proyectado sobre la ruta */
+    var A = S.adv, P_ = A.path, best = 0, bd = 1e9;
+    for (var i = 0; i + 1 < P_.length; i++) {
+      var ax = P_[i][0], az = P_[i][1], dx = P_[i + 1][0] - ax, dz = P_[i + 1][1] - az, L2 = dx * dx + dz * dz || 1;
+      var t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)), qx = ax + dx * t, qz = az + dz * t, d = hyp(x - qx, z - qz);
+      if (d < bd) { bd = d; best = A.cum[i] + t * (A.cum[i + 1] - A.cum[i]); }
+    }
+    return best;
+  }
+  function advPlace() {
+    var A = S.adv, P_ = A.path, s = A.s, i = 0;
+    while (i + 2 < P_.length && A.cum[i + 1] < s) i++;
+    var L = A.cum[i + 1] - A.cum[i] || 1, t = Math.max(0, Math.min(1, (s - A.cum[i]) / L));
+    var dx = P_[i + 1][0] - P_[i][0], dz = P_[i + 1][1] - P_[i][1], l = hyp(dx, dz) || 1;
+    var x = P_[i][0] + dx * t, z = P_[i][1] + dz * t;
+    A.hx += (dx / l - A.hx) * 0.15; A.hz += (dz / l - A.hz) * 0.15; var hl = hyp(A.hx, A.hz) || 1; A.hx /= hl; A.hz /= hl;
+    if (blocked(x, z, 0.8)) { var fs = freeSpot(x, z, 6, function () { return true; }); if (fs) { x = fs[0]; z = fs[1]; } }
+    A.x = x; A.z = z;
+  }
+  var CALLS = ['¡Por aquí! ¡Te cubrimos!', '¡Muévete, marine! ¡No te quedes atrás!', '¡Aquí! ¡Te esperamos!', '¡Vamos, que se va el convoy!'];
+  function advTick(dt) {
+    var A = S.adv, V = VV();
+    if (V.ending || V.ph >= 7) { A.on = false; return; }
+    if (A.ph !== V.ph || !A.vars) { advBuild(V.ph); if (!A.on) return; }
+    A.pickT -= dt; if (A.pickT <= 0) { A.pickT = 1.5; advPick(false); }
+    var pp = P.g.position, total = A.cum[A.cum.length - 1], sP = advProj(pp.x, pp.z);
+    if (A.offRoute) { A.waiting = false; return; }      /* fuera de las rutas: formación sobre el jugador */
+    /* el jugador se adelanta: la escuadra lo alcanza */
+    if (sP > A.s + 3) A.s = Math.min(total - 4, sP - 3);
+    var dPl = hyp(pp.x - A.x, pp.z - A.z), behind = A.s - sP;
+    /* fuego enemigo cerca del ancla */
+    var fire = false;
+    try { for (var i = 0; i < enemies.length; i++) { var e = enemies[i]; if (e.hp > 0 && hyp(e.g.position.x - A.x, e.g.position.z - A.z) < A.cfg.fireR) { fire = true; break; } } } catch (e2) { }
+    /* que la escuadra no se estire: el ancla espera a los propios */
+    var lag = 0, nAl = 0;
+    for (var k = 0; k < V.sq.length; k++) { var n = V.sq[k]; if (!squadAlive(n)) continue; nAl++; lag += hyp(n.g.position.x - A.x, n.g.position.z - A.z); }
+    lag = nAl ? lag / nAl : 0;
+    var wait = behind > A.cfg.lead || dPl > A.cfg.lead + 12;
+    if (wait) {
+      A.waitT += dt; A.callT -= dt;
+      if (A.waitT > 4 && A.callT <= 0) {
+        A.callT = 18 + rnd() * 8;
+        var who = V.sq.filter(squadAlive)[0];
+        if (who) { try { if (typeof say === 'function') say(who.name + ': «' + CALLS[(rnd() * CALLS.length) | 0] + '»', 2.6); } catch (e3) { } }
+      }
+    } else A.waitT = 0;
+    S.adv.waiting = wait;
+    if (!wait && lag < 9 && A.s < total - 4) {
+      A.s = Math.min(total - 4, A.s + (fire ? A.cfg.spdFire : A.cfg.spd) * dt);
+    }
+    advPlace();
+    /* en espera o bajo fuego: agachados en sus puestos */
+    if (wait || fire) for (var j = 0; j < V.sq.length; j++) { var m = V.sq[j]; if (squadAlive(m) && m.s21 && !m.s21.moving && m.act !== 'crouchaim') m.act = 'crouchaim'; }
+  }
+  S.advTick = advTick;
 
   /* A* sobre blockedAt (celdas de 1,6 m, caja acotada, tope de expansiones) */
   function plan(x0, z0, x1, z1, rad) {
@@ -313,6 +427,7 @@
   function allyTick(dt) {
     var t0 = performance.now(), V = VV(), pp = P.g.position;
     heading(dt);
+    try { advTick(dt); } catch (eA) { S.adv.on = false; }
     var sq = V.sq, i, n, st, planned = 0;
     for (i = 0; i < sq.length; i++) {
       n = sq[i];
