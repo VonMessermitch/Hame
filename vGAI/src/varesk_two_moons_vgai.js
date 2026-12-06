@@ -1088,6 +1088,22 @@
     return t;
   }
 
+  /* cartel exento (no apoyado en un muro): dos postes de hierro hasta el suelo, con colisión.
+     Antes estos carteles colgaban de un soporte corto y quedaban flotando en medio de la calle. */
+  function signPost21(x, y, z, ry, w, h, text, col) {
+    var m = sign21(x, y, z, ry, w, h, text, col);
+    var cx = Math.cos(ry || 0), sz = -Math.sin(ry || 0), off = w / 2 - 0.18;
+    for (var sd = -1; sd <= 1; sd += 2) {
+      var px = x + cx * off * sd, pz = z + sz * off * sd, g0 = vfl21(px, pz), top = y + h / 2 + 0.12;
+      mt21('wm', function () {
+        bx21(0.11, top - g0, 0.11, 0x2a2a26, px, g0 + (top - g0) / 2, pz, 0, ry || 0, 0);
+        bx21(0.26, 0.18, 0.26, 0x4a4a42, px, g0 + 0.09, pz, 0, ry || 0, 0);
+      });
+      ob21(px, pz, 0.1, 0.1, top - g0);
+    }
+    return m;
+  }
+
   function sign21(x, y, z, ry, w, h, text, col) {
     if (!text) return null;
     try {
@@ -1300,7 +1316,8 @@
       }
       var bd = put(-w / 2 + 1.2, d / 2 - 0.6);
       box(2.2, 1.3, 0.10, 0x3a2c20, bd[0], 2.5, bd[1], 0, o.a);
-      sign21(bd[0], 2.5, bd[1] + 0.10, o.a + Math.PI, 2.0, 0.9, 'HORARIOS', 0xb8ac8c);
+      var bdw = K.P(bd[0], bd[1] - 0.08);   /* put() es local: el cartel va en coordenadas de mundo, delante del tablero */
+      sign21(bdw[0], 2.5, bdw[1], o.a + Math.PI, 2.0, 0.9, 'HORARIOS', 0xb8ac8c);
       var lug = put(w / 2 - 2.0, d / 2 - 1.6);
       box(0.7, 0.4, 0.5, 0x5a3a24, lug[0], 0.22, lug[1], 0, o.a);
       box(0.6, 0.36, 0.44, 0x6a4a2e, lug[0] + 0.1, 0.6, lug[1] + 0.1, 0.12, o.a);
@@ -1651,8 +1668,9 @@
       if (p3[0] > hx0 - 0.5 && p3[0] < hx1 + 0.5 && p3[1] > hz0 - 0.5) continue;
       mt21('gr', function () { K.b(0.3 + r21() * 0.5, 0.14, 0.3 + r21() * 0.4, 0x8a8478, p3[0], 0.14 / 2 + 0.07, p3[1], r21() * 0.4, r21() * 3, 0, 'r'); });
     }
-    /* puerta entreabierta: hoja articulada en la jamba, abierta hacia dentro (sólo visual) */
-    var Fd = fc21(K, oo, doorFace), beta = 1.15, hinge = dOff - doorW / 2 + 0.04;
+    /* puerta abierta: hoja articulada en la jamba y batida contra el muro interior (sólo visual).
+       Antes quedaba entreabierta a 66° y su hoja cruzaba el vano: se la atravesaba al entrar. */
+    var Fd = fc21(K, oo, doorFace), beta = Math.PI - 0.12, hinge = dOff - doorW / 2 + 0.04;
     var cu = hinge + Math.cos(beta) * 0.7, cv = -(th + 0.12 + Math.sin(beta) * 0.7);
     var du = Math.cos(beta), dv = -Math.sin(beta);
     var lp = Fd.ns ? [cu, Fd.sg * (Fd.half + cv)] : [Fd.sg * (Fd.half + cv), cu];
@@ -2226,7 +2244,7 @@
     });
     handcart21(-2.6, -228, 0.4);
     bench21(3.0, -318, 0);
-    sign21(-3.0, 3.1, -250, -1.5708, 1.7, 0.5, 'CURTIEMBRE', 0xa89a76);
+    signPost21(-3.0, 3.1, -250, -1.5708, 1.7, 0.5, 'CURTIEMBRE', 0xa89a76);
     K21.routes.III = {
       main: [[0, -186], [0, -220], [-1, -250], [0, -290], [0, -334]],
       west: [[0, -186], [-2.4, -210], [-2.6, -240], [-2.4, -280], [0, -334]],
@@ -2355,7 +2373,7 @@
       cy21(0.30, 0.30, 0.92, 0x4a4a3a, 7.3, vfl21(7.3, -383) + 0.46, -383, 0, 0, 0, 8, 'c');
     });
     handcart21(-8, -352, 0.8);
-    sign21(0, 5.0, -334.5, 0, 6.0, 0.7, 'DISTRITO DE ALMACENES', 0xb0a488);
+    signPost21(0, 5.0, -334.5, 0, 6.0, 0.7, 'DISTRITO DE ALMACENES', 0xb0a488);
     poster21(-11.3, 1.7, -366, 1.5708, 0.9, 1.25, 'a');
     poster21(11.3, 1.7, -418, -1.5708, 0.9, 1.25, 'b');
     /* cajas de munición y defensas */
@@ -2448,7 +2466,7 @@
         bx21(0.6, 0.36, 0.44, 0x6a4a2e, -51.4 + lg2 * 30, vfl21(-51, -589) + 1.12, -589.4, 0.12, 0.6, 0, 'c');
       });
     }
-    sign21(-20, 3.4, -585.6, 0, 3.2, 0.7, 'SALIDAS · ANDÉN 2', 0xa89a76);
+    signPost21(-20, 3.4, -585.6, 0, 3.2, 0.7, 'SALIDAS · ANDÉN 2', 0xa89a76);
     mt21('ml', function () {
       /* tope de vía y aguja */
       bx21(1.6, 1.1, 1.0, 0x6a665c, -76, vfl21(-76, -536) + 0.55, -536, 0, 0, 0, 'c');
@@ -2561,7 +2579,7 @@
       cy21(0.06, 0.06, 3.2, 0x5a4228, tx2 + 2.4, vfl21(tx2, tz2) + 1.6, tz2, 0, 0, 0, 5);
     });
     ob21(24, -716, 2.6, 2.2, 2.2);
-    sign21(6, 4.4, -700, 0, 4.0, 0.7, 'COMANDANCIA DEL MUELLE', 0xb0a488);
+    signPost21(6, 4.4, -700, 0, 4.0, 0.7, 'COMANDANCIA DEL MUELLE', 0xb0a488);
     poster21(-32.6, 1.7, -716, -1.5708, 0.95, 1.3, 'b');
     /* vehículos abandonados */
     mt21('ru', function () {
@@ -2644,7 +2662,7 @@
         bx21(11, 0.3, 0.3, 0x4a3a2a, bx3, vfl21(bx3, bz3) + 1.3, bz3 + 1.4, 0, 0.2, -0.2);
       });
     }
-    sign21(20, 4.6, -860, -0.6, 4.4, 0.8, 'EVACUACIÓN · MUELLE 8', 0xb0a488);
+    signPost21(20, 4.6, -860, -0.6, 4.4, 0.8, 'EVACUACIÓN · MUELLE 8', 0xb0a488);
     poster21(46, 1.7, -872, -0.6, 0.95, 1.3, 'b');
     handcart21(52, -906, 0.9); handcart21(78, -934, 2.1);
     sacks21(18, -846, 5);
@@ -2747,6 +2765,8 @@
       var pq = T2(ob.position.x - X21, ob.position.z);
       ob.position.x = X21 + pq[0]; ob.position.z = pq[1];
       ob.quaternion.premultiply(qy);
+      /* carteles y piezas estáticas (matrixAutoUpdate = false): sin esto se dibujaban en su sitio viejo, flotando en la calle */
+      if (!ob.matrixAutoUpdate) ob.updateMatrix();
     };
     for (var g = vg0; g < V.g.children.length; g++) movObj(V.g.children[g]);
     for (var h = sc0; h < scene.children.length; h++) { var so = scene.children[h]; if (so.parent === scene && so !== V.g) movObj(so); }
@@ -3098,8 +3118,33 @@
     });
     mt21('sb', function () {
       bx21(0.55, 0.85, 4.0, 0x9b8b69, 6.1, 7.5 + 0.425, -288, 0, 0, 0, 'r');
-      for (var sb2 = -1; sb2 <= 1; sb2 += 2) bx21(1.5, 0.85, 0.5, 0x9b8b69, 6.95, 7.5 + 0.425, -288 + sb2 * 1.75, 0, 0, 0, 'r');
+      bx21(1.5, 0.85, 0.5, 0x9b8b69, 6.95, 7.5 + 0.425, -288 + 1.75, 0, 0, 0, 'r');   /* sólo el remate norte: el sur es la llegada de la escalera */
     });
+    /* escalera de hierro exterior al balcón de la MG08: sube hacia el norte pegada a la fachada oeste
+       del edificio este, con descanso que prolonga el balcón. Así «la buscamos por dentro» tiene camino. */
+    var NS21 = 22, sRi = 7.5 / NS21, sRu = 0.58, sZ0 = -304.2, sXc = 7.05, sHw = 0.72;
+    var sLen = Math.hypot(NS21 * sRu, 7.5), sAng = Math.atan2(7.5, NS21 * sRu), sZm = sZ0 + (NS21 - 1) * sRu / 2;
+    mt21('wm', function () {
+      for (var k = 0; k < NS21; k++) bx21(sHw * 2, 0.06, sRu - 0.05, 0x3a3a34, sXc, sRi * (k + 1) - 0.03, sZ0 + k * sRu, 0, 0, 0, 'r');
+      for (var sd = -1; sd <= 1; sd += 2) bx21(0.07, 0.24, sLen, 0x2a2a26, sXc + sd * (sHw + 0.03), 3.75 - 0.12, sZm, -sAng, 0, 0, 'r');
+      /* pasamanos exterior y montantes */
+      bx21(0.05, 0.05, sLen, 0x2a2a26, sXc - sHw - 0.03, 3.75 + 0.9, sZm, -sAng, 0, 0, 'r');
+      for (var pk = 0; pk < NS21; pk += 4) {
+        var py = sRi * (pk + 1);
+        bx21(0.05, 0.95, 0.05, 0x2a2a26, sXc - sHw - 0.03, py + 0.47, sZ0 + pk * sRu, 0, 0, 0, 'r');
+        if (pk > 0) bx21(0.10, py, 0.10, 0x2a2a26, sXc - sHw + 0.05, py / 2, sZ0 + pk * sRu, 0, 0, 0, 'r');   /* pie derecho al suelo */
+      }
+      /* descanso y su barandilla oeste */
+      bx21(2.1, 0.30, 2.0, 0xa49470, 7.0, 7.35, -290.95, 0, 0, 0, 'r');
+      bx21(0.05, 0.95, 2.0, 0x2a2a26, 5.97, 7.95, -290.95, 0, 0, 0, 'r');
+      bx21(0.12, 7.2, 0.12, 0x2a2a26, 6.05, 3.6, -291.85, 0, 0, 0, 'r');
+    });
+    for (var sk = 0; sk < NS21; sk++) { var sTop = sRi * (sk + 1); ob21(sXc, sZ0 + sk * sRu, sHw, sRu / 2, sTop - 0.45, sTop - 0.8, true); }
+    ob21(7.0, -288.95, 1.05, 2.95, 7.5 - 0.45, 7.5 - 0.4);          /* balcón + descanso caminables */
+    ob21(6.1, -288.0, 0.28, 2.0, 7.5 + 0.85, 7.5);                 /* parapeto de sacos (cubre) */
+    ob21(6.95, -286.25, 0.75, 0.25, 7.5 + 0.85, 7.5);
+    ob21(5.97, -290.95, 0.05, 1.0, 7.5 + 1.0, 7.5);                /* barandilla del descanso */
+
     /* monumento central de tres gradas con estatua */
     mt21('st', function () {
       bx21(16, 0.3, 16, 0x8a867a, PLZ21.cx, 0.2, PLZ21.cz, 0, 0, 0, 'c');

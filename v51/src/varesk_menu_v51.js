@@ -21,6 +21,14 @@
   try{new MutationObserver(()=>fix()).observe(list,{childList:true})}catch(e){}
   if(typeof window.codShow==='function'&&!window.codShow._vs51){const cs=window.codShow;window.codShow=function(p){const r=cs.apply(this,arguments);if(p==='cpL')fix();return r};window.codShow._vs51=1}
   fix();return true}
+ /* Deslizar en menús y paneles (Android): el juego cancela touchmove en toda la ventana y el body tiene
+    touch-action:none. Si el dedo está sobre un panel desplazable, el gesto queda para el navegador. */
+ function scrollBox(el){for(;el&&el.nodeType===1&&el!==document.body;el=el.parentElement){
+  if(el.scrollHeight>el.clientHeight+2||el.scrollWidth>el.clientWidth+2){const cs=getComputedStyle(el);if(/auto|scroll/.test(cs.overflowY+' '+cs.overflowX))return el}}return null}
+ if(!window.__menuScroll51){window.__menuScroll51=1;
+  const st=document.createElement('style');st.textContent='#menu,#menu *:not(canvas),#bsPrep,#bsPrep *,#bsRes,#bsRes *,#bf_modal,#bf_modal *{touch-action:pan-x pan-y!important}#cod,#codR,#cmList,#bsPrep .c,#bsRes .c{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}';
+  (document.head||document.documentElement).appendChild(st);
+  window.addEventListener('touchmove',e=>{if(scrollBox(e.target))e.stopPropagation()},{capture:true,passive:true});}
  let n=0;const iv=setInterval(()=>{if(hook()||++n>120)clearInterval(iv)},250);
  window.VARESK_MENU51={pick:pickVs,fix};
 })();

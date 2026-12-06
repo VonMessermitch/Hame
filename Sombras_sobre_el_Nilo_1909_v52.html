@@ -34526,6 +34526,22 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
     return t;
   }
 
+  /* cartel exento (no apoyado en un muro): dos postes de hierro hasta el suelo, con colisión.
+     Antes estos carteles colgaban de un soporte corto y quedaban flotando en medio de la calle. */
+  function signPost21(x, y, z, ry, w, h, text, col) {
+    var m = sign21(x, y, z, ry, w, h, text, col);
+    var cx = Math.cos(ry || 0), sz = -Math.sin(ry || 0), off = w / 2 - 0.18;
+    for (var sd = -1; sd <= 1; sd += 2) {
+      var px = x + cx * off * sd, pz = z + sz * off * sd, g0 = vfl21(px, pz), top = y + h / 2 + 0.12;
+      mt21('wm', function () {
+        bx21(0.11, top - g0, 0.11, 0x2a2a26, px, g0 + (top - g0) / 2, pz, 0, ry || 0, 0);
+        bx21(0.26, 0.18, 0.26, 0x4a4a42, px, g0 + 0.09, pz, 0, ry || 0, 0);
+      });
+      ob21(px, pz, 0.1, 0.1, top - g0);
+    }
+    return m;
+  }
+
   function sign21(x, y, z, ry, w, h, text, col) {
     if (!text) return null;
     try {
@@ -34738,7 +34754,8 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
       }
       var bd = put(-w / 2 + 1.2, d / 2 - 0.6);
       box(2.2, 1.3, 0.10, 0x3a2c20, bd[0], 2.5, bd[1], 0, o.a);
-      sign21(bd[0], 2.5, bd[1] + 0.10, o.a + Math.PI, 2.0, 0.9, 'HORARIOS', 0xb8ac8c);
+      var bdw = K.P(bd[0], bd[1] - 0.08);   /* put() es local: el cartel va en coordenadas de mundo, delante del tablero */
+      sign21(bdw[0], 2.5, bdw[1], o.a + Math.PI, 2.0, 0.9, 'HORARIOS', 0xb8ac8c);
       var lug = put(w / 2 - 2.0, d / 2 - 1.6);
       box(0.7, 0.4, 0.5, 0x5a3a24, lug[0], 0.22, lug[1], 0, o.a);
       box(0.6, 0.36, 0.44, 0x6a4a2e, lug[0] + 0.1, 0.6, lug[1] + 0.1, 0.12, o.a);
@@ -35089,8 +35106,9 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
       if (p3[0] > hx0 - 0.5 && p3[0] < hx1 + 0.5 && p3[1] > hz0 - 0.5) continue;
       mt21('gr', function () { K.b(0.3 + r21() * 0.5, 0.14, 0.3 + r21() * 0.4, 0x8a8478, p3[0], 0.14 / 2 + 0.07, p3[1], r21() * 0.4, r21() * 3, 0, 'r'); });
     }
-    /* puerta entreabierta: hoja articulada en la jamba, abierta hacia dentro (sólo visual) */
-    var Fd = fc21(K, oo, doorFace), beta = 1.15, hinge = dOff - doorW / 2 + 0.04;
+    /* puerta abierta: hoja articulada en la jamba y batida contra el muro interior (sólo visual).
+       Antes quedaba entreabierta a 66° y su hoja cruzaba el vano: se la atravesaba al entrar. */
+    var Fd = fc21(K, oo, doorFace), beta = Math.PI - 0.12, hinge = dOff - doorW / 2 + 0.04;
     var cu = hinge + Math.cos(beta) * 0.7, cv = -(th + 0.12 + Math.sin(beta) * 0.7);
     var du = Math.cos(beta), dv = -Math.sin(beta);
     var lp = Fd.ns ? [cu, Fd.sg * (Fd.half + cv)] : [Fd.sg * (Fd.half + cv), cu];
@@ -35664,7 +35682,7 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
     });
     handcart21(-2.6, -228, 0.4);
     bench21(3.0, -318, 0);
-    sign21(-3.0, 3.1, -250, -1.5708, 1.7, 0.5, 'CURTIEMBRE', 0xa89a76);
+    signPost21(-3.0, 3.1, -250, -1.5708, 1.7, 0.5, 'CURTIEMBRE', 0xa89a76);
     K21.routes.III = {
       main: [[0, -186], [0, -220], [-1, -250], [0, -290], [0, -334]],
       west: [[0, -186], [-2.4, -210], [-2.6, -240], [-2.4, -280], [0, -334]],
@@ -35793,7 +35811,7 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
       cy21(0.30, 0.30, 0.92, 0x4a4a3a, 7.3, vfl21(7.3, -383) + 0.46, -383, 0, 0, 0, 8, 'c');
     });
     handcart21(-8, -352, 0.8);
-    sign21(0, 5.0, -334.5, 0, 6.0, 0.7, 'DISTRITO DE ALMACENES', 0xb0a488);
+    signPost21(0, 5.0, -334.5, 0, 6.0, 0.7, 'DISTRITO DE ALMACENES', 0xb0a488);
     poster21(-11.3, 1.7, -366, 1.5708, 0.9, 1.25, 'a');
     poster21(11.3, 1.7, -418, -1.5708, 0.9, 1.25, 'b');
     /* cajas de munición y defensas */
@@ -35886,7 +35904,7 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
         bx21(0.6, 0.36, 0.44, 0x6a4a2e, -51.4 + lg2 * 30, vfl21(-51, -589) + 1.12, -589.4, 0.12, 0.6, 0, 'c');
       });
     }
-    sign21(-20, 3.4, -585.6, 0, 3.2, 0.7, 'SALIDAS · ANDÉN 2', 0xa89a76);
+    signPost21(-20, 3.4, -585.6, 0, 3.2, 0.7, 'SALIDAS · ANDÉN 2', 0xa89a76);
     mt21('ml', function () {
       /* tope de vía y aguja */
       bx21(1.6, 1.1, 1.0, 0x6a665c, -76, vfl21(-76, -536) + 0.55, -536, 0, 0, 0, 'c');
@@ -35999,7 +36017,7 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
       cy21(0.06, 0.06, 3.2, 0x5a4228, tx2 + 2.4, vfl21(tx2, tz2) + 1.6, tz2, 0, 0, 0, 5);
     });
     ob21(24, -716, 2.6, 2.2, 2.2);
-    sign21(6, 4.4, -700, 0, 4.0, 0.7, 'COMANDANCIA DEL MUELLE', 0xb0a488);
+    signPost21(6, 4.4, -700, 0, 4.0, 0.7, 'COMANDANCIA DEL MUELLE', 0xb0a488);
     poster21(-32.6, 1.7, -716, -1.5708, 0.95, 1.3, 'b');
     /* vehículos abandonados */
     mt21('ru', function () {
@@ -36082,7 +36100,7 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
         bx21(11, 0.3, 0.3, 0x4a3a2a, bx3, vfl21(bx3, bz3) + 1.3, bz3 + 1.4, 0, 0.2, -0.2);
       });
     }
-    sign21(20, 4.6, -860, -0.6, 4.4, 0.8, 'EVACUACIÓN · MUELLE 8', 0xb0a488);
+    signPost21(20, 4.6, -860, -0.6, 4.4, 0.8, 'EVACUACIÓN · MUELLE 8', 0xb0a488);
     poster21(46, 1.7, -872, -0.6, 0.95, 1.3, 'b');
     handcart21(52, -906, 0.9); handcart21(78, -934, 2.1);
     sacks21(18, -846, 5);
@@ -36185,6 +36203,8 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
       var pq = T2(ob.position.x - X21, ob.position.z);
       ob.position.x = X21 + pq[0]; ob.position.z = pq[1];
       ob.quaternion.premultiply(qy);
+      /* carteles y piezas estáticas (matrixAutoUpdate = false): sin esto se dibujaban en su sitio viejo, flotando en la calle */
+      if (!ob.matrixAutoUpdate) ob.updateMatrix();
     };
     for (var g = vg0; g < V.g.children.length; g++) movObj(V.g.children[g]);
     for (var h = sc0; h < scene.children.length; h++) { var so = scene.children[h]; if (so.parent === scene && so !== V.g) movObj(so); }
@@ -36536,8 +36556,33 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
     });
     mt21('sb', function () {
       bx21(0.55, 0.85, 4.0, 0x9b8b69, 6.1, 7.5 + 0.425, -288, 0, 0, 0, 'r');
-      for (var sb2 = -1; sb2 <= 1; sb2 += 2) bx21(1.5, 0.85, 0.5, 0x9b8b69, 6.95, 7.5 + 0.425, -288 + sb2 * 1.75, 0, 0, 0, 'r');
+      bx21(1.5, 0.85, 0.5, 0x9b8b69, 6.95, 7.5 + 0.425, -288 + 1.75, 0, 0, 0, 'r');   /* sólo el remate norte: el sur es la llegada de la escalera */
     });
+    /* escalera de hierro exterior al balcón de la MG08: sube hacia el norte pegada a la fachada oeste
+       del edificio este, con descanso que prolonga el balcón. Así «la buscamos por dentro» tiene camino. */
+    var NS21 = 22, sRi = 7.5 / NS21, sRu = 0.58, sZ0 = -304.2, sXc = 7.05, sHw = 0.72;
+    var sLen = Math.hypot(NS21 * sRu, 7.5), sAng = Math.atan2(7.5, NS21 * sRu), sZm = sZ0 + (NS21 - 1) * sRu / 2;
+    mt21('wm', function () {
+      for (var k = 0; k < NS21; k++) bx21(sHw * 2, 0.06, sRu - 0.05, 0x3a3a34, sXc, sRi * (k + 1) - 0.03, sZ0 + k * sRu, 0, 0, 0, 'r');
+      for (var sd = -1; sd <= 1; sd += 2) bx21(0.07, 0.24, sLen, 0x2a2a26, sXc + sd * (sHw + 0.03), 3.75 - 0.12, sZm, -sAng, 0, 0, 'r');
+      /* pasamanos exterior y montantes */
+      bx21(0.05, 0.05, sLen, 0x2a2a26, sXc - sHw - 0.03, 3.75 + 0.9, sZm, -sAng, 0, 0, 'r');
+      for (var pk = 0; pk < NS21; pk += 4) {
+        var py = sRi * (pk + 1);
+        bx21(0.05, 0.95, 0.05, 0x2a2a26, sXc - sHw - 0.03, py + 0.47, sZ0 + pk * sRu, 0, 0, 0, 'r');
+        if (pk > 0) bx21(0.10, py, 0.10, 0x2a2a26, sXc - sHw + 0.05, py / 2, sZ0 + pk * sRu, 0, 0, 0, 'r');   /* pie derecho al suelo */
+      }
+      /* descanso y su barandilla oeste */
+      bx21(2.1, 0.30, 2.0, 0xa49470, 7.0, 7.35, -290.95, 0, 0, 0, 'r');
+      bx21(0.05, 0.95, 2.0, 0x2a2a26, 5.97, 7.95, -290.95, 0, 0, 0, 'r');
+      bx21(0.12, 7.2, 0.12, 0x2a2a26, 6.05, 3.6, -291.85, 0, 0, 0, 'r');
+    });
+    for (var sk = 0; sk < NS21; sk++) { var sTop = sRi * (sk + 1); ob21(sXc, sZ0 + sk * sRu, sHw, sRu / 2, sTop - 0.45, sTop - 0.8, true); }
+    ob21(7.0, -288.95, 1.05, 2.95, 7.5 - 0.45, 7.5 - 0.4);          /* balcón + descanso caminables */
+    ob21(6.1, -288.0, 0.28, 2.0, 7.5 + 0.85, 7.5);                 /* parapeto de sacos (cubre) */
+    ob21(6.95, -286.25, 0.75, 0.25, 7.5 + 0.85, 7.5);
+    ob21(5.97, -290.95, 0.05, 1.0, 7.5 + 1.0, 7.5);                /* barandilla del descanso */
+
     /* monumento central de tres gradas con estatua */
     mt21('st', function () {
       bx21(16, 0.3, 16, 0x8a867a, PLZ21.cx, 0.2, PLZ21.cz, 0, 0, 0, 'c');
@@ -54898,6 +54943,14 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
   try{new MutationObserver(()=>fix()).observe(list,{childList:true})}catch(e){}
   if(typeof window.codShow==='function'&&!window.codShow._vs51){const cs=window.codShow;window.codShow=function(p){const r=cs.apply(this,arguments);if(p==='cpL')fix();return r};window.codShow._vs51=1}
   fix();return true}
+ /* Deslizar en menús y paneles (Android): el juego cancela touchmove en toda la ventana y el body tiene
+    touch-action:none. Si el dedo está sobre un panel desplazable, el gesto queda para el navegador. */
+ function scrollBox(el){for(;el&&el.nodeType===1&&el!==document.body;el=el.parentElement){
+  if(el.scrollHeight>el.clientHeight+2||el.scrollWidth>el.clientWidth+2){const cs=getComputedStyle(el);if(/auto|scroll/.test(cs.overflowY+' '+cs.overflowX))return el}}return null}
+ if(!window.__menuScroll51){window.__menuScroll51=1;
+  const st=document.createElement('style');st.textContent='#menu,#menu *:not(canvas),#bsPrep,#bsPrep *,#bsRes,#bsRes *,#bf_modal,#bf_modal *{touch-action:pan-x pan-y!important}#cod,#codR,#cmList,#bsPrep .c,#bsRes .c{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}';
+  (document.head||document.documentElement).appendChild(st);
+  window.addEventListener('touchmove',e=>{if(scrollBox(e.target))e.stopPropagation()},{capture:true,passive:true});}
  let n=0;const iv=setInterval(()=>{if(hook()||++n>120)clearInterval(iv)},250);
  window.VARESK_MENU51={pick:pickVs,fix};
 })();
@@ -55162,7 +55215,7 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
        · Se detiene a 4 m del final de la ruta (el avance de acto lo sigue disparando el jugador).
      --------------------------------------------------------------------------------------------- */
   var ACTK = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
-  S.adv = { on: false, ph: -1, path: null, cum: null, s: 0, x: 0, z: 0, hx: 0, hz: -1, waitT: 0, callT: 0, cfg: { lead: 30, spd: 2.3, spdFire: 0.7, fireR: 24 } };
+  S.adv = { on: false, ph: -1, path: null, cum: null, s: 0, x: 0, z: 0, hx: 0, hz: -1, waitT: 0, callT: 0, cfg: { lead: 30, spd: 2.3, spdFire: 1.1, fireR: 24 } };
   function advBuild(ph) {
     /* todas las variantes de ruta del acto, orientadas para terminar en el objetivo */
     var A = S.adv, V = VV(), Xo = X(), R = VARESK21.routes || {}, key = ACTK[ph], obj = V.obj ? [V.obj[0] - Xo, V.obj[1]] : null;
@@ -55262,6 +55315,100 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
   }
   S.advTick = advTick;
 
+
+  /* ---------------------------------------------------------------------------------------------
+     COMBATE EN AVANCE · fuego y maniobra (estilo CoD1 / Gears)
+     Antes la orden de fuego se evaluaba cada ~1,5 s y fire30 descuenta su enfriamiento sólo cuando se
+     lo llama: un aliado tardaba decenas de segundos en disparar. Ahora:
+       · cada aliado elige un blanco con línea de tiro (≤90 m) cada 0,5 s y fire30 corre cada fotograma;
+       · en marcha dispara a media cadencia; parado o a cubierto, a cadencia completa;
+       · en contacto la escuadra se parte en dos binomios: uno salta a la cobertura siguiente y el otro
+         lo cubre agachado; se alternan cada 3,5-5 s. Nadie tira si el jugador está en la línea de fuego.
+     --------------------------------------------------------------------------------------------- */
+  S.cmb = { team: 0, t: 0, contact: false, thr: null, cfg: { range: 90, contactR: 60, moveFire: 0.5 }, ev: { shots: 0, bounds: 0, cover: 0 } };
+  function cmbPre(dt) {
+    var C = S.cmb, pp = P.g.position, A = S.adv, best = null, bd = C.cfg.contactR;
+    for (var i = 0; i < enemies.length; i++) {
+      var e = enemies[i]; if (!alive(e)) continue;
+      var d = Math.min(hyp(e.g.position.x - pp.x, e.g.position.z - pp.z), A && A.on ? hyp(e.g.position.x - A.x, e.g.position.z - A.z) : 1e9);
+      if (d < bd) { bd = d; best = e; }
+    }
+    var was = C.contact; C.contact = !!best;
+    if (best) C.thr = [best.g.position.x, best.g.position.z];
+    if (!C.contact) return;
+    C.t -= dt;
+    if (!was || C.t <= 0) {
+      C.team ^= 1; C.t = 3.5 + rnd() * 1.5; C.ev.bounds++;
+      var V = VV(); for (var k = 0; k < V.sq.length; k++) if (V.sq[k] && V.sq[k].s21) { V.sq[k].s21.slotT = 0; V.sq[k].s21.cvp = null; }
+    }
+  }
+  /* puesto en combate: el binomio que cubre se queda en una cobertura cercana; el que avanza busca
+     la cobertura más próxima a su puesto de formación */
+  var usedCv = [];
+  function cmbSlot(i, n, st, s0) {
+    var C = S.cmb; if (!C.contact || !C.thr || typeof cover33 !== 'function') { st.ow = false; return s0; }
+    var p = n.g.position, ow = (i % 2) !== C.team;
+    st.ow = ow;
+    if (!st.cvp) {
+      if (i === 0) usedCv.length = 0;
+      var c = ow ? cover33(p.x, p.z, C.thr[0], C.thr[1], usedCv, 6) : cover33(s0[0], s0[1], C.thr[0], C.thr[1], usedCv, 7);
+      st.cvp = c ? [c[0], c[1]] : (ow ? [p.x, p.z] : null);
+      if (c) { usedCv.push([c[0], c[1]]); S.cmb.ev.cover++; }
+    }
+    return st.cvp || s0;
+  }
+  function cmbPost(dt) {
+    var C = S.cmb, V = VV(), pp = P.g.position;
+    for (var i = 0; i < V.sq.length; i++) {
+      var n = V.sq[i]; if (!squadAlive(n)) continue;
+      var st = n.s21; if (!st || st.melee || (n.dive21 && n.dive21 > V.T)) continue;
+      if (n.role21 === 'medic' && n.healT > 0) continue;
+      armSquad(n);
+      var p = n.g.position;
+      st.tgT = (st.tgT || rnd() * 0.5) - dt;
+      if (st.tgT <= 0) {
+        st.tgT = 0.45 + rnd() * 0.2; st.tg = null;
+        var bd = n.role21 === 'mg' ? 110 : C.cfg.range;
+        for (var j = 0; j < enemies.length; j++) {
+          var e = enemies[j]; if (!alive(e)) continue;
+          var d = hyp(e.g.position.x - p.x, e.g.position.z - p.z);
+          if (d >= bd) continue;
+          if (typeof losClear === 'function' && !losClear(p.x, p.y + 1.35, p.z, e.g.position.x, e.g.position.y + 1.2, e.g.position.z)) continue;
+          bd = d; st.tg = e;
+        }
+      }
+      var t = st.tg; if (!alive(t)) { st.tg = null; continue; }
+      var q = t.g.position, dist = hyp(q.x - p.x, q.z - p.z);
+      if (typeof plf33 === 'function' && plf33(p, q)) continue;          /* el jugador está en la línea de fuego */
+      var mv = st.moving && n.tgt;
+      if (!mv) { n.f = Math.atan2(q.x - p.x, q.z - p.z); n.g.rotation.y = n.f; if (n.act !== 'crouch') n.act = st.ow || C.contact ? 'crouchaim' : 'aim'; }
+      if (n.rl > 0) continue;
+      var cd0 = n.cd;
+      try { fire30(n, t, dist, mv ? dt * C.cfg.moveFire : dt); } catch (er) { }
+      if (n.cd > (cd0 || 0) + 0.2) C.ev.shots++;
+    }
+  }
+  S.cmbPre = cmbPre; S.cmbPost = cmbPost;
+  /* cola de efectos diferidos (later13): fire30 resuelve cada bala ahí (trazadora, sonido e impacto).
+     Los niveles 13-18 la vacían en su fxNN; el XXI no la vaciaba nunca, así que los disparos de la
+     escuadra quedaban encolados sin efecto (y la cola crecía sin fin). */
+  function drainQ(dt) {
+    try {
+      if (typeof L13 === 'undefined' || !L13.tq || !L13.tq.length) return;
+      var q = L13.tq, due = [], keep = [];
+      for (var i = 0; i < q.length; i++) { q[i].t -= dt; (q[i].t <= 0 ? due : keep).push(q[i]); }
+      L13.tq = keep;
+      for (var j = 0; j < due.length; j++) { try { due[j].f(); } catch (e) { S.ev.qErr = (S.ev.qErr || 0) + 1; } }
+      S.ev.qRun = (S.ev.qRun || 0) + due.length;
+    } catch (e2) { }
+  }
+  /* armas de la escuadra: el sargento lleva pistola (se la desenfunda), subfusil y MG con cargador real */
+  function armSquad(n) {
+    if (n.wpn === 'p' && !n.pis) { try { if (typeof draw12 === 'function') draw12(n, true); } catch (e) { } if (!n.pis && n.rif) n.wpn = 'r'; }
+    if (n.mag == null || n.mag !== n.mag) { try { n.mag = (typeof MAG30 !== 'undefined' && MAG30[n.wpn]) || (n.wpn === 'lmg' ? 50 : n.wpn === 'smg' ? 32 : 5); } catch (e) { n.mag = 5; } }
+  }
+
+
   /* A* sobre blockedAt (celdas de 1,6 m, caja acotada, tope de expansiones) */
   function plan(x0, z0, x1, z1, rad) {
     var t0 = performance.now();
@@ -55341,6 +55488,7 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
     var t0 = performance.now(), V = VV(), pp = P.g.position;
     heading(dt);
     try { advTick(dt); } catch (eA) { S.adv.on = false; }
+    try { cmbPre(dt); } catch (eC) { S.cmb.contact = false; }
     var sq = V.sq, i, n, st, planned = 0;
     for (i = 0; i < sq.length; i++) {
       n = sq[i];
@@ -55355,10 +55503,10 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
         st.slotT = 0.7;
         var s0 = slotOf(i);
         if (blocked(s0[0], s0[1], 0.6)) { var fs = freeSpot(s0[0], s0[1], 8, function (x, z) { return true; }); if (fs) s0 = fs; }
-        st.slot = s0;
+        st.slot = cmbSlot(i, n, st, s0);
       }
       var dS = hyp(st.slot[0] - p.x, st.slot[1] - p.z), dP = hyp(pp.x - p.x, pp.z - p.z);
-      st.moving = st.moving ? dS > 2.2 : dS > S.cfg.leash;
+      st.moving = st.moving ? dS > (st.cvp ? 0.9 : 2.2) : dS > (st.cvp ? 1.6 : S.cfg.leash);
       /* cuerpo a cuerpo: si hay un enemigo a ≤6 m se acerca a rematarlo con la bayoneta */
       var foe = st.foe && alive(st.foe) ? st.foe : null, fd = foe ? hyp(foe.g.position.x - p.x, foe.g.position.z - p.z) : 1e9;
       if (foe && fd < 6 && fd > 1.6 && dP < 40) { n.tgt = [foe.g.position.x, foe.g.position.z]; n.sp = 5.2; n.act = 'run'; st.melee = true; continue; }
@@ -55378,7 +55526,7 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
         if (st.path && hyp(wp[0] - p.x, wp[1] - p.z) < 1.4 && st.pi < st.path.length) { st.pi++; wp = st.pi < st.path.length ? st.path[st.pi] : st.slot; }
       }
       n.tgt = [wp[0], wp[1]];
-      n.sp = dS > 30 ? 6.6 : dS > 12 ? 5.0 : 4.0;
+      n.sp = dS > 30 ? 6.6 : dS > 12 ? 5.0 : st.cvp ? 5.4 : 4.0;
       n.act = 'run';
       /* detección de trabado por desplazamiento en el tiempo (ventana de 2,5 s) */
       st.t += dt;
@@ -55920,6 +56068,8 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
     allyTick(dt);
     chgPost(dt);
     allyBay(dt);
+    drainQ(dt);
+    try { cmbPost(dt); } catch (eP) { if (!S.cwarn) { S.cwarn = 1; console.warn('x21 cmbPost', eP); } }
     var tn = performance.now();
     try { npcUpd11(dt); } catch (e) { if (!S.nwarn) { S.nwarn = 1; console.warn('x21 npcUpd11', e); } }
     mstat('npc', tn);

@@ -249,7 +249,7 @@
        · Se detiene a 4 m del final de la ruta (el avance de acto lo sigue disparando el jugador).
      --------------------------------------------------------------------------------------------- */
   var ACTK = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
-  S.adv = { on: false, ph: -1, path: null, cum: null, s: 0, x: 0, z: 0, hx: 0, hz: -1, waitT: 0, callT: 0, cfg: { lead: 30, spd: 2.3, spdFire: 0.7, fireR: 24 } };
+  S.adv = { on: false, ph: -1, path: null, cum: null, s: 0, x: 0, z: 0, hx: 0, hz: -1, waitT: 0, callT: 0, cfg: { lead: 30, spd: 2.3, spdFire: 1.1, fireR: 24 } };
   function advBuild(ph) {
     /* todas las variantes de ruta del acto, orientadas para terminar en el objetivo */
     var A = S.adv, V = VV(), Xo = X(), R = VARESK21.routes || {}, key = ACTK[ph], obj = V.obj ? [V.obj[0] - Xo, V.obj[1]] : null;
@@ -349,6 +349,100 @@
   }
   S.advTick = advTick;
 
+
+  /* ---------------------------------------------------------------------------------------------
+     COMBATE EN AVANCE · fuego y maniobra (estilo CoD1 / Gears)
+     Antes la orden de fuego se evaluaba cada ~1,5 s y fire30 descuenta su enfriamiento sólo cuando se
+     lo llama: un aliado tardaba decenas de segundos en disparar. Ahora:
+       · cada aliado elige un blanco con línea de tiro (≤90 m) cada 0,5 s y fire30 corre cada fotograma;
+       · en marcha dispara a media cadencia; parado o a cubierto, a cadencia completa;
+       · en contacto la escuadra se parte en dos binomios: uno salta a la cobertura siguiente y el otro
+         lo cubre agachado; se alternan cada 3,5-5 s. Nadie tira si el jugador está en la línea de fuego.
+     --------------------------------------------------------------------------------------------- */
+  S.cmb = { team: 0, t: 0, contact: false, thr: null, cfg: { range: 90, contactR: 60, moveFire: 0.5 }, ev: { shots: 0, bounds: 0, cover: 0 } };
+  function cmbPre(dt) {
+    var C = S.cmb, pp = P.g.position, A = S.adv, best = null, bd = C.cfg.contactR;
+    for (var i = 0; i < enemies.length; i++) {
+      var e = enemies[i]; if (!alive(e)) continue;
+      var d = Math.min(hyp(e.g.position.x - pp.x, e.g.position.z - pp.z), A && A.on ? hyp(e.g.position.x - A.x, e.g.position.z - A.z) : 1e9);
+      if (d < bd) { bd = d; best = e; }
+    }
+    var was = C.contact; C.contact = !!best;
+    if (best) C.thr = [best.g.position.x, best.g.position.z];
+    if (!C.contact) return;
+    C.t -= dt;
+    if (!was || C.t <= 0) {
+      C.team ^= 1; C.t = 3.5 + rnd() * 1.5; C.ev.bounds++;
+      var V = VV(); for (var k = 0; k < V.sq.length; k++) if (V.sq[k] && V.sq[k].s21) { V.sq[k].s21.slotT = 0; V.sq[k].s21.cvp = null; }
+    }
+  }
+  /* puesto en combate: el binomio que cubre se queda en una cobertura cercana; el que avanza busca
+     la cobertura más próxima a su puesto de formación */
+  var usedCv = [];
+  function cmbSlot(i, n, st, s0) {
+    var C = S.cmb; if (!C.contact || !C.thr || typeof cover33 !== 'function') { st.ow = false; return s0; }
+    var p = n.g.position, ow = (i % 2) !== C.team;
+    st.ow = ow;
+    if (!st.cvp) {
+      if (i === 0) usedCv.length = 0;
+      var c = ow ? cover33(p.x, p.z, C.thr[0], C.thr[1], usedCv, 6) : cover33(s0[0], s0[1], C.thr[0], C.thr[1], usedCv, 7);
+      st.cvp = c ? [c[0], c[1]] : (ow ? [p.x, p.z] : null);
+      if (c) { usedCv.push([c[0], c[1]]); S.cmb.ev.cover++; }
+    }
+    return st.cvp || s0;
+  }
+  function cmbPost(dt) {
+    var C = S.cmb, V = VV(), pp = P.g.position;
+    for (var i = 0; i < V.sq.length; i++) {
+      var n = V.sq[i]; if (!squadAlive(n)) continue;
+      var st = n.s21; if (!st || st.melee || (n.dive21 && n.dive21 > V.T)) continue;
+      if (n.role21 === 'medic' && n.healT > 0) continue;
+      armSquad(n);
+      var p = n.g.position;
+      st.tgT = (st.tgT || rnd() * 0.5) - dt;
+      if (st.tgT <= 0) {
+        st.tgT = 0.45 + rnd() * 0.2; st.tg = null;
+        var bd = n.role21 === 'mg' ? 110 : C.cfg.range;
+        for (var j = 0; j < enemies.length; j++) {
+          var e = enemies[j]; if (!alive(e)) continue;
+          var d = hyp(e.g.position.x - p.x, e.g.position.z - p.z);
+          if (d >= bd) continue;
+          if (typeof losClear === 'function' && !losClear(p.x, p.y + 1.35, p.z, e.g.position.x, e.g.position.y + 1.2, e.g.position.z)) continue;
+          bd = d; st.tg = e;
+        }
+      }
+      var t = st.tg; if (!alive(t)) { st.tg = null; continue; }
+      var q = t.g.position, dist = hyp(q.x - p.x, q.z - p.z);
+      if (typeof plf33 === 'function' && plf33(p, q)) continue;          /* el jugador está en la línea de fuego */
+      var mv = st.moving && n.tgt;
+      if (!mv) { n.f = Math.atan2(q.x - p.x, q.z - p.z); n.g.rotation.y = n.f; if (n.act !== 'crouch') n.act = st.ow || C.contact ? 'crouchaim' : 'aim'; }
+      if (n.rl > 0) continue;
+      var cd0 = n.cd;
+      try { fire30(n, t, dist, mv ? dt * C.cfg.moveFire : dt); } catch (er) { }
+      if (n.cd > (cd0 || 0) + 0.2) C.ev.shots++;
+    }
+  }
+  S.cmbPre = cmbPre; S.cmbPost = cmbPost;
+  /* cola de efectos diferidos (later13): fire30 resuelve cada bala ahí (trazadora, sonido e impacto).
+     Los niveles 13-18 la vacían en su fxNN; el XXI no la vaciaba nunca, así que los disparos de la
+     escuadra quedaban encolados sin efecto (y la cola crecía sin fin). */
+  function drainQ(dt) {
+    try {
+      if (typeof L13 === 'undefined' || !L13.tq || !L13.tq.length) return;
+      var q = L13.tq, due = [], keep = [];
+      for (var i = 0; i < q.length; i++) { q[i].t -= dt; (q[i].t <= 0 ? due : keep).push(q[i]); }
+      L13.tq = keep;
+      for (var j = 0; j < due.length; j++) { try { due[j].f(); } catch (e) { S.ev.qErr = (S.ev.qErr || 0) + 1; } }
+      S.ev.qRun = (S.ev.qRun || 0) + due.length;
+    } catch (e2) { }
+  }
+  /* armas de la escuadra: el sargento lleva pistola (se la desenfunda), subfusil y MG con cargador real */
+  function armSquad(n) {
+    if (n.wpn === 'p' && !n.pis) { try { if (typeof draw12 === 'function') draw12(n, true); } catch (e) { } if (!n.pis && n.rif) n.wpn = 'r'; }
+    if (n.mag == null || n.mag !== n.mag) { try { n.mag = (typeof MAG30 !== 'undefined' && MAG30[n.wpn]) || (n.wpn === 'lmg' ? 50 : n.wpn === 'smg' ? 32 : 5); } catch (e) { n.mag = 5; } }
+  }
+
+
   /* A* sobre blockedAt (celdas de 1,6 m, caja acotada, tope de expansiones) */
   function plan(x0, z0, x1, z1, rad) {
     var t0 = performance.now();
@@ -428,6 +522,7 @@
     var t0 = performance.now(), V = VV(), pp = P.g.position;
     heading(dt);
     try { advTick(dt); } catch (eA) { S.adv.on = false; }
+    try { cmbPre(dt); } catch (eC) { S.cmb.contact = false; }
     var sq = V.sq, i, n, st, planned = 0;
     for (i = 0; i < sq.length; i++) {
       n = sq[i];
@@ -442,10 +537,10 @@
         st.slotT = 0.7;
         var s0 = slotOf(i);
         if (blocked(s0[0], s0[1], 0.6)) { var fs = freeSpot(s0[0], s0[1], 8, function (x, z) { return true; }); if (fs) s0 = fs; }
-        st.slot = s0;
+        st.slot = cmbSlot(i, n, st, s0);
       }
       var dS = hyp(st.slot[0] - p.x, st.slot[1] - p.z), dP = hyp(pp.x - p.x, pp.z - p.z);
-      st.moving = st.moving ? dS > 2.2 : dS > S.cfg.leash;
+      st.moving = st.moving ? dS > (st.cvp ? 0.9 : 2.2) : dS > (st.cvp ? 1.6 : S.cfg.leash);
       /* cuerpo a cuerpo: si hay un enemigo a ≤6 m se acerca a rematarlo con la bayoneta */
       var foe = st.foe && alive(st.foe) ? st.foe : null, fd = foe ? hyp(foe.g.position.x - p.x, foe.g.position.z - p.z) : 1e9;
       if (foe && fd < 6 && fd > 1.6 && dP < 40) { n.tgt = [foe.g.position.x, foe.g.position.z]; n.sp = 5.2; n.act = 'run'; st.melee = true; continue; }
@@ -465,7 +560,7 @@
         if (st.path && hyp(wp[0] - p.x, wp[1] - p.z) < 1.4 && st.pi < st.path.length) { st.pi++; wp = st.pi < st.path.length ? st.path[st.pi] : st.slot; }
       }
       n.tgt = [wp[0], wp[1]];
-      n.sp = dS > 30 ? 6.6 : dS > 12 ? 5.0 : 4.0;
+      n.sp = dS > 30 ? 6.6 : dS > 12 ? 5.0 : st.cvp ? 5.4 : 4.0;
       n.act = 'run';
       /* detección de trabado por desplazamiento en el tiempo (ventana de 2,5 s) */
       st.t += dt;
@@ -1007,6 +1102,8 @@
     allyTick(dt);
     chgPost(dt);
     allyBay(dt);
+    drainQ(dt);
+    try { cmbPost(dt); } catch (eP) { if (!S.cwarn) { S.cwarn = 1; console.warn('x21 cmbPost', eP); } }
     var tn = performance.now();
     try { npcUpd11(dt); } catch (e) { if (!S.nwarn) { S.nwarn = 1; console.warn('x21 npcUpd11', e); } }
     mstat('npc', tn);
