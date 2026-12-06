@@ -70,6 +70,12 @@ registro de los generadores procedurales existentes.
 | Inspector DOM | ui | Panel de seis pestañas | `iron-v1-demo/ai/debug/inspector.js` |
 | Panel v40 | ui | Panel Aethrion integrado en el juego | `v40/src/aethrion_v40.js` |
 
+## Modelos GLB de terceros
+
+| Nombre | Categoría | Formato | Ubicación | Sistema que lo usa | Polígonos | Estado | Dependencias | Observaciones |
+|---|---|---|---|---|---|---|---|---|
+| Revólver Nagant M1895 (low-poly) | Arma | GLB 2.0 · 600 KB · con esqueleto, sin texturas ni animaciones | `assets_graphics/weapons/nagant_m1895_lowpoly.glb` | `ifd/src/nagant_glb.js` (demo Iron Front): primera persona (rig de revólveres v32) y tercera persona (manos del jugador) | 3806 triángulos · 8 materiales | Se hornea al cargar en 5 piezas (cuerpo, tambor, martillo, portezuela, gatillo) | `THREE.GLTFLoader` (ya incluido) | **Crédito obligatorio (CC BY 4.0):** «Low-Poly Nagant M1895» de TastyTony — https://sketchfab.com/3d-models/low-poly-nagant-m1895-313bf41dc9db44298f3473c2b7865052 |
+
 ## Un recurso nuevo: cómo registrarlo
 
 1. Colócalo en la subcarpeta que corresponda (`characters`, `weapons`, `vehicles`…).
