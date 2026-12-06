@@ -55347,7 +55347,9 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
   var usedCv = [];
   function cmbSlot(i, n, st, s0) {
     var C = S.cmb; if (!C.contact || !C.thr || typeof cover33 !== 'function') { st.ow = false; return s0; }
-    var p = n.g.position, ow = (i % 2) !== C.team;
+    var p = n.g.position, ow = (i % 2) !== C.team, pp = P.g.position;
+    /* si el jugador ya se fue lejos, nadie se queda clavado en una cobertura: se sigue la formación */
+    if (hyp(pp.x - p.x, pp.z - p.z) > 28 || hyp(pp.x - s0[0], pp.z - s0[1]) > 28) { st.ow = false; st.cvp = null; return s0; }
     st.ow = ow;
     if (!st.cvp) {
       if (i === 0) usedCv.length = 0;
