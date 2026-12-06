@@ -19,6 +19,7 @@ también el archivo correspondiente de acá.
 | [`09-sonido.md`](09-sonido.md) | I · Sonido | Muestras, mezcla, ambiente, voces |
 | [`10-hud-android.md`](10-hud-android.md) | J · HUD y controles Android | Doble pulgar, arrastre, ajustes |
 | [`11-qa-limpieza.md`](11-qa-limpieza.md) | K · QA y limpieza | Congelados, flotantes, atascos, regresión |
+| [`aethrion-auce-black-sky.md`](aethrion-auce-black-sky.md) | AUCE · Black Sky Director | Modo Battle Royale PvPvE «Operation Black Sky» (fusión de G + F + lore); memoria en `docs/BLACK_SKY_BIBLIA.md` |
 
 ## Cómo usarlos
 

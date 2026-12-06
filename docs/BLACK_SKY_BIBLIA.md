@@ -1,0 +1,88 @@
+# AETHRION · OPERATION BLACK SKY — Biblia del modo
+
+Memoria permanente del modo. AUCE (`.claude/agents/aethrion-auce-black-sky.md`) la lee
+antes de cada fase y actualiza **Estado** al terminar.
+
+## 1. Decisiones confirmadas por el usuario
+| Tema | Decisión |
+|---|---|
+| Red | Bots locales; arquitectura separada (autoridad / simulación) lista para servidor futuro. Nunca presentarlo como online. |
+| Participantes | **Bots individuales** (todos contra todos, estilo PUBG). Escuadras de 1-3 quedan para el futuro online. |
+| Cantidad | Configurable **hasta 30**, **16 por defecto**. |
+| Aspecto de bots | Al azar entre **todos** los modelos de soldado del juego (Veyrn, marina de Veyrn, Volskaya, Eisenmark, tropas de otros niveles), con casco/equipo/cara variables. |
+| Victoria | **Último en pie**, o **extracción** en puntos de difícil acceso (el camión del muelle y otros), custodiados por escuadras enemigas y mini bosses. |
+| Duración | ~**18 minutos**. |
+| Mapa | Mapa del nivel XXI (Varesk). No reemplazarlo. |
+| Inserción | Zepelín de la misión XXI; salto manual o expulsión automática; caída libre y paracaídas. |
+| Criaturas | Usar y **mejorar** orcos y trasgos existentes, mezclados con dos arquetipos nuevos propios (inspirados en criaturas de corrupción subterránea, sin copiar). |
+| Vehículos | **Tranvía eléctrico blindado** con varios recorridos (en lugar de tren); **caballos** montables en algunos lugares. |
+| Botín | Equilibrado: cofres, munición, armas, medicina, blindaje; calidades Común → Militar → Superior → Excepcional → Reliquia. |
+| Calidad | Versión final AAA, sin maquetas; entregas por bloques probables en el Moto G84. |
+| Agentes | AUCE solo para fases pesadas; el resto lo hace el coordinador directamente. |
+
+## 2. Lore
+- **Varesk, la noche siguiente a la evacuación.** Al ponerse la luna Ámbar se abrió
+  sobre el puerto **La Fractura**: una grieta en el cielo que escupe ceniza violácea,
+  interfiere la radio y corrompe a hombres y criaturas.
+- Desertores, saqueadores y soldados perdidos de todos los bandos entran a la ciudad
+  por lo que quedó: arsenales, **ámbar lunar** (fragmentos caídos de la Fractura,
+  material de las armas Reliquia) y los transportes de extracción.
+- El zepelín de la misión XXI es ahora un **transporte mercenario** que suelta a los
+  combatientes sobre Varesk y sigue orbitando (resurgimiento en paracaídas).
+- Nadie es aliado de nadie.
+
+### Amenazas (capa biológica)
+- **Engendros de la Fractura**
+  - *Rastreros*: bajos, anchos, armadura de chatarra, ballesta; salen de alcantarillas y túneles.
+  - *Brutos*: altos, encorvados, hacha y escudo de puerta arrancada.
+  - *Orcos de guerra corrompidos*: orcos/trasgos existentes (`spawnE` v16) mejorados con venas negras, ojos brillantes y ceniza.
+  - Cuanto más se cierra la Fractura, más engendros nacen en su borde.
+- **Dracos**: ceniciento (rápido), acorazado (lento, territorial), explorador (alerta a otros). Nidos, retirada herido, atacan a cualquiera.
+- **Mini bosses**: el Domador de Dracos (con dos dracos), el Carnicero de las Ruinas, el Vigía del Subsuelo (túnel de la estación), el Capitán Desertor (guardia pesada con máscara antigás).
+- **Bandas**: con jefe, ocupan sectores (bastión en Almacenes, guarida en el túnel de la estación).
+
+### Capa militar
+Bots, armas, zepelín, tranvía blindado, caballos, suministros aéreos, estaciones de radio, resurgimiento.
+Las dos capas interactúan: el ruido de un combate atrae engendros y terceros.
+
+## 3. Ambiente (dirección de arte y sonido)
+- **Jin-Roh**: paleta desaturada, llovizna, niebla baja, faroles de luz anaranjada, charcos; megáfonos con avisos de toque de queda distorsionados; guardia pesada con máscara antigás (inspiración de tono, no copia).
+- **PUBG**: silencio tenso; disparos lejanos con dirección y eco; densidad de botín por zona (Fortaleza, Estación, Aduana = alto; Pescadores = mucho y bajo).
+- **Corrupción / Fractura**: ceniza violácea, venas negras, distorsión, estática en la radio.
+- **Mordheim**: ciudad maldita, bandas con jefe, ámbar lunar que brilla y atrae engendros.
+- **Interfaz diegética de 1922**: brújula de latón, mapa de papel, placa de identificación, radio con estática.
+
+## 4. Reglas de partida (valores iniciales, ajustables)
+- Duración ~18 min; La Fractura en 5-6 fases (espera → cierre), daño creciente fuera.
+- Resurgimiento: activo en las primeras fases (reaparición en paracaídas desde el zepelín; las estaciones de radio la adelantan); la placa queda en el suelo; desactivado en la última fase.
+- Extracción: 2-3 puntos de difícil acceso (camión del Último Muelle + otros), se abren a mitad de partida, con guardia y mini boss.
+
+## 5. Arquitectura
+- Código del modo: `bs/src/*.js`; build: `bs/tools/build_bs.py` → `Aethrion_Black_Sky.html`
+  (sobre la base de la versión XXI-only: `v51/tools/build_xxi.py`).
+- Módulos previstos: `bs_match` (MatchManager + BattleRoyaleManager), `bs_zep` (ZeppelinDeployment),
+  `bs_zone` (La Fractura), `bs_loot` (Loot + inventario), `bs_bots` (bots individuales),
+  `bs_res` (Resurgence), `bs_pve` (engendros, bandas, dracos), `bs_boss` (mini bosses),
+  `bs_events` (eventos dinámicos), `bs_tram` (tranvía blindado), `bs_horse` (caballos),
+  `bs_hud` (interfaz diegética), `bs_auth` (funciones puras de autoridad para un servidor futuro).
+- Arnés de pruebas: `node <scratchpad>/t/run.js <html> <steps.js> <outdir>` (Playwright,
+  pasos `{eval, wait, shot}`); en modo sin dibujo `__drive(n)` corre `update(1/60)`.
+  Ejemplos en `<scratchpad>/w21c/` y `<scratchpad>/w21/reg.js` (regresión de niveles).
+
+## 6. Plan por fases
+0. Base: botón «Operation Black Sky» en el menú, build propio, agente AUCE y biblia.
+1. Embarque en el zepelín, salto (manual/automático), caída libre, paracaídas, aterrizaje.
+2. Bots individuales (16 por defecto, hasta 30) con aspecto al azar, saqueo, desplazamiento y combate; victoria por último en pie; estadísticas.
+3. La Fractura (fases, daño, ceniza, distorsión, radio).
+4. Botín e inventario con calidades; cofres, armas, munición, medicina, blindaje.
+5. Resurgimiento (placas, estaciones de radio, reaparición en paracaídas, límites).
+6. Engendros de la Fractura y dracos (IA y modelos nuevos/mejorados).
+7. Mini bosses y extracción custodiada.
+8. Tranvía eléctrico blindado con recorridos, caballos, eventos dinámicos.
+9. Interfaz diegética y ambiente (Jin-Roh).
+10. Rendimiento en Moto G84, QA y balance.
+
+## 7. Estado
+| Fase | Estado | Notas |
+|---|---|---|
+| 0 | en curso | agente y biblia creados |
