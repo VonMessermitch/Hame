@@ -85,4 +85,11 @@ Las dos capas interactúan: el ruido de un combate atrae engendros y terceros.
 ## 7. Estado
 | Fase | Estado | Notas |
 |---|---|---|
-| 0 | en curso | agente y biblia creados |
+| 0 | hecha | `bs/tools/build_bs.py` -> `Aethrion_Black_Sky.html`; botón «OPERATION BLACK SKY» en el menú + pantalla de preparación (bots 1-30, 16 por defecto; dificultad). Modo `VARESK21.start({mode:'bs'})`: mapa XXI sin misión (sin actos, vallas, escuadra, enemigos guionados ni diálogos); cielo, zepelín y dragón vivos; `X21IA` inactiva. Misión normal intacta (`selfTest()` OK, niveles 1-21 sin PAGEERROR). |
+| 1 | hecha | Embarque en el zepelín (cubierta, soldados en espera, sonido de motor/viento, vibración), ruta recta con dirección al azar dibujada en minimapa/mapa con distancia restante, salto manual (ESPACIO/E/botón SALTAR) o expulsión automática al final, caída libre con altímetro, paracaídas manual/automático (100 m), aterrizaje sin teletransporte con cámara animada. Bots saltan repartidos por la ruta hacia POIs ponderados. |
+| 2 | hecha | Todos contra todos (bots individuales, uniformes al azar de todos los modelos), IA por niveles (<75 m, <180 m, resto), botín mínimo (cofres/cajas/bolsas en los puntos `VARESK21.br`), contador de vivos, parte de bajas, pantalla de resultado, espectador del asesino, victoria, limpieza al volver al menú. Cerco que se cierra (daño fuera de la zona) y rastreo tardío para garantizar final. Autoridad pura en `bs/src/bs_auth.js`. |
+| 3 | pendiente | criaturas, tranvía, caballos, extracción |
+| 4 | pendiente | calidades, inventario completo, blindaje, ámbar; estructuras de datos ya previstas en `bs_auth.js`/`bs_loot.js` |
+
+Decisión de inicio (fase 2): se aterriza **sólo con sable de abordaje**; fusil, subfusil, pistola, escopeta y ametralladora ligera, munición y vendas están en cofres/cajas.
+Pruebas (headless): 16 bots y 30 bots, todos saltan y aterrizan fuera de colisiones, 14-29 bajas entre bots, partida termina con ganador en 340-630 s simulados; ~0.2-0.3 ms por cuadro (lógica nueva, media). Sin fugas tras 3 partidas (scene/obstB/enemigos/NPC/balas estables).

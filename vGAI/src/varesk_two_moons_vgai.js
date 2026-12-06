@@ -41,7 +41,7 @@
      ========================================================================== */
   var V = {
     version: 'V.GAI.1.0',
-    built: false, on: false, ph: 0, cpPh: 0, st: 0,
+    built: false, on: false, mode: '', zepHold: false, bsGround: false, cullLim: 0, ph: 0, cpPh: 0, st: 0,
     T: 0, t0: 0, ev: {}, obj: null, ot: '',
     sq: [], all: [], works: [], q: [], mgs: [], secs: [],
     kills: 0, lost: 0, saved: 0, vk: 0,
@@ -3343,6 +3343,7 @@
     var cp = cam.position;
     /* culling por sector */
     var lim = (typeof G !== 'undefined' && +G.detail === 0) ? 190 : 260;
+    if (V.cullLim) lim = V.cullLim;   /* Black Sky: más alcance mientras se cae desde el zepelín */
     for (var i = 0; i < V.cull.length; i++) {
       var c = V.cull[i];
       c.m.visible = Math.hypot(c.c.x - cp.x, c.c.z - cp.z) - c.r < lim;
@@ -3387,7 +3388,7 @@
       L.m.rotation.y = L.ry + Math.sin(L.t * L.sp * 0.7) * 0.3;
     }
     /* zepelín en deriva lenta (o guion de la estación) */
-    if (V.zep && V.zep.g && !zepUpd21(dt)) {
+    if (V.zep && V.zep.g && !V.zepHold && !zepUpd21(dt)) {
       var z = V.zep;
       z.t += dt * 0.04;
       z.g.position.set(X21 + 200 + Math.sin(z.t) * 140, 96 + Math.sin(z.t * 1.7) * 2.4, -330 - Math.cos(z.t) * 150);
@@ -5423,7 +5424,12 @@
   /* ==========================================================================
      15. ARRANQUE
      ========================================================================== */
-  function startLevel21() {
+  /* opts.mode === 'bs' (Aethrion · Operation Black Sky): construye el mapa y el cielo, pero SIN misión
+     (sin actos, vallas, escuadra, enemigos de guion ni diálogos). La misión normal no cambia (opts undefined). */
+  function startLevel21(opts) {
+    var BS = !!(opts && opts.mode === 'bs');
+    V.mode = BS ? 'bs' : '';
+    V.zepHold = false; V.bsGround = false;
     if (typeof level !== 'undefined') level = 21;
     buildVaresk21();
     try { if (typeof clearStage === 'function') clearStage(); } catch (e) { }
@@ -5436,7 +5442,7 @@
       if (typeof searchSet === 'function') searchSet(false);
     } catch (e2) { }
 
-    V.on = true;
+    V.on = !BS;
     V.kills = 0; V.lost = 0; V.saved = 0; V.vk = 0; V.gk = 0;
     V.mgDown = 0; V.radioDone = 0; V.pzfUsed = 0; V.tankDown = 0;
     V.mortarUsed = 0; V.mortarCd = 0; V.ending = false; V.endT = 0;
@@ -5445,8 +5451,9 @@
     V.t0 = typeof time !== 'undefined' ? time : 0;
     V.builtAt = V.t0;
 
-    if (!V.w0 && typeof P !== 'undefined' && P && P.weapons) V.w0 = JSON.parse(JSON.stringify(P.weapons));
+    if (!V.w0 && typeof P !== 'undefined' && P && P.weapons && !BS) V.w0 = JSON.parse(JSON.stringify(P.weapons));
     try {
+      if (BS) throw 0;   /* Black Sky equipa por su cuenta */
       if (typeof refill === 'function') refill(0);
       if (P && P.weapons) {
         Object.assign(P.weapons.rifle, { mag: 5, max: 5, reserve: 45, cd: 0.52, dmg: 46, reload: 2.1, fov: 4, n: 'Fusil Veyrn V98' });
@@ -5469,6 +5476,15 @@
     try { if (typeof fbInit12 === 'function') fbInit12(); } catch (e10) { }
     try { var fd = document.getElementById('fade12'); if (fd) fd.style.opacity = 0; } catch (e11) { }
 
+    if (BS) {
+      /* sin misión: todas las vallas abiertas, sin escuadra ni acto */
+      V.sq = []; V.all = [];
+      try { clearField21(); beatsReset21(); applyGates21(99); } catch (eB) { }
+      try { if (typeof ambStart === 'function') ambStart(); } catch (eB2) { }
+      try { if (typeof DOORS_VGAI !== 'undefined' && window.DOORS_VGAI.ensureDoorsForLevel) window.DOORS_VGAI.ensureDoorsForLevel(21); } catch (eB3) { }
+      try { document.title = 'AETHRION 1922 · Operation Black Sky'; } catch (eB4) { }
+      return;
+    }
     /* escuadra y acto */
     var cpSel = document.getElementById('cp21');
     var cp = cpSel ? +cpSel.value : 0;
@@ -5558,6 +5574,13 @@
           atmos21(Math.min(dt, 0.05));
           if (V.ending) { for (var tq = V.tw.length - 1; tq >= 0; tq--) { var tw = V.tw[tq]; tw.t += dt; var tk = Math.min(1, tw.t / tw.d); try { tw.f(tk); } catch (e9) { } if (tk >= 1) { V.tw.splice(tq, 1); if (tw.done) { try { tw.done(); } catch (e8) { } } } } }
           endCine21(dt);
+          return;
+        }
+        if (V.mode === 'bs') {
+          /* Black Sky: sólo el mapa vivo (cielo, fuegos, zepelín, dragón); la lógica del modo vive en bs/src */
+          if (V.bsGround && P && P.g) landClamp21(P.g.position);
+          V.T += dt;
+          atmos21(dt);
           return;
         }
         var t0 = performance.now();
@@ -5672,7 +5695,7 @@
       var _rp = window.respawnP;
       window.respawnP = function () {
         _rp.apply(this, arguments);
-        if (level === 21) load21(V.cpPh || 0, true);
+        if (level === 21 && V.mode !== 'bs') load21(V.cpPh || 0, true);
       };
       window.__v21hk.respawnP = 1;
     }
@@ -5782,7 +5805,7 @@
   }
 
   function leave21() {
-    V.on = false;
+    V.on = false; V.mode = ''; V.zepHold = false; V.bsGround = false;
     clearMarkers21();
     try { if (V.stars) V.stars.g.visible = false; glowKill21(); fade21(0, 0.01); } catch (e0) { }
     try {
@@ -6107,6 +6130,7 @@
     registerPieces: registerPieces21,
     inst: inst21,
     get br() { return brData21(); },
+    landOK: landOK21, landClamp: landClamp21, coastZ: coastZ21, zep: zep21,
     buildings: BLD21,
     map: { roads: ROADS21 }
   };
