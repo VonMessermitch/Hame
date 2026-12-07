@@ -60,6 +60,8 @@ Ej.: 256 u ≈ 6,5 m · 768 u ≈ 19,5 m · 1280 u ≈ 32,5 m · 2048 u ≈ 52 m
 | 22 | Movimiento de bots → aliados | `REF_07_adiciones_revision.md` | no leído |
 | 23 | **Exportar mapa/mecánicas a MoHAA** | `REF_08_exportar_a_mohaa.md` | formato `.map` y parámetros verificados; el resto es diseño |
 
+`REF_09_tokovsky_mejoras.md`: qué ítems aplicar al campamento Tokovsky (misión 21) y por qué es el mejor piloto de exportación.
+
 `REF_07` contiene además la **revisión de los 15 ítems contra Aethrion** (qué tiene y qué le falta).
 
 «Leído = solo estructura / no leído» significa que **antes de implementar hay que leer el código original** de ese ítem.
