@@ -3536,6 +3536,15 @@
   /* ==========================================================================
      10. CONSTRUCCIÓN GLOBAL
      ========================================================================== */
+  /* extensiones (capítulo 21/1 y siguientes): módulos externos que se enganchan a la construcción,
+     a la carga de actos y al bucle. Sin extensiones registradas no cambia nada. */
+  var EXT21 = [];
+  function ext21(fn, a, b) {
+    for (var i = 0; i < EXT21.length; i++) {
+      var e = EXT21[i];
+      if (e && typeof e[fn] === 'function') { try { e[fn](a, b); } catch (er) { if (window.console) console.warn('[VARESK21 ext]', e.id || i, fn, er); } }
+    }
+  }
   function buildVaresk21() {
     if (V.built) return;
     V.built = true;
@@ -3557,6 +3566,7 @@
     frame21('s7', secEvac21);
     hills21();
     props21();
+    ext21('build');
     coverPass21();
     BUILD21 = false;
     if (V.truck) V.truck.rotation.set(0, 0.06 + Math.PI, 0);
@@ -4977,6 +4987,10 @@
   }
 
   function load21(ph, isCheckpoint) {
+    load21b(ph, isCheckpoint);
+    ext21('load', V.ph, isCheckpoint);
+  }
+  function load21b(ph, isCheckpoint) {
     ph = Math.max(0, Math.min(AT21.length - 1, ph | 0));
     V.ph = ph;
     V.cpPh = ph;
@@ -5645,6 +5659,7 @@
         shellTick21(dt);
         checkpointLogic21(dt);
         advanceCheck21(dt);
+        ext21('tick', dt, pp);
         directTick21(dt);
         glowTick21(dt);
         try {
@@ -5850,6 +5865,7 @@
   }
 
   function leave21() {
+    ext21('leave');
     V.on = false; V.mode = ''; V.zepHold = false; V.bsGround = false;
     clearMarkers21();
     try { if (V.stars) V.stars.g.visible = false; glowKill21(); fade21(0, 0.01); } catch (e0) { }
@@ -6177,7 +6193,21 @@
     get br() { return brData21(); },
     landOK: landOK21, landClamp: landClamp21, coastZ: coastZ21, zep: zep21,
     buildings: BLD21,
-    map: { roads: ROADS21 }
+    map: { roads: ROADS21 },
+    /* extensiones: VARESK21.ext({ id, build(), load(ph, cp), tick(dt, pp), leave() }) */
+    ext: function (o) { if (o && EXT21.indexOf(o) < 0) EXT21.push(o); return o; },
+    /* utillaje de construcción para extensiones (coords locales del mapa, x sin X21) */
+    kit: {
+      sec: function (id) { SEC21 = id; }, mt: mt21, bx: bx21, cy: cy21, ge: ge21, bm: bm21, ob: ob21, cv: cv21, kit: kit21, rn: rn21,
+      landOK: landOK21, coastZ: coastZ21, segD: segD21, vfl: vfl21, roads: ROADS21, streets1: W1_STREETS, plaza: PLZ21, canal: CANAL21,
+      tf: tf21, routeList: routeList21, freeSpot: freeSpot21,
+      crate: crate21, drum: drum21, sacks: sacks21, pallet: pallet21, handcart: handcart21, bicycle: bicycle21, net: net21,
+      sandbag: sandbag21, crater: crater21, puddle: puddle21, wire: wire21, barbed: barbed21, tram: tram21, wagon: wagon21,
+      crane: crane21, boat: boat21, lamp: lamp21, bench: bench21, poster: poster21, sign: sign21, signPost: signPost21,
+      planks: barrelsAndPlanks21, hollow: hollow21, hs: hs21, fueltank: fueltank21,
+      say: saySq, radio: radio21, sfx: sfx21, dust: dust21, marker: marker21, obj: obj21,
+      seaY: SEA_Y, piers: PIERS21, coast: COAST21
+    }
   };
   window.VARESK21 = api;
   window.startLevel21 = startLevel21;
