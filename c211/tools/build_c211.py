@@ -7,7 +7,7 @@ import importlib.util, sys, tempfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("bx", ROOT/"v51"/"tools"/"build_xxi.py"); bx = importlib.util.module_from_spec(spec); spec.loader.exec_module(bx)
-MODS = ["c211_datos.js", "c211_ciudad.js", "c211_vida.js", "c211_sonido.js"]
+MODS = ["c211_datos.js", "c211_ciudad.js", "c211_vida.js", "c211_sonido.js", "c211_fase2.js"]
 TITLE = r"""
 (function(){const f=()=>{try{document.title='Aethrion · Capítulo 21/1 · Varesk sitiada';const t2=document.querySelector('#codL .t2');if(t2)t2.textContent='CAPÍTULO 21/1 · VARESK SITIADA · FASE I';
  document.querySelectorAll('#cmList [data-vs51]').forEach(e=>{for(const n of e.querySelectorAll('*'))if(n.children.length===0&&/\bXXI\b/.test(n.textContent))n.textContent=n.textContent.replace(/\bNivel XXI\b|\bXXI\b/,'Capítulo 21/1')})}catch(e){}};

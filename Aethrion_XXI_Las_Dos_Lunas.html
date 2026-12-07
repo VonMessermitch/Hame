@@ -35393,6 +35393,12 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
     ob21(x, z, r, r, h * 0.9);
     cv21(x + r * 0.8, z, r * 0.8);
   }
+  /* líneas extra del informe final que aporten las extensiones (decisiones de la campaña, etc.) */
+  function extHtml21() {
+    var h = '';
+    for (var i = 0; i < EXT21.length; i++) { try { if (EXT21[i].endHtml) h += EXT21[i].endHtml() || ''; } catch (e) { } }
+    return h;
+  }
   function zep21() {
     var g = new T.Group(), q = PB();
     /* casco */
@@ -36194,6 +36200,8 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
     for (var v = cv0; v < covers.length; v++) { var cp = T2(covers[v].x - X21, covers[v].z); covers[v].x = X21 + cp[0]; covers[v].z = cp[1]; }
     for (var bl = bl0; bl < BLD21.length; bl++) {
       var be = BLD21[bl], bp = T2(be.x, be.z); be.x = bp[0]; be.z = bp[1]; be.rot = f.rot;
+      /* el punto de la puerta y su normal viajan con el edificio (si no, la escuadra buscaba la puerta en el sitio viejo) */
+      if (be.dp) { var dq = T2(be.dp[0], be.dp[1]), d0 = T2(0, 0), d1 = T2(be.dn[0], be.dn[1]); be.dp = [dq[0], dq[1]]; be.dn = [Math.round(d1[0] - d0[0]), Math.round(d1[1] - d0[1])]; }
       if (odd) { var tw = be.w; be.w = be.d; be.d = tw; }
       (be.loot || []).forEach(function (lp) { var q2 = T2(lp[0], lp[2]); lp[0] = +q2[0].toFixed(1); lp[2] = +q2[1].toFixed(1); });
     }
@@ -38944,7 +38952,7 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
         '• Compañeros perdidos: <b>' + st.lost + '</b> · reanimados: <b>' + st.saved + '</b><br>' +
         '• Blindado neutralizado: <b>' + (st.tankDown || !st.tank || !st.tank.alive ? 'Sí' : 'No') + '</b><br>' +
         '• Apoyo de morteros: <b>' + st.mortarAsk + ' de ' + st.mortarMax + ' pedidos</b><br>' +
-        '• Tiempo de operación: <b>' + mins + ' min</b><br><br>' +
+        '• Tiempo de operación: <b>' + mins + ' min</b><br>' + extHtml21() + '<br>' +
         '<i>«El camión acelera por el muelle. Las dos lunas siguen sobre Varesk, y el puerto sigue cercado por Eisenmark y Volskaya, pero la columna de Veyrn llegó al muelle.»</i><br><br>' +
         '<b style="font-size:20px;color:#e0b050">PUNTUACIÓN: ' + (typeof score !== 'undefined' ? score : 0) + '</b>';
     }
@@ -39789,6 +39797,8 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
       crane: crane21, boat: boat21, lamp: lamp21, bench: bench21, poster: poster21, sign: sign21, signPost: signPost21,
       planks: barrelsAndPlanks21, hollow: hollow21, hs: hs21, fueltank: fueltank21,
       say: saySq, radio: radio21, sfx: sfx21, dust: dust21, marker: marker21, obj: obj21,
+      /* Fase II (acontecimientos y objetivos secundarios): combate y apoyo reales del nivel */
+      spFoe: spFoe21, foes: foes21, blast: blast21, shell: shell21, nearestFoe: nearestFoe21, losOk: losOk, V: V, at: at21,
       seaY: SEA_Y, piers: PIERS21, coast: COAST21
     }
   };

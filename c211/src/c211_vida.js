@@ -94,6 +94,18 @@
     kneelWork: function (n, t) { var w = Math.max(0, Math.sin(t * 5)) * 0.25; return { Y: -0.38, L1: -1.5, K1: 1.55, L2: 0.15, K2: 1.6, AR: -1.25 + w, AL: -1.2 + w * 0.6, ER: -0.45, EL: -0.45, BX: 0.5, HX: 0.45 }; },
     lie: function (n, t) { return { RX: -1.5708, Y: 0.14, AR: 0.15, AL: 0.15, ER: -0.2, EL: -0.25 + Math.sin(t * 0.5) * 0.05, HY: 0.3 }; },
     guard: function (n, t) { return { AR: -0.9, ER: -0.8, AL: -1.0, EL: -0.9, ALY: -0.45, ARY: 0.1, HY: Math.sin(t * 0.35) * 0.4 }; },
+    /* Fase II: soldados y personajes de los acontecimientos */
+    aim: function (n, t) { return { AR: -1.45, ER: -0.15, AL: -1.5, EL: -0.55, ALY: -0.55, ARY: 0.05, BX: 0.06, HX: 0.05, HY: 0 }; },
+    crouchAim: function (n, t) { return { Y: -0.34, L1: -1.3, L2: -1.25, K1: 2.0, K2: 2.05, BX: 0.2, AR: -1.4, ER: -0.2, AL: -1.45, EL: -0.6, ALY: -0.55 }; },
+    crouchRifle: function (n, t) { return { Y: -0.34, L1: -1.3, L2: -1.25, K1: 2.0, K2: 2.05, BX: 0.45, AR: -0.9, ER: -0.8, AL: -1.0, EL: -0.9, ALY: -0.45, HX: 0.3, HY: Math.sin(t * 0.9) * 0.2 }; },
+    prone: function (n, t) { return { RX: -1.5708, Y: 0.16, AR: -2.6, AL: -2.6, ER: -0.4, EL: -0.5, HX: -0.9 + Math.sin(t * 6) * 0.05 }; },
+    wave: function (n, t) { return { AR: -0.4, ER: -0.5, AL: -2.7 + Math.max(0, Math.sin(t * 4)) * 1.2, EL: -0.25, HY: Math.sin(t * 0.8) * 0.3 }; },
+    point: function (n, t) { return { AR: -0.3, ER: -0.4, AL: -1.6, EL: 0, ALY: -0.2, HY: 0 }; },
+    radio: function (n, t) { return { Y: -0.34, L1: -1.3, L2: -1.25, K1: 2.0, K2: 2.05, BX: 0.15, AR: -2.4, ER: -2.2, AL: -0.9, EL: -1.2, HX: 0.15, HY: -0.3 }; },
+    argue: function (n, t) { var s = Math.sin(t * 3.1 + n.k); return { AR: -0.6 - Math.max(0, s) * 0.9, ER: -0.9 + s * 0.3, AL: -0.4, EL: -0.8, BX: 0.08, HY: Math.sin(t * 0.7 + n.k) * 0.25, HX: 0.05 }; },
+    drink: function (n, t) { return { Y: -0.68, L1: -1.5, L2: -1.45, K1: 0.08, K2: 0.3, BX: -0.2, AR: -2.2, ER: -2.0, AL: -0.3, EL: -0.5, HX: -0.45 }; },
+    limp: function (n, t, sp) { var o = PZ.walk(n, t * 0.8, 1.2); o.AL = -0.9; o.EL = -1.4; o.BX = 0.2; o.K2 = 0.05; o.L2 *= 0.4; return o; },
+    run: function (n, t, sp) { var o = PZ.walk(n, t, 3.6); o.BX = 0.28; o.AR = -0.9; o.ER = -0.8; o.AL = -1.0; o.EL = -0.9; o.ALY = -0.45; return o; },
     clip: function (n, t) { return { AL: -0.9, EL: -1.2, AR: -0.3 + Math.sin(t * 1.3) * 0.1, ER: -0.9, HX: 0.2, HY: Math.sin(t * 0.4) * 0.3 }; }
   };
   var DEF = { L1: 0, L2: 0, K1: 0, K2: 0, AR: 0, AL: 0, ER: 0, EL: 0, ARY: 0, ALY: 0, BY: 0.8, BX: 0, HX: 0, HY: 0, Y: 0, RX: 0 };
@@ -462,6 +474,8 @@
       if (stretcherT) { stretcherT.g.visible = false; show(stretcherT.a, false); show(stretcherT.b, false); }
     }
   };
+  /* utilidades para la Fase II (acontecimientos): mismos cuerpos, poses y peligro que la vida civil */
+  C.lifeAPI = { body: body, placeN: placeN, anim: anim, show: show, talk: talk, danger: danger, hideSpot: hideSpot, PZ: PZ, kit: function () { return K; } };
   C.mods = C.mods || []; C.mods.push(MOD);
   C.lifeTest = function () {
     var sc = {}; for (var id in L.scenes) sc[id] = { made: L.scenes[id].made, on: L.scenes[id].on, n: L.scenes[id].n ? L.scenes[id].n.length : 0 };
