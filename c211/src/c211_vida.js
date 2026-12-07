@@ -49,8 +49,9 @@
     g.visible = false;
     scene.add(g);
     L.stats.bodies++;
-    var n = { g: g, u: u, t: rn() * 9, pose: 'idle', f: 0, x: 0, z: 0, y0: 0, sp: o.sp || 1.4, vis: false, sex: o.sex, old: !!o.old, load: o.load, k: 0 };
-    if (o.old) n.sp = 0.9;
+    var n = { g: g, u: u, t: rn() * 9, pose: 'idle', f: 0, x: 0, z: 0, y0: 0, sp: o.sp || (f ? 3.0 + rn() * 0.5 : 3.4 + rn() * 0.7), vis: false, sex: o.sex, old: !!o.old, load: o.load, k: 0 };
+    if (o.old) n.sp = 1.9 + rn() * 0.3;
+    if (o.load === 'case') n.sp *= 0.9;
     return n;
   }
 
@@ -65,6 +66,23 @@
       if (n.load === 'case') { o.AR = 0.05; o.ER = 0; }
       if (n.load === 'cane') { o.AR = -0.35 - Math.max(0, s) * 0.2; o.ER = -0.2; }
       if (n.load === 'rifle') { o.AR = -0.9; o.ER = -0.8; o.AL = -1.0; o.EL = -0.9; o.ALY = -0.45; }
+      return o;
+    },
+    /* huida: zancada larga, cadencia alta, torso hacia delante, brazos bombeando; quien carga va torcido hacia la valija */
+    flee: function (n, t, sp) {
+      if (n.old) {   /* anciano: paso corto y rápido, encorvado, bastón por delante */
+        var ph0 = t * 9.5, s0 = Math.sin(ph0);
+        return { L1: s0 * 0.45, L2: -s0 * 0.45, K1: Math.max(0, Math.sin(ph0 + 1.4)) * 0.7, K2: Math.max(0, Math.sin(ph0 + 4.54)) * 0.7,
+          AR: -0.55 - Math.max(0, s0) * 0.3, ER: -0.3, AL: s0 * 0.4 - 0.1, EL: -0.6, BX: 0.42, BY: 0.78 + Math.abs(Math.cos(ph0)) * 0.03, HX: -0.25, HY: n.lookB || 0 };
+      }
+      var ph = t * (8.5 + sp * 1.25), s = Math.sin(ph), a = 0.78 + Math.min(0.25, (sp - 3) * 0.12);
+      var o = { L1: s * a, L2: -s * a, K1: Math.max(0, Math.sin(ph + 1.3)) * a * 1.6, K2: Math.max(0, Math.sin(ph + 4.44)) * a * 1.6,
+        AR: -s * 0.85 - 0.25, AL: s * 0.85 - 0.25, ER: -1.35, EL: -1.35, BY: 0.8 + Math.abs(Math.cos(ph)) * 0.07,
+        BX: 0.3 + Math.abs(s) * 0.04, HX: -0.22, HY: n.lookB || 0 };
+      if (n.load === 'case') { o.AR = 0.12; o.ER = -0.05; o.ARY = 0; o.BX = 0.24; o.AL = s * 1.0 - 0.3; }
+      if (n.load === 'bundle') { o.AR = -0.9; o.AL = -0.9; o.ER = -1.6; o.EL = -1.6; }
+      if (n.child) { o.AR = -0.4 - s * 0.5; o.AL = -0.9 - s * 0.3; o.HX = -0.1; }
+      if (n.lookB) { o.BX *= 0.6; }
       return o;
     },
     carry: function (n, t, sp) { var o = PZ.walk(n, t, sp); o.AR = -0.42; o.AL = -0.42; o.ER = -0.2; o.EL = -0.2; o.BX = 0.08; return o; },
@@ -151,7 +169,7 @@
       var r = i % 8, sex = (r === 1 || r === 4 || r === 6) ? 'f' : 'm';
       var o = { sex: sex };
       if (r === 2) { o.old = true; o.load = 'cane'; o.scale = 0.92; }
-      else if (r === 5) { o.scale = 0.6 + rn() * 0.1; o.sp = 1.6; o.child = true; }
+      else if (r === 5) { o.scale = 0.6 + rn() * 0.1; o.sp = 3.1; o.child = true; }
       else o.load = pick(['case', 'case', 'bundle', 'none']);
       var b = body(o); b.child = !!o.child;
       L.pool.push(b);
@@ -170,14 +188,13 @@
     var gr = { P: P_, m: m, i: 1, s: 0, st: 'walk', calm: 0, sp: 9 };
     for (var j = 0; j < m.length; j++) {
       var b = m[j];
-      b.lat = ((j % 3) - 1) * 0.9 + (rn() - 0.5) * 0.3; b.lag = ((j / 3) | 0) * 1.6 + rn() * 0.6;
-      gr.sp = Math.min(gr.sp, b.sp);
-      var p0 = P_.pts[0];
-      placeN(b, p0[0] - b.lag, p0[1] + b.lat, 0, 'walk');
+      b.lat = ((j % 3) - 1) * 1.1 + (rn() - 0.5) * 0.6; b.lag = ((j / 3) | 0) * 1.8 + rn() * 1.2;
+      b.pi = 1; b.done = false; b.lookT = 2 + rn() * 5; b.lookB = 0; b.spk = 0.92 + rn() * 0.16;
+      var p0 = P_.pts[0], p1 = P_.pts[1], l0 = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1, u0 = (p1[0] - p0[0]) / l0, v0 = (p1[1] - p0[1]) / l0;
+      placeN(b, p0[0] - u0 * b.lag - v0 * b.lat, p0[1] - v0 * b.lag + u0 * b.lat, Math.atan2(u0, v0), 'flee');
       b.hide = null; show(b, true);
     }
-    gr.sp = Math.max(0.95, gr.sp) * (0.9 + rn() * 0.2);
-    L.groups.push(gr); P_.live = gr;
+        L.groups.push(gr); P_.live = gr;
     return gr;
   }
   function freeGroup(gr) {
@@ -200,32 +217,41 @@
   function groupTick(gr, dt, px, pz) {
     var P_ = gr.P, pts = P_.pts;
     gr.chk = (gr.chk || 0) - dt;
-    var lead = gr.m[0];
+    var lead = gr.m[0]; for (var q0 = 0; q0 < gr.m.length; q0++) if (!gr.m[q0].done) { lead = gr.m[q0]; break; }
     if (gr.chk <= 0) {
       gr.chk = 0.33;
       var dz = danger(lead.x, lead.z);
       if (dz) { gr.calm = 0; gr.dz = dz; if (gr.st === 'walk' || gr.st === 'regroup') { gr.st = 'hide'; gr.m.forEach(function (b) { b.hide = hideSpot(b.x, b.z); b.hold = 0; }); } }
       else if (gr.st === 'hide') { gr.calm += 0.33; if (gr.calm > 4.5) { gr.st = 'regroup'; } }
     }
-    var far = Math.hypot(lead.x - px, lead.z - pz);
+    var far = 1e9; gr.m.forEach(function (b) { if (!b.done) far = Math.min(far, Math.hypot(b.x - px, b.z - pz)); });
+    if (far > 1e8) far = Math.hypot(lead.x - px, lead.z - pz);
     var vis = far < (det() > 0 ? 75 : 55);
     for (var j = 0; j < gr.m.length; j++) {
       var b = gr.m[j];
       show(b, vis);
       if (gr.st === 'walk' || gr.st === 'regroup') {
-        var w = pts[Math.min(gr.i, pts.length - 1)], prev = pts[gr.i - 1] || pts[0];
+        /* cada uno sigue la ruta a su propia velocidad: la columna se estira, los rápidos tiran de los lentos */
+        if (b.done) { show(b, false); continue; }
+        var w = pts[b.pi], prev = pts[b.pi - 1];
         var L2 = Math.hypot(w[0] - prev[0], w[1] - prev[1]) || 1, ux = (w[0] - prev[0]) / L2, uz = (w[1] - prev[1]) / L2;
-        var tx = w[0] - ux * b.lag - uz * b.lat, tz = w[1] - uz * b.lag + ux * b.lat;
-        var ddx = tx - b.x, ddz = tz - b.z, dd = Math.hypot(ddx, ddz), sp = gr.st === 'regroup' ? gr.sp * 1.25 : gr.sp;
-        if (dd > 0.2) { var st = Math.min(dd, sp * dt); b.x += ddx / dd * st; b.z += ddz / dd * st; b.f = Math.atan2(ddx, ddz); b.pose = 'walk'; }
-        else b.pose = 'look';
+        var tx = w[0] - uz * b.lat, tz = w[1] + ux * b.lat;
+        var ddx = tx - b.x, ddz = tz - b.z, dd = Math.hypot(ddx, ddz);
+        var sp = b.sp * b.spk * (gr.st === 'regroup' ? 1.15 : 1) * (b.lookB ? 0.8 : 1);
+        if (dd < 1.4) { if (b.pi < pts.length - 1) b.pi++; else b.done = true; }
+        if (dd > 0.05) { var st = Math.min(dd, sp * dt); b.x += ddx / dd * st; b.z += ddz / dd * st; var fa = Math.atan2(ddx, ddz); b.f += ((((fa - b.f + Math.PI) % 6.2832) + 6.2832) % 6.2832 - Math.PI) * Math.min(1, dt * 8); }
+        b.pose = 'flee';
+        /* mirar por encima del hombro de vez en cuando (miedo a lo que viene detrás) */
+        b.lookT -= dt;
+        if (b.lookT <= 0) { if (b.lookB) { b.lookB = 0; b.lookT = 2.5 + rn() * 4; } else { b.lookB = (rn() < 0.5 ? -1 : 1) * (0.9 + rn() * 0.4); b.lookT = 0.5 + rn() * 0.4; } }
         b.y0 = K.vfl(b.x, b.z);
-        if (vis || j === 0) anim(b, dt, sp);
+        if (vis) anim(b, dt, sp);
       } else {   /* esconderse: correr al portal o a la cobertura más cercana y agacharse mirando a la pared */
+        if (b.done) continue;
         if (b.hide) {
           var hx = b.hide[0] + ((j % 3) - 1) * 0.7, hz = b.hide[1] + (((j / 3) | 0) - 0.5) * 0.7;
           var ex = hx - b.x, ez = hz - b.z, ed = Math.hypot(ex, ez);
-          if (ed > 0.35) { var s2 = Math.min(ed, 3.2 * dt); b.x += ex / ed * s2; b.z += ez / ed * s2; b.f = Math.atan2(ex, ez); b.pose = 'walk'; b.y0 = K.vfl(b.x, b.z); if (vis) anim(b, dt, 3.2); continue; }
+          if (ed > 0.35) { var hs = Math.max(2.4, b.sp * 1.1), s2 = Math.min(ed, hs * dt); b.x += ex / ed * s2; b.z += ez / ed * s2; b.f = Math.atan2(ex, ez); b.pose = 'flee'; b.lookB = 0; b.y0 = K.vfl(b.x, b.z); if (vis) anim(b, dt, hs); continue; }
         }
         b.pose = (gr.calm > 2 && !b.child) ? 'crouchLook' : 'cower';
         if (gr.dz && b.pose === 'crouchLook') b.f = Math.atan2(gr.dz.x - b.x, gr.dz.z - b.z);
@@ -238,15 +264,10 @@
       gr.rg = (gr.rg || 0) + dt;
       if (gr.rg > 3) { gr.st = 'walk'; gr.rg = 0; }
     }
-    if (gr.st === 'walk') {
-      var wp = pts[Math.min(gr.i, pts.length - 1)];
-      if (Math.hypot(lead.x - (wp[0] - 0), lead.z - wp[1]) < 1.8 + lead.lag) {
-        if (gr.i < pts.length - 1) gr.i++;
-        else {
-          var end = pts[pts.length - 1];
-          if (Math.hypot(end[0] - px, end[1] - pz) > 28 || far > 90) freeGroup(gr);   /* llegan: se pierden por la calle */
-        }
-      }
+    if (gr.st === 'walk' && gr.m.every(function (b) { return b.done; })) { freeGroup(gr); return; }   /* llegan: se pierden por la calle */
+    else if (gr.st === 'walk') {   /* el último que llega al final con el jugador mirando: desaparecen al alejarse */
+      var nd = 0; gr.m.forEach(function (b) { if (b.done) nd++; });
+      if (nd && Math.hypot(pts[pts.length - 1][0] - px, pts[pts.length - 1][1] - pz) > 40 && nd >= gr.m.length - 1) { freeGroup(gr); return; }
     }
     if (far > 150) freeGroup(gr);
   }

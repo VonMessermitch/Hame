@@ -70,3 +70,20 @@ madera, gaviotas, sirena de barco, cadenas, campana de barco, órdenes de oficia
   (las pruebas corren sin AudioContext).
 - En el modo Black Sky la extensión no se ejecuta (tick omitido).
 - Solo se aprovechan los edificios sin rotación para portales y fachadas.
+
+## Correcciones y animaciones (segunda entrega)
+- **Civiles**: ahora huyen corriendo (zancada larga, brazos doblados que bombean, torso adelantado, miradas por
+  encima del hombro). Cada uno va a su velocidad (adultos 3,0–4,1 m/s, niños 3,1, ancianos 1,9–2,2 encorvados), así
+  que la columna se estira en vez de pasear en bloque. Al esconderse también corren.
+- **Escaleras en primera persona** (nivel 21, todos los builds): el motor dejaba la cámara a 1,7 m absolutos y el
+  nivel XXI no le sumaba la altura del jugador; al subir, la vista se quedaba abajo. Ahora sigue la altura (también en lomas).
+- **Aduana / edificios huecos**: la escuadra se ubicaba fija 3,6 m al sur del jugador (en la Aduana, justo en la
+  puerta) y además no podía cruzar ninguna puerta porque su colisión ignoraba la altura y chocaba con la viga sobre el
+  vano. Ahora va en formación detrás del jugador según hacia dónde mira, se aparta si queda delante o en un vano, entra
+  y sale por la puerta, y su colisión usa su altura real.
+- **Sargento Hallmann (mando de la escuadra)**: lleva pistola C96 en la mano (antes no tenía arma y, como `fire30`
+  dispara desde `n.pis`, nunca disparaba). Animación propia: puntería a una mano con la otra apoyando, retroceso y
+  fogonazo, giro hacia el blanco; gestos de mando: «¡adelante!» (barrido con el brazo al correr), «¡alto!» (puño en
+  alto al detenerse) y señalar al enemigo al verlo (con una voz corta, máx. una cada 22 s).
+- **Toda la escuadra**: retroceso de brazos, hombro y cabeza al disparar, distinto por arma.
+- Estos arreglos están en `vGAI/src/varesk_two_moons_vgai.js`, así que también llegan al XXI y a la v52.

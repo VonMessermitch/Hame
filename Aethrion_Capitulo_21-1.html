@@ -37187,6 +37187,14 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
     n.lv = 21;
     try { arm13(n, role === 'mg' ? 'lmg' : role === 'smg' ? 'smg' : role === 'off' ? 'p' : 'r'); } catch (e2) { }
     try { if (typeof veyrn32 === 'function') veyrn32(n, o.kind || (role === 'mg' ? 'mg' : role === 'smg' ? 'assault' : o.officer ? 'officer' : 'naval'), o.look || {}); } catch (e3) { }
+    /* el mando lleva pistola C96 en la mano: arm13 'p' no le ponía ninguna y fire30 dispara desde n.pis (sin ella no disparaba) */
+    if (role === 'off') {
+      try {
+        if (typeof mkGun === 'function') { if (n.pis && n.pis.parent) n.pis.parent.remove(n.pis); n.pis = mkGun('c96'); n.pis.scale.setScalar(1.3); n.pis.position.set(0, -0.06, 0.02); var hR = n.g.userData.mR || n.g.userData.eR; hR.add(n.pis); }
+        if (n.pis) n.pis.visible = true;
+        n.mag = n.mag || 10;
+      } catch (e4) { }
+    }
     n.kind50 = o.kind || 'naval';
     n.role21 = role;
     n.hp = 110;
@@ -38551,6 +38559,113 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
   /* ==========================================================================
      13. ACTUALIZACIÓN DE LA MISIÓN
      ========================================================================== */
+  function slot21(i, pp) {
+    var fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
+    var col = (i % 3) - 1, row = (i / 3) | 0, back = 2.6 + row * 2.0, side = col * 2.1;
+    var tx = pp.x - fx * back + rx * side, tz = pp.z - fz * back + rz * side;
+    /* jugador dentro de un edificio: los huecos de formación no pueden quedar dentro de los muros */
+    var b = inBld21(pp.x - X21, pp.z, 0);
+    if (b) { tx = Math.max(X21 + b.x - b.w / 2 + 0.9, Math.min(X21 + b.x + b.w / 2 - 0.9, tx)); tz = Math.max(b.z - b.d / 2 + 0.9, Math.min(b.z + b.d / 2 - 0.9, tz)); }
+    return [tx, tz];
+  }
+  function inBld21(x, z, m) {
+    for (var i = 0; i < BLD21.length; i++) {
+      var b = BLD21[i];
+      if (b.kind !== 'hollow' || !b.dp) continue;
+      if (Math.abs(x - b.x) < b.w / 2 - 0.25 - (m || 0) && Math.abs(z - b.z) < b.d / 2 - 0.25 - (m || 0)) return b;
+    }
+    return null;
+  }
+  /* entrar/salir de un edificio hueco: primero al punto interior de la puerta, luego al exterior */
+  function route21(ax, az, tx, tz) {
+    var bA = inBld21(ax, az, 0), bT = inBld21(tx - 0, tz, 0);
+    if (bA === bT) return null;
+    var b = bA || bT, out = !!bA;
+    var din = [b.dp[0] - b.dn[0] * 1.3, b.dp[1] - b.dn[1] * 1.3], dout = [b.dp[0] + b.dn[0] * 1.4, b.dp[1] + b.dn[1] * 1.4];
+    var first = out ? din : dout, second = out ? dout : din;
+    /* ya alineado con el vano: cruzarlo */
+    var lat = b.dn[0] ? Math.abs(az - b.dp[1]) : Math.abs(ax - b.dp[0]);
+    if (Math.hypot(ax - first[0], az - first[1]) < 0.9 || lat < 0.45) return second;
+    return first;
+  }
+  /* aliado plantado delante del jugador o en un vano de puerta cerca de él: que se aparte */
+  function blocking21(n, pp) {
+    var p = n.g.position, dx = p.x - pp.x, dz = p.z - pp.z, d = Math.hypot(dx, dz);
+    if (d > 6) return false;
+    var fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+    if (d < 2.2 && (dx * fx + dz * fz) / (d || 1) > 0.35) return true;
+    for (var i = 0; i < BLD21.length; i++) { var b = BLD21[i]; if (b.dp && Math.abs(p.x - X21 - b.dp[0]) < 1.5 && Math.abs(p.z - b.dp[1]) < 1.5) return true; }
+    return false;
+  }
+  /* ---------- animación de disparo y de mando por encima de la del motor (se aplica después de ella) ---------- */
+  function lerpA21(a, b, k) { return a + (b - a) * k; }
+  function angTo21(a, b) { return ((((b - a + Math.PI) % 6.2832) + 6.2832) % 6.2832) - Math.PI; }
+  function squadAnim21(dt) {
+    for (var i = 0; i < V.sq.length; i++) {
+      var n = V.sq[i];
+      if (!n || !n.g || !n.g.visible || n.down17 || n.dead17) continue;
+      var u = n.g.userData; if (!u || !u.aR || !u.aL) continue;
+      var o = n.o21 || (n.o21 = { kick: 0, mag: n.mag, k: { aR: 0, aL: 0, eR: 0, eL: 0, azR: 0, azL: 0, bx: 0, hy: 0 }, gt: 0, gk: '', gc: 6 + Math.random() * 4, tg: null, tgT: 0, lastAct: n.act, bark: 0 });
+      /* retroceso al detectar un disparo (fire30 resta munición) */
+      if (n.mag < o.mag) o.kick = n.wpn === 'lmg' ? 0.8 : 1;
+      o.mag = n.mag;
+      o.kick = Math.max(0, o.kick - dt * (n.wpn === 'p' ? 7 : 5));
+      if (n.role21 !== 'off') {
+        if (o.kick > 0) {
+          var kk = o.kick * (n.wpn === 'lmg' ? 0.10 : n.wpn === 'smg' ? 0.12 : 0.22);
+          u.aR.rotation.x -= kk; u.aL.rotation.x -= kk * 0.8;
+          if (u.b) u.b.rotation.x -= kk * 0.35;
+          if (u.hd) u.hd.rotation.x -= kk * 0.2;
+        }
+        continue;
+      }
+      /* ---- el mando: objetivo, gestos y puntería con la pistola ---- */
+      o.tgT -= dt;
+      if (o.tgT <= 0) {
+        o.tgT = 0.4;
+        var e = nearestFoe21(n.g.position, 46), ok = e && losOk(n.g.position, e.g.position);
+        var prev = o.tg; o.tg = ok ? e : null;
+        if (o.tg && !prev && o.gk !== 'point') { o.gk = 'point'; o.gt = 1.5; if (V.T - o.bark > 22) { o.bark = V.T; try { saySq(n.name, ['¡Contacto! ¡Fuego a discreción!', '¡Allí! ¡Abrid fuego!', '¡Enemigo al frente!'][(Math.random() * 3) | 0], 2.0); } catch (eB) { } } }
+      }
+      var running = n.act === 'run';
+      if (o.lastAct === 'run' && !running && !o.tg && o.gk === '') { o.gk = 'halt'; o.gt = 1.3; }
+      o.lastAct = n.act;
+      o.gc -= dt;
+      if (running && !o.tg && o.gc <= 0 && o.gk === '') { o.gk = 'wave'; o.gt = 1.6; o.gc = 7 + Math.random() * 5; }
+      if (o.gt > 0) { o.gt -= dt; if (o.gt <= 0) o.gk = ''; }
+      var K = o.k, kb = Math.min(1, dt * 10), t = V.T || 0;
+      /* brazo derecho: pistola. Con objetivo apunta a una mano (brazo extendido, codo recto) */
+      var tR = { aR: -0.35, eR: -0.55, azR: 0 };
+      var tg = o.tg && o.tg.hp > 0 ? o.tg : null;
+      if (tg) {
+        var p = n.g.position, q = tg.g.position, dx = q.x - p.x, dz = q.z - p.z, dh = Math.hypot(dx, dz) || 1;
+        var want = Math.atan2(dx, dz);
+        n.g.rotation.y += angTo21(n.g.rotation.y, want) * Math.min(1, dt * (running ? 6 : 9));
+        var pitch = Math.atan2((q.y + 1.2) - (p.y + 1.45), dh);
+        tR = { aR: -1.52 - pitch, eR: -0.05, azR: 0.12 };
+      } else if (running) tR = { aR: -0.25 + Math.sin(t * 9) * 0.25, eR: -1.1, azR: 0 };
+      K.aR = lerpA21(K.aR, tR.aR, kb); K.eR = lerpA21(K.eR, tR.eR, kb); K.azR = lerpA21(K.azR, tR.azR, kb);
+      /* brazo izquierdo: gestos de mando */
+      var tL = null, gp = o.gt > 0 ? 1 - o.gt / (o.gk === 'wave' ? 1.6 : o.gk === 'halt' ? 1.3 : 1.5) : 0;
+      if (o.gk === 'wave') tL = { aL: -2.7 + Math.max(0, Math.sin(gp * Math.PI * 2.5)) * 1.3, eL: -0.25, azL: -0.15 };      /* «¡adelante!»: barrido hacia el frente */
+      else if (o.gk === 'halt') tL = { aL: -2.95, eL: -1.55, azL: -0.35 };                                                 /* «¡alto!»: puño en alto */
+      else if (o.gk === 'point') tL = { aL: -1.6, eL: 0, azL: -0.25 };                                                     /* señala al enemigo */
+      else if (tg) tL = { aL: -0.9, eL: -1.0, azL: 0.45 };                                                                 /* mano libre apoyando el tiro */
+      if (tL) { K.aL = lerpA21(K.aL, tL.aL, kb); K.eL = lerpA21(K.eL, tL.eL, kb); K.azL = lerpA21(K.azL, tL.azL, kb); K.on = Math.min(1, (K.on || 0) + dt * 6); }
+      else K.on = Math.max(0, (K.on || 0) - dt * 4);
+      /* aplicar (el retroceso de la pistola sube el brazo y lo devuelve; leve sacudida de hombro) */
+      var kick = o.kick;
+      u.aR.rotation.x = K.aR - kick * 0.42; u.aR.rotation.z = K.azR;
+      if (u.eR) u.eR.rotation.x = K.eR - kick * 0.25;
+      if (K.on > 0) {
+        u.aL.rotation.x = lerpA21(u.aL.rotation.x, K.aL, K.on); u.aL.rotation.z = lerpA21(u.aL.rotation.z, K.azL, K.on);
+        if (u.eL) u.eL.rotation.x = lerpA21(u.eL.rotation.x, K.eL, K.on);
+      }
+      if (u.b && kick > 0) u.b.rotation.x -= kick * 0.05;
+      if (u.hd) { var hy = tg ? 0 : (o.gk === 'wave' ? -0.5 : Math.sin(t * 0.7) * 0.5); K.hy = lerpA21(K.hy, hy, kb); u.hd.rotation.y = K.hy; }
+      if (n.pis) { n.pis.visible = true; if (u.mR && n.pis.parent !== u.mR) u.mR.add(n.pis); }
+    }
+  }
   function alliesTick21(dt) {
     var pp = P.g.position;
     for (var i = 0; i < V.sq.length; i++) {
@@ -38572,12 +38687,17 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
           } else n.healT = 0;
         }
       }
-      var ox = (i - 2) * 2.4, oz = 3.6;
-      var tx = pp.x + ox, tz = pp.z + oz;
+      /* formación DETRÁS del jugador según hacia dónde mira (antes iba fija 3,6 m al sur: en la Aduana,
+         con la puerta al sur, la escuadra se agachaba en el vano y no dejaba salir) */
+      var sl = slot21(i, pp);
+      var tx = sl[0], tz = sl[1];
       var dp = Math.hypot(tx - n.g.position.x, tz - n.g.position.z);
-      if (dp > 6.5) {
+      var rt = route21(n.g.position.x - X21, n.g.position.z, tx - X21, tz);
+      var blk = blocking21(n, pp);
+      if (rt) { n.tgt = [rt[0] + X21, rt[1]]; n.sp = 4.6; n.act = 'run'; }
+      else if (dp > 6.5 || blk) {
         n.tgt = [tx, tz];
-        n.sp = dp > 26 ? 6.4 : 4.4;
+        n.sp = dp > 26 ? 6.4 : (blk ? 5.2 : 4.4);
         n.act = 'run';
       } else if (!n.hold21) {
         n.tgt = null;
@@ -39042,6 +39162,16 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
       window.__v21hk.fire = 1;
     }
 
+    /* colisión de PNJ (navMove → resolve sin altura): la viga sobre las puertas de los edificios huecos
+       (y0 = 2,35) les cerraba el vano; con su altura real pasan por la puerta como el jugador */
+    if (typeof window.resolve === 'function' && !window.__v21hk.resolve) {
+      var _rs21 = window.resolve;
+      window.resolve = function (p, r, py) {
+        if (py === undefined && level === 21 && p && typeof p.y === 'number' && isFinite(p.y)) py = p.y;
+        return _rs21(p, r, py);
+      };
+      window.__v21hk.resolve = 1;
+    }
     /* update principal */
     if (typeof window.update === 'function' && !window.__v21hk.update) {
       var _upd = window.update;
@@ -39092,12 +39222,16 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
         workTick21(dt);
         mgDownCheck21();
         alliesTick21(dt);
+        try { squadAnim21(dt); } catch (eSA) { }
         bayonetTick21(dt);
         rokTick21(dt);
         shellTick21(dt);
         checkpointLogic21(dt);
         advanceCheck21(dt);
         ext21('tick', dt, pp);
+        /* primera persona: el motor deja la cámara a 1,7 m absolutos; sin esto, al subir escaleras o lomas
+           el cuerpo sube y la vista se queda abajo (arriba se veía por debajo del forjado) */
+        try { if (typeof fpv !== 'undefined' && fpv && !P.veh && !P.mg && cam.position.y !== V.camW) { cam.position.y += pp.y; V.camW = pp.y > 0.01 ? cam.position.y : NaN; } } catch (eC) { }   /* camW: si el motor no repuso la cámara este fotograma, no sumar dos veces */
         directTick21(dt);
         glowTick21(dt);
         try {
@@ -39468,6 +39602,17 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
     if (CAP21) return;
     var e = { id: 'b' + BID21, kind: kind, x: o.x, z: o.z, w: o.w, d: o.d, h: o.h || 0, fl: o.fl || 2, door: o.door || 'n', rot: 0, tags: ['building'] };
     if (kind === 'hollow') { e.tags.push('interior', 'loot_spawn'); e.loot = lootPts21(K, o.w, o.d, 3.17); }
+    /* punto de la puerta (mismo reparto de vanos que hollow21) y normal hacia fuera: la escuadra entra y sale por ahí */
+    if (kind === 'hollow' && !o.a) {
+      var df = e.door, dns = df === 'n' || df === 's', dsg = (df === 'n' || df === 'w') ? -1 : 1, dL = dns ? o.w : o.d;
+      var dnn = Math.max(1, Math.round((dL - 1.2) / 3.0)), best = null;
+      for (var di = 0; di < dnn; di++) { var dal = -dL / 2 + (di + 0.5) * dL / dnn; if (Math.abs(dal - (o.dOff || 0)) < 0.8 && (best === null || Math.abs(dal - (o.dOff || 0)) < Math.abs(best - (o.dOff || 0)))) best = dal; }
+      if (best !== null) {
+        var dhalf = dns ? o.d / 2 : o.w / 2;
+        e.dp = dns ? [o.x + best, o.z + dsg * dhalf] : [o.x + dsg * dhalf, o.z + best];
+        e.dn = dns ? [0, dsg] : [dsg, 0];
+      }
+    }
     if ((o.shop && o.shop.sign) || o.poster) e.tags.push('poi');
     e.name = o.shop && o.shop.sign ? o.shop.sign : '';
     BLD21.push(e);
@@ -57330,8 +57475,9 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
     g.visible = false;
     scene.add(g);
     L.stats.bodies++;
-    var n = { g: g, u: u, t: rn() * 9, pose: 'idle', f: 0, x: 0, z: 0, y0: 0, sp: o.sp || 1.4, vis: false, sex: o.sex, old: !!o.old, load: o.load, k: 0 };
-    if (o.old) n.sp = 0.9;
+    var n = { g: g, u: u, t: rn() * 9, pose: 'idle', f: 0, x: 0, z: 0, y0: 0, sp: o.sp || (f ? 3.0 + rn() * 0.5 : 3.4 + rn() * 0.7), vis: false, sex: o.sex, old: !!o.old, load: o.load, k: 0 };
+    if (o.old) n.sp = 1.9 + rn() * 0.3;
+    if (o.load === 'case') n.sp *= 0.9;
     return n;
   }
 
@@ -57346,6 +57492,23 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
       if (n.load === 'case') { o.AR = 0.05; o.ER = 0; }
       if (n.load === 'cane') { o.AR = -0.35 - Math.max(0, s) * 0.2; o.ER = -0.2; }
       if (n.load === 'rifle') { o.AR = -0.9; o.ER = -0.8; o.AL = -1.0; o.EL = -0.9; o.ALY = -0.45; }
+      return o;
+    },
+    /* huida: zancada larga, cadencia alta, torso hacia delante, brazos bombeando; quien carga va torcido hacia la valija */
+    flee: function (n, t, sp) {
+      if (n.old) {   /* anciano: paso corto y rápido, encorvado, bastón por delante */
+        var ph0 = t * 9.5, s0 = Math.sin(ph0);
+        return { L1: s0 * 0.45, L2: -s0 * 0.45, K1: Math.max(0, Math.sin(ph0 + 1.4)) * 0.7, K2: Math.max(0, Math.sin(ph0 + 4.54)) * 0.7,
+          AR: -0.55 - Math.max(0, s0) * 0.3, ER: -0.3, AL: s0 * 0.4 - 0.1, EL: -0.6, BX: 0.42, BY: 0.78 + Math.abs(Math.cos(ph0)) * 0.03, HX: -0.25, HY: n.lookB || 0 };
+      }
+      var ph = t * (8.5 + sp * 1.25), s = Math.sin(ph), a = 0.78 + Math.min(0.25, (sp - 3) * 0.12);
+      var o = { L1: s * a, L2: -s * a, K1: Math.max(0, Math.sin(ph + 1.3)) * a * 1.6, K2: Math.max(0, Math.sin(ph + 4.44)) * a * 1.6,
+        AR: -s * 0.85 - 0.25, AL: s * 0.85 - 0.25, ER: -1.35, EL: -1.35, BY: 0.8 + Math.abs(Math.cos(ph)) * 0.07,
+        BX: 0.3 + Math.abs(s) * 0.04, HX: -0.22, HY: n.lookB || 0 };
+      if (n.load === 'case') { o.AR = 0.12; o.ER = -0.05; o.ARY = 0; o.BX = 0.24; o.AL = s * 1.0 - 0.3; }
+      if (n.load === 'bundle') { o.AR = -0.9; o.AL = -0.9; o.ER = -1.6; o.EL = -1.6; }
+      if (n.child) { o.AR = -0.4 - s * 0.5; o.AL = -0.9 - s * 0.3; o.HX = -0.1; }
+      if (n.lookB) { o.BX *= 0.6; }
       return o;
     },
     carry: function (n, t, sp) { var o = PZ.walk(n, t, sp); o.AR = -0.42; o.AL = -0.42; o.ER = -0.2; o.EL = -0.2; o.BX = 0.08; return o; },
@@ -57432,7 +57595,7 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
       var r = i % 8, sex = (r === 1 || r === 4 || r === 6) ? 'f' : 'm';
       var o = { sex: sex };
       if (r === 2) { o.old = true; o.load = 'cane'; o.scale = 0.92; }
-      else if (r === 5) { o.scale = 0.6 + rn() * 0.1; o.sp = 1.6; o.child = true; }
+      else if (r === 5) { o.scale = 0.6 + rn() * 0.1; o.sp = 3.1; o.child = true; }
       else o.load = pick(['case', 'case', 'bundle', 'none']);
       var b = body(o); b.child = !!o.child;
       L.pool.push(b);
@@ -57451,14 +57614,13 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
     var gr = { P: P_, m: m, i: 1, s: 0, st: 'walk', calm: 0, sp: 9 };
     for (var j = 0; j < m.length; j++) {
       var b = m[j];
-      b.lat = ((j % 3) - 1) * 0.9 + (rn() - 0.5) * 0.3; b.lag = ((j / 3) | 0) * 1.6 + rn() * 0.6;
-      gr.sp = Math.min(gr.sp, b.sp);
-      var p0 = P_.pts[0];
-      placeN(b, p0[0] - b.lag, p0[1] + b.lat, 0, 'walk');
+      b.lat = ((j % 3) - 1) * 1.1 + (rn() - 0.5) * 0.6; b.lag = ((j / 3) | 0) * 1.8 + rn() * 1.2;
+      b.pi = 1; b.done = false; b.lookT = 2 + rn() * 5; b.lookB = 0; b.spk = 0.92 + rn() * 0.16;
+      var p0 = P_.pts[0], p1 = P_.pts[1], l0 = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1, u0 = (p1[0] - p0[0]) / l0, v0 = (p1[1] - p0[1]) / l0;
+      placeN(b, p0[0] - u0 * b.lag - v0 * b.lat, p0[1] - v0 * b.lag + u0 * b.lat, Math.atan2(u0, v0), 'flee');
       b.hide = null; show(b, true);
     }
-    gr.sp = Math.max(0.95, gr.sp) * (0.9 + rn() * 0.2);
-    L.groups.push(gr); P_.live = gr;
+        L.groups.push(gr); P_.live = gr;
     return gr;
   }
   function freeGroup(gr) {
@@ -57481,32 +57643,41 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
   function groupTick(gr, dt, px, pz) {
     var P_ = gr.P, pts = P_.pts;
     gr.chk = (gr.chk || 0) - dt;
-    var lead = gr.m[0];
+    var lead = gr.m[0]; for (var q0 = 0; q0 < gr.m.length; q0++) if (!gr.m[q0].done) { lead = gr.m[q0]; break; }
     if (gr.chk <= 0) {
       gr.chk = 0.33;
       var dz = danger(lead.x, lead.z);
       if (dz) { gr.calm = 0; gr.dz = dz; if (gr.st === 'walk' || gr.st === 'regroup') { gr.st = 'hide'; gr.m.forEach(function (b) { b.hide = hideSpot(b.x, b.z); b.hold = 0; }); } }
       else if (gr.st === 'hide') { gr.calm += 0.33; if (gr.calm > 4.5) { gr.st = 'regroup'; } }
     }
-    var far = Math.hypot(lead.x - px, lead.z - pz);
+    var far = 1e9; gr.m.forEach(function (b) { if (!b.done) far = Math.min(far, Math.hypot(b.x - px, b.z - pz)); });
+    if (far > 1e8) far = Math.hypot(lead.x - px, lead.z - pz);
     var vis = far < (det() > 0 ? 75 : 55);
     for (var j = 0; j < gr.m.length; j++) {
       var b = gr.m[j];
       show(b, vis);
       if (gr.st === 'walk' || gr.st === 'regroup') {
-        var w = pts[Math.min(gr.i, pts.length - 1)], prev = pts[gr.i - 1] || pts[0];
+        /* cada uno sigue la ruta a su propia velocidad: la columna se estira, los rápidos tiran de los lentos */
+        if (b.done) { show(b, false); continue; }
+        var w = pts[b.pi], prev = pts[b.pi - 1];
         var L2 = Math.hypot(w[0] - prev[0], w[1] - prev[1]) || 1, ux = (w[0] - prev[0]) / L2, uz = (w[1] - prev[1]) / L2;
-        var tx = w[0] - ux * b.lag - uz * b.lat, tz = w[1] - uz * b.lag + ux * b.lat;
-        var ddx = tx - b.x, ddz = tz - b.z, dd = Math.hypot(ddx, ddz), sp = gr.st === 'regroup' ? gr.sp * 1.25 : gr.sp;
-        if (dd > 0.2) { var st = Math.min(dd, sp * dt); b.x += ddx / dd * st; b.z += ddz / dd * st; b.f = Math.atan2(ddx, ddz); b.pose = 'walk'; }
-        else b.pose = 'look';
+        var tx = w[0] - uz * b.lat, tz = w[1] + ux * b.lat;
+        var ddx = tx - b.x, ddz = tz - b.z, dd = Math.hypot(ddx, ddz);
+        var sp = b.sp * b.spk * (gr.st === 'regroup' ? 1.15 : 1) * (b.lookB ? 0.8 : 1);
+        if (dd < 1.4) { if (b.pi < pts.length - 1) b.pi++; else b.done = true; }
+        if (dd > 0.05) { var st = Math.min(dd, sp * dt); b.x += ddx / dd * st; b.z += ddz / dd * st; var fa = Math.atan2(ddx, ddz); b.f += ((((fa - b.f + Math.PI) % 6.2832) + 6.2832) % 6.2832 - Math.PI) * Math.min(1, dt * 8); }
+        b.pose = 'flee';
+        /* mirar por encima del hombro de vez en cuando (miedo a lo que viene detrás) */
+        b.lookT -= dt;
+        if (b.lookT <= 0) { if (b.lookB) { b.lookB = 0; b.lookT = 2.5 + rn() * 4; } else { b.lookB = (rn() < 0.5 ? -1 : 1) * (0.9 + rn() * 0.4); b.lookT = 0.5 + rn() * 0.4; } }
         b.y0 = K.vfl(b.x, b.z);
-        if (vis || j === 0) anim(b, dt, sp);
+        if (vis) anim(b, dt, sp);
       } else {   /* esconderse: correr al portal o a la cobertura más cercana y agacharse mirando a la pared */
+        if (b.done) continue;
         if (b.hide) {
           var hx = b.hide[0] + ((j % 3) - 1) * 0.7, hz = b.hide[1] + (((j / 3) | 0) - 0.5) * 0.7;
           var ex = hx - b.x, ez = hz - b.z, ed = Math.hypot(ex, ez);
-          if (ed > 0.35) { var s2 = Math.min(ed, 3.2 * dt); b.x += ex / ed * s2; b.z += ez / ed * s2; b.f = Math.atan2(ex, ez); b.pose = 'walk'; b.y0 = K.vfl(b.x, b.z); if (vis) anim(b, dt, 3.2); continue; }
+          if (ed > 0.35) { var hs = Math.max(2.4, b.sp * 1.1), s2 = Math.min(ed, hs * dt); b.x += ex / ed * s2; b.z += ez / ed * s2; b.f = Math.atan2(ex, ez); b.pose = 'flee'; b.lookB = 0; b.y0 = K.vfl(b.x, b.z); if (vis) anim(b, dt, hs); continue; }
         }
         b.pose = (gr.calm > 2 && !b.child) ? 'crouchLook' : 'cower';
         if (gr.dz && b.pose === 'crouchLook') b.f = Math.atan2(gr.dz.x - b.x, gr.dz.z - b.z);
@@ -57519,15 +57690,10 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
       gr.rg = (gr.rg || 0) + dt;
       if (gr.rg > 3) { gr.st = 'walk'; gr.rg = 0; }
     }
-    if (gr.st === 'walk') {
-      var wp = pts[Math.min(gr.i, pts.length - 1)];
-      if (Math.hypot(lead.x - (wp[0] - 0), lead.z - wp[1]) < 1.8 + lead.lag) {
-        if (gr.i < pts.length - 1) gr.i++;
-        else {
-          var end = pts[pts.length - 1];
-          if (Math.hypot(end[0] - px, end[1] - pz) > 28 || far > 90) freeGroup(gr);   /* llegan: se pierden por la calle */
-        }
-      }
+    if (gr.st === 'walk' && gr.m.every(function (b) { return b.done; })) { freeGroup(gr); return; }   /* llegan: se pierden por la calle */
+    else if (gr.st === 'walk') {   /* el último que llega al final con el jugador mirando: desaparecen al alejarse */
+      var nd = 0; gr.m.forEach(function (b) { if (b.done) nd++; });
+      if (nd && Math.hypot(pts[pts.length - 1][0] - px, pts[pts.length - 1][1] - pz) > 40 && nd >= gr.m.length - 1) { freeGroup(gr); return; }
     }
     if (far > 150) freeGroup(gr);
   }
