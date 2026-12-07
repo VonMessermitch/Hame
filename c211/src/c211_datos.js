@@ -30,8 +30,8 @@
       x: 'Los dracos de Eisenmark NO responden a señales de banderas ni a silbatos. Los jinetes los guían con la voz y con algo que llevan colgado del cuello: un cilindro de latón que zumba.\nSi el jinete cae, el animal vuela en círculos sobre el último sitio donde comió. Hemos visto tres círculos sobre el matadero de la Carretera de Evacuación.\nRecomiendo no dejar caballos muertos cerca de las posiciones propias.' },
     { id: 'd08', t: 'Lista de embarque (borrador)', f: 'Oficina del puerto · Muelle 8', d: '8 de octubre de 1922',
       x: 'Santa Orsola — salida aplazada.\nPrioridad 1: heridos que puedan sentarse.\nPrioridad 2: mujeres con niños menores de diez años.\nPrioridad 3: personal del telégrafo y del faro.\nPrioridad 4: los demás, si cabe alguien.\n\nVidrak, Ilka (14 años) — EMBARCADA el 4 de septiembre. Vidrak, Anselm — no se presentó.' },
-    { id: 'd09', t: 'Carta de un prisionero', f: 'Feldjäger Konrad Aschau, Eisenmark', d: '10 de octubre de 1922',
-      x: 'Querida Hanne:\nNos dijeron que Varesk caería en una semana. Han pasado cinco. Los de marina pelean casa por casa y los civiles no se van: les ofrecemos salir por la carretera y prefieren quedarse en sus sótanos.\nAyer un viejo nos tiró una tetera llena de agua hirviendo desde una ventana. Nadie le disparó. Creo que todos pensamos en nuestros padres.' },
+    { id: 'd09', t: 'Carta de un prisionero', f: 'Fusilero Ostap Kirev, Volskaya', d: '10 de octubre de 1922',
+      x: 'Querida Mila:\nNos dijeron que Varesk caería en una semana. Han pasado cinco. Los de marina pelean casa por casa y los civiles no se van: les ofrecemos salir por la carretera y prefieren quedarse en sus sótanos.\nAyer un viejo nos tiró una tetera llena de agua hirviendo desde una ventana. Nadie le disparó. Creo que todos pensamos en nuestros padres.' },
     { id: 'd10', t: 'Cartel arrancado (anverso)', f: 'Propaganda de Volskaya', d: 'Sin fecha',
       x: '¡VARESKOS! La Flota del Este no viene a conquistar, viene a liberar.\nEntregad las armas en cualquier puesto con bandera blanca y recibiréis pan, carbón y un salvoconducto.\n\n(Reverso, con carbón: «EL PAN DE VOLSKAYA LLEGA EN BARCOS DE GUERRA»)' },
     { id: 'd11', t: 'Nota en la caja registradora', f: 'Farmacia del Muelle', d: '12 de octubre de 1922',
@@ -51,19 +51,19 @@
   /* ---------------------------------------------------------------- DIÁLOGOS */
   C.TALK = {
     preso_eis: [
-      ['Feldjäger', 'No me mire así. Yo también quería estar en casa para la vendimia.'],
-      ['Feldjäger', 'El zepelín vuelve cada media hora sobre la estación. Cuando lo oigan, a cubierto bajo el andén.'],
-      ['Feldjäger', 'La calle del depósito, en los Almacenes… ahí espera nuestro Sokol. Sin un Panzerfaust no pasarán.'],
-      ['Feldjäger', 'Los dracos no obedecen a nadie. Ni a nosotros. Si el jinete cae, el bicho se queda dando vueltas.'],
-      ['Gefreiter', '¿Agua? … Gracias. Mi teniente dijo que los de marina no hacen prisioneros. Mintió en eso también.'],
-      ['Gefreiter', 'Por la carretera costera vienen dos compañías más. Si tienen morteros, úsenlos en la curva.'],
-      ['Gefreiter', 'Varesk tenía un reloj en la torre de la Aduana. Nos dijeron que lo usáramos de referencia. Siempre marcaba las dos y cuarto.']
+      ['Fusilero Kirev', 'No me mire así. Yo también quería estar en casa para la siega.'],
+      ['Fusilero Kirev', 'El zepelín de Eisenmark vuelve cada media hora sobre la estación. A nosotros tampoco nos avisa: cuando lo oigan, a cubierto bajo el andén.'],
+      ['Fusilero Kirev', 'La calle del depósito, en los Almacenes… ahí espera nuestro Sokol. Sin una carga de zapador no pasarán.'],
+      ['Fusilero Kirev', 'Los dracos de Eisenmark no obedecen a nadie. Ni a sus jinetes. Si el jinete cae, el bicho se queda dando vueltas.'],
+      ['Cabo Morev', '¿Agua? … Gracias. Mi teniente dijo que los de marina no hacen prisioneros. Mintió en eso también.'],
+      ['Cabo Morev', 'Por la carretera costera vienen dos compañías más. Si tienen morteros, úsenlos en la curva.'],
+      ['Cabo Morev', 'Varesk tenía un reloj en la torre de la Aduana. Nos dijeron que lo usáramos de referencia. Siempre marcaba las dos y cuarto.']
     ],
     preso_vol: [
-      ['Marinero de Volskaya', 'Desembarcamos en los Almacenes con la marea. Nadie nos dijo que la ciudad seguía llena de gente.'],
-      ['Marinero de Volskaya', 'Los barcos de la Flota del Este esperan fuera del puerto. No entrarán mientras el faro siga en pie.'],
-      ['Contramaestre', 'La Fortaleza tiene una entrada por el patio de abastos. La usamos nosotros. Ustedes también podrán.'],
-      ['Contramaestre', '¿El último convoy? Nuestros oficiales lo saben. Esperan a que salga para tomar el muelle sin pelear.']
+      ['Marinero de Eisenmark', 'Desembarcamos en los Almacenes con la marea. Nadie nos dijo que la ciudad seguía llena de gente.'],
+      ['Marinero de Eisenmark', 'Los cruceros de Kaltfjord esperan fuera del puerto. No entrarán mientras el faro siga en pie.'],
+      ['Bootsmann', 'La Fortaleza tiene una entrada por el patio de abastos. La usamos nosotros. Ustedes también podrán.'],
+      ['Bootsmann', '¿El último convoy? Nuestros oficiales lo saben. Esperan a que salga para tomar el muelle sin pelear.']
     ],
     guardia: [
       ['Cabo de guardia', 'Prisioneros de la Aduana, mi sargento. Se rindieron cuando cayó la ametralladora.'],

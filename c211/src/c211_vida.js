@@ -32,12 +32,14 @@
     var f = o.sex === 'f', g = mkSoldier({
       coat: o.coat || (f ? pick(COAT_F) : pick(COAT_M)), pants: o.pants || (f ? 0x2a2622 : pick([0x2a2622, 0x3a342c, 0x2a2a30, 0x4a4036])),
       hat: o.hat || (f ? 'none' : pick(['cap', 'cap', 'none', 'kepi'])), hatC: o.hatC || pick([0x2a2a2a, 0x3a3226, 0x4a4036]),
-      trim: o.trim || 0x3a3226, tab: o.tab || 0x3a3226, pack: false, puttee: o.puttee || 0x2a2420, leather: 0x2a1a10, scale: o.scale || (0.95 + rn() * 0.08)
+      trim: o.trim || 0x3a3226, tab: o.tab || 0x3a3226, pack: false, face: f ? 0 : undefined, puttee: o.puttee || 0x2a2420, leather: 0x2a1a10, scale: o.scale || (0.95 + rn() * 0.08)
     });
     var u = g.userData;
     if (f) {
       add(u.b, function (q) { pBox(q, 0.6, 0.62, 0.46, o.skirt || pick(SKIRT), 0, -0.34, 0); pBox(q, 0.66, 0.08, 0.5, 0x1a1a1a, 0, -0.62, 0); });
-      add(u.hd, function (q) { var c = o.scarf || pick(SCARF); pBox(q, 0.4, 0.14, 0.42, c, 0, 0.38, -0.03); pBox(q, 0.38, 0.32, 0.08, c, 0, 0.2, -0.22); });
+      /* cabeza femenina (v30: moño, melena o trenza, labios y pestañas); el pañuelo sólo en algunas, sobre el pelo */
+      try { if (typeof femHead30 === 'function') femHead30({ u: u }, o.fhead !== undefined ? o.fhead : (rn() * 3) | 0); } catch (e) { }
+      if (o.scarf || (o.old && rn() < 0.8) || rn() < 0.3) add(u.hd, function (q) { var c = o.scarf || pick(SCARF); pBox(q, 0.42, 0.14, 0.44, c, 0, 0.4, -0.03); pBox(q, 0.4, 0.32, 0.08, c, 0, 0.2, -0.24); });
     }
     if (o.load === 'case') add(u.mR, function (q) { pBox(q, 0.14, 0.38, 0.52, pick([0x5a3a22, 0x3a2a1a, 0x6a4628]), 0, -0.24, 0); pBox(q, 0.04, 0.06, 0.12, 0x1a1a1a, 0, -0.03, 0); });
     else if (o.load === 'bundle') add(u.ch, function (q) { pBox(q, 0.52, 0.42, 0.32, pick([0xb0a888, 0x8a7a5a, 0x6a5a4a]), 0, 0.42, -0.3); });
@@ -358,25 +360,33 @@
     T_.b.x = T_.x - cf * 1.35; T_.b.z = T_.z - sf * 1.35; T_.b.f = f; T_.b.y0 = y;
     if (vis) { anim(T_.a, dt, T_.st === 'wait' ? 0 : 1.6); anim(T_.b, dt, T_.st === 'wait' ? 0 : 1.6); }
   }
-  /* --- prisioneros de Eisenmark contra la fachada sur de la Aduana (tras recuperar la radio) */
+  /* --- prisioneros de Volskaya DENTRO de la Aduana, sentados contra el muro norte del salón (al este del mostrador),
+         custodiados por el cabo que guarda el puesto de radio. Uniforme de Volskaya (volsk32), sin armas ni casco. */
+  function dressVol(p) {
+    try { if (typeof volsk32 === 'function') { volsk32(p, 'rifle', { scale: p.g.scale.x, hat: rn() < 0.5 ? 'side' : 'none', coat: false }); p.u = p.g.userData; } } catch (e) { }
+  }
   function makePrisEis() {
-    var out = [], xs = [-101.6, -100.2, -98.8, -97.4], z = -339.55;
+    var out = [], xs = [-75.6, -74.1, -72.6, -71.1], z = -361.35;
     for (var i = 0; i < xs.length; i++) {
-      var p = body({ sex: 'm', coat: 0x5e6458, pants: 0x4a4e44, hat: i % 2 ? 'cap' : 'none', hatC: 0x5a5e52, trim: 0x3a3e34, puttee: 0x4a4a3e });
+      var p = body({ sex: 'm', coat: 0x6a6448, pants: 0x4e4a38, hat: 'none', trim: 0x3a3e34, puttee: 0x4a4a3e });
+      dressVol(p);
       p.k = i * 1.7; placeN(p, xs[i], z, 0, 'sitHands'); out.push(p);
-      talk(p, 'preso_eis', 'el prisionero de Eisenmark', i * 2);
+      talk(p, 'preso_eis', 'el prisionero de Volskaya', i * 2);
     }
-    var gd = body({ sex: 'm', coat: 0x2a3448, pants: 0x2a2e3a, hat: 'cap', hatC: 0x1a2030, load: 'rifle' }); placeN(gd, -94.6, -336.6, -1.25, 'guard'); out.push(gd);
+    var gd = body({ sex: 'm', coat: 0x2a3448, pants: 0x2a2e3a, hat: 'cap', hatC: 0x1a2030, load: 'rifle' });
+    try { if (typeof veyrn32 === 'function') { veyrn32(gd, 'naval'); gd.u = gd.g.userData; } } catch (e) { }
+    placeN(gd, -73.2, -357.2, Math.PI, 'guard'); out.push(gd);
     talk(gd, 'guardia', 'el cabo de guardia');
-    C.placeDoc(-103.4, K.vfl(-103.4, -339) + 0.12, -339.2, 'd09');
+    C.placeDoc(-69.6, K.vfl(-69.6, -361.2) + 0.12, -361.0, 'd09');
     return out;
   }
-  /* --- prisioneros de Volskaya junto al cuartel de la Fortaleza */
+  /* --- prisioneros de la Marina de Eisenmark junto al cuartel de la Fortaleza */
   function makePrisVol() {
     var out = [], zs = [-334.5, -332.8, -331.1], x = 353.4;
     for (var i = 0; i < zs.length; i++) {
-      var p = body({ sex: 'm', coat: 0x2a2e3a, pants: 0x2a2e3a, hat: 'cap', hatC: 0xe8e8e0, trim: 0xc8c0a0 });
-      p.k = i; placeN(p, x, zs[i], -1.5708, 'sitHands'); out.push(p); talk(p, 'preso_vol', 'el marinero de Volskaya', i);
+      var p = body({ sex: 'm', coat: 0x2a2e3a, pants: 0x2a2e3a, hat: 'none', trim: 0xc8c0a0 });
+      try { if (K.marDress && K.marDress(p, i === 2 ? 'rifle' : 'smg')) p.u = p.g.userData; } catch (e) { }
+      p.k = i; placeN(p, x, zs[i], -1.5708, 'sitHands'); out.push(p); talk(p, 'preso_vol', 'el marinero de Eisenmark', i);
     }
     var gd = body({ sex: 'm', coat: 0x2a3448, hat: 'cap', hatC: 0x1a2030, load: 'rifle' }); placeN(gd, 349.6, -328.2, 2.4, 'guard'); out.push(gd); talk(gd, 'guardia', 'el centinela', 1);
     var of = body({ sex: 'm', coat: 0x1e2636, pants: 0x1e2636, hat: 'kepi', hatC: 0x1a2030, trim: 0xc9a23a, load: 'clip' }); placeN(of, 388, -304.5, Math.PI * 0.75, 'clip'); out.push(of); talk(of, 'oficial_fort', 'el capitán Orlev');
@@ -442,7 +452,7 @@
       });
       scene_('aid', 0, 3, -142, -321, makeAid);
       scene_('stretch', 0, 2, -150, -290, makeStretcher);
-      scene_('prisEis', 1, 7, -99, -339, makePrisEis); L.scenes.prisEis.cond = function () { return L.ph > 1 || !!V.radioDone; };
+      scene_('prisEis', 1, 7, -73, -359, makePrisEis);
       scene_('prisVol', 5, 7, 360, -322, makePrisVol);
       scene_('port', 3, 4, 34, -97, makePort);
       scene_('old', 0, 1, (L.oldDoor || [-405])[0], (L.oldDoor || [0, -195])[1], makeOld);

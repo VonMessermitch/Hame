@@ -28,19 +28,21 @@
        sector_id  = índice de acto (0..7) y su numeral romano; spawn_group = regex sobre el tag del spawn
        (p0, p1b, mg2, chg0, amb, ...). objective_owner = quién sostiene el objetivo del sector.
      Una sola facción por sector. ÚNICA coincidencia justificada: acto VIII (último muelle): la oleada
-     inicial es Volskaya (cabeza de playa) y las oleadas p7b/p7c son Eisenmark, que llegan por la dársena
+     inicial es Volskaya (llega por la carretera) y las oleadas p7b/p7c son la marina de Eisenmark, que desembarca por la dársena
      cuando suena el trigger de tiempo V.T>10 / V.T>24 («¡Más por la dársena!»): pinza coordinada sobre el camión.
      ------------------------------------------------------------------------------------------------ */
   var FAC = [
-    { faction_id: 'volsk', sector_id: 0, sector: 'I',    spawn_group: '^(p0|p0b|mg0)$',       objective_owner: 'volsk', nota: 'desembarco por el barrio' },
-    { faction_id: 'eis',   sector_id: 1, sector: 'II',   spawn_group: '^(p1|mg1)$',           objective_owner: 'eis',   nota: 'guarnición de la Aduana' },
-    { faction_id: 'eis',   sector_id: 2, sector: 'III',  spawn_group: '.*',                   objective_owner: 'eis',   nota: 'curtidores: bayoneta S 98/05 de Eisenmark' },
-    { faction_id: 'volsk', sector_id: 3, sector: 'IV',   spawn_group: '.*',                   objective_owner: 'volsk', nota: 'almacenes: blindado Sokol (Volskaya)' },
-    { faction_id: 'eis',   sector_id: 4, sector: 'V',    spawn_group: '.*',                   objective_owner: 'eis',   nota: 'estación: Kampfwagen E-2 (Eisenmark)' },
-    { faction_id: 'volsk', sector_id: 5, sector: 'VI',   spawn_group: '.*',                   objective_owner: 'volsk', nota: 'fortaleza del muelle' },
-    { faction_id: 'eis',   sector_id: 6, sector: 'VII',  spawn_group: '.*',                   objective_owner: 'eis',   nota: 'carretera de evacuación' },
-    { faction_id: 'volsk', sector_id: 7, sector: 'VIII', spawn_group: '^(p7|mg7)$',           objective_owner: 'mixto', nota: 'cabeza de playa Volskaya' },
-    { faction_id: 'eis',   sector_id: 7, sector: 'VIII', spawn_group: '^(p7b|p7c)$',          objective_owner: 'mixto', nota: 'TRIGGER dársena (V.T>10 / V.T>24): refuerzo Eisenmark; única mezcla permitida', trigger: 'dársena' }
+    /* Reparto (directiva del capítulo 21/1): Eisenmark es potencia naval y DESEMBARCA (infantería de marina y marineros
+       con los uniformes de Kaltfjord); Volskaya ataca POR TIERRA (Aduana, Curtidores, Estación, Carretera) con sus blindados. */
+    { faction_id: 'eis',   sector_id: 0, sector: 'I',    spawn_group: '^(p0|p0b|mg0)$',       objective_owner: 'eis',   nota: 'desembarco de la infantería de marina de Eisenmark en el barrio' },
+    { faction_id: 'volsk', sector_id: 1, sector: 'II',   spawn_group: '^(p1|mg1)$',           objective_owner: 'volsk', nota: 'Aduana: vanguardia de Volskaya llegada por tierra' },
+    { faction_id: 'volsk', sector_id: 2, sector: 'III',  spawn_group: '.*',                   objective_owner: 'volsk', nota: 'curtidores: infantería de Volskaya' },
+    { faction_id: 'eis',   sector_id: 3, sector: 'IV',   spawn_group: '.*',                   objective_owner: 'mixto', nota: 'almacenes: desembarco de Eisenmark; el blindado Sokol de Volskaya baja por la calle del depósito' },
+    { faction_id: 'volsk', sector_id: 4, sector: 'V',    spawn_group: '.*',                   objective_owner: 'volsk', nota: 'estación: Volskaya con blindado medio' },
+    { faction_id: 'eis',   sector_id: 5, sector: 'VI',   spawn_group: '.*',                   objective_owner: 'eis',   nota: 'fortaleza del muelle: marina de Eisenmark' },
+    { faction_id: 'volsk', sector_id: 6, sector: 'VII',  spawn_group: '.*',                   objective_owner: 'volsk', nota: 'carretera de evacuación: Volskaya por tierra' },
+    { faction_id: 'volsk', sector_id: 7, sector: 'VIII', spawn_group: '^(p7|mg7)$',           objective_owner: 'mixto', nota: 'Volskaya llega al último muelle por la carretera' },
+    { faction_id: 'eis',   sector_id: 7, sector: 'VIII', spawn_group: '^(p7b|p7c)$',          objective_owner: 'mixto', nota: 'TRIGGER dársena (V.T>10 / V.T>24): la marina de Eisenmark desembarca por la dársena; única mezcla permitida', trigger: 'dársena' }
   ];
   FAC.forEach(function (r) { r.re = new RegExp(r.spawn_group); });
 
@@ -212,7 +214,7 @@
     var V = VV();
     V.tankDown = 1;
     try { if (typeof score !== 'undefined') score += 800; } catch (e) { }
-    feed2('★ Blindado destruido · ' + (v.fac21 === 'eis' ? 'Kampfwagen E-2 (Eisenmark)' : 'Sokol (Volskaya)'));
+    feed2('★ Blindado destruido · ' + (v.name21 || (v.fac21 === 'eis' ? 'Kampfwagen E-2 (Eisenmark)' : 'Sokol (Volskaya)')));
     S.pzf.cd = Math.min(S.pzf.cd, 0);
   }
 

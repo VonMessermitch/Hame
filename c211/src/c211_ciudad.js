@@ -46,6 +46,7 @@
     return K.landOK(x, z) && K.coastZ(x) - z > 3 && freeMine(x, z, r) && !(x > K.canal.x0 - 3 && x < K.canal.x1 + 3);
   }
   function mark(x, z, r) { MINE.push([x, z, r]); C.stats.props++; }
+  C.okF = function (x, z, r) { return ok(x, z, r); }; C.okLooseF = function (x, z, r) { return okLoose(x, z, r); }; C.freeMineF = freeMine; C.markF = mark; C.secF = function (x, z) { sec(x, z); };
   function sec(x, z) {   /* sector de lote por barrio y cuadrante de 120 m: recorte por distancia útil */
     K.sec('c' + C.dist(x, z) + ((Math.floor((x + 600) / 120)) * 10 + Math.floor((z + 600) / 120)));
   }

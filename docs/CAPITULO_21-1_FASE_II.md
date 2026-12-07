@@ -79,3 +79,33 @@ página. Regresión: v52 (niveles 1, 8, 13, 17, 20, 21), XXI y 21/1 arrancan.
   calzada; el radiotelegrafista sale por la puerta y después te sigue en línea recta con la colisión de paredes del motor).
 - En la evacuación, la anciana tarda bastante más que el resto en llegar (va a 2 m/s).
 - Voces: las líneas nuevas son solo subtítulos (ver `docs/C211_AUDIO_FALTANTE.md`).
+
+## Ajustes posteriores (facciones, equipo y entorno)
+- **Facciones invertidas.** La Marina Real de Eisenmark desembarca por los muelles (Pescadores, Almacenes y Fortaleza) con los uniformes del fiordo (`infante29`, `marinero29` y oficial, vía `marDress21`), y trae el zepelín, los dracos y los cazas. Volskaya entra por tierra (Aduana, Curtidores, Estación y Carretera) con sus blindados (tanque `tank32('volsk','medium')` en la estación). Tabla `FAC` en `v52/src/x21_ia_v52.js`.
+- **Textos.** Se cambiaron:
+  - el depósito de munición (ahora de la vanguardia de Volskaya);
+  - DOC17 (orden del coronel Ilya Sorvin, de Volskaya);
+  - la línea del clase Kaiser (ahora es de Eisenmark);
+  - los prisioneros;
+  - la carta d09 (Fusilero Ostap Kirev).
+
+  Además, «Soldado Dorn» pasó a «Soldado Dahl» para no chocar con el Alférez Dorn.
+- **Prisioneros.**
+  - Aduana: cuatro soldados de Volskaya (`volsk32`, sin armas) dentro del salón, contra el muro norte, con su cabo de guardia de Veyrn.
+  - Fortaleza: marinos de Eisenmark.
+- **Radiotelegrafista Merten.** Lleva la mochila de radio con antena de látigo.
+- **Puesto de radio de la Aduana.** Estación de campaña completa (`radioSet21`):
+  - transmisor de válvulas, receptor, manipulador Morse, auriculares y teléfono;
+  - baterías y generador de manivela;
+  - mástil de antena.
+
+  Las válvulas parpadean, y al recuperar el puesto se enciende el piloto verde.
+- **Equipo del jugador.** Solo subfusil y revólver: el cambio de arma alterna entre los dos.
+  - Subfusil Sturm V22: 32 + 160 (un cargador puesto y cinco en las cartucheras).
+  - Revólver Nagant M1895 low-poly (GLB, CC BY 4.0, TastyTony, el mismo del Iron Front): 7 + 14, recarga lenta de a uno.
+  - 2 granadas.
+- **Soldados de los acontecimientos.** Combaten desde su propio nodo:
+  - Pueden disparar los que tienen fusil y no están heridos, inmovilizados, escoltando ni de retirada.
+  - Disparan a enemigos visibles a 55 m o menos, con trazadora, sonido y daño real (`hurt`), sin moverse de su puesto.
+- **Cabezas femeninas.** Las civiles usan `femHead30` (moño, melena o trenza). El pañuelo queda solo en algunas.
+- **Flora de Aethrion.** Ver `docs/C211_FLORA.md`.

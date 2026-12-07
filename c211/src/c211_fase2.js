@@ -121,6 +121,30 @@
       case 'interact': pose = n.talkP || 'idle'; face(n, px, pz, dt); break;
       case 'complete': pose = n.doneP || n.idleP; break;
     }
+    /* combate desde su propio nodo: los soldados armados que no están heridos, inmovilizados, escoltando ni de
+       retirada disparan a los enemigos visibles (<= 55 m, con línea de tiro) SIN abandonar su puesto: el nodo es
+       el sitio donde los dejó el acontecimiento o la cobertura que buscaron. No siguen al jugador. */
+    if (n.soldier && n.load === 'rifle' && !n.hid && !n.pinned && !n.noFight && /^(idle|alert|suppressed|complete|interact)$/.test(n.st) && typeof hurt === 'function') {
+      n.ft = (n.ft || 0) - dt;
+      if (n.ft <= 0) {
+        n.ft = 0.6; n.tgt = null;
+        var wp = { x: X + n.x, y: n.y0, z: n.z }, e = K.nearestFoe(wp, 55);
+        if (e && e.g && (!K.losOk || K.losOk(wp, { x: e.g.position.x, y: e.g.position.y, z: e.g.position.z }))) n.tgt = e;
+      }
+      if (n.tgt && foeAlive(n.tgt)) {
+        var tp = n.tgt.g.position;
+        face(n, tp.x - X, tp.z, dt); pose = n.st === 'suppressed' ? 'crouchRifle' : 'aim';
+        n.shT = (n.shT === undefined ? 0.8 + Math.random() * 1.5 : n.shT) - dt;
+        if (n.shT <= 0) {
+          n.shT = 1.5 + Math.random() * 1.8; n.shots = (n.shots || 0) + 1;
+          var my = n.y0 + (pose === 'crouchRifle' ? 1.05 : 1.45), mx = X + n.x + Math.sin(n.f) * 0.7, mz = n.z + Math.cos(n.f) * 0.7;
+          try { trc16(new THREE.Vector3(mx, my, mz), new THREE.Vector3(tp.x + (Math.random() - 0.5) * 0.8, tp.y + 1.1, tp.z + (Math.random() - 0.5) * 0.8), 0xffd080); } catch (e1) { }
+          try { if (typeof npcShot === 'function') npcShot('rifle', mx, mz); } catch (e2) { }
+          var dist = Math.hypot(tp.x - mx, tp.z - mz);
+          if (Math.random() < (dist < 20 ? 0.34 : 0.2)) { try { hurt(n.tgt, 40, 'b', { name: n.name || 'Soldado de Veyrn' }); F.npcHits = (F.npcHits || 0) + 1; } catch (e3) { } }
+        }
+      } else n.tgt = null;
+    }
     if (n.poseOv) pose = n.poseOv;
     n.pose = pose;
     var dd = Math.hypot(n.x - px, n.z - pz);
@@ -269,7 +293,7 @@
     try { P.grenades = Math.min(6, (P.grenades || 0) + 2); P.hp = Math.min(100, P.hp + 15); } catch (e) { }
     if (S) { S.ruhl.doneP = 'sitWall'; setSt(S.kell, 'interact'); S.kell.talkP = 'point'; }
     sayQ('Zapador Kell', 'Kell, 2.ª de Pontoneros. Le debo una. Llévese estas granadas.', 3.0);
-    sayQ('Zapador Kell', 'Escuche: Eisenmark guarda la munición entre los dos almacenes grandes del muelle, bajo una lona. Con una carga en las cajas, salta toda la manzana.', 5.2);
+    sayQ('Zapador Kell', 'Escuche: la vanguardia de Volskaya guarda la munición de su blindado entre los dos almacenes grandes del muelle, bajo una lona. Con una carga en las cajas, salta toda la manzana.', 5.2);
     fd('★ Supervivientes del puente atendidos · +2 granadas · Kell te ha señalado el depósito de municiones');
   }
 
@@ -419,7 +443,7 @@
         S.flares.push({ s: spr, g: gd, x: fx, z: fz, y: y - 14, t: 0, life: 26 });
         snd('mort_launch', 0.8, 1.6, fx, fz, 80, 600); flash(fx, y - 16, fz, 6, 0.5, 0xfff0c0);
         if (S.fl === 1) {
-          if (S.kaiser) sayQ('Radiotelegrafista Merten', '¡Arriba! ¡Un clase Kaiser de los nuestros! ¡Nos está alumbrando las calles!', 3.4);
+          if (S.kaiser) sayQ('Radiotelegrafista Merten', '¡Arriba! ¡Un clase Kaiser de Eisenmark! ¡Está alumbrando las calles para sus dracos!', 3.4);
           else sayQ('Radiotelegrafista Merten', '¡Cepelín encima! ¡Lanza bengalas!', 2.6);
           C.skyFlare = F.t;
         }
@@ -805,7 +829,7 @@
     if (ph !== 3) return;
     DP.guards = [K.spFoe('rifle', DP.x - 3, DP.z + 4, 'p3dep'), K.spFoe('smg', DP.x + 3.5, DP.z + 3.2, 'p3dep')].filter(Boolean);
     DP.w = work(DP.x, DP.z + 2.2, '[E] Colocar una carga en el depósito (con su propio explosivo)', 2.6, depotCharge, 0xd04030);
-    if (mem('bridge_survivors_helped')) K.at(7, function () { sayQ('Sargento Hallmann', 'Kell dijo que el depósito de Eisenmark está entre los dos almacenes grandes. Si lo volamos, mañana disparan con cuentagotas.', 4.4); fd('◆ Secundario · Depósito de municiones de Eisenmark entre los almacenes del muelle'); });
+    if (mem('bridge_survivors_helped')) K.at(7, function () { sayQ('Sargento Hallmann', 'Kell dijo que el depósito de Volskaya está entre los dos almacenes grandes. Si lo volamos, mañana disparan con cuentagotas.', 4.4); fd('◆ Secundario · Depósito de municiones de Eisenmark entre los almacenes del muelle'); });
   }
   function depotCharge() {
     DP.st = 'fuse'; DP.ft = 10; DP.w = null;
@@ -824,7 +848,7 @@
         DP.g.visible = false; DP.wreck.visible = true; if (DP.ob) { obDel(DP.ob); DP.ob = null; }
         fireAt(DP.x, y, DP.z, 90, 2.2); dust(DP.x, 4, DP.z, 20, 12);
         memSet('ammo_depot_destroyed');
-        fd('★ Depósito de municiones de Eisenmark destruido');
+        fd('★ Depósito de municiones de Volskaya destruido');
       }
     } else {
       DP.ct += dt;
@@ -839,7 +863,7 @@
     for (var i = 0; i < cut; i++) { var e = list[i * 3]; try { scene.remove(e.g); } catch (er) { } var k = enemies.indexOf(e); if (k >= 0) enemies.splice(k, 1); }
     F.lowAmmo = { ph: ph, cut: cut };
     if (ph === 4) {
-      K.at(6, function () { sayQ('Radiotelegrafista Merten', 'Intercepto a Eisenmark: piden munición a la estación. Les contestan que el depósito del muelle ya no existe.', 4.4); });
+      K.at(6, function () { sayQ('Radiotelegrafista Merten', 'Intercepto a Volskaya: la estación pide munición a la columna de la carretera. Les contestan que el depósito del muelle ya no existe.', 4.4); });
       K.at(12, function () { sayQ('Sargento Hallmann', 'Por eso disparan con cuentagotas. Que no se os olvide quién voló ese depósito.', 3.4); });
     }
     fd('El depósito destruido se nota: ' + cut + ' enemigos menos en el sector y fuego más escaso');
@@ -936,8 +960,8 @@
   }
 
   /* ---- D · Documentación militar en la Aduana (actos II–III) → posición enemiga revelada y orden cambiada ---- */
-  var DOC17 = { id: 'd17', t: 'Orden de despliegue · Grupo de Combate Hecht', f: 'Estado Mayor de Eisenmark (copia del enlace de la Aduana)', d: '18 de octubre de 1922',
-    x: 'Para el 19-X, al ponerse la Ámbar:\n\n1. Ametralladora pesada en el andén 3 de la Estación Ferroportuaria, batiendo el descampado de vías. Que no pase nadie por el centro.\n2. Reserva de Volskaya en el patio sur de la Fortaleza del Muelle, lista para el contraataque.\n3. Depósito avanzado de munición entre los almacenes 2 y 3 del muelle.\n\nEl puerto debe caer antes de que zarpe el último vapor de Veyrn. No se harán prisioneros entre los infantes de marina.\n\n— Oberst Hecht' };
+  var DOC17 = { id: 'd17', t: 'Orden de despliegue · Columna Sorvin', f: 'Estado Mayor de Volskaya (copia del enlace de la Aduana)', d: '18 de octubre de 1922',
+    x: 'Para el 19-X, al ponerse la Ámbar:\n\n1. Ametralladora pesada en el andén 3 de la Estación Ferroportuaria, batiendo el descampado de vías. Que no pase nadie por el centro.\n2. La infantería de marina de Eisenmark ocupa el patio sur de la Fortaleza del Muelle. No disputárselo: que ellos y los de Veyrn se desangren por el muelle.\n3. Depósito avanzado de munición entre los almacenes 2 y 3 del muelle.\n\nEl puerto debe caer antes de que zarpe el último vapor de Veyrn. No se harán prisioneros entre los infantes de marina.\n\n— Coronel Ilya Sorvin' };
   function docsBuild() {
     var b = null; VARESK21.buildings.forEach(function (q) { if (q.name === 'ADUANA DE VARESK' || (Math.abs(q.x + 80) < 1 && Math.abs(q.z + 352) < 1)) b = q; });
     var pt = b && b.loot && b.loot[4] ? b.loot[4] : [-62, 3.17, -357];
@@ -951,7 +975,7 @@
       if (F.docPick) F.docPick.onTake = function () {
         memSet('military_documents_recovered');
         fd('★ Documentación militar recuperada · Hallmann cambiará las órdenes de avance');
-        K.at(8, function () { sayQ('Sargento Hallmann', '¿Una orden de Hecht? Una MG en el andén tres y la reserva en el patio de la Fortaleza. Esto nos cambia el plan.', 4.4); });
+        K.at(8, function () { sayQ('Sargento Hallmann', '¿Una orden de Sorvin? Una MG en el andén tres, y Eisenmark esperándonos en el patio de la Fortaleza. Esto nos cambia el plan.', 4.4); });
       };
     } catch (e) { }
   }
@@ -966,7 +990,7 @@
       K.at(5, function () { sayQ('Sargento Hallmann', 'Cambio de órdenes: nada de cruzar por el descampado. Por el andén cubierto, pegados a los vagones. Merten, que los morteros le den a esa MG.', 5.0); });
       K.at(14, function () { radio('Morteros a Cuervo 3: objetivo del andén tres recibido. Dos proyectiles.', 3.4); try { K.shell(X + nx, nz, 4, 7); K.shell(X + nx + 2, nz - 1, 4, 8.2); } catch (e) { } });
     }
-    if (ph === 5) K.at(6, function () { sayQ('Radiotelegrafista Merten', 'Los papeles de la Aduana lo decían: la reserva de Volskaya sale del patio sur. Que el MG mire hacia allí.', 4.2); });
+    if (ph === 5) K.at(6, function () { sayQ('Radiotelegrafista Merten', 'Los papeles de la Aduana lo decían: los marinos de Eisenmark salen del patio sur. Que el MG mire hacia allí.', 4.2); });
   }
 
   /* ---------------------------------------------------------------- inscripciones (narrativa ambiental) */
