@@ -428,7 +428,7 @@
     head.children.slice().forEach(function (m) {
       if (!m.isMesh || m.userData.isCasco || !m.geometry || !m.geometry.index || m.geometry.userData.sinCasco) return;
       var g = m.geometry, pa = g.attributes.position, ia = g.index, keep = [], bad = [], i;
-      for (i = 0; i < pa.count; i++) { var x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i); bad.push(y > .375 || Math.hypot(x, z) > .24); }
+      for (i = 0; i < pa.count; i++) { var x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i); bad.push(y > .375 || Math.hypot(x, z) > .27);   /* .24 se comía las esquinas del cráneo (.240) y del pelo (.255) */ }
       for (i = 0; i < ia.count; i += 3) { var a = ia.getX(i), b = ia.getX(i + 1), c = ia.getX(i + 2); if (bad[a] && bad[b] && bad[c]) n++; else keep.push(a, b, c); }
       if (keep.length < ia.count) { g.setIndex(keep); g.computeBoundingSphere(); }
       g.userData.sinCasco = true;
