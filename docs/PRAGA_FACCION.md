@@ -163,10 +163,10 @@ Base común: el uniforme canónico (§7). Cada rama agrega su silueta.
 - **Patrona:** Santa Vesna.
 - **Papel:** pasos, fuertes en roca y patrullas de glaciar.
 
-### 6.3 Guardia de Hrad-Koruna
+### 6.3 Guardia de Hrad-Koruna (Guardia de la Corona)
 
 - **Inspiración:** aristocracia austrohúngara.
-- **Aspecto:** dolmán negro con alamares de plata, pelliza, chacó o casco con cimera y sable.
+- **Aspecto:** dolmán azul petróleo con alamares de plata y vivos amarillo corona (nunca granate, que es de Eisenmark), pelliza, chacó y sable.
 - **Papel:** guardia del príncipe; a caballo, son la caballería de choque de la llanura (ulanos).
 
 ### 6.4 Orden de los Jinetes de la Corona [propuesta, basada en el canon de los dragones de Praga]
@@ -181,24 +181,18 @@ Base común: el uniforme canónico (§7). Cada rama agrega su silueta.
 ## 7. Uniforme y armamento (1922)
 
 **Uniforme** [canon, `src/v25.js` `prg13`]:
-- capote negro largo y pantalón gris;
-- casco de ala ancha; los oficiales llevan rogatywka;
-- correaje de cuero con cartucheras dobles y distintivos claros en el cuello.
+- capote negro largo, pantalón gris y casco de ala ancha (**vz.20 «Koruna»**);
+- la guerrera de campaña es gris piedra o verde pizarra;
+- los oficiales llevan rogatywka.
 
-**Corrección de fecha:**
-- El casco deja de llamarse «M/1923» y pasa a ser el **casco modelo 19 (P/19)**.
+**Arsenal completo, paleta y equivalencias con el código:** ver **`docs/PRAGA_EJERCITO.md`**, que manda sobre los nombres de armas. Reemplaza las designaciones P/98 y Sokolík de la versión 1 de este documento; «Sokol» queda para el blindado de Volskaya.
 
-**Armas: nombres del mundo**, que reemplazan a las designaciones reales posteriores a 1922 [corrección]:
-
-| Hoy en el juego (real y anacrónico) | Nombre en Aethrion | Rol |
-|---|---|---|
-| Fusil wz.29 | **Fusil Koruna P/98** (cerrojo, 5 cartuchos) | Fusilero |
-| Subfusil «Mors» | **Subfusil Mors P/20** (se conserva el nombre «Mors»: la muerte, en la lengua antigua) | Tirador de asalto |
-| RKM wz.28 | **Fusil ametrallador Sokolík P/21** | Ametrallador |
-| — | **Cañón de montaña Vesna 7,5 cm** (se desarma en 6 cargas de mula) | Cazadores de las Coronas |
-| — | **Tren blindado ligero clase Vltara** | Doctrina ferroviaria |
-
-La renombración en el código del nivel 13 (`k8n` y la HUD) está **pendiente**. Este documento fija los nombres.
+En resumen:
+- fusil Praga vz.19;
+- subfusil Mors vz.21 (el nombre canónico se conserva);
+- fusil ametrallador Vlk vz.20;
+- cañón de montaña Vesna vz.15;
+- tren blindado clase Vltara.
 
 ---
 
@@ -233,6 +227,6 @@ Los praguenses llevan siglos viviendo sobre las ruinas de las **Cuatro Coronas**
 
 ## 10. Pendientes para el código (no hechos en esta entrega)
 
-1. Renombrar en el nivel 13 (`src/v25.js`, `k8n`/HUD) wz.29 → Koruna P/98, Mors → Mors P/20 y RKM wz.28 → Sokolík P/21.
+1. Renombrar en el nivel 13 (`src/v25.js`, `k8n`/HUD) según `docs/PRAGA_EJERCITO.md` §6: wz.29 → Praga vz.19, wz.39 Mors → Mors vz.21 y RKM wz.28 → Vlk vz.20.
 2. Variante de uniforme para los Cazadores de las Coronas (sombrero con pluma) y la Guardia de Hrad-Koruna.
 3. Sumar la etnia `korunni_horal` (montañés praguense de la cordillera) a `culture.js`. Hoy solo existe la de la llanura.
