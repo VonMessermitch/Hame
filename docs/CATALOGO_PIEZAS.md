@@ -320,3 +320,27 @@ Registradas con `PIEZAS50.reg` al cargar el nivel XXI (ver `docs/ARQUITECTURA_MA
 4. Añadir variantes de murallas (contrafuertes, troneras, rampa de vehículos) y de puentes (estribos de piedra).
 5. Interiores: forjado y escalera interior para `casa_dos_plantas` y `casa_sin_techo`; el único interior de varias plantas disponible es `edificio_apartamentos`.
 6. Escoger una ruta de rotación libre para las piezas directas (`bunker_nilo`, `drahtverhau_eis`).
+
+## ORUN_BESTIAS · criaturas de Orun (Koruna IV, 2026-12)
+
+Biblioteca **sin dependencias de KD** (`kd/src/kd_bestias.js`, global `ORUN_BESTIAS`; sólo THREE r128 y canvas 2D). Se carga antes de `kd_mundo`/`kd_criaturas`. Pensada para reutilizarse en otros proyectos. Medidas en metros locales sin escala; los modelos miran a +Z; el llamador escala el grupo raíz.
+
+**Texturas procedurales** (`B.tex(tipo)`, 256 px tileables, cada una con mapa de relieve y, si corresponde, de emisión): `piedra` (grano, vetas, cinceladas, glifos de anillos concéntricos y ondas, sin runas), `bronce` (pátina verdosa, golpes de martillo, relieve de anillos), `piel` (pálida, venas, cicatrices), `escamas` (rombos húmedos del Drakhar), `fundido` (basalto + bronce + carne, vetas de aetherita). El contraste se atenúa (`CONTRAST`) para que no «centellee» de lejos.
+
+**Materiales** (`B.mat(tipo,{own,seam})`): cacheados; `own:true` da una copia propia para animar el brillo. `m.emissiveIntensity` (0–1,5) controla el brillo azul verdoso de la aetherita (uniforme propio `uGlow`: el `emissiveIntensity` de Phong/Lambert no existe en r128). Las piezas con atributo `aGlow=1` (juntas, ranuras, ojos, fosetas) emiten entero; el mapa de emisión de la textura hace brillar glifos y vetas. Calidad: `B.setCalidad('alta'|'media'|'baja')` (Phong con relieve / Lambert / Lambert sin mapa de emisión).
+
+**Constructor** (`B.builder(tipo)`): `box`, `fr` (tronco de caja), `cyl`, `sph`; UV por tamaño real; se indica el color FINAL deseado (la textura sólo aporta relieve); oclusión falsa inferior y brillo por pieza. `B.geo(clave,tipo,fn)` cachea geometrías: varias criaturas comparten la misma `BufferGeometry`.
+
+**Esqueletos**: `B.rig(spec)` (humanoide con los huesos del motor v50: `l1 l2 k1 k2 b ch hd aR aL eR eL mR mL`, parametrizable por medidas), `B.pose(g,u,ángulos,k,st)` (mismos nombres que `U.applyPose`), `B.chain(n,fn,padre)` (cadenas de segmentos).
+
+| Función | Devuelve | Notas |
+|---|---|---|
+| `B.vigia({statue})` | `{g,u,byo,seam,core,cracks[]}` | constructo de placas; núcleo azul en la grieta del pecho; `cracks` ocultas hasta el despertar |
+| `B.espadaPiedra(largo)` | `Group` | espada clavada; origen en el pomo, hoja hacia -Y |
+| `B.durmiente({hood,sword})` | `{g,u,byo,seam,weapon}` | bronce patinado, escudo en `eL`, lanza o espada corta en `mR` |
+| `B.desollado()` | `{g,u,byo}` | humano pálido, descalzo, ojos lechosos, orejas grandes |
+| `B.drakhar()` | `{g,segs[14],eyeM,jaw,animate(t,v,lunge,br)}` | 14 segmentos (cabeza, cuello, cuerpo, cola); mandíbula, barbillas, branquias, patas y fosetas de vibración |
+| `B.mariscal()` | `{g,u,byo,seam,sword,jointFx}` | ~3,2 m con escala 1,45; corona rota, escudo monumental en `eL`, espada en `mR` |
+| `B.setSeam(c,v)`, `B.stats()`, `B.liberar()` | | brillo de juntas; recuento de texturas/materiales/geometrías/triángulos; libera caché |
+
+Integración en `kd_criaturas.js`: los builders sólo crean zonas de daño y enlaces (`f.core`, `f.seam`, `f.spear`, `f.jointFx`, `f.segs`, `f.dk`). Estatua del Vigía con las manos en el pomo (la espada se calcula con la pose y queda clavada al despertar), cabeza que gira antes que el cuerpo (Vigía y Mariscal), pasos pesados con polvo, respiración. Capturas: `docs/img/koruna_iv_capturas/bestia_*.png`.
