@@ -53,6 +53,7 @@ Todas son autónomas: Three.js va embebido, no necesitan internet. `npm start` s
 - **Etnias** (motor cognitivo): montañesa volskaya, ribereña de Borgñon, namari pantanosa, varendi selvática, ormi de la taiga, serevana de la pradera, eirhama costera.
 - **Nilo, 1909:** Austria-Hungría contra los Hierofantes del Sol, con orcos, minotauros y el portal de Qal'at al-Nasr.
 - **Eisenmark, 1922:** Tokovsky, Cielo de Acero, Los que quedaron atrás, El último bastión, El fiordo de los condenados y Nachtfall, contra el Principado de Praga y Zheng-Hua.
+- **Principado de Praga:** canon completo en `docs/PRAGA_FACCION.md`. Capital Praga, que Eisenmark llama Pragendorf; ciudad alta y fortaleza Hrad-Koruna; príncipe Václav III. Doctrina Koruna; Coalición con Veyrn y Zheng-Hua; Pacto de la Campana Silenciosa (1881); custodios de las ruinas de las Cuatro Coronas.
 - **Volskaya contra Veyrn:**
   - Golfo de Hierro: 2.º Regimiento de Infantería Fronteriza, Karsk, 1922.
   - Martillo de Nieve: 12.º Regimiento de Infantería de Campo y FRUST en Falkenbrück, 1923, con los cazas V-19 contra los grifos de Rauth.
