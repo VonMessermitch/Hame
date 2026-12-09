@@ -55,6 +55,7 @@ Todas son autónomas: Three.js va embebido, no necesitan internet. `npm start` s
 - **Eisenmark, 1922:** Tokovsky, Cielo de Acero, Los que quedaron atrás, El último bastión, El fiordo de los condenados y Nachtfall, contra el Principado de Praga y Zheng-Hua.
 - **Principado de Praga:** canon completo en `docs/PRAGA_FACCION.md`. Capital Praga, que Eisenmark llama Pragendorf; ciudad alta y fortaleza Hrad-Koruna; príncipe Václav III. Doctrina Koruna; Coalición con Veyrn y Zheng-Hua; Pacto de la Campana Silenciosa (1881); custodios de las ruinas de las Cuatro Coronas.
 - **Ejército Principesco de Praga (EPP):** organización, regimientos, arsenal vz., paleta y orden de batalla de 1922 en `docs/PRAGA_EJERCITO.md`.
+- **Arsenal de Praga (catálogo oficial 1922):** 15 armas con fabricantes, calibres propios, fichas, valores para el motor y reglas de canon en `docs/PRAGA_ARSENAL.md`.
 - **Volskaya contra Veyrn:**
   - Golfo de Hierro: 2.º Regimiento de Infantería Fronteriza, Karsk, 1922.
   - Martillo de Nieve: 12.º Regimiento de Infantería de Campo y FRUST en Falkenbrück, 1923, con los cazas V-19 contra los grifos de Rauth.

@@ -128,7 +128,7 @@ La caballería sigue siendo útil en 1922 en los valles del Vltara y en las mese
 | 4.º Cazadores a caballo | Cazadores de la Meseta | Patrulla y persecución |
 | 5.º Guardia | Guardia Montada Principesca | Escolta y ceremonial |
 
-**Armamento:** carabina Praga vz.19K, sable curvo, pistola, lanza (en los lanceros) y fusil ametrallador en las unidades a pie.
+**Armamento:** carabina Praga vz.19C, sable curvo, pistola, lanza (en los lanceros) y fusil ametrallador en las unidades a pie.
 
 En el RTS, los **Fusileros Montados** alternan entre movimiento montado y combate a pie, y usan los caballos para cambiar de posición.
 
@@ -242,42 +242,29 @@ Su oficio es **encontrar** las posiciones enemigas, no sostenerlas.
 
 ## 6. Arsenal (1888–1922)
 
-**Norma:**
-- *Nombre propio* (si lo tiene) + **vz.** (*vzor*, «modelo») + año de adopción.
-- Ninguna designación es posterior a 1922.
-- Los mecanismos se inspiran en armas históricas, pero los nombres son del mundo.
+**El catálogo completo y oficial está en `docs/PRAGA_ARSENAL.md`, que manda sobre nombres, fabricantes, calibres y fichas.** Acá queda solo el resumen.
 
-### Armas individuales
+**Norma:** *familia o fabricante* + **vz.** (*vzor*, «modelo») + año de adopción + sufijo (C, A, T, R, D, S, Pt). Ninguna designación es posterior a 1922.
 
-| Modelo | Tipo | Uso |
+| Modelo | Tipo | Fabricante |
 |---|---|---|
-| **Praga vz.19** | Fusil de cerrojo, 5 cartuchos | Infantería |
-| **Praga vz.19K** | Carabina | Caballería, artillería y oficiales |
-| **Koruna vz.21** | Fusil corto | Alpinos y asalto |
-| **Praga vz.20** | Pistola semiautomática | Oficiales |
-| **Vlk vz.18** | Revólver | Suboficiales y tripulaciones |
-| **Kordek vz.22** | Fusil de tirador con anteojo (lleva el nombre del general que lo impulsó) | Tiradores selectos |
+| **Praga vz.19** | Fusil reglamentario, 7,4 × 54 Koruna | Arsenal Principesco (APP) |
+| **Praga vz.19C** | Carabina (antes «vz.19K») | APP |
+| **Koruna vz.21 / vz.21A** | Fusil corto / fusil alpino | APP |
+| **Štern vz.22T «Kordek»** | Fusil de tirador (antes «Kordek vz.22») | Štern & Koruna |
+| **Praga vz.20** | Pistola, 9 × 23 Praga | APP |
+| **Vlk vz.18** | Revólver, 9,2 Vlk | Strojírny Vltara |
+| **Mors vz.21** | Subfusil | Strojírny Vltara |
+| **Vlk vz.20** | Fusil ametrallador | Strojírny Vltara |
+| **Vltara vz.18** | Ametralladora pesada (antes «Praga vz.18») | Strojírny Vltara / Kolář |
+| **Praga vz.22A** | Ametralladora alpina desmontable (antes «Praga vz.22») | Strojírny Vltara / Kolář |
+| **Kladivo vz.21 Pt** | Fusil antiblindaje, 13,2 × 92 Pt | Hutě Sedmá |
+| **Koruna vz.19** | Lanzagranadas de fusil | APP |
+| **Vlk vz.20 / 20D / 20S / 20G** | Granadas (fragmentación, humo, señal, de fusil) | Hutě Sedmá |
+| **Minomet vz.19 / vz.21** | Morteros de 81 mm y 76 mm | Hutě Sedmá |
+| **Sedmá vz.22** | Cañón anticarro de 37 mm (separado de la antiaérea Koruna vz.20) | Hutě Sedmá / Kolář |
 
-### Ametralladoras y apoyo
-
-| Modelo | Tipo | Rasgo |
-|---|---|---|
-| **Praga vz.18** | Ametralladora pesada | Trípode y refrigeración por agua; defensa de posiciones |
-| **Vlk vz.20** | Fusil ametrallador | Acompaña a la escuadra |
-| **Mors vz.21** | Subfusil | Combate urbano: el nombre «Mors» es canónico (nivel 13) |
-| **Praga vz.22** | Ametralladora de montaña | Se desarma en tres cargas |
-| **Minomet vz.19** | Mortero ligero, 81 mm | Apoyo indirecto |
-
-### Antitanque
-
-- **Kladivo vz.21** («martillo»): fusil antiblindaje de cerrojo, pesado. Lo usa un equipo de dos (tirador y proveedor), con pistola de servicio. Amenaza a blindados **ligeros** y puntos débiles; no perfora un carro pesado de Eisenmark de frente.
-- **Cañón anticarro Koruna vz.20**, 37 mm: el mismo cañón que la antiaérea, sobre otra cureña.
-
-### Granadas y equipo
-
-- Granada defensiva Praga vz.19, granada ofensiva Koruna vz.20 y granada fumígena Vlk vz.21.
-- Bayoneta vz.19, pala plegable vz.20, prismáticos Koruna vz.18 y máscara antigás vz.17.
-- Brújula alpina vz.21.
+Equipo: bayoneta vz.19, pala plegable vz.20, prismáticos Koruna vz.18, máscara antigás vz.17 y brújula alpina vz.21. Granadas viejas: defensiva Praga vz.19 y ofensiva Koruna vz.20.
 
 ### Equivalencias con el juego actual (nivel 13, `src/v25.js`)
 

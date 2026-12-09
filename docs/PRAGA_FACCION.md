@@ -185,7 +185,7 @@ Base común: el uniforme canónico (§7). Cada rama agrega su silueta.
 - la guerrera de campaña es gris piedra o verde pizarra;
 - los oficiales llevan rogatywka.
 
-**Arsenal completo, paleta y equivalencias con el código:** ver **`docs/PRAGA_EJERCITO.md`**, que manda sobre los nombres de armas. Reemplaza las designaciones P/98 y Sokolík de la versión 1 de este documento; «Sokol» queda para el blindado de Volskaya.
+**Arsenal completo, paleta y equivalencias con el código:** ver **`docs/PRAGA_EJERCITO.md`** (organización) y **`docs/PRAGA_ARSENAL.md`** (catálogo oficial, que manda sobre los nombres de armas). Reemplaza las designaciones P/98 y Sokolík de la versión 1 de este documento; «Sokol» queda para el blindado de Volskaya.
 
 En resumen:
 - fusil Praga vz.19;
