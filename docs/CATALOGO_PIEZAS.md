@@ -399,3 +399,13 @@ Biblioteca **sin dependencias de KD** (`kd/src/kd_bestias.js`, global `ORUN_BEST
 | `B.setSeam(c,v)`, `B.stats()`, `B.liberar()` | | brillo de juntas; recuento de texturas/materiales/geometrías/triángulos; libera caché |
 
 Integración en `kd_criaturas.js`: los builders sólo crean zonas de daño y enlaces (`f.core`, `f.seam`, `f.spear`, `f.jointFx`, `f.segs`, `f.dk`). Estatua del Vigía con las manos en el pomo (la espada se calcula con la pose y queda clavada al despertar), cabeza que gira antes que el cuerpo (Vigía y Mariscal), pasos pesados con polvo, respiración. Capturas: `docs/img/koruna_iv_capturas/bestia_*.png`.
+
+
+## Uniformes, manos y modelos externos (C · personajes)
+
+| Pieza | Archivo | Qué es |
+|---|---|---|
+| `PRAGA_UNIFORME` | `kd/src/kd_uniforme.js` | 8 uniformes praguenses (kordek, keller, kryger, vetr, fusilero, milicia, montado, estadomayor), LOD hi/mid/lo, texturas procedurales, manos articuladas, sockets, banderas con ondulación por shader. Ver `docs/PRAGA_UNIFORMES.md` |
+| `PRAGA_UNIFORME.upgradeMk` | idem | viste soldados de `mkSoldier` sin tocar animación, hitboxes ni escala (usado en `kd_escuadra.js` con fallback) |
+| Canales WRX/WRY/WRZ/WLX/WLY/WLZ | `kd/src/kd_escuadra.js` (`U.applyPose`) | muñecas, por defecto 0 |
+| `PRAGA_MODELOS.adaptar` | `kd/src/kd_modelos.js` | adaptador de GLB/GLTF (Mixamo, Rigify, español) al rig de la escuadra. Ver `docs/MODELOS_SOLDADOS_IMPORTAR.md` |
