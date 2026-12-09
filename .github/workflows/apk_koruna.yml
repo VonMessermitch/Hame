@@ -1,0 +1,23 @@
+# Compila el APK de Koruna IV en GitHub (el runner ya trae el SDK de Android).
+# Se descarga desde la pestaña Actions → la ejecución → Artifacts → «Aethrion_Koruna_IV_apk».
+name: APK Koruna IV
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['Aethrion_Koruna_IV.html', 'apk/**']
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Compilar
+        run: ./apk/build_apk.sh Aethrion_Koruna_IV.html
+        env: { ANDROID_HOME: /usr/local/lib/android/sdk }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Aethrion_Koruna_IV_apk
+          path: Aethrion_Koruna_IV.apk
+          retention-days: 30

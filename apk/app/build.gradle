@@ -1,0 +1,26 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'ar.aethrion.koruna'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'ar.aethrion.koruna'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '22.1'
+    }
+    buildTypes {
+        release { minifyEnabled false }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    // el HTML ya viene comprimido por dentro; no lo recomprimas
+    androidResources { noCompress += ['html', 'glb', 'ogg', 'mp3'] }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}
