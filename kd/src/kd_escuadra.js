@@ -20,8 +20,8 @@
   U.angd = function (a, b) { var d = (b - a) % 6.2832; if (d > 3.1416) d -= 6.2832; if (d < -3.1416) d += 6.2832; return d; };
   U.shade = function (c, k) { var r = ((c >> 16) & 255) * k, g = ((c >> 8) & 255) * k, b = (c & 255) * k; return (Math.min(255, r) << 16) | (Math.min(255, g) << 8) | Math.min(255, b); };
   /* mundo, con respaldos si A todavía no lo trae */
-  U.gY = function (x, z) { try { if (KD.W && KD.W.groundY) return KD.W.groundY(x, z) || 0; } catch (e) { } return 0; };
-  U.walk = function (x, z, r) { try { if (KD.W && KD.W.walk) return !!KD.W.walk(x, z, r); } catch (e) { } return true; };
+  U.gY = function (x, z, y) { try { if (KD.W && KD.W.groundY) return KD.W.groundY(x, z, y) || 0; } catch (e) { } return 0; };
+  U.walk = function (x, z, r, y) { try { if (KD.W && KD.W.walk) return !!KD.W.walk(x, z, r, y === undefined ? U._y : y); } catch (e) { } return true; };
   U.los = function (ax, ay, az, bx, by, bz) {
     try {
       if (KD.W && KD.W.los) return !!KD.W.los(ax, ay, az, bx, by, bz);
@@ -422,7 +422,7 @@
     initOnce(); SQ.clear();
     ['keller', 'kryger', 'vetr'].forEach(function (id, k) {
       var S = SPEC[id], m = buildSoldier(id), a = (yaw0 || 0) + [.7, 2.5, -.7][k];
-      var s = { id: id, name: S.full, spec: S, g: m.g, u: m.u, wp: m.wp, glow: m.glow, sc: m.sc, hp: S.hp, hpMax: S.hp, moral: S.moral, fatiga: 0, confianza: S.conf, municion: S.mun, mag: 5, herido: false, arma: S.arma, estado: 'seguir',
+      var s = { id: id, name: S.full, spec: S, g: m.g, u: m.u, wp: m.wp, engine: !!m.engine, glow: m.glow, sc: m.sc, hp: S.hp, hpMax: S.hp, moral: S.moral, fatiga: 0, confianza: S.conf, municion: S.mun, mag: 5, herido: false, arma: S.arma, estado: 'seguir',
         perc: S.perc, stress: 0, pose: 'idle', t: R() * 9, x: x + Math.sin(a) * 2.5, z: z + Math.cos(a) * 2.5, y: 0, yaw: yaw0 || 0, face: yaw0 || 0, v: 0, gx: x, gz: z, stuck: 0, act: null, actT: 0, actD: 1, actK: 0, fireT: 1 + R(), reloadT: 0,
         th: R() * .2, tgt: null, task: null, mem: { silencioRoto: 0, avisoIgnorado: 0, abandonado: 0, ordenRiesgo: 0, salvado: 0, ordenesNegadas: 0, huellas: 0 }, say: 0, contacto: true, volver: false, look: 0, lookT: 0, hold: 0, nades: id === 'keller' ? 2 : 0, aviso: 0, down: 0, pend: null, bar: null, argued: 0, ordenFuego: 0 };
       s.y = U.gY(s.x, s.z); if (!U.walk(s.x, s.z, .35)) { s.x = x; s.z = z; }
@@ -581,6 +581,9 @@
   }
   function fireAt(s, f) {
     var sp = s.spec, ap = aimPoint(s, f), ex = s.x + Math.sin(s.yaw) * .55, ey = eyeOf(s) - .12, ez = s.z + Math.cos(s.yaw) * .55;
+    /* el tiro sale de la boca real del arma (como fire30 del XXI) */
+    if (s.wp && s.wp.parent && T3) { try { s.wp.updateMatrixWorld(true); var mz = s.wp.localToWorld(new T3.Vector3(0, s.arma.indexOf('pistola') >= 0 ? -.2 : -1.1, -.04)); if (Math.hypot(mz.x - s.x, mz.z - s.z) < 2.2 && mz.y > s.y + .3) { ex = mz.x; ey = mz.y; ez = mz.z; } } catch (e) { } }
+    if (s.n11 && window.LOCO50) { try { LOCO50.fired(s.n11); } catch (e) { } }
     var dx = ap.x - ex, dy = ap.y - ey, dz = ap.z - ez, d = Math.hypot(dx, dy, dz) || 1; dx /= d; dy /= d; dz /= d;
     var sig = sp.spread * (1 + d / 26) * U.dk([.75, 1, 1.3]) * (1 + s.fatiga * .5 + (s.herido ? .35 : 0) + (1 - s.moral) * .4) * (s.act === 'sneakfire' ? .8 : 1);
     dx += (R() - .5) * sig * 2; dy += (R() - .5) * sig * 2; dz += (R() - .5) * sig * 2; var l = Math.hypot(dx, dy, dz); dx /= l; dy /= l; dz /= l;
@@ -709,6 +712,9 @@
   function publicState(s) { if (s.estado === 'seguir' && s.engaged) return 'combate'; if (s.estado === 'alto' && s.engaged) return 'combate'; return s.estado; }
 
   function moveSoldier(s, dt) {
+    U._y = s.y; try { moveSoldier2(s, dt); } finally { U._y = undefined; }
+  }
+  function moveSoldier2(s, dt) {
     var dx = s.gx - s.x, dz = s.gz - s.z, d = Math.hypot(dx, dz), sp = s.spd || 0, silent = SQ.silencio, tiredK = 1 - s.fatiga * .25 - (s.herido ? .15 : 0);
     s.stag = Math.max(0, (s.stag || 0) - dt);
     if (s.kx) { var nx = s.x + s.kx * dt * 3, nz = s.z + s.kz * dt * 3; if (U.walk(nx, nz, .35)) { s.x = nx; s.z = nz; } s.kx *= .9; s.kz *= .9; if (Math.abs(s.kx) + Math.abs(s.kz) < .05) s.kx = s.kz = 0; }
@@ -723,7 +729,7 @@
     var P0 = U.pl(), oth = SQ.list.concat([{ x: P0.x, z: P0.z, hp: 1 }]);
     for (var i = 0; i < oth.length; i++) { var o = oth[i]; if (o === s) continue; var ddx = s.x - o.x, ddz = s.z - o.z, dd = Math.hypot(ddx, ddz); if (dd < 1.1 && dd > .001) { var pu = (1.1 - dd) * .5; if (U.walk(s.x + ddx / dd * pu, s.z + ddz / dd * pu, .3)) { s.x += ddx / dd * pu; s.z += ddz / dd * pu; } } }
     try { if (KD.W && KD.W.push) { var pp = { x: s.x, y: s.y, z: s.z }; KD.W.push(pp, .35); if (U.walk(pp.x, pp.z, .3)) { s.x = pp.x; s.z = pp.z; } } } catch (e) { }
-    s.y = U.lerp(s.y, U.gY(s.x, s.z), Math.min(1, dt * 12));
+    s.y = U.lerp(s.y, U.gY(s.x, s.z, s.y + .6), Math.min(1, dt * 12));
     /* orientación */
     var want = s.faceT !== null && s.faceT !== undefined ? s.faceT : (s.v > .4 && s.mface !== undefined ? s.mface : s.yaw);
     if (s.act === 'stab' || s.act === 'shove' || s.act === 'butt') { if (s.near) want = Math.atan2(s.near.x - s.x, s.near.z - s.z); }
@@ -806,12 +812,42 @@
     if (s.gk === 'halt') return { AL: -2.95, EL: -1.55, ALY: -.35 };
     return { AL: -1.6, EL: 0, ALY: -.25 };
   }
+  var LOCO_ACT = { idle: 'idle', relax: 'idle', tired: 'idle', walk: 'walk', run: 'run', sneak: 'crouch', advance: 'crouch', aim: 'aim', crouchAim: 'crouchaim', advAim: 'aim', reload: 'crouch', reloadW: 'walk' };
+  /* al volver a las poses propias se deshace lo que LOCO50 deja fuera de applyPose (cadera, torso, giro lateral, arma) */
+  function restoreRig(s) {
+    var u = s.u, r = s.rest; u.l1.position.y = r.l1y; u.l1.position.z = r.l1z; u.l2.position.y = r.l2y; u.l2.position.z = r.l2z; u.b.position.z = r.bz;
+    u.l1.rotation.z = u.l2.rotation.z = 0; u.b.rotation.y = 0; u.ch.rotation.set(0, 0, 0); u.hd.rotation.z = 0; u.aR.rotation.z = u.aL.rotation.z = 0;
+    if (s.wp && r.wpP) { if (s.wp.parent !== u.mR) u.mR.add(s.wp); s.wp.position.copy(r.wpP); s.wp.quaternion.copy(r.wpQ); }
+  }
+  function useLoco(s, p) {
+    if (s.noLoco || !LOCO_ACT[p] || !s.engine || typeof npcAnim11 !== 'function' || !window.LOCO50) return false;
+    if (s.estado === 'caido' || s.estado === 'atrapado' || s.act) return false;
+    if (s.u && s.u.mR && s.wp && s.wp.parent !== s.u.mR && s.wp.parent !== s.u.mL) return false;
+    return true;
+  }
   function animate(s, dt) {
     s.t += dt; if (s.estado === 'caido') s.dieT = (s.dieT || 0) + dt; else s.dieT = 0;
     var p = chooseAnim(s), o = PZ[p](s, s.t);
     if (s.hit > 0) s.hit -= dt;
     if (s.recoil && p !== 'aim' && p !== 'crouchAim' && p !== 'advAim') { o = Object.assign({}, o, { BX: (o.BX || 0) - .1 * s.recoil, AR: (o.AR || 0) - .12 * s.recoil, HX: (o.HX || 0) - .06 * s.recoil }); }
     var gs = gestures(s, p, dt); if (gs) o = Object.assign({}, o, gs);
+    /* locomoción del motor v50 (LOCO50 + LOCO2): pies anclados al suelo, tobillo, talón y punta, peso, fusil empuñado
+       con IK. Se usa para andar, correr, apuntar, agacharse y recargar; las acciones propias (bayoneta, culatazo,
+       granada, caída, tareas) siguen con las poses de la escuadra. */
+    if (useLoco(s, p)) {
+      s.g.position.set(s.x, s.y, s.z); s.g.rotation.y = s.yaw; s.g.rotation.x = 0;
+      if (!s.n11) { var u0 = s.u; s.rest = { l1y: u0.l1.position.y, l1z: u0.l1.position.z, l2y: u0.l2.position.y, l2z: u0.l2.position.z, bz: u0.b.position.z, wpP: s.wp ? s.wp.position.clone() : null, wpQ: s.wp ? s.wp.quaternion.clone() : null }; }
+      var n = s.n11 || (s.n11 = { u: s.u, g: s.g, t: 0, act: 'idle', lv: 22, name: s.name, vx: 0, vz: 0, kd: s });
+      n.act = LOCO_ACT[p]; n.tg = s.engaged ? s.tgt : null; n.tgt = null; n.cov = p === 'crouchAim' ? 1 : null;
+      if (p === 'reload' || p === 'reloadW') { if (!s.locoRl && window.LOCO50) { s.locoRl = true; try { LOCO50.setMode(n, 'reload', { dur: 2.5 }); } catch (e) { } } }
+      else s.locoRl = false;
+      try { npcAnim11(n, dt); s.lastLoco = true; }
+      catch (e) { s.noLoco = true; }
+      if (gs) { var u = s.u, k2 = Math.min(1, dt * 10); u.aL.rotation.x += (gs.AL - u.aL.rotation.x) * k2; u.aL.rotation.y += ((gs.ALY || 0) - u.aL.rotation.y) * k2; u.eL.rotation.x += ((gs.EL || 0) - u.eL.rotation.x) * k2; }
+      s.pose2 = p; if (s.lookT -= dt, s.lookT <= 0) { s.lookT = 1.5 + R() * 3; s.look = (R() - .5) * .9; }
+      return;
+    }
+    if (s.lastLoco && s.rest) { s.lastLoco = false; restoreRig(s); }
     var bk = p === 'stab' || p === 'shove' || p === 'butt' ? 18 : p === 'hit' || p === 'collapse' ? 14 : p === 'aim' || p === 'crouchAim' || p === 'advAim' ? 10 : 7;
     U.applyPose(s.g, s.u, o, Math.min(1, dt * bk), s);
     s.g.position.set(s.x, s.y + (p === 'lie' || p === 'pinned' ? .2 : 0), s.z); s.g.rotation.y = s.yaw;

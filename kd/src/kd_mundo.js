@@ -351,11 +351,11 @@
     nearCols(x, z, function (arr) { for (var i = 0; i < arr.length; i++) { var b = arr[i]; if (Math.abs(x - b.x) < b.hw && Math.abs(z - b.z) < b.hd && (y >= b.h - 0.5 || (b.step && b.h - y <= 1.05 && y >= (b.y0 || 0) - 0.1)) && b.h + 0.45 > f) f = b.h + 0.45; } });
     return f;
   };
-  W.walk = function (x, z, r) {
-    r = r || 0.5; var ok = true, s = W.sector(x, z), b = W.sectors[s] && W.sectors[s].bb;
+  W.walk = function (x, z, r, y) {   /* y (pies) opcional: si se da, se puede pasar por encima de losas y escalones alcanzables */
+    r = r || 0.5; var ok = true, s = W.sector(x, z), b = W.sectors[s] && W.sectors[s].bb, hasY = typeof y === 'number' && isFinite(y);
     if (b && (x < b[0] - 8 || x > b[1] + 8 || z < b[2] - 8 || z > b[3] + 8)) ok = false;
     nearCols(x, z, function (arr) {
-      for (var i = 0; i < arr.length && ok; i++) { var o = arr[i]; if (o.h < 0.45 || o.step || (o.y0 || 0) >= 1.6) continue;
+      for (var i = 0; i < arr.length && ok; i++) { var o = arr[i]; if (o.h < 0.45 || o.step || (o.y0 || 0) >= 1.6 + (hasY ? y : 0)) continue; if (hasY && y >= o.h - 0.55) continue;
         var cx = Math.max(o.x - o.hw, Math.min(o.x + o.hw, x)), cz = Math.max(o.z - o.hd, Math.min(o.z + o.hd, z)); if (Math.hypot(x - cx, z - cz) < r) ok = false; }
     });
     return ok;
@@ -676,6 +676,11 @@
     var mb = new TH.Mesh(gCylT(8, 1), dmat(0x2c2c34)); mb.scale.set(5.6, 1.2, 5.6); mb.position.y = 0.6; sec.minor.add(mb);
     sec.minorCol = colRect(-15, 0, 2.7, 2.7, 32, 0);
     /* vigías: puntos */
+    /* pedestales de los tres guardianes: zócalo con moldura, inscripción de Orun y la espada de piedra clavada delante */
+    [[-26, 22], [26, 18], [0, 4]].forEach(function (v) { var x = v[0], z = v[1];
+      B(x, 0.35, z, 2.1, 0.7, 2.1, 0x55524c, { c: 0, tile: 2 }); B(x, 0.74, z, 2.3, 0.1, 2.3, 0x6a675f, { c: 0 }); B(x, 0.05, z, 2.5, 0.1, 2.5, 0x45433e, { c: 0 });
+      Bg(x, 0.38, z + 1.06, 1.3, 0.08, 0.04, 0x4a78c0);
+      B(x, 1.35, z + 0.62, 0.13, 1.3, 0.05, 0x6e6b64, { c: 0, jit: 0 }); B(x, 2.04, z + 0.62, 0.62, 0.09, 0.12, 0x5e5b55, { c: 0, jit: 0 }); B(x, 2.24, z + 0.62, 0.08, 0.34, 0.08, 0x4e4b46, { c: 0, jit: 0 }); B(x, 2.44, z + 0.62, 0.15, 0.12, 0.15, 0x6e6b64, { c: 0, jit: 0 }); });
     K.pt('vig1', -26, 22); K.pt('vig2', 26, 18); K.pt('vig3', 0, 4); K.pt('door', 0, -36); K.pt('beyond', 0, -50); K.pt('relieve', 0, -23); K.pt('start', 0, 50); K.pt('exit', 0, -52);
     K.pt('sq1', 3, 46); K.pt('sq2', -3, 46); K.pt('sq3', 0, 50);
     sec.anim.push(function (dt) { var m = sec.minorFall; if (!m) return; m.t += dt; var k = Math.min(1, m.t / 1.4); sec.minor.rotation.set(0, 0, 0); sec.minor.rotation.z = -k * k * 1.45;
@@ -751,7 +756,7 @@
     K.setY(0);
     /* ---- límites de la caverna ---- */
     B(0, CEIL + 3, 0, 250, 6, 262, 0x1a1a1e, { c: 0, wall: 1 });
-    Wall(-122, 69, -122, 125, 0, CEIL, 4, ROC, null, { tile: 10 }); Wall(122, 80, 122, 125, 0, CEIL, 4, ROC, null, { tile: 10 }); Wall(-122, 127, 122, 127, 0, CEIL, 4, ROC, null, { tile: 10 });
+    Wall(-122, 69, -122, 125, 0, CEIL, 4, ROC, null, { tile: 10 }); Wall(122, 80, 122, 125, 0, CEIL, 4, ROC, null, { tile: 10 }); Wall(-122, 127, 122, 127, 0, CEIL, 4, ROC, [[-7, 7, 0, 16]], { tile: 10 });   /* hueco del túnel de entrada (antes tapaba el paso desde B) */
     B(-76, 20, 98, 90, 40, 52, ROC, { wall: 1, tile: 10 }); B(76, 20, 104, 90, 40, 40, ROC, { wall: 1, tile: 10 });
     /* ---- ciudad ---- */
     Wall(-122, -127, -122, 69, 0, CEIL, 4, ROC, null, { tile: 10 });
@@ -897,7 +902,7 @@
     colRect(-27, 33, 22.5, 25, 3, 0); colRect(27, 33, 22.5, 25, 3, 0); colRect(-39, -22, 12, 28, 3, 0); colRect(39, -22, 12, 28, 3, 0); colRect(-27, -56, 22, 6, 3, 0); colRect(27, -56, 22, 6, 3, 0);
     /* puente sur: escalera, tablero con arcos y parapetos */
     Stairs(0, 57.5, 9, 5, 0, F, 'z', -1, 0x74726c, 0);
-    Slab(-4, 8, 4, 52, F, 1.2, 0x74726c); Wall(-4, 8, -4, 52, F, F + 1.1, 0.4, 0x6a6862); Wall(4, 8, 4, 52, F, F + 1.1, 0.4, 0x6a6862);
+    Slab(-4, 8, 4, 55.2, F, 1.2, 0x74726c); Wall(-4, 8, -4, 55.2, F, F + 1.1, 0.4, 0x6a6862); Wall(4, 8, 4, 55.2, F, F + 1.1, 0.4, 0x6a6862);   /* el tablero llega hasta la escalera (antes quedaba un hueco de 3 m) */
     for (i = 0; i < 4; i++) { var pz = 46 - i * 12; Cy(0, 0.2, pz, 1.4, 2.4, 0x5e5c58, { c: 0, seg: 8 }); B(0, F - 0.4, pz - 6, 7.2, 0.8, 4, 0x4a4844, { c: 0 }); }
     /* isla con estructura monumental (planta en cruz, columnata y cúpula) */
     Slab(-26, -36, 26, -8, F, 1.4, 0x6a6862); Slab(-18, -50, 18, 8, F, 1.4, 0x6a6862);

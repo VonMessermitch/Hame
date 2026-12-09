@@ -285,3 +285,28 @@ Pertenece al 1.º Alpino **«Águilas de Koruna»**, del Cuerpo Alpino de la Cor
 - **Sin probar de punta a punta:** los finales B y C, las escaleras y puentes colgantes de G, y la fase 3 del jefe (la reunión de la escuadra).
 - **Falta agregar:** botiquines, cajas de munición, marcadores de mecanismo y puerta, y ambiente sonoro propio.
 - **Rendimiento:** el sector C llega a unos 150 draw calls, en el límite del presupuesto para el Moto G84.
+
+### 6.1 Correcciones y agregados (diciembre de 2026, segunda tanda)
+
+**Errores corregidos:**
+- **B → C.** La pared del fondo de la caverna de C no tenía hueco para el túnel de entrada. Al cargarse C aparecía una pared invisible de 244 × 78 m que frenaba al jugador después de cruzar la Puerta de los Reyes. Además:
+  - cruzar ahora cuenta desde cualquier punto pasando las hojas de la puerta;
+  - el objetivo pasa a «Seguí el túnel hacia los Barrios del Eco».
+- **Puente sur del Lago Negro.** Entre la escalera (y 1,8) y el tablero quedaba un hueco de 3 m. El jugador caía al agua y quedaba frente a un escalón de 1,8 m imposible de subir. Ahora el tablero llega hasta la escalera.
+- **Paso de la escuadra.** El cálculo de paso de la escuadra (`W.walk`) acepta la altura de los pies, así que los soldados pueden caminar sobre losas, tableros y puentes. Antes los bloqueaban como si fueran muros.
+
+**Agregados:**
+- **Vigías de B como estatuas.** Mientras duermen están sobre zócalos con inscripción, con las manos en el pomo de una espada de piedra clavada delante, la cabeza gacha y el núcleo apagado. Al despertar la piedra se resquebraja (polvo y crujido), el núcleo se enciende y bajan del pedestal.
+- **Esqueleto de la escuadra.** La locomoción usa la del motor v50 (`anim_v50` LOCO50 + `loco2_v50` LOCO2):
+  - pierna completa: muslo, rodilla, tobillo, talón y punta;
+  - pies anclados sin patinar y peso del equipo;
+  - fusil empuñado con IK y recarga;
+  - el tiro sale de la boca real del arma.
+
+  Las acciones propias siguen con las poses de la escuadra: bayoneta, culatazo, granada, caída, tareas y gestos de Keller.
+- **Patrulla de Eisenmark** (`kd/src/kd_botin.js`). Hay 7 cadáveres de tropa canónica de Eisenmark (Jäger, Pionier, Unteroffizier y Sturmtrupp), repartidos en C, D, E y F. Se registran con [E].
+  - **Peines de 7,4 mm Koruna con el sello «Koruna III · 1921».** La patrulla saqueó el depósito de la expedición anterior, por eso sirven para el Praga vz.19.
+  - **Tambores de MP 22.** Se guardan hasta tener el arma.
+  - **Antes del jefe (F):** un Sturmtrupp con su **MP 22 de tambor** y una **bolsa con 6 granadas de mango**.
+
+  Con el subfusil, el cambio de arma rota entre fusil, MP 22 y pistola. Las granadas se lanzan con GRA o G, dañan a las criaturas de Orun y hacen ruido, así que despiertan a lo que duerme cerca.

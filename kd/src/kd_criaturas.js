@@ -216,7 +216,8 @@
 
   /* ================================================================== POSES DE CRIATURAS */
   var FP = {
-    statue: function (f, t) { return { AR: -.12, AL: -.12, ER: -.35, EL: -.2, BY: .8, HY: 0 }; },
+    statue: function (f, t) { if (f.opts && f.opts.statue) return { AR: -.62, AL: -.62, ARY: .38, ALY: -.38, ER: -.78, EL: -.78, HX: .34, HY: 0, BX: .06, BY: .8 };   /* guardián de piedra: manos sobre el pomo de la espada y cabeza gacha */
+      return { AR: -.12, AL: -.12, ER: -.35, EL: -.2, BY: .8, HY: 0 }; },
     stand: function (f, t) { return { AR: .05 + Math.sin(t * .9) * .02, AL: .05, ER: -.15, EL: -.15, BY: .8 + Math.sin(t * 1.1) * .008, HY: Math.sin(t * .35) * .3 }; },
     walkH: function (f, t, a, sp, br) {
       var ph = t * sp, s = Math.sin(ph); return { L1: s * a, L2: -s * a, K1: Math.max(0, Math.sin(ph + 1.4)) * a * 1.3, K2: Math.max(0, Math.sin(ph + 4.54)) * a * 1.3, AR: -s * br, AL: s * br, ER: -.25, EL: -.25, BY: .8 + Math.abs(Math.cos(ph)) * .03, BX: .08, HY: f.look || 0 };
@@ -407,7 +408,9 @@
   function packAlert(f, x, z) { FOE.list.forEach(function (o) { if (o !== f && o.pack === f.pack && !o.dead && !o.incap && o.st !== 'ataque') { if (o.st === 'dormido') wakeUp(o, R() * .4); else { o.lk = { x: x, z: z, t: now }; if (o.st !== 'caza') { o.st = 'alerta'; o.aggro = true; } } } }); }
   function wakeUp(f, delay) {
     if (f.dead || f.st !== 'dormido' && f.st !== 'emboscada' && f.st !== 'arrodillado' && f.st !== 'sumergido') return;
-    if (f.type === 'durmiente' && f.passive) return; f.dormant = false; f.ambushing = false; f.wakeDelay = delay || 0; f.st = 'despierta'; f.stT = -(delay || 0); f.aggro = true;
+    if (f.type === 'durmiente' && f.passive) return;
+    if (f.opts && f.opts.statue && !f.cracked) { f.cracked = true; var x0 = f.x, z0 = f.z, y0 = f.y; setTimeout(function () { try { U().burst(x0, y0 + 1.8, z0, 0x8a8a84, 18, .7, 5); if (KD.W && KD.W.dust) KD.W.dust(x0, y0 + 1, z0, 2.2); U().snd(52, .7, 'sawtooth', .12); U().snd(230, .12, 'square', .05); } catch (e) { } }, Math.max(0, (delay || 0) * 1000)); }   /* la piedra se resquebraja */
+    f.dormant = false; f.ambushing = false; f.wakeDelay = delay || 0; f.st = 'despierta'; f.stT = -(delay || 0); f.aggro = true;
     var p = U().pl(); f.lk = f.lk || { x: p.x, z: p.z, t: now };
     if (f.type === 'mariscal') { f.phase = 0; }
   }
@@ -667,10 +670,11 @@
     if (f.hitT > 0) { f.hitT -= dt; o = Object.assign({}, o, { BX: (o.BX || 0) + .18 }); }
     U().applyPose(f.g, u, o, k, f);
     var sc = f.g.scale.x, yo = (f.yo || 0) * 1.0;
+    if (f.opts.statue && f.st !== 'dormido' && f.opts.y > 0 && f.stT > .7) { f.opts.y = Math.max(0, f.opts.y - dt * 1.8); if (f.opts.y === 0) { try { if (KD.W && KD.W.dust) KD.W.dust(f.x, f.z, 1.2); shake = Math.max(shake, .5); } catch (e) { } } }   /* baja del pedestal */
     f.y = U().gY(f.x, f.z) + (f.opts.y || 0); var ks = Math.min(1, dt * 18); f.dx += (f.x - f.dx) * ks; f.dz += (f.z - f.dz) * ks; f.dyaw += U().angd(f.dyaw, f.yaw) * ks; f.g.position.set(f.dx, f.y + yo * sc, f.dz); f.g.rotation.y = f.dyaw;
     /* lanza: vertical en reposo, a lo largo del antebrazo al atacar */
     if (f.spear) { var tr = (nm === 'atk' || nm === 'dguard' || nm === 'dwalk') ? (f.sword ? 0 : 3.14) : (nm === 'kneelD' ? .45 : .45); f.spearRot += (tr - f.spearRot) * Math.min(1, dt * 8); f.spear.rotation.x = f.spearRot; }
-    if (f.core) { var pu = f.st === 'dormido' ? .12 : .75 + Math.sin(now * 5) * .2 + (f.coreHit > 0 ? .5 : 0); if (f.coreHit > 0) f.coreHit -= dt; f.core.m.color.setRGB(.2 + pu * .15, .45 + pu * .3, 1); f.core.g.material.opacity = pu; f.core.g.visible = f.st !== 'dormido' || true; f.core.g.scale.setScalar(.4 + pu * 1.1); }
+    if (f.core) { var pu = f.st === 'dormido' ? .12 : .75 + Math.sin(now * 5) * .2 + (f.coreHit > 0 ? .5 : 0); if (f.coreHit > 0) f.coreHit -= dt; f.core.m.color.setRGB(.2 + pu * .15, .45 + pu * .3, 1); f.core.g.material.opacity = pu; f.core.g.visible = !(f.st === 'dormido' && f.opts.statue); if (f.st === 'dormido' && f.opts.statue) f.core.m.color.setHex(0x2a2e34); f.core.g.scale.setScalar(.4 + pu * 1.1); }
     if (f.jointFx && f.jointFx.g.visible) f.jointFx.m.opacity = .45 + Math.sin(now * 4) * .3;
     if (f.fade) { f.fadeT = (f.fadeT || 0) + dt; var s = 1 - f.fadeT / 1.2; f.g.scale.setScalar(Math.max(.01, f.cfg.sc * s)); f.g.visible = s > .05; if (s <= .02) { f.dead = true; f.hidden = true; f.st = 'muerto'; scene.remove(f.g); } }
     /* ruido de pasos pesados (vibración que sienten los demás) */

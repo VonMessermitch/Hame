@@ -8,7 +8,7 @@ import importlib.util, re, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("b50", ROOT/"v50"/"tools"/"build_v50.py"); b50 = importlib.util.module_from_spec(spec); spec.loader.exec_module(b50)
-MODS = ["kd_datos.js", "kd_mundo.js", "kd_escuadra.js", "kd_criaturas.js", "kd_mision.js"]
+MODS = ["kd_datos.js", "kd_mundo.js", "kd_escuadra.js", "kd_criaturas.js", "kd_mision.js", "kd_botin.js"]
 MENU = r"""
 (function(){'use strict';const $e=id=>document.getElementById(id);
  function pick(){const sel=$e('lvsel'),list=$e('cmList');if(!sel||!list)return;sel.value='22';sel.dispatchEvent(new Event('change'));

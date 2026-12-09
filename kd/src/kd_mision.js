@@ -110,7 +110,7 @@
   SEC.B = {
     enter: function () {
       W.sky('under'); W.fogFor('B'); W.light(true, 'B'); say('B1'); obj(KD.OBJ.B2, pt('mecanismo')); S.B = { st: 0, dead: 0, t: 0, vig: [] };
-      var F = FOE(); if (F) ['vig1', 'vig2', 'vig3'].forEach(function (n) { var p = pt(n); var f = call(F, 'spawn', 'vigia', p[0], p[1], { dormant: true, columns: W.sectors.B.colsW || null }); S.B.vig.push(f); });
+      var F = FOE(); if (F) ['vig1', 'vig2', 'vig3'].forEach(function (n) { var p = pt(n); var f = call(F, 'spawn', 'vigia', p[0], p[1], { dormant: true, statue: true, yaw: 0, y: .78, columns: W.sectors.B.colsW || null }); S.B.vig.push(f); });
       setHold('mecanismo', 4, 0.7, 'Tocar el mecanismo', function () { SEC.B.fight(); });
     },
     fight: function () {
@@ -127,7 +127,7 @@
         if (!FOE() ? b.t > 12 : (alive === 0 && b.t > 6) || b.t > 70) SEC.B.closeDoor();
       }
       if (b.st === 2) {
-        if (near('beyond', 9)) { b.st = 3; sub('Cruzaste a tiempo.', 3); }
+        if (near('beyond', 10.8) || W.sector(P.g.position.x, P.g.position.z) === 'C') { b.st = 3; sub('Cruzaste a tiempo.', 3); obj('Seguí el túnel hacia los Barrios del Eco', pt('exit')); }   /* 10,8 m: cualquier punto pasando las hojas cuenta */
         else if (W.sectors.B.door && W.sectors.B.door.shut && !S.reloading) { S.reloading = true; sub('La puerta se cerró.', 3); setTimeout(function () { M.start('B', true); }, 1200); }
       }
     }
@@ -311,7 +311,7 @@
     S.slando = S.slando && S.slando.parent ? S.slando : null; W.nearR = 60;
     /* equipo: Praga vz.19, vz.20, 2 bengalas, sin granadas */
     try {
-      Object.assign(P.weapons.rifle, KD.ARMAS.rifle); Object.assign(P.weapons.revolver, KD.ARMAS.revolver); P.cur = 'rifle'; P.grenades = 0; P.hp = 100; P.pzf = 0; P.pzfOn = false; P.rel = 0; P.reloading = null;
+      Object.assign(P.weapons.rifle, KD.ARMAS.rifle); Object.assign(P.weapons.revolver, KD.ARMAS.revolver); P.cur = 'rifle'; P.grenades = 0; Object.assign(P.weapons.smg, { mag: 0, reserve: 0 }); if (KD.BOTIN) KD.BOTIN.reset(); P.hp = 100; P.pzf = 0; P.pzfOn = false; P.rel = 0; P.reloading = null;
       if (!respawn) P.flares = KD.ARMAS.bengalas;
     } catch (e) { }
     try { fpv = true; playing = true; var tc = $k('tc'); if (tc) tc.style.display = 'block'; P.g.visible = false; var md = $k('menu'); if (md) md.style.display = 'none'; var fd = $k('fade12'); if (fd) fd.style.opacity = 0; } catch (e) { }
@@ -351,13 +351,14 @@
     var sec = SEC[S.cur]; var pr = $k('pr'); if (pr && !S.hold) { if (S.pick) { } else if (pr.textContent.indexOf('[E]') === 0) pr.textContent = ''; }
     S.pick = null; holdTick(dt);
     if (sec && sec.tick) { try { sec.tick(dt); } catch (e) { console.warn('[KD] tick ' + S.cur, e); } }
+    if (KD.BOTIN) { try { KD.BOTIN.tick(dt); } catch (e) { console.warn('[KD] botin', e); } }
     /* ruido de pasos */
     var run = keys.ShiftLeft || (typeof tmOn !== 'undefined' && tmOn && Math.hypot(tm.x, tm.y) > 0.92), mv = Math.hypot(P.mvx || 0, P.mvz || 0);
     lastNoise -= dt; if (mv > 1.2 && lastNoise <= 0 && P.gnd) { lastNoise = run ? 0.45 : 0.9; M.noise(P.g.position.x, P.g.position.z, run ? 0.28 : 0.08); }
     /* HUD */
     try {
       var w = P.weapons[P.cur]; if (w && !P.mg) $k('ammo').textContent = (w.n || P.cur) + (P.rel > 0 ? ' · RECARGANDO' : ' · ' + w.mag + ' / ' + w.reserve);
-      $k('gc').textContent = 'BENGALAS · ' + (P.flares | 0);
+      $k('gc').textContent = 'BENGALAS · ' + (P.flares | 0) + ((P.grenades | 0) > 0 ? ' · GRANADAS · ' + (P.grenades | 0) : '');
       var o = $k('obj'); if (o && S.objText && o.textContent !== S.objText) o.textContent = S.objText;
     } catch (e) { }
     flareTick(dt);
@@ -375,6 +376,8 @@
     }, 1100);
   }
   M.respawn = function () { die(); };
+  M._S = function () { return S; };   /* depuración */
+  M._SEC = SEC;
 
   /* bengalas */
   var flare = null;
@@ -403,13 +406,15 @@
     var _rs = window.resolve; window.resolve = function (p, r, py) { if (py === undefined && level === 22 && p && typeof p.y === 'number' && isFinite(p.y)) py = p.y; return _rs(p, r, py); };
     var _end = window.end; window.end = function (w) { if (level === 22 && M.running) { if (!w && !S.dying) { P.hp = Math.min(P.hp, 0); } return; } return _end.apply(this, arguments); };
     var _sw = window.swap; window.swap = function () {
-      if (level === 22 && M.running && playing) { if (P.roll > 0) return; P.cur = P.cur === 'rifle' ? 'revolver' : 'rifle'; P.rel = 0; P.reloading = null; sub(P.weapons[P.cur].n + ' · cargador de ' + P.weapons[P.cur].max, 1.4); return; } return _sw.apply(this, arguments);
+      if (level === 22 && M.running && playing) { if (P.roll > 0) return; var AR = KD.BOTIN && KD.BOTIN.hasSmg ? ['rifle', 'smg', 'revolver'] : ['rifle', 'revolver']; P.cur = AR[(AR.indexOf(P.cur) + 1) % AR.length]; P.rel = 0; P.reloading = null; sub(P.weapons[P.cur].n + ' · cargador de ' + P.weapons[P.cur].max, 1.4); return; } return _sw.apply(this, arguments);
     };
     var _fire = window.fire; window.fire = function () {
       if (level === 22 && M.running) { var w = P.weapons[P.cur], m0 = w ? w.mag : 0; var r = _fire.apply(this, arguments); if (w && w.mag < m0) M.noise(P.g.position.x, P.g.position.z, 1); return r; } return _fire.apply(this, arguments);
     };
     var _int = window.interact; window.interact = function () { if (level === 22 && M.running) { onE(); return; } return _int.apply(this, arguments); };
-    var _tg = window.throwG; if (_tg) window.throwG = function () { if (level === 22 && M.running) return; return _tg.apply(this, arguments); };
+    var _tg = window.throwG; if (_tg) window.throwG = function () { if (level === 22 && M.running && !((P.grenades | 0) > 0)) { sub('No tenés granadas.', 1.2); return; } return _tg.apply(this, arguments); };
+    /* granadas de mango del botín: la explosión daña a las criaturas de Orun y despierta a todo lo que duerme cerca */
+    var _bm = window.boom; if (_bm) window.boom = function (pos) { var r = _bm.apply(this, arguments); if (level === 22 && M.running && pos) { try { if (KD.FOE && KD.FOE.blast) KD.FOE.blast(pos.x, pos.y || 0, pos.z, 7.5, 140, 'kordek'); } catch (e) { } M.noise(pos.x, pos.z, 1); } return r; };
     addEventListener('keydown', function (e) {
       if (level !== 22 || !M.running) return;
       if (e.code === 'KeyN') toggleNb(); if (e.code === 'KeyB') throwFlare();
@@ -420,6 +425,7 @@
     /* botón táctil de uso: simula E */
   }
   function onE() {
+    if (S.pick && S.pick.loot) { var pl = S.pick.loot; S.pick = null; if (KD.BOTIN) KD.BOTIN.take(pl); return; }
     if (S.pick) { var pk = S.pick; if (pk.special) { addDoc('nota'); say('E2'); S.E.nota = true; } else SEC.C.got(pk.n, pk.doc); S.pick = null; return; }
     /* los holds se resuelven manteniendo E; en táctil, un toque de USAR deja la acción en curso mientras sigas cerca */
     if (S.hold) { var hp = pt(S.hold.pt); if (hp && dist(pp(), hp) <= S.hold.r) S.eLatch = true; else sub('Acercate más', 1.2); }
