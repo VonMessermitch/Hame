@@ -68,11 +68,11 @@
   /* acción por mantener E: progreso con texto en #pr */
   function holdTick(dt) {
     var h = S.hold; if (!h) return; var pr = $k('pr'), p = pt(h.pt); if (!p) return;
-    if (dist(pp(), p) > h.r) { h.t = 0; return; }
-    var down = keys.KeyE || S.eDown;
+    if (dist(pp(), p) > h.r) { h.t = 0; S.eLatch = false; return; }
+    var down = (typeof keys !== 'undefined' && keys.KeyE) || S.eDown || S.eLatch;
     if (!down) { h.t = Math.max(0, h.t - dt * 2); if (pr && h.t === 0) pr.textContent = '[E] ' + h.label + ' (mantené)'; return; }
     h.t += dt; if (pr) pr.textContent = h.label + '… ' + Math.round(100 * Math.min(1, h.t / h.sec)) + '%';
-    if (h.t >= h.sec) { var f = h.done; S.hold = null; if (pr) pr.textContent = ''; f(); }
+    if (h.t >= h.sec) { var f = h.done; S.hold = null; S.eLatch = false; if (pr) pr.textContent = ''; f(); }
   }
   function setHold(ptName, r, sec, label, done) { S.hold = { pt: ptName, r: r, sec: sec, label: label, done: done, t: 0 }; }
 
@@ -293,6 +293,13 @@
     try { document.exitPointerLock(); } catch (x) { }
   };
 
+  function vm22(dt) {
+    if (typeof vmUpd13 !== 'function' || typeof VM13 === 'undefined') return;
+    if (!VM13.scene && typeof vmInit13 === 'function') { try { vmInit13(); } catch (e) { return; } }
+    var lv = level, on0 = typeof N18 !== 'undefined' ? N18.on : false, pal = typeof VM32 !== 'undefined' && VM32.pal ? VM32.pal : null, p18 = pal ? pal[18] : null, b18 = pal && pal.bay ? pal.bay[18] : undefined;
+    try { level = 18; if (typeof N18 !== 'undefined') N18.on = true; if (pal) { pal[18] = pal[22]; if (pal.bay) pal.bay[18] = true; } vmUpd13(dt); }
+    catch (e) { } finally { level = lv; if (typeof N18 !== 'undefined') N18.on = on0; if (pal) { pal[18] = p18; if (pal.bay) pal.bay[18] = b18; } }
+  }
   /* ------------------------------------------------------------- arranque */
   var started = false;
   M.start = function (cp, respawn) {
@@ -309,7 +316,7 @@
     } catch (e) { }
     try { fpv = true; playing = true; var tc = $k('tc'); if (tc) tc.style.display = 'block'; P.g.visible = false; var md = $k('menu'); if (md) md.style.display = 'none'; var fd = $k('fade12'); if (fd) fd.style.opacity = 0; } catch (e) { }
     try { if (typeof ambStart === 'function') ambStart(); } catch (e) { }
-    try { if (KD.MEL && !(typeof VM13 !== 'undefined' && VM13 && VM13.on)) KD.MEL.showIdle = true; } catch (e) { }
+    try { if (KD.MEL) KD.MEL.showIdle = !(typeof vmUpd13 === 'function' && typeof VM13 !== 'undefined'); } catch (e) { }
     try { W.sky('under'); W.hideEngine(); } catch (e) { }
     nbUI(); var nbb = $k('kdNbBtn'); if (nbb) nbb.style.display = 'block'; fade(0, 0.4);
     W.build(cp);
@@ -383,7 +390,16 @@
   function installHooks() {
     if (window.__kdHooks) return; window.__kdHooks = 1;
     var _upd = window.update;
-    window.update = function (dt) { _upd(dt); if (level === 22 && M.running) { try { M.tick(Math.min(dt || 0.016, 0.05)); } catch (e) { console.warn('[KD] tick', e); } } };
+    window.update = function (dt) { _upd(dt); if (level === 22 && M.running) { try { M.tick(Math.min(dt || 0.016, 0.05)); } catch (e) { console.warn('[KD] tick', e); } try { vm22(Math.min(dt || 0.016, 0.05)); } catch (e2) { } } };
+    /* primera persona del motor (manos con dedos, fusil con cerrojo animado, pistola, vainas, fogonazo, bayoneta):
+       el mismo truco que Veyrn 19/20 (v50): se corre vmUpd13 como si fuera el nivel 18, con la paleta de guantes y
+       mangas del alpino praguense y la bayoneta calada; y se dibuja VM13.scene encima de la escena. */
+    try { if (typeof VM32 !== 'undefined' && VM32.pal) { VM32.pal[22] = { gl: 0x2a1e14, sl: 0x3e4a48 }; VM32.pal.bay = VM32.pal.bay || {}; } } catch (e) { }
+    if (typeof rend !== 'undefined' && !rend._kd22) {
+      var _rr = rend.render.bind(rend);
+      rend.render = function (sc, c) { _rr.apply(null, arguments); if (sc === scene && level === 22 && M.running && typeof VM13 !== 'undefined' && VM13.on && VM13.scene && VM13.scene.visible !== false) { VM13.cam.aspect = cam.aspect; VM13.cam.updateProjectionMatrix(); var ac = rend.autoClear; rend.autoClear = false; rend.clearDepth(); _rr(VM13.scene, VM13.cam); rend.autoClear = ac; } };
+      rend._kd22 = 1;
+    }
     var _rs = window.resolve; window.resolve = function (p, r, py) { if (py === undefined && level === 22 && p && typeof p.y === 'number' && isFinite(p.y)) py = p.y; return _rs(p, r, py); };
     var _end = window.end; window.end = function (w) { if (level === 22 && M.running) { if (!w && !S.dying) { P.hp = Math.min(P.hp, 0); } return; } return _end.apply(this, arguments); };
     var _sw = window.swap; window.swap = function () {
@@ -405,7 +421,8 @@
   }
   function onE() {
     if (S.pick) { var pk = S.pick; if (pk.special) { addDoc('nota'); say('E2'); S.E.nota = true; } else SEC.C.got(pk.n, pk.doc); S.pick = null; return; }
-    /* los holds se resuelven por mantener E */
+    /* los holds se resuelven manteniendo E; en táctil, un toque de USAR deja la acción en curso mientras sigas cerca */
+    if (S.hold) { var hp = pt(S.hold.pt); if (hp && dist(pp(), hp) <= S.hold.r) S.eLatch = true; else sub('Acercate más', 1.2); }
   }
 
   /* adaptador de eventos de B */

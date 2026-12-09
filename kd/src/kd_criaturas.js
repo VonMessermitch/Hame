@@ -778,11 +778,15 @@
     else if (n === 'bloqueo') { var b = ez(q); P.rz = lerp(0, 1.1, b); P.rx = lerp(.12, .15, b); P.ry = lerp(.14, 0, b); P.x = lerp(.2, -.02, b); P.y = lerp(-.26, -.06, b); P.z = lerp(-.42, -.36, b); }
     return P;
   }
+  function engineVM() { try { return level === 22 && typeof VM13 !== 'undefined' && VM13.on && VM13.scene && typeof VM32 !== 'undefined' && VM32.built && !VM32.err; } catch (e) { return false; } }
   function startAct(n) {
     if (!playing || MEL.fallT > 0 || MEL.act) return false; var d = ACT[n]; if (!d) return false;
     if (MEL.stam < d.cost * .6) { U().snd(120, .2, 'sine', .04); try { say && say('Sin aliento...', 1); } catch (e) { } return false; }
     buildVM(); MEL.act = { n: n, d: d, t: 0, did: false }; MEL.stam = Math.max(0, MEL.stam - d.cost);
     try { if (P.rel > 0) { P.rel = 0; P.reloading = null; } P.cd = Math.max(P.cd, d.t); } catch (e) { }
+    /* con la primera persona del motor activa, la acción la anima su fusil con bayoneta (BY: estocada 's' y culatazo 'c');
+       P.bhit = true para que bayHit del motor no aplique daño: el daño lo resuelve este módulo contra las criaturas */
+    if (engineVM()) { try { P.bs = (n === 'estocada' || n === 'remate') ? 0 : 1; P.bt = 0; P.bhit = true; P.bq = false; P.swFace = Math.atan2(-Math.sin(yaw), -Math.cos(yaw)); } catch (e) { } }
     U().snd(n === 'empujon' ? 160 : 260, .15, 'sawtooth', .04); KD.hear(U().pl().x, U().pl().z, n === 'estocada' ? .25 : .45, 'mel'); return true;
   }
   MEL.stab = function () { var t = findIncap(); if (t) return startAct('remate'); return startAct('estocada'); };
@@ -851,8 +855,10 @@
     }
     if (MEL.fallT > 0) { MEL.fallT -= dt; if (MEL.fallT <= 0) { MEL.fallT = 0; } }
     /* vista en primera persona */
-    var show = (a || MEL.blocking || MEL.showIdle) && fpvOn && MEL.fallT <= 0; vm.visible = !!show; vmOn = !!show;
-    try { if (typeof VM13 !== 'undefined' && VM13.scene) VM13.scene.visible = !(show && (a || MEL.blocking)); } catch (e) { }
+    var eng = engineVM();
+    var show = !eng && (a || MEL.blocking || MEL.showIdle) && fpvOn && MEL.fallT <= 0; vm.visible = !!show; vmOn = !!show;
+    try { if (typeof VM13 !== 'undefined' && VM13.scene) VM13.scene.visible = eng ? MEL.fallT <= 0 : !(show && (a || MEL.blocking)); } catch (e) { }
+    if (eng && MEL.blocking && VM13.scene) { try { var Rv = typeof vmCur13 === 'function' ? vmCur13() : null; if (Rv && Rv.root) { Rv.root.rotation.z += .9; Rv.root.position.x -= .12; Rv.root.position.y += .08; } } catch (e) { } }
     if (show) {
       var n = a ? a.n : MEL.blocking ? 'bloqueo' : null, q = a ? a.t / a.d.t : MEL.blocking ? Math.min(1, MEL.blockT / .15) : 0, ps = vmPose(n, q, a ? a.d : null);
       vmRf.position.set(ps.x + (MEL.recoilT > 0 ? Math.sin(now * 80) * .01 : 0), ps.y, ps.z); vmRf.rotation.set(ps.rx, ps.ry, ps.rz);

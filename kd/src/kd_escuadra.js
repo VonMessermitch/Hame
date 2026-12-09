@@ -140,9 +140,9 @@
   /* ================================================================== MODELOS DE SOLDADO */
   var C = { coat: 0x3e4a48, pants: 0x5e5c56, leather: 0x3a2616, helm: 0x4a4e50, gold: 0xc8a030, skin: 0xd2a679, boot: 0x1e1812, steel: 0x9aa0a4, wood: 0x5a3a22, glove: 0x2a1e14 };
   var SPEC = {
-    keller: { name: 'Keller', full: 'Sgt. Keller', col: '#e8c070', ww: 1.17, hs: 1.0, perc: .6, agr: .75, miedo: .08, hp: 130, mun: 46, arma: 'carabina vz.19C', rng: 38, dmg: 30, spread: .042, conf: .8, moral: .9, sp: 3.6, skin: 0xc89a70 },
-    kryger: { name: 'Kryger', full: 'Cabo Kryger', col: '#9fd0a0', ww: .93, hs: 1.08, perc: .5, agr: .32, miedo: .45, hp: 100, mun: 40, arma: 'carabina vz.19C', rng: 34, dmg: 30, spread: .05, conf: .7, moral: .8, sp: 3.5, skin: 0xd4aa80 },
-    vetr: { name: 'Vetr', full: 'Fus. Vetr', col: '#a0c0e8', ww: .9, hs: .98, perc: .95, agr: .5, miedo: .25, hp: 90, mun: 44, arma: 'fusil Koruna vz.21A', rng: 62, dmg: 38, spread: .022, conf: .65, moral: .85, sp: 4.1, skin: 0xe0b890 }
+    keller: { name: 'Keller', full: 'Sgt. Keller', col: '#e8c070', ww: 1.17, hs: 1.0, perc: .6, agr: .75, miedo: .08, hp: 130, mun: 46, arma: 'carabina vz.19C', rng: 38, dmg: 30, spread: .042, conf: .8, moral: .9, sp: 3.6, skin: 0xa88262 },
+    kryger: { name: 'Kryger', full: 'Cabo Kryger', col: '#9fd0a0', ww: .93, hs: 1.08, perc: .5, agr: .32, miedo: .45, hp: 100, mun: 40, arma: 'carabina vz.19C', rng: 34, dmg: 30, spread: .05, conf: .7, moral: .8, sp: 3.5, skin: 0xb08a6a },
+    vetr: { name: 'Vetr', full: 'Fus. Vetr', col: '#a0c0e8', ww: .9, hs: .98, perc: .95, agr: .5, miedo: .25, hp: 90, mun: 44, arma: 'fusil Koruna vz.21A', rng: 62, dmg: 38, spread: .022, conf: .65, moral: .85, sp: 4.1, skin: 0xb89272 }
   };
   var K_SCALE = 1.12;   /* frente a las estatuas de Kor-Draun hay que leerlos a distancia */
 
@@ -165,7 +165,61 @@
     U.box(q, .03, .045, .2, 0x22252a, 0, .02, .1); U.box(q, .028, .1, .04, 0x4a2a18, 0, -.04, .02, .2); U.mesh(q, wp); return wp;
   }
 
+  /* Soldado del juego (mkSoldier + gear20 + fusil mkRifle del motor, mismo esqueleto que U.rig y que la escuadra del XXI)
+     vestido de alpino praguense. Si el motor no está, cae al modelo propio (buildSoldierKD). */
   function buildSoldier(id) {
+    if (typeof mkSoldier !== 'function' || typeof gear20 !== 'function' || typeof PB !== 'function' || typeof pbMesh !== 'function') return buildSoldierKD(id);
+    try {
+      var S = SPEC[id], helmC = id === 'vetr' ? 0x8a8260 : C.helm;
+      var g = mkSoldier({ coat: C.coat, pants: C.pants, hat: 'helm', hatC: helmC, skin: S.skin, trim: C.gold, leather: C.leather, puttee: C.leather,
+        scale: 1, pack: false, rank: id === 'keller' ? 3 : id === 'kryger' ? 1 : 0, face: id === 'keller' ? 1 : id === 'kryger' ? 2 : 0,
+        hair: id === 'kryger' ? 0x8a6a3a : id === 'vetr' ? 0x7a5a3a : 0x3a2a1a, cuff: U.shade(C.coat, .8), glove: C.glove });
+      gear20(g, { helm: helmC, web: true, boots: true, lea: C.leather, pipe: C.gold, tools: id === 'kryger' });
+      var u = g.userData, q, VM = typeof VCM !== 'undefined' ? VCM : undefined;
+      /* insignias praguenses: corona de cuatro puntas en el pecho y en el casco, pestañas de cuello amarillo corona */
+      q = PB();
+      pBox(q, .12, .03, .02, C.gold, .18, .56, .2); for (var i = -1; i <= 1; i += 2) pBox(q, .028, .05, .02, C.gold, .18 + i * .04, .6, .2); pBox(q, .028, .06, .02, C.gold, .18, .62, .2);
+      pBox(q, .06, .04, .02, C.gold, .25, .68, .19); pBox(q, .06, .04, .02, C.gold, -.25, .68, .19);
+      /* mochilas por personaje: Keller lleva la radio de campaña (misma mochila que el radiotelegrafista del nivel XXI) */
+      if (id === 'keller') {
+        pBox(q, 0.48, 0.58, 0.26, 0x3a4036, 0, 0.36, -0.46); pBox(q, 0.44, 0.08, 0.27, 0x2a2e28, 0, 0.6, -0.46);
+        for (var iR = 0; iR < 3; iR++) pCyl(q, 0.03, 0.03, 0.03, 0x1a1a1a, -0.12 + iR * 0.12, 0.42, -0.6, 1.5708, 0, 0, 8);
+        pBox(q, 0.3, 0.12, 0.02, 0x8a8a70, 0, 0.25, -0.595);
+        pCyl(q, 0.008, 0.008, 1.8, 0x222222, 0.17, 1.45, -0.5, 0, 0, 0, 4); pCyl(q, 0.02, 0.02, 0.06, 0x111111, 0.17, 0.58, -0.5, 0, 0, 0, 6);
+        for (var sR = -1; sR <= 1; sR += 2) pBox(q, 0.05, 0.62, 0.03, 0x3a2e1e, sR * 0.15, 0.4, 0.215, 0, 0, sR * 0.12);
+        pBox(q, 0.1, 0.16, 0.06, 0x1a1a1a, -0.2, 0.52, 0.23);
+        pCyl(q, .12, .12, .5, 0x8a7a50, 0, .72, -.46, 0, 0, 1.5708, 8);   /* cuerda sobre la radio */
+        pBox(q, .04, .09, .02, 0xcfd4d6, .12, .53, .22);   /* silbato */
+      } else if (id === 'kryger') {
+        pBox(q, .56, .6, .26, 0x4a3a24, 0, .32, -.34); pBox(q, .52, .1, .22, C.leather, 0, .64, -.34);
+        pBox(q, .05, .95, .05, 0x5a3a22, .28, .35, -.5); pBox(q, .22, .3, .03, 0x7a8084, .28, .92, -.5);   /* pala vz.20 */
+        pBox(q, .1, .26, .1, 0x3a3d42, -.28, .6, -.45); pBox(q, .04, .3, .04, 0x5a3a22, -.28, .3, -.45);   /* herramientas */
+      } else {
+        pBox(q, .4, .34, .15, 0x5a5a40, 0, .3, -.28); pBox(q, .36, .08, .13, C.leather, 0, .5, -.28);
+        pCyl(q, .03, .03, .1, 0x141416, .05, .4, .22, 1.5708, 0, 0, 6); pCyl(q, .03, .03, .1, 0x141416, -.05, .4, .22, 1.5708, 0, 0, 6);   /* prismáticos */
+      }
+      pbMesh(q, u.ch, VM);
+      q = PB();
+      if (id === 'vetr') { pBox(q, .4, .05, .4, 0x8a8260, 0, .36, 0); pBox(q, .12, .06, .02, C.gold, 0, .42, .24); }   /* funda de tela */
+      else { pBox(q, .13, .07, .02, C.gold, 0, .43, .22); pBox(q, .035, .05, .02, C.gold, -.04, .48, .22); pBox(q, .035, .05, .02, C.gold, .04, .48, .22); }
+      if (id === 'keller') pBox(q, .02, .07, .02, 0xa06a5a, .06, .06, .18);   /* cicatriz del labio */
+      pbMesh(q, u.hd, VM);
+      /* lámpara de carburo al cinto: cuerpo de latón y bulbo (el bulbo sin luz propia, apenas emisivo) */
+      q = PB(); pCyl(q, .045, .055, .13, 0x9a7a30, .3, .05, .16, 0, 0, 0, 7); pbMesh(q, u.b, VM);
+      /* fusil del juego: el mismo que arm13 pone a la escuadra del XXI (y bayoneta larga de Keller) */
+      var n = { g: g }; var wp = null;
+      if (typeof arm13 === 'function') { arm13(n, 'r'); wp = n.rif; }
+      if (!wp && typeof mkRifle === 'function') { wp = mkRifle(0x5a3a22); u.mR.add(wp); }
+      if (wp && id === 'keller') { q = PB(); pBox(q, .018, .03, .44, 0xb4bcc0, 0, -.02, .98); pbMesh(q, wp, VM); }
+      var sc = 1.06 * S.hs * (id === 'keller' ? 1.02 : 1); g.scale.setScalar(sc);
+      if (id === 'keller') { g.scale.x *= 1.1; g.scale.z *= 1.08; }
+      if (id === 'vetr') { g.scale.x *= .94; }
+      if (g.parent) g.parent.remove(g);
+      var glow = U.glow(u.b, 0xffc070, .4 / sc, .3, .1, .2); glow.material = glow.material.clone(); glow.material.opacity = .7;
+      return { g: g, u: u, wp: wp || U.grp(u.mR, 0, 0, 0), glow: glow, sc: sc, engine: true };
+    } catch (e) { try { console.warn('[KD] soldado del motor falló, uso el propio', e); } catch (e2) { } return buildSoldierKD(id); }
+  }
+  function buildSoldierKD(id) {
     var S = SPEC[id], ww = S.ww, r = U.rig(), g = r.g, u = r.u, q, sk = S.skin;
     /* piernas: muslo + polaina + bota de montaña */
     [[u.l1, u.k1, -1], [u.l2, u.k2, 1]].forEach(function (a) {
@@ -238,6 +292,8 @@
 
   /* ================================================================== POSES DE LA ESCUADRA */
   function bob(t, f, a) { return Math.sin(t * f) * a; }
+  /* ciclo del cerrojo tras cada disparo: 0 -> 1 -> 0 en ~0,7 s, empezando cuando se apaga el retroceso */
+  function boltK(s) { var b = s.boltT || 0; if (b <= 0) return 0; var q = 1 - b / .75; return Math.sin(Math.min(1, Math.max(0, q)) * Math.PI); }
   var PZ = {
     idle: function (s, t) { return { AR: -.9, ER: -.8, AL: -1.0, EL: -.9, ALY: -.45, ARY: .1, HY: bob(t, .6, .35) + (s.look || 0), BY: .8 + bob(t, 1.4, .006) }; },
     relax: function (s, t) { return { AR: .06 + bob(t, .9, .03), AL: .06, ER: -.2, EL: -.2, HY: bob(t, .4, .5) + (s.look || 0), BY: .8 + bob(t, 1.2, .008) }; },
@@ -254,8 +310,12 @@
       var ph = t * 6, sn = Math.sin(ph);
       return { L1: -.55 + sn * .4, L2: -.55 - sn * .4, K1: .95 + Math.max(0, sn) * .5, K2: .95 + Math.max(0, -sn) * .5, AR: -.95, ER: -.8, AL: -1.05, EL: -.9, ALY: -.45, BY: .64, BX: .38, HX: -.15, HY: s.look || 0 };
     },
-    aim: function (s, t) { return { AR: -1.45, ER: -.15, AL: -1.5, EL: -.55, ALY: -.55, ARY: .05, BX: .06, HX: .05, BY: .8 + bob(t, 1.5, .004), L1: -.1, L2: .12 }; },
-    crouchAim: function (s, t) { return { Y: -.34, L1: -1.3, L2: -1.25, K1: 2.0, K2: 2.05, BX: .2, AR: -1.4, ER: -.2, AL: -1.45, EL: -.6, ALY: -.55, BY: .8 }; },
+    /* puntería: las mismas poses que la infantería del motor (gsaim / gcaim de v32_golfo) con retroceso grc y el ciclo del
+       cerrojo (la mano derecha sube a la maneta, tira y empuja) entre disparo y disparo */
+    aim: function (s, t) { var g = s.recoil || 0, bo = boltK(s); return { AR: -1.45 - g * .12 + bo * .35, ER: -.1 - bo * .55, ARY: -.12 + bo * .35, AL: -1.35, ALY: -.55, EL: -.2, BX: -g * .1, HX: -.02, HY: -.06, L1: -.25, L2: .2, K1: .3, K2: .15, BY: .76 }; },
+    crouchAim: function (s, t) { var g = s.recoil || 0, bo = boltK(s); return { L1: -1.2, L2: -.35, K1: 1.5, K2: 1.7, BY: .45, AR: -1.42 - g * .12 + bo * .35, ER: -.15 - bo * .55, ARY: -.1 + bo * .35, AL: -1.35, ALY: -.55, EL: -.2, BX: .05 - g * .1, HY: -.08 }; },
+    butt: function (s, t) { var q = s.actK, w = q < .4 ? q / .4 : 1, th = q >= .4 && q < .7 ? 1 : 0;
+      return { AR: -1.0 - w * .9 + th * 1.1, ER: -1.4 + th * 1.0, ARY: .3, AL: -1.6 + th * .6, EL: -1.2 + th * .7, ALY: -.3, BX: -.1 * w + th * .35, L1: .45 * th, L2: -.35 * th, K2: .2, BY: .78 }; },
     kneelWork: function (s, t) { var w = Math.max(0, Math.sin(t * 5)) * .25; return { Y: -.38, L1: -1.5, K1: 1.55, L2: .15, K2: 1.6, AR: -1.25 + w, AL: -1.2 + w * .6, ER: -.45, EL: -.45, BX: .5, HX: .45 }; },
     crank: function (s, t) { var w = Math.sin(t * 4); return { L1: -.35, L2: .25, K1: .5, K2: .3, BX: .45, AR: -1.2 + w * .5, AL: -1.2 - w * .5, ER: -.5, EL: -.5, HX: .35, BY: .76 }; },
     stab: function (s, t) {
@@ -508,7 +568,7 @@
     var res = KD.FOE && KD.FOE.hitscan ? KD.FOE.hitscan(ex, ey, ez, dx, dy, dz, sp.rng + 15, sp.dmg * U.dk([1.1, 1, .9]), { by: s.id, kind: 'bala', squad: true }) : null;
     var t = res && res.t ? res.t : 40; U.tracer(ex, ey, ez, ex + dx * t, ey + dy * t, ez + dz * t);
     U.burst(ex + dx * .3, ey, ez + dz * .3, 0xffc060, 2, .12, 3); try { if (typeof npcShot === 'function') npcShot('rifle', s.x, s.z); } catch (e) { }
-    KD.hear(s.x, s.z, 1.0, s.id); s.municion = Math.max(0, s.municion - 1); s.mag--; s.recoil = 1;
+    KD.hear(s.x, s.z, 1.0, s.id); s.municion = Math.max(0, s.municion - 1); s.mag--; s.recoil = 1; s.boltT = .95;
   }
   function think(s, dt) {
     var P0 = U.pl(), y = U.yaw(), fx = -Math.sin(y), fz = -Math.cos(y), rx = Math.cos(y), rz = -Math.sin(y), dP = Math.sqrt(dist2(s.x, s.z, P0.x, P0.z));
@@ -526,11 +586,13 @@
     var engaged = !!tg && wantFire(s, tg), near = null, nd = 99;
     var L = foes(); for (var i = 0; i < L.length; i++) { var f = L[i]; if (f.dead || f.dormant || f.passive || f.incap) continue; var dd = Math.sqrt(dist2(s.x, s.z, f.x, f.z)); if (dd < nd) { nd = dd; near = f; } }
     s.near = near; s.nd = nd;
-    /* melé de Keller (bayoneta) y Kryger (pala) */
-    if (near && !s.act && s.hp > 0) {
-      if (s.id === 'keller' && nd < 2.5 && now > (s.mcd || 0)) { s.act = 'stab'; s.actT = 0; s.actD = .85; s.actHit = false; s.mcd = now + 1.4; }
-      else if (s.id === 'kryger' && nd < 2.1 && now > (s.mcd || 0)) { s.act = 'shove'; s.actT = 0; s.actD = .8; s.actHit = false; s.mcd = now + 2.2; }
-      else if (s.id === 'vetr' && nd < 2.0 && now > (s.mcd || 0)) { s.act = 'shove'; s.actT = 0; s.actD = .8; s.actHit = false; s.mcd = now + 2.5; }
+    /* cuerpo a cuerpo de los tres (bayoneta calada, culata y pala): con un enemigo encima, el fusil de cerrojo no alcanza.
+       Keller: estocada larga y culatazo; Vetr: estocada corta y empujón; Kryger: golpe de pala y culatazo. */
+    if (near && !s.act && s.hp > 0 && !s.stag && now > (s.mcd || 0)) {
+      var MEL = { keller: { stab: 2.7, butt: 1.4, cd: 1.1 }, vetr: { stab: 2.4, butt: 1.3, cd: 1.3 }, kryger: { stab: 0, butt: 2.2, cd: 1.5 } }[s.id];
+      if (nd < MEL.butt) { s.act = 'butt'; s.actT = 0; s.actD = .7; s.actHit = false; s.mcd = now + MEL.cd; }
+      else if (MEL.stab && nd < MEL.stab) { s.act = 'stab'; s.actT = 0; s.actD = s.id === 'keller' ? .8 : .85; s.actHit = false; s.mcd = now + MEL.cd + .2; }
+      if (s.act && R() < .25 && now - (s.melSay || -9) > 6) { s.melSay = now; say(s.id, s.id === 'keller' ? '¡Atrás, piedra maldita!' : s.id === 'kryger' ? '¡Fuera, fuera!' : '¡Lo tengo encima!'); }
     }
     /* granada de Keller: sólo con oportunidad (3+ enemigos juntos, a 9-22 m, con línea) y sin silencio */
     if (s.id === 'keller' && s.nades > 0 && !s.act && !SQ.silencio && now > (s.gcd || 0)) {
@@ -631,7 +693,7 @@
     var dx = s.gx - s.x, dz = s.gz - s.z, d = Math.hypot(dx, dz), sp = s.spd || 0, silent = SQ.silencio, tiredK = 1 - s.fatiga * .25 - (s.herido ? .15 : 0);
     s.stag = Math.max(0, (s.stag || 0) - dt);
     if (s.kx) { var nx = s.x + s.kx * dt * 3, nz = s.z + s.kz * dt * 3; if (U.walk(nx, nz, .35)) { s.x = nx; s.z = nz; } s.kx *= .9; s.kz *= .9; if (Math.abs(s.kx) + Math.abs(s.kz) < .05) s.kx = s.kz = 0; }
-    var ready = s.estado !== 'caido' && s.estado !== 'atrapado' && !(s.act === 'stab' || s.act === 'shove' || s.act === 'throw' || (s.reloadT > 0 && s.reloadT > 2.2)) && !(s.stag > 0);
+    var ready = s.estado !== 'caido' && s.estado !== 'atrapado' && !(s.act === 'stab' || s.act === 'shove' || s.act === 'butt' || s.act === 'throw' || (s.reloadT > 0 && s.reloadT > 2.2)) && !(s.stag > 0);
     if (ready && d > .3 && sp > .1) {
       var v = Math.min(sp * tiredK, d * 3.2); var nx2 = s.x + dx / d * v * dt, nz2 = s.z + dz / d * v * dt;
       if (U.walk(nx2, nz2, .35)) { s.x = nx2; s.z = nz2; s.stuck = Math.max(0, s.stuck - dt); }
@@ -645,15 +707,16 @@
     s.y = U.lerp(s.y, U.gY(s.x, s.z), Math.min(1, dt * 12));
     /* orientación */
     var want = s.faceT !== null && s.faceT !== undefined ? s.faceT : (s.v > .4 && s.mface !== undefined ? s.mface : s.yaw);
-    if (s.act === 'stab' || s.act === 'shove') { if (s.near) want = Math.atan2(s.near.x - s.x, s.near.z - s.z); }
+    if (s.act === 'stab' || s.act === 'shove' || s.act === 'butt') { if (s.near) want = Math.atan2(s.near.x - s.x, s.near.z - s.z); }
     s.yaw += U.angd(s.yaw, want) * Math.min(1, dt * (s.engaged ? 10 : 6));
     /* paso de acción */
     if (s.act) {
       s.actT += dt; s.actK = s.actT / s.actD;
       if (s.act === 'stab' && !s.actHit && s.actK > .45) {
-        s.actHit = true; var f = s.near; if (f && !f.dead && KD.FOE && KD.FOE.meleeHit) { KD.FOE.meleeHit(f, { kind: 'bayoneta', dmg: 34, by: 'keller', x: s.x, z: s.z, aimJoint: R() < .45, reach: 2.7 }); KD.hear(s.x, s.z, .25, 'keller'); }
+        s.actHit = true; var f = s.near; if (f && !f.dead && KD.FOE && KD.FOE.meleeHit) { KD.FOE.meleeHit(f, { kind: 'bayoneta', dmg: s.id === 'keller' ? 34 : 28, by: s.id, x: s.x, z: s.z, aimJoint: R() < (SQ.knowsJoints ? .7 : .4), reach: s.id === 'keller' ? 2.8 : 2.5 }); KD.hear(s.x, s.z, .25, s.id); }
       }
       if (s.act === 'shove' && !s.actHit && s.actK > .4) { s.actHit = true; var f2 = s.near; if (f2 && !f2.dead && KD.FOE && KD.FOE.meleeHit) { KD.FOE.meleeHit(f2, { kind: 'empujon', dmg: 4, by: s.id, x: s.x, z: s.z, reach: 2.4, push: 2.4 }); KD.hear(s.x, s.z, .2, s.id); } }
+      if (s.act === 'butt' && !s.actHit && s.actK > .45) { s.actHit = true; var f3 = s.near; if (f3 && !f3.dead && KD.FOE && KD.FOE.meleeHit) { KD.FOE.meleeHit(f3, { kind: s.id === 'kryger' ? 'pala' : 'culatazo', dmg: s.id === 'kryger' ? 22 : 14, by: s.id, x: s.x, z: s.z, reach: 2.3, push: 1.8 }); KD.hear(s.x, s.z, .25, s.id); } }
       if (s.act === 'throw' && !s.actHit && s.actK > .55) { s.actHit = true; throwNade(s); }
       if (s.actK >= 1) { s.act = null; s.actT = 0; }
     } else if (s.engaged && s.tgt && s.hp > 0 && s.estado !== 'caido') {
@@ -664,7 +727,8 @@
       else if (s.mag <= 0) { s.reloadT = 2.6; KD.hear(s.x, s.z, .45, s.id); if (R() < .4) say(s.id, 'Recargo. Cúbranme.'); }
       else if (s.fireT <= 0 && aimed && !s.stag) { fireAt(s, tg); s.fireT = (s.id === 'vetr' ? 1.35 : 1.6) + R() * .7 + s.fatiga * .4 + (s.arma.indexOf('pistola') >= 0 ? -.6 : 0); }
     } else if (s.reloadT > 0) { s.reloadT -= dt; if (s.reloadT <= 0) s.mag = 5; }
-    if (s.recoil) s.recoil = Math.max(0, s.recoil - dt * 6);
+    if (s.recoil) s.recoil = Math.max(0, s.recoil - dt * 5);
+    if (s.boltT > 0) { s.boltT = Math.max(0, s.boltT - dt); if (s.boltT < .75 && !s.boltSnd && s.boltT > .5) { s.boltSnd = 1; try { if (typeof tn18 === 'function') tn18('square', 1400, 900, .03, .012); } catch (e) { } } if (s.boltT === 0) s.boltSnd = 0; }
   }
   function throwNade(s) {
     var tgp = s.gt || { x: s.x + Math.sin(s.yaw) * 14, z: s.z + Math.cos(s.yaw) * 14 }, m = new T3.Mesh(new T3.SphereGeometry(.1, 6, 4), new T3.MeshLambertMaterial({ color: 0x3a4030 }));
@@ -688,7 +752,7 @@
   function chooseAnim(s) {
     var st = s.estado, v = s.v;
     if (st === 'caido') return 'lie'; if (st === 'atrapado') return 'pinned';
-    if (s.act === 'stab') return 'stab'; if (s.act === 'shove') return 'shove'; if (s.act === 'throw') return 'throwG';
+    if (s.act === 'stab') return 'stab'; if (s.act === 'shove') return 'shove'; if (s.act === 'butt') return 'butt'; if (s.act === 'throw') return 'throwG';
     if (st === 'tarea' && s.task && s.task.started && !s.task.pause) return s.task.kind === 'mecanismo' ? 'crank' : 'kneelWork';
     if (st === 'revivir' && s.pose === 'revive') return 'revive';
     if (s.engaged && s.tgt && !s.act && v < 1.4) { return (s.id === 'vetr' || s.fatiga > .55 || SQ.silencio) ? 'crouchAim' : 'aim'; }
@@ -704,8 +768,8 @@
   function animate(s, dt) {
     s.t += dt; var p = chooseAnim(s), o = PZ[p](s, s.t);
     if (s.hit > 0) { s.hit -= dt; o = Object.assign({}, o, { BX: (o.BX || 0) + .35 }); }
-    if (s.recoil) { o = Object.assign({}, o, { BX: (o.BX || 0) - .1 * s.recoil, AR: (o.AR || 0) + .05 * s.recoil }); }
-    U.applyPose(s.g, s.u, o, Math.min(1, dt * (p === 'stab' || p === 'shove' ? 18 : 9)), s);
+    if (s.recoil && p !== 'aim' && p !== 'crouchAim') { o = Object.assign({}, o, { BX: (o.BX || 0) - .1 * s.recoil, AR: (o.AR || 0) - .12 * s.recoil }); }
+    U.applyPose(s.g, s.u, o, Math.min(1, dt * (p === 'stab' || p === 'shove' || p === 'butt' ? 18 : 9)), s);
     s.g.position.set(s.x, s.y + (s.yo || 0) * 0 + (p === 'lie' || p === 'pinned' ? .2 : 0) + ((s.yo || 0) < 0 ? 0 : 0), s.z); s.g.rotation.y = s.yaw;
     /* al agacharse la pelvis baja: el modelo se ancla al suelo con Y */
     s.g.position.y += (s.yo || 0) * s.sc * .0;
@@ -785,7 +849,7 @@
     /* quien se queda lejos del jugador (perdido) cuenta como abandonado si pasa mucho tiempo */
     var V = get('vetr'); if (V && V.estado === 'perdido') { V.lostT = (V.lostT || 0) + dt; if (V.lostT > 25 && !V.lostCnt) { V.lostCnt = 1; V.mem.abandonado++; } } else if (V) { V.lostT = 0; V.lostCnt = 0; }
     /* luz compartida: sigue la lámpara del que va delante */
-    if (lead && light) { var tx = lead.x + Math.cos(lead.yaw) * .8 * lead.sc, tz = lead.z - Math.sin(lead.yaw) * .8 * lead.sc, ty = lead.y + .7 * lead.sc; light.position.x = U.lerp(light.position.x, tx, Math.min(1, dt * 8)); light.position.y = U.lerp(light.position.y, ty, Math.min(1, dt * 8)); light.position.z = U.lerp(light.position.z, tz, Math.min(1, dt * 8)); light.intensity = U.lerp(light.intensity, SQ.silencio ? .1 : .16, Math.min(1, dt * 3)); } else if (light) light.intensity = 0;
+    if (lead && light) { var tx = lead.x + Math.cos(lead.yaw) * .8 * lead.sc, tz = lead.z - Math.sin(lead.yaw) * .8 * lead.sc, ty = lead.y + .7 * lead.sc; light.position.x = U.lerp(light.position.x, tx, Math.min(1, dt * 8)); light.position.y = U.lerp(light.position.y, ty, Math.min(1, dt * 8)); light.position.z = U.lerp(light.position.z, tz, Math.min(1, dt * 8)); light.intensity = U.lerp(light.intensity, SQ.silencio ? .06 : .1, Math.min(1, dt * 3)); } else if (light) light.intensity = 0;
     nadeTick(dt); U.tracerTick(dt);
     if (idleT > 7 && !SQ.list.some(function (s) { return s.engaged; }) && !SQ.focusActive) chat(dt); else chatT = Math.max(chatT, 6);
     /* la orden de fuego caduca */
