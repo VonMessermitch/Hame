@@ -27,7 +27,7 @@
     durmiente: { hp: 130, r: .5, sc: 1.18, spd: 2.5, vis: 11, hear: 22, thr: .35, plate: .3, lbl: 'Durmiente de la Guardia' },
     desollado: { hp: 36, r: .4, sc: 1.0, spd: 5.4, vis: 5.5, hear: 34, thr: .15, plate: 1, lbl: 'Desollado' },
     drakhar: { hp: 3000, r: 2.2, sc: 1, spd: 5, vis: 12, hear: 32, thr: .3, plate: .01, lbl: 'Drakhar de las Profundidades' },
-    mariscal: { hp: 1400, r: 1.35, sc: 1.78, spd: 1.35, vis: 11, hear: 28, thr: .5, plate: .03, lbl: 'Mariscal sin Rostro' }
+    mariscal: { hp: 1400, r: 1.35, sc: 1.45, spd: 1.35, vis: 11, hear: 28, thr: .5, plate: .03, lbl: 'Mariscal sin Rostro' }
   };
   var ATK = {
     vigia: { golpe: { w: .9, h: 1.1, t: 1.9, reach: 3.6, dmg: 22, knock: 7, fall: true, cone: .2 }, empuje: { w: .6, h: .75, t: 1.5, reach: 2.8, dmg: 10, knock: 9, fall: true, cone: .3 } },
@@ -44,173 +44,75 @@
   /* Zonas: esfera en coordenadas locales del cuerpo (sin escalar). k: placa | junta | nucleo | cuerpo | cabeza | escudo | ojo */
   function Z(n, k, x, y, z, r, mul) { return { n: n, k: k, x: x, y: y, z: z, r: r, mul: mul === undefined ? 1 : mul }; }
 
-  /* ================================================================== VIGÍA DE ORUN */
-  function buildVigia(f) {
-    var u0 = U(), r = u0.rig(), g = (f._r = r).g, u = r.u, sc = CFG.vigia.sc;
-    u.mR.position.y = -.7; u.mL.position.y = -.7; f.byo = .55; u.l1.position.y = u.l2.position.y = 1.35; u.k1.position.y = u.k2.position.y = -.62;
-    [[u.l1, u.k1, -1], [u.l2, u.k2, 1]].forEach(function (a, i) {
-      part(a[0], function (q) { u0.box(q, .36, .66, .38, K.st2, 0, -.32, 0); u0.box(q, .4, .14, .42, K.st3, 0, -.02, 0, .1); u0.box(q, .1, .4, .1, K.st1, a[2] * .12, -.36, .2, 0, 0, a[2] * .1); });
-      part(a[1], function (q) { u0.box(q, .32, .7, .34, K.st1, 0, -.34, 0); u0.box(q, .36, .16, .4, K.st3, 0, -.08, .02); u0.box(q, .4, .14, .6, K.st0, 0, -.72, .1); u0.cyl(q, .06, .06, .3, K.st0, 0, 0, .02, 0, 0, 1.57, 5); });   /* junta irregular + pie */
-    });
-    part(u.b, function (q) { u0.box(q, .62, .22, .44, K.st1, 0, .06, 0); u0.box(q, .7, .1, .5, K.st3, 0, .18, 0, .05); u0.box(q, .5, .5, .1, K.st1, 0, -.18, .22, 0, 0, 0); u0.box(q, .5, .66, .06, K.st2, 0, -.28, -.22); });   /* faldón de piedra (túnica pesada) */
-    part(u.ch, function (q) {
-      u0.box(q, .92, .7, .56, K.st2, 0, .36, 0); u0.box(q, .46, .56, .12, K.st3, -.25, .4, .3, 0, .1, 0); u0.box(q, .46, .56, .12, K.st3, .25, .4, .3, 0, -.1, 0);   /* placas pectorales con la grieta en medio */
-      u0.box(q, 1.5, .22, .7, K.st1, 0, .78, 0); u0.box(q, .5, .3, .4, K.st3, -.78, .78, 0, 0, 0, .12); u0.box(q, .5, .3, .4, K.st3, .78, .78, 0, 0, 0, -.12);   /* mantón y hombreras */
-      u0.box(q, 1.0, .5, .1, K.st0, 0, .3, -.32); u0.box(q, .2, .3, .1, K.st3, 0, .55, -.38);
-      u0.box(q, .1, .04, .02, K.bronze, 0, .62, .34); u0.box(q, .02, .5, .02, K.st0, 0, .36, .33, 0, 0, .15);   /* grietas */
-    });
-    part(u.hd, function (q) {   /* capucha de piedra */
-      u0.box(q, .46, .42, .46, K.st1, 0, .18, 0); u0.cyl(q, .02, .36, .5, K.st2, 0, .42, -.02, 0, .78, 0, 4); u0.box(q, .4, .3, .1, K.black, 0, .16, .22); u0.box(q, .54, .1, .54, K.st3, 0, .02, 0);
-      u0.box(q, .06, .03, .02, K.core, -.08, .2, .23); u0.box(q, .06, .03, .02, K.core, .08, .2, .23);
-    });
-    [[u.aR, u.eR, u.mR, -1], [u.aL, u.eL, u.mL, 1]].forEach(function (a) {
-      part(a[0], function (q) { u0.box(q, .3, .6, .3, K.st1, 0, -.28, 0); u0.box(q, .34, .18, .34, K.st3, 0, .02, 0); });
-      part(a[1], function (q) { u0.box(q, .28, .72, .3, K.st2, 0, -.34, 0); u0.box(q, .34, .16, .34, K.st0, 0, .0, 0); u0.box(q, .38, .34, .34, K.st3, 0, -.74, 0); for (var i = -1; i <= 1; i++) u0.box(q, .06, .3, .08, K.st0, i * .1, -.96, .04); });   /* manos largas de tres dedos */
-    });
-    /* núcleo de resonancia: material propio para pulsar */
-    var cm = new T3.MeshBasicMaterial({ color: K.core, fog: false }), core = new T3.Mesh(new T3.SphereGeometry(.11, 6, 4), cm); core.position.set(0, .42, .3); u.ch.add(core);
-    var cg = u0.glow(u.ch, K.core, .7, 0, .42, .4); f.core = { m: cm, g: cg, mesh: core };
+  /* ================================================================== MODELOS (ORUN_BESTIAS, kd_bestias.js)
+     Los modelos, texturas, materiales y esqueletos viven en la biblioteca ORUN_BESTIAS; acá sólo se arman las zonas
+     de daño (coordenadas locales, sin escalar) y los enlaces con la lógica (f.core, f.seam, f.spear, f.jointFx, f.segs). */
+  function BL() { return window.ORUN_BESTIAS; }
+
+  /* ---- VIGÍA DE ORUN: constructo de placas con núcleo de resonancia en la grieta del pecho ---- */
+  function buildVigia(f, o) {
+    var c = BL().vigia({}), g = c.g, u = c.u, sc = CFG.vigia.sc, pl = CFG.vigia.plate;
+    f._r = c; f.byo = c.byo; f.lib = c; f.seam = c.seam;
+    var cg = U().glow(u.ch, K.core, .7, 0, .42, .4); f.core = { m: c.core.m, g: cg, mesh: c.core.mesh };
     g.scale.setScalar(sc); f.zones = [
-      Z('placa_torso', 'placa', 0, 1.84, 0, .7, CFG.vigia.plate), Z('nucleo', 'nucleo', 0, 1.92, .4, .2, 1.8),
-      Z('placa_cabeza', 'placa', 0, 2.5, 0, .36, CFG.vigia.plate), Z('junta_cuello', 'junta', 0, 2.26, .06, .19, 1),
-      Z('junta_hombro_d', 'junta', -.7, 2.1, 0, .22, 1), Z('junta_hombro_i', 'junta', .7, 2.1, 0, .22, 1), Z('junta_codo_d', 'junta', -.8, 1.5, .08, .22, 1), Z('junta_codo_i', 'junta', .8, 1.5, .08, .22, 1),
-      Z('junta_rodilla_d', 'junta', -.17, .73, .1, .24, 1), Z('junta_rodilla_i', 'junta', .17, .73, .1, .24, 1),
-      Z('placa_pierna_d', 'placa', -.17, .35, 0, .42, CFG.vigia.plate), Z('placa_pierna_i', 'placa', .17, .35, 0, .42, CFG.vigia.plate), Z('placa_muslo_d', 'placa', -.17, 1.05, 0, .38, CFG.vigia.plate), Z('placa_muslo_i', 'placa', .17, 1.05, 0, .38, CFG.vigia.plate), Z('placa_brazo_d', 'placa', -.85, 1.05, .1, .38, CFG.vigia.plate), Z('placa_brazo_i', 'placa', .85, 1.05, .1, .38, CFG.vigia.plate), Z('placa_cadera', 'placa', 0, 1.4, 0, .45, CFG.vigia.plate)];
+      Z('placa_torso', 'placa', 0, 1.84, 0, .7, pl), Z('nucleo', 'nucleo', 0, 1.92, .4, .2, 1.8),
+      Z('placa_cabeza', 'placa', 0, 2.5, 0, .36, pl), Z('junta_cuello', 'junta', 0, 2.26, .06, .19, 1),
+      Z('junta_hombro_d', 'junta', -.55, 2.1, 0, .22, 1), Z('junta_hombro_i', 'junta', .55, 2.1, 0, .22, 1), Z('junta_codo_d', 'junta', -.62, 1.56, .08, .22, 1), Z('junta_codo_i', 'junta', .62, 1.56, .08, .22, 1),
+      Z('junta_rodilla_d', 'junta', -.25, .73, .12, .24, 1), Z('junta_rodilla_i', 'junta', .25, .73, .12, .24, 1),
+      Z('placa_pierna_d', 'placa', -.25, .35, 0, .42, pl), Z('placa_pierna_i', 'placa', .25, .35, 0, .42, pl), Z('placa_muslo_d', 'placa', -.25, 1.05, 0, .38, pl), Z('placa_muslo_i', 'placa', .25, 1.05, 0, .38, pl), Z('placa_brazo_d', 'placa', -.7, 1.15, .1, .38, pl), Z('placa_brazo_i', 'placa', .7, 1.15, .1, .38, pl), Z('placa_cadera', 'placa', 0, 1.4, 0, .5, pl)];
     f.heightAim = 1.9;
+    if (o.statue) holdSword(f);
+  }
+  /* estatua: las dos manos sobre el pomo de una espada de piedra clavada en el pedestal (la punta toca el zócalo) */
+  function holdSword(f) {
+    var g = f.g || f._r.g, u = f._r.u, a = new T3.Vector3(), b = new T3.Vector3();
+    U().applyPose(g, u, FP.statue(f, 0), 1, f); g.updateMatrixWorld(true);
+    u.mR.getWorldPosition(a); u.mL.getWorldPosition(b); g.worldToLocal(a); g.worldToLocal(b);
+    var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 + .12, mz = (a.z + b.z) / 2 + .02, sw = BL().espadaPiedra(Math.max(.9, my + .03));
+    sw.position.set(mx, my, mz); g.add(sw); f.swordProp = sw;
+  }
+  function leaveSword(f) {   /* al despertar, la espada queda clavada en el zócalo */
+    var sw = f.swordProp; if (!sw || sw.parent !== f.g) return; try { f.g.updateMatrixWorld(true); scene.attach(sw); } catch (e) { }
   }
 
-  /* ================================================================== DURMIENTE DE LA GUARDIA */
+  /* ---- DURMIENTE DE LA GUARDIA: soldado preservado en armadura ceremonial de bronce patinado ---- */
   function buildDurmiente(f, o) {
-    var u0 = U(), r = u0.rig(), g = (f._r = r).g, u = r.u, sc = CFG.durmiente.sc, hood = o.hood !== false;
-    [[u.l1, u.k1], [u.l2, u.k2]].forEach(function (a) {
-      part(a[0], function (q) { u0.box(q, .3, .42, .32, K.st0, 0, -.2, 0); u0.box(q, .32, .1, .34, K.bronzeD, 0, -.04, 0); });
-      part(a[1], function (q) { u0.box(q, .26, .4, .28, K.st1, 0, -.2, 0); u0.box(q, .3, .2, .32, K.bronze, 0, -.2, .02); u0.box(q, .3, .13, .42, K.black, 0, -.34, .06); u0.box(q, .26, .08, .1, K.bronze, 0, -.02, .15); });
-    });
-    part(u.b, function (q) { u0.box(q, .54, .2, .38, K.st0, 0, .05, 0); u0.box(q, .58, .08, .42, K.bronze, 0, .16, 0); u0.cyl(q, .3, .46, .62, K.st1, 0, -.34, 0, 0, 0, 0, 7); u0.box(q, .3, .5, .02, K.bronzeD, 0, -.3, .31); });   /* faldón ceremonial hasta la rodilla */
-    part(u.ch, function (q) {
-      u0.box(q, .72, .68, .42, K.st0, 0, .34, 0); u0.box(q, .6, .5, .06, K.bronze, 0, .36, .22); u0.box(q, .1, .46, .04, K.bronzeD, 0, .36, .26); u0.box(q, .46, .1, .06, K.gold, 0, .62, .25);
-      u0.box(q, .36, .24, .44, K.st1, -.46, .72, 0, 0, 0, .3); u0.box(q, .36, .24, .44, K.st1, .46, .72, 0, 0, 0, -.3);   /* hombreras negras */
-      u0.box(q, .8, .46, .1, K.st0, 0, .36, -.26); u0.cyl(q, .12, .46, .5, K.st1, 0, .72, -.05, 0, .78, 0, 4);   /* capa de piedra */
-    });
-    part(u.hd, function (q) {
-      if (hood) { u0.box(q, .42, .42, .42, K.st1, 0, .18, 0); u0.cyl(q, .02, .34, .46, K.st0, 0, .4, -.02, 0, .78, 0, 4); u0.box(q, .34, .26, .08, K.black, 0, .16, .21); u0.box(q, .2, .03, .02, K.bronze, 0, .2, .26); }
-      else { u0.cyl(q, .21, .24, .42, K.st0, 0, .2, 0, 0, 0, 0, 8); u0.box(q, .3, .04, .08, K.bronze, 0, .22, .22); u0.box(q, .04, .3, .04, K.bronze, 0, .22, .22); u0.box(q, .04, .2, .3, K.bronzeD, 0, .48, -.04); }
-    });
-    [[u.aR, u.eR, -1], [u.aL, u.eL, 1]].forEach(function (a) {
-      part(a[0], function (q) { u0.box(q, .22, .36, .24, K.st0, 0, -.18, 0); u0.box(q, .28, .12, .28, K.bronzeD, 0, .0, 0); });
-      part(a[1], function (q) { u0.box(q, .2, .34, .22, K.st1, 0, -.17, 0); u0.box(q, .22, .2, .24, K.bronze, 0, -.2, 0); u0.box(q, .18, .17, .18, K.st0, 0, -.42, 0); });
-    });
-    /* escudo (pegado al torso, lado izquierdo) */
-    part(u.ch, function (q) { u0.box(q, .1, .78, .6, K.st1, .66, .3, .32, 0, -.3, 0); u0.box(q, .06, .68, .5, K.bronze, .68, .3, .32, 0, -.3, 0); u0.box(q, .04, .16, .16, K.gold, .72, .34, .34, 0, -.3, 0); });
-    /* lanza larga (o espada corta) */
-    var sp = new T3.Group(); u.mR.add(sp);
-    if (o.sword) { part(sp, function (q) { u0.box(q, .06, .72, .02, 0x7a8a84, 0, -.4, 0); u0.box(q, .22, .05, .06, K.bronze, 0, -.02, 0); u0.box(q, .05, .16, .05, K.black, 0, .08, 0); }); }
-    else part(sp, function (q) { u0.cyl(q, .025, .025, 2.9, K.st1, 0, .55, 0, 0, 0, 0, 5); u0.cyl(q, .0, .06, .38, 0x8aa09a, 0, 2.17, 0, 0, 0, 0, 5); u0.box(q, .14, .04, .14, K.bronze, 0, 1.97, 0); u0.cyl(q, .04, .04, .2, K.bronzeD, 0, -.9, 0, 0, 0, 0, 5); });
-    f.spear = sp; f.sword = !!o.sword;
-    g.scale.setScalar(sc);
-    var pl = CFG.durmiente.plate;
-    f.zones = [Z('escudo', 'escudo', .6, 1.45, .55, .55, .04), Z('visera', 'cabeza', 0, 1.98, .2, .11, 1.7), Z('yelmo', 'placa', 0, 2.0, 0, .27, pl), Z('junta_cuello', 'junta', 0, 1.72, .03, .15, 1),
-      Z('placa_torso', 'placa', 0, 1.35, 0, .42, pl), Z('junta_axila_d', 'junta', -.4, 1.58, 0, .15, 1), Z('junta_axila_i', 'junta', .4, 1.58, 0, .15, 1), Z('junta_rodilla_d', 'junta', -.17, .46, .1, .17, 1), Z('junta_rodilla_i', 'junta', .17, .46, .1, .17, 1),
-      Z('placa_cadera', 'placa', 0, .95, 0, .34, pl), Z('placa_pierna_d', 'placa', -.17, .6, 0, .24, pl), Z('placa_pierna_i', 'placa', .17, .6, 0, .24, pl)];
+    var c = BL().durmiente({ hood: o.hood !== false, sword: !!o.sword }), g = c.g, pl = CFG.durmiente.plate;
+    f._r = c; f.byo = c.byo; f.lib = c; f.seam = c.seam; f.spear = c.weapon; f.sword = !!o.sword;
+    g.scale.setScalar(CFG.durmiente.sc);
+    f.zones = [Z('escudo', 'escudo', .55, 1.1, .42, .5, .04), Z('visera', 'cabeza', 0, 1.9, .2, .11, 1.7), Z('yelmo', 'placa', 0, 1.95, 0, .27, pl), Z('junta_cuello', 'junta', 0, 1.7, .03, .15, 1),
+      Z('placa_torso', 'placa', 0, 1.3, 0, .42, pl), Z('junta_axila_d', 'junta', -.4, 1.5, 0, .15, 1), Z('junta_axila_i', 'junta', .4, 1.5, 0, .15, 1), Z('junta_rodilla_d', 'junta', -.16, .42, .1, .17, 1), Z('junta_rodilla_i', 'junta', .16, .42, .1, .17, 1),
+      Z('placa_cadera', 'placa', 0, .95, 0, .34, pl), Z('placa_pierna_d', 'placa', -.16, .6, 0, .24, pl), Z('placa_pierna_i', 'placa', .16, .6, 0, .24, pl)];
     f.heightAim = 1.4;
   }
 
-  /* ================================================================== DESOLLADO (REMANENTE) */
+  /* ---- DESOLLADO (REMANENTE): humano pálido, delgado, casi ciego, descalzo ---- */
   function buildDesollado(f) {
-    var u0 = U(), r = u0.rig(), g = (f._r = r).g, u = r.u, skin = K.pale, sk2 = K.pale2;
-    [[u.l1, u.k1], [u.l2, u.k2]].forEach(function (a, i) {
-      part(a[0], function (q) { u0.box(q, .15, .42, .16, skin, 0, -.2, 0); });
-      part(a[1], function (q) { u0.box(q, .12, .4, .13, sk2, 0, -.2, 0); u0.box(q, .1, .1, .26, skin, 0, -.4, .08); for (var k = -1; k <= 1; k++) u0.box(q, .02, .02, .1, 0xcfcab8, k * .035, -.42, .24); });
-    });
-    part(u.b, function (q) { u0.box(q, .3, .2, .2, sk2, 0, .05, 0); u0.box(q, .34, .34, .22, 0x3a3a30, 0, -.14, .01); u0.box(q, .1, .26, .02, 0x2a2a22, .08, -.4, .13); });
-    part(u.ch, function (q) {
-      u0.box(q, .38, .58, .24, skin, 0, .3, 0); for (var i = 0; i < 4; i++) u0.box(q, .36, .025, .245, 0x7e7a6c, 0, .14 + i * .1, 0);   /* costillas */
-      u0.box(q, .1, .16, .1, sk2, 0, .66, 0); u0.box(q, .46, .08, .2, sk2, 0, .6, 0); u0.box(q, .12, .5, .02, 0x8a5a54, .05, .32, .13);   /* piel desollada */
-    });
-    part(u.hd, function (q) {
-      u0.box(q, .22, .3, .26, skin, 0, .15, .02); u0.box(q, .16, .1, .1, sk2, 0, .02, .1); u0.box(q, .2, .06, .1, 0x5a2a28, 0, .0, .1);
-      u0.box(q, .06, .04, .02, 0xe8e8e0, -.06, .2, .15); u0.box(q, .06, .04, .02, 0xe8e8e0, .06, .2, .15);   /* ojos lechosos */
-      u0.box(q, .26, .08, .04, 0x2a2a28, 0, .3, -.1);
-    });
-    [[u.aR, u.eR, -1], [u.aL, u.eL, 1]].forEach(function (a) {
-      part(a[0], function (q) { u0.box(q, .1, .4, .11, skin, 0, -.2, 0); });
-      part(a[1], function (q) { u0.box(q, .09, .46, .1, sk2, 0, -.23, 0); u0.box(q, .1, .14, .08, skin, 0, -.5, 0); for (var k = -1; k <= 1; k++) u0.box(q, .02, .2, .02, 0xcfcab8, k * .035, -.62, .02); });   /* garras largas */
-    });
-    u.mR.position.y = -.55; u.mL.position.y = -.55; u.aR.position.x = -.3; u.aL.position.x = .3;
+    var c = BL().desollado({}), g = c.g;
+    f._r = c; f.byo = c.byo; f.lib = c;
     g.scale.setScalar(CFG.desollado.sc * (.92 + R() * .16));
     f.zones = [Z('cabeza', 'cabeza', 0, 1.45, .2, .2, 2), Z('torso', 'cuerpo', 0, 1.05, .05, .36, 1), Z('piernas', 'cuerpo', 0, .45, 0, .36, .8), Z('brazos', 'cuerpo', 0, 1.0, .25, .3, .8)];
     f.heightAim = 1.2; f.bx = .7;
   }
 
-  /* ================================================================== DRAKHAR DE LAS PROFUNDIDADES */
+  /* ---- DRAKHAR DE LAS PROFUNDIDADES: cadena de segmentos (0 cabeza, 1-3 cuello, 4-8 cuerpo, 9-13 cola) ---- */
   var DR_N = 14;
   function buildDrakhar(f) {
-    var u0 = U(), g = new T3.Group(), segs = [], i;
-    /* cadena: 0 cabeza, 1-3 cuello, 4-8 cuerpo, 9-13 cola */
-    for (i = 0; i < DR_N; i++) {
-      var sg = new T3.Group(), w = i === 0 ? .9 : i < 4 ? .55 + i * .08 : i < 9 ? 1.3 - Math.abs(i - 6) * .08 : Math.max(.2, .8 - (i - 8) * .13), hh = w * .75, len = i === 0 ? 1.7 : i < 4 ? .9 : i < 9 ? 1.25 : .9;
-      (function (sg, i, w, hh, len) {
-        part(sg, function (q) {
-          if (i === 0) {   /* cabeza blindada */
-            u0.box(q, w, hh * .8, len, K.hide2, 0, 0, .1); u0.box(q, w * .9, .16, len * .8, K.bone, 0, hh * .5, .0); u0.box(q, w * .7, .1, .5, K.bone, 0, hh * .55, .5, .1); u0.box(q, w * .8, .24, 1.0, K.hide, 0, -.3, .65);
-            for (var k = -1; k <= 1; k += 2) { u0.box(q, .1, .1, .5, 0xdad8c8, k * .26, -.18, 1.1); u0.box(q, .26, .22, .3, K.bone, k * .36, .2, -.1, 0, k * .3, 0); u0.box(q, .1, .5, .12, K.bone, k * .48, .5, -.3, -.3, 0, k * .4); }
-          } else {
-            u0.box(q, w, hh, len, K.hide, 0, 0, 0); u0.box(q, w * .8, hh * .45, len * .9, K.belly, 0, -hh * .35, 0);
-            u0.box(q, w * .7, .1, len * .8, K.bone, 0, hh * .5 + .04, 0); if (i > 3 && i < 11) { u0.box(q, .1, .28, .22, K.bone, 0, hh * .5 + .2, 0); u0.box(q, .2, .1, .2, K.bone, w * .3, hh * .5 + .06, 0); u0.box(q, .2, .1, .2, K.bone, -w * .3, hh * .5 + .06, 0); }
-            if (i === 5 || i === 8) for (var s2 = -1; s2 <= 1; s2 += 2) { u0.box(q, .28, .75, .3, K.hide2, s2 * (w * .5 + .1), -hh * .45, 0, 0, 0, s2 * .5); u0.box(q, .4, .1, .45, K.bone, s2 * (w * .5 + .35), -hh * .85, .1); }   /* patas cortas */
-          }
-        });
-      })(sg, i, w, hh, len);
-      g.add(sg); segs.push({ g: sg, len: len, w: w, x: 0, z: 0, y: 0, yaw: 0 });
-    }
-    /* ojos adaptados a la oscuridad (material propio) */
-    var em = new T3.MeshBasicMaterial({ color: 0xcfe8a8, fog: false }), eg = new T3.SphereGeometry(.13, 6, 4);
-    [-1, 1].forEach(function (s) { var m = new T3.Mesh(eg, em); m.position.set(s * .36, .18, .5); segs[0].g.add(m); });
-    f.eyeM = em; u0.glow(segs[0].g, 0xb8e098, 1.1, 0, .2, .55);
-    f.segs = segs; f.root = g;
+    var c = BL().drakhar({}), segs = c.segs, i;
+    f._r = c; f.lib = c; f.seam = c.seam; f.dk = c; f.eyeM = c.eyeM; f.segs = segs; f.root = c.g;
     f.zones = [Z('cabeza', 'placa', 0, 0, 0, 1.0, CFG.drakhar.plate, 0), Z('ojo', 'ojo', 0, .18, .55, .32, .12, 0), Z('garganta', 'junta', 0, -.3, .7, .3, .05, 0)];
     for (i = 1; i < DR_N; i++) f.zones.push(Z('placa_' + i, 'placa', 0, 0, 0, segs[i].w * .8 + .2, CFG.drakhar.plate, i));
-    g.scale.setScalar(1); f.heightAim = 1.0;
+    f.heightAim = 1.0;
   }
 
-  /* ================================================================== MARISCAL SIN ROSTRO */
+  /* ---- MARISCAL SIN ROSTRO (~3,2 m): regente fundido con su armadura ---- */
   function buildMariscal(f) {
-    var u0 = U(), r = u0.rig(), g = (f._r = r).g, u = r.u, sc = CFG.mariscal.sc, B = K.black, G1 = K.bronze;
-    u.mR.position.y = -.5;
-    [[u.l1, u.k1], [u.l2, u.k2]].forEach(function (a) {
-      part(a[0], function (q) { u0.box(q, .38, .44, .4, B, 0, -.21, 0); u0.box(q, .4, .1, .42, G1, 0, -.02, 0); });
-      part(a[1], function (q) { u0.box(q, .32, .42, .34, K.st0, 0, -.2, 0); u0.box(q, .36, .22, .38, B, 0, -.2, .03); u0.box(q, .36, .06, .4, G1, 0, -.1, .02); u0.box(q, .36, .15, .5, B, 0, -.34, .08); });
-    });
-    part(u.b, function (q) { u0.box(q, .66, .22, .44, B, 0, .06, 0); u0.box(q, .72, .1, .48, G1, 0, .18, 0); u0.cyl(q, .34, .6, .9, B, 0, -.42, 0, 0, 0, 0, 8); u0.box(q, .34, .8, .02, G1, 0, -.4, .42); u0.cyl(q, .3, .56, .8, K.st0, 0, -.4, -.06, 0, 0, 0, 6); });   /* faldón monumental */
-    part(u.ch, function (q) {
-      u0.box(q, .92, .72, .52, B, 0, .35, 0); u0.box(q, .8, .5, .06, G1, 0, .4, .28); u0.box(q, .12, .56, .05, K.bronzeD, 0, .4, .32); u0.box(q, .5, .1, .06, K.gold, 0, .66, .3);
-      u0.box(q, .56, .3, .56, B, -.7, .78, 0, 0, 0, .35); u0.box(q, .56, .3, .56, B, .7, .78, 0, 0, 0, -.35); u0.box(q, .6, .06, .6, G1, -.7, .94, 0, 0, 0, .35); u0.box(q, .6, .06, .6, G1, .7, .94, 0, 0, 0, -.35);
-      u0.box(q, 1.5, .1, .1, G1, 0, .24, .26); u0.cyl(q, .22, .8, 1.0, K.st0, 0, .5, -.12, 0, .78, 0, 4);   /* capa-capucha de piedra */
-      u0.box(q, 1.0, 1.3, .12, K.st0, 0, .0, -.34);
-    });
-    part(u.hd, function (q) {   /* máscara sin ojos y corona rota */
-      u0.box(q, .46, .5, .44, B, 0, .22, 0); u0.box(q, .38, .44, .06, K.st3, 0, .2, .24); u0.box(q, .1, .26, .02, B, 0, .12, .28); u0.cyl(q, .02, .46, .56, K.st0, 0, .5, -.04, 0, .78, 0, 4);
-      u0.cyl(q, .28, .28, .1, K.gold, 0, .56, 0, 0, 0, 0, 8); u0.box(q, .07, .22, .07, K.gold, .22, .7, .05); u0.box(q, .07, .3, .07, K.gold, -.04, .74, .24); u0.box(q, .07, .12, .07, K.gold, -.24, .64, -.08, 0, 0, .3);   /* tres puntas de cinco */
-    });
-    [[u.aR, u.eR], [u.aL, u.eL]].forEach(function (a) {
-      part(a[0], function (q) { u0.box(q, .3, .4, .32, B, 0, -.19, 0); u0.box(q, .34, .1, .36, G1, 0, .0, 0); });
-      part(a[1], function (q) { u0.box(q, .26, .38, .28, K.st0, 0, -.18, 0); u0.box(q, .32, .24, .34, B, 0, -.2, 0); u0.box(q, .26, .22, .26, K.st1, 0, -.45, 0); });
-    });
-    /* escudo monumental (en el torso, flanco izquierdo) */
-    part(u.ch, function (q) { u0.box(q, .16, 1.9, .95, B, .8, .1, .5, 0, -.35, 0); u0.box(q, .1, 1.7, .78, G1, .83, .1, .52, 0, -.35, 0); u0.box(q, .06, .34, .34, K.gold, .9, .42, .56, 0, -.35, 0); u0.box(q, .06, .5, .1, K.gold, .9, -.1, .56, 0, -.35, 0); });
-    /* espada de piedra y metal (a lo largo de -y local de la mano) */
-    var sw = new T3.Group(); u.mR.add(sw);
-    part(sw, function (q) { u0.box(q, .1, 2.0, .04, 0x6a7a74, 0, -1.1, 0); u0.box(q, .16, .5, .06, K.st2, 0, -.5, 0); u0.box(q, .6, .1, .12, K.st1, 0, -.06, 0); u0.box(q, .1, .26, .1, B, 0, .12, 0); });
-    f.sword3 = sw; g.scale.setScalar(sc);
-    /* destellos de las juntas (se revelan en la fase 2) */
-    var jm = new T3.MeshBasicMaterial({ color: 0x66ffaa, fog: false, transparent: true, opacity: .8 }), jg = new T3.Group(); jg.visible = false; g.add(jg);
-    var jp = [[0, 2.7, .1], [-.7, 2.2, .1], [.7, 2.2, .1], [-.95, 1.5, .2], [.95, 1.5, .2], [-.3, .9, .15], [.3, .9, .15]];
-    jp.forEach(function (p) { var m = new T3.Mesh(new T3.BoxGeometry(.22, .1, .1), jm); m.position.set(p[0] / sc * 1.0 * 1, p[1] / sc, p[2] / sc); jg.add(m); });
-    f.jointFx = { g: jg, m: jm };
-    var pl = CFG.mariscal.plate;
-    f.zones = [Z('escudo', 'escudo', .75, 1.6, .85, .95, .02), Z('mascara', 'placa', 0, 3.0, .15, .34, pl), Z('junta_cuello', 'junta', 0, 2.7, .1, .22, 1), Z('placa_torso', 'placa', 0, 2.1, 0, .8, pl), Z('junta_axila_d', 'junta', -.7, 2.35, 0, .22, 1), Z('junta_axila_i', 'junta', .7, 2.35, 0, .22, 1),
-      Z('junta_codo_d', 'junta', -.95, 1.55, .2, .24, 1), Z('junta_codo_i', 'junta', .95, 1.55, .2, .24, 1), Z('junta_rodilla_d', 'junta', -.35, .95, .2, .26, 1), Z('junta_rodilla_i', 'junta', .35, .95, .2, .26, 1),
-      Z('placa_cadera', 'placa', 0, 1.4, 0, .7, pl), Z('placa_pierna_d', 'placa', -.35, .55, 0, .42, pl), Z('placa_pierna_i', 'placa', .35, .55, 0, .42, pl)];
+    var c = BL().mariscal({}), g = c.g, sc = CFG.mariscal.sc, pl = CFG.mariscal.plate;
+    f._r = c; f.byo = c.byo; f.lib = c; f.seam = c.seam; f.sword3 = c.sword; f.jointFx = c.jointFx;
+    g.scale.setScalar(sc);
+    f.zones = [Z('escudo', 'escudo', .98, .85, .35, .85, .02), Z('mascara', 'placa', 0, 1.95, .15, .3, pl), Z('junta_cuello', 'junta', 0, 1.72, .1, .2, 1), Z('placa_torso', 'placa', 0, 1.3, 0, .68, pl), Z('junta_axila_d', 'junta', -.7, 1.55, 0, .22, 1), Z('junta_axila_i', 'junta', .7, 1.55, 0, .22, 1),
+      Z('junta_codo_d', 'junta', -.78, 1.1, .15, .24, 1), Z('junta_codo_i', 'junta', .78, 1.1, .15, .24, 1), Z('junta_rodilla_d', 'junta', -.26, .4, .16, .24, 1), Z('junta_rodilla_i', 'junta', .26, .4, .16, .24, 1),
+      Z('placa_cadera', 'placa', 0, .9, 0, .6, pl), Z('placa_pierna_d', 'placa', -.26, .3, 0, .4, pl), Z('placa_pierna_i', 'placa', .26, .3, 0, .4, pl)];
     f.heightAim = 2.1;
   }
 
@@ -256,7 +158,7 @@
 
   /* ------------------------------------------------------------------ spawn */
   /* En los builders el grupo raíz vive en r.g: lo recupero aquí para mantener los builders cortos. */
-  var _build = { vigia: buildVigia, durmiente: buildDurmiente, desollado: buildDesollado, mariscal: buildMariscal };
+  var _build = { vigia: buildVigia, durmiente: buildDurmiente, desollado: buildDesollado, mariscal: buildMariscal };   /* (drakhar: buildDrakhar) */
   FOE.spawn = function (type, x, z, o) {
     o = o || {}; init(); var C = CFG[type]; if (!C) return null;
     var f = { id: type[0] + (uid++), type: type, label: C.lbl, x: x, z: z, y: 0, yaw: o.yaw !== undefined ? o.yaw : R() * 6.28, hp: C.hp * U().dk([.8, 1, 1.25]), r: C.r, cfg: C, st: 'dormido', stT: 0, t: R() * 9, v: 0, opts: o, dormant: !!o.dormant, passive: !!o.passive, kneel: !!o.kneel, aggro: false, dead: false, incap: false,
@@ -268,6 +170,7 @@
       for (var i = 0; i < DR_N; i++) { f.segs[i].x = x - Math.sin(f.yaw) * i * 1.1; f.segs[i].z = z - Math.cos(f.yaw) * i * 1.1; }
     } else { f.g = f._r.g; f.u = f._r.u; }
     f.y = U().gY(x, z) + (o.y || 0); f.dx = x; f.dz = z; f.dyaw = f.yaw; f.g.position.set(x, f.y, z); f.g.rotation.y = f.yaw; f.g.visible = true;
+    if (type === 'drakhar') { f.g.position.set(0, 0, 0); f.g.rotation.y = 0; }   /* los segmentos usan coordenadas de mundo */
     if (type === 'mariscal') { f.phase = 0; f.invulBoss = !o.killable; }
     if (type === 'durmiente') { if (f.kneel || f.passive) { f.st = 'arrodillado'; f.dormant = false; } if (o.ambush) { f.st = 'emboscada'; f.dormant = false; } if (!f.dormant && !f.kneel && !f.ambushing) f.st = f.patrol ? 'patrulla' : 'guardia'; }
     else if (type === 'desollado') { if (!f.dormant) f.st = f.watch ? 'observa' : 'merodea'; if (f.watch) { f.y0 = o.y || 0; } }
@@ -286,8 +189,8 @@
     for (var i = 0; i < n; i++) { var a = R() * 6.28, f = FOE.spawn('desollado', x + Math.sin(a) * 1.5, z + Math.cos(a) * 1.5, Object.assign({}, o || {}, { yaw: a })); if (f) { f.pack = id; f.flankA = (i / n - .5) * 2.4; L.push(f); } }
     return L;
   };
-  FOE.remove = function (f) { var i = FOE.list.indexOf(f); if (i >= 0) FOE.list.splice(i, 1); try { if (f && f.g && f.g.parent) f.g.parent.remove(f.g); } catch (e) { } };
-  FOE.clear = function () { FOE.list.forEach(function (f) { scene.remove(f.g); }); FOE.list.length = 0; };
+  FOE.remove = function (f) { var i = FOE.list.indexOf(f); if (i >= 0) FOE.list.splice(i, 1); try { if (f && f.swordProp && f.swordProp.parent) f.swordProp.parent.remove(f.swordProp); if (f && f.g && f.g.parent) f.g.parent.remove(f.g); } catch (e) { } };
+  FOE.clear = function () { FOE.list.forEach(function (f) { if (f.swordProp && f.swordProp.parent) f.swordProp.parent.remove(f.swordProp); scene.remove(f.g); }); FOE.list.length = 0; };
   FOE.wake = function (fn) {
     var n = 0; FOE.list.forEach(function (f) { if (f.dead) return; if (typeof fn === 'function' && !fn(f)) return; if (f.st === 'dormido' || f.st === 'emboscada' || f.st === 'arrodillado' && !f.passive) { wakeUp(f, 0); n++; } }); return n;
   };
@@ -378,7 +281,7 @@
     if (f.pack) packAlert(f, f.x, f.z);
   }
   function die(f, by) {
-    if (f.dead) return; f.dead = true; f.st = 'muerto'; f.stT = 0; f.aggro = false; f.atk = null; f.incap = false; if (f.core) { f.core.m.color.setHex(0x101820); f.core.g.visible = false; } if (f.eyeM) f.eyeM.color.setHex(0x203018);
+    if (f.dead) return; f.dead = true; f.st = 'muerto'; f.stT = 0; f.aggro = false; f.atk = null; f.incap = false; if (f.core) { f.core.m.color.setHex(0x101820); f.core.g.visible = false; } if (f.seam) f.seam.emissiveIntensity = f.type === 'mariscal' ? .04 : 0; if (f.eyeM) f.eyeM.color.setHex(0x203018);
     var x = f.x, z = f.z; U().burst(x, f.y + 1.2, z, f.type === 'desollado' ? 0x8a3030 : 0x6a6a6a, 14, .6, 5); try { if (KD.W && KD.W.dust) KD.W.dust(x, z, f.type === 'vigia' || f.type === 'mariscal' ? 1.5 : .6); } catch (e) { }
     U().snd(f.type === 'vigia' ? 60 : 120, .4, 'sawtooth', .1); emit('foe:dead', { foe: f, type: f.type, id: f.id, x: x, z: z, by: by || f.lastBy });
     f.deadT = 0;
@@ -409,7 +312,7 @@
   function wakeUp(f, delay) {
     if (f.dead || f.st !== 'dormido' && f.st !== 'emboscada' && f.st !== 'arrodillado' && f.st !== 'sumergido') return;
     if (f.type === 'durmiente' && f.passive) return;
-    if (f.opts && f.opts.statue && !f.cracked) { f.cracked = true; var x0 = f.x, z0 = f.z, y0 = f.y; setTimeout(function () { try { U().burst(x0, y0 + 1.8, z0, 0x8a8a84, 18, .7, 5); if (KD.W && KD.W.dust) KD.W.dust(x0, y0 + 1, z0, 2.2); U().snd(52, .7, 'sawtooth', .12); U().snd(230, .12, 'square', .05); } catch (e) { } }, Math.max(0, (delay || 0) * 1000)); }   /* la piedra se resquebraja */
+    if (f.opts && f.opts.statue && !f.cracked) { f.cracked = true; var x0 = f.x, z0 = f.z, y0 = f.y; setTimeout(function () { try { U().burst(x0, y0 + 1.8, z0, 0x8a8a84, 18, .7, 5); if (KD.W && KD.W.dust) KD.W.dust(x0, y0 + 1, z0, 2.2); U().snd(52, .7, 'sawtooth', .12); U().snd(230, .12, 'square', .05); leaveSword(f); } catch (e) { } }, Math.max(0, (delay || 0) * 1000)); }   /* la piedra se resquebraja */
     f.dormant = false; f.ambushing = false; f.wakeDelay = delay || 0; f.st = 'despierta'; f.stT = -(delay || 0); f.aggro = true;
     var p = U().pl(); f.lk = f.lk || { x: p.x, z: p.z, t: now };
     if (f.type === 'mariscal') { f.phase = 0; }
@@ -433,6 +336,14 @@
     var v = Math.min(spd * (f.slow > 0 ? .5 : 1), d / Math.max(dt, .001)), nx = f.x + dx / d * v * dt, nz = f.z + dz / d * v * dt, r = rad || f.r * .6;
     if (U().walk(nx, nz, r)) { f.x = nx; f.z = nz; } else if (U().walk(nx, f.z, r)) f.x = nx; else if (U().walk(f.x, nz, r)) f.z = nz; else f.blocked = (f.blocked || 0) + dt;
     f.v = v; f.mface = Math.atan2(dx, dz); return d;
+  }
+  /* la cabeza gira ANTES que el cuerpo: false = sólo la cabeza, 'turn' = ya gira el cuerpo pero todavía no avanza, true = puede avanzar */
+  function headFirst(f, bearing, dt, hold) {
+    var da = U().angd(f.yaw, bearing), ad = Math.abs(da);
+    if (!f.hTurn && ad > .5) { f.hTurn = true; f.hLead = hold; }
+    f.lookT = f.hTurn ? clamp(da, -1.25, 1.25) : 0;
+    if (f.hTurn) { if (f.hLead > 0) { f.hLead -= dt; f.v = 0; return false; } if (ad < .25) f.hTurn = false; else if (ad > .45) { f.v = 0; return 'turn'; } }
+    return true;
   }
   function turn(f, ang, dt, rate) { f.yaw += U().angd(f.yaw, ang) * Math.min(1, dt * (rate || 5)); }
   function startAtk(f, n) { var d = ATK[f.type][n]; if (!d) return; f.atk = { n: n, d: d, t: 0, did: false }; f.st = 'ataque'; f.stT = 0; f.v = 0; if (f.type === 'vigia' || f.type === 'mariscal') U().snd(70, .5, 'sawtooth', .05); }
@@ -487,7 +398,7 @@
     if (st === 'dormido') { f.v = 0; return; }
     if (st === 'despierta') { f.v = 0; if (f.stT < 0) return; if (f.stT < 1.2) turn(f, f.yaw, dt); else if (f.stT < 2.2) { turn(f, Math.atan2(f.lk.x - f.x, f.lk.z - f.z), dt, 3); } else { f.st = 'alerta'; f.stT = 0; } return; }
     if (st === 'guardia') { f.v = 0; if (Math.abs(f.look) > .1) { } return; }
-    if (st === 'alerta') { var lk = f.lk; if (!lk) { f.st = 'guardia'; return; } turn(f, Math.atan2(lk.x - f.x, lk.z - f.z), dt, 4); if (f.stT > .6) { var dd = stepTo(f, lk.x, lk.z, CFG.vigia.spd, dt); if (dd < 2.5) { f.st = 'busca'; f.stT = 0; } } return; }
+    if (st === 'alerta') { var lk = f.lk; if (!lk) { f.st = 'guardia'; return; } var brg = Math.atan2(lk.x - f.x, lk.z - f.z), hf = headFirst(f, brg, dt, .55); f.v = 0; if (hf !== false) turn(f, brg, dt, 3.2); if (f.stT > .6 && hf === true) { var dd = stepTo(f, lk.x, lk.z, CFG.vigia.spd, dt); if (dd < 2.5) { f.st = 'busca'; f.stT = 0; } } return; }
     if (st === 'caza') {
       chase(f, dt, best, bd, CFG.vigia.spd, function (f2, d, tg) {
         if (d < 3.4) return R() < .65 ? 'golpe' : 'empuje'; if (d > 6 && d < 16 && now > (f2.colCd || 0) && tg.p && f2.act) { f2.colCd = now + 14; return 'columna'; } return null;
@@ -615,9 +526,9 @@
     if (st === 'arrodillado') { f.v = 0; return; }
     if (f.phase === 2 && f.hp < f.max * .55 && st !== 'ataque') { bossPhase(f, 3); return; }
     if (st === 'avanza' || st === 'caza') {
-      var tx = best ? best.x : (f.lk ? f.lk.x : p.x), tz = best ? best.z : (f.lk ? f.lk.z : p.z), d = Math.hypot(tx - f.x, tz - f.z); turn(f, Math.atan2(tx - f.x, tz - f.z), dt, 2.2); f.acd -= dt;
+      var tx = best ? best.x : (f.lk ? f.lk.x : p.x), tz = best ? best.z : (f.lk ? f.lk.z : p.z), d = Math.hypot(tx - f.x, tz - f.z), brg = Math.atan2(tx - f.x, tz - f.z), hf = headFirst(f, brg, dt, .75); if (hf !== false) turn(f, brg, dt, 2.2); f.acd -= dt;
       if (f.act && f.acd <= 0 && d < 4.8 && best) { startAtk(f, d < 3.5 && R() < .4 ? 'escudazo' : d < 2.5 && R() < .35 ? 'pisoton' : 'tajo'); f.acd = 1.8 + R() * 1.2; return; }
-      if (d > 3.2) stepTo(f, tx, tz, C.spd * (f.phase === 2 ? .85 : 1), dt); else f.v = 0;
+      if (d > 3.2 && hf === true) stepTo(f, tx, tz, C.spd * (f.phase === 2 ? .85 : 1), dt); else f.v = 0;
       if (!best && f.lk && now - f.lk.t > 8) { f.st = 'busca'; f.stT = 0; } return;
     }
     if (st === 'columna_ir') {
@@ -649,24 +560,28 @@
     if (f.dead) return null;
     if (f.incap) return 'incap'; if (f.stag > 0) return 'stagger';
     if (st === 'ataque') return 'atk';
-    if (f.type === 'vigia') { if (st === 'dormido' || st === 'guardia' && v < .1) return st === 'dormido' ? 'statue' : 'stand'; if (st === 'despierta') return 'wake'; return v > .3 ? 'vwalk' : 'stand'; }
+    if (f.type === 'vigia') { if (st === 'dormido' || st === 'guardia' && v < .1) return st === 'dormido' ? 'statue' : 'vstand'; if (st === 'despierta') return 'wake'; return v > .3 ? 'vwalk' : 'vstand'; }
     if (f.type === 'durmiente') { if (st === 'dormido' || st === 'emboscada') return 'dstatue'; if (st === 'arrodillado') return 'kneelD'; if (st === 'despierta') return 'wake'; return v > .3 ? 'dwalk' : 'dguard'; }
     if (f.type === 'desollado') { if (st === 'dormido') return 'crouchW'; if (st === 'observa') return 'watchD'; if (st === 'merodea') return 'crouchW'; return v > 1 ? 'hunchRun' : 'crouchW'; }
-    if (f.type === 'mariscal') { if (st === 'dormido' || st === 'arrodillado') return 'kneelM'; if (st === 'despierta') return 'mrise'; return v > .3 ? 'mwalk' : 'stand'; }
+    if (f.type === 'mariscal') { if (st === 'dormido' || st === 'arrodillado') return 'kneelM'; if (st === 'despierta') return 'mrise'; return v > .3 ? 'mwalk' : 'mstand'; }
     return 'stand';
   }
   var FP2 = {
-    vwalk: function (f, t) { return FP.walkH(f, t, .45, 3.4, .35); }, dwalk: function (f, t) { return FP.guardD(f, t, .5, 6.5); }, dguard: function (f, t) { return FP.guardD(f, t, 0, 1); },
+    vwalk: function (f, t) { var o = FP.walkH(f, t, .45, 3.4, .35); o.BZ = Math.sin(t * 3.4) * .05; o.BX = .1 + Math.abs(Math.sin(t * 3.4)) * .03; return o; },
+    vstand: function (f, t) { var o = FP.stand(f, t); o.HY = Math.sin(t * .35) * .25; o.BY = .8 + Math.sin(t * .8) * .012; return o; },
+    mstand: function (f, t) { var o = FP.stand(f, t); o.HY = Math.sin(t * .3) * .12; o.BY = .8 + Math.sin(t * .7) * .01; return o; }, dwalk: function (f, t) { return FP.guardD(f, t, .5, 6.5); }, dguard: function (f, t) { return FP.guardD(f, t, 0, 1); },
     dstatue: function (f, t) { return { AR: -.18, ER: -.5, AL: -.3, EL: -.7, BY: .8, HY: 0 }; }, hunchRun: function (f, t) { return FP.hunch(f, t, 15); },
-    mwalk: function (f, t) { return FP.walkH(f, t, .38, 3.0, .25); },
+    mwalk: function (f, t) { var o = FP.walkH(f, t, .38, 3.0, .25); o.BZ = Math.sin(t * 3.0) * .035; return o; },
     mrise: function (f, t) { var q = clamp(f.stT / 5, 0, 1); return { Y: -.6 * (1 - q), L1: -1.55 * (1 - q), K1: 1.6 * (1 - q), L2: .05, K2: 1.5 * (1 - q), BX: .2 * (1 - q), HX: .5 * (1 - q), AR: -.4, AL: -.4, ER: -.2, BY: .8 }; }
   };
   function poseOf(f, name) { var fn = FP2[name] || FP[name]; return fn ? fn(f, f.t) : FP.stand(f, f.t); }
   function animateFoe(f, dt) {
     f.t += dt; if (f.dead) { deadAnim(f, dt); return; }
     var u = f.u, nm = chooseFP(f);
-    if (f.type === 'drakhar') { animDrakhar(f, dt); return; }
+    if (f.type === 'drakhar') { animDrakhar(f, dt); seamUpdate(f, dt); return; }
     var o = poseOf(f, nm), k = Math.min(1, dt * (nm === 'atk' ? 14 : 8));
+    f.hy = (f.hy || 0) + ((f.hTurn ? f.lookT || 0 : 0) - (f.hy || 0)) * Math.min(1, dt * (f.type === 'mariscal' ? 3 : 5));   /* la cabeza se adelanta al cuerpo */
+    if (f.hy && nm !== 'atk') o = Object.assign({}, o, { HY: (o.HY || 0) + f.hy });
     if (f.hitT > 0) { f.hitT -= dt; o = Object.assign({}, o, { BX: (o.BX || 0) + .18 }); }
     U().applyPose(f.g, u, o, k, f);
     var sc = f.g.scale.x, yo = (f.yo || 0) * 1.0;
@@ -677,8 +592,28 @@
     if (f.core) { var pu = f.st === 'dormido' ? .12 : .75 + Math.sin(now * 5) * .2 + (f.coreHit > 0 ? .5 : 0); if (f.coreHit > 0) f.coreHit -= dt; f.core.m.color.setRGB(.2 + pu * .15, .45 + pu * .3, 1); f.core.g.material.opacity = pu; f.core.g.visible = !(f.st === 'dormido' && f.opts.statue); if (f.st === 'dormido' && f.opts.statue) f.core.m.color.setHex(0x2a2e34); f.core.g.scale.setScalar(.4 + pu * 1.1); }
     if (f.jointFx && f.jointFx.g.visible) f.jointFx.m.opacity = .45 + Math.sin(now * 4) * .3;
     if (f.fade) { f.fadeT = (f.fadeT || 0) + dt; var s = 1 - f.fadeT / 1.2; f.g.scale.setScalar(Math.max(.01, f.cfg.sc * s)); f.g.visible = s > .05; if (s <= .02) { f.dead = true; f.hidden = true; f.st = 'muerto'; scene.remove(f.g); } }
-    /* ruido de pasos pesados (vibración que sienten los demás) */
-    if (f.type === 'vigia' || f.type === 'mariscal') { f.stepT = (f.stepT || 0) - dt; if ((f.v || 0) > .3 && f.stepT <= 0) { f.stepT = f.type === 'mariscal' ? 1.1 : .8; if (f.lod === 0) { try { shake = Math.max(shake, .12 * (1 - Math.min(1, Math.hypot(f.x - U().pl().x, f.z - U().pl().z) / 16))); } catch (e) { } U().snd(55, .15, 'sine', .06); } } }
+    seamUpdate(f, dt);
+    if (f.cracked && f.lib && f.lib.cracks && !f._ckOn) { f._ckOn = 1; f.lib.cracks.forEach(function (m) { m.visible = true; }); }
+    /* despertar de la estatua: cae polvo y gravilla de las juntas mientras la piedra se resquebraja */
+    if (f.type === 'vigia' && f.opts.statue && f.st === 'despierta' && f.stT > 0 && f.stT < 1.7 && f.lod === 0) { f.dustT = (f.dustT || 0) - dt; if (f.dustT <= 0) { f.dustT = .16; U().burst(f.x + (R() - .5) * 1.4, f.y + .4 + R() * 2.2, f.z + (R() - .5) * .9, 0x8a8a84, 3, .5, 2); } }
+    if (f.type === 'mariscal') { var br = Math.sin(now * 1.1 + f.t) * .012; u.ch.scale.set(1 + br * .5, 1 + br, 1 + br * .5); }
+    /* pasos pesados: en cada apoyo, polvo, temblor y la vibración que sienten los demás */
+    if (f.type === 'vigia' || f.type === 'mariscal') { var sp0 = f.type === 'mariscal' ? 3.0 : 3.4, nn = Math.floor((f.t * sp0 + 1.5708) / 3.1416); if (nn !== f._fn) { f._fn = nn; if ((f.v || 0) > .3 && nm !== 'atk' && !f.incap) footfall(f, nn & 1); } }
+  }
+  function footfall(f, side) {
+    if (f.lod !== 0) return; var sc = f.g.scale.x, sx = (side ? 1 : -1) * .25 * sc, fx = f.x + Math.cos(f.yaw) * sx + Math.sin(f.yaw) * .45 * sc, fz = f.z - Math.sin(f.yaw) * sx + Math.cos(f.yaw) * .45 * sc;
+    try { shake = Math.max(shake, (f.type === 'mariscal' ? .16 : .12) * (1 - Math.min(1, Math.hypot(f.x - U().pl().x, f.z - U().pl().z) / 16))); } catch (e) { }
+    U().snd(f.type === 'mariscal' ? 48 : 58, .15, 'sine', .06); U().burst(fx, f.y + .06, fz, 0x8a8478, f.type === 'mariscal' ? 6 : 4, .45, 1.8);
+    try { if (KD.W && KD.W.dust) KD.W.dust(fx, fz, f.type === 'mariscal' ? .7 : .45); } catch (e) { }
+  }
+  /* brillo de las juntas de aetherita: apagado en la estatua, se enciende al despertar, pulsa al ser herido */
+  function seamUpdate(f, dt) {
+    var m = f.seam; if (!m) return; var st = f.st, pu = Math.sin(now * 5 + f.t) * .12, tg = 0;
+    if (f.type === 'vigia') tg = st === 'dormido' ? 0 : st === 'despierta' ? clamp(f.stT / 1.4, 0, 1) * .9 : .78 + pu + (f.coreHit > 0 ? .5 : 0);
+    else if (f.type === 'durmiente') tg = st === 'dormido' || st === 'emboscada' ? 0 : st === 'arrodillado' ? .1 : st === 'despierta' ? clamp(f.stT, 0, 1) * .55 : .5 + pu * .5;
+    else if (f.type === 'mariscal') { tg = st === 'dormido' || st === 'arrodillado' ? .1 : st === 'despierta' ? .1 + clamp(f.stT / 5, 0, 1) * .3 : .3; if (f.jointFx && f.jointFx.g.visible) tg += .75 + Math.sin(now * 4) * .3 + (f.coreHit > 0 ? .3 : 0); }
+    else if (f.type === 'drakhar') tg = (st === 'sumergido' ? .35 : .55) + Math.sin(now * 1.7) * .12;
+    m.emissiveIntensity += (tg - m.emissiveIntensity) * Math.min(1, dt * 6);
   }
   function deadAnim(f, dt) {
     f.deadT = (f.deadT || 0) + dt; if (f.hidden) return; var q = Math.min(1, f.deadT / (f.type === 'vigia' || f.type === 'mariscal' ? 1.4 : .6));
@@ -702,7 +637,8 @@
     f.x = s0.x; f.z = s0.z;
     /* respiración húmeda: vapor y burbujas */
     f.breT = (f.breT || 0) - dt; if (f.breT <= 0 && st !== 'dormido') { f.breT = 1.6 + R(); U().burst(s0.x + Math.sin(s0.yaw) * 1.5, s0.y + .3, s0.z + Math.cos(s0.yaw) * 1.5, st === 'sumergido' ? 0x8aa8b0 : 0xb8c4c8, st === 'sumergido' ? 2 : 4, .9, 1.5); if (up > .6) U().snd(90, .35, 'sine', .05); }
-    f.eyeM.color.setRGB(.6 + Math.sin(now * 2) * .05, .9, .55);
+    f.dk.animate(now, f.v || 0, lunge, st === 'sumergido' ? .3 : 1);   /* mandíbula, barbillas, branquias, patas y respiración */
+    f.eyeM.color.setRGB(.5 + Math.sin(now * 2) * .04, .56, .48);   /* ojos lechosos: casi ciego */
   }
 
   /* ================================================================== TICK DE LAS CRIATURAS */
