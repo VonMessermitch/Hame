@@ -259,3 +259,29 @@ Pertenece al 1.º Alpino **«Águilas de Koruna»**, del Cuerpo Alpino de la Cor
 7. **El Drakhar** es un linaje cavernario de los dragones alpinos.
 8. **El teniente Tomáš Kordek** es el hijo del general Jan Kordek.
 9. **Lo que viene:** Eisenmark prepara su propia expedición, y hay otras ciudades bajo Eisenmark y bajo Zheng-Hua.
+
+---
+
+## 6. Estado de la implementación (v1, diciembre de 2026)
+
+**Archivos y comandos:**
+- Build: `python3 kd/tools/build_kd.py` genera `Aethrion_Koruna_IV.html`, el nivel XXII.
+- Módulos, en orden de carga: `kd_datos` → `kd_mundo` → `kd_escuadra` → `kd_criaturas` → `kd_mision`.
+
+**Funciona** (probado en Playwright, sin errores de página):
+- Los 9 sectores: prólogo, A–G y retirada, más el epílogo, con checkpoints.
+- La escuadra con órdenes (`O` o el botón ESCU).
+- El cuerpo a cuerpo: estocada `F`, culatazo `H`, empujón `J` y bloqueo `K`.
+- El daño por zona: la bala rebota en las placas y daña en juntas y núcleo.
+- La percepción por vibración: disparar despierta a los guardianes; caminar, no.
+- El Mariscal, con sus 4 fases.
+- El Drakhar en el puente.
+- El cuaderno (`N`) y las bengalas (`B`).
+- El final A, probado de punta a punta.
+
+**Pendiente:**
+- **Visual:** la ciudad se ve oscura y plana, todavía lejos de la imagen de referencia; hay que ganar monumentalidad.
+- **Plano:** G quedó al sur de F en lugar de al norte, y la retirada sale por un túnel al este, no por B y A.
+- **Sin probar de punta a punta:** los finales B y C, las escaleras y puentes colgantes de G, y la fase 3 del jefe (la reunión de la escuadra).
+- **Falta agregar:** botiquines, cajas de munición, marcadores de mecanismo y puerta, y ambiente sonoro propio.
+- **Rendimiento:** el sector C llega a unos 150 draw calls, en el límite del presupuesto para el Moto G84.

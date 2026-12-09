@@ -55149,7 +55149,7 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
   try{document.title='Aethrion · Operación Koruna IV'}catch(e){}
   const list=$e('cmList');if(list&&!list._kd){list._kd=1;try{new MutationObserver(fix).observe(list,{childList:true})}catch(e){}}
   fix();return true}
- let n=0;const iv=setInterval(()=>{const ok=setup();if(ok&&window.codShow&&$e('cmList')&&$e('cmList').querySelector('[data-kd]')){try{codShow('cpL');pick()}catch(e){}clearInterval(iv)}if(++n>120)clearInterval(iv)},250);
+ let n=0,shown=0;const iv=setInterval(()=>{const ok=setup();if(ok&&window.codShow&&!shown){shown=1;try{codShow('cpL')}catch(e){}}if(ok&&shown&&$e('cmList')&&$e('cmList').querySelector('[data-kd]')){try{pick();const t1=document.querySelector('#codL .t1');if(t1)t1.innerHTML='OPERACIÓN<br>KORUNA IV'}catch(e){}clearInterval(iv)}if(++n>120)clearInterval(iv)},250);
  window.KD_MENU={pick,fix};
 })();
 
@@ -55391,7 +55391,7 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
     MAT.sn = new TH.MeshLambertMaterial({ vertexColors: true, map: texSnow() });
     MAT.gl = new TH.MeshBasicMaterial({ vertexColors: true });
     MAT.wt = new TH.MeshLambertMaterial({ color: 0x0b1620, emissive: 0x050a10, transparent: true, opacity: 0.9 });
-    MAT.fg = new TH.MeshBasicMaterial({ vertexColors: true, map: texFog(), transparent: true, depthWrite: false, opacity: 0.5 });
+    MAT.fg = new TH.MeshBasicMaterial({ vertexColors: true, map: texFog(), transparent: true, depthWrite: false, opacity: 0.22, blending: TH.AdditiveBlending });
     return MAT;
   }
 
@@ -55593,7 +55593,7 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
   function Fogband(x, y, z, w, d, col) { put('fg', gQuadT(), x, y, z, w, d, 1, -Math.PI / 2, 0, 0, col || 0x8aa0c0, 1, 0); }
 
   /* registrar puntos con nombre (mundo) */
-  function pt(name, lx, lz, ly) { var c = toW(lx, lz); var p = [c[0], c[1], ly || 0]; CUR.pts[name] = p; W.pts[name] = p; return p; }
+  function pt(name, lx, lz, ly) { var c = toW(lx, lz); var p = [c[0], c[1], ly || 0]; CUR.pts[name] = p; W.pts[CUR.id] = CUR.pts; W.pts[CUR.id + '_' + name] = p; return p; }
   W._k = { setY: function (y) { BASEY = y; }, B: B, Bg: Bg, Cy: Cy, Dome: Dome, Cone: Cone, Quad: Quad, Slab: Slab, Stairs: Stairs, Wall: Wall, Column: Column, Statue: Statue, Crate: Crate, Barrel: Barrel, Banner: Banner, House: House, Tunnel: Tunnel, entryTun: entryTun, exitTun: exitTun, Floor: Floor, Stalactites: Stalactites, Fogband: Fogband, xf: xf, pt: pt, shade: shade, rnd: rnd, seed: seed, put: put, colRect: colRect, toW: toW, gBoxT: gBoxT, gCylT: gCylT, gSphT: gSphT, gDomeT: gDomeT, cur: function () { return CUR; }, DM: DM, det: det, mats: mats };
 
   /* ------------------------------------------------ construcción y vista --- */
@@ -55668,7 +55668,8 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
   }
   W.dyn = [];   /* colisiones dinámicas (puertas, escombros): arrays de obstáculos */
   W.groundY = function (x, z, y) {
-    y = y === undefined ? 0.6 : y; var f = 0;
+    if (y === undefined) { y = 0.6; try { if (Math.hypot(x - P.g.position.x, z - P.g.position.z) < 30) y = P.g.position.y + 0.6; } catch (e) { } }
+    var f = 0;
     nearCols(x, z, function (arr) { for (var i = 0; i < arr.length; i++) { var b = arr[i]; if (Math.abs(x - b.x) < b.hw && Math.abs(z - b.z) < b.hd && (y >= b.h - 0.5 || (b.step && b.h - y <= 1.05 && y >= (b.y0 || 0) - 0.1)) && b.h + 0.45 > f) f = b.h + 0.45; } });
     return f;
   };
@@ -55784,7 +55785,9 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
   W.sky = function (state) {
     ensureFX(); FX.state = state; var sur = state === 'storm' || state === 'surface' || state === 'night';
     try {
-      skyMesh.visible = false; if (typeof gr !== 'undefined') gr.visible = false; sunL.visible = false; mLight.visible = true;
+      skyMesh.visible = false; if (typeof gr !== 'undefined') gr.visible = false; sunL.visible = false; mLight.visible = true; hemi.visible = false;
+      if (!FX.engLights) { FX.engLights = []; scene.traverse(function (o) { if (o.isLight && o !== FX.lamp && o !== FX.hemi && o !== mLight) FX.engLights.push(o); }); }
+      FX.engLights.forEach(function (o) { o.visible = false; });
       if (typeof LT !== 'undefined' && LT.pts) LT.pts.forEach(function (p) { p.l.visible = false; });
     } catch (e) { }
     FX.sky.visible = sur; FX.moons.forEach(function (m) { m.visible = state === 'night'; });
@@ -55793,9 +55796,20 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
     var fc = { storm: [0x7d8896, 8, 90], surface: [0x8c98a6, 20, 170], night: [0x0c1424, 30, 520], under: [0x05070c, 10, 170] }[state];
     scene.background = new TH.Color(fc[0]); scene.fog.color.setHex(fc[0]); scene.fog.near = fc[1]; scene.fog.far = fc[2];
     FX.fogBase = [fc[1], fc[2]];
-    FX.hemi.intensity = state === 'night' ? 0.55 : sur ? 0.85 : 0.6; FX.hemi.color.setHex(sur ? 0xb8c4d6 : 0x6a86b8);
+    FX.hemi.intensity = state === 'night' ? 0.8 : sur ? 0.95 : 1.15; FX.hemi.color.setHex(sur ? 0xb8c4d6 : 0x8aa2cc); FX.hemi.groundColor.setHex(sur ? 0x606878 : 0x3a3c4a);
     FX.snow.visible = state === 'storm' || state === 'surface'; FX.snow.material.opacity = state === 'storm' ? 0.95 : 0.7;
     FX.stormK = state === 'storm' ? 1 : state === 'surface' ? 0.5 : 0;
+  };
+  /* oculta el mundo del motor (props de otros niveles) que sigue en la escena: no suma draws ni triángulos */
+  W.hideEngine = function () {
+    if (FX.hiddenEng) { FX.hiddenEng.forEach(function (o) { o.visible = false; }); return FX.hiddenEng.length; }
+    FX.hiddenEng = [];
+    scene.children.slice().forEach(function (c) {
+      if (c.isLight || c.isCamera || c === P.g || c === FX.sky || c === FX.snow || c === FX.motes || (c.name && c.name.indexOf('kd_') === 0) || (typeof blob !== 'undefined' && c === blob)) return;
+      if (FX.moons && FX.moons.indexOf(c) >= 0) return;
+      if (c.visible && (c.isMesh || c.isGroup || c.isPoints || c.isLine || c.isSprite)) { c.visible = false; FX.hiddenEng.push(c); }
+    });
+    return FX.hiddenEng.length;
   };
   W.fogFor = function (id) {   /* niebla por sector bajo tierra (más densa en pasillos, más abierta en cavernas) */
     var f = { B: [12, 150], C: [20, 330], D: [10, 110], E: [18, 300], F: [12, 150], G: [25, 380], esc: [10, 100] }[id];
@@ -55832,7 +55846,7 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
     var cp = cam.position, i, a, p;
     FX.lamp.position.set(cp.x, cp.y - 0.1, cp.z);
     var ex = FX.state === 'under' || FX.state === 'night';
-    FX.lamp.intensity = (FX.state === 'storm' || FX.state === 'surface') ? 0.35 : 0.85 + Math.sin(FX.t * 9) * 0.03 + Math.sin(FX.t * 3.1) * 0.03;
+    FX.lamp.intensity = (FX.state === 'storm' || FX.state === 'surface') ? 0.35 : 0.62 + Math.sin(FX.t * 9) * 0.03 + Math.sin(FX.t * 3.1) * 0.03;
     if (FX.sky.visible) { FX.sky.position.copy(cp); FX.moons.forEach(function (m) { m.position.x += 0; }); }
     if (FX.snow.visible) {
       a = FX.snow.geometry.attributes.position; var wind = 6 + 5 * (FX.stormK || 0.4), wob = Math.sin(FX.t * 0.7);
@@ -55866,7 +55880,7 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
 
   W.builders.pro = function (sec) {
     var dm = DM();
-    Floor(-45, -40, 45, 40, 0xdfe6ee, 'sn', { tile: 7 });
+    Floor(-45, -40, 45, 40, 0xb4bcc8, 'sn', { tile: 7 });
     B(-52, 15, 0, 14, 30, 90, ROCA, { wall: 1, tile: 9 }); B(52, 15, 0, 14, 30, 90, ROCA, { wall: 1, tile: 9 }); B(0, 15, 46, 118, 30, 12, ROCA, { wall: 1, tile: 9 });
     for (var i = 0; i < 14; i++) { var sx = rnd() < 0.5 ? -1 : 1; B(sx * (46 + rnd() * 4), 31 + rnd() * 10, -40 + rnd() * 80, 10 + rnd() * 6, 8 + rnd() * 10, 10 + rnd() * 6, 0xe4e8ee, { c: 0, m: 'sn', tile: 8 }); }
     /* montañas lejanas (siluetas sin colisión: fuera de límites) */
@@ -56045,10 +56059,10 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
     /* ---- mirador: cornisa a y=6 con la escalera de enlace dentro del túnel ---- */
     Stairs(0, 117.5, 12, 15, 0, 6, 'z', -1, 0x77746e, 0);
     Slab(-34, 84, 34, 111, 6, 6, 0x5e5c58, { tile: 4 });
-    Wall(-34, 84, -8, 84, 6, 8.2, 0.7, 0x77746e); Wall(8, 84, 34, 84, 6, 8.2, 0.7, 0x77746e); Wall(-34, 84, -34, 111, 6, 8.2, 0.7, 0x77746e); Wall(34, 84, 34, 111, 6, 8.2, 0.7, 0x77746e);
+    Wall(-34, 84, -8, 84, 6, 7.3, 0.7, 0x77746e); Wall(8, 84, 34, 84, 6, 7.3, 0.7, 0x77746e); Wall(-34, 84, -34, 111, 6, 9.4, 0.7, 0x77746e); Wall(34, 84, 34, 111, 6, 9.4, 0.7, 0x77746e);
     Stairs(0, 76, 16, 15, 6, 0, 'z', -1, 0x6e6c66, 0);
     Wall(-8, 69, -8, 84, 0, 6, 0.8, 0x5e5c58, null, { c: 1 }); Wall(8, 69, 8, 84, 0, 6, 0.8, 0x5e5c58);
-    B(-21, 3, 77, 26, 6, 16, ROC, { wall: 1, tile: 6 }); B(21, 3, 77, 26, 6, 16, ROC, { wall: 1, tile: 6 });
+    B(-21, 2.2, 77, 26, 4.4, 16, ROC, { wall: 1, tile: 6 }); B(21, 2.2, 77, 26, 4.4, 16, ROC, { wall: 1, tile: 6 });
     K.setY(6);
     Statue(-30, 88, 0, 1.15, 0x6a665e, { spear: 1 }); Statue(30, 88, 0, 1.15, 0x6a665e, { spear: 1 }); Statue(-12, 87, 0.0, 0.9, 0x6a665e, { spear: 1 });
     Tent(-22, 100, 8, 6, 0.2, LONA); Tent(-24, 92, 5, 4, -0.6, 0x5e6048);
@@ -56098,7 +56112,7 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
     colRect(81, 8, 2, 10.5, 3.6, 0);
     Viaduct(88, -112, 56, 14, 8);
     /* ---- fachadas, calles, terrazas ---- */
-    var fas = [[-14, 50, 14, 10, 18, 1], [14, 52, 14, 10, 22, 3], [-18, 8, 16, 10, 24, 1], [16, 6, 14, 10, 16, 3], [-16, -58, 14, 12, 26, 1], [16, -60, 14, 12, 20, 3], [-14, -92, 14, 12, 18, 1], [16, -96, 14, 12, 28, 3], [30, -28, 8, 12, 14, 3]];
+    var fas = [[-18, 8, 16, 10, 24, 1], [16, 6, 14, 10, 16, 3], [-16, -58, 14, 12, 26, 1], [16, -60, 14, 12, 20, 3], [-14, -92, 14, 12, 18, 1], [16, -96, 14, 12, 28, 3], [30, -28, 8, 12, 14, 3]];
     fas.forEach(function (f, k) { Facade(f[0] - (f[5] === 1 ? 0 : 0) + (f[5] === 1 ? -f[2] / 2 : f[2] / 2) * 0, f[1], f[2], f[3], f[4], f[5] === 1 ? 1 : 3, k % 2 ? 0x6e6c68 : 0x66645f, { banner: k % 3 === 0 }); });
     /* casas caminables */
     House(-34, 45, 14, 12, 0, { col: 0x6e6c68 }); House(-52, 10, 14, 12, 0, { col: 0x66645f }); House(-30, -62, 14, 12, 0, { col: 0x6e6c68 }); House(-62, -88, 14, 12, 0, { col: 0x69675f });
@@ -56133,7 +56147,7 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
     for (i = 0; i < 9 * dm; i++) Fogband(-100 + rnd() * 190, 0.9 + rnd() * 2.6, -120 + rnd() * 190, 40 + rnd() * 30, 40 + rnd() * 30, 0x8a9cba);
     for (i = 0; i < 22 * dm; i++) { var lx = -100 + rnd() * 140, lz = -120 + rnd() * 190; if (Math.abs(lx) < 7) lx += 12; Cy(lx, 1.2, lz, 0.05, 2.4, 0x2a2a2c, { c: 0, seg: 4 }); Bg(lx, 2.6, lz, 0.3, 0.4, 0.3, 0xffa84a); }
     /* documentos (puntos) y anclas */
-    K.pt('doc_mapa', -14, -16, 1.2); K.pt('doc_diario', -52, 12, 0); K.pt('doc_placa', 14, -58, 0);
+    K.pt('doc_mapa', -14, -16, 1.2); K.pt('doc_diario', -52, 12, 0); K.pt('doc_placa', 9, -50, 0);
     K.pt('start', 0, 120); K.pt('mirador', 0, 96, 6); K.pt('plaza', 0, -20); K.pt('exit', 0, -124); K.pt('sq1', 4, 100, 6); K.pt('sq2', -4, 100, 6); K.pt('sq3', 0, 104, 6);
     K.pt('emblema', 0, -131, 50);
   };
@@ -56739,6 +56753,7 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
   function initOnce() {
     if (inited) return; inited = true; ensureUI(); hookNoise();
     light = new T3.PointLight(0xffb868, 0, 18, 2); scene.add(light);
+    on('noise', function (n) { if (n && n.x !== undefined) KD.hear(n.x, n.z, n.loud == null ? 1 : n.loud, 'M'); });
     on('foe:dead', function (d) { var s = SQ.focus; if (s && d && d.foe === s) SQ.focus = null; });
   }
 
@@ -57189,7 +57204,7 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
     /* quien se queda lejos del jugador (perdido) cuenta como abandonado si pasa mucho tiempo */
     var V = get('vetr'); if (V && V.estado === 'perdido') { V.lostT = (V.lostT || 0) + dt; if (V.lostT > 25 && !V.lostCnt) { V.lostCnt = 1; V.mem.abandonado++; } } else if (V) { V.lostT = 0; V.lostCnt = 0; }
     /* luz compartida: sigue la lámpara del que va delante */
-    if (lead && light) { var tx = lead.x + Math.cos(lead.yaw) * .8 * lead.sc, tz = lead.z - Math.sin(lead.yaw) * .8 * lead.sc, ty = lead.y + .7 * lead.sc; light.position.x = U.lerp(light.position.x, tx, Math.min(1, dt * 8)); light.position.y = U.lerp(light.position.y, ty, Math.min(1, dt * 8)); light.position.z = U.lerp(light.position.z, tz, Math.min(1, dt * 8)); light.intensity = U.lerp(light.intensity, SQ.silencio ? .25 : .4, Math.min(1, dt * 3)); } else if (light) light.intensity = 0;
+    if (lead && light) { var tx = lead.x + Math.cos(lead.yaw) * .8 * lead.sc, tz = lead.z - Math.sin(lead.yaw) * .8 * lead.sc, ty = lead.y + .7 * lead.sc; light.position.x = U.lerp(light.position.x, tx, Math.min(1, dt * 8)); light.position.y = U.lerp(light.position.y, ty, Math.min(1, dt * 8)); light.position.z = U.lerp(light.position.z, tz, Math.min(1, dt * 8)); light.intensity = U.lerp(light.intensity, SQ.silencio ? .1 : .16, Math.min(1, dt * 3)); } else if (light) light.intensity = 0;
     nadeTick(dt); U.tracerTick(dt);
     if (idleT > 7 && !SQ.list.some(function (s) { return s.engaged; }) && !SQ.focusActive) chat(dt); else chatT = Math.max(chatT, 6);
     /* la orden de fuego caduca */
@@ -57496,7 +57511,8 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
     if (f.dormant) f.st = 'dormido';
     f.aimPoint = function (joints) { return aimPt(f, joints); };
     scene.add(f.g); FOE.list.push(f); KD.active = true;
-    if (type === 'mariscal') f.st = 'dormido', f.dormant = true;
+    if (type === 'mariscal') { f.st = 'dormido'; f.dormant = true; f.autoWake = o.dormant !== true; }
+    if (type === 'drakhar' && f.passive) { f.st = 'emerge'; f.stT = 0; f.aggro = false; f.lk = { x: U().pl().x, z: U().pl().z, t: 0 }; }
     return f;
   };
   /* grupo de desollados (3 a 5) con ángulos de flanqueo */
@@ -57505,6 +57521,7 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
     for (var i = 0; i < n; i++) { var a = R() * 6.28, f = FOE.spawn('desollado', x + Math.sin(a) * 1.5, z + Math.cos(a) * 1.5, Object.assign({}, o || {}, { yaw: a })); if (f) { f.pack = id; f.flankA = (i / n - .5) * 2.4; L.push(f); } }
     return L;
   };
+  FOE.remove = function (f) { var i = FOE.list.indexOf(f); if (i >= 0) FOE.list.splice(i, 1); try { if (f && f.g && f.g.parent) f.g.parent.remove(f.g); } catch (e) { } };
   FOE.clear = function () { FOE.list.forEach(function (f) { scene.remove(f.g); }); FOE.list.length = 0; };
   FOE.wake = function (fn) {
     var n = 0; FOE.list.forEach(function (f) { if (f.dead) return; if (typeof fn === 'function' && !fn(f)) return; if (f.st === 'dormido' || f.st === 'emboscada' || f.st === 'arrodillado' && !f.passive) { wakeUp(f, 0); n++; } }); return n;
@@ -57795,13 +57812,13 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
     if (st === 'emerge') { f.v = 0; if (f.stT > 2.0) { setSt(f, f.opts.bridge && !f.bridged ? 'embestida' : 'persigue'); f.bridged = true; } return; }
     if (st === 'embestida') {
       var b = f.opts.bridge || p; var d = Math.hypot(b.x - s0.x, b.z - s0.z); f.dir = Math.atan2(b.x - s0.x, b.z - s0.z); driveDr(f, f.dir, 9.5, dt);
-      if (d < 4.5 && !f.rammed) { f.rammed = true; try { if (KD.W && KD.W.collapse) KD.W.collapse(b.x, b.z, 5); } catch (e) { } U().burst(b.x, f.wy + 1, b.z, 0x8a8478, 24, .9, 7); try { shake = Math.max(shake, 2); } catch (e) { } U().snd(40, .9, 'sawtooth', .25); emit('foe:bridge', { foe: f, x: b.x, z: b.z }); KD.hear(b.x, b.z, 1.6, f.id); if (dP < 4) MEL.hurtPlayer(42, f, 'embestida', 9, true, p.x - s0.x, p.z - s0.z); }
+      if (d < 4.5 && !f.rammed) { f.rammed = true; try { if (KD.W && KD.W.collapse) KD.W.collapse(b.x, b.z, 5); } catch (e) { } U().burst(b.x, f.wy + 1, b.z, 0x8a8478, 24, .9, 7); try { shake = Math.max(shake, 2); } catch (e) { } U().snd(40, .9, 'sawtooth', .25); emit('foe:bridge', { foe: f, x: b.x, z: b.z }); KD.hear(b.x, b.z, 1.6, f.id); if (dP < 4 && !f.passive) MEL.hurtPlayer(42, f, 'embestida', 9, true, p.x - s0.x, p.z - s0.z); }
       if (d < 3 || f.stT > 6) setSt(f, 'persigue'); return;
     }
     if (st === 'persigue') {
       var tx = inLake && tg ? p.x : (tg ? tg.x : p.x), tz = inLake && tg ? p.z : (tg ? tg.z : p.z); if (inLake && dP < 30) { tx = p.x; tz = p.z; }
       f.dir = Math.atan2(tx - s0.x, tz - s0.z); var dd = Math.hypot(tx - s0.x, tz - s0.z); driveDr(f, f.dir, dd > 8 ? 6.2 : 3, dt); f.acd -= dt;
-      if (f.act && f.acd <= 0 && dP < 6.5 && inLake) { startAtk(f, 'mordisco'); f.acd = 2.2; return; }
+      if (f.act && !f.passive && f.acd <= 0 && dP < 6.5 && inLake) { startAtk(f, 'mordisco'); f.acd = 2.2; return; }
       if (f.stT > 18) setSt(f, 'sumerge'); if (!inLake && f.stT > 4 && dP > 25) setSt(f, 'sumerge'); return;
     }
     if (st === 'ataque') { var a = f.atk; if (!a) { f.st = 'persigue'; return; } a.t += dt; f.v = 0; f.dir = Math.atan2(p.x - s0.x, p.z - s0.z); f.lunge = Math.sin(clamp(a.t / a.d.t, 0, 1) * Math.PI); if (!a.did && a.t >= a.d.h) { a.did = true; var fx0 = f.x; var save = { x: f.x, z: f.z, yaw: f.yaw, y: f.y }; f.x = s0.x; f.z = s0.z; f.yaw = f.dir; f.y = f.wy; strike(f, a); f.x = save.x; f.z = save.z; f.yaw = save.yaw; f.y = save.y; } if (a.t >= a.d.t) { f.atk = null; f.lunge = 0; setSt(f, 'persigue'); } return; }
@@ -57823,7 +57840,7 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
   FOE.bossPhase = function (n) { var f = FOE.list.find(function (q) { return q.type === 'mariscal' && !q.dead; }); if (f) bossPhase(f, n); return !!f; };
   AI.mariscal = function (f, dt, best, bd, T) {
     var st = f.st, p = U().pl(), C = CFG.mariscal, dP = Math.hypot(p.x - f.x, p.z - f.z);
-    if (st === 'dormido') { f.v = 0; return; }
+    if (st === 'dormido') { f.v = 0; if (f.autoWake && dP < 30) wakeUp(f, .6); return; }
     if (st === 'despierta') {
       f.v = 0; if (f.stT < 0) return; if (!f.phase) { f.phase = 1; emit('boss:phase', { phase: 1, foe: f, hp: 1 }); U().snd(45, 1.4, 'sawtooth', .15); try { shake = Math.max(shake, 1); } catch (e) { } if (KD.SQ) KD.SQ.say('vetr', 'Se está moviendo... la estatua. ¡Se está levantando!'); }
       if (f.stT > 5) { f.st = 'avanza'; f.stT = 0; bossPhase(f, 2); } return;
@@ -58193,19 +58210,23 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
     loud = loud === undefined ? 1 : loud; var r = 4 + loud * 56;
     if (W.noisyAt && W.noisyAt(x, z)) r *= 1.8;
     var n = { x: x, z: z, loud: loud, r: r, t: M.t }; M.noises.push(n); if (M.noises.length > 24) M.noises.shift();
-    KD.emit('noise', n);   /* B engancha KD.M.noise y llama a KD.hear/FOE.hear */
+    /* un solo canal: B envuelve KD.M.noise (no se emite evento 'noise') */
     return n;
   };
 
   /* ---------------------------------------------------------- utilidades */
-  function pt(n) { return W.pts[n]; }
+  function pt(n) {
+    var c = W.sectors[S.cur]; if (c && c.pts[n]) return c.pts[n];
+    for (var i = 0; i < ORDER.length; i++) { var q = W.sectors[ORDER[i]]; if (q && q.pts[n]) return q.pts[n]; }
+    return null;
+  }
   function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
   function pp() { return [P.g.position.x, P.g.position.z]; }
   function near(n, r) { var p = pt(n); return p && dist(pp(), p) < r; }
   function yawFor(k) { return -k * Math.PI / 2; }
   function fade(op, dur) { var f = $k('kdFade'); if (!f) { f = document.createElement('div'); f.id = 'kdFade'; f.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:50;transition:opacity .6s'; document.body.appendChild(f); } f.style.transition = 'opacity ' + (dur || 0.6) + 's'; f.style.opacity = op; }
   function place(x, z, y, k) {
-    P.g.position.set(x, y === undefined ? W.groundY(x, z, 1) : y, z); P.vy = 0; try { yaw = yawFor(k || 0); pitch = 0; } catch (e) { }
+    P.g.position.set(x, y === undefined ? W.groundY(x, z, (W.pts && 0) || 1) : y, z); P.vy = 0; try { yaw = yawFor(k || 0); pitch = 0; } catch (e) { }
   }
   /* acción por mantener E: progreso con texto en #pr */
   function holdTick(dt) {
@@ -58348,7 +58369,7 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
       setTimeout(function () { SEC.G.bossStart(); }, 2600);
     },
     bossStart: function () {
-      var g = S.G; g.st = 2; g.ph = 1; obj(KD.OBJ.G2); var F = FOE(); if (F) { g.boss = call(F, 'spawn', 'mariscal', pt('spawnM')[0], pt('spawnM')[1], {}); } else g.fallback = true;
+      var g = S.G; g.st = 2; g.ph = 1; obj(KD.OBJ.G2); var F = FOE(); if (F) { g.boss = call(F, 'spawn', 'mariscal', pt('spawnM')[0], pt('spawnM')[1], { dormant: false }); } else g.fallback = true;
       M.noise(pt('core')[0], pt('core')[1], 1); say('G3');
     },
     phase: function (n) {
@@ -58417,12 +58438,12 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
 
   /* --------------------------------------------------------------- epílogo */
   M.epilogue = function () {
-    M.phase = 'epi'; W.reset && 0; W.sky('night'); W.nearR = 400; W.light(true);
-    W.update(pt('start')[0], pt('start')[1], 0);
-    var s = pt('start'); S.epi = true; place(pt('slando')[0] + 1, pt('slando')[1] + 12, 0, 0); try { yaw = 0; pitch = 0.1; } catch (e) { }
+    M.phase = 'epi'; S.slandoDone = true; S.radio = true; S.A = null; S.hold = null; W.sky('night'); W.nearR = 400; W.light(true);
+    W.build('pro'); W.show(['pro', 'A']); S.cur = 'pro'; W.sky('night');
+    var s = W.sectors.pro.pts.start; S.epi = true; place(W.sectors.pro.pts.slando[0] + 1, W.sectors.pro.pts.slando[1] + 12, 0, 0); try { yaw = 0; pitch = 0.1; } catch (e) { }
     call(FOE(), 'clear'); if (S.slando) S.slando.visible = false;
     var sq = SQ(); if (sq) call(sq, 'place', s[0], s[1]);
-    fade(0, 1.5); obj(KD.OBJ.epi); say('EPI1');
+    fade(0, 1.5); S.objPt = null; obj(KD.OBJ.epi); say('EPI1'); S.cur = 'pro';
     setTimeout(function () { say('EPI2'); try { snd(300, 0.5, 'square', 0.04); } catch (e) { } }, 6500);
     setTimeout(function () { say('EPI3'); }, 12500);
     var n = 0; var iv = setInterval(function () { n++; W.lightWindows(n); if (n >= 22) { clearInterval(iv); setTimeout(function () { M.finish(); }, 4000); } }, 700); setTimeout(function () { }, 0);
@@ -58451,6 +58472,8 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
     } catch (e) { }
     try { fpv = true; playing = true; var tc = $k('tc'); if (tc) tc.style.display = 'block'; P.g.visible = false; var md = $k('menu'); if (md) md.style.display = 'none'; var fd = $k('fade12'); if (fd) fd.style.opacity = 0; } catch (e) { }
     try { if (typeof ambStart === 'function') ambStart(); } catch (e) { }
+    try { if (KD.MEL && !(typeof VM13 !== 'undefined' && VM13 && VM13.on)) KD.MEL.showIdle = true; } catch (e) { }
+    try { W.sky('under'); W.hideEngine(); } catch (e) { }
     nbUI(); var nbb = $k('kdNbBtn'); if (nbb) nbb.style.display = 'block'; fade(0, 0.4);
     W.build(cp);
     var sid = cp, st = W.pts; var P0 = null;
@@ -58467,6 +58490,7 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
     var p = s.pts.start || s.pts.exit; M.cp[id] = { x: p[0], z: p[1] };
     if (id === 'pro' && S.entered && S.entered.pro) return;
     S.entered = S.entered || {}; if (S.entered[id] && !S.forceEnter) return; S.entered[id] = 1;
+    try { if (KD.FOE && KD.FOE.list) { var keep = []; KD.FOE.list.forEach(function (f) { if (W.sector(f.x, f.z) === id) keep.push(f); else if (f.g && f.g.parent) f.g.parent.remove(f.g); }); KD.FOE.list.length = 0; keep.forEach(function (f) { KD.FOE.list.push(f); }); } } catch (e) { }
     if (SEC[id] && SEC[id].enter) SEC[id].enter();
     KD.emit('sector', { id: id });
   }

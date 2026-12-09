@@ -785,7 +785,7 @@
     /* quien se queda lejos del jugador (perdido) cuenta como abandonado si pasa mucho tiempo */
     var V = get('vetr'); if (V && V.estado === 'perdido') { V.lostT = (V.lostT || 0) + dt; if (V.lostT > 25 && !V.lostCnt) { V.lostCnt = 1; V.mem.abandonado++; } } else if (V) { V.lostT = 0; V.lostCnt = 0; }
     /* luz compartida: sigue la lámpara del que va delante */
-    if (lead && light) { var tx = lead.x + Math.cos(lead.yaw) * .8 * lead.sc, tz = lead.z - Math.sin(lead.yaw) * .8 * lead.sc, ty = lead.y + .7 * lead.sc; light.position.x = U.lerp(light.position.x, tx, Math.min(1, dt * 8)); light.position.y = U.lerp(light.position.y, ty, Math.min(1, dt * 8)); light.position.z = U.lerp(light.position.z, tz, Math.min(1, dt * 8)); light.intensity = U.lerp(light.intensity, SQ.silencio ? .18 : .3, Math.min(1, dt * 3)); } else if (light) light.intensity = 0;
+    if (lead && light) { var tx = lead.x + Math.cos(lead.yaw) * .8 * lead.sc, tz = lead.z - Math.sin(lead.yaw) * .8 * lead.sc, ty = lead.y + .7 * lead.sc; light.position.x = U.lerp(light.position.x, tx, Math.min(1, dt * 8)); light.position.y = U.lerp(light.position.y, ty, Math.min(1, dt * 8)); light.position.z = U.lerp(light.position.z, tz, Math.min(1, dt * 8)); light.intensity = U.lerp(light.intensity, SQ.silencio ? .1 : .16, Math.min(1, dt * 3)); } else if (light) light.intensity = 0;
     nadeTick(dt); U.tracerTick(dt);
     if (idleT > 7 && !SQ.list.some(function (s) { return s.engaged; }) && !SQ.focusActive) chat(dt); else chatT = Math.max(chatT, 6);
     /* la orden de fuego caduca */

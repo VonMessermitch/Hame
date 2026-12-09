@@ -271,7 +271,7 @@
   function Fogband(x, y, z, w, d, col) { put('fg', gQuadT(), x, y, z, w, d, 1, -Math.PI / 2, 0, 0, col || 0x8aa0c0, 1, 0); }
 
   /* registrar puntos con nombre (mundo) */
-  function pt(name, lx, lz, ly) { var c = toW(lx, lz); var p = [c[0], c[1], ly || 0]; CUR.pts[name] = p; W.pts[name] = p; return p; }
+  function pt(name, lx, lz, ly) { var c = toW(lx, lz); var p = [c[0], c[1], ly || 0]; CUR.pts[name] = p; W.pts[CUR.id] = CUR.pts; W.pts[CUR.id + '_' + name] = p; return p; }
   W._k = { setY: function (y) { BASEY = y; }, B: B, Bg: Bg, Cy: Cy, Dome: Dome, Cone: Cone, Quad: Quad, Slab: Slab, Stairs: Stairs, Wall: Wall, Column: Column, Statue: Statue, Crate: Crate, Barrel: Barrel, Banner: Banner, House: House, Tunnel: Tunnel, entryTun: entryTun, exitTun: exitTun, Floor: Floor, Stalactites: Stalactites, Fogband: Fogband, xf: xf, pt: pt, shade: shade, rnd: rnd, seed: seed, put: put, colRect: colRect, toW: toW, gBoxT: gBoxT, gCylT: gCylT, gSphT: gSphT, gDomeT: gDomeT, cur: function () { return CUR; }, DM: DM, det: det, mats: mats };
 
   /* ------------------------------------------------ construcción y vista --- */
@@ -346,7 +346,8 @@
   }
   W.dyn = [];   /* colisiones dinámicas (puertas, escombros): arrays de obstáculos */
   W.groundY = function (x, z, y) {
-    y = y === undefined ? 0.6 : y; var f = 0;
+    if (y === undefined) { y = 0.6; try { if (Math.hypot(x - P.g.position.x, z - P.g.position.z) < 30) y = P.g.position.y + 0.6; } catch (e) { } }
+    var f = 0;
     nearCols(x, z, function (arr) { for (var i = 0; i < arr.length; i++) { var b = arr[i]; if (Math.abs(x - b.x) < b.hw && Math.abs(z - b.z) < b.hd && (y >= b.h - 0.5 || (b.step && b.h - y <= 1.05 && y >= (b.y0 || 0) - 0.1)) && b.h + 0.45 > f) f = b.h + 0.45; } });
     return f;
   };
@@ -463,7 +464,8 @@
     ensureFX(); FX.state = state; var sur = state === 'storm' || state === 'surface' || state === 'night';
     try {
       skyMesh.visible = false; if (typeof gr !== 'undefined') gr.visible = false; sunL.visible = false; mLight.visible = true; hemi.visible = false;
-      scene.traverse(function (o) { if (o.isLight && o !== FX.lamp && o !== FX.hemi && o !== mLight && !o.userData.kd) o.visible = false; });
+      if (!FX.engLights) { FX.engLights = []; scene.traverse(function (o) { if (o.isLight && o !== FX.lamp && o !== FX.hemi && o !== mLight) FX.engLights.push(o); }); }
+      FX.engLights.forEach(function (o) { o.visible = false; });
       if (typeof LT !== 'undefined' && LT.pts) LT.pts.forEach(function (p) { p.l.visible = false; });
     } catch (e) { }
     FX.sky.visible = sur; FX.moons.forEach(function (m) { m.visible = state === 'night'; });
@@ -472,9 +474,20 @@
     var fc = { storm: [0x7d8896, 8, 90], surface: [0x8c98a6, 20, 170], night: [0x0c1424, 30, 520], under: [0x05070c, 10, 170] }[state];
     scene.background = new TH.Color(fc[0]); scene.fog.color.setHex(fc[0]); scene.fog.near = fc[1]; scene.fog.far = fc[2];
     FX.fogBase = [fc[1], fc[2]];
-    FX.hemi.intensity = state === 'night' ? 0.55 : sur ? 0.85 : 0.6; FX.hemi.color.setHex(sur ? 0xb8c4d6 : 0x6a86b8);
+    FX.hemi.intensity = state === 'night' ? 0.8 : sur ? 0.95 : 1.15; FX.hemi.color.setHex(sur ? 0xb8c4d6 : 0x8aa2cc); FX.hemi.groundColor.setHex(sur ? 0x606878 : 0x3a3c4a);
     FX.snow.visible = state === 'storm' || state === 'surface'; FX.snow.material.opacity = state === 'storm' ? 0.95 : 0.7;
     FX.stormK = state === 'storm' ? 1 : state === 'surface' ? 0.5 : 0;
+  };
+  /* oculta el mundo del motor (props de otros niveles) que sigue en la escena: no suma draws ni triángulos */
+  W.hideEngine = function () {
+    if (FX.hiddenEng) { FX.hiddenEng.forEach(function (o) { o.visible = false; }); return FX.hiddenEng.length; }
+    FX.hiddenEng = [];
+    scene.children.slice().forEach(function (c) {
+      if (c.isLight || c.isCamera || c === P.g || c === FX.sky || c === FX.snow || c === FX.motes || (c.name && c.name.indexOf('kd_') === 0) || (typeof blob !== 'undefined' && c === blob)) return;
+      if (FX.moons && FX.moons.indexOf(c) >= 0) return;
+      if (c.visible && (c.isMesh || c.isGroup || c.isPoints || c.isLine || c.isSprite)) { c.visible = false; FX.hiddenEng.push(c); }
+    });
+    return FX.hiddenEng.length;
   };
   W.fogFor = function (id) {   /* niebla por sector bajo tierra (más densa en pasillos, más abierta en cavernas) */
     var f = { B: [12, 150], C: [20, 330], D: [10, 110], E: [18, 300], F: [12, 150], G: [25, 380], esc: [10, 100] }[id];
@@ -511,7 +524,7 @@
     var cp = cam.position, i, a, p;
     FX.lamp.position.set(cp.x, cp.y - 0.1, cp.z);
     var ex = FX.state === 'under' || FX.state === 'night';
-    FX.lamp.intensity = (FX.state === 'storm' || FX.state === 'surface') ? 0.35 : 0.85 + Math.sin(FX.t * 9) * 0.03 + Math.sin(FX.t * 3.1) * 0.03;
+    FX.lamp.intensity = (FX.state === 'storm' || FX.state === 'surface') ? 0.35 : 0.62 + Math.sin(FX.t * 9) * 0.03 + Math.sin(FX.t * 3.1) * 0.03;
     if (FX.sky.visible) { FX.sky.position.copy(cp); FX.moons.forEach(function (m) { m.position.x += 0; }); }
     if (FX.snow.visible) {
       a = FX.snow.geometry.attributes.position; var wind = 6 + 5 * (FX.stormK || 0.4), wob = Math.sin(FX.t * 0.7);
@@ -724,10 +737,10 @@
     /* ---- mirador: cornisa a y=6 con la escalera de enlace dentro del túnel ---- */
     Stairs(0, 117.5, 12, 15, 0, 6, 'z', -1, 0x77746e, 0);
     Slab(-34, 84, 34, 111, 6, 6, 0x5e5c58, { tile: 4 });
-    Wall(-34, 84, -8, 84, 6, 8.2, 0.7, 0x77746e); Wall(8, 84, 34, 84, 6, 8.2, 0.7, 0x77746e); Wall(-34, 84, -34, 111, 6, 8.2, 0.7, 0x77746e); Wall(34, 84, 34, 111, 6, 8.2, 0.7, 0x77746e);
+    Wall(-34, 84, -8, 84, 6, 7.3, 0.7, 0x77746e); Wall(8, 84, 34, 84, 6, 7.3, 0.7, 0x77746e); Wall(-34, 84, -34, 111, 6, 9.4, 0.7, 0x77746e); Wall(34, 84, 34, 111, 6, 9.4, 0.7, 0x77746e);
     Stairs(0, 76, 16, 15, 6, 0, 'z', -1, 0x6e6c66, 0);
     Wall(-8, 69, -8, 84, 0, 6, 0.8, 0x5e5c58, null, { c: 1 }); Wall(8, 69, 8, 84, 0, 6, 0.8, 0x5e5c58);
-    B(-21, 3, 77, 26, 6, 16, ROC, { wall: 1, tile: 6 }); B(21, 3, 77, 26, 6, 16, ROC, { wall: 1, tile: 6 });
+    B(-21, 2.2, 77, 26, 4.4, 16, ROC, { wall: 1, tile: 6 }); B(21, 2.2, 77, 26, 4.4, 16, ROC, { wall: 1, tile: 6 });
     K.setY(6);
     Statue(-30, 88, 0, 1.15, 0x6a665e, { spear: 1 }); Statue(30, 88, 0, 1.15, 0x6a665e, { spear: 1 }); Statue(-12, 87, 0.0, 0.9, 0x6a665e, { spear: 1 });
     Tent(-22, 100, 8, 6, 0.2, LONA); Tent(-24, 92, 5, 4, -0.6, 0x5e6048);
@@ -812,7 +825,7 @@
     for (i = 0; i < 9 * dm; i++) Fogband(-100 + rnd() * 190, 0.9 + rnd() * 2.6, -120 + rnd() * 190, 40 + rnd() * 30, 40 + rnd() * 30, 0x8a9cba);
     for (i = 0; i < 22 * dm; i++) { var lx = -100 + rnd() * 140, lz = -120 + rnd() * 190; if (Math.abs(lx) < 7) lx += 12; Cy(lx, 1.2, lz, 0.05, 2.4, 0x2a2a2c, { c: 0, seg: 4 }); Bg(lx, 2.6, lz, 0.3, 0.4, 0.3, 0xffa84a); }
     /* documentos (puntos) y anclas */
-    K.pt('doc_mapa', -14, -16, 1.2); K.pt('doc_diario', -52, 12, 0); K.pt('doc_placa', 14, -58, 0);
+    K.pt('doc_mapa', -14, -16, 1.2); K.pt('doc_diario', -52, 12, 0); K.pt('doc_placa', 9, -50, 0);
     K.pt('start', 0, 120); K.pt('mirador', 0, 96, 6); K.pt('plaza', 0, -20); K.pt('exit', 0, -124); K.pt('sq1', 4, 100, 6); K.pt('sq2', -4, 100, 6); K.pt('sq3', 0, 104, 6);
     K.pt('emblema', 0, -131, 50);
   };

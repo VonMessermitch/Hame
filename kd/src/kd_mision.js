@@ -47,19 +47,23 @@
     loud = loud === undefined ? 1 : loud; var r = 4 + loud * 56;
     if (W.noisyAt && W.noisyAt(x, z)) r *= 1.8;
     var n = { x: x, z: z, loud: loud, r: r, t: M.t }; M.noises.push(n); if (M.noises.length > 24) M.noises.shift();
-    KD.emit('noise', n);   /* B engancha KD.M.noise y llama a KD.hear/FOE.hear */
+    /* un solo canal: B envuelve KD.M.noise (no se emite evento 'noise') */
     return n;
   };
 
   /* ---------------------------------------------------------- utilidades */
-  function pt(n) { return W.pts[n]; }
+  function pt(n) {
+    var c = W.sectors[S.cur]; if (c && c.pts[n]) return c.pts[n];
+    for (var i = 0; i < ORDER.length; i++) { var q = W.sectors[ORDER[i]]; if (q && q.pts[n]) return q.pts[n]; }
+    return null;
+  }
   function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
   function pp() { return [P.g.position.x, P.g.position.z]; }
   function near(n, r) { var p = pt(n); return p && dist(pp(), p) < r; }
   function yawFor(k) { return -k * Math.PI / 2; }
   function fade(op, dur) { var f = $k('kdFade'); if (!f) { f = document.createElement('div'); f.id = 'kdFade'; f.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:50;transition:opacity .6s'; document.body.appendChild(f); } f.style.transition = 'opacity ' + (dur || 0.6) + 's'; f.style.opacity = op; }
   function place(x, z, y, k) {
-    P.g.position.set(x, y === undefined ? W.groundY(x, z, 1) : y, z); P.vy = 0; try { yaw = yawFor(k || 0); pitch = 0; } catch (e) { }
+    P.g.position.set(x, y === undefined ? W.groundY(x, z, (W.pts && 0) || 1) : y, z); P.vy = 0; try { yaw = yawFor(k || 0); pitch = 0; } catch (e) { }
   }
   /* acción por mantener E: progreso con texto en #pr */
   function holdTick(dt) {
@@ -202,7 +206,7 @@
       setTimeout(function () { SEC.G.bossStart(); }, 2600);
     },
     bossStart: function () {
-      var g = S.G; g.st = 2; g.ph = 1; obj(KD.OBJ.G2); var F = FOE(); if (F) { g.boss = call(F, 'spawn', 'mariscal', pt('spawnM')[0], pt('spawnM')[1], {}); } else g.fallback = true;
+      var g = S.G; g.st = 2; g.ph = 1; obj(KD.OBJ.G2); var F = FOE(); if (F) { g.boss = call(F, 'spawn', 'mariscal', pt('spawnM')[0], pt('spawnM')[1], { dormant: false }); } else g.fallback = true;
       M.noise(pt('core')[0], pt('core')[1], 1); say('G3');
     },
     phase: function (n) {
@@ -271,12 +275,12 @@
 
   /* --------------------------------------------------------------- epílogo */
   M.epilogue = function () {
-    M.phase = 'epi'; W.reset && 0; W.sky('night'); W.nearR = 400; W.light(true);
-    W.update(pt('start')[0], pt('start')[1], 0);
-    var s = pt('start'); S.epi = true; place(pt('slando')[0] + 1, pt('slando')[1] + 12, 0, 0); try { yaw = 0; pitch = 0.1; } catch (e) { }
+    M.phase = 'epi'; S.slandoDone = true; S.radio = true; S.A = null; S.hold = null; W.sky('night'); W.nearR = 400; W.light(true);
+    W.build('pro'); W.show(['pro', 'A']); S.cur = 'pro'; W.sky('night');
+    var s = W.sectors.pro.pts.start; S.epi = true; place(W.sectors.pro.pts.slando[0] + 1, W.sectors.pro.pts.slando[1] + 12, 0, 0); try { yaw = 0; pitch = 0.1; } catch (e) { }
     call(FOE(), 'clear'); if (S.slando) S.slando.visible = false;
     var sq = SQ(); if (sq) call(sq, 'place', s[0], s[1]);
-    fade(0, 1.5); obj(KD.OBJ.epi); say('EPI1');
+    fade(0, 1.5); S.objPt = null; obj(KD.OBJ.epi); say('EPI1'); S.cur = 'pro';
     setTimeout(function () { say('EPI2'); try { snd(300, 0.5, 'square', 0.04); } catch (e) { } }, 6500);
     setTimeout(function () { say('EPI3'); }, 12500);
     var n = 0; var iv = setInterval(function () { n++; W.lightWindows(n); if (n >= 22) { clearInterval(iv); setTimeout(function () { M.finish(); }, 4000); } }, 700); setTimeout(function () { }, 0);
@@ -305,6 +309,8 @@
     } catch (e) { }
     try { fpv = true; playing = true; var tc = $k('tc'); if (tc) tc.style.display = 'block'; P.g.visible = false; var md = $k('menu'); if (md) md.style.display = 'none'; var fd = $k('fade12'); if (fd) fd.style.opacity = 0; } catch (e) { }
     try { if (typeof ambStart === 'function') ambStart(); } catch (e) { }
+    try { if (KD.MEL && !(typeof VM13 !== 'undefined' && VM13 && VM13.on)) KD.MEL.showIdle = true; } catch (e) { }
+    try { W.sky('under'); W.hideEngine(); } catch (e) { }
     nbUI(); var nbb = $k('kdNbBtn'); if (nbb) nbb.style.display = 'block'; fade(0, 0.4);
     W.build(cp);
     var sid = cp, st = W.pts; var P0 = null;
@@ -321,6 +327,7 @@
     var p = s.pts.start || s.pts.exit; M.cp[id] = { x: p[0], z: p[1] };
     if (id === 'pro' && S.entered && S.entered.pro) return;
     S.entered = S.entered || {}; if (S.entered[id] && !S.forceEnter) return; S.entered[id] = 1;
+    try { if (KD.FOE && KD.FOE.list) { var keep = []; KD.FOE.list.forEach(function (f) { if (W.sector(f.x, f.z) === id) keep.push(f); else if (f.g && f.g.parent) f.g.parent.remove(f.g); }); KD.FOE.list.length = 0; keep.forEach(function (f) { KD.FOE.list.push(f); }); } } catch (e) { }
     if (SEC[id] && SEC[id].enter) SEC[id].enter();
     KD.emit('sector', { id: id });
   }

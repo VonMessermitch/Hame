@@ -25,7 +25,7 @@ MENU = r"""
   try{document.title='Aethrion · Operación Koruna IV'}catch(e){}
   const list=$e('cmList');if(list&&!list._kd){list._kd=1;try{new MutationObserver(fix).observe(list,{childList:true})}catch(e){}}
   fix();return true}
- let n=0;const iv=setInterval(()=>{const ok=setup();if(ok&&window.codShow&&$e('cmList')&&$e('cmList').querySelector('[data-kd]')){try{codShow('cpL');pick()}catch(e){}clearInterval(iv)}if(++n>120)clearInterval(iv)},250);
+ let n=0,shown=0;const iv=setInterval(()=>{const ok=setup();if(ok&&window.codShow&&!shown){shown=1;try{codShow('cpL')}catch(e){}}if(ok&&shown&&$e('cmList')&&$e('cmList').querySelector('[data-kd]')){try{pick();const t1=document.querySelector('#codL .t1');if(t1)t1.innerHTML='OPERACIÓN<br>KORUNA IV'}catch(e){}clearInterval(iv)}if(++n>120)clearInterval(iv)},250);
  window.KD_MENU={pick,fix};
 })();
 """
