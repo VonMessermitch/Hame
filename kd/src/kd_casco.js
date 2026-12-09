@@ -58,7 +58,7 @@
      [r, y] desde el vértice hacia afuera; después borde enrollado, cara inferior del ala y pared interior.
      r > 0.255 es "ala" y se escala por el factor angular (más corta al frente, más ancha atrás). */
   var KEYS = [
-    [0, .59], [.08, .585], [.15, .568], [.21, .53], [.255, .45], [.283, .385], [.297, .33], [.302, .295],  /* 0..7  cúpula ancha, casi vertical (7 = arranque de la falda) */
+    [0, .665], [.1, .655], [.175, .625], [.232, .575], [.27, .51], [.292, .44], [.301, .365], [.303, .30],  /* 0..7  cúpula ancha, casi vertical (7 = arranque de la falda) */
     [.318, .268], [.345, .238], [.372, .206], [.393, .178], [.408, .158],                                   /* 8..12 falda: campana continua, ~40-45° bajo la horizontal */
     [.417, .15], [.413, .142],                                                                               /* 13,14 borde apenas vuelto */
     [.396, .143], [.365, .172], [.33, .215], [.3, .255], [.272, .285],                                      /* 15..19 cara inferior */
@@ -97,7 +97,7 @@
     lo: { seg: 12, sel: [0, 3, 5, 7, 9, 12, 13, 14, 16, 18, 20], n: 1 }
   };
   /* abolladuras de Keller: [ángulo, altura, profundidad, sigma] */
-  var DENTS = [[-.95, .46, .026, .085], [1.75, .385, .014, .06], [-2.55, .33, .012, .07]];
+  var DENTS = [[-.95, .53, .026, .09], [1.75, .44, .014, .065], [-2.55, .37, .012, .07]];
 
   /* malla de la campana. opts: {dent, cutRow (última fila incluida), off (empuje por la normal), clothTop} */
   function shellGeo(lod, dent, upTo, off) {
@@ -178,7 +178,7 @@
   /* arma la insignia en su plano local (x derecha, y arriba, z hacia afuera) dentro del acumulador `A` con la matriz `M`.
      style: {fine, lod} */
   function buildInsignia(A, M0, style) {
-    var fine = !!style.fine, sc = (fine ? .86 : 1) * .88, lod = style.lod, hi = lod === 'hi', col = fine ? GILD : BRASS, col2 = fine ? BRASS_HI : BRASS_HI, bend = 2.0, k, s;
+    var fine = !!style.fine, sc = (fine ? .86 : 1) * 1.012, lod = style.lod, hi = lod === 'hi', col = fine ? GILD : BRASS, col2 = fine ? BRASS_HI : BRASS_HI, bend = 2.0, k, s;
     function put(g, hex, z, x, y, rz, k) { A.add(g, hex, new T.Matrix4().multiplyMatrices(M0, mat(x || 0, y || 0, z || 0, 0, 0, rz || 0, k || 1)), bend); }
     if (lod === 'lo') { put(flat(shieldShape(sc), 1), col, .002); return; }
     /* escudo (placa + campo hundido) */
@@ -212,7 +212,7 @@
     if (hi) A.add(new T.BoxGeometry(.012 * sc, .007 * sc, .004), BRASS_LO, new T.Matrix4().multiplyMatrices(M0, mat(0, (cyb - R - .004) * sc, .001)), bend);   /* moño de las ramas */
   }
   function insigniaMatrix(off) {
-    var cy = .418, r = domeR(cy), slope = (domeR(cy + .02) - domeR(cy - .02)) / .04, a = Math.atan(-slope);
+    var cy = .48, r = domeR(cy), slope = (domeR(cy + .02) - domeR(cy - .02)) / .04, a = Math.atan(-slope);
     return mat(0, cy, r * 1.06 + (off || 0) - .0025, -a, 0, 0);
   }
 
@@ -250,12 +250,12 @@
     for (s = -1; s <= 1; s += 2) {
       var hint = new T.Vector3(s, 0, 0), pts;
       if (strap === 'up') {
-        pts = [rp0(s), surf(s * 1.85, .345, .0075 + off), surf(s * 2.2, .35, .0075 + off), surf(s * 2.55, .362, .0075 + off), surf(s * 2.9, .37, .0075 + off), surf(s * 3.14159, .372, .0075 + off)];
+        pts = [rp0(s), surf(s * 1.85, .37, .0075 + off), surf(s * 2.2, .385, .0075 + off), surf(s * 2.55, .4, .0075 + off), surf(s * 2.9, .41, .0075 + off), surf(s * 3.14159, .412, .0075 + off)];
         for (k = 0; k < pts.length - 1; k++) {
           var hh = new T.Vector3(pts[k].x, pts[k].y - .25, pts[k].z).normalize();
           ribbon(Asoft, pts[k], pts[k + 1], w, th, col, hh);
         }
-        if (s > 0) buckle(Abrass, surf(2.75, .366, .0095 + off), new T.Vector3(.35, .35, -.9), new T.Vector3(-.2, 0, -1), hi);
+        if (s > 0) buckle(Abrass, surf(2.75, .405, .0095 + off), new T.Vector3(.35, .35, -.9), new T.Vector3(-.2, 0, -1), hi);
         continue;
       }
       if (strap === 'hang') {
