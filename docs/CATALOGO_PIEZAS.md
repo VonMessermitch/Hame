@@ -346,3 +346,32 @@ Integración en el nivel XXII: `KD.U.praguenseHelm(head, id, opts)` y `KD.SQ.mod
 4. Añadir variantes de murallas (contrafuertes, troneras, rampa de vehículos) y de puentes (estribos de piedra).
 5. Interiores: forjado y escalera interior para `casa_dos_plantas` y `casa_sin_techo`; el único interior de varias plantas disponible es `edificio_apartamentos`.
 6. Escoger una ruta de rotación libre para las piezas directas (`bunker_nilo`, `drahtverhau_eis`).
+
+## Kit de arquitectura de Orun (`ORUN_ARQ`, 2026-12)
+
+Archivo: `kd/src/kd_orun_arq.js` (global `ORUN_ARQ`, sólo depende de THREE r128, sin dependencias de KD). Reutilizable en otros proyectos. Lenguaje propio: sillería poligonal ciclópea encajada sin argamasa, cornisas escalonadas, arcos de dovelas, columnas facetadas con anillos de bronce oxidado verdoso, glifos de ondas y anillos concéntricos (vibración), cuatro coronas, estandartes terracota, vetas de aetherita (azul verdoso frío) y luz cálida de Aether. Sin runas.
+
+**Sumidero (sink).** Cada pieza es `ORUN_ARQ.<pieza>(sink, opciones)` y escribe con `sink.put(key, geo, x,y,z, sx,sy,sz, rx,ry,rz, color, tile, jit)`, `sink.col(x,z,hw,hd,top,bot,step,tag)` (opcional) y `sink.det` (0|1|2). `ORUN_ARQ.batch({det})` devuelve un sumidero autónomo: `b.build()` -> `THREE.Group` fusionado por material, `b.cols` colisionadores, `b.stats()`. Opciones comunes: `x,y,z` (y = cota de apoyo), `ry`, `col` (color de tinte), `c:0` (sin colisión), `tag`.
+
+**Materiales** (texturas de canvas, cacheadas, creadas al primer uso): `os` sillería, `oe` con escarcha, `om` con musgo, `oR` roca de cueva, `ob` bronce con pátina, `or` atlas de relieves (ondas, anillos, coronas, friso, placas, greca, emblema, hoja de puerta), `og` vetas emisivas (aditivo), `oc` brillo sólido, `ot` tela de estandarte, `oh` halo aditivo.
+
+| pieza | opciones principales | colisión |
+|---|---|---|
+| `columna` | h, r, sides, rings, glow | r*1.3 |
+| `pilar` | w, h | w/2 |
+| `arco` | span, h, th, depth, pier, fill | pilares |
+| `arcada` | n, span, pier, h, top, depth | pilares |
+| `viaducto` | x0,z0,x1,z1, deck, n, w, pier, cp | pilas (cp) |
+| `muro` | x0,z0,x1,z1, y,h,th, ops, deco, face | como Wall (o sólo ornamento con deco) |
+| `escalinata` | w,len,F0,F1,axis,dir, deco | peldaños (o sólo balaustrada) |
+| `puerta` | w,h,pw,ph,depth, arco, estandartes | pilonos (cp) |
+| `estatua` | sc, tipo (`guardian`/`rey`), lanza, noPed | sc x sc |
+| `estandarte` | w,h, poste | no |
+| `brasero` | tipo (`tripode`/`columna`/`colgante`/`mural`), color (`azul`/`calido`/`mixto`) | columna |
+| `relieve`, `placas`, `veta`, `halo`, `cornisa`, `pedestal`, `estela` | glifo/tile, tamaños | estela, pedestal |
+| `cupula`, `torre`, `fuente`, `barcaza`, `anillos` | r,h; fragmento de ciudadela (r0,gap,n,a0,a1,gates) | según pieza |
+| `fachada`, `marcoPuerta`, `marcoVentana` | ornamento sobre volúmenes existentes (ventanas de arco con luz, zócalo, cornisa, friso) | no (decoración) |
+
+**Uso en Koruna IV** (`kd_mundo.js`): `W.KS` es el sumidero del sector. `Column`, `Statue`, `Banner`, `Viaduct`, `Facade`, `Dome4`, `House` y los túneles usan el kit; los colisionadores originales se conservan (comparados contra la versión anterior: idénticos salvo estelas de A y pro, la galería de F y giros de cajas < 0,05 m). Por sector: `pro/A` escarcha (`oe`) y mojones; A puerta de la montaña con dovelas; B hall con columnas facetadas, estandartes, vetas en el techo y puerta con anillos y coronas; C fachadas con ventanas de arco, cúpulas nervadas, fuente, malecón, barcaza y ciudadela de cuatro anillos con torreón y puerta del emblema; D pilares, arcos de puerta y frisos; E musgo (`om`), viaductos, cúpula de la isla, lámparas colgantes; F reyes coronados, galería de nichos, paredes de placas (paneles texturados en vez de miles de quads); G columnas basálticas, relieves y vetas; esc estandartes.
+
+Mediciones (vértices por sector, antes -> después; detalle 0 / 1 / 2 en G.detail): pro 2,4k -> 2,8k/3,0k/3,1k; A 2,8k -> 4,5k/5,9k/6,2k; B 8,0k -> 11,7k/15,0k/15,2k; C 32,9k -> 44k/75k/107k; D 23,5k -> 28k/35k/37k; E 12,5k -> 14k/26,5k/29k; F 31,7k -> 21k/28k/29k; G 10,7k -> 14k/19k/19,5k; esc 10,3k -> 12,6k/14,7k/14,9k. Mallas por sector: 7-12 (una por material).

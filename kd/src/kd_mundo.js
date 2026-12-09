@@ -7,6 +7,7 @@
   window.KD = window.KD || {};
   var KD = window.KD;
   var TH = window.THREE || T;
+  var OA = window.ORUN_ARQ || null;   /* kit de arquitectura de Orun (kd_orun_arq.js); si falta, el nivel usa los materiales y piezas anteriores */
   var W = { sectors: {}, pts: {}, anim: [], ready: false, cur: 'pro', visible: {}, rubble: [], R: null };
   KD.W = W;
 
@@ -25,6 +26,7 @@
   }
   var TEX = {};
   function texStone() {
+    if (OA) return TEX.stone || (TEX.stone = OA.tex('sil'));
     return TEX.stone || (TEX.stone = cvTex(128, 128, function (c, w, h) {
       c.fillStyle = '#9a9a9a'; c.fillRect(0, 0, w, h); var y = 0, s = 7;
       while (y < h) { var rh = 22 + (s++ % 3) * 6, x = -(s * 13 % 30); while (x < w) { var bw = 30 + (s++ * 17 % 28), v = 128 + ((s * 37) % 50); c.fillStyle = 'rgb(' + v + ',' + v + ',' + (v + 4) + ')'; c.fillRect(x + 1.5, y + 1.5, bw - 3, rh - 3); x += bw; } y += rh; }
@@ -87,6 +89,10 @@
   var _m = new TH.Matrix4(), _q = new TH.Quaternion(), _e = new TH.Euler(), _p = new TH.Vector3(), _sc = new TH.Vector3(),
     _v = new TH.Vector3(), _nm = new TH.Matrix3(), _c = new TH.Color();
   var CUR = null;      /* sector en construcción */
+  var REMAP = {};      /* estilo de piedra por sector: pro/A con escarcha (oe), E con musgo (om) */
+  var STY = { pro: { os: 'oe' }, A: { os: 'oe' }, E: { os: 'om' } };
+  var rs2 = 777, useR2 = false;   /* el kit de arquitectura usa su propio PRNG para no mover las posiciones aleatorias del nivel */
+  function rnd2() { rs2 = (rs2 * 1664525 + 1013904223) >>> 0; return rs2 / 4294967296; }
   var STK = [];        /* pila de transformaciones del constructor */
   var BASEY = 0;       /* desplazamiento vertical del constructor (terrazas) */
 
@@ -107,18 +113,19 @@
 
   /* pone una geometría plantilla con color por vértice y UV en metros */
   function put(key, geo, x, y, z, sx, sy, sz, rx, ry, rz, col, tile, jit) {
-    var b = nb(CUR, key);
+    if (OA) { if (key === 'st') key = tile >= 8 ? 'oR' : (REMAP.os || 'os'); else if (REMAP[key]) key = REMAP[key]; }
+    var b = nb(CUR, key), kuv = OA && OA.keys[key] && OA.keys[key].uv;
     _e.set(rx || 0, ry || 0, rz || 0, 'YXZ'); _q.setFromEuler(_e);
     _m.compose(_p.set(x, y + BASEY, z), _q, _sc.set(sx, sy, sz)); _m.premultiply(Mcur());
     _nm.getNormalMatrix(_m);
     var P = geo.attributes.position, N = geo.attributes.normal, U = geo.attributes.uv, ix = geo.index, i, o;
-    var j = 1 + (rnd() - 0.5) * (jit === undefined ? 0.1 : jit); _c.setHex(col === undefined ? 0x777777 : col);
+    var j = 1 + ((useR2 ? rnd2() : rnd()) - 0.5) * (jit === undefined ? 0.1 : jit); _c.setHex(col === undefined ? 0x777777 : col);
     var cr = Math.min(1, _c.r * j), cg = Math.min(1, _c.g * j), cb = Math.min(1, _c.b * j), tl = tile || 5;
     for (i = 0; i < P.count; i++) {
       var px = P.getX(i), py = P.getY(i), pz = P.getZ(i), nx = N.getX(i), ny = N.getY(i), nz = N.getZ(i), u, v;
       var ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz);
       if (ax >= ay && ax >= az) { u = pz * sz; v = py * sy; } else if (ay >= az) { u = px * sx; v = pz * sz; } else { u = px * sx; v = py * sy; }
-      if (key === 'gl' || key === 'wt' || key === 'fg') { u = U.getX(i); v = U.getY(i); } else { u = u / tl + x * 0.013; v = v / tl + y * 0.017; }
+      if (key === 'gl' || key === 'wt' || key === 'fg' || kuv) { u = U.getX(i); v = U.getY(i); } else { u = u / tl + x * 0.013; v = v / tl + y * 0.017; }
       _v.set(px, py, pz).applyMatrix4(_m); b.p.push(_v.x, _v.y, _v.z);
       _v.set(nx, ny, nz).applyMatrix3(_nm).normalize(); b.n.push(_v.x, _v.y, _v.z);
       b.u.push(u, v); b.c.push(cr, cg, cb);
@@ -140,7 +147,7 @@
   /* caja centrada: (x,y,z) centro; o: {m:'st'|'sn'|'gl', c:0 sin colisión, ry, rx, rz, tile, step, jit, tag} */
   function B(x, y, z, w, h, d, col, o) {
     o = o || {}; var m = o.m || 'st';
-    put(m, gBoxT(), x, y, z, w, h, d, o.rx, o.ry, o.rz, col, o.tile, o.jit);
+    if (o.v !== 0) put(m, gBoxT(), x, y, z, w, h, d, o.rx, o.ry, o.rz, col, o.tile, o.jit);
     if (o.c !== 0 && m !== 'gl') {
       var top = y + h / 2, bot = y - h / 2, ry = o.ry || 0, ww = w, dd = d;
       var q = Math.round(ry / (Math.PI / 2)); if (Math.abs(ry - q * Math.PI / 2) < 0.01) { if (q & 1) { ww = d; dd = w; } }
@@ -152,7 +159,7 @@
   function Bg(x, y, z, w, h, d, col, o) { o = o || {}; o.m = 'gl'; o.c = 0; return B(x, y, z, w, h, d, col, o); }
   function Cy(x, y, z, r, h, col, o) {
     o = o || {}; var m = o.m || 'st', seg = o.seg || 8, rt = o.rt === undefined ? 1 : o.rt;
-    put(m, gCylT(seg, rt), x, y, z, r * 2, h, r * 2, o.rx, o.ry, o.rz, col, o.tile, o.jit);
+    if (o.v !== 0) put(m, gCylT(seg, rt), x, y, z, r * 2, h, r * 2, o.rx, o.ry, o.rz, col, o.tile, o.jit);
     if (o.c !== 0 && m !== 'gl') { var top = y + h / 2, bot = y - h / 2, hh = (top <= 3.2 && bot <= 0.6) ? top - 0.45 : top; return colRect(x, z, r * 0.92, r * 0.92, hh, bot <= 0.6 ? 0 : bot, false, o.tag); }
   }
   function Dome(x, y, z, r, h, col, o) { o = o || {}; put(o.m || 'st', gDomeT(), x, y, z, r * 2, h * 2, r * 2, 0, 0, 0, col, o.tile || 6); }
@@ -193,17 +200,25 @@
     ops.forEach(function (op) { piece(cur, op[0], y0, y1); piece(op[0], op[1], y0, op[2]); piece(op[0], op[1], op[3], y1); cur = op[1]; });
     piece(cur, a1, y0, y1);
   }
-  /* columna tallada: base, fuste, capitel, banda emisiva */
+  /* sumidero del kit de Orun: escribe en los buffers del sector (coordenadas del constructor) */
+  var KS = { put: function (key, geo, x, y, z, sx, sy, sz, rx, ry, rz, col, tile, jit) { useR2 = true; try { put(key, geo, x, y, z, sx, sy, sz, rx, ry, rz, col, tile, jit); } finally { useR2 = false; } },
+    col: function (x, z, hw, hd, top, bot, step, tag) { return colRect(x, z, hw, hd, top, bot, step, tag); } };
+  Object.defineProperty(KS, 'det', { get: function () { return det(); } });
+  W.KS = KS;
+  function OK(name, o) { if (OA && OA[name]) { OA[name](KS, o); return true; } return false; }
+  /* columna tallada: base, fuste, capitel, banda emisiva (kit: facetada con anillos de bronce y veta de aetherita) */
   function Column(x, z, r, h, col, o) {
     o = o || {};
+    if (OA) { OA.columna(KS, { x: x, z: z, r: r, h: h, col: shade(col, 1.0), rings: o.bands === undefined ? 2 : Math.min(3, o.bands), glow: o.glow || 0x46b4d2, c: o.c === 0 ? 0 : 1, tag: o.tag }); return; }
     Cy(x, 0.6, z, r * 1.35, 1.2, col, { c: 0 }); Cy(x, h / 2, z, r, h, col, { seg: o.seg || 8, c: 0 });
     Cy(x, h - 0.6, z, r * 1.3, 1.2, col, { c: 0 });
     for (var k = 1; k <= (o.bands || 2); k++) Bg(x, h * (0.18 + 0.2 * k), z, r * 2.05, 0.18, r * 2.05, o.glow || 0x4a78c0);
     if (o.c !== 0) colRect(x, z, r * 1.3, r * 1.3, h, 0, false, o.tag);
   }
-  /* estatua con capucha (de pie o rodilla) */
+  /* estatua con capucha (de pie o rodilla); kit: guardián encapuchado con lanza y pedestal con glifos */
   function Statue(x, z, F, sc, col, o) {
     o = o || {}; sc = sc || 1;
+    if (OA) { OA.estatua(KS, { x: x, z: z, y: F, sc: sc, col: col, lanza: !!o.spear, tipo: o.tipo, ry: o.ry || 0, tag: o.tag }); B(x, F + 0.6 * sc, z, 2 * sc, 1.2 * sc, 2 * sc, 0, { v: 0 }); return; }   /* colisión del pedestal igual que antes */
     B(x, F + 0.6 * sc, z, 2 * sc, 1.2 * sc, 2 * sc, 0x55524e, { tile: 3 });                        /* pedestal */
     var y = F + 1.2 * sc, rob = col || 0x68645e;
     Cy(x, y + 1.3 * sc, z, 0.5 * sc, 2.6 * sc, rob, { rt: 0.55, c: 0 });                              /* túnica */
@@ -214,9 +229,10 @@
     colRect(x, z, 1.0 * sc, 1.0 * sc, F + 5 * sc, F, false, o.tag);
   }
   function shade(c, k) { _c.setHex(c); _c.multiplyScalar(k); return _c.getHex(); }
-  function Crate(x, z, s, col) { B(x, s / 2, z, s, s, s, col || 0x6a4a2a, { tile: 2, ry: (rnd() - 0.5) * 0.6 }); }
+  function Crate(x, z, s, col) { B(x, s / 2, z, s, s, s, col || 0x6a4a2a, { tile: 2, ry: (Math.abs(Math.sin(x * 12.9898 + z * 78.233)) % 1 - 0.5) * 0.6 }); }   /* giro determinista: no depende de la secuencia aleatoria del sector */
   function Barrel(x, z, col) { Cy(x, 0.55, z, 0.4, 1.1, col || 0x5a3a22, { seg: 8 }); }
   function Banner(x, y, z, w, h, ry) {   /* estandarte de Orun: terracota desvaído con cuatro coronas, nunca granate */
+    if (OA) { OA.estandarte(KS, { x: x, z: z, y: y - h / 2, w: w, h: h - 0.1, ry: ry || 0, fase: x + z }); return; }
     B(x, y, z, w, h, 0.08, 0x8a5240, { ry: ry || 0, c: 0, jit: 0.12 });
     var cs = Math.cos(ry || 0), sn = Math.sin(ry || 0), off = 0.06;
     for (var i = 0; i < 4; i++) { var a = i * Math.PI / 2, lx = Math.cos(a) * w * 0.17, ly = Math.sin(a) * w * 0.17;
@@ -233,6 +249,14 @@
       Wall(-hw, -hd, hw, -hd, 0, H * floors, th, col, [[-hw + 3, -hw + 4.4, 1.3, 3.0], [-hw + 3, -hw + 4.4, H + 1.2, H + 3.2], [hw - 4.4, hw - 3, H + 1.2, H + 3.2]]);
       Wall(-hw, -hd, -hw, hd, 0, H * floors, th, col, [[-2.5, -1, 1.3, 3.0], [-2.5, -1, H + 1.2, H + 3.2]]);
       Wall(hw, -hd, hw, hd, 0, H * floors, th, col, [[1, 2.5, 1.3, 3.0], [1, 2.5, H + 1.2, H + 3.2]]);
+      if (OA) {   /* marcos de piedra: puerta de arco, ventanas altas del frente y de atrás, cornisa en el borde de la azotea */
+        OA.marcoPuerta(KS, { x: 0, z: hd + th / 2, w: 3.4, h: 3.4, arco: true, col: col });
+        if (floors > 1) { OA.marcoVentana(KS, { x: -hw + 3.1, z: hd + th / 2, y: H + 1.2, w: 1.4, h: 2.0, luz: 0, col: col }); OA.marcoVentana(KS, { x: hw - 3.1, z: hd + th / 2, y: H + 1.2, w: 1.4, h: 2.0, luz: 0, col: col });
+          OA.marcoVentana(KS, { x: -hw + 3.7, z: -hd - th / 2, y: H + 1.2, w: 1.4, h: 2.0, luz: 0, ry: Math.PI, col: col }); }
+        OA.marcoVentana(KS, { x: -hw + 3.7, z: -hd - th / 2, y: 1.3, w: 1.4, h: 1.7, luz: 0, ry: Math.PI, col: col });
+        var ry0 = H * floors + (floors > 1 ? 1.1 : 0.0); OA.cornisa(KS, { x0: -hw - 0.2, z0: hd, x1: hw + 0.2, z1: hd, y: ry0, th: th + 0.5, col: col }); OA.cornisa(KS, { x0: -hw - 0.2, z0: -hd, x1: hw + 0.2, z1: -hd, y: ry0, th: th + 0.5, col: col });
+        OA.cornisa(KS, { x0: -hw, z0: -hd, x1: -hw, z1: hd, y: ry0, th: th + 0.5, col: col }); OA.cornisa(KS, { x0: hw, z0: -hd, x1: hw, z1: hd, y: ry0, th: th + 0.5, col: col });
+      }
       /* ventanas con luz */
       Bg(0, 2.0, -hd + 0.1, 1.2, 1.5, 0.05, 0x5a8ad0, { jit: 0 });
       Bg(-hw + 3.7, H + 2.2, hd - 0.2, 1.2, 1.8, 0.05, 0xffa84a); Bg(hw - 3.1, H + 2.2, hd - 0.2, 1.2, 1.8, 0.05, 0x5a8ad0);
@@ -258,6 +282,22 @@
     Wall(-w / 2, z0, -w / 2, z1, ya, ya + h, 1.6, col, mk(gaps.l)); Wall(w / 2, z0, w / 2, z1, ya, ya + h, 1.6, col, mk(gaps.r));
     B(0, ya + h + 0.8, zc, w + 3.2, 1.6, L, shade(col, 0.8), { wall: 1 });
     for (var k = 0; k < L - 3; k += 7) Bg(-w / 2 + 0.85, ya + 2.2, z0 + k + 1.5, 0.12, 1.2, 0.5, 0x5a8ad0);
+    if (OA && det() > 0) TunRibs(z0, z1, w, h, ya, gaps);
+  }
+  /* nervaduras de dovelas pegadas a los muros del túnel (decoración sin colisión, no angostan el paso) */
+  function TunRibs(z0, z1, w, h, ya, gaps) {
+    var hw = w / 2 - 0.8, spring = h - hw - 0.7, gl = (gaps && gaps.l || []).concat(gaps && gaps.r || []), z, ok;
+    for (z = z0 + 3.5; z < z1 - 2; z += 7) {
+      ok = true; gl.forEach(function (g) { if (z > g[0] - 2 && z < g[1] + 2) ok = false; }); if (!ok) continue;
+      OA.arco(KS, { x: 0, z: z, y: ya, span: hw * 2, h: spring, th: 0.5, depth: 1.0, pier: 0, glyph: false, c: 0, col: 0x706e69 });
+      B(-hw + 0.12, ya + spring / 2, z, 0.3, spring, 1.0, 0x6a6863, { c: 0, tile: 3 }); B(hw - 0.12, ya + spring / 2, z, 0.3, spring, 1.0, 0x6a6863, { c: 0, tile: 3 });
+      if (det() > 1) { OA.veta(KS, { x: -hw + 0.3, z: z + 3.5, y: ya + 3, ryl: Math.PI / 2, w: 3, h: 4, color: 0x46b4d2 }); OA.veta(KS, { x: hw - 0.3, z: z + 3.5, y: ya + 3, ryl: -Math.PI / 2, w: 3, h: 4, color: 0x46b4d2 }); }
+    }
+  }
+  /* boca monumental del túnel de enlace sobre la cara interior del muro (zInner = cota de esa cara; dirIn = hacia dónde queda el interior del sector) */
+  function Mouth(zInner, dirIn, w, h, th) {
+    if (!OA) return; var dp = th + 0.4, zf = zInner + dirIn * 0.35;
+    OA.puerta(KS, { x: 0, z: zf - dirIn * dp / 2, ry: dirIn < 0 ? Math.PI : 0, w: w, h: h, pw: 3, depth: dp, c: 0, estandartes: true });
   }
   function entryTun(sec, h, col) { var d = sec.def, L = d.L, t = d.tin || 0; Tunnel(L / 2 - 15, L / 2 + (t ? 6 : 0), 12, h, col, 0, t ? (t > 0 ? { r: [[L / 2 - 6, L / 2 + 6]] } : { l: [[L / 2 - 6, L / 2 + 6]] }) : null); }
   function exitTun(sec, h, col) { var d = sec.def, L = d.L, t = d.tout || 0, J = -L / 2 - d.ex; Tunnel(J - (t ? 6 : 0), -L / 2 + 15, 12, h, col, 0, t ? (t > 0 ? { r: [[J - 6, J + 6]] } : { l: [[J - 6, J + 6]] }) : null); }
@@ -266,7 +306,7 @@
   }
   function Stalactites(x0, z0, x1, z1, yc, n, minL, maxL, col) {
     for (var i = 0; i < n; i++) { var x = x0 + rnd() * (x1 - x0), z = z0 + rnd() * (z1 - z0), L = minL + rnd() * (maxL - minL), r = 0.8 + L * 0.12;
-      put('st', gConeT(5), x, yc - L / 2, z, r * 2, L, r * 2, Math.PI, rnd() * 6, 0, col || 0x3a3a3e, 6, 0.15); }
+      put(OA ? 'oR' : 'st', gConeT(5), x, yc - L / 2, z, r * 2, L, r * 2, Math.PI, rnd() * 6, 0, col || 0x3a3a3e, 6, 0.15); }
   }
   function Fogband(x, y, z, w, d, col) { put('fg', gQuadT(), x, y, z, w, d, 1, -Math.PI / 2, 0, 0, col || 0x8aa0c0, 1, 0); }
 
@@ -286,16 +326,17 @@
       geo.setAttribute('color', new TH.BufferAttribute(new Float32Array(b.c), 3));
       geo.setIndex(new TH.BufferAttribute(b.v > 65000 ? new Uint32Array(b.i) : new Uint16Array(b.i), 1));
       geo.computeBoundingSphere();
-      var mat = M[key]; if (key === 'gl') { mat = sec.mat.gl = M.gl.clone(); sec.mat.glOn = 1; }
+      var mat = M[key] || (OA && OA.mat(key)) || M.st, glw = key === 'gl' || (OA && OA.keys[key] && OA.keys[key].glow);
+      if (glw) { mat = mat.clone(); (sec.mat.glow || (sec.mat.glow = [])).push(mat); if (key === 'gl') { sec.mat.gl = mat; sec.mat.glOn = 1; } }
       var mesh = new TH.Mesh(geo, mat); mesh.frustumCulled = true; mesh.userData.kd = key;
-      if (key === 'wt') { mesh.renderOrder = 2; sec.water = mesh; } if (key === 'fg') mesh.renderOrder = 3;
+      if (key === 'wt') { mesh.renderOrder = 2; sec.water = mesh; } if (key === 'fg') mesh.renderOrder = 3; if (OA && OA.keys[key] && OA.keys[key].order) mesh.renderOrder = OA.keys[key].order;
       sec.g.add(mesh); sec.verts = (sec.verts || 0) + b.v; sec.tris = (sec.tris || 0) + b.i.length / 3;
     }
     sec.buf = {};
   }
   W.build = function (id) {
     var sec = W.sectors[id]; if (!sec || sec.built) return sec;
-    var t0 = performance.now(); CUR = sec; STK.length = 0; seed(id.charCodeAt(0) * 977 + (id.length > 1 ? id.charCodeAt(1) : 0));
+    var t0 = performance.now(); CUR = sec; STK.length = 0; REMAP = STY[id] || {}; seed(id.charCodeAt(0) * 977 + (id.length > 1 ? id.charCodeAt(1) : 0));
     var fn = W.builders[id]; if (fn) { try { fn(sec); } catch (e) { console.error('[KD] build ' + id, e); } }
     flush(sec); sec.built = true; sec.buildMs = +(performance.now() - t0).toFixed(1);
     try { scene.add(sec.g); } catch (e) { }
@@ -424,7 +465,7 @@
   /* luz mineral on/off por sector */
   W.light = function (on, sector) {
     var ids = sector ? [sector] : Object.keys(W.sectors);
-    ids.forEach(function (id) { var s = W.sectors[id]; if (!s) return; s.lit = !!on; if (s.mat.gl) s.mat.gl.color.setScalar(on ? 1 : 0.35); });
+    ids.forEach(function (id) { var s = W.sectors[id]; if (!s) return; s.lit = !!on; if (s.mat.glow) s.mat.glow.forEach(function (m) { m.color.setScalar(on ? 1 : 0.35); }); });
   };
 
   var FX = { snow: null, lamp: null, sky: null, state: 'under', t: 0, dust: [], shake: 0 };
@@ -540,6 +581,7 @@
   };
 
   /* ================================================================ SECTORES */
+  var A_ANI = OA ? OA.glifos.anillos : 0;
   var K = W._k, ROCA = 0x45454a, PIE = 0x6c6a66, OSC = 0x3a3a3e, NEG = 0x1c1c22, LONA = 0x6a6a52;
   function Tent(x, z, w, d, rot, col) {
     col = col || LONA;
@@ -580,6 +622,8 @@
     for (i = 0; i < 6; i++) { B(-38 + i * 3, 0.9, -34, 0.12, 1.8, 0.12, 0x2a2a2c, { c: 0 }); }
     K.pt('start', 0, 32); K.pt('slando', 0, -10); K.pt('radio', -1, -15); K.pt('sq1', 4, 30); K.pt('sq2', -4, 30); K.pt('sq3', 0, 35); K.pt('exit', 0, -38);
     K.pt('stay', 0, -6);
+    /* mojones de Orun hundidos en la nieve, con glifos de ondas (escarcha); sin tapar el paso */
+    if (OA) { [[-40, -14, 0.3], [40, -8, -0.4], [-41, 24, 0.2], [39, 28, -0.2]].forEach(function (q) { OA.estela(KS, { x: q[0], z: q[1], ry: q[2], h: 3.4 + Math.abs(q[2]) * 3, tile: q[2] > 0 ? 'ondas' : 'anillos' }); }); OA.brasero(KS, { x: -14, z: -9, tipo: 'tripode', color: 'calido', c: 0 }); }
   };
 
   W.builders.A = function (sec) {
@@ -596,8 +640,13 @@
     Wall(-50, -80, 50, -80, 0, 90, 6, ROCA, [[-6, 6, A_H, A_H + 10]], { tile: 10 });
     B(0, 95, -82, 110, 10, 12, 0xe4e8ee, { c: 0, m: 'sn', tile: 8 });
     var colA = 0x8a8884;
+    if (OA) {   /* los colisionadores originales se conservan; la puerta monumental del kit pone la forma visible */
+      K.B(-17.5, 20, -73, 7, 40, 7, 0x6c6a66, { wall: 1, v: 0 }); K.B(17.5, 20, -73, 7, 40, 7, 0x6c6a66, { wall: 1, v: 0 }); B(0, 38, -73, 42, 6, 7, 0x73716c, { wall: 1, v: 0 });
+      OA.puerta(KS, { x: 0, z: -73, w: 28, h: 25, pw: 7, ph: 40, depth: 7, c: 0, glifos: false, braseros: false, col: 0x8a8884 });
+      OA.cornisa(KS, { x0: -21, z0: -69.4, x1: 21, z1: -69.4, y: 41.2, th: 1.5, col: 0x8a8884 });
+    } else {
     K.B(-17.5, 20, -73, 7, 40, 7, 0x6c6a66, { wall: 1 }); K.B(17.5, 20, -73, 7, 40, 7, 0x6c6a66, { wall: 1 });
-    B(0, 38, -73, 42, 6, 7, 0x73716c, { wall: 1 }); B(0, 42.5, -73, 36, 3, 6, 0x66645f, { c: 0 });
+    B(0, 38, -73, 42, 6, 7, 0x73716c, { wall: 1 }); B(0, 42.5, -73, 36, 3, 6, 0x66645f, { c: 0 }); }
     /* cuatro figuras talladas: rey coronado, martillo, mujer con recipiente, criatura de rostro humano */
     function fig(x, y, kind) {
       B(x, y, -69.2, 2.6, 6, 0.8, colA, { c: 0 }); B(x, y + 3.7, -69.2, 1.5, 1.6, 0.8, 0xa09c94, { c: 0 });
@@ -610,6 +659,11 @@
     for (i = 0; i < 6; i++) { Bg(-17.5 + (i % 2) * 35, 6 + i * 6, -69.6, 0.2, 1.2, 0.1, 0x4a78c0); }
     /* túnel de bajada y enlace */
     Tunnel(-100, -80, 12, 16, 0x4a4a4e, 0); Stairs(0, -91, 12, 20, A_H, 0, 'z', -1, 0x77746e, 0);
+    if (OA) {   /* balaustrada de la bajada, estelas con glifos y lámparas de aetherita a los lados del camino (todo fuera de la ruta central) */
+      OA.escalinata(KS, { x: 0, z: -91, w: 12, len: 20, F0: A_H, F1: 0, axis: 'z', dir: -1, deco: true });
+      [[-24, 70], [24, 50], [-26, 22], [26, -4], [-24, -34], [24, -48]].forEach(function (q, k) { OA.estela(KS, { x: q[0], z: q[1], y: aY(q[1]), ry: q[0] > 0 ? 0.25 : -0.25, h: 4.4, tile: ['ondas', 'anillos', 'coronas'][k % 3] }); });
+      [[-9, -60], [9, -60], [-11, -8], [11, 30]].forEach(function (q) { OA.brasero(KS, { x: q[0], z: q[1], y: aY(q[1]), tipo: 'tripode', color: 'azul', c: 0, r: 2.2 }); });
+    }
     K.exitTun(sec, 16, 0x4a4a4e);
     /* estacas de escalada con cuerda */
     for (i = 0; i < 9; i++) { var z = 80 - i * 16, yy = aY(z), sx = (i % 2 ? 1 : -1) * 10; B(sx, yy + 0.7, z, 0.1, 1.4, 0.1, 0x6a5a40, { tile: 2 }); B(sx, yy + 1.3, z, 0.3, 0.06, 0.3, 0x2a2a2c, { c: 0 }); }
@@ -678,9 +732,21 @@
     /* vigías: puntos */
     /* pedestales de los tres guardianes: zócalo con moldura, inscripción de Orun y la espada de piedra clavada delante */
     [[-26, 22], [26, 18], [0, 4]].forEach(function (v) { var x = v[0], z = v[1];
-      B(x, 0.35, z, 2.1, 0.7, 2.1, 0x55524c, { c: 0, tile: 2 }); B(x, 0.74, z, 2.3, 0.1, 2.3, 0x6a675f, { c: 0 }); B(x, 0.05, z, 2.5, 0.1, 2.5, 0x45433e, { c: 0 });
+      if (OA) OA.pedestal(KS, { x: x, z: z, w: 2.4, h: 0.82, col: 0x5c5a54, c: 0, tile: A_ANI }); else { B(x, 0.35, z, 2.1, 0.7, 2.1, 0x55524c, { c: 0, tile: 2 }); B(x, 0.74, z, 2.3, 0.1, 2.3, 0x6a675f, { c: 0 }); B(x, 0.05, z, 2.5, 0.1, 2.5, 0x45433e, { c: 0 }); }
       Bg(x, 0.38, z + 1.06, 1.3, 0.08, 0.04, 0x4a78c0);
       B(x, 1.35, z + 0.62, 0.13, 1.3, 0.05, 0x6e6b64, { c: 0, jit: 0 }); B(x, 2.04, z + 0.62, 0.62, 0.09, 0.12, 0x5e5b55, { c: 0, jit: 0 }); B(x, 2.24, z + 0.62, 0.08, 0.34, 0.08, 0x4e4b46, { c: 0, jit: 0 }); B(x, 2.44, z + 0.62, 0.15, 0.12, 0.15, 0x6e6b64, { c: 0, jit: 0 }); });
+    if (OA) {
+      /* puerta de los Reyes: pilonos con anillos concéntricos y las cuatro coronas alrededor del hueco (el hueco y las hojas no cambian) */
+      OA.puerta(KS, { x: 0, z: -40, w: 18, h: 17, pw: 3.2, depth: 2.7, arco: false, ph: 27, c: 0, estandartes: true });
+      Mouth(39, -1, 12, 16, 2);
+      /* vetas de aetherita en el techo y estandartes de Orun en las columnas */
+      for (i = 0; i < (det() > 0 ? 22 : 8); i++) OA.veta(KS, { x: -30 + (i % 6) * 12, z: -34 + Math.floor(i / 6) * 22, y: HH - 0.05, rx: Math.PI / 2, w: 11, h: 11, color: i % 3 ? 0x46b4d2 : 0x6ad0c0 });
+      for (j = -28; j <= 28; j += 14) { Banner(-12.4, 20, j, 2.4, 8, Math.PI / 2); Banner(12.4, 20, j, 2.4, 8, -Math.PI / 2); }
+      /* muros: zócalo, cornisa escalonada y friso de glifos hacia el interior */
+      OA.muro(KS, { x0: -35, z0: -40, x1: -35, z1: 40, y: 0, h: HH, th: 2, deco: true, face: '+x', c: 0 }); OA.muro(KS, { x0: 35, z0: -40, x1: 35, z1: 40, y: 0, h: HH, th: 2, deco: true, face: '-x', c: 0 });
+      OA.muro(KS, { x0: -35, z0: 40, x1: 35, z1: 40, y: 0, h: HH, th: 2, deco: true, face: '-z', ops: [[-6, 6, 0, 16]], c: 0 });
+      OA.brasero(KS, { x: -17, z: 4, tipo: 'tripode', color: 'mixto', c: 0, r: 3 }); OA.brasero(KS, { x: -17, z: -12, tipo: 'tripode', color: 'mixto', c: 0, r: 3 });
+    }
     K.pt('vig1', -26, 22); K.pt('vig2', 26, 18); K.pt('vig3', 0, 4); K.pt('door', 0, -36); K.pt('beyond', 0, -50); K.pt('relieve', 0, -23); K.pt('start', 0, 50); K.pt('exit', 0, -52);
     K.pt('sq1', 3, 46); K.pt('sq2', -3, 46); K.pt('sq3', 0, 50);
     sec.anim.push(function (dt) { var m = sec.minorFall; if (!m) return; m.t += dt; var k = Math.min(1, m.t / 1.4); sec.minor.rotation.set(0, 0, 0); sec.minor.rotation.z = -k * k * 1.45;
@@ -697,19 +763,30 @@
     xf(x, z, 0, function () {
       B(0, h / 2, 0, w, h, d, col, { wall: 1, tile: 6 });
       B(0, h + 0.5, 0, w + 1, 1, d + 1, shade(col, 0.8), { c: 0 });
+      if (OA) {   /* fachadas del kit: una hacia la avenida y, con detalle medio/alto, la del lado opuesto; cornisa corrida en las demás */
+        var kA = face === 1 ? 3 : 1, side = function (k) { xf(0, 0, k, function () { OA.fachada(KS, { x: 0, z: 0, w: d, d: w, h: h, col: col, banner: k === kA && o.banner, seed: Math.round(x * 3 + z) }); }); };
+        side(kA); if (det() > 1) side(kA === 1 ? 3 : 1);
+        OA.cornisa(KS, { x0: -w / 2 - 0.4, z0: d / 2 + 0.3, x1: w / 2 + 0.4, z1: d / 2 + 0.3, y: h + 1.0, th: 1.2, col: col }); OA.cornisa(KS, { x0: -w / 2 - 0.4, z0: -d / 2 - 0.3, x1: w / 2 + 0.4, z1: -d / 2 - 0.3, y: h + 1.0, th: 1.2, col: col });
+      }
       xf(0, 0, face, function () {
         var rows = Math.floor(h / 5), cols = Math.max(1, Math.floor(w / 5)), r, c;
-        for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) {
+        if (!OA) for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) {
           var wx = -w / 2 + (c + 0.5) * w / cols; if (rnd() < 0.2 * (2 - dm)) continue;
           Bg(wx, 3 + r * 5, d / 2 + 0.06, 1.3, 2.0, 0.1, rnd() < 0.55 ? 0xffa84a : 0x3f6ab0, { jit: 0.25 });
           B(wx, 3 + r * 5 + 1.25, d / 2 + 0.12, 1.9, 0.25, 0.3, shade(col, 1.2), { c: 0 });
         }
         if (o.balc !== false) for (r = 1; r < Math.min(rows, 4); r += 2) { Slab(-w / 2 + 1, d / 2, w / 2 - 1, d / 2 + 2.0, r * 5 + 0.6, 0.4, shade(col, 0.9)); Wall(-w / 2 + 1, d / 2 + 2.0, w / 2 - 1, d / 2 + 2.0, r * 5 + 0.6, r * 5 + 1.6, 0.15, 0x3a3a3e, null, { c: 0 }); }
-        if (o.banner) Banner(w * 0.3, 7, d / 2 + 0.2, 2.2, 5, 0);
+        if (o.banner && !OA) Banner(w * 0.3, 7, d / 2 + 0.2, 2.2, 5, 0);
       });
     });
   }
   function Dome4(x, z, w, h, col) {
+    if (OA) {
+      B(x, h / 2, z, w, h, w, col, { wall: 1, tile: 5 });
+      OA.cupula(KS, { x: x, z: z, y: h, r: w * 0.4, h: 0, tambor: 3, cuerpo: false, col: shade(col, 1.05) });
+      xf(x, z, 0, function () { var ks = x < 0 ? [3, 0, 1, 2] : [1, 0, 3, 2]; for (var q = 0; q < (det() === 2 ? 3 : 1); q++) xf(0, 0, ks[q], function () { OA.fachada(KS, { x: 0, z: 0, w: w, d: w, h: h, col: col, remate: false, piso: 4.5, sep: 4.5, seed: Math.round(x + z * 5 + q) }); }); });
+      return;
+    }
     B(x, h / 2, z, w, h, w, col, { wall: 1, tile: 5 }); Cy(x, h + 1.5, z, w * 0.36, 3, shade(col, 0.9), { seg: 12, c: 0 }); Dome(x, h + 3, z, w * 0.4, w * 0.3, 0x5a5a60, { tile: 5 });
     Bg(x, h + 3.1, z, w * 0.82, 0.25, w * 0.82, 0x5a8ad0); Cy(x, h + 3 + w * 0.3 + 1, z, 0.2, 2, 0xb89a58, { c: 0 });
     for (var i = 0; i < 4; i++) { var a = i * 1.5708; Bg(x + Math.cos(a) * (w / 2 + 0.06), h * 0.5, z + Math.sin(a) * (w / 2 + 0.06), a % 3.14 < 0.1 ? 0.1 : 2, 3, a % 3.14 < 0.1 ? 2 : 0.1, 0xffa84a); }
@@ -728,6 +805,7 @@
   }
   /* viaducto de arcos (decorado sin acceso; pilas con colisión) a lo largo de z en x, entre z0 y z1, tablero a y */
   function Viaduct(x, z0, z1, y, n) {
+    if (OA) { OA.viaducto(KS, { x0: x, z0: z0, x1: x, z1: z1, deck: y + 1.1, n: n, w: 8, pier: 3.0, cp: 1.84, cph: y - 2, col: 0x6e6c68 }); return; }
     var span = (z1 - z0) / n, i, k;
     B(x, y, (z0 + z1) / 2, 8, 2.2, z1 - z0, 0x6a6862, { c: 0 }); B(x - 3.8, y + 1.6, (z0 + z1) / 2, 0.5, 1.2, z1 - z0, 0x5a5852, { c: 0 }); B(x + 3.8, y + 1.6, (z0 + z1) / 2, 0.5, 1.2, z1 - z0, 0x5a5852, { c: 0 });
     for (i = 0; i <= n; i++) { var zz = z0 + i * span; Cy(x, y / 2 - 1, zz, 2.0, y - 2, 0x5e5c58, { seg: 8, tile: 4 }); Cy(x, y - 1.8, zz, 2.6, 1.2, 0x6a6862, { c: 0, seg: 8 }); }
@@ -744,6 +822,12 @@
     Slab(-34, 84, 34, 111, 6, 6, 0x5e5c58, { tile: 4 });
     Wall(-34, 84, -8, 84, 6, 7.3, 0.7, 0x77746e); Wall(8, 84, 34, 84, 6, 7.3, 0.7, 0x77746e); Wall(-34, 84, -34, 111, 6, 9.4, 0.7, 0x77746e); Wall(34, 84, 34, 111, 6, 9.4, 0.7, 0x77746e);
     Stairs(0, 76, 16, 15, 6, 0, 'z', -1, 0x6e6c66, 0);
+    if (OA) {   /* balaustrada de las escaleras del mirador, braseros de aetherita y estandartes de Orun en el borde */
+      OA.escalinata(KS, { x: 0, z: 76, w: 16, len: 15, F0: 6, F1: 0, axis: 'z', dir: -1, deco: true }); OA.escalinata(KS, { x: 0, z: 117.5, w: 12, len: 15, F0: 0, F1: 6, axis: 'z', dir: -1, deco: true });
+      [[-30, 86], [30, 86], [-14, 107], [14, 107]].forEach(function (q) { OA.brasero(KS, { x: q[0], z: q[1], y: 6, tipo: 'tripode', color: 'mixto', c: 0, r: 3 }); });
+      Banner(-33.3, 12.5, 98, 3.0, 6, Math.PI / 2); Banner(33.3, 12.5, 98, 3.0, 6, -Math.PI / 2);
+      OA.muro(KS, { x0: -34, z0: 84, x1: 34, z1: 84, y: 6, h: 1.3, th: 0.7, deco: true, face: '+z', ops: [[-8, 8, 6, 7.3]], friso: false, zocalo: false, c: 0 });
+    }
     Wall(-8, 69, -8, 84, 0, 6, 0.8, 0x5e5c58, null, { c: 1 }); Wall(8, 69, 8, 84, 0, 6, 0.8, 0x5e5c58);
     B(-21, 2.2, 77, 26, 4.4, 16, ROC, { wall: 1, tile: 6 }); B(21, 2.2, 77, 26, 4.4, 16, ROC, { wall: 1, tile: 6 });
     K.setY(6);
@@ -763,10 +847,12 @@
     Wall(-122, -127, -6, -127, 0, 14, 4, ROC, null, { tile: 10 }); Wall(6, -127, 122, -127, 0, 14, 4, ROC, null, { tile: 10 });
     sec.exitOpen = Wall(-6, -127, 6, -127, 14, CEIL, 4, ROC, null, { tile: 10 });
     K.exitTun(sec, 14, 0x4a4a4e);
+    if (OA) { Mouth(125, -1, 14, 16, 4); Mouth(-125, 1, 12, 14, 4); }
     /* avenida y plaza */
     Floor(-8, -127, 8, 69, 0x5c5a56, 'st', { tile: 3 }); Cy(0, 0.03, -30, 30, 0.06, 0x57544f, { c: 0, seg: 24, tile: 6 }); Cy(0, 0.05, -30, 21, 0.06, 0x494642, { c: 0, seg: 24, tile: 4 });
     /* fuente central con estatua (la "anomalía de Aether" anima su agua) */
-    Cy(0, 0.6, -30, 7, 1.2, 0x6e6c66, { seg: 16, tile: 4 }); Cy(0, 1.25, -30, 6.1, 0.12, 0x0a1620, { c: 0, seg: 16 }); Cy(0, 3, -30, 1.3, 6, 0x6e6c66, { seg: 8 }); Cy(0, 6.3, -30, 2.6, 0.7, 0x77746e, { c: 0, seg: 8 });
+    if (OA) { Cy(0, 0.6, -30, 7, 1.2, 0x6e6c66, { seg: 16, tile: 4, v: 0 }); Cy(0, 3, -30, 1.3, 6, 0x6e6c66, { seg: 8, v: 0 }); OA.fuente(KS, { x: 0, z: -30, r: 7, hb: 1.2, alto: 6.6, estatua: false, col: 0x77746e }); Cy(0, 6.3, -30, 2.6, 0.7, 0x77746e, { c: 0, seg: 8 }); }
+    else { Cy(0, 0.6, -30, 7, 1.2, 0x6e6c66, { seg: 16, tile: 4 }); Cy(0, 1.25, -30, 6.1, 0.12, 0x0a1620, { c: 0, seg: 16 }); Cy(0, 3, -30, 1.3, 6, 0x6e6c66, { seg: 8 }); Cy(0, 6.3, -30, 2.6, 0.7, 0x77746e, { c: 0, seg: 8 }); }
     Statue(0, -30, 6.6, 1.5, 0x77746e, { spear: 0 }); Bg(0, 6.5, -30, 3.4, 0.2, 3.4, 0x5a8ad0);
     K.pt('fuente', 0, -30, 1.3);
     sec.fount = { on: false, t: 0, cubes: [] };
@@ -778,20 +864,29 @@
       if (sec.fire) sec.fire.scale && 0;
     });
     /* fuentes secas, altares */
-    [[-60, 10], [-70, -60]].forEach(function (p) { Cy(p[0], 0.5, p[1], 3.5, 1.0, 0x6e6c66, { seg: 12 }); Cy(p[0], 2, p[1], 0.7, 3, 0x6e6c66, { seg: 8 }); });
-    [[22, -5], [-40, -100]].forEach(function (p) { B(p[0], 0.4, p[1], 5, 0.8, 4, 0x77746e, { tile: 3 }); B(p[0], 1.3, p[1], 3, 1.0, 2, 0x6c6a66, { tile: 3 }); Bg(p[0], 2.0, p[1], 0.5, 0.3, 0.5, 0x5a8ad0); });
+    [[-60, 10], [-70, -60]].forEach(function (p) { if (OA) { Cy(p[0], 0.5, p[1], 3.5, 1.0, 0x6e6c66, { seg: 12, v: 0 }); Cy(p[0], 2, p[1], 0.7, 3, 0x6e6c66, { seg: 8, v: 0 }); OA.fuente(KS, { x: p[0], z: p[1], r: 3.5, hb: 1.0, alto: 3.2, estatua: false, agua: 0, col: 0x6e6c66 }); }
+      else { Cy(p[0], 0.5, p[1], 3.5, 1.0, 0x6e6c66, { seg: 12 }); Cy(p[0], 2, p[1], 0.7, 3, 0x6e6c66, { seg: 8 }); } });
+    [[22, -5], [-40, -100]].forEach(function (p) { B(p[0], 0.4, p[1], 5, 0.8, 4, 0x77746e, { tile: 3 }); B(p[0], 1.3, p[1], 3, 1.0, 2, 0x6c6a66, { tile: 3 }); Bg(p[0], 2.0, p[1], 0.5, 0.3, 0.5, 0x5a8ad0);
+      if (OA) { OA.relieve(KS, { x: p[0], y: 1.3, z: p[1] + 1.04, w: 1.8, h: 0.8, tile: 'ondas', marco: false }); OA.brasero(KS, { x: p[0] - 3.4, z: p[1] + 1.6, tipo: 'tripode', color: 'azul', c: 0, r: 2.2 }); OA.brasero(KS, { x: p[0] + 3.4, z: p[1] + 1.6, tipo: 'tripode', color: 'azul', c: 0, r: 2.2 }); } });
     /* canal con puente */
     var zc = 30;
     Wall(-122, zc - 3, -6, zc - 3, 0, 1.4, 0.8, 0x6a6862); Wall(6, zc - 3, 40, zc - 3, 0, 1.4, 0.8, 0x6a6862); Wall(-122, zc + 3, -6, zc + 3, 0, 1.4, 0.8, 0x6a6862); Wall(6, zc + 3, 40, zc + 3, 0, 1.4, 0.8, 0x6a6862);
     put('wt', gBoxT(), -41, 0.45, zc, 162, 0.1, 5.6, 0, 0, 0, 0x0b1620, 1, 0); colRect(-82, zc, 40, 2.8, 3, 0); colRect(23, zc, 17, 2.8, 3, 0);
     ArchBridge(0, zc - 4.5, 0, zc + 4.5, 1.4, 12);
+    if (OA) { [[-5.6, zc - 4.2], [5.6, zc - 4.2], [-5.6, zc + 4.2], [5.6, zc + 4.2]].forEach(function (q) { OA.brasero(KS, { x: q[0], z: q[1], y: 2.6, tipo: 'columna', h: 2.4, color: 'mixto', c: 0 }); }); }
     Stairs(0, zc - 7, 12, 3, 0, 1.4, 'z', -1, 0x74726c, 0); Stairs(0, zc + 7, 12, 3, 0, 1.4, 'z', 1, 0x74726c, 0);
     /* lago negro a la derecha (agua baja; las orillas son muros) */
     put('wt', gBoxT(), 81, 0.5, -30, 80, 0.1, 190, 0, 0, 0, 0x08121c, 1, 0);
     Wall(41, -127, 41, 69, 0, 3, 1.2, 0x5e5c58, null, { tile: 5 }); Wall(40, 69, 122, 69, 0, 6, 1.2, ROC);
+    if (OA) {   /* malecón de sillería sobre el lago: pilastras, cornisa y lámparas de aetherita cada 16 m */
+      OA.muro(KS, { x0: 41, z0: -127, x1: 41, z1: 69, y: 0, h: 3, th: 1.2, deco: true, face: '-x', friso: false, c: 0 });
+      for (i = 0; i < 12; i++) { var qz = -120 + i * 16; OA.brasero(KS, { x: 40.6, z: qz, y: 3.3, tipo: 'columna', h: 2.2, color: i % 2 ? 'azul' : 'mixto', c: 0 }); }
+      for (i = 0; i < 6; i++) OA.relieve(KS, { x: 40.3, z: -112 + i * 32, y: 1.5, ry: Math.PI / 2 * 0 - Math.PI / 2, w: 2.2, h: 1.4, tile: i % 2 ? 'ondas' : 'coronas', marco: false });
+    } else
     for (i = 0; i < 12; i++) { var qz = -120 + i * 16; Cy(41, 3.2, qz, 0.22, 2.2, 0x2a2a2e, { c: 0 }); B(41, 4.4, qz + 8, 0.12, 0.12, 16, 0x2a2a2e, { c: 0 }); }
     Wall(122, -127, 122, 80, 0, CEIL, 4, ROC, null, { tile: 10 });
-    B(81, 1.6, 8, 3.0, 3.2, 20, 0x2a2a30, { c: 0, ry: 0.15 }); B(81, 3.4, 8, 1.4, 1.2, 8, 0x2a2a30, { c: 0, ry: 0.15 }); B(79, 3.9, 8, 0.2, 0.8, 0.2, 0xffa84a, { c: 0, m: 'gl' });   /* barcaza antigua de Orun, hundida a medias */
+    if (OA) OA.barcaza(KS, { x: 81, z: 8, y: 0.2, ry: 0.15, L: 22, w: 3.4, c: 0 });   /* barcaza antigua de Orun, hundida a medias (la colisión es la de abajo) */
+    else { B(81, 1.6, 8, 3.0, 3.2, 20, 0x2a2a30, { c: 0, ry: 0.15 }); B(81, 3.4, 8, 1.4, 1.2, 8, 0x2a2a30, { c: 0, ry: 0.15 }); B(79, 3.9, 8, 0.2, 0.8, 0.2, 0xffa84a, { c: 0, m: 'gl' }); }
     colRect(81, 8, 2, 10.5, 3.6, 0);
     Viaduct(88, -112, 56, 14, 8);
     /* ---- fachadas, calles, terrazas ---- */
@@ -812,10 +907,18 @@
     /* estatuas encapuchadas con lanza a lo largo de la avenida y estandartes de Orun (terracota gastado, cuatro coronas) */
     for (i = 0; i < 6; i++) { Statue(-9.5 + (i % 2) * 19, 52 - i * 30, 0, 1.2, 0x6a665e, { spear: 1 }); }
     /* ---- ciudadela monumental con el emblema azul (hito K-landmark) ---- */
+    if (OA) {   /* ciudadela de anillos concéntricos: cuatro murallas-terraza (más altas hacia adentro), torres, puerta con el emblema azul y el torreón con cúpula */
+      OA.anillos(KS, { x: 0, z: -232, r0: 56, gap: 14, n: 4, a0: 0.1 * Math.PI, a1: 0.9 * Math.PI, h0: 44, dh: 10, gates: [Math.PI / 2], th: 4, col: 0x5e5c64, seg: det() === 0 ? 26 : 18, c: 0 });
+      OA.puerta(KS, { x: 0, z: -133, w: 20, h: 22, pw: 14, ph: 64, depth: 3.2, c: 0, glifos: false, braseros: false, col: 0x55535b });
+      OA.torre(KS, { x: 0, z: -232, r: 19, h: 76, cono: false, col: 0x5e5c64, c: 0 });
+      OA.cupula(KS, { x: 0, z: -232, y: 76.8, r: 17, h: 0, tambor: 6, cuerpo: false, col: 0x66646c });
+      OA.veta(KS, { x: 0, z: -212.6, y: 45, w: 16, h: 60, color: 0x46b4d2 });
+    } else {
     for (i = 0; i < 6; i++) { var wd = 150 - i * 20, yy = 16 + i * 10; B(0, yy, -142 - i * 16, wd, 9, 16, 0x3e3e44, { c: 0, tile: 8 }); B(0, yy + 5.2, -142 - i * 16, wd + 2, 1.2, 17, 0x56545a, { c: 0 });
       for (j = 0; j < wd / 6; j++) Bg(-wd / 2 + 4 + j * 6, yy, -133.8 - i * 16, 1.6, 3.2, 0.2, (j + i) % 3 ? 0xffa84a : 0x5a8ad0, { jit: 0.25 }); }
     for (i = 0; i < 4; i++) { B(-26 + i * 17.4, 82, -230, 10, 30, 10, 0x3a3a40, { c: 0 }); Cone(-26 + i * 17.4, 103, -230, 6.5, 12, 0x2a2a30, { c: 0 }); }
     Dome(0, 82, -224, 22, 18, 0x4a4a52, { c: 0 }); Bg(0, 83, -224, 46, 0.6, 24, 0x5a8ad0);
+    }
     var em = new TH.Mesh(new TH.CircleGeometry(12, 32), new TH.MeshBasicMaterial({ map: texEmblem(), transparent: true, blending: TH.AdditiveBlending, depthWrite: false, fog: false })); em.position.set(0, 50, -131.6); dg(sec).add(em); sec.emblem = em;
     var em2 = new TH.Mesh(new TH.CircleGeometry(20, 24), new TH.MeshBasicMaterial({ map: texFog(), color: 0x4a88ff, transparent: true, blending: TH.AdditiveBlending, depthWrite: false, fog: false })); em2.position.set(0, 50, -131.5); dg(sec).add(em2);
     sec.anim.push(function (dt, t) { em.material.opacity = 0.8 + Math.sin(t * 1.3) * 0.2; });
@@ -828,7 +931,7 @@
     /* estalactitas, niebla baja y luces ámbar */
     Stalactites(-120, -125, 120, 125, CEIL, 90 * dm, 8, 28, 0x34343a); Stalactites(-30, 70, 30, 125, CEIL - 50, 6, 4, 10, 0x34343a);
     for (i = 0; i < 9 * dm; i++) Fogband(-100 + rnd() * 190, 0.9 + rnd() * 2.6, -120 + rnd() * 190, 40 + rnd() * 30, 40 + rnd() * 30, 0x8a9cba);
-    for (i = 0; i < 22 * dm; i++) { var lx = -100 + rnd() * 140, lz = -120 + rnd() * 190; if (Math.abs(lx) < 7) lx += 12; Cy(lx, 1.2, lz, 0.05, 2.4, 0x2a2a2c, { c: 0, seg: 4 }); Bg(lx, 2.6, lz, 0.3, 0.4, 0.3, 0xffa84a); }
+    for (i = 0; i < 22 * dm; i++) { var lx = -100 + rnd() * 140, lz = -120 + rnd() * 190; if (Math.abs(lx) < 7) lx += 12; if (OA) OA.brasero(KS, { x: lx, z: lz, tipo: 'columna', h: 2.4, color: i % 3 ? 'calido' : 'azul', c: 0, r: 2.0 }); else { Cy(lx, 1.2, lz, 0.05, 2.4, 0x2a2a2c, { c: 0, seg: 4 }); Bg(lx, 2.6, lz, 0.3, 0.4, 0.3, 0xffa84a); } }
     /* documentos (puntos) y anclas */
     K.pt('doc_mapa', -14, -16, 1.2); K.pt('doc_diario', -52, 12, 0); K.pt('doc_placa', 9, -50, 0);
     K.pt('start', 0, 120); K.pt('mirador', 0, 96, 6); K.pt('plaza', 0, -20); K.pt('exit', 0, -124); K.pt('sq1', 4, 100, 6); K.pt('sq2', -4, 100, 6); K.pt('sq3', 0, 104, 6);
@@ -854,8 +957,16 @@
     var dr = [47, -2, -50].map(function (z) { return [z - 2.5, z + 2.5, 0, 4.4]; });
     Wall(-16, -75, -16, 75, 0, HH, 1.2, col, dr, { tile: 5 }); Wall(16, -75, 16, 75, 0, HH, 1.2, col, dr, { tile: 5 });
     [22.5, -27.5].forEach(function (z) { Wall(-60, z, -16, z, 0, HH, 1.0, col); Wall(16, z, 60, z, 0, HH, 1.0, col); });
+    if (OA) {
+      Mouth(73, -1, 12, 12, 2); Mouth(-73, 1, 12, 12, 2);
+      [-16, 16].forEach(function (xw) { dr.forEach(function (d) { var zc = (d[0] + d[1]) / 2; [-1, 1].forEach(function (sd) { OA.marcoPuerta(KS, { x: xw + sd * 0.6, z: zc, ry: sd * Math.PI / 2, w: 5, h: 4.4, arco: true, col: 0x6a6862 }); }); }); });
+      OA.muro(KS, { x0: -16, z0: -75, x1: -16, z1: 75, y: 0, h: HH, th: 1.2, deco: true, ops: dr, c: 0 }); OA.muro(KS, { x0: 16, z0: -75, x1: 16, z1: 75, y: 0, h: HH, th: 1.2, deco: true, ops: dr, c: 0 });
+      OA.muro(KS, { x0: -60, z0: -75, x1: -60, z1: 75, y: 0, h: HH, th: 2, deco: true, face: '+x', c: 0 }); OA.muro(KS, { x0: 60, z0: -75, x1: 60, z1: 75, y: 0, h: HH, th: 2, deco: true, face: '-x', c: 0 });
+      for (i = 0; i < (det() ? 16 : 6); i++) OA.veta(KS, { x: -40 + (i % 4) * 26, z: -60 + Math.floor(i / 4) * 40, y: HH - 0.05, rx: Math.PI / 2, w: 10, h: 10 });
+      for (j = -40; j <= 40; j += 40) { OA.brasero(KS, { x: -52, z: j + 12, tipo: 'tripode', color: 'mixto', c: 0 }); OA.brasero(KS, { x: 52, z: j + 12, tipo: 'tripode', color: 'mixto', c: 0 }); }
+    }
     /* salón central: pilares, relieves de soldados, franjas minerales */
-    for (j = -60; j <= 60; j += 12) for (i = -1; i <= 1; i += 2) { B(i * 10, HH / 2, j, 1.8, HH, 1.8, 0x5a5854, { wall: 1 }); Bg(i * 10, 6, j + 0.95 * (j % 24 ? 1 : -1), 0.3, 6, 0.06, 0x4a78c0); }
+    for (j = -60; j <= 60; j += 12) for (i = -1; i <= 1; i += 2) { if (OA) { B(i * 10, HH / 2, j, 1.8, HH, 1.8, 0x5a5854, { wall: 1, v: 0 }); OA.pilar(KS, { x: i * 10, z: j, w: 1.8, h: HH, c: 0, col: 0x66645f }); continue; } B(i * 10, HH / 2, j, 1.8, HH, 1.8, 0x5a5854, { wall: 1 }); Bg(i * 10, 6, j + 0.95 * (j % 24 ? 1 : -1), 0.3, 6, 0.06, 0x4a78c0); }
     for (j = -64; j <= 64; j += 8) { Relief(-15.2, j, 1, 0); Relief(15.2, j, 3, 0); if (dm > 0.5) { Bg(-15.5, 9, j, 0.1, 0.5, 3, 0x335a96); Bg(15.5, 9, j, 0.1, 0.5, 3, 0x335a96); } }
     /* armerías: estantes con lanzas y escudos */
     function armeria(x0, x1, z0, z1) { for (var zz = z0 + 4; zz < z1 - 2; zz += 5) { B((x0 + x1) / 2, 1.1, zz, x1 - x0 - 12, 2.2, 0.5, 0x4a3420, { tile: 2 }); for (var q = 0; q < 6; q++) B(x0 + 8 + q * 3, 1.8, zz + 0.4, 0.07, 3.4, 0.07, 0x3a2a1a, { c: 0 }); for (q = 0; q < 4; q++) Cy(x0 + 9 + q * 4, 1.0, zz - 0.4, 0.55, 0.1, 0x5a5a5e, { rx: Math.PI / 2, c: 0 }); } }
@@ -926,6 +1037,7 @@
     sec.bridgeBlock = colRect(0, -57, 5, 8, 6, 0);
     Stairs(0, -61, 9, 4, F, 0, 'z', -1, 0x74726c, 0);
     /* edificios hundidos con la cima asomando */
+    _s = 268937299;   /* estado del PRNG de la disposición original (los edificios hundidos tienen colisión: se conserva su posición exacta) */
     for (i = 0; i < 16 * dm; i++) { var bx = (rnd() < 0.5 ? -1 : 1) * (10 + rnd() * 34), bz = -40 + rnd() * 90; if (Math.abs(bx) < 8) continue; var bh = 2.4 + rnd() * 6; B(bx, bh / 2 + 0.2, bz, 5 + rnd() * 4, bh, 5 + rnd() * 4, 0x3a3a40, { tile: 4 }); if (rnd() < 0.6) Bg(bx, bh * 0.7, bz + 3.0, 1.0, 1.2, 0.1, 0x335a96); }
     /* viaductos de arcos a ambos lados + siluetas */
     Viaduct(-64, -70, 70, 17, 9); Viaduct(64, -70, 70, 17, 9);
@@ -947,6 +1059,15 @@
       for (q = 0; q < rings.length; q++) { var rr = rings[q], tt = T_ - q * 0.5; rr.visible = tt > 0 && tt < 3.2; if (rr.visible) { var sc = 2 + tt * 9; rr.scale.set(sc, sc, sc); rr.position.set(d.x, 0.65, d.z); rr.material.opacity = 0.6 * (1 - tt / 3.2); } }
       if (T_ > 3.8) { d.t = -1; dk.visible = false; rings.forEach(function (r) { r.visible = false; }); }
     });
+    if (OA) {
+      Mouth(83, -1, 12, 14, 4); Mouth(-83, 1, 12, 14, 4);
+      OA.cupula(KS, { x: 0, z: -32, y: F + 10, r: 7.5, h: 0, tambor: 3, cuerpo: false, col: 0x66646c });
+      xf(0, 0, 0, function () { OA.fachada(KS, { x: 0, z: -32, y: F, w: 14, d: 10, h: 10, col: 0x5e5c58, remate: false, piso: 4.5 }); });
+      [[-4.2, 12], [4.2, 12], [-4.2, 40], [4.2, 40]].forEach(function (q) { OA.brasero(KS, { x: q[0], z: q[1], y: F + 1.1, tipo: 'columna', h: 2.2, color: 'mixto', c: 0 }); });
+      for (i = 0; i < 6; i++) OA.brasero(KS, { x: -44 + i * 17.6, z: -10 + (i % 2) * 30, y: 24 + (i % 3) * 5, tipo: 'colgante', cadena: 14, color: 'azul', c: 0, r: 3 });
+      OA.barcaza(KS, { x: -32, z: 22, y: -0.7, ry: 0.5, L: 20, c: 0 });
+      for (i = 0; i < (det() ? 14 : 5); i++) { OA.veta(KS, { x: -73.6, z: -70 + i * 11, y: 6 + (i % 4) * 8, ryl: Math.PI / 2, w: 7, h: 9 }); OA.veta(KS, { x: 73.6, z: -66 + i * 11, y: 8 + (i % 3) * 9, ryl: -Math.PI / 2, w: 7, h: 9 }); }
+    }
     K.pt('start', 0, 82); K.pt('exit', 0, -82); K.pt('puente', 0, 50); K.pt('isla', 0, -4, F); K.pt('drakhar', 24, 20); K.pt('puenteN', 0, -56); K.pt('sq1', 3, 80); K.pt('sq2', -3, 80); K.pt('sq3', 0, 83);
   };
   W.drakEmerge = function () { var s = W.sectors.E; if (s && s.drak) { s.drak.t = 0; try { shake = Math.max(shake, 1.2); } catch (e) { } } };
@@ -962,20 +1083,27 @@
     Wall(-50, 55, 50, 55, 0, HH, 2, col, [[-6, 6, 0, 14]], { tile: 7 }); Wall(-50, -55, 50, -55, 0, HH, 2, col, [[-6, 6, 0, 14]], { tile: 7 });
     B(0, HH + 1, 0, 104, 2, 114, 0x1e1e24, { c: 0, wall: 1 });
     /* estatuas de reyes monumentales a lo largo de la nave */
-    for (j = -42; j <= 42; j += 14) for (i = -1; i <= 1; i += 2) { var sx = i * 16; B(sx, 1.5, j, 4, 3, 4, 0x55524e, { wall: 1 });
+    if (OA) {
+      Mouth(53, -1, 12, 14, 2); Mouth(-53, 1, 12, 14, 2);
+      for (j = -42; j <= 42; j += 14) for (i = -1; i <= 1; i += 2) { var kx = i * 16; B(kx, 1.5, j, 4, 3, 4, 0x55524e, { wall: 1 }); OA.estatua(KS, { x: kx, z: j, y: 3, sc: 3.4, tipo: 'rey', noPed: true, ry: -i * Math.PI / 2, c: 0, col: 0x77746e }); Bg(kx, 2.0, j + 2.05, 1.4, 0.4, 0.05, 0x4a78c0); }
+      OA.arcada(KS, { x: 48.4, z: 0, ry: -Math.PI / 2, n: 12, span: 6, pier: 1.4, h: 3, top: 8, depth: 1.2, c: 0, col: 0x6a6862 }); colRect(48.4, 0, 0.6, 48.5, 8, 0);
+      for (i = 0; i < (det() ? 18 : 6); i++) OA.veta(KS, { x: -40 + (i % 6) * 16, z: -40 + Math.floor(i / 6) * 40, y: HH - 0.05, rx: Math.PI / 2, w: 12, h: 12 });
+    }
+    for (j = -42; j <= 42; j += 14) for (i = -1; i <= 1; i += 2) { if (OA) break; var sx = i * 16; B(sx, 1.5, j, 4, 3, 4, 0x55524e, { wall: 1 });
       Cy(sx, 7, j, 1.5, 8, 0x77746e, { rt: 0.8, seg: 8, c: 0 }); B(sx, 12, j, 2.8, 1.6, 1.6, 0x77746e, { c: 0 }); B(sx, 14, j, 1.5, 1.7, 1.5, 0x8a867e, { c: 0 });
       B(sx - 0.55, 15.3, j, 0.3, 0.9, 0.3, 0xb89a58, { c: 0, jit: 0 }); B(sx + 0.55, 15.3, j, 0.3, 0.9, 0.3, 0xb89a58, { c: 0, jit: 0 }); B(sx, 15.5, j, 0.3, 1.2, 0.3, 0xb89a58, { c: 0, jit: 0 });
       B(sx - i * 1.7, 11, j, 0.6, 3, 0.6, 0x77746e, { c: 0 }); Bg(sx, 2.0, j + 2.05, 1.4, 0.4, 0.05, 0x4a78c0); }
     for (j = -48; j <= 48; j += 8) { Column(-8, j, 0.9, 20, 0x5a5854, { bands: 1 }); Column(8, j, 0.9, 20, 0x5a5854, { bands: 1 }); }
     /* sarcófagos en el flanco este */
-    for (j = -46; j <= 46; j += 8) for (i = 0; i < 2; i++) { var sx2 = 26 + i * 12; B(sx2, 0.75, j, 2.2, 1.5, 4.6, 0x6e6c68, { tile: 3 }); B(sx2, 1.7, j, 2.4, 0.4, 4.8, 0x7a7870, { c: 0 }); Bg(sx2, 1.95, j, 0.5, 0.05, 2.5, 0x335a96); }
+    for (j = -46; j <= 46; j += 8) for (i = 0; i < 2; i++) { var sx2 = 26 + i * 12; B(sx2, 0.75, j, 2.2, 1.5, 4.6, 0x6e6c68, { tile: 3 }); B(sx2, 1.7, j, 2.4, 0.4, 4.8, 0x7a7870, { c: 0 }); Bg(sx2, 1.95, j, 0.5, 0.05, 2.5, 0x335a96); if (OA) OA.veta(KS, { x: sx2, z: j, y: 1.93, rx: -Math.PI / 2, w: 1.3, h: 3.6, color: 0x46b4d2 }); }
     /* relieves de guerras en el muro este (bajorrelieves de soldados y carros) */
-    for (j = -50; j <= 50; j += 5) { B(49.3, 4.5 + (j % 3), j, 0.6, 2.5, 1.2, 0x8a867e, { c: 0 }); B(49.3, 7.5, j + 1, 0.4, 3, 0.2, 0x7a766e, { c: 0 }); }
+    if (!OA) for (j = -50; j <= 50; j += 5) { B(49.3, 4.5 + (j % 3), j, 0.6, 2.5, 1.2, 0x8a867e, { c: 0 }); B(49.3, 7.5, j + 1, 0.4, 3, 0.2, 0x7a766e, { c: 0 }); }
     /* cámara de las placas: sala al oeste con miles de placas con nombres */
     Wall(-20, -45, -20, 5, 0, 14, 1.2, col, [[-22.5, -17.5, 0, 4.6]]); Wall(-50, -45, -20, -45, 0, 14, 1.2, col); Wall(-50, 5, -20, 5, 0, 14, 1.2, col);
     B(-35, 14.6, -20, 32, 1.2, 52, 0x2a2a30, { c: 0, wall: 1 });
     var rows = Math.max(8, Math.round(18 * dm)), pw = 0.62, ph = 0.4, face;
     function placas(x1, z1, x2, z2, nx, nz, y0) {
+      if (OA) { OA.placas(KS, { x0: x1 + nx * 0.62, z0: z1 + nz * 0.62, x1: x2 + nx * 0.62, z1: z2 + nz * 0.62, nx: nx, nz: nz, y: y0, h: rows * ph, seed: Math.round(x1 + z1) }); return; }
       var L = Math.hypot(x2 - x1, z2 - z1), n = Math.floor(L / pw), ry = Math.atan2(nx, nz);
       for (var r = 0; r < rows; r++) for (var c = 0; c < n; c++) { if (rnd() < 0.02) continue; var t = (c + 0.5) / n, px = x1 + (x2 - x1) * t + nx * 0.62, pz = z1 + (z2 - z1) * t + nz * 0.62; Quad(px, y0 + r * ph, pz, pw * 0.86, ph * 0.8, 0x8a8678 + (((c + r) % 5) * 0x050505), { m: 'st', ry: ry, jit: 0.15 }); }
     }
@@ -1011,6 +1139,7 @@
     var dm = DM(), i, j, HH = 68, ROC = 0x2a2a30;
     Floor(-90, -85, 90, 85, 0x2a2a30, 'st', { tile: 6 });
     K.entryTun(sec, 16, 0x3a3a40); K.exitTun(sec, 16, 0x3a3a40);
+    if (OA) { Mouth(83, -1, 12, 16, 3); Mouth(-83, 1, 12, 16, 3); for (i = 0; i < 8; i++) OA.brasero(KS, { x: Math.cos(i * 0.785) * 56, z: Math.sin(i * 0.785) * 56, tipo: 'tripode', color: 'azul', c: 0, r: 3.4 }); for (i = 0; i < (det() ? 26 : 8); i++) { OA.veta(KS, { x: -89 + 0.6, z: -75 + i * 6, y: 10 + (i % 5) * 9, ryl: Math.PI / 2, w: 6, h: 14 }); OA.veta(KS, { x: 88.4, z: -72 + i * 6, y: 12 + (i % 4) * 10, ryl: -Math.PI / 2, w: 6, h: 14 }); } }
     Wall(-90, -85, -90, 85, 0, HH, 3, ROC, null, { tile: 10 }); Wall(90, -85, 90, 85, 0, HH, 3, ROC, null, { tile: 10 });
     Wall(-90, 85, 90, 85, 0, HH, 3, ROC, [[-6, 6, 0, 16]], { tile: 10 }); sec.exitWall = Wall(-90, -85, 90, -85, 0, HH, 3, ROC, [[-6, 6, 0, 16]], { tile: 10 });
     /* anillos concéntricos en el suelo y plataforma central */
@@ -1022,7 +1151,7 @@
     sec.heads = [];
     [[-48, -46, 1], [48, -46, -1], [-48, 46, 1], [48, 46, -1]].forEach(function (p) {
       var x = p[0], z = p[1];
-      B(x, 3, z, 12, 6, 12, 0x22222a, { wall: 1, tile: 5 }); B(x, 12, z, 8, 12, 6, 0x2c2c34, { c: 0 }); B(x, 28, z, 11, 20, 7, 0x32323a, { c: 0 });
+      B(x, 3, z, 12, 6, 12, 0x22222a, { wall: 1, tile: 5 }); if (OA) { OA.relieve(KS, { x: x, y: 20, z: z + (z < 0 ? 3.55 : -3.55), ry: z < 0 ? 0 : Math.PI, w: 5, h: 5, tile: 'emblema', marco: false, tinte: 0x9ac0ff }); OA.pedestal(KS, { x: x, z: z, y: 6, w: 12.6, h: 1.4, c: 0, col: 0x30303a }); } B(x, 12, z, 8, 12, 6, 0x2c2c34, { c: 0 }); B(x, 28, z, 11, 20, 7, 0x32323a, { c: 0 });
       B(x - 7.2, 28, z, 3, 16, 4, 0x2c2c34, { c: 0 }); B(x + 7.2, 28, z, 3, 16, 4, 0x2c2c34, { c: 0 }); Bg(x, 30, z + (z < 0 ? 3.6 : -3.6), 6, 0.5, 0.1, 0x3a6ab8);
       var hd = new TH.Group(); hd.position.set(x, 42, z); var hm = new TH.Mesh(gBoxT(), dmat(0x3a3a44)); hm.scale.set(6, 7, 6); hd.add(hm);
       var cr = new TH.Mesh(gBoxT(), dmat(0xb89a58)); cr.scale.set(6.4, 1.4, 6.4); cr.position.y = 4; hd.add(cr);
@@ -1069,6 +1198,7 @@
     K.entryTun(sec, 14, 0x3a3a40);
     Wall(-15, -125, -15, 115, 0, HH, 2, col, null, { tile: 7 }); Wall(15, -125, 15, 115, 0, HH, 2, col, null, { tile: 7 });
     B(0, HH + 1, -5, 34, 2, 250, 0x1a1a1e, { c: 0, wall: 1 });
+    if (OA) for (i = 0; i < 6; i++) { Banner(-13.4, 11, 95 - i * 40, 2.4, 6, Math.PI / 2); Banner(13.4, 11, 75 - i * 40, 2.4, 6, -Math.PI / 2); }
     sec.chain = []; var cd = dg(sec);
     for (i = 0; i < 20; i++) { var z = 110 - i * 12; Column(-11, z, 1.0, 16, 0x2c2c34, { bands: 0, c: 1 }); Column(11, z, 1.0, 16, 0x2c2c34, { bands: 0, c: 1 }); B(0, 17, z, 24, 1.4, 1.6, 0x2c2c34, { c: 0 });
       var lm = new TH.Mesh(gBoxT(), new TH.MeshBasicMaterial({ color: 0x1a2a44 })); lm.scale.set(22, 0.3, 0.5); lm.position.set(0, 16.2, z); cd.add(lm); sec.chain.push(lm); }
