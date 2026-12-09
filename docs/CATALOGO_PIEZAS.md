@@ -314,7 +314,7 @@ Registradas con `PIEZAS50.reg` al cargar el nivel XXI (ver `docs/ARQUITECTURA_MA
 
 ## Casco praguense vz.20 «Koruna» (`PRAGA_CASCO`, 2026-12)
 
-Recurso **independiente de KD** (`kd/src/kd_casco.js`, sólo necesita `THREE` r128). Modelo inspirado en el casco danés M23 (`docs/img/ref_casco_vz20_base_m23.webp`) y fiel al canon de Praga (`docs/PRAGA_EJERCITO.md` §7): acero gris `0x5a5e5a` de pintura rugosa, cúpula alta, ala ancha acampanada y continua (más ancha atrás), barbuquejo de cuero con hebilla de latón, remaches laterales, forro de cuero bajo el ala e insignia de latón con **águila de perfil de alas plegadas**, corona de cuatro puntas y ramas de tilo. Sin granate, sin alas abiertas, sin runas ni calaveras.
+Recurso **independiente de KD** (`kd/src/kd_casco.js`, sólo necesita `THREE` r128). Modelo inspirado en el casco danés M23 (`docs/img/ref_casco_vz20_base_m23.webp`) y fiel al canon de Praga (`docs/PRAGA_EJERCITO.md` §7): acero gris `0x5a5e5a` de pintura rugosa, cúpula alta, falda acampanada continua sin ala horizontal (cae ~40-45°, más larga atrás y corta al frente), barbuquejo de cuero con hebilla de latón, remaches laterales, forro de cuero bajo el ala e insignia de latón con **águila de perfil de alas plegadas**, corona de cuatro puntas y ramas de tilo. Sin granate, sin alas abiertas, sin runas ni calaveras.
 
 ```js
 const h = PRAGA_CASCO.make({ variant: 'abollado', strap: 'down', detail: 2, seed: 7, own: true });  // THREE.Group

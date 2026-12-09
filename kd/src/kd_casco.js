@@ -26,8 +26,8 @@
          own     : true = materiales PROPIOS de esta instancia (clonados; se pueden teñir sin afectar a otros).
                    Por defecto se comparten y se cachean geometrías y materiales por variante/nivel.
          lodScale: multiplica las distancias de cambio de LOD (7 m y 22 m)
-       El grupo se centra en el origen de la cabeza de mkSoldier: el borde del ala queda a y≈0.21, la cúpula
-       llega a y≈0.585 (unidades del motor; cabeza = cubo de 0.34).
+       El grupo se centra en el origen de la cabeza de mkSoldier: el borde de la falda queda a y≈0.16 (costados) y ≈0.22 (frente, a las cejas), la cúpula
+       llega a y≈0.59 (unidades del motor; cabeza = cubo de 0.34).
      PRAGA_CASCO.fit(head, opts)   -> monta el casco en `head` (el grupo `hd` de mkSoldier), quitando el casco viejo
          (los triángulos del casco viejo van fusionados con la cabeza: se filtran; opts.strip=false lo evita).
          Guarda el resultado en head.userData.casco. opts = los de make().
@@ -58,11 +58,11 @@
      [r, y] desde el vértice hacia afuera; después borde enrollado, cara inferior del ala y pared interior.
      r > 0.255 es "ala" y se escala por el factor angular (más corta al frente, más ancha atrás). */
   var KEYS = [
-    [0, .64], [.06, .635], [.115, .62], [.165, .59], [.205, .54], [.228, .47], [.241, .39], [.252, .318],   /* 0..7  cúpula (7 = arranque del ala) */
-    [.272, .282], [.305, .258], [.345, .234], [.375, .216], [.395, .204],                                   /* 8..12 cara superior del ala */
-    [.405, .197], [.402, .19],                                                                               /* 13,14 borde enrollado */
-    [.385, .19], [.35, .198], [.31, .218], [.275, .246], [.245, .268],                                      /* 15..19 cara inferior */
-    [.232, .30]                                                                                              /* 20 pared interior */
+    [0, .59], [.08, .585], [.15, .568], [.21, .53], [.255, .45], [.283, .385], [.297, .33], [.302, .295],  /* 0..7  cúpula ancha, casi vertical (7 = arranque de la falda) */
+    [.318, .268], [.345, .238], [.372, .206], [.393, .178], [.408, .158],                                   /* 8..12 falda: campana continua, ~40-45° bajo la horizontal */
+    [.417, .15], [.413, .142],                                                                               /* 13,14 borde apenas vuelto */
+    [.396, .143], [.365, .172], [.33, .215], [.3, .255], [.272, .285],                                      /* 15..19 cara inferior */
+    [.26, .31]                                                                                               /* 20 pared interior */
   ];
   var CUM = [0], i0;
   for (i0 = 1; i0 < KEYS.length; i0++) CUM.push(CUM[i0 - 1] + Math.hypot(KEYS[i0][0] - KEYS[i0 - 1][0], KEYS[i0][1] - KEYS[i0 - 1][1]));
@@ -74,10 +74,10 @@
 
   /* posición 3D de un punto del perfil en el ángulo th (0 = frente +z) */
   function place(r, y, th, out) {
-    var c = Math.cos(th), s = Math.sin(th), rd = Math.min(r, .255), e = 1 + .06 * Math.abs(c);
-    var bf = 1 - .26 * Math.max(c, 0) + .14 * Math.max(-c, 0);
-    var R = rd * e + (r - rd) * bf, wb = clamp((r - .26) / .14, 0, 1.05);
-    out.x = R * s; out.z = R * c; out.y = y + wb * (.022 * Math.max(c, 0) - .032 * Math.max(-c, 0));
+    var c = Math.cos(th), s = Math.sin(th), rd = Math.min(r, .305), e = 1 + .06 * Math.abs(c);
+    var bf = 1 - .4 * Math.max(c, 0) + .12 * Math.max(-c, 0);
+    var R = rd * e + (r - rd) * bf, wb = clamp((r - .305) / .11, 0, 1.05);
+    out.x = R * s; out.z = R * c; out.y = y + wb * (.065 * Math.max(c, 0) * Math.max(c, 0) - .025 * Math.max(-c, 0));
     return out;
   }
   function crom(p0, p1, p2, p3, t) { var t2 = t * t, t3 = t2 * t; return .5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3); }
@@ -106,13 +106,13 @@
     var pos = new Float32Array(R * (seg + 1) * 3), uv = new Float32Array(R * (seg + 1) * 2), idx = [], k = 0, ku = 0;
     for (j = 0; j < R; j++) for (i = 0; i <= seg; i++) {
       var th = i / seg * Math.PI * 2; place(rows[j].r, rows[j].y, th, tmp);
-      if (dent && rows[j].r <= .27) {
+      if (dent && rows[j].r <= .31) {
         for (var d = 0; d < DENTS.length; d++) {
           var D = DENTS[d], dth = Math.atan2(Math.sin(th - D[0]), Math.cos(th - D[0])), dy = tmp.y - D[1], dd = (dth * .25) * (dth * .25) + dy * dy, f = D[2] * Math.exp(-dd / (D[3] * D[3]));
           if (f > 1e-5) { var vx = -tmp.x, vy = .3 - tmp.y, vz = -tmp.z, l = Math.hypot(vx, vy, vz) || 1; tmp.x += vx / l * f; tmp.y += vy / l * f; tmp.z += vz / l * f; }
         }
       }
-      if (dent && rows[j].r > .3) { var ec = Math.atan2(Math.sin(th + 2.45), Math.cos(th + 2.45)); tmp.y -= .022 * Math.exp(-ec * ec / .09) * clamp((rows[j].r - .3) / .1, 0, 1); }
+      if (dent && rows[j].r > .34) { var ec = Math.atan2(Math.sin(th + 2.45), Math.cos(th + 2.45)); tmp.y -= .022 * Math.exp(-ec * ec / .09) * clamp((rows[j].r - .34) / .07, 0, 1); }
       pos[k++] = tmp.x; pos[k++] = tmp.y; pos[k++] = tmp.z; uv[ku++] = i / seg; uv[ku++] = 1 - rows[j].v;
     }
     for (j = 0; j < R - 1; j++) for (i = 0; i < seg; i++) {
@@ -156,7 +156,7 @@
   function mat(x, y, z, rx, ry, rz, s) { _E.set(rx || 0, ry || 0, rz || 0, 'XYZ'); _Q.setFromEuler(_E); _P.set(x || 0, y || 0, z || 0); _S.set(s || 1, s || 1, s || 1); return new T.Matrix4().compose(_P, _Q, _S); }
 
   /* ------------------------------------------------------------------ insignia de latón */
-  var BRASS = 0xb08a30, BRASS_HI = 0xc9a444, BRASS_LO = 0x8a6a22, GILD = 0xd0ac3a;
+  var BRASS = 0x86692a, BRASS_HI = 0x9c803a, BRASS_LO = 0x3e3016, GILD = 0xa8883c;   /* latón viejo apagado; BRASS_LO = suciedad en los huecos */
   /* águila de perfil con las alas plegadas, mira a la izquierda (mm; la escala se aplica al armar) */
   var EAGLE = [[-8, 31], [-2, 31], [2, 27], [6, 21], [10, 13], [15, 4], [20, -8], [26, -24], [24, -32], [15, -27], [9, -20], [5, -27], [3, -32], [-6, -32], [-8, -27], [-10, -20], [-14, -12], [-17, -3], [-16, 5], [-12, 11], [-13, 15], [-18, 17], [-21, 15], [-22.5, 12.5], [-24, 18], [-19, 24], [-13, 29]];
   var WING = [[-10, 12], [0, 15], [8, 9], [15, -2], [22, -18], [20, -27], [12, -18], [6, -8], [-4, 0], [-12, 4]];
@@ -178,7 +178,7 @@
   /* arma la insignia en su plano local (x derecha, y arriba, z hacia afuera) dentro del acumulador `A` con la matriz `M`.
      style: {fine, lod} */
   function buildInsignia(A, M0, style) {
-    var fine = !!style.fine, sc = fine ? .86 : 1, lod = style.lod, hi = lod === 'hi', col = fine ? GILD : BRASS, col2 = fine ? BRASS_HI : BRASS_HI, bend = 2.0, k, s;
+    var fine = !!style.fine, sc = (fine ? .86 : 1) * .88, lod = style.lod, hi = lod === 'hi', col = fine ? GILD : BRASS, col2 = fine ? BRASS_HI : BRASS_HI, bend = 2.0, k, s;
     function put(g, hex, z, x, y, rz, k) { A.add(g, hex, new T.Matrix4().multiplyMatrices(M0, mat(x || 0, y || 0, z || 0, 0, 0, rz || 0, k || 1)), bend); }
     if (lod === 'lo') { put(flat(shieldShape(sc), 1), col, .002); return; }
     /* escudo (placa + campo hundido) */
@@ -193,11 +193,11 @@
     /* corona de cuatro puntas sobre el escudo */
     var cy = .0515 * sc;
     if (hi) {
-      put(ext(crownShape(), .004, 1), fine ? GILD : BRASS_HI, 0, 0, cy, 0, sc);
+      put(ext(crownShape(), .004, 1), fine ? GILD : BRASS_HI, 0, 0, cy, 0, sc * .72);
       var xs = [-.0195, -.0065, .0065, .0195], hs = [.021, .027, .027, .021];
-      for (k = 0; k < 4; k++) A.add(new T.OctahedronGeometry(.0032 * sc, 0), BRASS_HI, new T.Matrix4().multiplyMatrices(M0, mat(xs[k] * sc, cy + (hs[k] + .003) * sc, .002)), bend);
-      A.add(new T.BoxGeometry(.058 * sc, .005 * sc, .005), BRASS_LO, new T.Matrix4().multiplyMatrices(M0, mat(0, cy - .0015 * sc, .002)), bend);
-    } else put(flat(crownShape(), 1), fine ? GILD : BRASS_HI, .003, 0, cy, 0, sc);
+      for (k = 0; k < 4; k++) A.add(new T.OctahedronGeometry(.0024 * sc, 0), BRASS_HI, new T.Matrix4().multiplyMatrices(M0, mat(xs[k] * sc * .72, cy + (hs[k] * .72 + .002) * sc, .002)), bend);
+      A.add(new T.BoxGeometry(.042 * sc, .004 * sc, .005), BRASS_LO, new T.Matrix4().multiplyMatrices(M0, mat(0, cy - .001 * sc, .002)), bend);
+    } else put(flat(crownShape(), 1), fine ? GILD : BRASS_HI, .003, 0, cy, 0, sc * .72);
     /* ramas de tilo (hojas en arco abierto por arriba) */
     var nL = lod === 'mid' ? 4 : 8, step = lod === 'mid' ? 30 : 15, R = .056 * sc, cyb = -.004 * sc;
     for (s = -1; s <= 1; s += 2) for (k = 0; k < nL; k++) {
@@ -212,7 +212,7 @@
     if (hi) A.add(new T.BoxGeometry(.012 * sc, .007 * sc, .004), BRASS_LO, new T.Matrix4().multiplyMatrices(M0, mat(0, (cyb - R - .004) * sc, .001)), bend);   /* moño de las ramas */
   }
   function insigniaMatrix(off) {
-    var cy = .392, r = domeR(cy), slope = (domeR(cy + .02) - domeR(cy - .02)) / .04, a = Math.atan(-slope);
+    var cy = .418, r = domeR(cy), slope = (domeR(cy + .02) - domeR(cy - .02)) / .04, a = Math.atan(-slope);
     return mat(0, cy, r * 1.06 + (off || 0) - .0025, -a, 0, 0);
   }
 
@@ -237,20 +237,20 @@
     if (lod === 'lo') return;
     /* remaches laterales de la cúpula (hebillas del barbuquejo) */
     for (s = -1; s <= 1; s += 2) {
-      var rp = surf(s * Math.PI / 2, .3, .001 + off);
+      var rp = surf(s * Math.PI / 2, .312, .001 + off);
       Abrass.add(new T.CylinderGeometry(.0125, .0125, .009, hi ? 8 : 5, 1), BRASS_HI, mat(rp.x + s * .003, rp.y, rp.z, 0, 0, Math.PI / 2));
-      if (hi) Abrass.add(new T.TorusGeometry(.011, .0028, 4, 8), BRASS, mat(s * (.251 + off), .262, -.01, 0, Math.PI / 2, 0));   /* anilla bajo el ala */
+      if (hi) Abrass.add(new T.TorusGeometry(.011, .0028, 4, 8), BRASS, mat(s * (.272 + off), .258, .045, 0, Math.PI / 2, 0));   /* anilla bajo el ala */
     }
     /* forro de cuero bajo el ala */
-    var lp = [new T.Vector2(.238, .205), new T.Vector2(.234, .222), new T.Vector2(.233, .27)], lg = new T.LatheGeometry(lp, hi ? 28 : 14); lg.scale(1, 1, 1.06);
+    var lp = [new T.Vector2(.268, .22), new T.Vector2(.264, .24), new T.Vector2(.262, .295)], lg = new T.LatheGeometry(lp, hi ? 28 : 14); lg.scale(1, 1, 1.06);
     Asoft.add(lg, TAN, new T.Matrix4());
-    var lg2 = new T.LatheGeometry([new T.Vector2(.2385, .207), new T.Vector2(.2395, .199)], hi ? 28 : 14); lg2.scale(1, 1, 1.06); Asoft.add(lg2, LEATHER_D, new T.Matrix4());   /* canto cosido */
+    var lg2 = new T.LatheGeometry([new T.Vector2(.2685, .222), new T.Vector2(.2695, .214)], hi ? 28 : 14); lg2.scale(1, 1, 1.06); Asoft.add(lg2, LEATHER_D, new T.Matrix4());   /* canto cosido */
     /* barbuquejo */
     var w = vk.fine ? .024 : .03, th = .006, col = vk.fine ? LEATHER_D : LEATHER;
     for (s = -1; s <= 1; s += 2) {
       var hint = new T.Vector3(s, 0, 0), pts;
       if (strap === 'up') {
-        pts = [rp0(s), surf(s * 1.85, .338, .0075 + off), surf(s * 2.2, .35, .0075 + off), surf(s * 2.55, .362, .0075 + off), surf(s * 2.9, .37, .0075 + off), surf(s * 3.14159, .372, .0075 + off)];
+        pts = [rp0(s), surf(s * 1.85, .345, .0075 + off), surf(s * 2.2, .35, .0075 + off), surf(s * 2.55, .362, .0075 + off), surf(s * 2.9, .37, .0075 + off), surf(s * 3.14159, .372, .0075 + off)];
         for (k = 0; k < pts.length - 1; k++) {
           var hh = new T.Vector3(pts[k].x, pts[k].y - .25, pts[k].z).normalize();
           ribbon(Asoft, pts[k], pts[k + 1], w, th, col, hh);
@@ -259,19 +259,19 @@
         continue;
       }
       if (strap === 'hang') {
-        pts = [new T.Vector3(s * .238, .255, -.01), new T.Vector3(s * .252, .16, -.012), new T.Vector3(s * .26, .06, .0), new T.Vector3(s * .252, -.03, .01)];
+        pts = [new T.Vector3(s * .272, .256, .045), new T.Vector3(s * .31, .17, .05), new T.Vector3(s * .33, .07, .055), new T.Vector3(s * .32, -.03, .06)];
       } else {
-        pts = [new T.Vector3(s * .238, .255, -.01), new T.Vector3(s * .192, .18, .066), new T.Vector3(s * .183, .07, .105), new T.Vector3(s * .14, -.022, .148), new T.Vector3(s * .06, -.028, .192), new T.Vector3(0, -.03, .196)];
+        pts = [new T.Vector3(s * .272, .256, .045), new T.Vector3(s * .205, .15, .072), new T.Vector3(s * .185, .06, .105), new T.Vector3(s * .14, -.022, .148), new T.Vector3(s * .06, -.028, .192), new T.Vector3(0, -.03, .196)];
       }
       var use = mid ? [0, 1, 3, pts.length - 1].filter(function (v, i, a) { return v < pts.length && a.indexOf(v) === i; }) : ALL(pts.length);
       for (k = 0; k < use.length - 1; k++) ribbon(Asoft, pts[use[k]], pts[use[k + 1]], w, th, col, hint);
       if (strap !== 'hang' && s > 0) { var bp = pts[3].clone().lerp(pts[4], .5); buckle(Abrass, bp, new T.Vector3(.2, -1, .3), pts[4].clone().sub(pts[3]), hi); }
       if (strap === 'hang' && s > 0) buckle(Abrass, pts[2].clone().lerp(pts[3], .5), hint, pts[3].clone().sub(pts[2]), hi);
     }
-    function rp0(s) { return surf(s * Math.PI / 2, .3, .004 + off); }
+    function rp0(s) { return surf(s * Math.PI / 2, .312, .004 + off); }
     /* funda de tela: cordón elástico y ramitas de camuflaje */
     if (vk.funda) {
-      var tg = new T.TorusGeometry(.262, .0065, 4, hi ? 30 : 14); tg.rotateX(Math.PI / 2); tg.scale(1, 1, 1.07); Asoft.add(tg, 0x3a2a1a, mat(0, .292, 0));
+      var tg = new T.TorusGeometry(.305, .0065, 4, hi ? 30 : 14); tg.rotateX(Math.PI / 2); tg.scale(1, 1, 1.07); Asoft.add(tg, 0x3a2a1a, mat(0, .3, 0));
       var rr = rng(77);
       for (k = 0; k < (hi ? 7 : 3); k++) {
         var th2 = (k / 7 + .08 * rr()) * Math.PI * 2 + .6, p = surf(th2, .3, .012);
@@ -304,7 +304,7 @@
     var cx = cv.getContext('2d'), nx = cn.getContext('2d'), rx = cr.getContext('2d'), r = rng(cfg.seed), S = cfg.seed;
     var nA = mkNoise(S + 1, 5), nB = mkNoise(S + 2, 14), nC = mkNoise(S + 3, 36), nD = mkNoise(S + 4, 90), nW = mkNoise(S + 5, 11), nR = mkNoise(S + 6, 8);
     var img = cx.createImageData(N, N), H = new Float32Array(N * N), RG = new Float32Array(N * N), x, y, i;
-    var BASE = [.255, .27, .26], STEEL = [.40, .42, .42], RUST = [.42, .26, .15], YEL = [.78, .63, .19];
+    var BASE = [.17, .185, .18], STEEL = [.30, .32, .32], RUST = [.42, .26, .15], YEL = [.78, .63, .19];
     for (y = 0; y < N; y++) for (x = 0; x < N; x++) {
       var u = (x + .5) / N, v = (y + .5) / N,   /* v = parámetro del perfil: 0 vértice -> 1 pared interior (uv.v = 1 - v) */
          a = nA(u, v), b = nB(u, v), c = nC(u, v), d = nD(u, v), fine = r() - .5;
@@ -314,15 +314,15 @@
       if (under) { col[0] *= .8; col[1] *= .82; col[2] *= .74; }
       if (inner) { col[0] *= .55; col[1] *= .55; col[2] *= .5; }
       var dist = Math.abs(v - ANCH.edge), edgeK = Math.pow(clamp(1 - dist / .085, 0, 1), 1.4);
-      var val = edgeK * cfg.wear * 1.7 + (nW(u, v) - .5) * .85 * (.2 + .8 * edgeK) + (c - .5) * .3 * (.3 + .7 * edgeK) + (d > .84 ? cfg.wear * .5 : 0) - .1;
+      var val = edgeK * cfg.wear * 1.05 + (nW(u, v) - .5) * .85 * (.2 + .8 * edgeK) + (c - .5) * .3 * (.3 + .7 * edgeK) + (d > .84 ? cfg.wear * .5 : 0) - .1;
       var worn = sstep(.42, .58, val + .08), rv = sstep(.3, .85, nR(u, v) * 1.2), rust = rv * (worn * .85 + .12) * cfg.rust * (under ? 1.2 : 1);
-      var rough = .88 + (c - .5) * .12 + (under ? .05 : 0);
-      if (worn > 0) { var sk = .86 + .3 * c; col[0] += (STEEL[0] * sk - col[0]) * worn; col[1] += (STEEL[1] * sk - col[1]) * worn; col[2] += (STEEL[2] * sk - col[2]) * worn; rough -= .3 * worn; }
+      var rough = .74 + (c - .5) * .12 + (under ? .05 : 0);
+      if (worn > 0) { var sk = .86 + .3 * c; col[0] += (STEEL[0] * sk - col[0]) * worn; col[1] += (STEEL[1] * sk - col[1]) * worn; col[2] += (STEEL[2] * sk - col[2]) * worn; rough -= .18 * worn; }
       if (rust > 0) { var rk = .8 + .4 * d; col[0] += (RUST[0] * rk - col[0]) * rust; col[1] += (RUST[1] * rk - col[1]) * rust; col[2] += (RUST[2] * rk - col[2]) * rust; rough += .1 * rust; }
       if (cfg.stripe && Math.abs(v - ANCH.stripe) < .0075 && !inner) {
         var py = .9 + .2 * c, sp = 1 - worn * .7; col[0] += (YEL[0] * py - col[0]) * sp; col[1] += (YEL[1] * py - col[1]) * sp; col[2] += (YEL[2] * py - col[2]) * sp; rough = .78;
       }
-      var o = (y * N + x) * 4; img.data[o] = clamp(col[0], 0, 1) * 255; img.data[o + 1] = clamp(col[1], 0, 1) * 255; img.data[o + 2] = clamp(col[2], 0, 1) * 255; img.data[o + 3] = 255; RG[y * N + x] = clamp(rough, .78, 1);
+      var o = (y * N + x) * 4; img.data[o] = clamp(col[0], 0, 1) * 255; img.data[o + 1] = clamp(col[1], 0, 1) * 255; img.data[o + 2] = clamp(col[2], 0, 1) * 255; img.data[o + 3] = 255; RG[y * N + x] = clamp(rough, .58, 1);
     }
     /* marcas: rayones, gubias, golpes (se estampan en altura y en color) */
     var lines = [], nL = cfg.scratch;
@@ -377,7 +377,7 @@
   }
   function trimMats(rich) {
     var k = rich ? 'T:R' : 'T:L'; if (C.mat[k]) return C.mat[k];
-    var brass = rich ? new T.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .4, emissive: 0x0e0902 }) : new T.MeshLambertMaterial({ vertexColors: true, emissive: 0x0e0902 });
+    var brass = rich ? new T.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .4, emissive: 0x060401 }) : new T.MeshLambertMaterial({ vertexColors: true, emissive: 0x060401 });
     var soft = rich ? new T.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: 0 }) : new T.MeshLambertMaterial({ vertexColors: true });
     return (C.mat[k] = { brass: brass, soft: soft });
   }
