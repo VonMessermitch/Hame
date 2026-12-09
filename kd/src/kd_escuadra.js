@@ -298,21 +298,40 @@
     idle: function (s, t) { return { AR: -.9, ER: -.8, AL: -1.0, EL: -.9, ALY: -.45, ARY: .1, HY: bob(t, .6, .35) + (s.look || 0), BY: .8 + bob(t, 1.4, .006) }; },
     relax: function (s, t) { return { AR: .06 + bob(t, .9, .03), AL: .06, ER: -.2, EL: -.2, HY: bob(t, .4, .5) + (s.look || 0), BY: .8 + bob(t, 1.2, .008) }; },
     tired: function (s, t) { return { BX: .5 + bob(t, 1.6, .03), HX: .3, AR: -.7, AL: -.7, ER: -.4, EL: -.4, L1: -.3, L2: -.3, K1: .5, K2: .5, BY: .74, HY: bob(t, .5, .2) }; },
+    /* paso de patrulla del motor (gwalk de v32_golfo): fusil terciado al pecho, codos cerrados, la cabeza barre */
     walk: function (s, t) {
-      var sp = s.v || 3, ph = t * (sp > 3 ? 10 : 7.5) * (s.fatiga > .7 ? .85 : 1), a = sp > 3 ? .65 : .5, sn = Math.sin(ph);
-      return { L1: sn * a, L2: -sn * a, K1: Math.max(0, Math.sin(ph + 1.4)) * a * 1.3, K2: Math.max(0, Math.sin(ph + 4.54)) * a * 1.3, AR: -.9 + sn * .05, ER: -.8, AL: -1.0, EL: -.9, ALY: -.45, BY: .8 + Math.abs(Math.cos(ph)) * .035, BX: s.fatiga > .7 ? .22 : .05, HY: s.look || 0 };
+      var sp = s.v || 3, ph = t * (sp > 3 ? 9 : 8) * (s.fatiga > .7 ? .85 : 1), a = sp > 3 ? .55 : .5, sn = Math.sin(ph);
+      return { L1: sn * a, L2: -sn * a, K1: Math.max(0, Math.sin(ph + 1.4)) * a * 1.4, K2: Math.max(0, Math.sin(ph + 4.5)) * a * 1.4, AR: -.55 + sn * .04, ER: -1.25, AL: -.85, EL: -1.1, ALY: -.2, BY: .8 + Math.abs(Math.cos(ph)) * .03, BX: s.fatiga > .7 ? .22 : .06, HY: (s.look || 0) + Math.sin(t * .7 + (s.ph || 0)) * .3 };
     },
+    /* carrera: zancada larga con el fusil en porte (brazos de gcrun) */
     run: function (s, t) {
-      var ph = t * 12.5, sn = Math.sin(ph), a = .9;
-      return { L1: sn * a, L2: -sn * a, K1: Math.max(0, Math.sin(ph + 1.3)) * a * 1.6, K2: Math.max(0, Math.sin(ph + 4.44)) * a * 1.6, AR: -.9, ER: -.9, AL: -1.0, EL: -1.0, ALY: -.45, BY: .8 + Math.abs(Math.cos(ph)) * .06, BX: .3 };
+      var ph = t * 12, sn = Math.sin(ph), a = .85;
+      return { L1: sn * a, L2: -sn * a, K1: Math.max(0, Math.sin(ph + 1.3)) * a * 1.6, K2: Math.max(0, Math.sin(ph + 4.44)) * a * 1.6, AR: -.95, ER: -1.25, AL: -1.15, EL: -1.05, ALY: -.3, BY: .8 + Math.abs(Math.cos(ph)) * .05, BX: .3, HX: -.15 };
     },
+    /* avance bajo fuego (gcrun del Golfo): agachado, rodillas flexionadas, fusil listo y cabeza baja */
+    advance: function (s, t) {
+      var ph = t * 11.5, a = (s.v || 0) > .4 ? .55 : 0;
+      return { L1: -.6 + Math.sin(ph) * a, L2: -.6 - Math.sin(ph) * a, K1: .95 + Math.max(0, Math.sin(ph + 1.4)) * .6, K2: .95 + Math.max(0, Math.sin(ph + 4.5)) * .6, BY: .62, BX: .45, AR: -.95, ER: -1.25, AL: -1.15, EL: -1.05, ALY: -.3, HX: -.3 };
+    },
+    /* avanzar apuntando (gpeek + paso corto): el torso queda en puntería y las piernas caminan */
+    advAim: function (s, t) {
+      var g = s.recoil || 0, ph = t * 8, a = .32, sn = Math.sin(ph);
+      return { L1: -.18 + sn * a, L2: .12 - sn * a, K1: .28 + Math.max(0, Math.sin(ph + 1.4)) * .5, K2: .12 + Math.max(0, Math.sin(ph + 4.5)) * .5, BY: .77, BX: .16 - g * .14, AR: -1.42 - g * .12, ER: -.12, ARY: -.12, AL: -1.32, ALY: -.55, EL: -.22, HX: -.04 - g * .05, HY: -.05 };
+    },
+    /* recarga agachado (greload): la mano derecha mete el peine a golpes */
+    reload: function (s, t) { return { L1: -1.2, L2: -.35, K1: 1.5, K2: 1.7, BY: .45, AR: -.85 + Math.max(0, Math.sin(t * 6.5)) * .4, ER: -1.55, AL: -1.05, EL: -1.0, ALY: -.3, BX: .24, HX: .45 }; },
+    reloadW: function (s, t) { var sp = s.v || 3, ph = t * 8, sn = Math.sin(ph); return { L1: sn * .45, L2: -sn * .45, K1: Math.max(0, Math.sin(ph + 1.4)) * .6, K2: Math.max(0, Math.sin(ph + 4.5)) * .6, AR: -.85 + Math.max(0, Math.sin(t * 6.5)) * .4, ER: -1.55, AL: -1.05, EL: -1.0, ALY: -.3, BX: .2, HX: .4 }; },
+    /* impacto (ghit): sacudida hacia atrás y hacia el lado del golpe */
+    hit: function (s, t) { var h = s.ghs || 1; return { AR: -.45, AL: .3, ER: -.7, EL: -.4, ARY: .3, BX: -.34, HX: -.38, HY: h * .3, L1: .2, K1: .35, L2: -.15, K2: .2, BY: .72 }; },
+    /* desplome (gdie) antes de quedar tendido */
+    collapse: function (s, t) { return { AR: -2.3, AL: -1.9, ARY: .55, ALY: -.5, ER: -.3, EL: -.45, L1: -.35, K1: .9, L2: .25, K2: .5, BY: .56, HX: -.45, BX: -.2 }; },
     sneak: function (s, t) {
       var ph = t * 6, sn = Math.sin(ph);
       return { L1: -.55 + sn * .4, L2: -.55 - sn * .4, K1: .95 + Math.max(0, sn) * .5, K2: .95 + Math.max(0, -sn) * .5, AR: -.95, ER: -.8, AL: -1.05, EL: -.9, ALY: -.45, BY: .64, BX: .38, HX: -.15, HY: s.look || 0 };
     },
     /* puntería: las mismas poses que la infantería del motor (gsaim / gcaim de v32_golfo) con retroceso grc y el ciclo del
        cerrojo (la mano derecha sube a la maneta, tira y empuja) entre disparo y disparo */
-    aim: function (s, t) { var g = s.recoil || 0, bo = boltK(s); return { AR: -1.45 - g * .12 + bo * .35, ER: -.1 - bo * .55, ARY: -.12 + bo * .35, AL: -1.35, ALY: -.55, EL: -.2, BX: -g * .1, HX: -.02, HY: -.06, L1: -.25, L2: .2, K1: .3, K2: .15, BY: .76 }; },
+    aim: function (s, t) { var g = s.recoil || 0, bo = boltK(s); return { AR: -1.45 - g * .12 + bo * .35, ER: -.1 - bo * .55, ARY: -.12 + bo * .35, AL: -1.35, ALY: -.55, EL: -.2, BX: -g * .1, HX: -.02 - g * .08, HY: -.06, L1: -.25, L2: .2, K1: .3, K2: .15, BY: .76 }; },
     crouchAim: function (s, t) { var g = s.recoil || 0, bo = boltK(s); return { L1: -1.2, L2: -.35, K1: 1.5, K2: 1.7, BY: .45, AR: -1.42 - g * .12 + bo * .35, ER: -.15 - bo * .55, ARY: -.1 + bo * .35, AL: -1.35, ALY: -.55, EL: -.2, BX: .05 - g * .1, HY: -.08 }; },
     butt: function (s, t) { var q = s.actK, w = q < .4 ? q / .4 : 1, th = q >= .4 && q < .7 ? 1 : 0;
       return { AR: -1.0 - w * .9 + th * 1.1, ER: -1.4 + th * 1.0, ARY: .3, AL: -1.6 + th * .6, EL: -1.2 + th * .7, ALY: -.3, BX: -.1 * w + th * .35, L1: .45 * th, L2: -.35 * th, K2: .2, BY: .78 }; },
@@ -333,7 +352,7 @@
     listen: function (s, t) { return { AR: -.9, ER: -.8, AL: -2.5, EL: -2.3, ALY: -.2, ARY: .1, HY: .5 + bob(t, .3, .3), HX: -.1, BX: .12 }; },
     examine: function (s, t) { return { Y: -.2, L1: -.9, L2: -.3, K1: 1.2, K2: .5, BX: .45, AR: -1.2, AL: -1.1, ER: -.5, EL: -.5, HX: .35, HY: bob(t, .9, .35) }; },
     throwG: function (s, t) { var q = s.actK, th = q > .4; return { AR: th ? -2.0 : -2.9, ER: th ? -.3 : -1.4, AL: -.9, EL: -.8, BX: th ? .3 : -.2, L1: th ? .5 : -.2, L2: th ? -.4 : .2 }; },
-    lie: function (s, t) { return { RX: -1.5708, Y: .14, AR: .15, AL: .15, ER: -.2, EL: -.25, HY: .3, BY: .8 }; },
+    lie: function (s, t) { return { RX: -1.5708, Y: .14, AR: -2.7, AL: -.35, ARY: .6, ALY: -.2, ER: -.2, EL: -.7, L1: -.12, K1: .3, L2: .1, K2: .18, HX: -.15, HY: .3, BY: .8 }; },
     pinned: function (s, t) { return { RX: -1.45, Y: .14, AR: -2.6 + bob(t, 5, .2), AL: .2, ER: -.4, EL: -.3, HY: bob(t, 2, .3), L1: .2 * bob(t, 4, 1), BY: .8 }; },
     rise: function (s, t) { return { Y: -.4, L1: -1.2, L2: -.5, K1: 1.8, K2: .9, BX: .7, AR: -.4, AL: .3, ER: -.3, EL: -.3 }; },
     revive: function (s, t) { var w = bob(t, 3, .15); return { Y: -.38, L1: -1.5, K1: 1.55, L2: .15, K2: 1.6, AR: -1.0 + w, AL: -1.1, ER: -.6, EL: -.5, BX: .55, HX: .3 }; },
@@ -425,7 +444,7 @@
   SQ.hurt = function (s, d, from) {
     if (typeof s === 'string') s = get(s); if (!s || s.hp <= 0 || s.estado === 'atrapado') return;
     s.hp -= d * U.dk([.6, 1, 1.25]); s.moral = Math.max(0, s.moral - d / 240); if (s.hp < s.hpMax * .5) s.herido = true;
-    s.hit = .25; U.burst(s.x, s.y + 1.2, s.z, 0xb02020, 3, .3, 2);
+    s.hit = .3; s.ghs = R() < .5 ? -1 : 1; U.burst(s.x, s.y + 1.2, s.z, 0xb02020, 3, .3, 2);
     if (s.hp <= 0) { s.hp = 0; s.estado = 'caido'; s.act = null; s.task = null; s.down = 0; if (s.id === 'vetr' && R() < .45 && s.arma !== 'pistola Praga vz.20') SQ.dropWeapon('vetr'); say(s.id, '¡Estoy... herido! ¡Teniente...!', true); emit('squad:down', { id: s.id, soldier: s, muerto: false }); }
     else if (R() < .25) say(s.id, ['¡Me dieron!', '¡Maldita sea!', '¡Cuidado, vienen por aquí!'][(R() * 3) | 0]);
   };
@@ -751,11 +770,15 @@
   /* ------------------------------------------------------------------ animación */
   function chooseAnim(s) {
     var st = s.estado, v = s.v;
-    if (st === 'caido') return 'lie'; if (st === 'atrapado') return 'pinned';
+    if (st === 'caido') return (s.dieT || 0) < .55 ? 'collapse' : 'lie'; if (st === 'atrapado') return 'pinned';
     if (s.act === 'stab') return 'stab'; if (s.act === 'shove') return 'shove'; if (s.act === 'butt') return 'butt'; if (s.act === 'throw') return 'throwG';
     if (st === 'tarea' && s.task && s.task.started && !s.task.pause) return s.task.kind === 'mecanismo' ? 'crank' : 'kneelWork';
     if (st === 'revivir' && s.pose === 'revive') return 'revive';
+    if (s.hit > 0) return 'hit';
+    if (s.reloadT > 0 && !s.act) return v > 1.2 ? 'reloadW' : 'reload';
     if (s.engaged && s.tgt && !s.act && v < 1.4) { return (s.id === 'vetr' || s.fatiga > .55 || SQ.silencio) ? 'crouchAim' : 'aim'; }
+    if (s.engaged && s.tgt && !s.act && v <= 4.2) return 'advAim';
+    if (s.engaged && v > 4.2) return 'advance';
     if (st === 'aislado') return 'idle';
     if (s.pose === 'aimdoor') return 'aim';
     if (s.pose && v < 1) { var p = s.pose; if (PZ[p]) return p; }
@@ -765,14 +788,33 @@
     if (s.chatting) return s.chatting;
     return pv < .25 && s.estado === 'seguir' && !s.engaged ? 'relax' : 'idle';
   }
+  /* gestos de mando del sargento (squadAnim21 de Varesk XXI): señala al contacto, «¡adelante!» al correr y
+     puño en alto al frenar; solo el brazo izquierdo, el derecho sigue con el fusil */
+  function gestures(s, p, dt) {
+    if (s.id !== 'keller' || s.estado === 'caido' || s.estado === 'atrapado' || s.act) { s.gk = ''; s.gt = 0; return null; }
+    var eng = !!(s.engaged && s.tgt), run = p === 'run' || p === 'advance';
+    s.runT = run ? (s.runT || 0) + dt : 0;
+    if (eng && !s.gEng && s.gk !== 'point') { s.gk = 'point'; s.gt = 1.4; }
+    if (s.gRun && !run && !eng && s.gk === '' && p !== 'walk') { s.gk = 'halt'; s.gt = 1.3; }
+    s.gc = (s.gc === undefined ? 6 : s.gc) - dt;
+    if (run && s.runT > 1 && !eng && s.gc <= 0 && s.gk === '') { s.gk = 'wave'; s.gt = 1.6; s.gc = 8 + R() * 6; }
+    s.gEng = eng; if (run && s.runT > 1.2) s.gRun = true; else if (!run && p !== 'walk') s.gRun = false;
+    if (!(s.gk && s.gt > 0)) { s.gk = ''; return null; }
+    if (p === 'reload' || p === 'reloadW' || p === 'hit' || p === 'collapse') { s.gt -= dt; return null; }
+    s.gt -= dt; var D = s.gk === 'wave' ? 1.6 : s.gk === 'halt' ? 1.3 : 1.4, q = 1 - Math.max(0, s.gt) / D;
+    if (s.gk === 'wave') return { AL: -2.7 + Math.max(0, Math.sin(q * Math.PI * 2.5)) * 1.3, EL: -.25, ALY: -.15, HY: -.5 };
+    if (s.gk === 'halt') return { AL: -2.95, EL: -1.55, ALY: -.35 };
+    return { AL: -1.6, EL: 0, ALY: -.25 };
+  }
   function animate(s, dt) {
-    s.t += dt; var p = chooseAnim(s), o = PZ[p](s, s.t);
-    if (s.hit > 0) { s.hit -= dt; o = Object.assign({}, o, { BX: (o.BX || 0) + .35 }); }
-    if (s.recoil && p !== 'aim' && p !== 'crouchAim') { o = Object.assign({}, o, { BX: (o.BX || 0) - .1 * s.recoil, AR: (o.AR || 0) - .12 * s.recoil }); }
-    U.applyPose(s.g, s.u, o, Math.min(1, dt * (p === 'stab' || p === 'shove' || p === 'butt' ? 18 : 9)), s);
-    s.g.position.set(s.x, s.y + (s.yo || 0) * 0 + (p === 'lie' || p === 'pinned' ? .2 : 0) + ((s.yo || 0) < 0 ? 0 : 0), s.z); s.g.rotation.y = s.yaw;
-    /* al agacharse la pelvis baja: el modelo se ancla al suelo con Y */
-    s.g.position.y += (s.yo || 0) * s.sc * .0;
+    s.t += dt; if (s.estado === 'caido') s.dieT = (s.dieT || 0) + dt; else s.dieT = 0;
+    var p = chooseAnim(s), o = PZ[p](s, s.t);
+    if (s.hit > 0) s.hit -= dt;
+    if (s.recoil && p !== 'aim' && p !== 'crouchAim' && p !== 'advAim') { o = Object.assign({}, o, { BX: (o.BX || 0) - .1 * s.recoil, AR: (o.AR || 0) - .12 * s.recoil, HX: (o.HX || 0) - .06 * s.recoil }); }
+    var gs = gestures(s, p, dt); if (gs) o = Object.assign({}, o, gs);
+    var bk = p === 'stab' || p === 'shove' || p === 'butt' ? 18 : p === 'hit' || p === 'collapse' ? 14 : p === 'aim' || p === 'crouchAim' || p === 'advAim' ? 10 : 7;
+    U.applyPose(s.g, s.u, o, Math.min(1, dt * bk), s);
+    s.g.position.set(s.x, s.y + (p === 'lie' || p === 'pinned' ? .2 : 0), s.z); s.g.rotation.y = s.yaw;
     s.pose2 = p;
     if (s.lookT -= dt, s.lookT <= 0) { s.lookT = 1.5 + R() * 3; s.look = (R() - .5) * .9; }
   }
