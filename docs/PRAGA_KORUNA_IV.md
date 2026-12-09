@@ -133,6 +133,29 @@ Antes de que existieran Eisenmark, Praga, Volskaya o Zheng-Hua, el interior de l
 - El **águila de alas abiertas** del encabezado no se usa: el emblema de Praga es el águila de perfil con las alas plegadas [canon, `PRAGA_EJERCITO.md` §7].
 - La silueta del lago es una **barcaza antigua de Orun** semihundida, no un submarino.
 
+### 1.5 Plano de Kor-Draun (usuario)
+
+![Plano de Kor-Draun](img/koruna_iv_mapa.png)
+
+**Distribución, con el norte arriba y unos 500 m de ancho:**
+
+| Sector | Ubicación en el plano |
+|---|---|
+| **A · Campamento alpino** | SO, exterior |
+| **B · Puerta de los Reyes** | Al NE de A |
+| **C · Barrios del Eco** | Centro-oeste |
+| **D · Cuarteles** | NO |
+| **E · Lago Negro** | Centro-este, con una isla |
+| **F · Sepulcros Reales** | SE |
+| **G · Cámara del Origen** | N, ciudadela de anillos concéntricos, jefe |
+
+**Ruta recomendada:**
+1. Por el borde oeste hasta D.
+2. Por los viaductos del norte y del este hasta F.
+3. Hacia G.
+
+**Niveles:** el recuadro muestra los niveles I–VII apilados en vertical. En el juego cada sector va a una altura distinta, con terrazas y rampas.
+
 ---
 
 ## 2. Sección de Exploración Especial n.º 4 — «Destacamento Koruna»
