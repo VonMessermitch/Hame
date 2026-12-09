@@ -312,6 +312,32 @@ Registradas con `PIEZAS50.reg` al cargar el nivel XXI (ver `docs/ARQUITECTURA_MA
 | `v21_limite_zona` | zone_boundary | marcador de límite de zona |
 | `v21_punto_aparicion` | spawn_point | punto de aparición (solo marcador) |
 
+## Casco praguense vz.20 «Koruna» (`PRAGA_CASCO`, 2026-12)
+
+Recurso **independiente de KD** (`kd/src/kd_casco.js`, sólo necesita `THREE` r128). Modelo inspirado en el casco danés M23 (`docs/img/ref_casco_vz20_base_m23.webp`) y fiel al canon de Praga (`docs/PRAGA_EJERCITO.md` §7): acero gris `0x5a5e5a` de pintura rugosa, cúpula alta, ala ancha acampanada y continua (más ancha atrás), barbuquejo de cuero con hebilla de latón, remaches laterales, forro de cuero bajo el ala e insignia de latón con **águila de perfil de alas plegadas**, corona de cuatro puntas y ramas de tilo. Sin granate, sin alas abiertas, sin runas ni calaveras.
+
+```js
+const h = PRAGA_CASCO.make({ variant: 'abollado', strap: 'down', detail: 2, seed: 7, own: true });  // THREE.Group
+PRAGA_CASCO.fit(mkSoldier({ hat: 'helm', coat: 0x3e4a48 }).userData.hd, { variant: 'liso' });         // monta en la cabeza y quita el casco viejo
+PRAGA_CASCO.stats();            // vértices por nivel de LOD y variante
+PRAGA_CASCO.setDetail(1);       // nivel por defecto (opciones de rendimiento del juego)
+```
+
+| opción | valores | notas |
+|---|---|---|
+| `variant` | `liso`, `oficial`, `abollado`, `herram`, `funda` (alias `kordek`, `keller`, `kryger`, `vetr`) | `oficial`: insignia fina dorada y franja amarilla corona; `abollado`: abolladuras reales en la malla + óxido; `herram`: gubias, golpes de pala y rayones; `funda`: funda de tela caqui con cordón y ramitas |
+| `strap` | `down` (bajo el mentón), `up` (levantado sobre la cúpula, hebilla atrás), `hang` (suelto), `auto` | |
+| `detail` | `0` un solo nivel barato (Lambert); `1` LOD medio/lejano (Lambert); `2` LOD completo con `MeshStandardMaterial` + `normalMap` + `roughnessMap` en el nivel cercano (por defecto) | `PRAGA_CASCO.detail` / `setDetail(n)` |
+| `seed` | entero | inclinación, giro, escala (±2,5 %) y tinte de pintura propios: sin clones |
+| `own` | `true` | materiales clonados para esta instancia (para teñir sin afectar a otros, p. ej. frenesí). Por defecto se comparten y cachean geometrías, texturas y materiales |
+| `lodScale` | número | multiplica las distancias de LOD (7 m y 22 m) |
+
+`fit(head, opts)`: `head` es el grupo `hd` de `mkSoldier`. El casco viejo de `mkSoldier` va fusionado con la cabeza, así que se filtran los triángulos que lo forman (`opts.strip=false` lo evita; mejor construir con `hat:'none'` y sin `gear20({helm})`). Resultado en `head.userData.casco`.
+
+Costo (vértices por casco, `PRAGA_CASCO.stats()`): cercano **5 236** (funda 6 458), medio **899** (1 291), lejano **148** (226); 3-4 mallas por nivel. Texturas 256² (color, normal, rugosidad) por variante, generadas en la primera llamada. Geometrías y materiales cacheados: el costo por casco adicional son sólo los objetos de escena.
+
+Integración en el nivel XXII: `KD.U.praguenseHelm(head, id, opts)` y `KD.SQ.model('kordek'|'keller'|'kryger'|'vetr')` (`kd/src/kd_escuadra.js`). Capturas en `docs/img/koruna_iv_capturas/casco_vz20_*.png`.
+
 ## Recomendaciones para el repaso
 
 1. Fusionar las piezas heredadas con muchos dibujos (`bunker_nilo` 25, `casa_nilo` 8–10, `mezquita` 10) con el mismo bake de vértices que usan las demás (`fuseNodes`), o llevarlas a atlas.

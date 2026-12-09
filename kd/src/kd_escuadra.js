@@ -142,8 +142,17 @@
   var SPEC = {
     keller: { name: 'Keller', full: 'Sgt. Keller', col: '#e8c070', ww: 1.17, hs: 1.0, perc: .6, agr: .75, miedo: .08, hp: 130, mun: 46, arma: 'carabina vz.19C', rng: 38, dmg: 30, spread: .042, conf: .8, moral: .9, sp: 3.6, skin: 0xa88262 },
     kryger: { name: 'Kryger', full: 'Cabo Kryger', col: '#9fd0a0', ww: .93, hs: 1.08, perc: .5, agr: .32, miedo: .45, hp: 100, mun: 40, arma: 'carabina vz.19C', rng: 34, dmg: 30, spread: .05, conf: .7, moral: .8, sp: 3.5, skin: 0xb08a6a },
+    kordek: { name: 'Kordek', full: 'Tte. Kordek', col: '#d8c070', ww: 1.0, hs: 1.02, perc: .7, agr: .5, miedo: .2, hp: 100, mun: 40, arma: 'Praga vz.19', rng: 40, dmg: 30, spread: .04, conf: .8, moral: .85, sp: 3.8, skin: 0xc09a78 },   /* sólo visual: el jugador es Kordek (SQ.model('kordek') para cadáveres, escenas y espejos) */
     vetr: { name: 'Vetr', full: 'Fus. Vetr', col: '#a0c0e8', ww: .9, hs: .98, perc: .95, agr: .5, miedo: .25, hp: 90, mun: 44, arma: 'fusil Koruna vz.21A', rng: 62, dmg: 38, spread: .022, conf: .65, moral: .85, sp: 4.1, skin: 0xb89272 }
   };
+  /* casco vz.20 «Koruna» (kd_casco.js, API PRAGA_CASCO): variante y barbuquejo por personaje, semilla fija = mismo casco siempre */
+  var HELM = { kordek: { variant: 'oficial', strap: 'down', seed: 101 }, keller: { variant: 'abollado', strap: 'down', seed: 202 }, kryger: { variant: 'herram', strap: 'up', seed: 303 }, vetr: { variant: 'funda', strap: 'down', seed: 404 } };
+  function praguenseHelm(head, id, o) {
+    var C = window.PRAGA_CASCO; if (!C || !head) return null;
+    var h = HELM[id] || { variant: id || 'liso', strap: 'auto' };
+    return C.fit(head, Object.assign({ variant: h.variant, strap: h.strap, seed: h.seed, own: true }, o || {}));
+  }
+  U.praguenseHelm = praguenseHelm;   /* para cualquier otro soldado praguense del nivel: KD.U.praguenseHelm(mkSoldier(...).userData.hd, 'liso'|'oficial'|...) */
   var K_SCALE = 1.12;   /* frente a las estatuas de Kor-Draun hay que leerlos a distancia */
 
   function rifleModel(id, parent) {
@@ -170,11 +179,11 @@
   function buildSoldier(id) {
     if (typeof mkSoldier !== 'function' || typeof gear20 !== 'function' || typeof PB !== 'function' || typeof pbMesh !== 'function') return buildSoldierKD(id);
     try {
-      var S = SPEC[id], helmC = id === 'vetr' ? 0x8a8260 : C.helm;
-      var g = mkSoldier({ coat: C.coat, pants: C.pants, hat: 'helm', hatC: helmC, skin: S.skin, trim: C.gold, leather: C.leather, puttee: C.leather,
-        scale: 1, pack: false, rank: id === 'keller' ? 3 : id === 'kryger' ? 1 : 0, face: id === 'keller' ? 1 : id === 'kryger' ? 2 : 0,
-        hair: id === 'kryger' ? 0x8a6a3a : id === 'vetr' ? 0x7a5a3a : 0x3a2a1a, cuff: U.shade(C.coat, .8), glove: C.glove });
-      gear20(g, { helm: helmC, web: true, boots: true, lea: C.leather, pipe: C.gold, tools: id === 'kryger' });
+      var S = SPEC[id], helmC = id === 'vetr' ? 0x8a8260 : C.helm, NH = !!window.PRAGA_CASCO;
+      var g = mkSoldier({ coat: C.coat, pants: C.pants, hat: NH ? 'none' : 'helm', hatC: helmC, officer: id === 'kordek', skin: S.skin, trim: C.gold, leather: C.leather, puttee: C.leather,
+        scale: 1, pack: false, rank: id === 'keller' ? 3 : id === 'kordek' ? 2 : id === 'kryger' ? 1 : 0, face: id === 'keller' ? 1 : id === 'kryger' ? 2 : 0,
+        hair: id === 'kryger' ? 0x8a6a3a : id === 'vetr' ? 0x7a5a3a : id === 'kordek' ? 0x2a2018 : 0x3a2a1a, cuff: U.shade(C.coat, .8), glove: C.glove });
+      gear20(g, { helm: NH ? undefined : helmC, web: true, boots: true, lea: C.leather, pipe: C.gold, tools: id === 'kryger' });
       var u = g.userData, q, VM = typeof VCM !== 'undefined' ? VCM : undefined;
       /* insignias praguenses: corona de cuatro puntas en el pecho y en el casco, pestañas de cuello amarillo corona */
       q = PB();
@@ -194,16 +203,24 @@
         pBox(q, .56, .6, .26, 0x4a3a24, 0, .32, -.34); pBox(q, .52, .1, .22, C.leather, 0, .64, -.34);
         pBox(q, .05, .95, .05, 0x5a3a22, .28, .35, -.5); pBox(q, .22, .3, .03, 0x7a8084, .28, .92, -.5);   /* pala vz.20 */
         pBox(q, .1, .26, .1, 0x3a3d42, -.28, .6, -.45); pBox(q, .04, .3, .04, 0x5a3a22, -.28, .3, -.45);   /* herramientas */
+      } else if (id === 'kordek') {
+        pBox(q, .36, .3, .12, 0x4a4a38, 0, .3, -.26); pBox(q, .32, .07, .11, C.leather, 0, .48, -.26); pBox(q, .22, .04, .02, 0xcfc8a8, 0, .34, -.33);   /* mapas y documentos */
+        pBox(q, .12, .22, .08, 0x3a2414, .28, .08, .16); pBox(q, .1, .05, .09, 0x2a1a0e, .28, .2, .16);   /* funda de la pistola vz.20 */
       } else {
         pBox(q, .4, .34, .15, 0x5a5a40, 0, .3, -.28); pBox(q, .36, .08, .13, C.leather, 0, .5, -.28);
         pCyl(q, .03, .03, .1, 0x141416, .05, .4, .22, 1.5708, 0, 0, 6); pCyl(q, .03, .03, .1, 0x141416, -.05, .4, .22, 1.5708, 0, 0, 6);   /* prismáticos */
       }
       pbMesh(q, u.ch, VM);
       q = PB();
-      if (id === 'vetr') { pBox(q, .4, .05, .4, 0x8a8260, 0, .36, 0); pBox(q, .12, .06, .02, C.gold, 0, .42, .24); }   /* funda de tela */
-      else { pBox(q, .13, .07, .02, C.gold, 0, .43, .22); pBox(q, .035, .05, .02, C.gold, -.04, .48, .22); pBox(q, .035, .05, .02, C.gold, .04, .48, .22); }
+      if (!NH) {
+        if (id === 'vetr') { pBox(q, .4, .05, .4, 0x8a8260, 0, .36, 0); pBox(q, .12, .06, .02, C.gold, 0, .42, .24); }   /* funda de tela */
+        else { pBox(q, .13, .07, .02, C.gold, 0, .43, .22); pBox(q, .035, .05, .02, C.gold, -.04, .48, .22); pBox(q, .035, .05, .02, C.gold, .04, .48, .22); }
+      }
       if (id === 'keller') pBox(q, .02, .07, .02, 0xa06a5a, .06, .06, .18);   /* cicatriz del labio */
-      pbMesh(q, u.hd, VM);
+      if (!NH || id === 'keller') pbMesh(q, u.hd, VM);
+      if (NH) praguenseHelm(u.hd, id);   /* casco vz.20 «Koruna» con su propia variante y sus propios materiales */
+      /* bufanda gris carbón con franja amarilla (Kordek) */
+      if (id === 'kordek') { q = PB(); pBox(q, .26, .1, .24, 0x3c3e40, 0, .73, 0); pBox(q, .27, .018, .25, C.gold, 0, .745, 0); pBox(q, .08, .22, .03, 0x3c3e40, .09, .6, .17); pBox(q, .081, .018, .031, C.gold, .09, .55, .17); pBox(q, .1, .06, .02, 0x4a3420, .0, .64, .17, 0, 0, 0); pbMesh(q, u.ch, VM); }
       /* lámpara de carburo al cinto: cuerpo de latón y bulbo (el bulbo sin luz propia, apenas emisivo) */
       q = PB(); pCyl(q, .045, .055, .13, 0x9a7a30, .3, .05, .16, 0, 0, 0, 7); pbMesh(q, u.b, VM);
       /* fusil del juego: el mismo que arm13 pone a la escuadra del XXI (y bayoneta larga de Keller) */
@@ -264,7 +281,9 @@
     /* cabeza + casco vz.20 «Koruna» */
     q = U.PB(); U.box(q, .36, .36, .36, sk, 0, .17, 0); for (var s2 = -1; s2 <= 1; s2 += 2) { U.box(q, .05, .02, .02, 0x1a1208, s2 * .08, .2, .186); U.box(q, .04, .1, .06, sk, s2 * .2, .17, 0); }
     U.box(q, .06, .08, .06, sk, 0, .14, .2); U.box(q, .1, .02, .02, 0x5a2a20, 0, .07, .186);
-    if (id === 'vetr') {
+    var NH2 = !!window.PRAGA_CASCO;
+    if (NH2) { /* el casco vz.20 se monta aparte, después de cerrar la cabeza */ }
+    else if (id === 'vetr') {
       U.cyl(q, .22, .28, .24, 0xa09870, 0, .38, 0, 0, 0, 0, 8); U.box(q, .46, .04, .46, 0x8a8260, 0, .27, 0); U.box(q, .3, .1, .05, 0x8a8260, 0, .26, -.26);   /* funda de tela */
       U.box(q, .12, .06, .02, C.gold, 0, .42, .27);
     } else {
@@ -272,10 +291,11 @@
       U.box(q, .13, .07, .02, C.gold, 0, .39, .245); U.box(q, .035, .05, .02, C.gold, -.04, .44, .245); U.box(q, .035, .05, .02, C.gold, .04, .44, .245);   /* corona en el casco */
       U.box(q, .04, .02, .36, 0x2a2c2e, 0, .5, 0);
     }
-    U.box(q, .3, .03, .03, C.leather, 0, .06, .17);   /* barboquejo */
-    if (id === 'keller') { U.box(q, .2, .045, .04, 0x5a3a20, 0, .105, .196); U.box(q, .02, .07, .02, 0xb06a60, .06, .06, .19); U.box(q, .16, .1, .04, 0x2a2c2e, .06, .43, .24, 0, 0, .3); }   /* bigote, cicatriz, abolladura */
-    if (id === 'kryger') { U.box(q, .34, .13, .06, 0x6e5a36, 0, .05, .16); U.box(q, .03, .08, .02, C.gold, -.12, .38, .26); U.box(q, .03, .08, .02, C.gold, .12, .38, .26); }   /* barba de días, marcas */
+    if (!NH2) U.box(q, .3, .03, .03, C.leather, 0, .06, .17);   /* barboquejo */
+    if (id === 'keller') { U.box(q, .2, .045, .04, 0x5a3a20, 0, .105, .196); U.box(q, .02, .07, .02, 0xb06a60, .06, .06, .19); if (!NH2) U.box(q, .16, .1, .04, 0x2a2c2e, .06, .43, .24, 0, 0, .3); }   /* bigote, cicatriz, abolladura */
+    if (id === 'kryger') { U.box(q, .34, .13, .06, 0x6e5a36, 0, .05, .16); if (!NH2) { U.box(q, .03, .08, .02, C.gold, -.12, .38, .26); U.box(q, .03, .08, .02, C.gold, .12, .38, .26); } }   /* barba de días, marcas */
     U.mesh(q, u.hd);
+    if (NH2) praguenseHelm(u.hd, id, { strip: false });
     /* brazos */
     [[u.aR, u.eR, u.mR, -1], [u.aL, u.eL, u.mL, 1]].forEach(function (a) {
       q = U.PB(); U.box(q, .2, .36, .22, C.coat, 0, -.18, 0); if (a[3] > 0) U.box(q, .08, .06, .02, C.gold, .1, -.1, 0, 0, 0, 0); U.mesh(q, a[0]);
@@ -432,6 +452,8 @@
     say('keller', 'Formen. Abiertos, de a dos metros, y nada de ruido.');
     return SQ.list.slice();
   };
+  /* modelo suelto de cualquiera de los 4 comandos ('kordek' | 'keller' | 'kryger' | 'vetr'), con su casco vz.20: { g, u, wp, ... } */
+  SQ.model = function (id) { return buildSoldier(SPEC[id] ? id : 'vetr'); };
   SQ.clear = function () { SQ.list.forEach(function (s) { scene.remove(s.g); }); SQ.list.length = 0; SQ.focus = null; SQ.scene = null; };
   SQ.place = function (x, z) {
     SQ.list.forEach(function (s, k) { var a = k * 2.1 + .5; s.x = x + Math.sin(a) * 2.2; s.z = z + Math.cos(a) * 2.2; if (!U.walk(s.x, s.z, .35)) { s.x = x; s.z = z; } s.y = U.gY(s.x, s.z); s.gx = s.x; s.gz = s.z; s.g.position.set(s.x, s.y, s.z); s.stuck = 0; s.contacto = true; s.volver = false; });
