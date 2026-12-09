@@ -117,6 +117,22 @@ Antes de que existieran Eisenmark, Praga, Volskaya o Zheng-Hua, el interior de l
   - una tercera con un símbolo anterior a las propias Coronas.
 - La guerra de la superficie se vuelve una guerra por lo que hay **debajo**.
 
+### 1.4 Referencia visual (usuario)
+
+![Kor-Draun, la Ciudad de las Siete Profundidades](img/koruna_iv_kor_draun.png)
+
+**Lo que se toma de la imagen:**
+- La ciudad baja en terrazas hacia el **Lago Negro**, con **viaductos de muchos arcos**, una plaza con estatua y fuente, y cúpulas.
+- Al fondo, la **ciudadela con el emblema azul**: el rumbo de la Cámara del Origen y el hito visual desde los Barrios del Eco.
+- Una cascada.
+- El **mirador del campamento**, con estatuas encapuchadas armadas con lanza: el primer plano panorámico del sector C.
+- La luz cálida de Aether mezclada con la luz mineral azul, y la niebla baja.
+
+**Ajustes de canon:**
+- Los estandartes son **de Orun**, de rojo desvaído o terracota con cuatro coronas: no son praguenses ni del granate de Eisenmark.
+- El **águila de alas abiertas** del encabezado no se usa: el emblema de Praga es el águila de perfil con las alas plegadas [canon, `PRAGA_EJERCITO.md` §7].
+- La silueta del lago es una **barcaza antigua de Orun** semihundida, no un submarino.
+
 ---
 
 ## 2. Sección de Exploración Especial n.º 4 — «Destacamento Koruna»
