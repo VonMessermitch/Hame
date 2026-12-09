@@ -65,13 +65,19 @@ Marcas usadas en esos documentos: [V] verificado en el código, [D] tomado de un
 | **VI** | Koruna IV (incursión y extracción) |
 | **Operaciones libres** | Battlefield, Black Sky y los demás modos |
 
-## 4. Decisiones pendientes del usuario
-1. **Okrim:** ¿es el nombre real de Kovač (A, recomendada) o un soldado nuevo (B)?
-2. **Capítulo IX:** ¿va dentro del prólogo (recomendado) o en el Acto I?
-3. **Canon de Eisenmark:** ¿se agrega esta línea a `EISENMARK_FACCION.md`? «La Marca no combatió como Estado en el Karanwa: el 8.º Regimiento fue adscripto al cuerpo expedicionario del Imperio».
-4. **Nombres y Fractura:** ¿van Karanwa, Tembara, Heliora y Alhemara? ¿Va la idea de que la Fractura continúa en el Velo?
-5. **Base del núcleo:** ¿la base es **v52 + modos**, con Black Sky y V.C. reconstruidos sobre ella? (Recomendado.)
-6. **Primera medición:** medir FPS en el Moto G84 con el APK de Koruna antes de optimizar.
+## 4. Decisiones del usuario (2026-12-09)
+1. **Okrim es el protagonista de todas las misiones de Eisenmark.** Los nombres de papeles («Kovač», «Wolff» vía `NMX`) se unifican en Okrim, y el prólogo son sus memorias.
+2. **El capítulo IX va en el prólogo.**
+3. **Expedición del Karanwa en 1888 (E. H.).** Eisenmark mandó un **cuerpo expedicionario** al ultramar de Vardenia. Por eso el prólogo transcurre en 1888, no en 1909: el Okrim de 1922 es un veterano que recuerda su juventud. Hay que revisar los textos con «1909» del Acto 0.
+4. **Nombres aprobados:** Karanwa, Tembara, Heliora y Alhemara.
+5. **Mapas de referencia:**
+   - `docs/img/mapas/aethrion_atlas_militar_1922.jpg`, el principal. Muestra a Veyrn, Prava, Zheng-Hua, Volskaya, Milan y Eisenmark en el continente central, la Cordillera de las Cuatro Coronas, **Vardenia** como tierra aparte al sudoeste, **Argentum** al sur y Cenova al norte.
+   - `docs/img/mapas/aethrion_mapa_fantasia.jpg`, de estilo.
+
+   El Karanwa se ubica en Vardenia.
+6. **Base del núcleo:** a criterio técnico. Se toma **v52 + modos** (ver 01_TECNICA §6).
+7. **Rendimiento:** «optimizar sin miedo».
+8. **Pantallas de carga estilo CoD1** con la descripción de cada misión, y precarga del juego durante la carga.
 
 ## 5. Orden de trabajo propuesto
 Se hace después de aprobar este documento.
