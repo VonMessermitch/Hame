@@ -1,7 +1,6 @@
 # Sturm V22K «Varnholt» (Veyrn)
 
-Variante de culata plegable del subfusil canónico **Sturm V22** de la Coalición de Praga/Veyrn. No reemplaza al V22: el canon
-(`vGAI/src/missions_veyrn_vgai.js`, `equipVeyrnArsenal`: smg, cargador 32, cd 0,085, daño 18, recarga 2,1, nombre «Subfusil Sturm V22») queda intacto.
+Variante de culata plegable del subfusil canónico **Sturm V22** de la Coalición de Praga/Veyrn. No reemplaza al V22: en la fase 2 las misiones de Veyrn lo adoptan (`equipVeyrnArsenal`, XXI y v50: smg, cargador **40 de 9,9×26**, reserva 120, cd 0,0857, daño 18, recarga 2,2, nombre «Subfusil Sturm V22K»).
 
 ## Ficha
 | Dato | Valor |
@@ -32,9 +31,15 @@ Extras: `setModo('auto'|'semi'|'rafaga')`, `rafaga(n)`. Estado: `{apuntando, cam
 Clips: sacar, guardar, reposo/caminar/correr, disparo (cerrojo ciclando a cadencia, vainas, fogonazo, retroceso con subida), último tiro (cerrojo atrás), clic, recarga (4,5 s), recarga_tactica (3,1 s), plegar_culata, desplegar_culata, inspeccionar, seguro, interaccion. Eventos: disparo, vaina, cargador_fuera/dentro, cerrojo, etc.
 
 ## Conexión al juego
-- VM13: slot `'smg'`; cargar el GLB y registrar `ARMA_STURM_V22K` como vista de ese slot (mag 40, cd 0,083).
-- mkGun/NPC: usar el mismo modelo con el rol smg; para respetar el canon, NPC Veyrn siguen con V22 (mag 32) y el V22K se reserva a elites/jugador.
-- No se integró en niveles ni se regeneró HTML raíz.
+Ver «Integración en el juego unificado» al final.
 
 ## Límites
 Texturas procedurales (sin grabados de marca); manos aproximadas (agarre y guardamanos verificados solo en capturas); la culata plegada es una rotación rígida; sin sonido.
+
+## Integración en el juego unificado (fase 2)
+`src/armas/veyrn_fp.js` (`VEYRN_FP`) integra el arma en las misiones de Veyrn: XIX, XX, XXI, 21/1 y Battlefield con el bando de Veyrn (y, para los soldados, también donde haya tropas de Veyrn: XVII, XVIII, Black Sky).
+- **Primera persona**: reemplaza el contenido del slot `'smg'` de la escena VM13 (cámara y escena de v25/v32_vm; no hay una segunda escena). El motor manda: `fire()` dispara la animación, la recarga del motor (`P.rel/P.rld`) acompasa el clip (`anim.vel`), la munición es `P.weapons[slot].mag`, caminar/correr/apuntar salen de VM32. El nivel 21 no dibujaba arma de vista (vmUpd13 solo conoce 13 a 18): se llama a vmUpd13 como nivel 18, igual que hace v50 con XIX/XX.
+- **Tercera persona**: los soldados smg, assault y officer llevan el V22K. Una sola carga del veyrn_sturm_v22k.glb, geometría fusionada (una malla por material) y clones por soldado; LOD: veyrn_sturm_v22k.glb si el soldado está a menos de 44 m y entre los 8 más cercanos, si no el arma vieja. El arma vieja (`n.rif`) sigue en su pivote `mR`: trazadores y poses de mano no cambian.
+- **Carga**: `assets/models/weapons/veyrn_sturm_v22k.glb` como archivo (APK: WebViewAssetLoader). `VEYRN_FP.precargar()` lo llama `ae_boot.js` (misiones con `armasVeyrn: true` en `briefings.json`). Si el veyrn_sturm_v22k.glb no se puede leer (file://, 404) el juego sigue con las armas viejas, sin errores.
+- **Sonido**: el disparo lo reproduce el motor (muestras `rifle` / `ametralladora` / `mg15`); cerrojo, cartuchos y cargador usan los sintetizados del motor (`snd`) vía los eventos `vm.on`.
+- **Manos**: `manos_fp.js` tiene antebrazo cónico con articulación de muñeca y codo; ningún brazo termina en el aire (la manga pasa el codo, que queda fuera de cuadro) y al apuntar, si la muñeca queda a menos de 26 cm del ojo, solo se ve la mano. Punto de enganche para un modelo de brazos externo: `brazo.userData.enganche` y `MANOS_FP.usarBrazoExterno(mano, grupo)`.

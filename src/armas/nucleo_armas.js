@@ -353,7 +353,7 @@
         const ov = {};
         if (this.anim) {
           const a = this.anim, c = CLIPS[a.nombre];
-          a.t += dt;
+          a.t += dt * (a.vel || 1);   // a.vel: la integración con el motor acompasa la animación con la duración real (recarga, cadencia)
           for (const k in c.c) ov[k] = evalPista(c.c[k], Math.min(a.t, c.dur));
           for (let i = a.ev; i < (c.ev || []).length; i++) {
             if (c.ev[i][0] <= a.t) { const nm = c.ev[i][1]; if (nm[0] === '_') this._interno(nm); else this._despachar(nm, c.ev[i][2]); a.ev = i + 1; } else break;
@@ -454,17 +454,23 @@
 
       _brazos() {
         this.root.updateMatrixWorld(true);
-        const aim = (mano, codoCam, vis, largoMax) => {
+        // la manga nace en la muñeca (algo dentro del puño del guante, así no hay hueco) y sigue hasta pasar el codo, que queda fuera de cuadro
+        const aim = (mano, codoCam, vis) => {
           if (!vis) return;
-          const w = new T.Vector3(0, 0, .13); mano.root.localToWorld(w);
+          const w = new T.Vector3(0, 0, .112); mano.root.localToWorld(w);
+          // si la muñeca queda a menos de 26 cm del ojo (al apuntar), la manga ocuparía media pantalla: solo se ve el guante
+          const lejos = -w.z > .26 || def.recortaBrazo === false;
+          mano.brazo.visible = lejos; for (const q of mano.punos) q.visible = lejos;
+          if (!lejos) return;
           const wl = this.root.worldToLocal(w.clone()), el = this.root.worldToLocal(codoCam.clone());
-          const d = el.clone().sub(wl); const len = d.length();
+          const d = el.clone().sub(wl); const len = Math.max(.35, d.length());
           mano.brazo.position.copy(wl);
           mano.brazo.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), d.normalize());
-          const gr = (mano.lado < 0 ? .6 : .66) * (def.gruesoBrazo || 1); mano.brazo.scale.set(gr, gr, Math.min(len, largoMax));
+          const gr = def.gruesoBrazo || 1;
+          mano.brazo.scale.set(gr, gr, len * 1.25);
         };
-        aim(this.manoD, this.codoD, true, def.largoBrazo || .5);
-        aim(this.manoI, this.codoI, this.manoI.root.visible && this.manoI.brazo.visible, def.largoBrazo || .5);
+        aim(this.manoD, this.codoD, true);
+        aim(this.manoI, this.codoI, this.manoI.root.visible);
       }
 
       _efectos(dt) {

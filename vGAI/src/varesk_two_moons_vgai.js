@@ -5759,12 +5759,12 @@
       if (typeof refill === 'function') refill(0);
       if (P && P.weapons) {
         /* Dotación de un sargento de infantería de marina de Veyrn con subfusil (1922): el arma con un cargador
-           de 32 puesto y cinco de repuesto en las cartucheras del pecho (160), y el revólver Nagant M1895 de
+           de 40 puesto y cuatro de repuesto en las cartucheras del pecho (160), y el revólver Nagant M1895 de
            7 recámaras con 14 cartuchos sueltos en la pistolera (se recarga de a uno por la portezuela: lento).
            Dos granadas de mango. Sin fusil: el V98 queda para la escuadra. */
-        Object.assign(P.weapons.rifle, { mag: 0, max: 5, reserve: 0, cd: 0.52, dmg: 46, reload: 2.1, fov: 4, n: 'Fusil Veyrn V98' });
+        Object.assign(P.weapons.rifle, { mag: 0, max: 8, reserve: 0, cd: 0.62, dmg: 46, reload: 3.4, fov: 4, n: 'Fusil Veyrn V98' });
         Object.assign(P.weapons.revolver, { mag: 7, max: 7, reserve: 14, cd: 0.36, dmg: 34, reload: 4.2, fov: 4 });
-        Object.assign(P.weapons.smg, { mag: 32, max: 32, reserve: 160, cd: 0.085, dmg: 18, reload: 2.4, fov: 1 });
+        Object.assign(P.weapons.smg, { mag: 40, max: 40, reserve: 160, cd: 0.0857, dmg: 18, reload: 2.4, fov: 1, n: 'Subfusil Sturm V22K' });
         P.cur = 'smg';
         P.grenades = 2;
         P.hp = 100;
@@ -5951,7 +5951,7 @@
             var am = document.getElementById('ammo');
             if (am && w) {
               if (P.cur !== 'smg' && P.cur !== 'revolver' && !P.pzfOn) P.cur = 'smg';   /* dotación: sólo subfusil y Nagant */
-              var nm = { rifle: 'FUSIL VEYRN V98', smg: 'SUBFUSIL STURM V22', revolver: 'REVÓLVER NAGANT M1895 · 7,62' }[P.cur] || '';
+              var nm = { rifle: 'FUSIL VEYRN V98 · 9×56 R', smg: 'SUBFUSIL STURM V22K · 9,9×26', revolver: 'REVÓLVER NAGANT M1895 · 7,62' }[P.cur] || '';
               am.textContent = (P.pzfOn && P.pzf > 0 ? 'PANZERFAUST · LISTO (FUEGO)' :
                 nm + (P.rel > 0 ? ' · RECARGANDO' : ' · ' + w.mag + ' / ' + w.reserve)) +
                 ' · GRANADAS ' + P.grenades;
@@ -6496,7 +6496,7 @@
           if (typeof VM13 !== 'undefined' && VM13.seq) return;
           P.cur = P.cur === 'smg' ? 'revolver' : 'smg'; P.rel = 0; P.reloading = null;
           try { if (typeof VM13 !== 'undefined') VM13.lift = 0; } catch (e) { }
-          try { say(P.cur === 'smg' ? 'Subfusil Sturm V22 · cargador de 32' : 'Revólver Nagant M1895 · 7 recámaras', 1.2); } catch (e) { }
+          try { say(P.cur === 'smg' ? 'Subfusil Sturm V22K · cargador de 40 (9,9×26)' : 'Revólver Nagant M1895 · 7 recámaras', 1.2); } catch (e) { }
           return;
         }
         return _sw21v.apply(this, arguments);

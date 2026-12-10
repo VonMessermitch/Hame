@@ -147,12 +147,19 @@
       for (let f = 0; f < 4; f++) { const kn = malla(G('kn' + seg, () => elipsoide(.0105, .0035, .009, 8)), mCuero2, MCP_X[f] * lado, .0125, -.0415); root.add(kn); }
     }
     // --- brazo (manga): cada cuadro el módulo del arma lo orienta desde la muñeca hacia un codo fijo. Largo 1 sobre +Z.
+    //     Antebrazo cónico (fino en la muñeca, ancho hacia el codo), sección algo achatada, con bocamanga de tela y un pliegue.
+    //     PUNTO DE ENGANCHE para el modelo de brazos externo (Sketchfab): brazo.userData.enganche es el grupo donde colgar un
+    //     modelo propio (+Z = hacia el codo, origen en la muñeca, largo 1); con MANOS_FP.usarBrazoExterno(mano, grupo) se oculta la manga procedural.
     const brazo = new T.Group(); brazo.name = 'brazo_' + (lado > 0 ? 'der' : 'izq');
-    const manga = new T.Mesh(G('manga' + seg, () => { const g = new T.CylinderGeometry(.037, .0305, 1, seg + 4, 3, true); g.rotateX(-Math.PI / 2); g.translate(0, 0, .5); return g; }), mManga);
-    manga.scale.set(1.0, .9, 1);
+    const manga = new T.Mesh(G('manga' + seg, () => { const g = new T.CylinderGeometry(.0305, .046, 1, seg + 6, 4, true); g.rotateX(-Math.PI / 2); g.translate(0, 0, .5); return g; }), mManga);
+    manga.scale.set(1.0, .88, 1); manga.name = 'manga';
     brazo.add(manga);
+    const boca = new T.Mesh(G('boca' + seg, () => { const g = new T.CylinderGeometry(.0345, .0345, .035, seg + 6, 1, true); g.rotateX(-Math.PI / 2); g.translate(0, 0, .014); return g; }), mPuno); boca.scale.set(1.0, .9, 1); boca.name = 'bocamanga'; brazo.add(boca);
+    const codoG = new T.Mesh(G('codo' + seg, () => elipsoide(.06, .056, .03, seg + 2)), mManga); codoG.position.z = 1.0; codoG.name = 'codo'; brazo.add(codoG);
+    const muneca = new T.Mesh(G('muneca' + seg, () => elipsoide(.0352, .0318, .036, seg)), mManga); muneca.name = 'muneca'; brazo.add(muneca);   // articulación: tapa el quiebre entre el puño del guante y el antebrazo
+    const enganche = new T.Group(); enganche.name = 'enganche_brazo'; brazo.add(enganche); brazo.userData.enganche = enganche; brazo.userData.manga = [manga, boca, codoG, muneca];
     const m = {
-      root, brazo, dedos, pulgar: [gp, gp1, gp2], lado,
+      root, brazo, dedos, pulgar: [gp, gp1, gp2], lado, punos: [puno, cintaPuno],
       pose(v) {
         for (let f = 0; f < 4; f++) {
           const o = f * 4, d = dedos[f];
@@ -165,5 +172,10 @@
     return m;
   }
 
-  global.MANOS_FP = { mkMano, POSES, NP, FALANGES, RADIOS, MCP_X };
+  /* modelo de brazos externo: cuelga de brazo.userData.enganche y oculta la manga procedural (la mano procedural sigue siendo el punto de agarre) */
+  function usarBrazoExterno(mano, grupo) {
+    const b = mano.brazo; for (const o of b.userData.manga) o.visible = false;
+    if (grupo) b.userData.enganche.add(grupo);
+  }
+  global.MANOS_FP = { mkMano, POSES, NP, FALANGES, RADIOS, MCP_X, usarBrazoExterno };
 })(typeof window !== 'undefined' ? window : globalThis);

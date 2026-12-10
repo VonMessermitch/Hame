@@ -1074,7 +1074,7 @@
     try {
       if (!P || !P.weapons) return;
       P.weapons.rifle.n = 'Fusil Veyrn V98';
-      if (P.weapons.smg) P.weapons.smg.n = 'Subfusil Sturm V22';
+      if (P.weapons.smg) P.weapons.smg.n = 'Subfusil Sturm V22K';
       if (P.weapons.revolver) P.weapons.revolver.n = 'Pistola V-08';
       if (!P.mg && P.cur !== 'rifle' && !S.cfg.keepWeaponOnRespawn) P.cur = 'rifle';
     } catch (e) { }

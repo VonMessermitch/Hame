@@ -32,6 +32,8 @@ KD_MODS = load(ROOT / "kd" / "tools" / "build_kd.py", "bkd").MODS
 BS_MODS = ["bs_auth.js", "bs_loot.js", "bs_bots.js", "bs_zep.js", "bs_match.js"]
 C211_MODS = ["c211_datos.js", "c211_ciudad.js", "c211_vida.js", "c211_sonido.js", "c211_fase2.js", "c211_flora.js"]
 XXI_MOD = "vGAI/src/varesk_two_moons_vgai.js"
+# armas de Veyrn (V98, Sturm V22K, V-MG 19): manos, núcleo, las tres armas y la integración con el motor. Los GLB van como archivos en assets/models/weapons
+ARMAS_VEYRN = ["src/armas/" + m for m in ("manos_fp.js", "nucleo_armas.js", "arma_v98.js", "arma_sturm_v22k.js", "arma_vmg19.js", "veyrn_fp.js")]
 
 # módulos v50 que ningún modo del juego final necesita (el editor es solo de PC y no va al APK)
 NO_EDITOR = [m for m in V50_ALL if m not in ("editor_v50.js",)]
@@ -45,12 +47,12 @@ def v50_for(mode):
     return [m for m in V50_ALL if m not in drop]
 
 MODES = {
-    "campana":     dict(title="Aethrion 1922 · Campaña", drop_vgai=[XXI_MOD], voices=["v50/data/voces_v50.js", "v50/data/voces_eis_v50.js", "v50/data/voces_eis_extra_v50.js"], extra=[]),
-    "xxi":         dict(title="Aethrion 1922 · Las Dos Lunas", drop_vgai=[], voices=["v52/data/voces_x21_v52.js"], extra=["v52/src/x21_ia_v52.js", "v52/src/x21_cielo_v52.js"]),
-    "c211":        dict(title="Aethrion 1922 · Capítulo 21/1 · Varesk sitiada", drop_vgai=[], voices=["v52/data/voces_x21_v52.js"], extra=["v52/src/x21_ia_v52.js", "v52/src/x21_cielo_v52.js"] + ["c211/src/" + m for m in C211_MODS], nagant=True),
+    "campana":     dict(title="Aethrion 1922 · Campaña", drop_vgai=[XXI_MOD], voices=["v50/data/voces_v50.js", "v50/data/voces_eis_v50.js", "v50/data/voces_eis_extra_v50.js"], extra=list(ARMAS_VEYRN)),
+    "xxi":         dict(title="Aethrion 1922 · Las Dos Lunas", drop_vgai=[], voices=["v52/data/voces_x21_v52.js"], extra=["v52/src/x21_ia_v52.js", "v52/src/x21_cielo_v52.js"] + ARMAS_VEYRN),
+    "c211":        dict(title="Aethrion 1922 · Capítulo 21/1 · Varesk sitiada", drop_vgai=[], voices=["v52/data/voces_x21_v52.js"], extra=["v52/src/x21_ia_v52.js", "v52/src/x21_cielo_v52.js"] + ["c211/src/" + m for m in C211_MODS] + ARMAS_VEYRN, nagant=True),
     "koruna":      dict(title="Aethrion 1922 · Koruna IV", drop_vgai=[XXI_MOD], voices=[], extra=["kd/src/" + m for m in KD_MODS]),
-    "battlefield": dict(title="Aethrion 1922 · Battlefield", drop_vgai=[XXI_MOD], voices=["v50/data/voces_eis_v50.js", "v50/data/voces_eis_extra_v50.js"], extra=[]),
-    "blacksky":    dict(title="Aethrion 1922 · Operation Black Sky", drop_vgai=[], voices=["v52/data/voces_x21_v52.js"], extra=["v52/src/x21_ia_v52.js", "v52/src/x21_cielo_v52.js"] + ["bs/src/" + m for m in BS_MODS]),
+    "battlefield": dict(title="Aethrion 1922 · Battlefield", drop_vgai=[XXI_MOD], voices=["v50/data/voces_eis_v50.js", "v50/data/voces_eis_extra_v50.js"], extra=list(ARMAS_VEYRN)),
+    "blacksky":    dict(title="Aethrion 1922 · Operation Black Sky", drop_vgai=[], voices=["v52/data/voces_x21_v52.js"], extra=["v52/src/x21_ia_v52.js", "v52/src/x21_cielo_v52.js"] + ["bs/src/" + m for m in BS_MODS] + ARMAS_VEYRN),
 }
 ONLY = None
 for i, a in enumerate(ARGS):
@@ -250,7 +252,7 @@ def main():
     A = DIST / "assets"
     for sub in ("audio/processed", "catalog", "models", "textures"):
         s = ROOT / "assets" / sub
-        if s.exists(): shutil.copytree(s, A / sub, ignore=shutil.ignore_patterns(".gitkeep"))
+        if s.exists(): shutil.copytree(s, A / sub, ignore=shutil.ignore_patterns(".gitkeep", "fuente"))   # «fuente»: GLB originales de los modelos (no se usan en el juego)
     if (ROOT / "assets/audio/manifest.json").exists(): shutil.copy2(ROOT / "assets/audio/manifest.json", A / "audio" / "manifest.json")
     (A / "mapas").mkdir(parents=True, exist_ok=True)
     for f in ("aethrion_atlas_militar_1922.jpg", "aethrion_mapa_fantasia.jpg"): shutil.copy2(ROOT / "docs/img/mapas" / f, A / "mapas" / f)

@@ -69,5 +69,8 @@ Las misiones 1–10 y 22, que no guardaban nada, se registran al terminar (`AE_S
 `js/` 8,5 MB (cada modo carga 6,2 a 6,8 MB, el resto compartido), `voz/` 6,5 MB (324 mp3 sueltos), `assets/` 8,1 MB (audio procesado, catálogo, modelos, mapas), HTML de cada modo 16–17 KB.
 Antes: un HTML de 8 a 16 MB por modo con las voces en base64 (v52: 15,5 MB; Koruna: 7,6 MB; Black Sky: 8,3 MB…).
 
+## Armas de Veyrn (fase 2)
+`src/armas/veyrn_fp.js` (junto con `manos_fp.js`, `nucleo_armas.js` y `arma_v98/sturm_v22k/vmg19.js`, que el build agrega a campana, xxi, c211, battlefield y blacksky): en XIX, XX, XXI, 21/1 y Battlefield (bando Veyrn) el jugador ve V98 (fusil), Sturm V22K (subfusil) y V-MG 19 (`'lmg'`) en la escena VM13; los soldados de Veyrn (rol rifle/smg/lmg) llevan el GLB correspondiente con carga única, geometría fusionada y LOD. Los GLB van como archivos en `assets/models/weapons/` y `ae_boot.js` los precarga en las misiones con `armasVeyrn: true` (`briefings.json`); sin servidor (file://) cae al arma vieja. Ver `docs/VEYRN_V98.md`, `VEYRN_STURM_V22K.md`, `VEYRN_VMG19.md`.
+
 ## Lo que NO hace todavía (fases siguientes)
 Los textos dentro de las misiones siguen siendo los de siempre (1909, Nilo, Kovač…): el prólogo de 1888 y Okrim como protagonista están en las pantallas de carga y el menú, no en el juego. Sin cambios de jugabilidad. Online en pausa. El editor de mapas no está en el unificado.

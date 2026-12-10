@@ -30,7 +30,7 @@ const isV=()=>VY.on&&(level===19||level===20)&&level===VY.lv;
 /* ---------------------------------------------------------------------
    DATOS: nombres, armas, puntos de control
    --------------------------------------------------------------------- */
-const WN={rifle:'FUSIL VEYRN V98 · 7,92',smg:'SUBFUSIL STURM V22',revolver:'PISTOLA V-08',atrifle:'FUSIL ANTITANQUE AT-18 · 13,2'};
+const WN={rifle:'FUSIL VEYRN V98 · 9×56 R',smg:'SUBFUSIL STURM V22K · 9,9×26',revolver:'PISTOLA V-08',atrifle:'FUSIL ANTITANQUE AT-18 · 13,2'};
 const KN={rifle:'a un fusilero del 2.º Fronterizo de Volskaya',mg:'a un ametrallador del 2.º Fronterizo',officer:'a un oficial del 2.º Fronterizo',r12:'a un fusilero del 12.º de Volskaya',r12off:'a un teniente del 12.º de Volskaya',frust:'a un artillero FRUST',winter:'a un fusilero de invierno de Volskaya'};
 /* [x,z,yaw] (yaw 0 = norte, -z; PI = sur, +z; PI/2 = oeste) */
 const CP={19:[[130,-548,1.5708],[128,-604,0],[72,-640,1.5708],[-16,-562,Math.PI],[-30,-330,Math.PI],[-22,-176,Math.PI]],
@@ -513,7 +513,7 @@ function start(lv){const g=f=>{try{f()}catch(e){}};
  const M=window.VEYRN_MISSIONS_VGAI,N=M?(lv===19?M.N19:M.N20):null;if(N){N.built=true;N.on=false;N.works.length=0}
  if(lv===19){g(()=>{if(!W17.built)buildKarsk17()});g(sky17);g(()=>{if(W17.sl&&W17.sl.m)W17.sl.m.visible=true;skyMesh.scale.setScalar(2.4);W17.skyS=1})}
  else{g(()=>{if(!W18.built)buildVarn18()});g(()=>sky18('dawn'));g(()=>{W18.skyS=1})}
- VY.w0=VY.w0||JSON.parse(JSON.stringify(P.weapons));refill(0);Object.assign(P.weapons.rifle,{mag:5,max:5,reserve:45,cd:.52,dmg:46,reload:2.2,fov:4});Object.assign(P.weapons.smg,{mag:32,max:32,reserve:96,cd:.085,dmg:18,reload:2.1,fov:1});Object.assign(P.weapons.revolver,{mag:8,max:8,reserve:32,cd:.3,dmg:35,reload:1.9,fov:4});P.cur='rifle';P.grenades=3;P.hp=100;
+ VY.w0=VY.w0||JSON.parse(JSON.stringify(P.weapons));refill(0);Object.assign(P.weapons.rifle,{mag:8,max:8,reserve:48,cd:.62,dmg:46,reload:3.4,fov:4,n:'Fusil Veyrn V98'});Object.assign(P.weapons.smg,{mag:40,max:40,reserve:120,cd:.0857,dmg:18,reload:2.2,fov:1,n:'Subfusil Sturm V22K'});Object.assign(P.weapons.revolver,{mag:8,max:8,reserve:32,cd:.3,dmg:35,reload:1.9,fov:4});P.cur='rifle';P.grenades=3;P.hp=100;
  VY.fpv0=fpv;fpv=true;cam.far=lv===19?1400:1150;cam.updateProjectionMatrix();L9.fog=null;$e('tc').style.display='block';playing=true;g(ambStart);P.g.visible=true;$e('fade12').style.opacity=0;L13.tq=[];L13.ev={};L13.sneak=false;L13.loud=true;L13.sq=[];AI30.ord='hold';g(lvl35);
  if(lv===20&&typeof AIR38!=='undefined'){g(()=>AIR38.origin(X18));g(airClear38);AIR38.landSites=[];VY.gf0=AIR38.gfire;AIR38.gfire=false;AIR38.aa.length=0}
  VY.S=newS(lv);VY.on=true;VY.lv=lv;g(()=>{if(window.DOORS_VGAI)window.DOORS_VGAI.ensureDoorsForLevel(lv)});

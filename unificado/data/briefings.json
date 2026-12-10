@@ -450,7 +450,8 @@
         "Veyrn desembarca en el golfo bajo niebla y fuego naval. El 2.º Regimiento de Infantería Fronteriza, bajo el teniente Varsk, sostiene las Tres Cruces.",
         "Seis fases: el puesto de Karsk, el barranco Sokol, la defensa de las Tres Cruces, el contraataque de hierro, la estación y el puente de Orlov.",
         "«El viento no lleva nombres.»  — Mientras Eisenmark saltaba sobre Taikin, otro ejército se desangraba en un golfo. (Nota al margen, de Okrim.)"
-      ]
+      ],
+      "armasVeyrn": true
     },
     "19": {
       "modo": "campana",
@@ -472,7 +473,8 @@
         "ORDEN DE OPERACIONES. El Oberleutnant Brandt desembarca con el 4.º Regimiento de Asalto. El general Hanno Varrek manda; la costa de Karsk no va a esperar a nadie.",
         "Seis fases, sin escuadra propia: se cumplen órdenes de oficial y se baja la cabeza cuando se grita. Dos objetivos secundarios para quien tenga aire.",
         "Del otro lado de la niebla, los que desembarcaron."
-      ]
+      ],
+      "armasVeyrn": true
     },
     "18": {
       "modo": "campana",
@@ -492,7 +494,8 @@
         "Volskaya contraataca en pleno invierno. Del bosque de Dravik al muro de Varn; de la meseta, bajo las alas de los grifos acorazados, a las calles de Falkenbrück.",
         "Siete actos y una bandera por izar en la ciudadela: tractores con obuses, cazas V-19, la estación del FRUST.",
         "Enero. La nieve cubre lo que no quise recordar. (Nota al margen, de Okrim.)"
-      ]
+      ],
+      "armasVeyrn": true
     },
     "20": {
       "modo": "campana",
@@ -511,7 +514,8 @@
       "texto": [
         "ORDEN DE DEFENSA. El Hauptmann Lindemann y el general León Belnóvar sostienen el Bastión de Hierro. Los grifos son aliados esta vez; los tanques del otro lado, no.",
         "Seis fases defensivas, dos objetivos secundarios. Nadie pide que el Bastión resista. Se pide que cueste."
-      ]
+      ],
+      "armasVeyrn": true
     },
     "21": {
       "modo": "xxi",
@@ -531,7 +535,8 @@
         "Noche de las dos lunas sobre Varesk. El 3.er Batallón de Marina se retira por mar; la 2.ª Compañía cubrió la retirada y quedó aislada en el barrio de los Pescadores.",
         "El sargento Hallmann y sus rezagados tienen que cruzar la ciudad antes de que la luna Ámbar toque el mástil del último convoy. Ocho actos, bayoneta, morteros por radio, extracción en camión.",
         "Y la noche en que se abrió el cielo. (Nota al margen, de Okrim.)"
-      ]
+      ],
+      "armasVeyrn": true
     },
     "21.1": {
       "modo": "c211",
@@ -550,7 +555,8 @@
       "texto": [
         "ANEXO AL PARTE. La misma noche, la misma ciudad, vista de más cerca. Civiles que huyen con lo puesto, un puesto de socorro, dieciséis documentos que alguien dejó caer y cuatro sucesos que cambian el rumbo de la noche.",
         "Lo que se ve de cerca ya no se olvida. Los secundarios tienen consecuencia."
-      ]
+      ],
+      "armasVeyrn": true
     },
     "22": {
       "modo": "koruna",
@@ -589,7 +595,8 @@
       "texto": [
         "OPERACIÓN LIBRE. Cinco banderas, trescientos tickets por bando y dos ejércitos de bots. Elegís bando, clase y punto de despliegue. Los de tu bando te cubren; los del otro te buscan.",
         "Sin hilo ni guion: quien sostiene más banderas, gana."
-      ]
+      ],
+      "armasVeyrn": true
     },
     "bs": {
       "modo": "blacksky",
@@ -608,7 +615,8 @@
       "texto": [
         "OPERACIÓN LIBRE. Al ponerse la luna Ámbar el cielo sobre el puerto se abrió. Un zepelín suelta combatientes sobre una ciudad que se está partiendo.",
         "Hasta treinta bots, botín mínimo, un cerco que se cierra. Gana el último en pie."
-      ]
+      ],
+      "armasVeyrn": true
     },
     "if": {
       "modo": "campana",

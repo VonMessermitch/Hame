@@ -11,7 +11,7 @@
      vm.disparar();   // un tiro; después del tiro el arma hace sola el ciclo del cerrojo (vm.autoCiclo = false para hacerlo a mano con vm.play('cerrojo'))
      vm.play('recarga')            // cartucho por cartucho por la ventana; vm.interrumpirRecarga() cierra el cerrojo y sale (contador en vm.municion)
      vm.setBayoneta(true|false)    // aguja larga calada (animación de calar/quitar con vm.play('bayoneta_calar'|'bayoneta_quitar')); vm.play('estocada')
-   Capacidad 10 = 8 en el depósito tubular + 1 en el elevador + 1 en la recámara.
+   Capacidad 8 = depósito tubular (el canon decía 5, corregido). El elevador y la recámara llevan un cartucho más cada uno en el modelo, pero no cuentan para el cargador.
    Eventos: sacar, guardar, disparo, ultimo_tiro, cerrojo_levanta, cerrojo_atras, vaina, cerrojo_adelante, cerrojo_baja, clic,
             recarga_inicio, cartucho, recarga_fin, recarga_interrumpida, bayoneta_cala, bayoneta_quita, estocada, revision, inspeccion, interaccion.
    ============================================================================================ */
@@ -20,14 +20,16 @@
   const T = global.THREE, N = global.ARMAS_NUCLEO, E = N.euler, lerp = N.lerp, clamp = N.clamp;
   const S = 1.307 / 961.115;
   const gj = (x, y, z) => [z * S, (y - 24) * S, -(x + 285) * S];
-  const CAP = 10, REC = .125, LEV = 1.35, PI = Math.PI;
+  const CAP = 8, REC = .125, LEV = 1.35, PI = Math.PI;
   const R_MAN = .108;                          // radio de la mano al girar la manija alrededor del eje del cerrojo
   const Y_EJE = (51.3 - 24) * S;               // altura del eje del cerrojo
   const Z_MAN = -(100) * S;                    // posición Z de la manija con el cerrojo cerrado
 
   // orientaciones de las manos (ejes locales x, y, z de la mano en el espacio del arma; la palma mira a -y local)
   const OR_GUARD = E([0, 0, -1], [0, -1, 0], [-1, 0, 0]);   // izquierda: palma arriba bajo el guardamanos, dedos hacia la derecha
-  const OR_RG = [[0, 0, 1], [1, 0, 0], [0, 1, 0]];          // derecha: palma mirando a -X (cuello de la culata), dedos hacia abajo
+  const OR_RG = [[0, -.866, .5], [1, 0, 0], [0, .5, .866]];   // inclinada 60°: la muñeca queda atrás y el antebrazo sale natural hacia el codo
+  // (antes [[0,0,1],[1,0,0],[0,1,0]])
+  const _x = 0;          // derecha: palma mirando a -X (cuello de la culata), dedos hacia abajo
   const OR_VENT = [[0, 0, -1], [0, 1, 0], [1, 0, 0]];       // derecha: palma abajo, dedos hacia la izquierda (a la ventana)
   const P_FORE = [.0, -.014, -.482];
   const P_GRIP = [.034, -.002, .0];
@@ -271,7 +273,7 @@
     cadera: [.17, -.235, -.27, -.0, .2, -.02], distOjo: .62, pesada: 1.3, velApuntar: 7.5,
     correr: [-.06, -.1, .04, -.4, .6, .22],
     manoDer: { pos: P_GRIP, rot: [0, 0, 0], escala: .86 },
-    codoD: [.45, -.8, .4], codoI: [-.45, -.8, .2], largoBrazo: 1.0, gruesoBrazo: .55,
+    codoD: [.3, -.75, .0], codoI: [-.45, -.7, .0], gruesoBrazo: 1,
     vaina: [[0, 0], [.0072, 0], [.0072, .0014], [.0056, .0017], [.0056, .0405], [.0046, .0455], [.0041, .0485], [.0041, .056], [0, .056]],
     vainaVel: [1.2, 1.1, .9], fogonazo: 1.7, radioBoca: .0058, expulsaAlDisparar: false,
     retroceso: { z: .028, y: .01, rx: .3, rz: .12, ry: .09, subida: .02, subidaMax: .1 },

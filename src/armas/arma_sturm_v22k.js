@@ -215,7 +215,7 @@
     cadera: [.17, -.185, -.30, .0, .14, -.02], distOjo: .42, pesada: 1.15, velApuntar: 9,
     correr: [-.05, -.1, .04, -.35, .6, .25],
     manoDer: { pos: [.0345, -.004, .004], rot: [-.2, 0, -PI / 2], escala: .82 },
-    codoD: [.45, -.8, .4], codoI: [-.45, -.8, .2], largoBrazo: .9,
+    codoD: [.3, -.75, .0], codoI: [-.45, -.7, .0], gruesoBrazo: 1,
     vaina: [[0, 0], [.0054, 0], [.0054, .0007], [.0050, .001], [.0050, .0185], [.0046, .0225], [.0044, .026], [0, .026]],
     vainaVel: [1.0, 1.1, .5], fogonazo: 1.25, radioBoca: .0052,
     retroceso: { z: .010, y: .004, rx: .10, rz: .09, ry: .06, subida: .0045, subidaMax: .10 },

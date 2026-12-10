@@ -43,7 +43,7 @@
   var RT = {            /* tipos de fusil de cerrojo con peine de 5 */
     mannlicher: { name: 'Mannlicher M.95 (peine en bloque de 5)', cap: 5, enbloc: true, rel: 2.9, cyc: 1.15, rng: 70 },
     volsk:      { name: 'Fusil Volsk de cerrojo (peine de 5)', cap: 5, enbloc: false, rel: 3.3, cyc: 1.35, rng: 75 },
-    veyrn:      { name: 'Fusil Veyrn de cerrojo (peine de 5)', cap: 5, enbloc: false, rel: 3.0, cyc: 1.25, rng: 75 }
+    veyrn:      { name: 'Fusil Veyrn V98 de cerrojo (tubular de 8)', cap: 8, enbloc: false, rel: 3.0, cyc: 1.25, rng: 75 }
   };
   var RIF = {
     version: 'v50.rif.1', on: true,

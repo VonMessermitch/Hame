@@ -27,7 +27,9 @@
   const OR_GUARD = E([0, 0, -1], [0, -1, 0], [-1, 0, 0]);   // izquierda bajo el guardamanos, palma arriba
   const OR_MAG = E([0, 1, 0], [-1, 0, 0], [0, 0, 1]);       // izquierda: palma mirando a +X (desde la izquierda), dedos adelante
   const OR_TOP = E([0, 0, 1], [0, 1, 0], [-1, 0, 0]);
-  const OR_RG = [[0, 0, 1], [1, 0, 0], [0, 1, 0]];          // derecha: palma a -X sobre el cuello de la culata, dedos hacia abajo
+  const OR_RG = [[0, -.866, .5], [1, 0, 0], [0, .5, .866]];   // inclinada 60°: la muñeca queda atrás y el antebrazo sale natural hacia el codo
+  // (antes [[0,0,1],[1,0,0],[0,1,0]])
+  const _x = 0;          // derecha: palma a -X sobre el cuello de la culata, dedos hacia abajo
   const quat = (o) => new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(...o[0]), new T.Vector3(...o[1]), new T.Vector3(...o[2])));
   const Q_RG = quat(OR_RG);
   const ORI = (eje, keys) => keys.map(k => [k[0], k[1][eje === 'x' ? 0 : eje === 'y' ? 1 : 2], 's']);
@@ -196,7 +198,7 @@
     cadera: [.15, -.215, -.28, .0, .18, -.02], distOjo: .36, pesada: 1.7, velApuntar: 6,
     correr: [-.07, -.12, .05, -.4, .6, .22],
     manoDer: { pos: P_GRIP, rot: [0, 0, 0], escala: .88 },
-    codoD: [.45, -.8, .4], codoI: [-.45, -.8, .2], largoBrazo: 1.0, gruesoBrazo: .55,
+    codoD: [.3, -.75, .0], codoI: [-.45, -.7, .0], gruesoBrazo: 1,
     vaina: [[0, 0], [.0072, 0], [.0072, .0014], [.0056, .0017], [.0056, .0405], [.0046, .0455], [.0041, .0485], [.0041, .056], [0, .056]],
     vainaVel: [1.3, 1.2, .7], fogonazo: 1.9, radioBoca: .0062,
     retroceso: { z: .02, y: .006, rx: .14, rz: .1, ry: .07, subida: .004, subidaMax: .09 },

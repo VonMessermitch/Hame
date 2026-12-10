@@ -169,6 +169,15 @@
       var A = window.AETH && AETH.v40 && AETH.v40.assets;
       if (A && A.catalogo) { var cat = A.catalogo().filter(function (a) { return a.disponible; }); for (var i = 0; i < cat.length; i++) { try { await A.cargar(cat[i].id); S.glb++; } catch (e) { } } }
     } catch (e) { }
+    /* 3b. armas de Veyrn (V98, Sturm V22K, V-MG 19): tres GLB como archivos, arma de vista, clones para los soldados y subida a la GPU.
+           Si no se pueden leer (file:// sin servidor) la misión sigue con las armas viejas, sin error. */
+    if (mis.armasVeyrn && window.VEYRN_FP) {
+      AE.prog('Cargando armas de Veyrn', 79);
+      try {
+        var rv = await Promise.race([VEYRN_FP.precargar(function (k, n, nom) { S.glb++; AE.prog('Armas de Veyrn: ' + nom + ' (' + k + '/' + n + ')', 79 + 1 * k / n); }), sleep(30000)]);
+        L('armas Veyrn ' + JSON.stringify(rv || 'tiempo') + (VEYRN_FP.err ? ' ERR ' + VEYRN_FP.err : ''));
+      } catch (e) { L('armas Veyrn ERR ' + e.message); }
+    }
     /* 4. audio del motor (manifiesto de clips procesados) */
     AE.prog('Decodificando audio', 80);
     try {

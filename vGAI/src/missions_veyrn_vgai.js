@@ -134,8 +134,8 @@
     if (typeof P === 'undefined' || !P || !P.weapons) return;
     if (!st.w0) st.w0 = JSON.parse(JSON.stringify(P.weapons));
     if (typeof refill === 'function') refill(0);
-    Object.assign(P.weapons.rifle, { mag: 5, max: 5, reserve: 45, cd: 0.52, dmg: 46, reload: 2.2, fov: 4, n: 'Fusil Veyrn V98' });
-    Object.assign(P.weapons.smg, { mag: 32, max: 32, reserve: 96, cd: 0.085, dmg: 18, reload: 2.1, fov: 1, n: 'Subfusil Sturm V22' });
+    Object.assign(P.weapons.rifle, { mag: 8, max: 8, reserve: 48, cd: 0.62, dmg: 46, reload: 3.4, fov: 4, n: 'Fusil Veyrn V98' });
+    Object.assign(P.weapons.smg, { mag: 40, max: 40, reserve: 120, cd: 0.0857, dmg: 18, reload: 2.2, fov: 1, n: 'Subfusil Sturm V22K' });
     Object.assign(P.weapons.revolver, { mag: 8, max: 8, reserve: 32, cd: 0.30, dmg: 35, reload: 1.9, fov: 4, n: 'Pistola V-08' });
     P.cur = 'rifle';
     P.grenades = 3;
