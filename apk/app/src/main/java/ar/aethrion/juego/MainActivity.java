@@ -1,4 +1,4 @@
-package ar.aethrion.koruna;
+package ar.aethrion.juego;
 
 import android.app.Activity;
 import android.os.Build;
@@ -13,8 +13,10 @@ import android.webkit.WebViewClient;
 
 import androidx.webkit.WebViewAssetLoader;
 
-/** Envoltorio WebView: sirve app/src/main/assets/ como https://appassets.androidplatform.net/assets/
- *  para que fetch() de assets/… funcione sin servidor y sin internet. */
+/** Aethrion 1922 · envoltorio WebView. Sirve app/src/main/assets/ (el contenido de unificado/dist: launcher, un HTML por modo,
+ *  js/, voz/, assets/) como https://appassets.androidplatform.net/assets/ con WebViewAssetLoader: los scripts, los mp3 y los
+ *  fetch('assets/…') salen de archivos sueltos del APK, sin servidor y sin internet. El origen es siempre el mismo, así que
+ *  el guardado unificado (localStorage) persiste entre los modos. */
 public class MainActivity extends Activity {
     private WebView web;
 
@@ -36,7 +38,7 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
-        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
         web.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         web.setBackgroundColor(0xff000000);
 
@@ -59,6 +61,10 @@ public class MainActivity extends Activity {
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) inmersivo(); }
     @Override protected void onPause() { super.onPause(); web.onPause(); web.pauseTimers(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); web.resumeTimers(); }
-    @Override public void onBackPressed() { web.evaluateJavascript("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))", null); }
+    /** Atrás: en el launcher cierra la app; dentro de un modo manda Escape (pausa / volver desde la pantalla de carga). */
+    @Override public void onBackPressed() {
+        web.evaluateJavascript("(function(){if(window.AE_LAUNCHER)return 'launcher';var e=new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true});window.dispatchEvent(e);document.dispatchEvent(e);return 'juego'})()",
+                v -> { if (v != null && v.contains("launcher")) finish(); });
+    }
     @Override protected void onDestroy() { if (web != null) { web.destroy(); } super.onDestroy(); }
 }

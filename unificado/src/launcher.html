@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d0b08">
+<title>Aethrion 1922</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0d0b08;color:#e9dcb5;font-family:Georgia,"Times New Roman",serif;overflow:hidden}
+#bg{position:fixed;inset:0;background:#0d0b08 url(assets/mapas/aethrion_atlas_militar_1922.jpg) center 38%/cover no-repeat;filter:sepia(.75) brightness(.62) contrast(1.1);transform:scale(1.04);animation:drift 60s ease-in-out infinite alternate}
+@keyframes drift{from{background-position:50% 30%}to{background-position:50% 55%}}
+#shade{position:fixed;inset:0;background:linear-gradient(90deg,rgba(8,6,3,.95) 0,rgba(8,6,3,.7) 34%,rgba(8,6,3,.3) 100%),radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 40%,rgba(0,0,0,.7) 100%)}
+#grain{position:fixed;inset:0;pointer-events:none;opacity:.12;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence baseFrequency='.9' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+#app{position:relative;height:100%;display:flex;padding:max(2.4vh,env(safe-area-inset-top)) max(2.4vw,env(safe-area-inset-right)) max(2.4vh,env(safe-area-inset-bottom)) max(2.4vw,env(safe-area-inset-left));gap:2.6vw}
+#left{width:min(340px,34vw);display:flex;flex-direction:column;min-height:0}
+.logo{font:700 clamp(26px,7vh,58px)/.95 Georgia,serif;letter-spacing:.12em;color:#f3e6c0;text-shadow:0 2px 0 #000,0 0 22px rgba(201,162,74,.35)}
+.logo small{display:block;font:400 clamp(9px,1.7vh,14px) "Courier New",monospace;letter-spacing:.42em;color:#b39a58;margin-top:1vh}
+.rule{height:2px;background:linear-gradient(90deg,#8a7440,transparent);margin:2vh 0}
+nav{display:flex;flex-direction:column;gap:1vh;overflow:auto;min-height:0}
+nav button{all:unset;cursor:pointer;display:block;padding:1.3vh 1.1vw;border-left:4px solid #4a3d22;background:rgba(30,23,12,.55);font:700 clamp(13px,2.5vh,21px) Georgia,serif;letter-spacing:.12em;color:#e9dcb5;transition:.15s}
+nav button small{display:block;font:400 clamp(9px,1.6vh,13px) "Courier New",monospace;letter-spacing:.08em;color:#a8975f;margin-top:.4vh;text-transform:none}
+nav button:hover,nav button.on{border-left-color:#e0b850;background:rgba(201,162,74,.2);color:#fff3cf}
+nav button.pri{border-left-color:#c9a24a;background:rgba(201,162,74,.16)}
+.ver{margin-top:auto;font:11px "Courier New",monospace;color:#6f6240;letter-spacing:.15em;padding-top:1vh}
+#right{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+.panel{flex:1;min-height:0;display:none;flex-direction:column;background:rgba(14,11,6,.72);border:1px solid #4a3d22;box-shadow:0 1vh 4vh #000;padding:2.2vh 1.8vw;overflow:auto;-webkit-overflow-scrolling:touch}
+.panel.on{display:flex}
+h2{margin:0 0 1.4vh;font:700 clamp(16px,3.4vh,28px) Georgia,serif;letter-spacing:.14em;color:#f3e6c0;text-transform:uppercase}
+.sub{font:clamp(10px,1.8vh,15px) "Courier New",monospace;letter-spacing:.14em;color:#b39a58;margin-bottom:1.6vh}
+.camp{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:1.8vw;min-height:0;flex:1}
+.acts{overflow:auto;min-height:0;padding-right:.6vw}
+.act{margin-bottom:1.6vh}.act h3{margin:0 0 .6vh;font:700 clamp(11px,1.9vh,16px) "Courier New",monospace;letter-spacing:.3em;color:#c9a24a;border-bottom:1px solid #4a3d22;padding-bottom:.5vh}
+.act h3 em{font-style:normal;color:#8d7d4c;letter-spacing:.1em;font-weight:400;margin-left:.8em}
+.mis{display:flex;gap:.8vw;align-items:baseline;padding:.9vh .8vw;margin:.3vh 0;border-left:3px solid #3a2e1a;background:rgba(40,30,14,.5);cursor:pointer;font-size:clamp(12px,2.1vh,18px)}
+.mis:hover,.mis.on{border-left-color:#e0b850;background:rgba(201,162,74,.2)}.mis .n{font:12px "Courier New",monospace;color:#8d7d4c;min-width:2.6em}.mis .t{flex:1}.mis .ok{color:#7fbf6a;font-size:.9em}
+.card{display:flex;flex-direction:column;min-height:0;overflow:auto;border:1px solid #4a3d22;background:rgba(233,220,181,.05);padding:1.8vh 1.4vw}
+.card h3{margin:0 0 .8vh;font:700 clamp(15px,3vh,25px) Georgia,serif;color:#f3e6c0;letter-spacing:.06em}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:.4vh .9vw;margin:1vh 0;font-size:clamp(11px,1.9vh,16px)}.card dt{font:12px "Courier New",monospace;letter-spacing:.2em;color:#b39a58}.card dd{margin:0}
+.card p{font:clamp(11px,2vh,17px)/1.45 "Courier New",monospace;color:#d9ccA5;margin:.6vh 0}
+.go{all:unset;cursor:pointer;margin-top:auto;align-self:flex-start;font:700 clamp(13px,2.6vh,21px) Georgia,serif;letter-spacing:.22em;padding:1.2vh 2vw;background:#c9a24a;color:#14100a}.go:hover{background:#f1cd6e}
+.row{display:flex;align-items:center;gap:1.2vw;margin:1.3vh 0;flex-wrap:wrap}.row label{min-width:11em;font:clamp(11px,1.9vh,16px) "Courier New",monospace;letter-spacing:.12em;color:#c9b97f}
+select,input[type=range]{background:#241b0e;color:#f3e6c0;border:1px solid #8a7440;padding:.9vh .7vw;font:clamp(12px,2vh,17px) Georgia,serif}input[type=range]{padding:0;width:min(260px,40vw);accent-color:#c9a24a}
+.chk{display:flex;gap:.6vw;align-items:center;font-size:clamp(12px,2vh,17px)}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.6vw}.op{border:1px solid #4a3d22;background:rgba(233,220,181,.05);padding:1.6vh 1.2vw;display:flex;flex-direction:column;min-height:0}
+.op h3{margin:0 0 .6vh;font:700 clamp(14px,2.6vh,22px) Georgia,serif;color:#f3e6c0;letter-spacing:.06em}.op .d{font:clamp(10px,1.8vh,15px) "Courier New",monospace;color:#a8975f;margin-bottom:1vh}
+.cred{font:clamp(11px,1.9vh,16px)/1.5 "Courier New",monospace;color:#cfc095}.cred b{color:#f3e6c0;font-weight:400}
+.warn{font:clamp(10px,1.7vh,14px) "Courier New",monospace;color:#9a2a22;margin-top:1vh}
+button.sm{all:unset;cursor:pointer;padding:.9vh 1.4vw;background:#3a2e1a;color:#e9dcb5;font:clamp(11px,1.9vh,16px) Georgia,serif;letter-spacing:.1em}button.sm:hover{background:#574424}
+@media (max-width:820px),(max-height:520px){#app{flex-direction:column;gap:1.2vh;overflow:auto}#left{width:100%;flex-direction:row;gap:2vw;align-items:center;flex-wrap:wrap}nav{flex-direction:row;flex-wrap:wrap}nav button small{display:none}.rule,.ver{display:none}.camp{grid-template-columns:1fr}.panel{min-height:70vh}}
+</style>
+</head>
+<body>
+<div id="bg"></div><div id="shade"></div><div id="grain"></div>
+<div id="app">
+  <aside id="left">
+    <div class="logo">AETHRION<small>ATLAS MILITAR · 1922 E. H.</small></div>
+    <div class="rule"></div>
+    <nav id="nav"></nav>
+    <div class="ver" id="ver"></div>
+  </aside>
+  <section id="right">
+    <div class="panel" id="p-camp"></div><div class="panel" id="p-ops"></div><div class="panel" id="p-opt"></div><div class="panel" id="p-cred"></div>
+  </section>
+</div>
+<!--AE_SCRIPTS-->
+<script>
+(function(){'use strict';
+var $=function(i){return document.getElementById(i)},D=AE_DATA,S=AE_SAVE,esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var sel=null,tab='camp',q=new URLSearchParams(location.search);
+try{S.pull()}catch(e){}
+$('ver').textContent='Aethrion 1922 · guardado v'+S.VERSION+' · '+Object.keys(MODES.list).length+' modos';
+/* ---------- menú principal ---------- */
+function nextId(){var n=S.next();return n}
+function nav(){
+  var n=nextId(),m=n&&D.misiones[n],cont=S.started()&&m;
+  var items=[];
+  items.push(['cont','CONTINUAR CAMPAÑA',m?(cont?m.titulo:'Comenzar: '+m.titulo):'Campaña completa',true]);
+  items.push(['camp','CAMPAÑA','Siete actos, del prólogo a Koruna IV']);
+  items.push(['ops','OPERACIONES','Battlefield · Black Sky · Iron Front']);
+  items.push(['opt','OPCIONES','Detalle, sensibilidad, volumen, controles']);
+  items.push(['cred','CRÉDITOS','']);
+  $('nav').innerHTML=items.map(function(i){return '<button type="button" data-t="'+i[0]+'"'+(i[3]?' class="pri"':'')+'>'+i[1]+(i[2]?'<small>'+esc(i[2])+'</small>':'')+'</button>'}).join('');
+  Array.prototype.forEach.call($('nav').querySelectorAll('button'),function(b){b.onclick=function(){var t=b.dataset.t;if(t==='cont'){if(n)MODES.launch(n);else show('camp')}else show(t)}});
+}
+function show(t){tab=t;['camp','ops','opt','cred'].forEach(function(k){$('p-'+k).classList.toggle('on',k===t)});Array.prototype.forEach.call($('nav').querySelectorAll('button'),function(b){b.classList.toggle('on',b.dataset.t===t)});
+  if(t==='camp')camp();if(t==='ops')ops();if(t==='opt')opt();if(t==='cred')cred()}
+/* ---------- campaña por actos ---------- */
+function camp(){
+  var P=$('p-camp');if(!sel){sel=nextId()||'1'}
+  var h='<h2>Campaña</h2><div class="sub">Elegí una misión. El orden es narrativo: la memoria de Okrim no es lineal.</div><div class="camp"><div class="acts">';
+  D.actos.forEach(function(a){
+    h+='<div class="act"><h3>ACTO '+esc(a.numero)+' · '+esc(a.titulo)+'<em>'+esc(a.subtitulo)+'</em></h3>';
+    a.misiones.forEach(function(id){var m=D.misiones[id];if(!m)return;
+      h+='<div class="mis'+(id===sel?' on':'')+'" data-id="'+id+'"><span class="n">'+(m.nivel===11?'0':id.replace('21.1','21/1'))+'</span><span class="t">'+esc(m.titulo.replace(/^[IVX0]+ · /,''))+'</span>'+(S.isDone(id)?'<span class="ok">✔</span>':'')+'</div>'});
+    h+='</div>'});
+  h+='</div><div class="card" id="card"></div></div>';P.innerHTML=h;
+  Array.prototype.forEach.call(P.querySelectorAll('.mis'),function(e){e.onclick=function(){sel=e.dataset.id;camp()}});
+  card();var on=P.querySelector('.mis.on');if(on&&on.scrollIntoView&&!camp._s){camp._s=1;try{on.scrollIntoView({block:'center'})}catch(e){}}
+}
+function card(){var m=D.misiones[sel],c=$('card');if(!m){c.innerHTML='';return}
+  c.innerHTML='<h3>'+esc(m.titulo)+'</h3><dl><dt>FECHA</dt><dd>'+esc(m.fecha)+'</dd><dt>LUGAR</dt><dd>'+esc(m.lugar)+'</dd><dt>FACCIÓN</dt><dd>'+esc(m.faccion)+'</dd></dl><p>'+esc((m.texto||[])[0]||'')+'</p><button class="go" type="button">COMENZAR MISIÓN</button>';
+  c.querySelector('.go').onclick=function(){MODES.launch(sel)}}
+/* ---------- operaciones libres ---------- */
+function ops(){
+  var o=S.data.ops,b=o.bf,s=o.bs,P=$('p-ops');
+  var opt=function(a,v){return a.map(function(x){return '<option value="'+x[0]+'"'+(String(x[0])===String(v)?' selected':'')+'>'+x[1]+'</option>'}).join('')};
+  P.innerHTML='<h2>Operaciones</h2><div class="sub">Sin hilo de campaña. Se desbloquean todas desde el principio.</div><div class="ops">'+
+   '<div class="op"><h3>Battlefield · Conquista</h3><div class="d">'+esc(D.misiones.bf.lugar)+'</div>'+
+   '<div class="row"><label>MAPA</label><select id="bfmap">'+opt([[17,'17 · Karsk (Golfo y Tres Cruces)'],[18,'18 · Varnholt (Martillo de Hierro)']],b.map)+'</select></div>'+
+   '<div class="row"><label>TU BANDO</label><select id="bffac">'+opt([['volkskaya','República de Volskaya'],['veyrn','Imperio de Veyrn']],b.faction)+'</select></div>'+
+   '<div class="row"><label>CLASE</label><select id="bfcls">'+opt([['assault','Asalto'],['fusilero','Fusilero'],['support','Soporte'],['medic','Médico'],['recon','Reconocimiento'],['at','Especialista AT'],['cabo','Cabo']],b.cls)+'</select></div>'+
+   '<div class="row"><label>EJÉRCITOS</label><select id="bfsz">'+opt([[8,'8 vs 8'],[12,'12 vs 12'],[20,'20 vs 20'],[32,'32 vs 32 · equipo potente']],b.size)+'</select></div>'+
+   '<button class="go" id="bfgo" type="button">DESPLEGAR</button></div>'+
+   '<div class="op"><h3>Operation Black Sky</h3><div class="d">'+esc(D.misiones.bs.lugar)+'</div>'+
+   '<div class="row"><label>COMBATIENTES</label><select id="bsn">'+opt([[4,'4'],[8,'8'],[16,'16'],[24,'24'],[30,'30']],s.n)+'</select></div>'+
+   '<div class="row"><label>DIFICULTAD</label><select id="bsd">'+opt([['easy','Recluta'],['normal','Veterano'],['hard','Élite']],s.diff)+'</select></div>'+
+   '<button class="go" id="bsgo" type="button">SALTAR</button></div>'+
+   '<div class="op"><h3>Iron Front · Demo de armas</h3><div class="d">'+esc(D.misiones['if'].lugar)+'</div><p style="font:clamp(11px,1.9vh,16px)/1.4 Courier New,monospace;color:#cfc095">Dos revólveres Nagant M1895 en la grieta de Tembara. Banco de pruebas: sin narrativa.</p><button class="go" id="ifgo" type="button">PROBAR</button></div></div>';
+  $('bfgo').onclick=function(){var c={map:+$('bfmap').value,faction:$('bffac').value,cls:$('bfcls').value,size:+$('bfsz').value};o.bf=c;S.save();MODES.launch('bf',c)};
+  $('bsgo').onclick=function(){var c={n:+$('bsn').value,diff:$('bsd').value};o.bs=c;S.save();MODES.launch('bs',c)};
+  $('ifgo').onclick=function(){MODES.launch('if')};
+}
+/* ---------- opciones globales (valen para todos los modos) ---------- */
+function opt(){
+  var o=S.opts(),t=o.touch||{},P=$('p-opt');
+  var rng=function(id,l,min,max,st,v){return '<div class="row"><label>'+l+'</label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+st+'" value="'+v+'"><span id="'+id+'v">'+v+'</span></div>'};
+  P.innerHTML='<h2>Opciones</h2><div class="sub">Se guardan una vez y valen para todos los modos.</div>'+
+   '<div class="row"><label>DETALLE GRÁFICO</label><select id="oq">'+['ultrabaja:Ultra baja · celulares muy modestos','baja:Baja','media:Media','alta:Alta','ultra:Ultra','extrema:Extrema · PC potente'].map(function(x){var k=x.split(':');return '<option value="'+k[0]+'"'+(o.q===k[0]?' selected':'')+'>'+k[1]+'</option>'}).join('')+'</select></div>'+
+   rng('osens','SENSIBILIDAD',.3,2.5,.05,+o.sens||1)+rng('ovol','VOLUMEN',0,1,.05,+o.vol)+rng('ofov','CAMPO DE VISIÓN',55,100,1,+o.fov||65)+
+   '<div class="row"><label>MÚSICA</label><label class="chk"><input type="checkbox" id="omus"'+(+o.music?' checked':'')+'> activada</label></div>'+
+   '<div class="sub" style="margin-top:2.4vh">CONTROLES TÁCTILES</div>'+
+   rng('otsz','TAMAÑO DE BOTONES',.7,1.5,.05,+t.size||1)+rng('otop','OPACIDAD',.3,1,.05,+t.op||.85)+rng('otsn','SENSIBILIDAD TÁCTIL',.3,2.5,.05,+t.sens||1)+
+   '<div class="row"><label>MANO IZQUIERDA</label><label class="chk"><input type="checkbox" id="otlf"'+(+t.lefty?' checked':'')+'> invertir disposición</label></div>'+
+   '<div class="row"><label>INVERTIR EJE Y</label><label class="chk"><input type="checkbox" id="otiy"'+(+t.invY?' checked':'')+'> mirar invertido</label></div>'+
+   '<div class="sub" style="margin-top:2.4vh">PC: WASD mover · Shift correr · Ratón mirar · Click disparar · R recargar · E usar · Espacio saltar · C rodar · F melé · Q arma · G granada · V cámara · P/Esc pausa</div>'+
+   '<div class="row"><button class="sm" id="ores" type="button">BORRAR PROGRESO Y OPCIONES</button><span class="warn" id="owarn"></span></div>';
+  var bind=function(id,fn,fmt){var e=$(id);e.oninput=e.onchange=function(){var v=e.type==='checkbox'?(e.checked?1:0):(e.type==='range'?+e.value:e.value);fn(v);var s=$(id+'v');if(s)s.textContent=v;S.save();S.apply()}};
+  bind('oq',function(v){S.setQuality(v)});bind('osens',function(v){o.sens=v});bind('ovol',function(v){o.vol=v});bind('ofov',function(v){o.fov=v});bind('omus',function(v){o.music=v});
+  var tt=function(k){return function(v){o.touch=o.touch||{};o.touch[k]=v}};bind('otsz',tt('size'));bind('otop',tt('op'));bind('otsn',tt('sens'));bind('otlf',tt('lefty'));bind('otiy',tt('invY'));
+  $('ores').onclick=function(){if(!this._c){this._c=1;$('owarn').textContent='Tocá otra vez para confirmar.';return}
+    try{['nilo_gfx','nilo_high','nilo_touch37','ps2fog20','aimode20'].concat(Object.keys(S.LEGACY_DONE)).concat(Object.keys(S.LEGACY_DONE).map(function(k){return k+'cp'})).forEach(function(k){localStorage.removeItem(k)})}catch(e){}
+    S.reset();S.apply();nav();opt();camp._s=0;sel=null}
+}
+function cred(){
+  $('p-cred').innerHTML='<h2>Créditos</h2><div class="cred"><p><b>AETHRION 1922</b> · un juego de acción en primera persona sobre el mundo de Aethrion.</p>'+
+   '<p><b>Motor y juego</b> · HTML5 con Three.js r128 (licencia MIT). Un solo motor, un modo por página.</p>'+
+   '<p><b>Voces</b> · Kokoro-82M (Apache 2.0), generadas en local.</p>'+
+   '<p><b>Modelos</b> · «Low-Poly Nagant M1895» de TastyTony (CC BY 4.0). Pistola C96 de luka.macurov (CC BY).</p>'+
+   '<p><b>Mapas</b> · Atlas militar de Aethrion 1922 y mapa de fantasía de Aethrion.</p>'+
+   '<p><b>Memorias de Okrim</b> · prólogo narrado por un veterano de la expedición del Karanwa, 1888 E. H.</p>'+
+   '<p style="margin-top:2vh;color:#8d7d4c">Todas las fechas están en la Era del Hacedor (E. H.).</p></div>';
+}
+/* ---------- arranque ---------- */
+nav();
+var r=q.get('r');
+if(r&&D.misiones[r]&&D.misiones[r].acto!=='ops'){sel=S.isDone(r)?(S.next()||r):r;show('camp')}
+else if(r){show('ops')}else show('camp');
+window.AE_LAUNCHER={show:show,camp:camp,nav:nav};
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,657 @@
+{
+  "_ayuda": "Datos de las pantallas de carga y del menú. Editá este archivo y corré `python3 unificado/tools/build_unificado.py`. Cada misión: modo (campana|xxi|c211|koruna|battlefield|blacksky), nivel (id interno del motor), fecha en E. H. (Era del Hacedor), lugar, facción, mapa {x,y,[x2,y2]} en píxeles del atlas 1922 (768x1364; x2,y2 = destino de la flecha), voz ('okrim' = primera persona de Okrim; 'informe' = parte de operaciones) y texto (párrafos que se escriben a máquina).",
+  "mapas": {
+    "atlas": {
+      "archivo": "assets/mapas/aethrion_atlas_militar_1922.jpg",
+      "ancho": 768,
+      "alto": 1364
+    },
+    "fantasia": {
+      "archivo": "assets/mapas/aethrion_mapa_fantasia.jpg",
+      "ancho": 1200,
+      "alto": 896
+    }
+  },
+  "actos": [
+    {
+      "id": "0",
+      "numero": "0",
+      "titulo": "Prólogo",
+      "subtitulo": "Memorias de Okrim",
+      "resumen": "La expedición del Karanwa, 1888 E. H. Lo que un veterano recuerda de su juventud, y lo que el velo le corrige.",
+      "misiones": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ]
+    },
+    {
+      "id": "I",
+      "numero": "I",
+      "titulo": "La Marca",
+      "subtitulo": "Tokovsky y el primer fuego",
+      "resumen": "De la instrucción en barro al primer combate. Otoño de 1922.",
+      "misiones": [
+        "11",
+        "10"
+      ]
+    },
+    {
+      "id": "II",
+      "numero": "II",
+      "titulo": "El cielo y el hierro",
+      "subtitulo": "Eisenmark contra Praga",
+      "resumen": "Cepelines, un bosque enemigo, una ciudad en llamas.",
+      "misiones": [
+        "12",
+        "13",
+        "14"
+      ]
+    },
+    {
+      "id": "III",
+      "numero": "III",
+      "titulo": "El frente del norte",
+      "subtitulo": "Eisenmark contra Zheng-Hua",
+      "resumen": "Un fiordo de hielo y un salto en la noche.",
+      "misiones": [
+        "15",
+        "16"
+      ]
+    },
+    {
+      "id": "IV",
+      "numero": "IV",
+      "titulo": "Volskaya y Veyrn",
+      "subtitulo": "Dos caras del mismo mapa",
+      "resumen": "Cada campo de batalla, visto desde las dos trincheras.",
+      "misiones": [
+        "17",
+        "19",
+        "18",
+        "20"
+      ]
+    },
+    {
+      "id": "V",
+      "numero": "V",
+      "titulo": "El último muelle",
+      "subtitulo": "La noche de la Fractura",
+      "resumen": "Varesk, 1922. El cielo se abre sobre el puerto.",
+      "misiones": [
+        "21",
+        "21.1"
+      ]
+    },
+    {
+      "id": "VI",
+      "numero": "VI",
+      "titulo": "La cuarta corona",
+      "subtitulo": "Koruna IV",
+      "resumen": "Bajo la montaña, en el reino que nadie cuenta.",
+      "misiones": [
+        "22"
+      ]
+    }
+  ],
+  "operaciones": [
+    "bf",
+    "bs",
+    "if"
+  ],
+  "misiones": {
+    "1": {
+      "modo": "campana",
+      "nivel": 1,
+      "titulo": "I · La grieta de Tembara",
+      "acto": "0",
+      "corto": "La grieta",
+      "fecha": "Marzo de 1888 E. H.",
+      "lugar": "Campamento avanzado y cámara del portal, Tembara · ultramar de Vardenia",
+      "faccion": "8.º Regimiento de la Marca · Cuerpo Expedicionario de Eisenmark",
+      "mapa": {
+        "x": 300,
+        "y": 1003
+      },
+      "voz": "okrim",
+      "texto": [
+        "Me llamo Okrim. Eso creo. En los papeles dice Kovač, Jäger de la Corona, y los papeles también decían que este río era otro río.",
+        "Había dos soles sobre la grieta. Uno rojo, uno blanco. Lo recuerdo bien porque me ardieron los ojos. [ … ] No. Era de noche. Eran dos lunas, y la grieta las partía por la mitad.",
+        "Adler me dijo por radio que encendiéramos los obeliscos. Dije que sí. Todavía no sé si dije que sí."
+      ]
+    },
+    "2": {
+      "modo": "campana",
+      "nivel": 2,
+      "titulo": "II · La trinchera",
+      "acto": "0",
+      "corto": "La trinchera",
+      "fecha": "Marzo de 1888 E. H.",
+      "lugar": "Trinchera de la ribera, Tembara · Vardenia",
+      "faccion": "8.º Regimiento de la Marca",
+      "mapa": {
+        "x": 322,
+        "y": 1013
+      },
+      "voz": "okrim",
+      "texto": [
+        "Hay una trinchera. Hay barro hasta la rodilla y un cabo que me dice que ya vienen. No hay camino hasta acá. Lo busco en la cabeza y no lo encuentro: hay una costura, una raya blanca, y del otro lado ya estoy en el parapeto, con el fusil caliente.",
+        "Vienen los ghârn. En ese momento decíamos orcos, todos. Hacía falta una palabra corta para lo que se arrimaba a la alambrada con un canto que no era un grito.",
+        "Después apareció el armazón de vapor con Gorgrim adentro. Me acuerdo del ruido: una olla gigante hirviendo, con un hombre llorando por dentro."
+      ]
+    },
+    "3": {
+      "modo": "campana",
+      "nivel": 3,
+      "titulo": "III · Bajo tierra",
+      "acto": "0",
+      "corto": "Bajo tierra",
+      "fecha": "Abril de 1888 E. H.",
+      "lugar": "Galerías y plaza fortificada · Vardenia",
+      "faccion": "8.º Regimiento de la Marca",
+      "mapa": {
+        "x": 289,
+        "y": 1022
+      },
+      "voz": "okrim",
+      "texto": [
+        "Bajo tierra la memoria se parte en capas. Un pasillo, otro pasillo, el mismo pasillo. Conté tres puestos, o conté el mismo puesto tres veces. [ … ]",
+        "El verdugo de hierro estaba en la plaza, al final. Los drunvak lo habían armado con piezas de tres épocas distintas y no se ponía de acuerdo consigo mismo al caminar.",
+        "Salimos de a uno. Yo salí de a dos, creo. Alguien contó mal."
+      ]
+    },
+    "4": {
+      "modo": "campana",
+      "nivel": 4,
+      "titulo": "IV · El agua",
+      "acto": "0",
+      "corto": "El agua",
+      "fecha": "Mayo de 1888 E. H.",
+      "lugar": "Puerto oriental sobre el Karanwa · Vardenia",
+      "faccion": "8.º Regimiento de la Marca",
+      "mapa": {
+        "x": 268,
+        "y": 1009
+      },
+      "voz": "okrim",
+      "texto": [
+        "Salimos por el agua. El agua recuerda mejor que yo.",
+        "Del puerto me acuerdo del olor: alquitrán, pescado abierto, aceite caliente de la ametralladora. De lo que vi me acuerdo menos. Tres oleadas, dicen los partes. Yo cuento más.",
+        "La MG 08 pesaba como un hombre muerto. La armamos en el muelle y le dimos de comer hasta que dejó de temblar el agua. [ … ] Después no escuché nada por un rato largo."
+      ]
+    },
+    "5": {
+      "modo": "campana",
+      "nivel": 5,
+      "titulo": "V · La casa",
+      "acto": "0",
+      "corto": "La casa",
+      "fecha": "Junio de 1888 E. H.",
+      "lugar": "Casa fortificada de la ribera · Vardenia",
+      "faccion": "8.º Regimiento de la Marca",
+      "mapa": {
+        "x": 331,
+        "y": 1030
+      },
+      "voz": "okrim",
+      "texto": [
+        "Una casa. Una radio. Los aviones llegaron de noche, o los traje yo con la radio, que es lo mismo.",
+        "Éramos seis y un perro. Después fuimos cinco y un perro. Un compañero tenía dos nombres y contestaba a los dos; con el tiempo dejé de preguntarme cuál era el verdadero.",
+        "Pusimos la ametralladora en la ventana del primer piso. Aguantamos tres oleadas. A la tercera ya no sabía si defendía la casa o si la casa me defendía a mí."
+      ]
+    },
+    "6": {
+      "modo": "campana",
+      "nivel": 6,
+      "titulo": "VI · El cruce",
+      "acto": "0",
+      "corto": "El cruce",
+      "fecha": "Julio de 1888 E. H.",
+      "lugar": "Encrucijada de caminos · Vardenia",
+      "faccion": "8.º Regimiento de la Marca",
+      "mapa": {
+        "x": 346,
+        "y": 1006
+      },
+      "voz": "okrim",
+      "texto": [
+        "Éramos veinte. En el cruce contamos once. En el cruce el sargento contó doce, y la voz que yo oigo ahora dice nueve.",
+        "Tres barricadas, tres emboscadas. Cada una nos devolvió un poco menos de nosotros. El último asedio fue el peor: nos quedamos sin fuego y sin palabras.",
+        "El parte dice «el recuerdo sigue». Lo escribí yo. No me acuerdo de haberlo escrito."
+      ]
+    },
+    "7": {
+      "modo": "campana",
+      "nivel": 7,
+      "titulo": "VII · La ruta verde",
+      "acto": "0",
+      "corto": "La ruta verde",
+      "fecha": "Agosto de 1888 E. H.",
+      "lugar": "Ruta selvática del Karanwa · Vardenia",
+      "faccion": "8.º Regimiento de la Marca",
+      "mapa": {
+        "x": 305,
+        "y": 1042
+      },
+      "voz": "okrim",
+      "texto": [
+        "La selva no distingue banderas. Un convoy, un camino de barro, una cosa grande entre los helechos que según la Clave de Nerath es un saurio relicto y según mi memoria es una montaña que respira.",
+        "Digo que lo vi. Digo que lo inventé. Los dos son verdad, así de mal funciona el velo.",
+        "Dije «Nilo». [ DESGARRO ] El Karanwa. Se llama Karanwa. Los de la ribera lo llaman el que no olvida."
+      ]
+    },
+    "8": {
+      "modo": "campana",
+      "nivel": 8,
+      "titulo": "VIII · Qal'at al-Nasr",
+      "acto": "0",
+      "corto": "Qal'at al-Nasr",
+      "fecha": "Octubre de 1888 E. H.",
+      "lugar": "Fuerte de Qal'at al-Nasr · Vardenia",
+      "faccion": "Cuerpo Expedicionario de Eisenmark",
+      "mapa": {
+        "x": 318,
+        "y": 990
+      },
+      "voz": "okrim",
+      "texto": [
+        "Qal'at al-Nasr. Aquí el recuerdo es de piedra y no se corrige.",
+        "Una guarnición viva, búnkeres, los cañones de largo alcance en las almenas y el polvorín debajo de todo. Si me equivoco en algo de esto, que me lo digan; es el único tramo en que no quiero equivocarme.",
+        "Detonamos el polvorín y el velo se movió. Lo sentí en los dientes. Después volvimos al norte."
+      ]
+    },
+    "9": {
+      "modo": "campana",
+      "nivel": 9,
+      "titulo": "IX · Operación Tres Coronas",
+      "acto": "0",
+      "corto": "Tres Coronas",
+      "fecha": "Diciembre de 1888 E. H.",
+      "lugar": "Cerco de Vargenkreuz · llanuras de Argentum",
+      "faccion": "Cuerpo Expedicionario de Eisenmark",
+      "mapa": {
+        "x": 588,
+        "y": 1048
+      },
+      "voz": "okrim",
+      "texto": [
+        "Treinta y cuatro años antes de hoy, el norte me recibió con frío. Trincheras, una granja, la llanura, el bosque, un puente que parecía de cuervos.",
+        "Al final había una fortaleza con tres coronas de piedra y algo que llamábamos el Coloso. Cuando lo hicimos sonar, sonó un sonido que voy a volver a oír bajo una montaña. Todavía no lo sé. Ya lo sé.",
+        "Retirada. La palabra es esa."
+      ]
+    },
+    "11": {
+      "modo": "campana",
+      "nivel": 11,
+      "titulo": "0 · Campamento Tokovsky",
+      "acto": "I",
+      "corto": "Tokovsky",
+      "fecha": "4 de septiembre de 1922 E. H.",
+      "lugar": "Distrito militar de Tokovsky · Marca de Eisenmark",
+      "faccion": "Ejército de la Marca de Eisenmark",
+      "mapa": {
+        "x": 446,
+        "y": 838
+      },
+      "voz": "okrim",
+      "texto": [
+        "Nueve ejercicios y un sargento con voz de olla. Koller no pedía nada que no fuera razonable, lo pedía a gritos nomás.",
+        "Escribo esto treinta y cuatro años después de la ribera. El recluta del barro de Tokovsky tenía mi mismo apellido de papeles y ninguno de mis recuerdos. Me miraba el fusil como si fuera un animal.",
+        "Aprendió a marchar, a tirarse al suelo, a armar un mortero, a montar un caballo. De lo demás se encargó la guerra."
+      ]
+    },
+    "10": {
+      "modo": "campana",
+      "nivel": 10,
+      "titulo": "X · Crónicas de Hierro",
+      "acto": "I",
+      "corto": "Crónicas de Hierro",
+      "fecha": "2 de octubre de 1922 E. H.",
+      "lugar": "Costa, minas de Khazrul y refinería · ultramar de Vardenia",
+      "faccion": "Sturmtruppe de la Marca · Operación Tridente de Acero",
+      "mapa": {
+        "x": 335,
+        "y": 1020
+      },
+      "voz": "okrim",
+      "texto": [
+        "Salió de Tokovsky sabiendo marchar. No sabía nada más. Con eso lo mandaron a una costa que ya había pisado de joven y que no lo reconoció.",
+        "Infiltración de noche, trincheras, el desierto, las minas de Khazrul con sus mecanismos de piedra, la carga de los catafractos y, al final, la refinería del puerto con el Guardián adentro.",
+        "Hay incendios que no se apagan porque el que los prendió sigue mirando. Yo todavía miro."
+      ]
+    },
+    "12": {
+      "modo": "campana",
+      "nivel": 12,
+      "titulo": "XI · Operación Cielo de Acero",
+      "acto": "II",
+      "corto": "Cielo de Acero",
+      "fecha": "11 de octubre de 1922 E. H.",
+      "lugar": "Base de Falkenhorst → cielo sobre la ciudad industrial",
+      "faccion": "Cepelín «Kaiser» · Fuerza Aérea de la Marca",
+      "mapa": {
+        "x": 432,
+        "y": 872,
+        "x2": 330,
+        "y2": 668
+      },
+      "voz": "okrim",
+      "texto": [
+        "Del desierto al cielo: un cepelín de cuarenta y cuatro metros que la tripulación llamaba Kaiser sin ironía.",
+        "Torretas, cazas, dracos, un dragón de guerra que parecía mirarnos con respeto. Bombardeamos una ciudad desde un suelo de cristal. Desde arriba las calles parecen cicatrices.",
+        "Nos derribaron. Cuando uno cae en paracaídas piensa en lo más inútil: en lo que dejó sin terminar de comer."
+      ]
+    },
+    "13": {
+      "modo": "campana",
+      "nivel": 13,
+      "titulo": "XII · Los que quedaron atrás",
+      "acto": "II",
+      "corto": "Los que quedaron atrás",
+      "fecha": "12 de octubre de 1922 E. H.",
+      "lugar": "Territorio del Principado de Praga · bosque y granjas",
+      "faccion": "Aviadores derribados · Marca de Eisenmark",
+      "mapa": {
+        "x": 322,
+        "y": 690
+      },
+      "voz": "okrim",
+      "texto": [
+        "Una pistola, un bosque y los que nos buscaban. Sin escuadra, sin radio, sin cielo.",
+        "Sigilo en el monte, un granero, una granja. Un interrogatorio que preferiría no contar y un puente con cronómetro. Fuimos pocos y volvimos menos.",
+        "Los camiones del enemigo huelen igual que los nuestros. Eso fue lo que me quedó."
+      ]
+    },
+    "14": {
+      "modo": "campana",
+      "nivel": 14,
+      "titulo": "XIII · El último bastión",
+      "acto": "II",
+      "corto": "El último bastión",
+      "fecha": "15 de octubre de 1922 E. H.",
+      "lugar": "Ciudad bombardeada → Palacio Real · Principado de Praga",
+      "faccion": "3.er Regimiento de Infantería Blindada · Marca de Eisenmark",
+      "mapa": {
+        "x": 318,
+        "y": 656
+      },
+      "voz": "okrim",
+      "texto": [
+        "Fritz Hell empieza adentro del tanque, y desde ahí el mundo es una rendija. Después hay que bajar y caminar, y la rendija se hace calle.",
+        "Antitanques en cada esquina, una emboscada, un dragón que no aprende. A pie por tres sectores, hasta el Palacio Real, con una bandera doblada contra el pecho.",
+        "La bandera se izó. No sé si ganamos algo. El humo tapó el mástil esa tarde."
+      ]
+    },
+    "15": {
+      "modo": "campana",
+      "nivel": 15,
+      "titulo": "XIV · El fiordo de los condenados",
+      "acto": "III",
+      "corto": "El fiordo",
+      "fecha": "18 de octubre de 1922 E. H.",
+      "lugar": "Kaltfjord · Frente Septentrional",
+      "faccion": "Marina de la Marca · torpedera B-17 «Wolfszahn»",
+      "mapa": {
+        "x": 300,
+        "y": 456
+      },
+      "voz": "okrim",
+      "texto": [
+        "Otro frente, otro mar. Tres días después.",
+        "Matthias Kern era marinero de segunda y tenía la torpedera. Un acorazado de Zheng-Hua salió de la niebla con doce sectores de blindaje y ganas de oírnos.",
+        "Cañón, antiaérea, torpedos, fuego a bordo, agua adentro. Rescatamos a los que pudimos. Los otros se quedaron con el fiordo, que es un buen guardián."
+      ]
+    },
+    "16": {
+      "modo": "campana",
+      "nivel": 16,
+      "titulo": "XV · Operación Nachtfall",
+      "acto": "III",
+      "corto": "Nachtfall",
+      "fecha": "22 de octubre de 1922 E. H.",
+      "lugar": "Base de cepelines → Taikin · Zheng-Hua",
+      "faccion": "Fuerzas Aerotransportadas de la Marca",
+      "mapa": {
+        "x": 430,
+        "y": 862,
+        "x2": 263,
+        "y2": 790
+      },
+      "voz": "okrim",
+      "texto": [
+        "03:33. Siempre me acuerdo de la hora, nunca de lo que me dijeron antes de saltar.",
+        "Un cañón de ochenta y ocho nos alcanzó el cepelín. La escuadra cayó dispersa, lejos del objetivo, y hubo que reagruparse en la oscuridad.",
+        "Reflectores, tres antiaéreas, un punto de salto que marcar para la segunda ola. Taikin dormía. Dejó de dormir."
+      ]
+    },
+    "17": {
+      "modo": "campana",
+      "nivel": 17,
+      "titulo": "XVII · Golfo de Hierro",
+      "acto": "IV",
+      "corto": "Golfo de Hierro",
+      "fecha": "18 de septiembre de 1922 E. H.",
+      "lugar": "Golfo de Karskaya · de Karsk a Orlov",
+      "faccion": "2.º Regimiento de Infantería Fronteriza · República de Volskaya",
+      "mapa": {
+        "x": 470,
+        "y": 478,
+        "x2": 482,
+        "y2": 520
+      },
+      "voz": "informe",
+      "texto": [
+        "Veyrn desembarca en el golfo bajo niebla y fuego naval. El 2.º Regimiento de Infantería Fronteriza, bajo el teniente Varsk, sostiene las Tres Cruces.",
+        "Seis fases: el puesto de Karsk, el barranco Sokol, la defensa de las Tres Cruces, el contraataque de hierro, la estación y el puente de Orlov.",
+        "«El viento no lleva nombres.»  — Mientras Eisenmark saltaba sobre Taikin, otro ejército se desangraba en un golfo. (Nota al margen, de Okrim.)"
+      ]
+    },
+    "19": {
+      "modo": "campana",
+      "nivel": 19,
+      "titulo": "XIX · Operación Rompeolas",
+      "acto": "IV",
+      "corto": "Rompeolas",
+      "fecha": "18 de septiembre de 1922 E. H.",
+      "lugar": "Golfo de Karskaya · Karsk, desde el mar",
+      "faccion": "4.º Regimiento de Asalto · Imperio de Veyrn",
+      "mapa": {
+        "x": 500,
+        "y": 440,
+        "x2": 468,
+        "y2": 485
+      },
+      "voz": "informe",
+      "texto": [
+        "ORDEN DE OPERACIONES. El Oberleutnant Brandt desembarca con el 4.º Regimiento de Asalto. El general Hanno Varrek manda; la costa de Karsk no va a esperar a nadie.",
+        "Seis fases, sin escuadra propia: se cumplen órdenes de oficial y se baja la cabeza cuando se grita. Dos objetivos secundarios para quien tenga aire.",
+        "Del otro lado de la niebla, los que desembarcaron."
+      ]
+    },
+    "18": {
+      "modo": "campana",
+      "nivel": 18,
+      "titulo": "XVIII · Operación Martillo de Nieve",
+      "acto": "IV",
+      "corto": "Martillo de Nieve",
+      "fecha": "22 de enero de 1923 E. H.",
+      "lugar": "Distrito de Varnholt y Falkenbrück",
+      "faccion": "12.º Regimiento de Infantería de Campo · FRUST · República de Volskaya",
+      "mapa": {
+        "x": 446,
+        "y": 588
+      },
+      "voz": "informe",
+      "texto": [
+        "Volskaya contraataca en pleno invierno. Del bosque de Dravik al muro de Varn; de la meseta, bajo las alas de los grifos acorazados, a las calles de Falkenbrück.",
+        "Siete actos y una bandera por izar en la ciudadela: tractores con obuses, cazas V-19, la estación del FRUST.",
+        "Enero. La nieve cubre lo que no quise recordar. (Nota al margen, de Okrim.)"
+      ]
+    },
+    "20": {
+      "modo": "campana",
+      "nivel": 20,
+      "titulo": "XX · Bastión de Hierro",
+      "acto": "IV",
+      "corto": "Bastión de Hierro",
+      "fecha": "23 de enero de 1923 E. H.",
+      "lugar": "Varnholt · defensa del Bastión",
+      "faccion": "Hauptmann Lindemann · Imperio de Veyrn",
+      "mapa": {
+        "x": 440,
+        "y": 596
+      },
+      "voz": "informe",
+      "texto": [
+        "ORDEN DE DEFENSA. El Hauptmann Lindemann y el general León Belnóvar sostienen el Bastión de Hierro. Los grifos son aliados esta vez; los tanques del otro lado, no.",
+        "Seis fases defensivas, dos objetivos secundarios. Nadie pide que el Bastión resista. Se pide que cueste."
+      ]
+    },
+    "21": {
+      "modo": "xxi",
+      "nivel": 21,
+      "titulo": "XXI · Operación Las Dos Lunas",
+      "acto": "V",
+      "corto": "Las Dos Lunas",
+      "fecha": "30 de noviembre de 1922 E. H.",
+      "lugar": "Puerto de Varesk · el último muelle",
+      "faccion": "3.er Batallón de Marina · Imperio de Veyrn",
+      "mapa": {
+        "x": 214,
+        "y": 612
+      },
+      "voz": "informe",
+      "texto": [
+        "Noche de las dos lunas sobre Varesk. El 3.er Batallón de Marina se retira por mar; la 2.ª Compañía cubrió la retirada y quedó aislada en el barrio de los Pescadores.",
+        "El sargento Hallmann y sus rezagados tienen que cruzar la ciudad antes de que la luna Ámbar toque el mástil del último convoy. Ocho actos, bayoneta, morteros por radio, extracción en camión.",
+        "Y la noche en que se abrió el cielo. (Nota al margen, de Okrim.)"
+      ]
+    },
+    "21.1": {
+      "modo": "c211",
+      "nivel": 21,
+      "titulo": "21/1 · Varesk sitiada",
+      "acto": "V",
+      "corto": "Varesk sitiada",
+      "fecha": "30 de noviembre de 1922 E. H.",
+      "lugar": "Varesk · ciudad sitiada",
+      "faccion": "3.er Batallón de Marina · Imperio de Veyrn",
+      "mapa": {
+        "x": 214,
+        "y": 612
+      },
+      "voz": "informe",
+      "texto": [
+        "ANEXO AL PARTE. La misma noche, la misma ciudad, vista de más cerca. Civiles que huyen con lo puesto, un puesto de socorro, dieciséis documentos que alguien dejó caer y cuatro sucesos que cambian el rumbo de la noche.",
+        "Lo que se ve de cerca ya no se olvida. Los secundarios tienen consecuencia."
+      ]
+    },
+    "22": {
+      "modo": "koruna",
+      "nivel": 22,
+      "titulo": "XXII · Operación Koruna IV",
+      "acto": "VI",
+      "corto": "Koruna IV",
+      "fecha": "Diciembre de 1922 E. H.",
+      "lugar": "Macizo de Kor-Draun · Cordillera de las Cuatro Coronas",
+      "faccion": "Sección de Exploración Especial n.º 4 · 1.º Alpino «Águilas de Koruna» · Principado de Praga",
+      "mapa": {
+        "x": 353,
+        "y": 772
+      },
+      "voz": "informe",
+      "texto": [
+        "ORDEN DE EXPLORACIÓN. El teniente Tomáš Kordek y cuatro comandos alpinos entran al Reino de Orun por las cavernas de Kor-Draun. Recuperar el Corazón y escapar. Nueve sectores, tres finales posibles.",
+        "El silencio es la mejor arma: lo que duerme abajo oye las vibraciones.",
+        "Supe por qué después, bajo una montaña. (Nota al margen, de Okrim.)"
+      ]
+    },
+    "bf": {
+      "modo": "battlefield",
+      "nivel": 17,
+      "titulo": "Battlefield · Conquista",
+      "acto": "ops",
+      "corto": "Battlefield",
+      "fecha": "1922–1923 E. H.",
+      "lugar": "Karsk o Varnholt · mapas de los capítulos 17 y 18",
+      "faccion": "República de Volskaya contra el Imperio de Veyrn",
+      "mapa": {
+        "x": 458,
+        "y": 530
+      },
+      "voz": "informe",
+      "texto": [
+        "OPERACIÓN LIBRE. Cinco banderas, trescientos tickets por bando y dos ejércitos de bots. Elegís bando, clase y punto de despliegue. Los de tu bando te cubren; los del otro te buscan.",
+        "Sin hilo ni guion: quien sostiene más banderas, gana."
+      ]
+    },
+    "bs": {
+      "modo": "blacksky",
+      "nivel": 21,
+      "titulo": "Operation Black Sky",
+      "acto": "ops",
+      "corto": "Black Sky",
+      "fecha": "La noche después de la evacuación · 1922 E. H.",
+      "lugar": "Varesk · inserción desde el zepelín",
+      "faccion": "Todos contra todos",
+      "mapa": {
+        "x": 214,
+        "y": 612
+      },
+      "voz": "informe",
+      "texto": [
+        "OPERACIÓN LIBRE. Al ponerse la luna Ámbar el cielo sobre el puerto se abrió. Un zepelín suelta combatientes sobre una ciudad que se está partiendo.",
+        "Hasta treinta bots, botín mínimo, un cerco que se cierra. Gana el último en pie."
+      ]
+    },
+    "if": {
+      "modo": "campana",
+      "nivel": 1,
+      "titulo": "Iron Front · Demo de armas",
+      "acto": "ops",
+      "corto": "Iron Front",
+      "fecha": "Sin fecha · campo de pruebas",
+      "lugar": "Campo de pruebas de la Marca",
+      "faccion": "Armería de Tokovsky",
+      "mapa": {
+        "x": 446,
+        "y": 838
+      },
+      "voz": "informe",
+      "texto": [
+        "PRUEBA DE ARMAS. Dos revólveres de reglamento y una grieta con ganas de visita. Es un banco de pruebas: sin narrativa, sin tiempo.",
+        "Los revólveres vienen con la licencia que corresponde. Disparen y devuelvan los casquillos."
+      ],
+      "opciones": {
+        "revolver": true
+      }
+    }
+  },
+  "_cierre": "Las memorias de Okrim: lo escrito es lo que un veterano alcanza a decir; el resto lo corrige el velo.",
+  "vozPrefijos": {
+    "11": [
+      "eis_"
+    ],
+    "10": [
+      "eis_"
+    ],
+    "19": [
+      "v50_"
+    ],
+    "20": [
+      "v50_"
+    ],
+    "21": [
+      "x21_"
+    ],
+    "17": [
+      "v50_"
+    ]
+  }
+}

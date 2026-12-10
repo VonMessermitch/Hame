@@ -1,14 +1,14 @@
 plugins { id 'com.android.application' }
 
 android {
-    namespace 'ar.aethrion.koruna'
+    namespace 'ar.aethrion.juego'
     compileSdk 34
     defaultConfig {
-        applicationId 'ar.aethrion.koruna'
+        applicationId 'ar.aethrion.juego'
         minSdk 24
         targetSdk 34
         versionCode 1
-        versionName '22.1'
+        versionName '1.0'
     }
     buildTypes {
         release { minifyEnabled false }
@@ -17,8 +17,8 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
-    // el HTML ya viene comprimido por dentro; no lo recomprimas
-    androidResources { noCompress += ['html', 'glb', 'ogg', 'mp3'] }
+    // los medios ya vienen comprimidos; el JS y el HTML sí se comprimen en el APK
+    androidResources { noCompress += ['glb', 'ogg', 'mp3', 'jpg', 'png', 'webp'] }
 }
 
 dependencies {

@@ -843,6 +843,18 @@
     playAircraftFlyby: function (x, z) { return playEvent(['aircraft_flyby', 'aircraft_engine'], { x: x, z: z, vol: 0.65, maxDist: 280, cooldownMs: 6500 }); },
     shout: contextualCombatShout,
     getClip: function (idOrEvent) { return pickClip(idOrEvent); },
+    decodeClip: decodeClip,
+    /* pantalla de carga: decodifica todo el manifiesto con progreso real */
+    preloadAll: function (onProg) {
+      return loadManifest().then(function () {
+        var cl = (state.manifest && state.manifest.clips) || [], n = cl.length, k = 0, i = 0, vivos = 0;
+        return new Promise(function (resolve) {
+          if (!n) { resolve(0); return; }
+          function paso() { while (vivos < 4 && i < n) { vivos++; decodeClip(cl[i++]).then(function () { vivos--; k++; if (onProg) { try { onProg(k, n); } catch (e) {} } if (k >= n) resolve(n); else paso(); }); } }
+          paso();
+        });
+      });
+    },
     getStats: function () { return Object.assign({}, state.stats, { decoded: Object.keys(state.buffers).length, totalManifest: state.manifest ? state.manifest.clips.length : 0 }); }
   };
 

@@ -84,7 +84,8 @@
     var d = null;
     try {
       var V = W.VOZ40, b64 = V && V.datos && V.datos[id];
-      if (b64) {
+      if (V && V.dur && V.dur[id] > 0) d = V.dur[id]; /* unificado: duración precalculada (el mp3 va suelto) */
+      else if (b64) {
         var h = atob(b64.slice(0, 2048)), i = 0, n = h.length;
         for (; i < n - 4; i++) if (h.charCodeAt(i) === 255 && (h.charCodeAt(i + 1) & 224) === 224) break;
         var b1 = h.charCodeAt(i + 1), b2 = h.charCodeAt(i + 2), ver = (b1 >> 3) & 3, lay = (b1 >> 1) & 3;

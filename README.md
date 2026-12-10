@@ -4,7 +4,15 @@ Repositorio de un FPS HTML5/Three.js r128 de un solo archivo (Android y PC), con
 
 > Estado revisado el 2026-11-28. La sección «Historial por versión» (más abajo) conserva el detalle de cada versión desde la v16.
 
-## 1. Qué abrir
+## 0. Juego unificado «Aethrion 1922» (fase 1 de la unificación)
+
+**Lo vigente es `unificado/`**: un menú principal (campaña por actos, operaciones, opciones, créditos), un HTML por modo, pantallas de carga estilo CoD1 con precarga real, guardado único y un APK con todo.
+Construcción y detalles en [`unificado/README.md`](unificado/README.md); APK en [`apk/README.md`](apk/README.md); plan en `docs/unificacion/`.
+`python3 unificado/tools/build_unificado.py` deja todo en `unificado/dist/` (sirve con `python3 -m http.server 8765 --directory unificado/dist`).
+
+**HTML históricos de la raíz (`Sombras_sobre_el_Nilo_1909_*.html`, `Aethrion_*.html`, `Iron_*`, `Las_Dos_Lunas_*`, `V.GAI.1.0/`, `v40/`…): quedan como referencia y regresión de cada modo; ya no se mantienen.** No se borran. Los modos del unificado se reconstruyen desde las fuentes (`src/`, `v50/`, `kd/`, `bs/`, `c211/`, …), no desde esos HTML.
+
+## 1. Qué abrir (históricos, ver §0)
 
 | Archivo | Qué es | Base |
 |---|---|---|

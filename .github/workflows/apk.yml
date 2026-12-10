@@ -1,0 +1,42 @@
+# Compila el APK de Aethrion 1922 (unificado: launcher + todos los modos) en GitHub; el runner ya trae el SDK de Android.
+# Se descarga desde la pestaña Actions → la ejecución → Artifacts → «Aethrion_1922_apk».
+name: APK Aethrion 1922
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'unificado/**'
+      - 'apk/**'
+      - 'src/**'
+      - 'v40/**'
+      - 'v50/**'
+      - 'v51/**'
+      - 'v52/**'
+      - 'vGAI/**'
+      - 'kd/**'
+      - 'bs/**'
+      - 'c211/**'
+      - 'ifd/**'
+      - 'tools/voz/**'
+      - 'assets/audio/**'
+      - 'assets/catalog/**'
+      - 'assets/models/**'
+      - '.github/workflows/apk.yml'
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Compilar (reconstruye unificado/dist y empaqueta el APK)
+        run: ./apk/build_apk.sh
+        env: { ANDROID_HOME: /usr/local/lib/android/sdk }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Aethrion_1922_apk
+          path: Aethrion_1922.apk
+          retention-days: 30

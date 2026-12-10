@@ -1,0 +1,9 @@
+{
+  "_ayuda": "Módulos de v50/src que se QUITAN en cada modo (optimización segura: cada modo no carga lo de los otros). Todo lo que se quita está protegido en el resto del código por `window.X &&` / `typeof X`. Verificado con unificado/tools/regresion.cjs (arranque sin PAGEERROR) y, para Koruna IV, con el recorrido de sectores. Si un módulo da error, sacarlo de esta lista. El editor (editor_v50.js) se quita siempre (solo PC, fuera del APK).",
+  "campana":     { "quitar_v50": ["conquista_v50.js", "bfhud_v50.js", "menu_bf_v50.js"] },
+  "xxi":         { "quitar_v50": ["conquista_v50.js", "bfhud_v50.js", "menu_bf_v50.js"] },
+  "c211":        { "quitar_v50": ["conquista_v50.js", "bfhud_v50.js", "menu_bf_v50.js"] },
+  "koruna":      { "quitar_v50": ["conquista_v50.js", "bfhud_v50.js", "menu_bf_v50.js", "veyrn_v50.js"] },
+  "battlefield": { "quitar_v50": [] },
+  "blacksky":    { "quitar_v50": ["conquista_v50.js", "bfhud_v50.js", "menu_bf_v50.js"] }
+}
