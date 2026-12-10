@@ -33,6 +33,8 @@ BS_MODS = ["bs_auth.js", "bs_loot.js", "bs_bots.js", "bs_zep.js", "bs_match.js"]
 C211_MODS = ["c211_datos.js", "c211_ciudad.js", "c211_vida.js", "c211_sonido.js", "c211_fase2.js", "c211_flora.js"]
 XXI_MOD = "vGAI/src/varesk_two_moons_vgai.js"
 # armas de Veyrn (V98, Sturm V22K, V-MG 19): manos, núcleo, las tres armas y la integración con el motor. Los GLB van como archivos en assets/models/weapons
+# armas y vía férrea de V.GAI (Google AI): GLB en assets/models/gai/ (si faltan, cada módulo deja el arma procedural)
+GAI = ["vGAI/src/" + m for m in ("nambu_vgai.js", "rifles_vgai.js", "railway_vgai.js", "steyr_vgai.js", "eisenmark_weapons_vgai.js", "smg_lmg_vgai.js")]
 ARMAS_VEYRN = ["src/armas/" + m for m in ("manos_fp.js", "nucleo_armas.js", "arma_v98.js", "arma_sturm_v22k.js", "arma_vmg19.js", "veyrn_fp.js")]
 
 # módulos v50 que ningún modo del juego final necesita (el editor es solo de PC y no va al APK)
@@ -47,12 +49,12 @@ def v50_for(mode):
     return [m for m in V50_ALL if m not in drop]
 
 MODES = {
-    "campana":     dict(title="Aethrion 1922 · Campaña", drop_vgai=[XXI_MOD], voices=["v50/data/voces_v50.js", "v50/data/voces_eis_v50.js", "v50/data/voces_eis_extra_v50.js"], extra=list(ARMAS_VEYRN)),
+    "campana":     dict(title="Aethrion 1922 · Campaña", drop_vgai=[XXI_MOD], voices=["v50/data/voces_v50.js", "v50/data/voces_eis_v50.js", "v50/data/voces_eis_extra_v50.js"], extra=list(ARMAS_VEYRN) + GAI),
     "xxi":         dict(title="Aethrion 1922 · Las Dos Lunas", drop_vgai=[], voices=["v52/data/voces_x21_v52.js"], extra=["v52/src/x21_ia_v52.js", "v52/src/x21_cielo_v52.js"] + ARMAS_VEYRN),
     "c211":        dict(title="Aethrion 1922 · Capítulo 21/1 · Varesk sitiada", drop_vgai=[], voices=["v52/data/voces_x21_v52.js"], extra=["v52/src/x21_ia_v52.js", "v52/src/x21_cielo_v52.js"] + ["c211/src/" + m for m in C211_MODS] + ARMAS_VEYRN, nagant=True),
     "koruna":      dict(title="Aethrion 1922 · Koruna IV", drop_vgai=[XXI_MOD], voices=[], extra=["kd/src/" + m for m in KD_MODS]),
-    "battlefield": dict(title="Aethrion 1922 · Battlefield", drop_vgai=[XXI_MOD], voices=["v50/data/voces_eis_v50.js", "v50/data/voces_eis_extra_v50.js"], extra=list(ARMAS_VEYRN)),
-    "blacksky":    dict(title="Aethrion 1922 · Operation Black Sky", drop_vgai=[], voices=["v52/data/voces_x21_v52.js"], extra=["v52/src/x21_ia_v52.js", "v52/src/x21_cielo_v52.js"] + ["bs/src/" + m for m in BS_MODS] + ARMAS_VEYRN),
+    "battlefield": dict(title="Aethrion 1922 · Battlefield", drop_vgai=[XXI_MOD], voices=["v50/data/voces_eis_v50.js", "v50/data/voces_eis_extra_v50.js"], extra=list(ARMAS_VEYRN) + GAI),
+    "blacksky":    dict(title="Aethrion 1922 · Operation Black Sky", drop_vgai=[], voices=["v52/data/voces_x21_v52.js"], extra=["v52/src/x21_ia_v52.js", "v52/src/x21_cielo_v52.js"] + ["bs/src/" + m for m in BS_MODS] + ARMAS_VEYRN + GAI),
 }
 ONLY = None
 for i, a in enumerate(ARGS):
