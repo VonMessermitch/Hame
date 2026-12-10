@@ -79,87 +79,11 @@
      lado = +1 mano derecha (pulgar en -X), -1 izquierda (pulgar en +X).
      Pose = 21 números: 4 dedos [c1,c2,c3,abre] (índice..meñique) + pulgar [giro, rol, c1, c2, c3].
      ================================================================================================ */
-  const FALANGES = [[.040, .026, .021], [.044, .029, .022], [.041, .027, .021], [.033, .021, .018]];
-  const RADIOS = [.0102, .0102, .0096, .0088];
-  const MCP_X = [-.030, -.0105, .0095, .0275];
-  const POSES = {
-    abierta: [.10, .08, .04, -.05, .06, .06, .03, -.01, .06, .06, .03, .03, .10, .10, .05, .08, .5, 0, .15, .10, .08],
-    relajada: [.35, .45, .25, -.04, .45, .55, .3, -.01, .5, .6, .35, .03, .55, .6, .35, .07, .45, 0, .3, .3, .2],
-    plana: [0, 0, 0, -.1, 0, 0, 0, -.03, 0, 0, 0, .04, 0, 0, 0, .1, .7, 0, 0, 0, 0],
-    puño: [1.3, 1.4, .9, 0, 1.4, 1.5, .9, 0, 1.45, 1.5, .9, 0, 1.4, 1.5, .9, 0, .2, .3, .5, .6, .4],
-    agarre_der: [.40, .55, .30, 0, 1.18, 1.50, .85, 0, 1.22, 1.52, .85, 0, 1.20, 1.50, .85, 0, .55, .05, .20, .30, .15],
-    pellizco: [.55, .65, .45, -.02, .95, 1.2, .8, 0, 1.1, 1.3, .8, .02, 1.2, 1.3, .8, .05, .35, -.25, .5, .45, .3],
-    peine: [.45, .55, .35, -.02, .6, .8, .5, 0, 1.0, 1.2, .8, .02, 1.1, 1.2, .8, .05, .55, -.2, .2, .35, .3],
-    empuje: [.9, 1.1, .7, -.02, 1.05, 1.25, .8, 0, 1.15, 1.3, .8, .02, 1.2, 1.3, .8, .05, .15, .1, .0, .05, .0],
-    palma_empuja: [.05, .05, .02, -.05, .05, .05, .02, -.01, .05, .05, .02, .02, .05, .05, .02, .05, .8, 0, 0, .05, 0],
-  };
-  const POSES_V = {};
-  const NP = 21;
-
-  function mkMano(lado, det) {
-    const rad = det >= 3 ? 14 : det >= 2 ? 10 : det >= 1 ? 7 : 5;
-    const mG = mat(COL.guante), mG2 = mat(COL.guante2), mS = mat(COL.manga), mS2 = mat(COL.manga2);
-    const root = new T.Group(); root.name = 'mano_' + (lado > 0 ? 'der' : 'izq');
-    const th = -lado;                          // lado del pulgar en X local
-    const tuboZ = (r0, r1, len, m) => {        // cilindro con eje a lo largo de -Z (r0 en el origen, r1 en la punta)
-      const g = G('t' + rad + '_' + r0 + '_' + r1 + '_' + len, () => { const c = new T.CylinderGeometry(r1, r0, len, rad, 1); c.rotateX(-Math.PI / 2); c.translate(0, 0, -len / 2); return c; });
-      return new T.Mesh(g, m);
-    };
-    const bola = (r, m) => new T.Mesh(G('b' + rad + '_' + r, () => new T.SphereGeometry(r, rad, Math.max(4, rad - 2))), m);
-    const cilZ = (r0, r1, len, seg) => { const g = new T.CylinderGeometry(r1, r0, len, seg); g.rotateX(Math.PI / 2); return g; };
-    // palma y dorso
-    const palma = new T.Mesh(G('palma', () => new T.BoxGeometry(.078, .026, .084)), mG);
-    palma.position.set(0, 0, .002); root.add(palma);
-    const dorso = new T.Mesh(G('dorso', () => new T.BoxGeometry(.07, .004, .06)), mG2);
-
-    const talon = new T.Mesh(G('talon', () => cilZ(.033, .031, .05, 12)), mG); talon.position.set(0, 0, .06); talon.scale.set(1.15, .8, 1); root.add(talon);
-    // puño del guante y manga
-    const puno = new T.Mesh(G('puno', () => cilZ(.031, .033, .04, 12)), mG2); puno.position.set(0, 0, .082); puno.scale.set(1.1, .9, 1); root.add(puno);
-    const cinta = new T.Mesh(G('cinta', () => cilZ(.0345, .0345, .008, 12)), mS2); cinta.position.set(0, 0, .104); cinta.scale.set(1.1, .9, 1); if (lado > 0) root.add(cinta);
-    const dedos = [];
-    for (let f = 0; f < 4; f++) {
-      const mx = MCP_X[f] * lado;
-      const g0 = new T.Group(); g0.position.set(mx, 0, -.0415 + (f === 3 ? .006 : f === 0 ? .002 : 0)); root.add(g0);
-      const [l1, l2, l3] = FALANGES[f], r = RADIOS[f];
-      g0.add(bola(r * 1.02, mG));
-      const s1 = tuboZ(r, r * .94, l1, mG); g0.add(s1);
-      const g1 = new T.Group(); g1.position.z = -l1; g0.add(g1); g1.add(bola(r * .96, mG2));
-      const s2 = tuboZ(r * .94, r * .88, l2, mG); g1.add(s2);
-      const g2 = new T.Group(); g2.position.z = -l2; g1.add(g2); g2.add(bola(r * .9, mG));
-      const s3 = tuboZ(r * .88, r * .78, l3, mG); g2.add(s3);
-      const pt = bola(r * .8, mG2); pt.position.z = -l3; g2.add(pt);
-      dedos.push({ g0, g1, g2 });
-    }
-    // pulgar
-    const gp = new T.Group(); gp.position.set(th * .036, -.004, .018); gp.rotation.order = 'YXZ'; root.add(gp);
-    const rp = .0112;
-    gp.add(bola(rp * 1.05, mG));
-    gp.add(tuboZ(rp, rp * .95, .038, mG));
-    const gp1 = new T.Group(); gp1.position.z = -.038; gp.add(gp1); gp1.add(bola(rp * .98, mG2));
-    gp1.add(tuboZ(rp * .95, rp * .9, .031, mG));
-    const gp2 = new T.Group(); gp2.position.z = -.031; gp1.add(gp2); gp2.add(bola(rp * .9, mG));
-    gp2.add(tuboZ(rp * .9, rp * .8, .026, mG));
-    const ptp = bola(rp * .8, mG2); ptp.position.z = -.026; gp2.add(ptp);
-    if (det >= 3) {   // costuras y refuerzos de cuero
-      for (let f = 0; f < 4; f++) { const kn = new T.Mesh(G('kn', () => new T.BoxGeometry(.015, .004, .012)), mG2); kn.position.set(MCP_X[f] * lado, .0125, -.0415); root.add(kn); }
-    }
-    // brazo (manga de uniforme): se orienta cada cuadro desde la muñeca hacia un codo fijo
-    const brazo = new T.Group(); brazo.name = 'brazo_' + (lado > 0 ? 'der' : 'izq');
-    const manga = new T.Mesh(G('manga', () => { const g = new T.CylinderGeometry(.034, .027, 1, 12); g.rotateX(-Math.PI / 2); g.translate(0, 0, .5); return g; }), mS);
-    brazo.add(manga);
-    const m = {
-      root, brazo, dedos, pulgar: [gp, gp1, gp2], lado,
-      pose(v) {
-        for (let f = 0; f < 4; f++) {
-          const o = f * 4, d = dedos[f];
-          d.g0.rotation.set(-v[o], v[o + 3], 0); d.g1.rotation.x = -v[o + 1]; d.g2.rotation.x = -v[o + 2];
-        }
-        gp.rotation.set(-v[18], th * v[16], th * v[17]); gp1.rotation.x = -v[19]; gp2.rotation.x = -v[20];
-      },
-    };
-    m.pose(POSES.relajada);
-    return m;
-  }
+  /* Las manos ahora vienen del módulo compartido manos_fp.js (MANOS_FP): palma redondeada, dedos con nudillos, guante de cuero y manga. */
+  const MF = global.MANOS_FP;
+  if (!MF) throw new Error('ARMA_C10_22 necesita manos_fp.js (MANOS_FP) cargado antes');
+  const POSES = MF.POSES, NP = MF.NP;
+  const mkMano = (lado, det) => MF.mkMano(lado, det, { tono: 'guante', manga: 0x1d2831 });
 
   /* ================================================================================================
      CARTUCHO 9,6 x 19 mm y PEINE (peine de carga de 10: dos columnas alternadas de 5)
@@ -533,7 +457,7 @@
       this.cuerpoNodo.add(this.manoD.root); this.cuerpoNodo.add(this.manoI.root);
       this.root.add(this.manoD.brazo); this.root.add(this.manoI.brazo);
       this.manoD.root.position.set(...HD.pos); this.manoD.root.rotation.set(...HD.rot);
-      this.manoI.root.visible = false; this.manoI.brazo.visible = false; this.manoI.root.scale.setScalar(.8);
+      this.manoI.root.visible = false; this.manoI.brazo.visible = false; this.manoI.root.scale.setScalar(.8); this.manoD.root.scale.setScalar(.88);
       this.manoD.pose(POSES.agarre_der);
       this.codoD = new T.Vector3(.26, -.8, -.08); this.codoI = new T.Vector3(-.3, -.8, -.08);   // en espacio de cámara
     }
@@ -546,7 +470,7 @@
       this.aimPitch = Math.atan2(this.sR.y - this.sF.y, this.sR.z - this.sF.z);   // las miras quedan horizontales
       const D = .34;                                                              // distancia ojo-mira trasera
       this.posApuntar = new T.Vector3(-this.sR.x, -this.sR.y, -D - this.sR.z);
-      this.posCadera = new T.Vector3(.085, -.15, -.32);
+      this.posCadera = new T.Vector3(.075, -.118, -.34);
     }
 
     /* ================================================================================================
@@ -731,7 +655,7 @@
       const ak = this.aimK, rk = this.runK;
       const P0 = this.posCadera, P1 = this.posApuntar;
       let px = lerp(P0.x, P1.x, ak), py = lerp(P0.y, P1.y, ak), pz = lerp(P0.z, P1.z, ak);
-      let rx = lerp(0, this.aimPitch, ak), ry = lerp(.06, 0, ak), rz = lerp(-.02, 0, ak);
+      let rx = lerp(0, this.aimPitch, ak), ry = lerp(.015, 0, ak), rz = lerp(0, 0, ak);
       // correr: el arma baja y se cruza
       px += rk * (-.02); py += rk * (-.075); pz += rk * (.02); rx += rk * (-.5); ry += rk * (.55); rz += rk * (.18);
       px += bx + ch('px', 0); py += by + respira + ch('py', 0); pz += ch('pz', 0) + respira2;
@@ -762,7 +686,7 @@
       // --- mano izquierda
       const lvis = ch('lvis', 0) > .5;
       const mi = this.manoI;
-      mi.root.visible = lvis; mi.brazo.visible = false;   // el antebrazo izquierdo queda fuera de cuadro (la mano va muy cerca de la cámara)
+      mi.root.visible = lvis; mi.brazo.visible = lvis;
       if (lvis) {
         let lx = ch('lx', 0), ly = ch('ly', 0), lz = ch('lz', 0);
         const lcer = ch('lcer', 0), lclip = ch('lclip', 0);
@@ -818,7 +742,7 @@
         const d = el.clone().sub(wl); const len = d.length();
         mano.brazo.position.copy(wl);
         mano.brazo.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), d.normalize());
-        mano.brazo.scale.set(.85, .85, Math.min(len, mano.lado < 0 ? .09 : .45));
+        const gr = mano.lado < 0 ? .66 : .75; mano.brazo.scale.set(gr, gr, Math.min(len, .45));
       };
       aim(this.manoD, this.codoD, true);
       aim(this.manoI, this.codoI, this.manoI.brazo.visible);
@@ -864,8 +788,8 @@
      Parámetros de agarre (espacio del arma). Se ajustan mirando capturas (ver docs/img/armas).
      --------------------------------------------------------------------------------------------- */
   const HD = { pos: [.0285, .0235, .026], rot: [0, 0, -Math.PI / 2] };           // mano derecha: palma sobre la cacha derecha
-  const HC_CER = [0, .0, .075];                // palma de la mano izquierda respecto de las orejas del cerrojo
-  const HC_PEINE = [.0, -.03, .07];            // idem, respecto del peine
+  const HC_CER = [0, .0, .04];                // palma de la mano izquierda respecto de las orejas del cerrojo
+  const HC_PEINE = [.0, -.03, .04];            // idem, respecto del peine
 
   /* ------------------------------------------------------------------ carga */
   function aBuffer(src) {
@@ -889,5 +813,7 @@
     });
   }
 
+  // la mano izquierda de las animaciones quedaba pegada a la cámara: se aleja del tirador y se acerca al arma
+  for (const k in CLIPS) { const lz = CLIPS[k].c && CLIPS[k].c.lz; if (lz) for (const kf of lz) kf[1] -= .075; }
   global.ARMA_C10_22 = { cargar, CLIPS, POSES, CAPACIDAD, ESCALA: S, ARMA: 'Eisenmark C10/22', CALIBRE: '9,6 x 19 mm', Clase: ArmaVM, entorno };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -13,6 +13,7 @@ html,body{margin:0;height:100%;background:#1b1d21;color:#cfd3d8;font:13px system
 <script src="../../vendor/three.r128.min.js"></script>
 <script src="../../vendor/GLTFLoader.r128.js"></script>
 <script src="c10_22_b64.js"></script>
+<script src="manos_fp.js"></script>
 <script src="arma_c10_22.js"></script>
 <script>
 const Q = new URLSearchParams(location.search);
@@ -40,6 +41,7 @@ function camara() {
   cam.updateProjectionMatrix();
 }
 const ui = document.getElementById('ui');
+if (Q.get('ui') === '0') ui.style.display = document.getElementById('st').style.display = 'none';
 function btn(t, f) { const b = document.createElement('button'); b.textContent = t; b.onclick = f; ui.appendChild(b); }
 function g(t) { const d = document.createElement('div'); d.className = 'g'; d.textContent = t; ui.appendChild(d); }
 let ultimo = performance.now(), evlog = [];
