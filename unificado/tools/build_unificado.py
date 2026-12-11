@@ -34,7 +34,7 @@ C211_MODS = ["c211_datos.js", "c211_ciudad.js", "c211_vida.js", "c211_sonido.js"
 XXI_MOD = "vGAI/src/varesk_two_moons_vgai.js"
 # armas de Veyrn (V98, Sturm V22K, V-MG 19): manos, núcleo, las tres armas y la integración con el motor. Los GLB van como archivos en assets/models/weapons
 # armas y vía férrea de V.GAI (Google AI): GLB en assets/models/gai/ (si faltan, cada módulo deja el arma procedural)
-GAI = ["vGAI/src/" + m for m in ("nambu_vgai.js", "rifles_vgai.js", "railway_vgai.js", "steyr_vgai.js", "eisenmark_weapons_vgai.js", "smg_lmg_vgai.js")]
+GAI = ["vGAI/src/" + m for m in ("nambu_vgai.js", "rifles_vgai.js", "railway_vgai.js", "steyr_vgai.js", "eisenmark_weapons_vgai.js", "smg_lmg_vgai.js")] + ["src/armas/sonidos_faccion.js"]
 ARMAS_VEYRN = ["src/armas/" + m for m in ("manos_fp.js", "nucleo_armas.js", "arma_v98.js", "arma_sturm_v22k.js", "arma_vmg19.js", "veyrn_fp.js")]
 
 # módulos v50 que ningún modo del juego final necesita (el editor es solo de PC y no va al APK)

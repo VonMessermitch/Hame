@@ -17,8 +17,8 @@
   'use strict';
 
   var STEYR_URL = 'assets/models/gai/steyr_hahn_m1912_m12_hand_gun.glb';
-  var STEYR_HUD_NAME = 'PISTOLA STEYR M1912 · 9×23 mm';
-  var STEYR_TOAST_NAME = 'Pistola Steyr-Hahn M1912 · 9×23 mm (Eisenmark)';
+  var STEYR_HUD_NAME = 'PISTOLA EW-P12 «HAHN» · 9×23 mm';
+  var STEYR_TOAST_NAME = 'Pistola Ew-P12 «Hahn» · 9×23 mm (Eisenmark)';
   var STEYR_STATS = { mag: 8, max: 8, reserve: 40, cd: 0.25, dmg: 34, reload: 2.0, fov: 4 };
 
   var api = {
@@ -493,7 +493,7 @@
           dmg: STEYR_STATS.dmg,
           reload: STEYR_STATS.reload,
           fov: STEYR_STATS.fov,
-          n: 'Pistola Steyr M1912'
+          n: 'Pistola Ew-P12'
         });
       }
       syncPlayerSteyrThirdPerson();

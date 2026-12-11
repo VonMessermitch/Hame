@@ -23,8 +23,8 @@
       key: 'RfB',
       faction: 'volskaya',
       url: BERTHIER_URL,
-      hudName: 'FUSIL BERTHIER · VOLSKAYA 8 mm',
-      toastName: 'Fusil Berthier M07/15 · 8 mm (Volskaya)',
+      hudName: 'FUSIL VOLSK V-07 · 8×50 R',
+      toastName: 'Fusil Volsk V-07/15 · 8×50 R (Volskaya)',
       stats: { mag: 5, max: 5, reserve: 45, cd: 0.55, dmg: 44, reload: 2.35, fov: 4 },
       // GLB mundo Berthier: +X adelante, +Y arriba, +Z derecha (centro barrel Z=0.023)
       // En VM32: -Z adelante, +Y arriba, +X derecha
@@ -59,8 +59,8 @@
       key: 'RfG',
       faction: 'veyrn',
       url: GEWEHR_URL,
-      hudName: 'FUSIL GEWEHR 98 · VEYRN 7,92',
-      toastName: 'Fusil Gewehr 98 · 7,92 mm (Veyrn)',
+      hudName: 'FUSIL VEYRN G-88 · 7,92',
+      toastName: 'Fusil Veyrn G-88 (modelo viejo) · 7,92 mm',
       stats: { mag: 5, max: 5, reserve: 45, cd: 0.52, dmg: 46, reload: 2.25, fov: 4 },
       // GLB mundo Gewehr 98: +Z adelante, +Y arriba, -X derecha
       // En VM32: rotación Y = PI -> +Z -> -Z, -X -> +X
@@ -777,7 +777,7 @@
       if (typeof VM13 !== 'undefined' && VM13) VM13.lift = 0;
       syncPlayerThirdPersonRifle();
     }
-    if (typeof feed === 'function') feed('★ Fusil Gewehr 98 capturado (Veyrn) · ARM / Q para cambiar');
+    if (typeof feed === 'function') feed('★ Fusil Veyrn G-88 capturado · ARM / Q para cambiar');
     if (typeof say === 'function') say(SPECS.gewehr.toastName, 1.5);
   }
 
@@ -1089,7 +1089,7 @@
                 z: d.z,
                 r: 2.4,
                 dur: 0.45,
-                lbl: 'Tomar Fusil Gewehr 98 (Veyrn)',
+                lbl: 'Tomar fusil Veyrn G-88',
                 fn: function () { grantCapturedGewehr(d); }
               });
             })(N17.gewehrDrops[i]);

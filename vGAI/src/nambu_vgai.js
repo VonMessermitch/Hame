@@ -12,8 +12,8 @@
   'use strict';
 
   var NAMBU_GLB_URL = 'assets/models/gai/type_14_nambu_pistol.glb';
-  var NAMBU_NAME_HUD = 'PISTOLA TIPO 14 NAMBU · 8 mm';
-  var NAMBU_NAME_TOAST = 'Pistola Tipo 14 Nambu · 8×22 mm';
+  var NAMBU_NAME_HUD = 'PISTOLA VOLSK P-14 · 8 mm';
+  var NAMBU_NAME_TOAST = 'Pistola Volsk P-14 · 8×22 mm';
   var NAMBU_STATS = { mag: 8, max: 8, reserve: 40, cd: 0.24, dmg: 34, reload: 1.85, fov: 4 };
 
   var api = {
