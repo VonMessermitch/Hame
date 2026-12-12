@@ -41299,7 +41299,7 @@ const isV=()=>VY.on&&(level===19||level===20)&&level===VY.lv;
 /* ---------------------------------------------------------------------
    DATOS: nombres, armas, puntos de control
    --------------------------------------------------------------------- */
-const WN={rifle:'FUSIL VEYRN V98 · 7,92',smg:'SUBFUSIL STURM V22',revolver:'PISTOLA V-08',atrifle:'FUSIL ANTITANQUE AT-18 · 13,2'};
+const WN={rifle:'FUSIL VEYRN V98 · 9×56 R',smg:'SUBFUSIL STURM V22K · 9,9×26',revolver:'PISTOLA V-08',atrifle:'FUSIL ANTITANQUE AT-18 · 13,2'};
 const KN={rifle:'a un fusilero del 2.º Fronterizo de Volskaya',mg:'a un ametrallador del 2.º Fronterizo',officer:'a un oficial del 2.º Fronterizo',r12:'a un fusilero del 12.º de Volskaya',r12off:'a un teniente del 12.º de Volskaya',frust:'a un artillero FRUST',winter:'a un fusilero de invierno de Volskaya'};
 /* [x,z,yaw] (yaw 0 = norte, -z; PI = sur, +z; PI/2 = oeste) */
 const CP={19:[[130,-548,1.5708],[128,-604,0],[72,-640,1.5708],[-16,-562,Math.PI],[-30,-330,Math.PI],[-22,-176,Math.PI]],
@@ -41782,7 +41782,7 @@ function start(lv){const g=f=>{try{f()}catch(e){}};
  const M=window.VEYRN_MISSIONS_VGAI,N=M?(lv===19?M.N19:M.N20):null;if(N){N.built=true;N.on=false;N.works.length=0}
  if(lv===19){g(()=>{if(!W17.built)buildKarsk17()});g(sky17);g(()=>{if(W17.sl&&W17.sl.m)W17.sl.m.visible=true;skyMesh.scale.setScalar(2.4);W17.skyS=1})}
  else{g(()=>{if(!W18.built)buildVarn18()});g(()=>sky18('dawn'));g(()=>{W18.skyS=1})}
- VY.w0=VY.w0||JSON.parse(JSON.stringify(P.weapons));refill(0);Object.assign(P.weapons.rifle,{mag:5,max:5,reserve:45,cd:.52,dmg:46,reload:2.2,fov:4});Object.assign(P.weapons.smg,{mag:32,max:32,reserve:96,cd:.085,dmg:18,reload:2.1,fov:1});Object.assign(P.weapons.revolver,{mag:8,max:8,reserve:32,cd:.3,dmg:35,reload:1.9,fov:4});P.cur='rifle';P.grenades=3;P.hp=100;
+ VY.w0=VY.w0||JSON.parse(JSON.stringify(P.weapons));refill(0);Object.assign(P.weapons.rifle,{mag:8,max:8,reserve:48,cd:.62,dmg:46,reload:3.4,fov:4,n:'Fusil Veyrn V98'});Object.assign(P.weapons.smg,{mag:40,max:40,reserve:120,cd:.0857,dmg:18,reload:2.2,fov:1,n:'Subfusil Sturm V22K'});Object.assign(P.weapons.revolver,{mag:8,max:8,reserve:32,cd:.3,dmg:35,reload:1.9,fov:4});P.cur='rifle';P.grenades=3;P.hp=100;
  VY.fpv0=fpv;fpv=true;cam.far=lv===19?1400:1150;cam.updateProjectionMatrix();L9.fog=null;$e('tc').style.display='block';playing=true;g(ambStart);P.g.visible=true;$e('fade12').style.opacity=0;L13.tq=[];L13.ev={};L13.sneak=false;L13.loud=true;L13.sq=[];AI30.ord='hold';g(lvl35);
  if(lv===20&&typeof AIR38!=='undefined'){g(()=>AIR38.origin(X18));g(airClear38);AIR38.landSites=[];VY.gf0=AIR38.gfire;AIR38.gfire=false;AIR38.aa.length=0}
  VY.S=newS(lv);VY.on=true;VY.lv=lv;g(()=>{if(window.DOORS_VGAI)window.DOORS_VGAI.ensureDoorsForLevel(lv)});
@@ -42301,7 +42301,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     var d = null;
     try {
       var V = W.VOZ40, b64 = V && V.datos && V.datos[id];
-      if (b64) {
+      if (V && V.dur && V.dur[id] > 0) d = V.dur[id]; /* unificado: duración precalculada (el mp3 va suelto) */
+      else if (b64) {
         var h = atob(b64.slice(0, 2048)), i = 0, n = h.length;
         for (; i < n - 4; i++) if (h.charCodeAt(i) === 255 && (h.charCodeAt(i + 1) & 224) === 224) break;
         var b1 = h.charCodeAt(i + 1), b2 = h.charCodeAt(i + 2), ver = (b1 >> 3) & 3, lay = (b1 >> 1) & 3;
@@ -43276,7 +43277,7 @@ window.LOCO50=LOCO50;window.BAY50=BAY50;
   var RT = {            /* tipos de fusil de cerrojo con peine de 5 */
     mannlicher: { name: 'Mannlicher M.95 (peine en bloque de 5)', cap: 5, enbloc: true, rel: 2.9, cyc: 1.15, rng: 70 },
     volsk:      { name: 'Fusil Volsk de cerrojo (peine de 5)', cap: 5, enbloc: false, rel: 3.3, cyc: 1.35, rng: 75 },
-    veyrn:      { name: 'Fusil Veyrn de cerrojo (peine de 5)', cap: 5, enbloc: false, rel: 3.0, cyc: 1.25, rng: 75 }
+    veyrn:      { name: 'Fusil Veyrn V98 de cerrojo (tubular de 8)', cap: 8, enbloc: false, rel: 3.0, cyc: 1.25, rng: 75 }
   };
   var RIF = {
     version: 'v50.rif.1', on: true,
@@ -55155,6 +55156,285 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
 
 (function(){const s=document.createElement('style');s.textContent='[data-vs51]{display:none!important}';document.head.appendChild(s)})();
 
+/* ==== assets/lore/escrituras.json ==== */
+window.KD_ESCRITURAS = {
+ "version": 1,
+ "nota": "Fragmentos de las Crónicas de las Dos Coronas para usar en el juego. Texto completo en docs/escrituras/.",
+ "fragmentos": [
+  {
+   "id": "e01",
+   "libro": 1,
+   "tipo": "inscripcion",
+   "donde": "Guardia de Piedra · santuario dracónico",
+   "titulo": "Los cuatro que miden",
+   "texto": "Primero fueron los dragones, que miden con el vuelo; luego los de la Roca, que miden con el peso; luego los de la hondura, que miden con el silencio; después los hombres, que miden con la palabra.",
+   "sector": "D",
+   "l": [
+    -35,
+    -10
+   ]
+  },
+  {
+   "id": "e02",
+   "libro": 1,
+   "tipo": "tablilla",
+   "donde": "Barrios del Eco · ruina de Orun",
+   "titulo": "Dos soles",
+   "texto": "Encendió dos soles para que ningún lado del mundo quedara sin testigo: Aster, que despierta, y Eiren, que reposa.",
+   "sector": "C",
+   "l": [
+    -60,
+    70
+   ]
+  },
+  {
+   "id": "e03",
+   "libro": 1,
+   "tipo": "marginalia",
+   "donde": "Boca de la Montaña · caja de la expedición",
+   "titulo": "Primer hombre",
+   "texto": "La tradición de los Pasos dice que el primer hombre se llamó Aun. La de la Piedra, que fue un coro. No corrijo.",
+   "sector": "A",
+   "l": [
+    -20,
+    40
+   ]
+  },
+  {
+   "id": "e04",
+   "libro": 2,
+   "tipo": "tablilla",
+   "donde": "Puerta de los Reyes · cámara ceremonial",
+   "titulo": "Las cuatro coronas",
+   "texto": "De la cuarta no hay nombre. Está escrita antes de ser fundada.",
+   "sector": "B",
+   "l": [
+    -22,
+    20
+   ]
+  },
+  {
+   "id": "e05",
+   "libro": 2,
+   "tipo": "diario",
+   "donde": "Campamento avanzado · cajón de la expedición de Praga 1914",
+   "titulo": "Doce reyes, once reyes",
+   "texto": "Orun lista doce reyes; los Pasos, once. El duodécimo parece ser el mismo hombre con dos rostros.",
+   "sector": "pro",
+   "l": [
+    -25,
+    10
+   ]
+  },
+  {
+   "id": "e06",
+   "libro": 3,
+   "tipo": "inscripcion",
+   "donde": "Boca de la Montaña · túnel antiguo",
+   "titulo": "Los caminantes",
+   "texto": "Quien emigra con sus muertos no huye. Se lleva a casa.",
+   "sector": "A",
+   "l": [
+    25,
+    -10
+   ]
+  },
+  {
+   "id": "e07",
+   "libro": 3,
+   "tipo": "tablilla",
+   "donde": "Boca de la Montaña · entrada al valle",
+   "titulo": "El eco entero",
+   "texto": "Cuando llegaron a un valle cerrado entre cuatro cumbres, Ilvara se detuvo y dijo: aquí el eco vuelve entero.",
+   "sector": "A",
+   "l": [
+    -15,
+    -70
+   ]
+  },
+  {
+   "id": "e08",
+   "libro": 4,
+   "tipo": "canto",
+   "donde": "Barrios del Eco · molino",
+   "titulo": "El canto prohibido",
+   "texto": "Los reyes mandaron borrar este canto. El pueblo lo cantó mientras molía grano.",
+   "sector": "C",
+   "l": [
+    50,
+    -20
+   ]
+  },
+  {
+   "id": "e09",
+   "libro": 4,
+   "tipo": "inscripcion",
+   "donde": "Puerta de los Reyes · umbral",
+   "titulo": "Nadie tomará corona",
+   "texto": "No tomará corona. Mirará a la Piedra, a los Pasos y a las alas, y a cada uno le hablará en su lengua sin haberla aprendido.",
+   "sector": "B",
+   "l": [
+    20,
+    -30
+   ]
+  },
+  {
+   "id": "e10",
+   "libro": 5,
+   "tipo": "documento",
+   "donde": "Barrios del Eco · documento de la mina",
+   "titulo": "Regla de las Manos Ocultas",
+   "texto": "Nadie debe saber que somos muchos.",
+   "sector": "C",
+   "l": [
+    -30,
+    -90
+   ]
+  },
+  {
+   "id": "e11",
+   "libro": 5,
+   "tipo": "sello",
+   "donde": "Guardia de Piedra · tumba sellada",
+   "titulo": "El quinto sello",
+   "texto": "Un quinto sello apareció en el Pacto, sin firma. Nadie supo de quién era.",
+   "sector": "D",
+   "l": [
+    30,
+    40
+   ]
+  },
+  {
+   "id": "e12",
+   "libro": 6,
+   "tipo": "inscripcion",
+   "donde": "Guardia de Piedra · muro del anillo",
+   "titulo": "Quien tenga corona",
+   "texto": "Quien tenga hambre, que coma. Quien tenga prisa, que espere. Quien tenga corona, que la deje en el suelo y vea si el suelo la acepta.",
+   "sector": "D",
+   "l": [
+    25,
+    -55
+   ]
+  },
+  {
+   "id": "e13",
+   "libro": 6,
+   "tipo": "tablilla",
+   "donde": "Cámara del Corazón · tercera muralla",
+   "titulo": "La campana sonó una vez",
+   "texto": "Murió. Y dicen los testigos que la Campana de Orun, que llevaba siglos muda, sonó una sola vez.",
+   "sector": "G",
+   "l": [
+    -45,
+    -30
+   ]
+  },
+  {
+   "id": "e14",
+   "libro": 6,
+   "tipo": "reliquia",
+   "donde": "Lago Negro · reliquia del telar",
+   "titulo": "Un hilo en el suelo",
+   "texto": "Al tercer día, Maren fue a la tumba con su telar. La piedra estaba corrida. Había un hilo en el suelo.",
+   "sector": "E",
+   "l": [
+    -40,
+    30
+   ]
+  },
+  {
+   "id": "e15",
+   "libro": 6,
+   "tipo": "marginalia",
+   "donde": "Lago Negro · archivo de Zvon",
+   "titulo": "Subió o bajó",
+   "texto": "Hay quien dice que no subió, sino que bajó. No corrijo.",
+   "sector": "E",
+   "l": [
+    35,
+    -50
+   ]
+  },
+  {
+   "id": "e16",
+   "libro": 7,
+   "tipo": "inscripcion",
+   "donde": "Sepulcros Reales · puerta sellada",
+   "titulo": "Aliento de quien no teme",
+   "texto": "Se sellaron las puertas con una aleación que solo se abre con el aliento de quien no la teme.",
+   "sector": "F",
+   "l": [
+    -20,
+    25
+   ]
+  },
+  {
+   "id": "e17",
+   "libro": 7,
+   "tipo": "tablilla",
+   "donde": "Sepulcros Reales · torre de la Campana",
+   "titulo": "Teres",
+   "texto": "Si esta ciudad vuelve a abrirse, que lo haga alguien que haya perdido algo.",
+   "sector": "F",
+   "l": [
+    22,
+    -35
+   ]
+  },
+  {
+   "id": "e18",
+   "libro": 7,
+   "tipo": "inscripcion",
+   "donde": "Cámara del Corazón · último folio",
+   "titulo": "Último folio",
+   "texto": "La cuarta corona no cayó. Esperó.",
+   "sector": "G",
+   "l": [
+    40,
+    40
+   ]
+  }
+ ],
+ "libros": [
+  {
+   "n": 1,
+   "titulo": "De los Primeros Testigos",
+   "nota": "Compilador: los dos relatos del primer hombre no pueden ser ciertos a la vez. Los copié ambos. Quien los lea junto debería sospechar que hablan del mismo duelo."
+  },
+  {
+   "n": 2,
+   "titulo": "Crónicas de las Coronas Sepultadas",
+   "nota": "Compilador: el rey número doce aparece una sola vez en cada archivo, siempre con otra letra. No es un rey. Es un oficio."
+  },
+  {
+   "n": 3,
+   "titulo": "De los Caminantes",
+   "nota": "Compilador: nunca hallé una tumba de Ilvara. Sí hallé, al pie del valle, una piedra sin nombre con la marca de un bastón."
+  },
+  {
+   "n": 4,
+   "titulo": "Profecías del Umbral",
+   "nota": "Compilador: el canto prohibido se conserva porque los molineros no sabían leer y por eso nadie pudo prohibírselo."
+  },
+  {
+   "n": 5,
+   "titulo": "Anales de la Sangre y del Pacto",
+   "nota": "Compilador: el quinto sello no es de ningún rey. Es de quien pagó para que hubiera cuatro."
+  },
+  {
+   "n": 6,
+   "titulo": "Evangelio de la Promesa",
+   "nota": "Compilador: la Fe Original guarda este libro como propio. Las demás ramas lo guardan en cajones sin cerradura, que es otra forma de respeto."
+  },
+  {
+   "n": 7,
+   "titulo": "De las Últimas Vigilias",
+   "nota": "Compilador: dejo aquí la pluma. Si la cuarta corona esperó, quizá no esperaba a un rey."
+  }
+ ]
+};
+
 /* ==== kd/src/kd_datos.js ==== */
 /* KD · Operación Koruna IV «El Reino bajo la Corona» · DATOS
    Textos, diálogos, documentos, paleta, bus de eventos y tabla de sectores.
@@ -61703,7 +61983,7 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
     S.slando = S.slando && S.slando.parent ? S.slando : null; W.nearR = 60;
     /* equipo: Praga vz.19, vz.20, 2 bengalas, sin granadas */
     try {
-      Object.assign(P.weapons.rifle, KD.ARMAS.rifle); Object.assign(P.weapons.revolver, KD.ARMAS.revolver); P.cur = 'rifle'; P.grenades = 0; Object.assign(P.weapons.smg, { mag: 0, reserve: 0 }); if (KD.BOTIN) KD.BOTIN.reset(); P.hp = 100; P.pzf = 0; P.pzfOn = false; P.rel = 0; P.reloading = null;
+      Object.assign(P.weapons.rifle, KD.ARMAS.rifle); Object.assign(P.weapons.revolver, KD.ARMAS.revolver); P.cur = 'rifle'; P.grenades = 0; Object.assign(P.weapons.smg, { mag: 0, reserve: 0 }); if (KD.BOTIN) KD.BOTIN.reset(); if (KD.CODICE) KD.CODICE.reset(); P.hp = 100; P.pzf = 0; P.pzfOn = false; P.rel = 0; P.reloading = null;
       if (!respawn) P.flares = KD.ARMAS.bengalas;
     } catch (e) { }
     try { fpv = true; playing = true; var tc = $k('tc'); if (tc) tc.style.display = 'block'; P.g.visible = false; var md = $k('menu'); if (md) md.style.display = 'none'; var fd = $k('fade12'); if (fd) fd.style.opacity = 0; } catch (e) { }
@@ -61744,6 +62024,7 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
     S.pick = null; holdTick(dt);
     if (sec && sec.tick) { try { sec.tick(dt); } catch (e) { console.warn('[KD] tick ' + S.cur, e); } }
     if (KD.BOTIN) { try { KD.BOTIN.tick(dt); } catch (e) { console.warn('[KD] botin', e); } }
+    if (KD.CODICE) { try { KD.CODICE.tick(dt); } catch (e) { console.warn('[KD] codice', e); } }
     /* ruido de pasos */
     var run = keys.ShiftLeft || (typeof tmOn !== 'undefined' && tmOn && Math.hypot(tm.x, tm.y) > 0.92), mv = Math.hypot(P.mvx || 0, P.mvz || 0);
     lastNoise -= dt; if (mv > 1.2 && lastNoise <= 0 && P.gnd) { lastNoise = run ? 0.45 : 0.9; M.noise(P.g.position.x, P.g.position.z, run ? 0.28 : 0.08); }
@@ -61817,6 +62098,7 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
     /* botón táctil de uso: simula E */
   }
   function onE() {
+    if (S.pick && S.pick.codex) { var cx = S.pick.codex; S.pick = null; if (KD.CODICE) KD.CODICE.take(cx); return; }
     if (S.pick && S.pick.loot) { var pl = S.pick.loot; S.pick = null; if (KD.BOTIN) KD.BOTIN.take(pl); return; }
     if (S.pick) { var pk = S.pick; if (pk.special) { addDoc('nota'); say('E2'); S.E.nota = true; } else SEC.C.got(pk.n, pk.doc); S.pick = null; return; }
     /* los holds se resuelven manteniendo E; en táctil, un toque de USAR deja la acción en curso mientras sigas cerca */
@@ -61955,6 +62237,177 @@ if (typeof location !== 'undefined' && /[?&]lab=1/.test(location.search)) { setT
   B.take = function (c) { if (!B.looted[c.id]) give(c); };
   B.reset = function () { clearAll(); B.hasSmg = false; B.smgRes = 0; };
   B.list = LIST;
+})();
+
+/* ==== kd/src/kd_codice.js ==== */
+/* ===========================================================================
+   kd_codice · Operación Koruna IV — Códice de las Escrituras y coleccionables
+   - 18 fragmentos de «Las Crónicas de las Dos Coronas» repartidos por los sectores (datos en
+     assets/lore/escrituras.json, que el build inyecta como window.KD_ESCRITURAS).
+   - Cada fragmento es una tablilla de piedra con un brillo ámbar. [E] o USAR cerca la recoge.
+   - El Códice (botón CÓDICE o tecla C) lista los siete libros; cada libro muestra sus fragmentos
+     hallados y, completo, la nota del Compilador. Se guarda en localStorage y vale para todas las partidas.
+   - API global para otros modos: window.AETHRION_CODICE { found(), add(id), has(id), count(), total() }.
+   Depende de kd_mision (KD.M) y kd_mundo (KD.W). Todo con guardas.
+   =========================================================================== */
+(function () {
+  'use strict';
+  var KD = window.KD; if (!KD || !KD.M || !KD.W) return;
+  var M = KD.M, W = KD.W, T3 = window.THREE;
+  var DATA = window.KD_ESCRITURAS || { fragmentos: [], libros: [] };
+  var KEY = 'aethrion_codice_v1';
+  var C = { objs: [], on: {}, found: {}, t: 0 };
+  KD.CODICE = C;
+
+  /* ---------------------------------------------------------------- persistencia */
+  function load() { try { var s = JSON.parse(localStorage.getItem(KEY) || '{}'); if (s && typeof s === 'object') C.found = s; } catch (e) { C.found = {}; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(C.found)); } catch (e) { } }
+  load();
+  function byId(id) { for (var i = 0; i < DATA.fragmentos.length; i++) if (DATA.fragmentos[i].id === id) return DATA.fragmentos[i]; return null; }
+  function bookFrags(n) { return DATA.fragmentos.filter(function (f) { return f.libro === n; }); }
+  function bookDone(n) { var a = bookFrags(n); return a.length > 0 && a.every(function (f) { return C.found[f.id]; }); }
+  function count() { var n = 0; DATA.fragmentos.forEach(function (f) { if (C.found[f.id]) n++; }); return n; }
+
+  window.AETHRION_CODICE = {
+    found: function () { return Object.keys(C.found); },
+    has: function (id) { return !!C.found[id]; },
+    add: function (id) { if (!byId(id) || C.found[id]) return false; C.found[id] = 1; save(); return true; },
+    count: count, total: function () { return DATA.fragmentos.length; }
+  };
+
+  /* ---------------------------------------------------------------- utilidades de mundo */
+  function loc(sid, x, z) { var s = W.sectors[sid]; if (!s || !s.def || !W.R) return null; var d = s.def, r = W.R(d.rot, x, z); return [d.ox + r[0], d.oz + r[1]]; }
+  function gy(x, z) { try { return W.groundY(x, z, 2) || 0; } catch (e) { return 0; } }
+  function walkable(x, z) { try { return W.walk(x, z, .5, gy(x, z)); } catch (e) { return true; } }
+  function sub(t, s) { try { window.say(t, s || 4); } catch (e) { } }
+  function feedI(t) { try { if (typeof feed === 'function') feed(t); } catch (e) { } }
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  /* ---------------------------------------------------------------- la tablilla en el mundo */
+  var MAT = null;
+  function mats() {
+    if (MAT) return MAT;
+    MAT = { stone: new T3.MeshLambertMaterial({ color: 0x6c6a66 }), dark: new T3.MeshLambertMaterial({ color: 0x3a3a3c }),
+      glow: new T3.MeshBasicMaterial({ color: 0xffa84a, transparent: true, opacity: .85, depthWrite: false }),
+      halo: new T3.MeshBasicMaterial({ color: 0xffa84a, transparent: true, opacity: .22, depthWrite: false, side: T3.DoubleSide }) };
+    return MAT;
+  }
+  function mkTablet(f, x, z) {
+    var m = mats(), y = gy(x, z), g = new T3.Group();
+    var base = new T3.Mesh(new T3.BoxGeometry(.7, .12, .45), m.dark); base.position.y = .06; g.add(base);
+    var slab = new T3.Mesh(new T3.BoxGeometry(.5, .66, .09), m.stone); slab.position.set(0, .45, 0); slab.rotation.x = -.14; g.add(slab);
+    for (var i = 0; i < 4; i++) {   /* líneas de glifos que brillan */
+      var ln = new T3.Mesh(new T3.BoxGeometry(.34 - (i % 2) * .08, .028, .012), m.glow); ln.position.set(0, .66 - i * .1, .052); ln.rotation.x = -.14; g.add(ln);
+    }
+    var halo = new T3.Mesh(new T3.CircleGeometry(.62, 14), m.halo); halo.position.set(0, .45, .08); g.add(halo);
+    g.position.set(x, y, z); g.rotation.y = (f.id.charCodeAt(2) * 1.7) % 6.28;
+    g.userData.halo = halo; scene.add(g); return g;
+  }
+  function spawn(sid) {
+    if (C.on[sid]) return; C.on[sid] = true;
+    DATA.fragmentos.forEach(function (f) {
+      if (f.sector !== sid || C.found[f.id] || f.m) return;
+      var p = loc(sid, f.l[0], f.l[1]); if (!p) return;
+      if (!walkable(p[0], p[1])) {
+        var ok = false;
+        for (var r = 2.5; r <= 10 && !ok; r += 2.5) for (var a = 0; a < 8; a++) { var q = [p[0] + Math.cos(a * .785) * r, p[1] + Math.sin(a * .785) * r]; if (walkable(q[0], q[1])) { p = q; ok = true; break; } }
+      }
+      f.x = p[0]; f.z = p[1]; f.m = mkTablet(f, p[0], p[1]); C.objs.push(f.m);
+    });
+  }
+  function clearAll() {
+    C.objs.forEach(function (o) { try { if (o.parent) o.parent.remove(o); } catch (e) { } });
+    C.objs = []; C.on = {}; DATA.fragmentos.forEach(function (f) { f.m = null; f.x = f.z = undefined; });
+  }
+
+  /* ---------------------------------------------------------------- recoger */
+  var cardT = 0;
+  function card(f) {
+    var d = $('kdCodCard');
+    if (!d) {
+      d = document.createElement('div'); d.id = 'kdCodCard';
+      d.style.cssText = 'position:fixed;left:50%;bottom:16%;transform:translateX(-50%);width:min(520px,90vw);background:#17120ce6;color:#f3e6c4;border:1px solid #c8a030;border-radius:6px;padding:12px 16px;font:15px/1.45 Georgia,serif;z-index:58;display:none;pointer-events:none;box-shadow:0 6px 30px #000a';
+      document.body.appendChild(d);
+    }
+    var bk = DATA.libros.filter(function (l) { return l.n === f.libro; })[0];
+    d.innerHTML = '<div style="font-size:11px;letter-spacing:2px;color:#c8a030">LIBRO ' + f.libro + ' · ' + esc(bk ? bk.titulo : '') + '</div>' +
+      '<div style="font-weight:bold;margin:2px 0 6px">' + esc(f.titulo) + ' <span style="opacity:.6;font-weight:normal">(' + esc(f.tipo) + ')</span></div>' +
+      '<div style="font-style:italic">«' + esc(f.texto) + '»</div>' +
+      '<div style="margin-top:6px;font-size:12px;opacity:.7">Códice: ' + count() + ' / ' + DATA.fragmentos.length + ' · [C] abrir</div>';
+    d.style.display = 'block'; cardT = 9;
+  }
+  C.take = function (f) {
+    if (!f || C.found[f.id]) return;
+    C.found[f.id] = 1; save();
+    if (f.m && f.m.parent) f.m.parent.remove(f.m);
+    card(f);
+    feedI('✦ Códice: ' + f.titulo);
+    try { if (typeof snd === 'function') { snd(523, .09, 'sine', .04); setTimeout(function () { snd(784, .14, 'sine', .04); }, 110); } } catch (e) { }
+    if (bookDone(f.libro)) {
+      var bk = DATA.libros.filter(function (l) { return l.n === f.libro; })[0];
+      setTimeout(function () { sub('Libro ' + f.libro + ' completo: ' + (bk ? bk.titulo : '') + '. Nota del Compilador en el Códice.', 5); }, 1400);
+    }
+    if (count() === DATA.fragmentos.length) setTimeout(function () { sub('Códice completo: las Dos Coronas, por fin, se leen juntas.', 6); }, 3200);
+    renderIfOpen();
+  };
+
+  /* ---------------------------------------------------------------- panel del Códice */
+  function ui() {
+    if ($('kdCod')) return;
+    var d = document.createElement('div'); d.id = 'kdCod';
+    d.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(600px,94vw);max-height:80vh;overflow:auto;background:#1b150e;color:#f3e6c4;border:2px solid #c8a030;border-radius:6px;padding:14px 18px;font:14px/1.45 Georgia,serif;z-index:61;display:none;box-shadow:0 8px 40px #000d;-webkit-overflow-scrolling:touch;touch-action:pan-y';
+    document.body.appendChild(d);
+    var b = document.createElement('button'); b.id = 'kdCodBtn'; b.textContent = 'CÓDICE [C]';
+    b.style.cssText = 'position:fixed;left:8px;top:calc(52% + 42px);z-index:55;background:#3a2616cc;color:#f3e6c4;border:1px solid #c8a030;border-radius:4px;padding:8px 10px;font:12px sans-serif;display:none';
+    b.onclick = function (e) { e.stopPropagation(); toggle(); }; b.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
+    document.body.appendChild(b);
+    addEventListener('keydown', function (e) { if (e.code === 'KeyC' && M.running && !e.ctrlKey && !e.metaKey) toggle(); });
+  }
+  function render() {
+    var d = $('kdCod'); if (!d) return;
+    var h = '<div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #c8a030;margin-bottom:8px"><b style="font-size:18px;color:#ffd54a">Códice de las Dos Coronas</b><span style="opacity:.7">' + count() + ' / ' + DATA.fragmentos.length + '</span></div>';
+    DATA.libros.forEach(function (bk) {
+      var fr = bookFrags(bk.n), got = fr.filter(function (f) { return C.found[f.id]; }).length;
+      h += '<div style="margin:10px 0"><div style="color:#c8a030"><b>Libro ' + bk.n + ' · ' + esc(bk.titulo) + '</b> <span style="opacity:.7">(' + got + '/' + fr.length + ')</span></div>';
+      fr.forEach(function (f) {
+        if (C.found[f.id]) h += '<div style="margin:4px 0 4px 10px"><b>' + esc(f.titulo) + '</b> <span style="opacity:.55;font-size:12px">· ' + esc(f.donde) + '</span><br><i>«' + esc(f.texto) + '»</i></div>';
+        else h += '<div style="margin:4px 0 4px 10px;opacity:.45">▒▒▒ fragmento sin hallar · ' + esc(f.sector === 'pro' ? 'Campamento' : 'Sector ' + f.sector) + '</div>';
+      });
+      if (got === fr.length) h += '<div style="margin:6px 0 0 10px;padding:6px 8px;background:#2a1c0c;border-left:3px solid #c8a030;font-size:13px">' + esc(bk.nota) + '</div>';
+      h += '</div>';
+    });
+    h += '<div style="margin-top:10px;font-size:12px;opacity:.6">[C] cerrar · se guarda en este dispositivo</div>';
+    d.innerHTML = h;
+  }
+  function renderIfOpen() { var d = $('kdCod'); if (d && d.style.display !== 'none') render(); }
+  function toggle(on) {
+    ui(); var d = $('kdCod'); if (!d) return;
+    var show = on === undefined ? d.style.display === 'none' : on;
+    if (show) { render(); try { document.exitPointerLock(); } catch (e) { } }
+    d.style.display = show ? 'block' : 'none';
+  }
+  C.toggle = toggle;
+
+  /* ---------------------------------------------------------------- ciclo */
+  C.tick = function (dt) {
+    ui(); var b = $('kdCodBtn'); if (b) b.style.display = M.running ? 'block' : 'none';
+    if (cardT > 0) { cardT -= dt || .016; if (cardT <= 0) { var c = $('kdCodCard'); if (c) c.style.display = 'none'; } }
+    var S = M._S && M._S(); if (!S || !M.running) return;
+    var sid = S.cur; if (!sid) return;
+    if (!C.on[sid]) spawn(sid);
+    var px = P.g.position.x, pz = P.g.position.z, t = (C.t += dt || .016);
+    for (var i = 0; i < DATA.fragmentos.length; i++) {
+      var f = DATA.fragmentos[i]; if (!f.m || C.found[f.id]) continue;
+      var h = f.m.userData.halo; if (h) h.material.opacity = .16 + .1 * Math.sin(t * 2.2 + i);
+      if (!S.pick && Math.hypot(px - f.x, pz - f.z) < 2.4) {
+        var pr = $('pr'); if (pr) pr.textContent = '[E] Leer tablilla: ' + f.titulo;
+        S.pick = { codex: f };
+      }
+    }
+  };
+  C.reset = function () { clearAll(); toggle(false); var c = $('kdCodCard'); if (c) c.style.display = 'none'; };
+  C.total = DATA.fragmentos.length;
 })();
 
 </script>

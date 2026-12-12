@@ -311,7 +311,7 @@
     S.slando = S.slando && S.slando.parent ? S.slando : null; W.nearR = 60;
     /* equipo: Praga vz.19, vz.20, 2 bengalas, sin granadas */
     try {
-      Object.assign(P.weapons.rifle, KD.ARMAS.rifle); Object.assign(P.weapons.revolver, KD.ARMAS.revolver); P.cur = 'rifle'; P.grenades = 0; Object.assign(P.weapons.smg, { mag: 0, reserve: 0 }); if (KD.BOTIN) KD.BOTIN.reset(); P.hp = 100; P.pzf = 0; P.pzfOn = false; P.rel = 0; P.reloading = null;
+      Object.assign(P.weapons.rifle, KD.ARMAS.rifle); Object.assign(P.weapons.revolver, KD.ARMAS.revolver); P.cur = 'rifle'; P.grenades = 0; Object.assign(P.weapons.smg, { mag: 0, reserve: 0 }); if (KD.BOTIN) KD.BOTIN.reset(); if (KD.CODICE) KD.CODICE.reset(); P.hp = 100; P.pzf = 0; P.pzfOn = false; P.rel = 0; P.reloading = null;
       if (!respawn) P.flares = KD.ARMAS.bengalas;
     } catch (e) { }
     try { fpv = true; playing = true; var tc = $k('tc'); if (tc) tc.style.display = 'block'; P.g.visible = false; var md = $k('menu'); if (md) md.style.display = 'none'; var fd = $k('fade12'); if (fd) fd.style.opacity = 0; } catch (e) { }
@@ -352,6 +352,7 @@
     S.pick = null; holdTick(dt);
     if (sec && sec.tick) { try { sec.tick(dt); } catch (e) { console.warn('[KD] tick ' + S.cur, e); } }
     if (KD.BOTIN) { try { KD.BOTIN.tick(dt); } catch (e) { console.warn('[KD] botin', e); } }
+    if (KD.CODICE) { try { KD.CODICE.tick(dt); } catch (e) { console.warn('[KD] codice', e); } }
     /* ruido de pasos */
     var run = keys.ShiftLeft || (typeof tmOn !== 'undefined' && tmOn && Math.hypot(tm.x, tm.y) > 0.92), mv = Math.hypot(P.mvx || 0, P.mvz || 0);
     lastNoise -= dt; if (mv > 1.2 && lastNoise <= 0 && P.gnd) { lastNoise = run ? 0.45 : 0.9; M.noise(P.g.position.x, P.g.position.z, run ? 0.28 : 0.08); }
@@ -425,6 +426,7 @@
     /* botón táctil de uso: simula E */
   }
   function onE() {
+    if (S.pick && S.pick.codex) { var cx = S.pick.codex; S.pick = null; if (KD.CODICE) KD.CODICE.take(cx); return; }
     if (S.pick && S.pick.loot) { var pl = S.pick.loot; S.pick = null; if (KD.BOTIN) KD.BOTIN.take(pl); return; }
     if (S.pick) { var pk = S.pick; if (pk.special) { addDoc('nota'); say('E2'); S.E.nota = true; } else SEC.C.got(pk.n, pk.doc); S.pick = null; return; }
     /* los holds se resuelven manteniendo E; en táctil, un toque de USAR deja la acción en curso mientras sigas cerca */

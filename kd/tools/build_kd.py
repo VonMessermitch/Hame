@@ -8,7 +8,7 @@ import importlib.util, re, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("b50", ROOT/"v50"/"tools"/"build_v50.py"); b50 = importlib.util.module_from_spec(spec); spec.loader.exec_module(b50)
-MODS = ["kd_datos.js", "kd_orun_arq.js", "kd_casco.js", "kd_uniforme.js", "kd_modelos.js", "kd_bestias.js", "kd_mundo.js", "kd_escuadra.js", "kd_criaturas.js", "kd_mision.js", "kd_botin.js"]
+MODS = ["kd_datos.js", "kd_orun_arq.js", "kd_casco.js", "kd_uniforme.js", "kd_modelos.js", "kd_bestias.js", "kd_mundo.js", "kd_escuadra.js", "kd_criaturas.js", "kd_mision.js", "kd_botin.js", "kd_codice.js"]
 MENU = r"""
 (function(){'use strict';const $e=id=>document.getElementById(id);
  function pick(){const sel=$e('lvsel'),list=$e('cmList');if(!sel||!list)return;sel.value='22';sel.dispatchEvent(new Event('change'));
@@ -36,6 +36,8 @@ def main():
     code += "\n/* ==== menú: sólo Koruna IV ==== */\n" + MENU.replace("</script>", "<\\/script>")
     # oculta el botón XXI que agrega el módulo v51
     code += "\n(function(){const s=document.createElement('style');s.textContent='[data-vs51]{display:none!important}';document.head.appendChild(s)})();\n"
+    esc = (ROOT/"assets"/"lore"/"escrituras.json").read_text(encoding="utf-8")
+    code += "\n/* ==== assets/lore/escrituras.json ==== */\nwindow.KD_ESCRITURAS = " + esc + ";\n"
     for m in MODS:
         f = ROOT/"kd"/"src"/m
         if f.exists():
