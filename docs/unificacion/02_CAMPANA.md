@@ -136,7 +136,7 @@ Cada memoria abre con una **página de Okrim** (≤ 12 s, saltable), se juega la
 - Introspectiva: cada escena termina en una duda moral o sensorial, no en un chiste.
 - Frases cortas, olor y sonido antes que descripción. Los números (muertos, metros, horas) aparecen y se corrigen.
 - Los desgarros se marcan con `[ … ]`, repeticiones y tachados. Nunca explican; confirman o contradicen.
-- Vocabulario de Aethrion: dos soles (Aster, Eiren), dos lunas (Auralis, Veyra), Era del Hacedor, santos (Ogmar, Corvus, Vesna), ghârn/kirrik, **sin** «Dios», «Jesucristo» ni países reales salvo lo que el propio Okrim diga mal.
+- Vocabulario de Aethrion: dos soles (Aster, Eiren), dos lunas (Auralis, Veyra), Era del Hacedor, santos (Ogmar, Corvus, Vesna), ghârn/kirrik, **sin** «Dios», «Jesucristo» (el Hijo es Crist) ni países reales salvo lo que el propio Okrim diga mal.
 - Cuidado con las voces: Kokoro ya está integrado; las páginas se pueden pasar por `tools/voz/guion.json`.
 
 ### Fragmentos de ejemplo (texto de juego, listos para pulir)
