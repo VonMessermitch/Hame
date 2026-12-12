@@ -59,7 +59,7 @@
     medic: { n: 'Médico', arm: ['revolver', 'smg'], gren: 2, heal: 1, desc: 'Revólver · Subfusil · cura aliados cercanos y a vos, de a poco' },
     recon: { n: 'Reconocimiento', arm: ['rifle', 'revolver'], gren: 1, desc: 'Fusil de cerrojo M11 (zoom) · Revólver' },
     at: { n: 'Especialista AT', arm: ['atrifle', 'revolver'], gren: 2, desc: 'Fusil antitanque AT-18 · Revólver (si falta el AT-18: fusil)' },
-    zapador: { n: 'Zapador', arm: ['smg', 'revolver'], gren: 6, desc: 'Subfusil · 6 granadas (no hay minas en el motor)' },
+    zapador: { n: 'Zapador', arm: ['smg', 'revolver'], gren: 4, desc: 'Pala de zapador: sacos terreros, trinchera y nido de MG con suministros limitados (se reponen en base y banderas propias) · Subfusil · 4 granadas' },
     cabo: { n: 'Cabo', arm: ['rifle', 'smg'], gren: 3, desc: 'Fusil M11 · Subfusil · 3 granadas' },
     teniente: { n: 'Teniente', arm: ['revolver', 'rifle'], gren: 2, desc: 'Revólver de oficial · Fusil (sin ordenanza en el motor)' },
     fusilero: { n: 'Fusilero', arm: ['rifle', 'revolver'], gren: 3, desc: 'Fusil M11 con bayoneta · Revólver' }
@@ -447,6 +447,29 @@
     }
     S.cov.n = pts.length;
   }
+  /* v52 · coberturas dinámicas (obras de los zapadores): registra una caja baja y sus puntos de cobertura; devuelve un manejador */
+  function addCoverBox(b) {
+    if (!S || !S.cov || !S.cg) return null;
+    const X = S.X, h = { b, pts: [], keys: [] };
+    const x0 = Math.floor((b.x - b.hw - X) / 16), x1 = Math.floor((b.x + b.hw - X) / 16), z0 = Math.floor((b.z - b.hd) / 16), z1 = Math.floor((b.z + b.hd) / 16);
+    for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) { const k = (i + 64) * 256 + (j + 96); let a = S.cg.get(k); if (!a) S.cg.set(k, a = []); a.push(b); h.keys.push(k); }
+    for (let side = 0; side < 4; side++) {
+      const ax = side < 2, sg = side & 1 ? 1 : -1, L = (ax ? b.hd : b.hw) * 2, n = Math.max(1, Math.min(6, Math.floor(L / 4)));
+      for (let i = 0; i < n; i++) {
+        const u = ((i + .5) / n - .5) * L, hx = ax ? b.x + sg * (b.hw + .85) : b.x + u, hz = ax ? b.z + u : b.z + sg * (b.hd + .85);
+        if (boxH(hx, hz, .45) > 0) continue;
+        const nx = ax ? sg : 0, nz = ax ? 0 : sg, p = { x: hx, z: hz, px: hx, pz: hz, nx, nz, h: b.h, hi: false, res: 0, resT: 0, bad: 0, box: b };
+        S.cov.pts.push(p); const k = hk(hx, hz); let a = S.cov.grid.get(k); if (!a) S.cov.grid.set(k, a = []); a.push(p); h.pts.push(p);
+      }
+    }
+    S.cov.n = S.cov.pts.length; return h;
+  }
+  function dropCoverBox(h) {
+    if (!h || !S || !S.cov) return;
+    for (const p of h.pts) { p.bad = 1e12; const k = hk(p.x, p.z), a = S.cov.grid.get(k); if (a) { const i = a.indexOf(p); if (i >= 0) a.splice(i, 1); } const j = S.cov.pts.indexOf(p); if (j >= 0) S.cov.pts.splice(j, 1); }
+    for (const k of h.keys) { const a = S.cg.get(k); if (a) { const i = a.indexOf(h.b); if (i >= 0) a.splice(i, 1); } }
+    h.pts.length = 0; S.cov.n = S.cov.pts.length;
+  }
   function rayClear(x0, z0, x1, z1, m) {
     const L = hyp(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(L / .7));
     for (let i = 1; i < n; i++) { const t = i / n; if (boxH(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t, m) > 0) return false; }
@@ -735,6 +758,7 @@
     return d;
   }
   function moveBot(b, dt) {
+    if (b.sapT > 0) { b.sapT -= dt; b.vx = b.vz = 0; return false; }   // v52: zapador cavando
     const p = b.g.position, M = S.M, W = BW[b.kind], sp = W.mv * b.spd * S.spdK;
     let tx = 0, tz = 0, moving = false;
     if (b.fleeT > 0) {
@@ -846,7 +870,7 @@
     // animación (LOCO50 se engancha en animE / npcAnim11)
     if (b.lod < 2 && b.g.visible) {
       const e = b.ent; e.vx = b.vx; e.vz = b.vz;
-      const hid = b.cv && b.cv.st === 'hide', aiming = b.tgt && b.los && b.mode !== 'move' && !hid;
+      const hid = (b.cv && b.cv.st === 'hide') || b.sapT > 0, aiming = b.tgt && b.los && b.mode !== 'move' && !hid;
       if (b.form === 'E') { e.aim = aiming || b.cd > BW[b.kind].cd * .7 ? .3 : 0; S.anim = 1; try { animE(e, moving ? 1 : 0, 0, ddt, !!hid && !moving); } catch (er) { } S.anim = 0; }
       else { e.act = hid && !moving ? 'crouch' : aiming ? 'aim' : moving ? (b.mode === 'move' ? 'run' : 'walk') : 'idle'; try { npcAnim11(e, ddt); } catch (er) { } }
     }
@@ -1337,6 +1361,8 @@
   CQ.perf = function () { const r = { frames: PERF.n, msAvg: +(PERF.ms / Math.max(1, PERF.n)).toFixed(3), msMax: +PERF.max.toFixed(2) }; PERF.n = 0; PERF.ms = 0; PERF.max = 0; return r; };
   CQ.flagsInfo = () => S && S.flags.map(f => ({ id: f.id, name: f.name, lx: Math.round(f.lx), z: Math.round(f.z), own: f.own, cap: +f.cap.toFixed(2) }));
   CQ.state = () => S;
+  CQ.floor = (x, z) => S ? lvFloor(x - S.X, z) : 0;
+  CQ.addCover = addCoverBox; CQ.dropCover = dropCoverBox;
   CQ.brain = v => { try { if (typeof BRAIN50 !== 'undefined' && BRAIN50 && BRAIN50.setOn) return BRAIN50.setOn(!!v); } catch (e) { } return false; };
   CQ.brainStats = () => { if (!S) return null; let f = 0, m = 0, n = 0, d = 0, a = 0; for (const b of S.bots) if (!b.dead && b.br) { f += b.br.fear; m += b.br.mor; d += b.br.disc; a += b.br.agg; n++; } const s = S.st; return { on: brainOn(), n, fearAvg: +(f / Math.max(1, n)).toFixed(3), morAvg: +(m / Math.max(1, n)).toFixed(3), discAvg: +(d / Math.max(1, n)).toFixed(2), aggAvg: +(a / Math.max(1, n)).toFixed(2), hes: s.hes, panic: s.panic, retreats: s.retreats, regroups: s.regroups, refuse: s.refuse, prio: s.prio, gren: s.gren, grKills: s.grKills, reloads: s.reloads, noAmmo: s.noAmmo, resup: s.resup, firstCap: s.firstCap, capEv: s.capEv, bvb: s.bvb, deaths: s.deaths.slice(), bound: (window.AETH && AETH.v40 && AETH.v40.soldiers) ? AETH.v40.soldiers.stats.bound : null }; };
   CQ.setTickets = (a, b) => { if (S) { S.tf[0] = a; S.tf[1] = b === undefined ? a : b; refreshTickets(); } };

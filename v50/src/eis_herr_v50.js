@@ -17,7 +17,7 @@ if (typeof T === 'undefined' || !window.EIS50 || typeof VM32 === 'undefined' || 
 const E = window.EIS50;
 const M = E.mod.herr = E.mod.herr || {};
 const ez = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t), c01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
-const lv11 = () => typeof level !== 'undefined' && (level === 11 || !!(window.LAB50 && window.LAB50.on));
+const lv11 = () => typeof level !== 'undefined' && (level === 11 || !!(window.LAB50 && window.LAB50.on) || !!(window.CQ50 && window.CQ50.zap && window.CQ50.zap.enabled()));
 const KEY = { pala: 'pala', sacos: 'saco', prismaticos: 'fg' };
 const ZOOMS = [3, 6, 10];
 const H = {
@@ -44,6 +44,7 @@ function keyframe(K, u) {
 function finishRig(R, hip) {
   R.fx = new T.Group(); R.fl = new T.Sprite(); R.fs = 0; R.mz = V3(0, 0, 0);
   R.hip = hip; R.aim = hip; R.W = { kz: 0, kr: 0, sw: 1.15, imp: 0 }; R.b = {}; R.herr = true;
+  R.lh = new T.Group();   /* v52: vmUpd13 (niveles 13+, Conquista) toca w.lh en cada cuadro; la mano izquierda de la herramienta es una de las del rig, esta es un comodín fuera de escena */
   R.root.rotation.order = 'YXZ'; return R;
 }
 /* Spaten: hoja de acero con filos doblados y punta, casquillo, mango de fresno con empuñadura en T; dos manos */

@@ -28,7 +28,7 @@ def load(path, name):
 
 b50 = load(ROOT / "v50" / "tools" / "build_v50.py", "b50")
 V50_ALL = list(b50.MODULES)
-KD_MODS = load(ROOT / "kd" / "tools" / "build_kd.py", "bkd").MODS
+_bkd = load(ROOT / "kd" / "tools" / "build_kd.py", "bkd"); _bkd.gen_data(); KD_MODS = _bkd.MODS
 BS_MODS = ["bs_auth.js", "bs_loot.js", "bs_bots.js", "bs_zep.js", "bs_match.js"]
 C211_MODS = ["c211_datos.js", "c211_ciudad.js", "c211_vida.js", "c211_sonido.js", "c211_fase2.js", "c211_flora.js"]
 XXI_MOD = "vGAI/src/varesk_two_moons_vgai.js"

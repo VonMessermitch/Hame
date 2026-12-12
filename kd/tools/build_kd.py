@@ -8,7 +8,7 @@ import importlib.util, re, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("b50", ROOT/"v50"/"tools"/"build_v50.py"); b50 = importlib.util.module_from_spec(spec); spec.loader.exec_module(b50)
-MODS = ["kd_datos.js", "kd_orun_arq.js", "kd_casco.js", "kd_uniforme.js", "kd_modelos.js", "kd_bestias.js", "kd_mundo.js", "kd_escuadra.js", "kd_criaturas.js", "kd_mision.js", "kd_botin.js", "kd_codice.js"]
+MODS = ["kd_datos.js", "kd_orun_arq.js", "kd_casco.js", "kd_uniforme.js", "kd_modelos.js", "kd_bestias.js", "kd_mundo.js", "kd_escuadra.js", "kd_criaturas.js", "kd_mision.js", "kd_botin.js", "kd_escrituras_data.js", "kd_codice.js"]
 MENU = r"""
 (function(){'use strict';const $e=id=>document.getElementById(id);
  function pick(){const sel=$e('lvsel'),list=$e('cmList');if(!sel||!list)return;sel.value='22';sel.dispatchEvent(new Event('change'));
@@ -29,6 +29,10 @@ MENU = r"""
  window.KD_MENU={pick,fix};
 })();
 """
+def gen_data():
+    """Genera kd/src/kd_escrituras_data.js a partir de assets/lore/escrituras.json (única fuente de los textos del Códice)."""
+    esc = (ROOT/"assets"/"lore"/"escrituras.json").read_text(encoding="utf-8")
+    (ROOT/"kd"/"src"/"kd_escrituras_data.js").write_text("/* GENERADO por kd/tools/build_kd.py desde assets/lore/escrituras.json: no editar a mano */\nwindow.KD_ESCRITURAS = " + esc.strip() + ";\n", encoding="utf-8")
 def main():
     html = b50.SRC.read_text(encoding="utf-8")
     code = "\n".join("/* ==== v50/src/%s ==== */\n" % m + (ROOT/"v50"/"src"/m).read_text(encoding="utf-8") for m in b50.MODULES)
@@ -36,8 +40,7 @@ def main():
     code += "\n/* ==== menú: sólo Koruna IV ==== */\n" + MENU.replace("</script>", "<\\/script>")
     # oculta el botón XXI que agrega el módulo v51
     code += "\n(function(){const s=document.createElement('style');s.textContent='[data-vs51]{display:none!important}';document.head.appendChild(s)})();\n"
-    esc = (ROOT/"assets"/"lore"/"escrituras.json").read_text(encoding="utf-8")
-    code += "\n/* ==== assets/lore/escrituras.json ==== */\nwindow.KD_ESCRITURAS = " + esc + ";\n"
+    gen_data()
     for m in MODS:
         f = ROOT/"kd"/"src"/m
         if f.exists():
