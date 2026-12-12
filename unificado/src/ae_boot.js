@@ -256,7 +256,7 @@
       try { var pm = $('pmenu'); if (pm) pm.onclick = function () { AE.exit(); }; } catch (e) { }
       /* fin de misión */
       try {
-        if (typeof end === 'function') { var _e = end; window.end = end = function (w) { var r = _e.apply(this, arguments); if (AE.started && AE.done) { AE.win = !!w; if (w) { try { AE_SAVE.complete(mid); AE_SAVE.pull(); } catch (e) { } } setTimeout(function () { showEnd(!!w); }, 1600); } return r; }; }
+        if (typeof end === 'function') { var _e = end; window.end = end = function (w) { var r = _e.apply(this, arguments); /* Battlefield y Black Sky consumen la muerte del jugador (reaparición) y tienen su propia pantalla final */ var own = false; try { own = !!((window.CQ50 && CQ50.on) || (window.BSM && BSM.on)); } catch (e) { } if (AE.started && AE.done && !own) { AE.win = !!w; if (w) { try { AE_SAVE.complete(mid); AE_SAVE.pull(); } catch (e) { } } setTimeout(function () { showEnd(!!w); }, 1600); } return r; }; }
       } catch (e) { }
       if (mis.opciones && mis.opciones.revolver) { await loadScript('js/nagant_data.js'); await loadScript('js/nagant_glb.js'); }
       /* esperar a que los módulos de nivel terminen de registrarse */

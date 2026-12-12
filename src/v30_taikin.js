@@ -190,12 +190,29 @@ function startLevel16(){level=16;clearStage();WC.x=X16;WC.z=-60;WC.r=700;mobs.fo
  allies.forEach(a=>{if(a.name)a.g.visible=false});if(officer)officer.g.visible=false;if(MED)MED.g.visible=false;vmInit13();fbInit12();
  if(!N16.w0)N16.w0=JSON.parse(JSON.stringify(P.weapons));refill(3);Object.assign(P.weapons.smg,{mag:32,max:32,reserve:160,cd:.09,dmg:17,reload:2.2});Object.assign(P.weapons.revolver,{mag:8,max:8,reserve:32,cd:.24,dmg:30,reload:1.7,fov:4});P.cur='smg';P.grenades=3;
  N16.fpv0=fpv;fpv=true;cam.far=1800;cam.updateProjectionMatrix();L9.fog=null;$('tc').style.display='block';playing=true;ambStart();N16.on=true;$('fade12').style.opacity=0;L13.tq=[];L13.ev={};AI30.ord='follow';
- const cp=+(($('cp16')||{}).value||0);if(cp===0){setPh16(0);WC.x=X12;WC.z=0;WC.r=420;zepGroup16();if(WORLD12)WORLD12.visible=true;night16(true);base16();P.g.position.set(X12+20,0,30);P.vy=0;yaw=.57;pitch=.05;N16.foot=true;P.g.visible=true;obj16('Equipate (USAR en la caja de paracaídas) y subí al cepelín por la rampa');N16.kit=false}else if(cp===2){buildTaikin16();night16(false);startDescent16()}else go16(cp,true)}
+ const cp=+(($('cp16')||{}).value||0);if(cp===0){setPh16(0);WC.x=X12;WC.z=0;WC.r=420;zepGroup16();if(WORLD12)WORLD12.visible=true;night16(true);base16();P.g.position.set(X12+20,0,30);P.vy=0;yaw=.57;pitch=.05;N16.foot=true;P.g.visible=true;obj16('Revisión de equipo antes de embarcar: paracaídas, máscara, munición y presentarse al Hauptmann');N16.kit=false;N16.chk={}}else if(cp===2){buildTaikin16();night16(false);startDescent16()}else go16(cp,true)}
 function leave16(){N16.on=false;if(N16.w0)for(const k in N16.w0)Object.assign(P.weapons[k],N16.w0[k]);if(N16.fpv0!==undefined)fpv=N16.fpv0;$('mask16').style.display='none';cam.far=500;cam.updateProjectionMatrix();if(WORLD12)WORLD12.visible=true}
 /* fase 0: equiparse en la base y subir */
 function base16Upd(dt){const pp=P.g.position,X=X12;for(const n of N16.baseNPC||[])if(n.line&&!n.said&&Math.hypot(n.g.position.x-pp.x,n.g.position.z-pp.z)<4.5){n.said=1;talk([[n.name,n.line,3]])}
- const cx=X+14,cz=24;if(!N16.kit){$('pr').textContent=Math.hypot(pp.x-cx,pp.z-cz)<2.5?'[E / USAR] Revisar paracaídas, máscara de gas y munición':'';if(!N16.kitM){const q=PB();for(let i=0;i<4;i++)pBox(q,.9,.5,.6,0x4a5040,cx+(i%2)*1,.25+(i>>1)*.5,cz);pbMesh(q,scene,VCV);N16.kitM=1}}
- else{obj9('Subí al cepelín por la rampa',X+8.5,12);if(Math.hypot(pp.x-X-8.5,pp.z-12)<6&&once16('board')){setPh16(1);cineBoard16()}}}
+ /* v52 · revisión de equipo en cuatro pasos, cada uno con marcador en la brújula, aviso [USAR] y respuesta; el embarque se habilita al terminar */
+ if(!N16.kit){const S=steps16(),C=N16.chk||(N16.chk={});if(!N16.kitM){N16.kitM=1;const q=PB(),cx=X+14,cz=24;for(let i=0;i<4;i++)pBox(q,.9,.5,.6,0x4a5040,cx+(i%2)*1,.25+(i>>1)*.5,cz);pBox(q,1.9,.05,.7,0xd8d0b0,cx+.5,1.03,cz+.02);
+  pBox(q,2,.08,.9,0x5a4630,X+15,.8,31);for(const a of[-1,1])for(const b of[-1,1])pBox(q,.07,.8,.07,0x3a2a1a,X+15+a*.9,.4,31+b*.38);for(let k=0;k<3;k++){pBox(q,.26,.3,.2,0x3a3e34,X+14.4+k*.6,.99,31);pCyl(q,.07,.07,.12,0x5a5e54,X+14.4+k*.6,.92,30.86,1.57,0,0,8);pBox(q,.1,.1,.03,0x9ab0b8,X+14.34+k*.6,1.04,30.9);pBox(q,.1,.1,.03,0x9ab0b8,X+14.46+k*.6,1.04,30.9)}
+  for(let k=0;k<3;k++){const bx=X+19.4+k*.95;pBox(q,.85,.5,.55,0x4a5232,bx,.25,10.5);pBox(q,.87,.06,.57,0x3a4026,bx,.52,10.5);pBox(q,.3,.12,.02,0xc9a23a,bx,.3,10.22)}pBox(q,.85,.5,.55,0x4a5232,X+20.3,.75,10.5);pBox(q,.2,.08,.02,0xb02020,X+20.3,.85,10.22);
+  pbMesh(q,scene,VCV);obstB.push({x:X+14.5,z:24,hw:1,hd:.35,h:1},{x:X+15,z:31,hw:1,hd:.45,h:.85},{x:X+20.35,z:10.5,hw:1.4,hd:.3,h:1})}
+  let n=0;for(const st of S)if(C[st.k])n++;const nx=S.find(st=>!C[st.k]);
+  let near=null;for(const st of S)if(!C[st.k]&&Math.hypot(pp.x-st.x,pp.z-st.z)<2.6){near=st;break}$('pr').textContent=near?'[E / USAR] '+near.p:'';
+  if(nx){const t='Revisión de equipo ('+n+'/4) · '+(near?'[USAR] '+near.p:nx.o);obj9(t,nx.x,nx.z);N16.ot=t}}
+ else{obj9('Subí al cepelín por la rampa',X+8.5,12);N16.ot='Subí al cepelín por la rampa';if(Math.hypot(pp.x-X-8.5,pp.z-12)<6&&once16('board')){setPh16(1);cineBoard16()}}}
+function steps16(){const X=X12;return[{k:'para',x:X+14.5,z:24,p:'Revisar el paracaídas (correas, anilla y reserva)',f:'★ Paracaídas revisado: correas, anilla y reserva',o:'Revisá el paracaídas en la caja de equipo'},
+ {k:'mask',x:X+15,z:31,p:'Probar la máscara de gas (ajuste y filtro)',f:'★ Máscara de gas ajustada y filtro nuevo',o:'Probá la máscara de gas en la mesa del hangar'},
+ {k:'ammo',x:X+20.3,z:10.5,p:'Cargar munición y granadas',f:'★ Cargadores completos y granadas en el correaje',o:'Cargá munición en las cajas junto al Feldwebel Ostermann'},
+ {k:'cap',x:X+5,z:6,p:'Presentarse al Hauptmann Lindqvist',f:'★ Presentado al Hauptmann Lindqvist',o:'Presentate al Hauptmann Lindqvist'}]}
+function kitDo16(st){const C=N16.chk||(N16.chk={});C[st.k]=1;feed(st.f);try{snd(220,.12,'square',.03)}catch(e){}
+ if(st.k==='para')talk([['Jäger Pohl','Correas, anilla, reserva. Si falla una, rezás. Si fallan las tres, rezás más rápido.',2.6]]);
+ else if(st.k==='mask'){const m=$('mask16');if(m){m.style.display='block';setTimeout(()=>{if(N16.ph===0)m.style.display='none'},1600)}talk([['Jäger Weiland','¿Respirás? Entonces está bien puesta. Sacátela antes de que te acostumbres.',2.4]])}
+ else if(st.k==='ammo'){try{refill(2)}catch(e){}talk([['Feldwebel Ostermann','Cargadores llenos y dos granadas. Contalas: allá abajo nadie te presta.',2.4]])}
+ else talk([['Hauptmann Lindqvist','Reiss. Saltás tercero. Si el verde se enciende y dudás, te empujo yo.',2.6]]);
+ if(steps16().every(s=>C[s.k])){N16.kit=true;setTimeout(()=>{feed('★ Equipo revisado: embarque autorizado');talk([['Feldwebel Ostermann','Bien. Ahora a la rampa, que el cepelín no espera a los prolijos.',2.4]])},2700)}}
 AMBL[16]=['wind','wind','arty','wind','dog'];
 {const _au=allyUpdate;allyUpdate=function(dt){if(level===16){for(const a of allies)if(a.name)a.g.visible=false;if(officer)officer.g.visible=false;return}return _au(dt)}}
 {const _mu=medUpd;medUpd=function(dt){if(level===16){if(MED)MED.g.visible=false;return}return _mu(dt)}}
@@ -203,7 +220,7 @@ AMBL[16]=['wind','wind','arty','wind','dog'];
 {const _hp=hitP;hitP=function(d){if(level===16){if(!N16.foot&&!N16.fk)return;VM13.hit=1;d*=.8}_hp(d)}}
 {const _sw=swap;swap=function(){if(level===16&&playing){if(L9.cine||!N16.foot||VM13.seq)return;const A=N16.arm;P.cur=A[(A.indexOf(P.cur)+1)%A.length];P.rel=0;P.reloading=null;VM13.lift=0;return}_sw()}}
 {const _fi=fire;fire=function(){if(level===16&&playing){if(L9.cine||!N16.foot)return;if(!N16.arm.includes(P.cur))P.cur=N16.arm[0];const n=bullets.length;_fi();if(bullets.length>n){VM13.k=1;VM13.sl=1;vmShell13();L13.loud=true}return}return _fi()}}
-{const _in=interact;interact=function(){if(level===16&&playing&&!L9.cine){if(N16.desc){N16.desc.req=true;return}if(N16.ph===0&&!N16.kit){const pp=P.g.position;if(Math.hypot(pp.x-X12-14,pp.z-24)<2.6){N16.kit=true;feed('★ Paracaídas, máscara y munición revisados');talk([['Feldwebel Ostermann','Bien. Ahora a la rampa, que el cepelín no espera a los prolijos.',2.4]])}return}if(N16.work){N16.work=null;return}const pp=P.g.position;for(const c of works16())if(Math.hypot(pp.x-c.x,pp.z-c.z)<c.r){N16.work=Object.assign({},c,{t:0});return}return}return _in()}}
+{const _in=interact;interact=function(){if(level===16&&playing&&!L9.cine){if(N16.desc){N16.desc.req=true;return}if(N16.ph===0&&!N16.kit){const pp=P.g.position;for(const st of steps16())if(!(N16.chk||{})[st.k]&&Math.hypot(pp.x-st.x,pp.z-st.z)<2.6){kitDo16(st);break}return}if(N16.work){N16.work=null;return}const pp=P.g.position;for(const c of works16())if(Math.hypot(pp.x-c.x,pp.z-c.z)<c.r){N16.work=Object.assign({},c,{t:0});return}return}return _in()}}
 {const _tg=throwG;throwG=function(){if(level===16&&playing){if(!N16.foot)return;if(N16.ph===6||(N16.flares>0&&N16.ph>=6)){flare16();return}}_tg()}}
 {const _rp=respawnP;respawnP=function(){_rp();if(level!==16)return;P.pr=false;P.cover=null;N16.work=null;go16(N16.cpPh||3,true);say('Punto de control.',1.6)}}
 {const _en=end;end=function(w){if(level===16&&w){_en(w);playing=false;$('fade12').style.opacity=0;$('gar').style.display='none';$('mask16').style.display='none';$('menu').querySelector('h1').textContent='OPERACIÓN NACHTFALL';const S=(N16.sq||[]).filter(n=>n.on).length;

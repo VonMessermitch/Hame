@@ -57,12 +57,13 @@ const ACT29={
 /* =====================================================================
    A1 · UTILERÍA DE LA BASE (instanciada: un draw call por tipo)
    ===================================================================== */
-const COVER29=[[-112,9],[-92,10],[-62,11],[-50,10],[-24,12],[16,12],[34,11],[50,13],[78,10],[104,9]];
-const NEST29=[{x:-70,z:7},{x:90,z:7}];
+/* v52: la línea de defensa retrocede ≈12 m del muelle (antes estaba a 6–8 m de las rampas): el desembarco tiene que cruzar terreno abierto y la fase dura más */
+const COVER29=[[-112,21],[-92,22],[-62,23],[-45,22],[-37,18],[6,22],[34,23],[50,25],[78,22],[104,21]];
+const NEST29=[{x:-70,z:19},{x:90,z:19}];
 function props29(){if(L29.props)return;L29.props=true;const X=X15,sand=[],crate=[],hog=[],M=new T.Matrix4(),Q=new T.Quaternion(),S=new T.Vector3(1,1,1),P_=new T.Vector3(),E_=new T.Euler();
  const bag=(x,z,a,y)=>{sand.push([x,y||.22,z,a])},wall=(x,z,len,a,rows)=>{const n=Math.round(len/.9);for(let r=0;r<(rows||2);r++)for(let i=0;i<n;i++){const t=(i-(n-1)/2)*.9+(r%2)*.45;bag(x+Math.cos(a)*t,z-Math.sin(a)*t,a+(R()-.5)*.15,.22+r*.38)}};
  for(const [x,z] of COVER29){wall(x,z-1.1,3.6,0,3);ob15(x,z-1.1,1.8,.4,.95)}
- for(const n of NEST29){for(let i=0;i<9;i++){const a=Math.PI+(i/8-.5)*2.6,r=2.3;for(let k=0;k<3;k++)bag(n.x+Math.sin(a)*r,n.z+Math.cos(a)*r*-1,a+1.5708,.22+k*.38)}ob15(n.x,n.z-2.2,2.2,.4,1.1)}
+ for(const n of NEST29){/* v52: el parapeto en herradura queda DELANTE del arma (hacia el agua, −z); antes estaba detrás, del lado del tirador */for(let i=0;i<11;i++){const a=(i/10-.5)*2.7,r=2.2;for(let k=0;k<3;k++)bag(n.x+Math.sin(a)*r,n.z-Math.cos(a)*r,-a+1.5708,.22+k*.38)}for(const s of[-1,1])ob15(n.x+s*1.6,n.z-1.5,.6,.9,1.1);ob15(n.x,n.z-2.2,1.4,.4,1.1)}
  for(const [x,z,n] of[[-20,40,6],[30,48,5],[64,30,8],[-46,58,4],[0,26,4]])for(let i=0;i<n;i++)crate.push([X+x+(i%3)*1.15,.4+((i/3)|0)*.8,z+(R()-.5)*.2,R()*.2]);
  for(const [x,z] of[[-108,-1],[-92,-1],[-48,-1],[-32,-1],[62,-1],[78,-1]])hog.push([X+x,.7,z,R()]);
  const inst=(geo,mat,L,fn)=>{const m=new T.InstancedMesh(geo,mat,L.length);L.forEach((v,i)=>{fn(v,i);m.setMatrixAt(i,M)});m.instanceMatrix.needsUpdate=true;scene.add(m);return m};
@@ -78,11 +79,11 @@ let MGP29=null;
 function mgProto29(){if(MGP29)return MGP29;const g=new T.Group();{const q=PB();for(let i=0;i<3;i++){const a=i/3*6.283+.5;const lx=Math.sin(a)*.38,lz=Math.cos(a)*.38;pBox(q,.035,1.37,.035,0x2a2c2e,lx/2,.42,lz/2,-Math.asin(lz/1.37),0,Math.asin(lx/1.37));pBox(q,.08,.03,.08,0x1a1a1a,lx,-.24,lz)}pCyl(q,.07,.08,.28,0x2a2c2e,0,1.08,0,0,0,0,8);pBox(q,.18,.05,.12,0x2a2c2e,0,1.2,0);pbMesh(q,g,VCV)}
  const bar=new T.Group();bar.name='bar';bar.position.y=1.25;g.add(bar);{const q=PB();pBox(q,.11,.13,.5,0x3a3d40,0,0,.04);pCyl(q,.046,.046,.78,0x4b4f52,0,.01,.66,1.5708,0,0,10);for(let i=0;i<8;i++)pBox(q,.02,.03,.04,0x111111,(i%2?.047:-.047),.01,.35+i*.08);for(let i=0;i<4;i++)pCyl(q,.05,.05,.02,0x1a1a1a,0,.01,.33+i*.19,1.5708,0,0,10);pa(q,gCone(.035,.1,8),0x111111,0,.01,1.1,1.5708);for(const s of[-1,1])pCyl(q,.11,.11,.08,0x4a4a3a,s*.1,.04,.12,0,0,1.5708,12);pBox(q,.22,.04,.06,0x3a3a30,0,.12,.12);pBox(q,.16,.1,.04,0x2a2c2e,0,-.02,-.24);for(const s of[-1,1])pBox(q,.03,.1,.03,0x3a2a1c,s*.07,-.06,-.28);pbMesh(q,bar,VCV)}
  const mz=new T.Object3D();mz.position.set(0,.01,1.15);bar.add(mz);MGP29=g;return g}
-function nest29(x,z,i){const g=mgProto29().clone();g.position.set(X15+x,-.2,z+.4);g.rotation.y=Math.PI;scene.add(g);const bar=g.getObjectByName('bar'),mz=bar.children.find(c=>!c.isMesh);
- const gun=infante29(x,z+1.5,{name:'Ametrallador '+['Wendt','Brauer'][i],act:'mgfire',f:Math.PI}),ld=infante29(x+.9,z+1.3,{name:'Cargador '+['Hock','Siebert'][i],act:'idle',f:Math.PI});for(const n of[gun,ld]){n.g.visible=true;n.hp=100;n.role29=n===gun?'tirador':'cargador'}
+function nest29(x,z,i){const g=mgProto29().clone();g.position.set(X15+x,0,z-.3);g.rotation.y=Math.PI;scene.add(g);const bar=g.getObjectByName('bar'),mz=bar.children.find(c=>!c.isMesh);
+ const gun=infante29(x,z+.8,{name:'Ametrallador '+['Wendt','Brauer'][i],act:'mgfire',f:Math.PI}),ld=infante29(x+.95,z+.6,{name:'Cargador '+['Hock','Siebert'][i],act:'idle',f:Math.PI});for(const n of[gun,ld]){n.g.visible=true;n.hp=100;n.role29=n===gun?'tirador':'cargador'}
  const m={x,z,g,bar,mz,gun,ld,belt:60,st:'watch',t:0,cd:0,burst:0,i};L29.mg.push(m);return m}
 function mgUpd29(m,dt){const D=dif28(),alive=n=>n&&!n.down29&&n.g.visible;let gn=alive(m.gun)?m.gun:alive(m.ld)?m.ld:null,ld=gn===m.gun&&alive(m.ld)?m.ld:null;if(!gn){return}
- if(gn===m.ld&&!m.swap){m.swap=1;talk([[m.ld.name,'¡Cayó el tirador! ¡Tomo la ametralladora!',2]]);m.ld.g.position.set(X15+m.x,0,m.z+1.5)}
+ if(gn===m.ld&&!m.swap){m.swap=1;talk([[m.ld.name,'¡Cayó el tirador! ¡Tomo la ametralladora!',2]]);m.ld.g.position.set(X15+m.x,0,m.z+.8)}
  gn.act='mgfire';gn.f=Math.PI;if(ld)ld.act=m.st==='reload'?'mgload':'idle';
  const foes=alive28('land');let tg=null,bd=95;for(const e of foes){const dx=e.g.position.x-(X15+m.x),dz=e.g.position.z-m.z,d=Math.hypot(dx,dz);if(d>bd)continue;bd=d;tg=e}
  if(m.st==='reload'){m.t-=dt;if(ld)ld.act='mgload';else gn.act='mgload';if(m.t<=0){m.st='watch';m.belt=60;if(ld&&R()<.5)talk([[ld.name,'¡Cinta puesta!',1.2]])}return}

@@ -1050,7 +1050,7 @@
         '<tr><td>Tickets finales</td><td><b>' + Math.ceil(S.tf[0]) + ' – ' + Math.ceil(S.tf[1]) + '</b></td></tr><tr><td>Tiempo</td><td><b>' + mins + ' min ' + secs + ' s</b></td></tr></table>' +
         '<button id="cq_menu" class="cqb big" type="button">VOLVER AL MENÚ</button> <button id="cq_again" class="cqb big" type="button">REPETIR</button></div>';
       el.style.display = 'flex';
-      const go = () => { try { sessionStorage.removeItem('cq50'); } catch (e) { } location.reload(); };
+      const go = () => { try { sessionStorage.removeItem('cq50'); } catch (e) { } try { if (window.AE && typeof AE.exit === 'function') { AE.exit(); return; } } catch (e) { } location.reload(); };
       document.getElementById('cq_menu').onclick = go;
       document.getElementById('cq_again').onclick = () => { try { sessionStorage.setItem('cq50', JSON.stringify(S.cfg)); } catch (e) { } location.reload(); };
     }
