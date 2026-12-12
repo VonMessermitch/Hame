@@ -122,11 +122,31 @@ function ops(){
   $('ifgo').onclick=function(){MODES.launch('if')};
 }
 /* ---------- opciones globales (valen para todos los modos) ---------- */
+/* v52 · gráficos avanzados como en el menú clásico (v32/v39): cada ajuste suelto, de Ultra baja a Extrema */
+var GX=[['res','RESOLUCIÓN 3D',[['.35','35 %'],['.5','50 %'],['.65','65 %'],['.75','75 %'],['.85','85 %'],['1','100 %']]],
+ ['aa','SUAVIZADO (ANTIALIAS)',[['1','Desactivado'],['1.25','×1.25'],['1.5','×1.5'],['2','×2 · muy pesado']]],
+ ['detail','DETALLE DE MODELOS Y EDIFICIOS',[['0','Bajo'],['1','Normal'],['2','Alto']]],
+ ['cv','DETALLE DE CURVAS',[['.5','Bajo'],['.75','Medio'],['1','Normal'],['1.25','Alto'],['1.5','Muy alto']]],
+ ['part','PARTÍCULAS',[['.2','Mínimas'],['.4','Pocas'],['.8','Normales'],['1','Muchas'],['1.4','Máximas'],['1.6','Extremas']]],
+ ['fog','DISTANCIA DE VISIÓN',[['.6','Muy corta'],['.8','Corta'],['1','Normal'],['1.3','Lejana'],['1.5','Máxima']]],
+ ['sh','SOMBRAS',[['0','Desactivadas'],['1','Sombras de contacto']]],
+ ['tf','FILTRO DE TEXTURAS',[['0','Píxel (retro)'],['1','Bilineal'],['2','Trilineal'],['4','Anisotrópico ×4'],['8','Anisotrópico ×8'],['16','Anisotrópico ×16']]],
+ ['tq','CALIDAD DE TEXTURAS',[['.5','Baja'],['1','Alta']]],
+ ['cd','PROFUNDIDAD DE COLOR',[['8','8 bits (retro)'],['16','16 bits'],['24','24 bits']]],
+ ['fx','EFECTOS DE PANTALLA',[['0','Mínimos'],['1','Completos']]],
+ ['shk','SACUDIDA DE CÁMARA',[['0','Sin sacudida'],['.5','Suave'],['1','Normal']]],
+ ['cap','LÍMITE DE FPS',[['0','Sin límite'],['45','45 FPS'],['30','30 FPS · menos calor y batería']]],
+ ['bright','BRILLO',[['.85','Oscuro'],['1','Normal'],['1.15','Claro'],['1.3','Muy claro']]],
+ ['sat','SATURACIÓN',[['.7','Apagada'],['1','Normal'],['1.2','Viva']]],
+ ['fps','MEDIDOR DE FPS',[['0','Oculto'],['1','Visible']]]];
+var GXD={res:.75,aa:1,detail:1,cv:1,part:1,fog:1,sh:1,tf:4,tq:1,cd:24,fx:1,shk:1,cap:0,bright:1,sat:1,fps:0};
+function gxSync(o){for(var i=0;i<GX.length;i++){var k=GX[i][0],e=document.getElementById('og_'+k);if(!e)continue;var v=o[k]==null?GXD[k]:+o[k],b=null,bd=1e9;for(var j=0;j<e.options.length;j++){var d=Math.abs(+e.options[j].value-v);if(d<bd){bd=d;b=e.options[j].value}}e.value=b}var q=document.getElementById('oq');if(q)q.value=o.q&&S.PRE[o.q]?o.q:'pers'}
 function opt(){
   var o=S.opts(),t=o.touch||{},P=$('p-opt');
   var rng=function(id,l,min,max,st,v){return '<div class="row"><label>'+l+'</label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+st+'" value="'+v+'"><span id="'+id+'v">'+v+'</span></div>'};
   P.innerHTML='<h2>Opciones</h2><div class="sub">Se guardan una vez y valen para todos los modos.</div>'+
-   '<div class="row"><label>DETALLE GRÁFICO</label><select id="oq">'+['ultrabaja:Ultra baja · celulares muy modestos','baja:Baja','media:Media','alta:Alta','ultra:Ultra','extrema:Extrema · PC potente'].map(function(x){var k=x.split(':');return '<option value="'+k[0]+'"'+(o.q===k[0]?' selected':'')+'>'+k[1]+'</option>'}).join('')+'</select></div>'+
+   '<div class="row"><label>DETALLE GRÁFICO</label><select id="oq">'+['ultrabaja:Ultra baja · celulares muy modestos','baja:Baja','media:Media','alta:Alta','ultra:Ultra','extrema:Extrema · PC potente','pers:Personalizada'].map(function(x){var k=x.split(':');return '<option value="'+k[0]+'"'+(o.q===k[0]?' selected':'')+'>'+k[1]+'</option>'}).join('')+'</select></div>'+
+   '<div class="sub" style="margin-top:1.4vh">GRÁFICOS AVANZADOS · elegí un preset y ajustá lo que quieras</div>'+GX.map(function(g){return '<div class="row"><label>'+g[1]+'</label><select id="og_'+g[0]+'">'+g[2].map(function(v){return '<option value="'+v[0]+'">'+v[1]+'</option>'}).join('')+'</select></div>'}).join('')+
    rng('osens','SENSIBILIDAD',.3,2.5,.05,+o.sens||1)+rng('ovol','VOLUMEN',0,1,.05,+o.vol)+rng('ofov','CAMPO DE VISIÓN',55,100,1,+o.fov||65)+
    '<div class="row"><label>MÚSICA</label><label class="chk"><input type="checkbox" id="omus"'+(+o.music?' checked':'')+'> activada</label></div>'+
    '<div class="sub" style="margin-top:2.4vh">CONTROLES TÁCTILES</div>'+
@@ -136,7 +156,7 @@ function opt(){
    '<div class="sub" style="margin-top:2.4vh">PC: WASD mover · Shift correr · Ratón mirar · Click disparar · R recargar · E usar · Espacio saltar · C rodar · F melé · Q arma · G granada · V cámara · P/Esc pausa</div>'+
    '<div class="row"><button class="sm" id="ores" type="button">BORRAR PROGRESO Y OPCIONES</button><span class="warn" id="owarn"></span></div>';
   var bind=function(id,fn,fmt){var e=$(id);e.oninput=e.onchange=function(){var v=e.type==='checkbox'?(e.checked?1:0):(e.type==='range'?+e.value:e.value);fn(v);var s=$(id+'v');if(s)s.textContent=v;S.save();S.apply()}};
-  bind('oq',function(v){S.setQuality(v)});bind('osens',function(v){o.sens=v});bind('ovol',function(v){o.vol=v});bind('ofov',function(v){o.fov=v});bind('omus',function(v){o.music=v});
+  bind('oq',function(v){if(v!=='pers')S.setQuality(v);else o.q='pers';gxSync(o)});GX.forEach(function(g){bind('og_'+g[0],function(v){o[g[0]]=+v;o.q='pers';var q=$('oq');if(q)q.value='pers'})});gxSync(o);bind('osens',function(v){o.sens=v});bind('ovol',function(v){o.vol=v});bind('ofov',function(v){o.fov=v});bind('omus',function(v){o.music=v});
   var tt=function(k){return function(v){o.touch=o.touch||{};o.touch[k]=v}};bind('otsz',tt('size'));bind('otop',tt('op'));bind('otsn',tt('sens'));bind('otlf',tt('lefty'));bind('otiy',tt('invY'));
   $('ores').onclick=function(){if(!this._c){this._c=1;$('owarn').textContent='Tocá otra vez para confirmar.';return}
     try{['nilo_gfx','nilo_high','nilo_touch37','ps2fog20','aimode20'].concat(Object.keys(S.LEGACY_DONE)).concat(Object.keys(S.LEGACY_DONE).map(function(k){return k+'cp'})).forEach(function(k){localStorage.removeItem(k)})}catch(e){}
