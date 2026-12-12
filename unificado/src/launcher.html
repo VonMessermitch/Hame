@@ -77,7 +77,7 @@ function nav(){
   var items=[];
   items.push(['cont','CONTINUAR CAMPAÑA',m?(cont?m.titulo:'Comenzar: '+m.titulo):'Campaña completa',true]);
   items.push(['camp','CAMPAÑA','Siete actos, del prólogo a Koruna IV']);
-  items.push(['ops','OPERACIONES','Battlefield · Black Sky · Iron Front']);
+  items.push(['ops','OPERACIONES','Battlefield · Black Sky · Auferstehung · Iron Front']);
   items.push(['opt','OPCIONES','Detalle, sensibilidad, volumen, controles']);
   items.push(['cred','CRÉDITOS','']);
   $('nav').innerHTML=items.map(function(i){return '<button type="button" data-t="'+i[0]+'"'+(i[3]?' class="pri"':'')+'>'+i[1]+(i[2]?'<small>'+esc(i[2])+'</small>':'')+'</button>'}).join('');
@@ -103,7 +103,8 @@ function card(){var m=D.misiones[sel],c=$('card');if(!m){c.innerHTML='';return}
   c.querySelector('.go').onclick=function(){MODES.launch(sel)}}
 /* ---------- operaciones libres ---------- */
 function ops(){
-  var o=S.data.ops,b=o.bf,s=o.bs,P=$('p-ops');
+  var o=S.data.ops,b=o.bf,s=o.bs,ba=o.ba||(o.ba={n:16,diff:'normal',map:21}),P=$('p-ops');
+  var MAPS=[[21,'XXI · Varesk (Las Dos Lunas)'],[18,'XVIII · Varnholt (Martillo de Nieve)']];
   var opt=function(a,v){return a.map(function(x){return '<option value="'+x[0]+'"'+(String(x[0])===String(v)?' selected':'')+'>'+x[1]+'</option>'}).join('')};
   P.innerHTML='<h2>Operaciones</h2><div class="sub">Sin hilo de campaña. Se desbloquean todas desde el principio.</div><div class="ops">'+
    '<div class="op"><h3>Battlefield · Conquista</h3><div class="d">'+esc(D.misiones.bf.lugar)+'</div>'+
@@ -113,12 +114,19 @@ function ops(){
    '<div class="row"><label>EJÉRCITOS</label><select id="bfsz">'+opt([[8,'8 vs 8'],[12,'12 vs 12'],[20,'20 vs 20'],[32,'32 vs 32 · equipo potente']],b.size)+'</select></div>'+
    '<button class="go" id="bfgo" type="button">DESPLEGAR</button></div>'+
    '<div class="op"><h3>Operation Black Sky</h3><div class="d">'+esc(D.misiones.bs.lugar)+'</div>'+
+   '<div class="row"><label>MAPA</label><select id="bsm">'+opt(MAPS,s.map||21)+'</select></div>'+
    '<div class="row"><label>COMBATIENTES</label><select id="bsn">'+opt([[4,'4'],[8,'8'],[16,'16'],[24,'24'],[30,'30']],s.n)+'</select></div>'+
    '<div class="row"><label>DIFICULTAD</label><select id="bsd">'+opt([['easy','Recluta'],['normal','Veterano'],['hard','Élite']],s.diff)+'</select></div>'+
    '<button class="go" id="bsgo" type="button">SALTAR</button></div>'+
+   '<div class="op"><h3>Black Auferstehung</h3><div class="d">'+esc(D.misiones.ba.lugar)+'</div><p style="font:clamp(11px,1.9vh,16px)/1.4 Courier New,monospace;color:#cfc095">Resurgimiento por placas y radios en las primeras fases · engendros de alcantarilla · dracos de la Fractura.</p>'+
+   '<div class="row"><label>MAPA</label><select id="bam">'+opt(MAPS,ba.map||21)+'</select></div>'+
+   '<div class="row"><label>COMBATIENTES</label><select id="ban">'+opt([[4,'4'],[8,'8'],[16,'16'],[24,'24'],[30,'30']],ba.n)+'</select></div>'+
+   '<div class="row"><label>DIFICULTAD</label><select id="bad">'+opt([['easy','Recluta'],['normal','Veterano'],['hard','Élite']],ba.diff)+'</select></div>'+
+   '<button class="go" id="bago" type="button">RESURGIR</button></div>'+
    '<div class="op"><h3>Iron Front · Demo de armas</h3><div class="d">'+esc(D.misiones['if'].lugar)+'</div><p style="font:clamp(11px,1.9vh,16px)/1.4 Courier New,monospace;color:#cfc095">Dos revólveres Nagant M1895 en la grieta de Tembara. Banco de pruebas: sin narrativa.</p><button class="go" id="ifgo" type="button">PROBAR</button></div></div>';
   $('bfgo').onclick=function(){var c={map:+$('bfmap').value,faction:$('bffac').value,cls:$('bfcls').value,size:+$('bfsz').value};o.bf=c;S.save();MODES.launch('bf',c)};
-  $('bsgo').onclick=function(){var c={n:+$('bsn').value,diff:$('bsd').value};o.bs=c;S.save();MODES.launch('bs',c)};
+  $('bsgo').onclick=function(){var c={n:+$('bsn').value,diff:$('bsd').value,map:+$('bsm').value};o.bs=c;S.save();MODES.launch('bs',c)};
+  $('bago').onclick=function(){var c={n:+$('ban').value,diff:$('bad').value,map:+$('bam').value};o.ba=c;S.save();MODES.launch('ba',c)};
   $('ifgo').onclick=function(){MODES.launch('if')};
 }
 /* ---------- opciones globales (valen para todos los modos) ---------- */

@@ -26,21 +26,21 @@
   function routePos(s) { var r = Z.route; return [r.ax + r.dx * s, r.az + r.dz * s]; }
 
   /* ---------------------------------------------------------------- ruta */
-  Z.plan = function (rnd) {
-    var C = [0, -285], tries = 0, r = null;
+  Z.plan = function (rnd, center) {
+    var G = U.geo(), C = center || G.C, tries = 0, r = null, LIM = G.lim, MINL = G.minLen || 560;
     while (tries++ < 40) {
       var a = rnd() * 6.283, dx = Math.cos(a), dz = Math.sin(a), nx = -dz, nz = dx, off = (rnd() - 0.5) * 260;
       var qx = C[0] + nx * off, qz = C[1] + nz * off, t0 = -1e9, t1 = 1e9;
-      var lim = [[-520, 520, qx, dx], [-515, -75, qz, dz]];
+      var lim = [[LIM[0][0], LIM[0][1], qx, dx], [LIM[1][0], LIM[1][1], qz, dz]];
       for (var i = 0; i < 2; i++) {
         var lo = lim[i][0], hi = lim[i][1], q = lim[i][2], d = lim[i][3];
         if (Math.abs(d) < 1e-6) { if (q < lo || q > hi) { t0 = 1e9; } continue; }
         var ta = (lo - q) / d, tb = (hi - q) / d; if (ta > tb) { var tt = ta; ta = tb; tb = tt; }
         t0 = Math.max(t0, ta); t1 = Math.min(t1, tb);
       }
-      if (t1 - t0 >= 560) { r = { dx: dx, dz: dz, ang: a, ax: qx + dx * (t0 - PRE), az: qz + dz * (t0 - PRE), sB: PRE, sE: PRE + (t1 - t0), len: t1 - t0 }; break; }
+      if (t1 - t0 >= MINL) { r = { dx: dx, dz: dz, ang: a, ax: qx + dx * (t0 - PRE), az: qz + dz * (t0 - PRE), sB: PRE, sE: PRE + (t1 - t0), len: t1 - t0 }; break; }
     }
-    if (!r) r = { dx: 1, dz: 0, ang: 0, ax: -520 - PRE, az: -285, sB: PRE, sE: PRE + 1040, len: 1040 };
+    if (!r) { var wL = LIM[0][1] - LIM[0][0]; r = { dx: 1, dz: 0, ang: 0, ax: LIM[0][0] - PRE, az: C[1], sB: PRE, sE: PRE + wL, len: wL }; }
     r.heading = Math.atan2(r.dx, r.dz);
     return r;
   };
@@ -48,11 +48,11 @@
   /* destinos: POIs ponderados */
   var ZW = { pescadores: 6, estacion: 6, fortaleza: 5, plaza: 5, almacenes: 4, carretera: 2 };
   Z.pickDest = function (rnd) {
-    var br = VARESK21.br, r = Z.route, cand = [], tot = 0, i;
+    var br = U.map().br, r = Z.route, cand = [], tot = 0, i;
     for (i = 0; i < br.pois.length; i++) {
       var p = br.pois[i], rx = p.x - r.ax, rz = p.z - r.az, u = rx * r.dx + rz * r.dz, perp = Math.abs(-rx * r.dz + rz * r.dx);
       if (perp > 300 || u < r.sB - 120 || u > r.sE + 120) continue;
-      var w = (ZW[p.id] || (p.tags && p.tags.indexOf('building') >= 0 ? 1.4 : 1)) / (1 + perp / 140);
+      var w = ((window.BSMAP18 && BSMAP18.on ? p.w : ZW[p.id]) || (p.tags && p.tags.indexOf('building') >= 0 ? 1.4 : 1)) / (1 + perp / 140);
       cand.push([p, u, perp, w]); tot += w;
     }
     if (!cand.length) { var qx = r.ax + r.dx * (r.sB + r.len * rnd()), qz = r.az + r.dz * (r.sB + r.len * rnd()); return { x: U.X + qx + (rnd() - 0.5) * 80, z: qz + (rnd() - 0.5) * 80, name: 'campo abierto', u: r.sB + r.len * rnd() }; }
@@ -105,28 +105,35 @@
     b.addEventListener('click', fire); b.addEventListener('touchstart', fire, { passive: false });
     return { root: d, t: d.querySelector('#bszT'), a: d.querySelector('#bszA'), b: b, m: d.querySelector('#bszM'), mt: 0, lastB: '', lastT: '' };
   }
-  var MAP = { x0: -560, x1: 560, z0: -545, z1: -20 };
   function drawMap(dt) {
     var h = Z.hud; if (!h || !Z.route) return;
     h.mt -= dt; if (h.mt > 0) return; h.mt = 0.12;
+    var MAP = U.geo().map, BR = U.map().br;
+    if (!h.fit) { h.fit = 1; var asp = (MAP.z1 - MAP.z0) / (MAP.x1 - MAP.x0); if (asp > 0.75) { h.m.height = Math.min(300, Math.round(h.m.width * asp)); if (h.m.height > 260) { h.m.width = Math.round(260 / asp); h.m.height = 260; } } }
     var c = h.m.getContext('2d'), W = h.m.width, H = h.m.height, sx = W / (MAP.x1 - MAP.x0), sz = H / (MAP.z1 - MAP.z0);
     var X = function (x) { return (x - MAP.x0) * sx; }, Y = function (z) { return (z - MAP.z0) * sz; };
     c.clearRect(0, 0, W, H);
     c.fillStyle = '#c9b98e'; c.fillRect(0, 0, W, H);
     /* mar */
     try {
-      var co = VARESK21.br.bounds.coast; c.fillStyle = '#6f8aa0'; c.beginPath(); c.moveTo(0, H);
-      c.lineTo(X(co[0][0]), Y(co[0][1])); for (var i = 1; i < co.length; i++) c.lineTo(X(co[i][0]), Y(co[i][1]));
-      c.lineTo(W, Y(co[co.length - 1][1])); c.lineTo(W, H); c.closePath(); c.fill();
-      c.strokeStyle = '#5a7a90'; c.lineWidth = 1; c.beginPath(); c.moveTo(X(co[0][0]), Y(co[0][1])); for (i = 1; i < co.length; i++) c.lineTo(X(co[i][0]), Y(co[i][1])); c.stroke();
-      var cn = VARESK21.br.bounds.canal; c.fillStyle = '#6f8aa0'; c.fillRect(X(cn.x0), Y(cn.z0), X(cn.x1) - X(cn.x0), Y(cn.z1) - Y(cn.z0));
+      var co = BR.bounds.coast, i;
+      if (co && co.length) {
+        c.fillStyle = '#6f8aa0'; c.beginPath(); c.moveTo(0, H);
+        c.lineTo(X(co[0][0]), Y(co[0][1])); for (i = 1; i < co.length; i++) c.lineTo(X(co[i][0]), Y(co[i][1]));
+        c.lineTo(W, Y(co[co.length - 1][1])); c.lineTo(W, H); c.closePath(); c.fill();
+        c.strokeStyle = '#5a7a90'; c.lineWidth = 1; c.beginPath(); c.moveTo(X(co[0][0]), Y(co[0][1])); for (i = 1; i < co.length; i++) c.lineTo(X(co[i][0]), Y(co[i][1])); c.stroke();
+      }
+      var cn = BR.bounds.canal; if (cn && cn.x0 < 1e8) { c.fillStyle = '#6f8aa0'; c.fillRect(X(cn.x0), Y(cn.z0), X(cn.x1) - X(cn.x0), Y(cn.z1) - Y(cn.z0)); }
+      var rv = BR.bounds.river; if (rv) { c.fillStyle = '#6f8aa0'; c.fillRect(X(rv.x0), Y(rv.z0), X(rv.x1) - X(rv.x0), Y(rv.z1) - Y(rv.z0)); }
     } catch (e) { }
     /* POIs */
     c.font = '9px Georgia'; c.textAlign = 'center';
     try {
-      var zs = VARESK21.br.zones; for (i = 0; i < zs.length; i++) { c.fillStyle = '#7a5a2a88'; c.beginPath(); c.arc(X(zs[i].cx), Y(zs[i].cz), zs[i].r * sx, 0, 6.283); c.fill(); c.fillStyle = '#2a1a08'; c.fillText(zs[i].name.replace(/^(Barrio|Plaza|Distrito|Estación|Fortaleza|Carretera) (de los |de la |de )?/, ''), X(zs[i].cx), Y(zs[i].cz) + 3); }
+      var zs = BR.zones; for (i = 0; i < zs.length; i++) { c.fillStyle = '#7a5a2a88'; c.beginPath(); c.arc(X(zs[i].cx), Y(zs[i].cz), zs[i].r * sx, 0, 6.283); c.fill(); c.fillStyle = '#2a1a08'; c.fillText(zs[i].name.replace(/^(Barrio|Plaza|Distrito|Estación|Fortaleza|Carretera) (de los |de la |de )?/, ''), X(zs[i].cx), Y(zs[i].cz) + 3); }
     } catch (e2) { }
     var r = Z.route;
+    /* la Fractura: círculo actual y siguiente */
+    try { var F = window.BSFR && BSFR.on ? BSFR : null; if (F) { c.strokeStyle = '#8a30d0'; c.lineWidth = 2; c.beginPath(); c.arc(X(F.cur.cx), Y(F.cur.cz), F.cur.r * sx, 0, 6.283); c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 1; c.setLineDash([3, 3]); c.beginPath(); c.arc(X(F.next.cx), Y(F.next.cz), F.next.r * sx, 0, 6.283); c.stroke(); c.setLineDash([]); } } catch (eF) { }
     /* ruta */
     var a0 = routePos(r.sB), a1 = routePos(r.sE), ex = routePos(Math.max(0, Z.s - 200)), zp = routePos(Z.s);
     c.strokeStyle = '#a02818'; c.lineWidth = 2; c.setLineDash([6, 4]); c.beginPath(); c.moveTo(X(a0[0]), Y(a0[1])); c.lineTo(X(a1[0]), Y(a1[1])); c.stroke(); c.setLineDash([]);
@@ -155,8 +162,9 @@
   /* ---------------------------------------------------------------- inicio */
   Z.begin = function (rnd, bots, cfg) {
     T = THREE; U.init();
-    VARESK21.zep && (VARESK21.V.zep || VARESK21.zep());
-    var V = VARESK21.V, zg = V.zep.g;
+    var MP = U.map(); MP.zep && (MP.V.zep || MP.zep());
+    var V = MP.V, zg = V.zep.g;
+    if (!zg.parent) scene.add(zg);
     V.zepHold = true; zg.visible = true;
     Z.route = Z.plan(rnd); Z.s = 0; Z.t = 0; Z.on = true; Z.ps = 'board'; Z.jumped = 0; Z.bots = bots; Z.rnd = rnd; Z.dest = null;
     Z.deck = buildDeck(zg);
@@ -185,7 +193,7 @@
     yaw = r.heading + Math.PI; pitch = 0.42;
     P.g.visible = false;
     try { fpv = true; } catch (e) { }
-    Z.objText = 'TRANSPORTE MERCENARIO · SALTÁ sobre Varesk';
+    Z.objText = 'TRANSPORTE MERCENARIO · SALTÁ sobre ' + (U.geo().name || 'Varesk');
     var eP = routePos(r.sE); try { L9.obj = [eP[0] + U.X, eP[1]]; } catch (e3) { }
   };
   function seat(bot, slot) {
@@ -198,13 +206,13 @@
     bot.n.vx = bot.n.vz = 0; bot.mode = 'zep';
   }
   function posZep(dt, s) {
-    var V = VARESK21.V, g = V.zep.g, r = Z.route, p = routePos(Z.s), tt = Z.t;
+    var V = U.map().V, g = V.zep.g, r = Z.route, p = routePos(Z.s), tt = Z.t;
     g.position.set(U.X + p[0], ALT + Math.sin(tt * 0.7) * 1.4, p[1]);
     g.rotation.set(0, r.heading, Math.sin(tt * 0.9) * 0.018);
     g.updateMatrixWorld(true);
   }
   function deckWorld(lx, lz) {
-    var v = new THREE.Vector3(lx, DECKY, lz); VARESK21.V.zep.g.localToWorld(v); return v;
+    var v = new THREE.Vector3(lx, DECKY, lz); U.map().V.zep.g.localToWorld(v); return v;
   }
   function placePlayerDeck() {
     var w = deckWorld(0.2, 5.9); P.g.position.copy(w); P.vy = 0;
@@ -285,7 +293,7 @@
   Z.canJump = function () { return Z.ps === 'board' && Z.s >= Z.route.sB - 70; };
   Z.action = function () {
     if (!Z.on) return false;
-    if (Z.ps === 'board') { if (Z.canJump()) { doJump(false); return true; } U.say('Todavía no: esperá a sobrevolar Varesk.', 1.6); return true; }
+    if (Z.ps === 'board') { if (Z.canJump()) { doJump(false); return true; } U.say('Todavía no: esperá a sobrevolar ' + (U.geo().name || 'Varesk') + '.', 1.6); return true; }
     if (Z.ps === 'fall') { if (Z.t - Z.jumpAt > 1.0) { doOpen(false); } return true; }
     return false;
   };
@@ -326,7 +334,7 @@
   Z.pre = function (dt) {
     if (!Z.on) return;
     Z.t += dt;
-    var V = VARESK21.V, r = Z.route, i;
+    var V = U.map().V, r = Z.route, i;
     /* zepelín */
     if (V.zepHold) { Z.s += SPEED * dt; posZep(dt, Z.s); }
     /* saltos de bots */
@@ -391,7 +399,7 @@
   }
   Z.post = function (dt) {
     if (!Z.on) return;
-    var V = VARESK21.V;
+    var V = U.map().V;
     if (Z.ps === 'board') { placePlayerDeck(); P.vy = 0; airCam(); }
     else if (Z.ps === 'fall' || Z.ps === 'chute') { P.g.position.set(Z.st.x, Z.st.y, Z.st.z); P.vy = 0; airCam(); }
     else if (Z.ps === 'land') {
@@ -408,7 +416,7 @@
     var eP = routePos(r.sE), rem = Math.max(0, Math.round(r.sE - Z.s));
     if (Z.ps === 'board') {
       if (Z.canJump()) { btn = 'SALTAR'; txt = 'RUTA · quedan ' + rem + ' m · expulsión automática al final · [ESPACIO / E / SALTAR]'; }
-      else { btn = 'SALTAR'; dis = true; txt = 'APROXIMACIÓN A VARESK · ' + Math.max(0, Math.round(r.sB - 70 - Z.s)) + ' m para la zona de salto'; }
+      else { btn = 'SALTAR'; dis = true; txt = 'APROXIMACIÓN A ' + (U.geo().name || 'Varesk').toUpperCase() + ' · ' + Math.max(0, Math.round(r.sB - 70 - Z.s)) + ' m para la zona de salto'; }
       if (r.sE - Z.s < 220) txt = 'EXPULSIÓN AUTOMÁTICA EN ' + Math.max(0, Math.ceil((r.sE - 15 - Z.s) / SPEED)) + ' s';
     } else if (Z.ps === 'fall') {
       var agl = Math.max(0, Z.st.y - floorFn(Z.st.x, Z.st.z));
@@ -433,10 +441,30 @@
     try { if (Z.hud) { Z.hud.root.remove(); Z.hud = null; } } catch (e) { }
     try { if (Z.deck && Z.deck.parent) { Z.deck.parent.remove(Z.deck); } Z.deck = null; } catch (e2) { }
     try { if (Z.canopyP) { scene.remove(Z.canopyP); Z.canopyP = null; } } catch (e3) { }
-    try { var V = VARESK21.V; V.zepHold = false; V.cullLim = 0; } catch (e4) { }
+    try { var V = U.map().V; V.zepHold = false; V.cullLim = 0; if (window.BSMAP18 && BSMAP18.on && V.zep && V.zep.g && V.zep.g.parent) V.zep.g.parent.remove(V.zep.g); } catch (e4) { }
     try { cam.fov = 65; cam.updateProjectionMatrix(); } catch (e5) { }
     for (var i = 0; i < SLOTS.length; i++) SLOTS[i].bot = null;
     Z.schedule = []; Z.bots = []; Z.st = null;
+  };
+  /* resurgimiento (Black Auferstehung): nueva pasada del zepelín sobre center (local) y el jugador vuelve a cubierta */
+  Z.redeploy = function (rnd, center) {
+    var V = U.map().V; if (!V.zep) { var MP = U.map(); MP.zep && MP.zep(); V = MP.V; }
+    var zg = V.zep.g; if (!zg.parent) scene.add(zg); zg.visible = true;
+    var r = Z.route;
+    if (!(V.zepHold && r && Z.s > r.sB - 200 && Z.s < r.sE - 260)) { Z.route = Z.plan(rnd || Math.random, center); Z.s = Z.route.sB - 140; }
+    V.zepHold = true; Z.on = true;
+    if (!Z.deck || !Z.deck.parent) Z.deck = buildDeck(zg);
+    Z.ps = 'board'; Z.st = null; Z.dest = null; Z.landT = 0;
+    if (Z.canopyP) { scene.remove(Z.canopyP); Z.canopyP = null; }
+    posZep(0, Z.s); placePlayerDeck();
+    yaw = Z.route.heading + Math.PI; pitch = 0.42; P.g.visible = false;
+    try { fpv = true; } catch (e) { }
+    if (Z.hud) Z.hud.root.style.display = 'block';
+    Z.objText = 'RESURGIMIENTO · SALTÁ DE NUEVO';
+  };
+  /* posición de la compuerta (para los bots que resurgen) o null si el zepelín no está sobre el mapa */
+  Z.deckPos = function () {
+    try { var V = U.map().V, r = Z.route; if (!V.zepHold || !r || Z.s < r.sB - 60 || Z.s > r.sE + 60) return null; return deckWorld((Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 1.2); } catch (e) { return null; }
   };
   /* arranque del jugador desde 'land' (para pruebas) */
   Z.report = function () { return { ps: Z.ps, s: Math.round(Z.s), route: Z.route && { len: Math.round(Z.route.len), ang: +Z.route.ang.toFixed(2) }, stats: Z.stats, jumped: Z.jumped }; };

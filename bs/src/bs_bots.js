@@ -19,7 +19,8 @@
   var B = window.BSBOT = {
     list: [], noise: [], on: false, corpses: [], frame: 0, losLeft: 0, planLeft: 0,
     stats: { shots: 0, hits: 0, botKills: 0, plans: 0, planFail: 0, tele: 0, stuck: 0, thinks: 0, melee: 0, heals: 0, loots: 0, hear: 0, cover: 0 },
-    perf: { sum: 0, max: 0, n: 0 }, zone: { cx: 0, cz: -290, r: 560 }
+    perf: { sum: 0, max: 0, n: 0 }, zone: { cx: 0, cz: -290, r: 560 },
+    extra: []      /* otros blancos para los bots (engendros y dracos de Black Auferstehung): {id,p,alive,mode:'ground',spd} */
   };
 
   var NAMES1 = ['Brandt', 'Hallmann', 'Stein', 'Vogt', 'Lenk', 'Merten', 'Auer', 'Brenner', 'Dorn', 'Ehlert', 'Fink', 'Gerlach', 'Kühn', 'Marek', 'Nowak', 'Ostermann', 'Lutz', 'Koller', 'Rask', 'Drovna', 'Sokol', 'Orlov', 'Petrov', 'Varga', 'Halvard', 'Isk', 'Tormund', 'Wessel', 'Ravn', 'Kessler', 'Maren', 'Dolan', 'Quill', 'Ferro', 'Salk', 'Ybarra'];
@@ -171,7 +172,7 @@
   }
   /* el canal (x 121..135) sólo se cruza por los puentes: subdestino intermedio */
   var CAN = null;
-  function canal() { if (CAN) return CAN; try { var c = VARESK21.br.bounds.canal; CAN = { x0: c.x0, x1: c.x1, z0: c.z0, z1: c.z1, br: c.bridges }; } catch (e) { CAN = { x0: 1e9, x1: 1e9, z0: 0, z1: 0, br: [] }; } return CAN; }
+  function canal() { if (CAN) return CAN; try { var c = U.map().br.bounds.canal; CAN = { x0: c.x0, x1: c.x1, z0: c.z0, z1: c.z1, br: c.bridges }; } catch (e) { CAN = { x0: 1e9, x1: 1e9, z0: 0, z1: 0, br: [] }; } return CAN; }
   function canalSide(x) { var c = canal(), lx = x - U.X; return lx < c.x0 ? -1 : lx > c.x1 ? 1 : 0; }
   B.canalCross = function (ax, az, bx, bz) { var c = canal(), sa = canalSide(ax), sb = canalSide(bx); return sa * sb === -1 && ((az < c.z1 && az > c.z0) || (bz < c.z1 && bz > c.z0)); };
   function via(p, tx, tz) {
@@ -205,7 +206,7 @@
     var p = bot.p, mv = hyp(p.x - bot.lastX, p.z - bot.lastZ); bot.lastX = p.x; bot.lastZ = p.z; bot.progT = 0;
     if (mv > 0.6) { bot.stuckT = Math.max(0, bot.stuckT - 1); return; }
     bot.stuckT++; B.stats.stuck++;
-    if (bot.stuckT >= 2 && B.planLeft > 0 && window.X21IA && X21IA.plan) {
+    if (bot.stuckT >= 2 && B.planLeft > 0 && window.X21IA && X21IA.plan && !(window.BSMAP18 && BSMAP18.on)) {
       B.planLeft--; B.stats.plans++;
       var dd = hyp(tx - p.x, tz - p.z), qx = tx, qz = tz;
       if (dd > 55) { qx = p.x + (tx - p.x) / dd * 55; qz = p.z + (tz - p.z) / dd * 55; }     /* X21IA.plan sólo resuelve ≤ 70 m */
@@ -236,6 +237,10 @@
       var o = B.list[i]; if (o === bot || !o.alive || o.mode !== 'ground') continue;
       var dd = hyp(o.p.x - p.x, o.p.z - p.z); if (dd < rng) cand.push([dd, o, o.p]);
     }
+    for (i = 0; i < B.extra.length; i++) {
+      var ex = B.extra[i]; if (!ex.alive || ex.mode !== 'ground') continue;
+      var de = hyp(ex.p.x - p.x, ex.p.z - p.z); if (de < rng * 0.8) cand.push([de * (ex.threat || 1), ex, ex.p]);
+    }
     if (!cand.length) return null;
     cand.sort(function (a, b) { return a[0] - b[0]; });
     for (i = 0; i < cand.length && i < 3; i++) {
@@ -264,7 +269,7 @@
     var hits = 0, head = false;
     for (i = 0; i < def.pellets; i++) if (Math.random() < ch * (def.pellets > 1 ? 0.8 : 1)) { hits++; if (Math.random() < 0.1 && def.pellets === 1) head = true; }
     var dmg = 0;
-    if (hits) { var one = A.shotDamage({ wid: wid, dist: d, head: head, q: 'comun' }).dmg; dmg = one * hits; }
+    if (hits) { var one = A.shotDamage({ wid: wid, dist: d, head: head, q: w.q || 'comun' }).dmg; dmg = one * hits; }
     /* efectos sólo con cámara cerca */
     var cp = cam.position, dc = hyp(p.x - cp.x, p.z - cp.z), org = bot.p;
     if (dc < 170 || d < 40) {
@@ -307,7 +312,7 @@
       var d = hyp(c.x - p.x, c.z - p.z); if (d > maxD) continue;
       var sc = d + (B.canalCross(p.x, p.z, c.x, c.z) ? 140 : 0);
       var hasW = false, hasA = false;
-      for (var j = 0; j < c.items.length; j++) { var it = c.items[j]; if (it.kind === 'weapon') hasW = true; else if (it.kind === 'ammo') hasA = true; else if (it.kind === 'heal' && bot.hp < 70) sc -= 10; }
+      for (var j = 0; j < c.items.length; j++) { var it = c.items[j]; if (it.kind === 'weapon') hasW = true; else if (it.kind === 'ammo') hasA = true; else if (it.kind === 'heal' && bot.hp < 70) sc -= 10; else if (it.kind === 'armor' && !(bot.inv.arm && bot.inv.arm[it.key])) sc -= 12; else if (it.kind === 'amber') sc -= 5; }
       if (needW && hasW) sc -= 40; else if (na && hasA) sc -= 25;
       if (c.kind === 'bolsa') sc -= 18;
       if (sc < bs) { bs = sc; best = c; }
@@ -334,7 +339,7 @@
     else if (bot.st === 'fight' && now - bot.seenT > 6) { bot.st = 'idle'; bot.tgt = null; }
     var armed = hasGun(bot);
     /* curación */
-    if (bot.hp < 55 && (bot.inv.heal.botiquin + bot.inv.heal.venda) > 0 && (!tg || tg.d > 28) && bot.healT <= 0) { bot.healT = 2.2; bot.st = 'heal'; }
+    if (bot.hp < 55 && (bot.inv.heal.botiquin + bot.inv.heal.venda) > 0 && (!tg || tg.d > 28) && bot.healT <= 0) { bot.healT = A.HEAL[bot.inv.heal.botiquin > 0 ? 'botiquin' : 'venda'].t; bot.st = 'heal'; }
     if (bot.st === 'heal') return;
     if (bot.st === 'fight') {
       /* un desarmado sólo pelea de cerca; si no, sigue buscando */

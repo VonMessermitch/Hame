@@ -127,7 +127,7 @@
   /* ---------------------------------------------------------------- elegir y arrancar el nivel (camino del menú viejo) */
   function launch() {
     var lv = String(mis.nivel), m = mis.modo;
-    if (m === 'blacksky') { if (window.BSM && BSM.start) { BSM.start({ n: +(cfg.n || 16), diff: cfg.diff || 'normal' }); return true; } throw new Error('Black Sky no está cargado'); }
+    if (m === 'blacksky' || m === 'auferstehung') { if (window.BSM && BSM.start) { BSM.start({ n: +(cfg.n || 16), diff: cfg.diff || 'normal', map: +cfg.map === 18 ? 18 : 21, aufer: m === 'auferstehung' }); return true; } throw new Error('Black Sky no está cargado'); }
     if (m === 'battlefield') {
       var pend = null; try { pend = sessionStorage.getItem('cq50'); } catch (e) { }
       if (pend) return true; /* CQ50 se relanza solo tras su propia recarga */
@@ -261,7 +261,7 @@
       if (mis.opciones && mis.opciones.revolver) { await loadScript('js/nagant_data.js'); await loadScript('js/nagant_glb.js'); }
       /* esperar a que los módulos de nivel terminen de registrarse */
       var lv = String(mis.nivel);
-      await until(function () { return $('go') && $('lvsel') && (mis.modo === 'battlefield' ? window.CQ50 : mis.modo === 'blacksky' ? window.BSM : $('lvsel').querySelector('option[value="' + lv + '"]') || lv < 9); }, 12000);
+      await until(function () { return $('go') && $('lvsel') && (mis.modo === 'battlefield' ? window.CQ50 : (mis.modo === 'blacksky' || mis.modo === 'auferstehung') ? window.BSM : $('lvsel').querySelector('option[value="' + lv + '"]') || lv < 9); }, 12000);
       await sleep(700);
       AE.prog('Preparando la misión', 40);
       if (!mis._noStart) {

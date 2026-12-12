@@ -33,7 +33,7 @@
   function blank() {
     return { v: VER, created: Date.now(), opts: { q: 'alta', res: .75, part: 1, detail: 1, fov: 65, sens: 1, vol: .8, music: 1, fog: 1, fps: 0,
       touch: {}, ps2fog: null, aimode: null, diff: 'normal' },
-      campaign: { done: {}, cp: {}, last: null, stats: {} }, ops: { bf: { map: 17, faction: 'volkskaya', cls: 'assault', size: 8 }, bs: { n: 16, diff: 'normal' } },
+      campaign: { done: {}, cp: {}, last: null, stats: {} }, ops: { bf: { map: 17, faction: 'volkskaya', cls: 'assault', size: 8 }, bs: { n: 16, diff: 'normal', map: 21 }, ba: { n: 16, diff: 'normal', map: 21 } },
       high: 0, migrated: [] };
   }
   var D = null;
@@ -43,6 +43,7 @@
     var B = blank();
     for (var k in B) if (D[k] === undefined) D[k] = B[k];
     for (var k2 in B.opts) if (D.opts[k2] === undefined) D.opts[k2] = B.opts[k2];
+    if (!D.ops || typeof D.ops !== 'object') D.ops = B.ops; for (var k3 in B.ops) if (!D.ops[k3]) D.ops[k3] = B.ops[k3];
     if (D.v < VER) D.v = VER;
     migrate();
   }

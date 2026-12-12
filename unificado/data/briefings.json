@@ -103,6 +103,7 @@
   "operaciones": [
     "bf",
     "bs",
+    "ba",
     "if"
   ],
   "misiones": {
@@ -639,6 +640,26 @@
       "opciones": {
         "revolver": true
       }
+    },
+    "ba": {
+      "modo": "auferstehung",
+      "nivel": 21,
+      "titulo": "Black Auferstehung",
+      "acto": "ops",
+      "corto": "Auferstehung",
+      "fecha": "Tres noches después de la evacuación · 1922 E. H.",
+      "lugar": "Varesk o Varnholt · la Fractura se abre",
+      "faccion": "Todos contra todos (y contra la Fractura)",
+      "mapa": {
+        "x": 214,
+        "y": 612
+      },
+      "voz": "informe",
+      "texto": [
+        "OPERACIÓN LIBRE. La Fractura no se cerró: se volvió a abrir, más hondo. De sus alcantarillas suben orcos y trasgos con las venas negras, y del muro violeta salen dracos.",
+        "En las primeras fases tu placa queda en el suelo y el zepelín te vuelve a soltar; las radios acortan la espera. Desde la fase IV no hay vuelta. El ruido y el ámbar lunar atraen a los engendros."
+      ],
+      "armasVeyrn": true
     }
   },
   "_cierre": "Las memorias de Okrim: lo escrito es lo que un veterano alcanza a decir; el resto lo corrige el velo.",

@@ -27,7 +27,7 @@
     if ($('bsPrep')) return;
     var st = document.createElement('style'); st.id = 'bsCss'; st.textContent = CSS; document.head.appendChild(st);
     var d = document.createElement('div'); d.id = 'bsPrep';
-    d.innerHTML = '<div class="c"><h1>OPERATION BLACK SKY</h1><div class="s">VARESK · LA NOCHE DESPUÉS DE LA EVACUACIÓN</div><p>Al ponerse la luna Ámbar, el cielo sobre el puerto se abrió. El zepelín de Eisenmark es ahora un transporte mercenario que suelta combatientes sobre Varesk: desertores, saqueadores y soldados perdidos de todos los bandos. <b>Nadie es aliado de nadie.</b> Saltá, buscá un arma y quedá último en pie.</p><p style="font-size:12px;color:#a89870">Bots locales (no es una partida online). Aterrizás con el sable de abordaje: el resto del armamento y la munición hay que encontrarlos en cofres y cajas.</p><label>COMBATIENTES (bots, sin contarte): <b id="bsNv">16</b></label><input id="bsN" type="range" min="1" max="30" value="16"><label>DIFICULTAD</label><select id="bsD"><option value="easy">Fácil</option><option value="normal" selected>Normal</option><option value="hard">Difícil</option></select><div class="r"><button id="bsBack" type="button">Volver</button><button id="bsGo" class="go" type="button">Lanzar</button></div></div>';
+    d.innerHTML = '<div class="c"><h1>OPERATION BLACK SKY</h1><div class="s">VARESK · LA NOCHE DESPUÉS DE LA EVACUACIÓN</div><p>Al ponerse la luna Ámbar, el cielo sobre el puerto se abrió. El zepelín de Eisenmark es ahora un transporte mercenario que suelta combatientes sobre Varesk: desertores, saqueadores y soldados perdidos de todos los bandos. <b>Nadie es aliado de nadie.</b> Saltá, buscá un arma y quedá último en pie.</p><p style="font-size:12px;color:#a89870">Bots locales (no es una partida online). Aterrizás con el sable de abordaje: el resto del armamento y la munición hay que encontrarlos en cofres y cajas.</p><label>COMBATIENTES (bots, sin contarte): <b id="bsNv">16</b></label><input id="bsN" type="range" min="1" max="30" value="16"><label>DIFICULTAD</label><select id="bsD"><option value="easy">Fácil</option><option value="normal" selected>Normal</option><option value="hard">Difícil</option></select><label>MODO</label><select id="bsMo"><option value="bs">Black Sky · último en pie</option><option value="ba">Black Auferstehung · resurgimiento, engendros y dracos</option></select><label>MAPA</label><select id="bsMa"><option value="21">XXI · Varesk</option><option value="18">XVIII · Varnholt (Martillo de Nieve)</option></select><div class="r"><button id="bsBack" type="button">Volver</button><button id="bsGo" class="go" type="button">Lanzar</button></div></div>';
     document.body.appendChild(d);
     var r = document.createElement('div'); r.id = 'bsRes'; r.innerHTML = '<div class="c"></div>'; document.body.appendChild(r);
     var h = document.createElement('div'); h.id = 'bsHud'; document.body.appendChild(h);
@@ -35,7 +35,7 @@
     var ld = document.createElement('div'); ld.id = 'bsLoad'; ld.textContent = 'PREPARANDO EL DESPLIEGUE…'; document.body.appendChild(ld);
     var n = $('bsN'), nv = $('bsNv'); n.addEventListener('input', function () { nv.textContent = n.value; });
     $('bsBack').addEventListener('click', function () { d.style.display = 'none'; });
-    $('bsGo').addEventListener('click', function () { d.style.display = 'none'; M.start({ n: +n.value, diff: $('bsD').value }); });
+    $('bsGo').addEventListener('click', function () { d.style.display = 'none'; M.start({ n: +n.value, diff: $('bsD').value, aufer: $('bsMo').value === 'ba', map: +$('bsMa').value }); });
   }
   function addButton() {
     var Lc = $('codL'); if (!Lc) return false;
@@ -76,6 +76,7 @@
       if (!L.owned(P.cur)) return;
       if (P.cur === 'sword') return _fire.apply(this, arguments);
       var n0 = bullets.length, m0 = P.weapons[P.cur].mag;
+      if (L.heal) L.cancelHeal('Curación interrumpida');
       _fire.apply(this, arguments);
       if (bullets.length > n0 && P.weapons[P.cur].mag < m0) onPlayerShot(bullets[bullets.length - 1]);
     };
@@ -94,11 +95,14 @@
       if (Z.ps !== 'ground') return;
       return _jump.apply(this, arguments);
     };
+    /* primera persona: sable y escopeta tienen modelo propio en VM32 (el motor sólo los elige hasta el nivel 12) */
+    if (typeof w.vmKey32 === 'function') { var _vk = w.vmKey32; w.vmKey32 = function () { if (M.on && !P.mg) { if (P.cur === 'sword') return 'sb'; if (P.cur === 'shotgun') return 'Rf'; if (P.cur === 'revolver') return 'rv'; } return _vk.apply(this, arguments); }; }
     var _int = w.interact;
     w.interact = function () {
       if (!M.on) return _int.apply(this, arguments);
       if (Z.ps === 'board' || Z.ps === 'fall') { Z.action(); return; }
       if (Z.ps !== 'ground') return;
+      if (window.BSAUF && BSAUF.on && BSAUF.use()) return;
       if (L.usePlayer()) return;
       return _int.apply(this, arguments);
     };
@@ -141,14 +145,14 @@
   }
 
   /* ---------------------------------------------------------------- utilidades de estado */
-  M.playerOnGround = function () { return M.on && Z.ps === 'ground' && M.phase !== 'dead' && P.hp > 0; };
+  M.playerOnGround = function () { return M.on && Z.ps === 'ground' && M.phase === 'ground' && P.hp > 0; };
   M.groundOK = function () { return M.on && (Z.ps === 'ground') && M.phase === 'ground'; };
   M.alive = function () { return M.match ? A.aliveCount(M.match) : 0; };
 
   /* ---------------------------------------------------------------- arranque */
   M.start = function (cfg) {
     if (M.on) return;
-    cfg = cfg || {}; cfg.n = Math.max(1, Math.min(30, cfg.n | 0 || 16)); cfg.diff = cfg.diff || 'normal';
+    cfg = cfg || {}; cfg.n = Math.max(1, Math.min(30, cfg.n | 0 || 16)); cfg.diff = cfg.diff || 'normal'; cfg.map = +cfg.map === 18 ? 18 : 21; cfg.aufer = !!cfg.aufer;
     mkDom(); var ld = $('bsLoad'); ld.style.display = 'flex';
     M.cfg = cfg;
     setTimeout(function () { try { M._start(cfg); } catch (e) { try { console.error('BS start', e); } catch (e2) { } ld.style.display = 'none'; M.err = e && e.stack || String(e); } ld.style.display = 'none'; }, 60);
@@ -164,7 +168,7 @@
     var mEl = $('menu'); if (mEl) mEl.style.display = 'none';
     if (P && P.g) P.g.visible = true;
     try { cam.fov = 65; cam.updateProjectionMatrix(); } catch (e3) { }
-    VARESK21.start({ mode: 'bs' });
+    if (cfg.map === 18 && window.BSMAP18) BSMAP18.start(cfg); else { if (window.BSMAP18) BSMAP18.on = false; VARESK21.start({ mode: 'bs' }); }
     U.init();
     install();
     L.startPlayer();
@@ -181,6 +185,8 @@
     for (i = 0; i < cfg.n; i++) { var bt = B.create(i, 'B' + (i + 1), NM[i % NM.length], M.rnd); M.match.ents[bt.id].name = bt.name; B.add(bt); bots.push(bt); }
     M.match.ents.P.name = 'Vos';
     L.build(M.rnd);
+    if (window.BSFR) BSFR.start(M.rnd, U.geo().zone);
+    if (cfg.aufer && window.BSAUF) BSAUF.start(cfg, M.rnd); else if (window.BSAUF) BSAUF.on = false;
     M.t = 0; M.phase = 'board'; M.on = true; M.spec = null; M.resultOpen = false; M.lastHit = null; M.melee = null;
     M.stats = { dmgDealt: 0, dmgTaken: 0, shots: 0 }; M.perf = { sum: 0, max: 0, n: 0 };
     Z.begin(M.rnd, bots, cfg);
@@ -207,9 +213,8 @@
       var h = B.hitSegment(ax, ay, az, q.x, q.y, q.z);
       if (h && U.los(ax, ay, az, h.x, h.y, h.z)) {
         var def = A.WEAPONS[b.w || P.cur] || A.WEAPONS.rifle, d = hyp(h.x - P.g.position.x, h.z - P.g.position.z);
-        var dm = A.shotDamage({ wid: b.w || P.cur, dist: d, head: h.head, q: 'comun' });
-        var pellet = def.pellets > 1 ? def.dmg / 1 : null;
-        var dmg = (def.pellets > 1 ? def.dmg * (h.head ? 1.5 : 1) * Math.max(0.35, 1 - d / (def.range * 1.4)) : dm.dmg);
+        var wq = L.wq(b.w || P.cur), dm = A.shotDamage({ wid: b.w || P.cur, dist: d, head: h.head, q: wq });
+        var dmg = (def.pellets > 1 ? def.dmg * A.QUALITY[wq].dmgMul * (h.head ? 1.5 : 1) * Math.max(0.35, 1 - d / (def.range * 1.4)) : dm.dmg);
         M.hurt(h.bot.id, dmg, 'P', b.w || P.cur, h.head, 1);
         try { burst(h.x, h.y, h.z, 0xaa1a10, 4, 0.3, 3); var cr = $('cr'); if (cr) { cr.classList.add(h.head ? 'head' : 'hit'); setTimeout(function () { cr.classList.remove('hit', 'head'); }, 120); } } catch (e) { }
         scene.remove(b.m); bullets.splice(i, 1);
@@ -230,10 +235,15 @@
     var gOK = M.groundOK() || Z.ps === 'land';
     if (M.phase === 'board' && (Z.ps === 'fall' || Z.ps === 'chute')) M.phase = 'air';
     if (Z.ps === 'ground' && (M.phase === 'air' || M.phase === 'board')) { M.phase = 'ground'; }
-    /* lógica de bots y botín sólo cuando hay bots a tierra o cayendo */
-    B.zone.r = Math.max(45, 560 - 515 * Math.min(1, Math.max(0, (M.t - 70) / 520)));
-    stormT -= dt; if (stormT <= 0 && M.groundOK() && M.t > 120) { stormT = 1; stormTick(); }
-    B.hunt = M.t > 300 || (M.t > 150 && A.aliveCount(M.match) <= 4);
+    /* la Fractura (cerco por fases); sin el módulo, el cerco viejo */
+    if (window.BSFR && BSFR.on) BSFR.tick(dt, M.phase !== 'over');
+    else {
+      B.zone.r = Math.max(45, 560 - 515 * Math.min(1, Math.max(0, (M.t - 70) / 520)));
+      stormT -= dt; if (stormT <= 0 && M.groundOK() && M.t > 120) { stormT = 1; stormTick(); }
+    }
+    if (window.BSAUF && BSAUF.on) BSAUF.tick(dt);
+    var invB = M.groundOK() && P.hp > 0; if (invB !== M._invB) { M._invB = invB; L.showInvButton(invB); }
+    B.hunt = (window.BSFR && BSFR.on) ? (BSFR.ph >= 4 || (BSFR.ph >= 2 && A.aliveCount(M.match) <= 4)) : (M.t > 300 || (M.t > 150 && A.aliveCount(M.match) <= 4));
     B.tick(dt, M.rnd);
     L.tick(dt, M.groundOK());
     scanBullets(dt);
@@ -249,7 +259,7 @@
     }
     hudT -= dt; if (hudT <= 0) { hudT = 0.25; refreshHud(false); }
     /* el motor base reescribe #obj en cada cuadro: se fija acá, después */
-    var ot = M.phase === 'ground' ? 'ÚLTIMO EN PIE · quedan ' + A.aliveCount(M.match) + (B.zone.r < 300 ? ' · el cerco se cierra' : '') : (M.phase === 'dead' || M.phase === 'over' ? '' : (Z.objText || ''));
+    var ot = M.phase === 'ground' ? (M.cfg.aufer ? 'BLACK AUFERSTEHUNG · ' : 'ÚLTIMO EN PIE · ') + 'quedan ' + A.aliveCount(M.match) + (window.BSFR && BSFR.on ? (BSFR.outside ? ' · ¡FUERA DEL PERÍMETRO!' : '') : (B.zone.r < 300 ? ' · el cerco se cierra' : '')) : (M.phase === 'dead' || M.phase === 'over' || M.phase === 'resp' ? (window.BSAUF && BSAUF.on && BSAUF.waitText ? BSAUF.waitText() : '') : (Z.objText || ''));
     var oe = $('obj'); if (oe && oe.textContent !== ot) oe.textContent = ot;
     /* brújula: centro de la zona */
     if (M.groundOK()) { try { L9.obj = [U.X + B.zone.cx, B.zone.cz]; } catch (e) { } }
@@ -258,6 +268,8 @@
     if (!M.match) return;
     var m = M.match, left = A.aliveCount(m), k = m.ents.P.kills, el = $('bsHud');
     var s = '<b>' + left + '</b> <span style="font-size:13px;color:#c8b890">/ ' + m.n + ' VIVOS</span><br><span style="font-size:12px;color:#c8b890">BAJAS ' + k + '</span>';
+    if (window.BSFR && BSFR.on) s += '<br><span style="font-size:12px;color:' + (BSFR.outside ? '#ff9ad8' : '#d8b0ff') + '">' + BSFR.status() + '</span>';
+    if (window.BSAUF && BSAUF.on) s += BSAUF.hud();
     if (el && el._h !== s) { el._h = s; el.innerHTML = s; }
   }
 
@@ -265,14 +277,20 @@
   var KDEF = null;
   M.hurt = function (id, dmg, by, wid, head, hits, kind) {
     var m = M.match; if (!m || m.over) return;
+    if (typeof id === 'string' && id.charAt(0) === 'E') { if (window.BSAUF && BSAUF.on) BSAUF.hurt(id, dmg, by, wid, head); return; }
     if (id === 'P') {
       if (!M.playerOnGround() && Z.ps !== 'land') return;
+      var ab = A.absorb(L.pinv(), dmg, head, wid);
+      if (ab.abs > 0) { dmg = ab.dmg; U.tone('square', 1400, 900, 0.05, 0.03); }
+      if (ab.broke) U.say(ab.broke === 'casco' ? '¡Se te partió el casco!' : '¡Se te rompió el chaleco!', 1.8);
+      if (L.heal && wid !== 'fractura') L.cancelHeal('Curación interrumpida');
       M.lastHit = { by: by, w: wid, t: M.t }; M.stats.dmgTaken += dmg;
       try { var hp0 = P.hp; hitP(dmg); } catch (e) { }
       return;
     }
     var bot = B.byId(id); if (!bot || !bot.alive || bot.mode === 'fall' || bot.mode === 'zep') return;
-    var r = A.applyDamage(bot, dmg, by, wid);
+    var r = A.applyDamage(bot, dmg, by, wid, head);
+    if (bot.healT > 0 && wid !== 'fractura') { bot.healT = 0; bot.st = 'idle'; }
     if (by === 'P') M.stats.dmgDealt += r.dealt;
     try { burst(bot.p.x, bot.p.y + 1.2, bot.p.z, 0xcc2a1a, 3, 0.25, 2); } catch (e2) { }
     if (r.dead) { M.killBot(bot, by, wid); return; }
@@ -284,6 +302,7 @@
     }
   };
   M.killBot = function (bot, by, wid) {
+    if (window.BSAUF && BSAUF.on && BSAUF.botDown(bot, by, wid)) { refreshHud(true); return; }
     var m = M.match, res = A.registerDeath(m, bot.id, by === 'P' ? 'P' : by, wid, M.t);
     if (!res) return;
     U.feed(res.text);
@@ -297,6 +316,8 @@
   M.playerDead = function () {
     if (M.phase === 'dead' || M.phase === 'over' || !M.match) return;
     var by = M.lastHit ? M.lastHit.by : null, w = M.lastHit ? M.lastHit.w : null;
+    L.cancelHeal(null); L.closeInv();
+    if (window.BSAUF && BSAUF.on && BSAUF.playerDown(by, w)) return;
     var res = A.registerDeath(M.match, 'P', by, w, M.t);
     if (res) U.feed(res.text);
     M.phase = 'dead'; M.deadAt = M.t; M.killer = by;
@@ -316,19 +337,19 @@
   function fmt(t) { var s = Math.max(0, Math.round(t)), mm = Math.floor(s / 60); return mm + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); }
   function showResult() {
     var m = M.match, e = m.ents.P, el = $('bsRes'), c = el.querySelector('.c');
-    var won = m.winner === 'P', st = A.standings(m).slice(0, 6), killer = e.by && m.ents[e.by] ? m.ents[e.by].name : null;
+    var won = m.winner === 'P', st = A.standings(m).slice(0, 6), killer = e.by && m.ents[e.by] ? m.ents[e.by].name : (e.by === 'FRACTURA' ? 'la Fractura' : e.by === 'ENGENDRO' ? 'un engendro' : e.by === 'DRACO' ? 'un draco' : null);
     var t = (e.diedAt || M.t) - (M.jumpT0 || 0);
     var rows = ''; for (var i = 0; i < st.length; i++) rows += '<tr><td>' + (st[i].place || '—') + '.º ' + st[i].name + (st[i].human ? ' (vos)' : '') + '</td><td>' + st[i].kills + ' bajas</td></tr>';
     var title = won ? 'VICTORIA' : (m.over ? 'PARTIDA TERMINADA' : 'ABATIDO');
     var place = won ? 1 : e.place;
     c.innerHTML = '<h1>' + title + '</h1><div class="pl">#' + place + '<span style="font-size:20px;color:#b89a60"> de ' + m.n + '</span></div>' +
-      (won ? '<div style="color:#ffd98a">Último en pie en Varesk.</div>' : (killer ? '<div style="color:#e8b090">Te abatió ' + killer + (e.byW ? ' · ' + A.WEAPONS[e.byW].n : '') + '</div>' : '<div style="color:#e8b090">Caíste.</div>')) +
+      (won ? '<div style="color:#ffd98a">Último en pie en ' + (U.geo().name || 'Varesk') + '.</div>' : (killer ? '<div style="color:#e8b090">Te abatió ' + killer + (e.byW ? ' · ' + A.WEAPONS[e.byW].n : '') + '</div>' : '<div style="color:#e8b090">Caíste.</div>')) +
       (m.over && !won && m.winner ? '<div style="color:#c8b890;margin-top:4px">Ganó ' + m.ents[m.winner].name + '</div>' : '') +
-      '<table><tr><td>Bajas</td><td>' + e.kills + '</td></tr><tr><td>Tiempo de partida</td><td>' + fmt(e.alive ? M.t - (M.jumpT0 || 0) : t) + '</td></tr><tr><td>Daño infligido</td><td>' + Math.round(M.stats.dmgDealt) + '</td></tr><tr><td>Daño recibido</td><td>' + Math.round(M.stats.dmgTaken) + '</td></tr><tr><td>Cajas abiertas</td><td>' + L.opened + '</td></tr></table><table>' + rows + '</table>' +
+      '<table><tr><td>Bajas</td><td>' + e.kills + '</td></tr><tr><td>Tiempo de partida</td><td>' + fmt(e.alive ? M.t - (M.jumpT0 || 0) : t) + '</td></tr><tr><td>Daño infligido</td><td>' + Math.round(M.stats.dmgDealt) + '</td></tr><tr><td>Daño recibido</td><td>' + Math.round(M.stats.dmgTaken) + '</td></tr><tr><td>Cajas abiertas</td><td>' + L.opened + '</td></tr><tr><td>Ámbar lunar</td><td>' + (L.stats.amber || 0) + '</td></tr>' + (window.BSAUF && BSAUF.on ? BSAUF.resultRows() : '') + '</table><table>' + rows + '</table>' +
       '<div class="r">' + (!m.over && !won ? '<button id="bsSpecB" type="button">Espectar</button>' : '') + '<button id="bsAgain" class="go" type="button">Otra partida</button><button id="bsMenu" type="button">Menú</button></div>';
     el.style.display = 'flex'; M.resultOpen = true; try { if (typeof V16 !== 'undefined') V16.hadLock = false; document.exitPointerLock && document.exitPointerLock(); } catch (e2) { }
     var sb = $('bsSpecB'); if (sb) sb.onclick = function () { el.style.display = 'none'; M.resultOpen = false; startSpec(); };
-    $('bsAgain').onclick = function () { var cfg = M.cfg; M.cleanup(true); setTimeout(function () { M.start({ n: cfg.n, diff: cfg.diff }); }, 80); };
+    $('bsAgain').onclick = function () { var cfg = M.cfg; M.cleanup(true); setTimeout(function () { M.start({ n: cfg.n, diff: cfg.diff, map: cfg.map, aufer: cfg.aufer }); }, 80); };
     $('bsMenu').onclick = function () { M.cleanup(true); };
     M.shownResult = { title: title, place: place };
   }
@@ -371,12 +392,15 @@
     if (!M.on && !M.match) return;
     M.on = false; M.phase = 'idle'; M.specOn = false;
     try { Z.end(); } catch (e) { }
+    try { if (window.BSFR) BSFR.end(); } catch (eF) { }
+    try { if (window.BSAUF && BSAUF.on) BSAUF.end(); } catch (eA) { }
+    try { L.showInvButton(false); M._invB = false; } catch (eI) { }
     try { B.clear(); } catch (e1) { }
     try { L.clear(); L.endPlayer(); } catch (e2) { }
     for (var i = bullets.length - 1; i >= 0; i--) { try { scene.remove(bullets[i].m); } catch (e3) { } } bullets.length = 0;
     try { for (i = enemies.length - 1; i >= 0; i--) scene.remove(enemies[i].g); enemies.length = 0; } catch (e4) { }
     try { L9.obj = null; } catch (e5) { }
-    try { VARESK21.leave(); } catch (e6) { }
+    try { if (window.BSMAP18 && BSMAP18.on) BSMAP18.leave(); else VARESK21.leave(); } catch (e6) { }
     try { playing = false; firing = false; } catch (e7) { }
     ['bsHud', 'bsRes', 'bsSpec', 'bsLoad'].forEach(function (id) { var e = $(id); if (e) { e.style.display = 'none'; if (id !== 'bsHud') e.innerHTML = id === 'bsRes' ? '<div class="c"></div>' : ''; } });
     var pr = $('pr'); if (pr) pr.textContent = '';

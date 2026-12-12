@@ -30,4 +30,6 @@
   M.register({ id: 'koruna', nombre: 'Koruna IV', pagina: 'koruna.html', misiones: ['22'], descripcion: 'Nivel 22, el Reino de Orun.' });
   M.register({ id: 'battlefield', nombre: 'Battlefield · Conquista', pagina: 'battlefield.html', misiones: ['bf'], descripcion: 'Conquista con bots sobre los mapas 17 y 18.' });
   M.register({ id: 'blacksky', nombre: 'Operation Black Sky', pagina: 'blacksky.html', misiones: ['bs'], descripcion: 'Battle royale sobre Varesk.' });
+  /* Black Auferstehung comparte página (y motor) con Black Sky: mismos módulos, otra configuración de partida */
+  M.register({ id: 'auferstehung', nombre: 'Black Auferstehung', pagina: 'blacksky.html', misiones: ['ba'], descripcion: 'Battle royale con resurgimiento, engendros y dracos de la Fractura (mapas XXI y XVIII).' });
 })();
