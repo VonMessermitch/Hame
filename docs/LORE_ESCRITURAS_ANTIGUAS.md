@@ -60,20 +60,20 @@ Origen de todo. Sin imagen. En la rama ortodoxa se lo representa con el icono va
 
 La Madre **no es una cuarta persona**: es el rostro de cuidado que el Hacedor tiene hacia el mundo. Cada cultura la venera en una forma:
 
-| Rostro | Equivalente cultural | Nombre en el mundo (propuesta) | Quién la venera |
+| Rostro | Equivalente cultural | Nombre en el mundo (aprobado) | Quién la venera |
 |---|---|---|---|
-| **Tierra / raíces** | Pachamama | **Mamaru**, «la que sostiene el suelo» | Pueblos agrarios, namarí, ormí, varendi, montañeses |
-| **Guardiana de la resistencia** | Andraste | **Aneira**, «la que cuida al pueblo en la guerra» | Caerwyn, Varkh, Vardenia, guerrillas |
-| **Madre de Crist** | Virgen María | **Marenna** | Apostólica (intercesión), ortodoxa (iconos) |
+| **Tierra / raíces** | Pachamama | **Maohm**, «la que sostiene el suelo» | Pueblos agrarios, namarí, ormí, varendi, montañeses |
+| **Guardiana de la resistencia** | Andraste | **Randrast**, «la que cuida al pueblo en la guerra» | Caerwyn, Varkh, Vardenia, guerrillas |
+| **Madre de Crist** | Virgen María | **Maren** | Apostólica (intercesión), ortodoxa (iconos) |
 | **Madre Patria** | culto cívico | por Estado: *Mutter Eisen*, *Matushka Volska*, *Matka Koruna*… | Naciones; es **civil**, no divino |
 
 Los santos `[1]` (Alda, Vesna, Ilse…) se reinterpretan como **servidores de la Madre**.
 
 **Cómo la ve cada rama:**
-- **Apostólica:** venera a Marenna, pide su intercesión.
+- **Apostólica:** venera a Maren, pide su intercesión.
 - **Ortodoxa:** la honra en iconos y fiestas; el culto a la Patria es respetado pero secundario.
-- **Evangélica:** honra a la madre de Crist como mujer ejemplar; desconfía de Mamaru y de la Patria como idolatría.
-- **Restauracionista:** busca en las Escrituras Antiguas una **Madre celestial** primitiva; es la rama más abierta a Mamaru.
+- **Evangélica:** honra a la madre de Crist como mujer ejemplar; desconfía de Maohm y de la Patria como idolatría.
+- **Restauracionista:** busca en las Escrituras Antiguas una **Madre celestial** primitiva; es la rama más abierta a Maohm.
 
 ### 2.5 Relación con las ramas y las Escrituras
 
@@ -89,7 +89,7 @@ El corpus nuevo (§4) es **canon propio de la rama restauracionista** (Avar, Gha
 | Crist como Hijo y Palabra | 2 | Pendiente de aprobación |
 | Alma como Espíritu | 2 | |
 | Alma = Aether | 3 | Nunca se confirma |
-| La Madre con cuatro rostros | 2 | Nombres Mamaru/Aneira/Marenna provisionales |
+| La Madre con cuatro rostros | 2 | Nombres Maohm/Randrast/Maren provisionales |
 | 1 E. H. = venida de Crist | 2 | Pendiente |
 | Escrituras = canon restauracionista | 2 | |
 | «Jesucristo» como nombre | 1 (prohibido) | Se enmienda la frase, no la regla |
@@ -164,7 +164,7 @@ Siete libros (propuesta, ordenable):
 
 ### H) Preguntas para el creador
 1. ¿Aprobás **Crist** y **1 E. H. = su venida**?
-2. ¿Nombres de la Madre: **Mamaru, Aneira, Marenna** o preferís otros?
+2. ¿Nombres de la Madre: **Maohm, Randrast, Maren** o preferís otros?
 3. ¿Se confirma o se deja siempre como duda que **Alma = Aether**?
 4. ¿Las Escrituras son canon de la rama **restauracionista**?
 5. ¿Dónde vivió Crist: Karanwa u otra región?
@@ -174,7 +174,7 @@ Siete libros (propuesta, ordenable):
 
 ## 5. Integración en el juego (cuando se apruebe)
 - **Koruna IV:** tablillas y diarios de expedición en las ruinas; el epílogo «la cuarta corona ha regresado» enlaza con el Libro 7.
-- **Okrim (prólogo):** recuerda a su abuela rezando a Mamaru.
+- **Okrim (prólogo):** recuerda a su abuela rezando a Maohm.
 - **Monasterios de Praga:** archivos con apócrifos que nadie quiere traducir.
 - **Coleccionables:** fragmentos de placas con texto en pantalla.
 
@@ -184,3 +184,13 @@ Siete libros (propuesta, ordenable):
 > El Hacedor dijo una palabra, y la Palabra fue Hijo; respiró, y el aliento fue Alma.
 > Y de la unión de los tres nació la Madre, que no es otra, sino el cuidado del Hacedor vuelto suelo.
 > Así se levantó el primer paso entre las piedras, y quien lo caminó no tuvo nombre.
+
+---
+
+## 7. Decisiones del creador (aprobadas)
+- **Crist** y **1 E. H. = su venida**: aprobados.
+- Nombres de la Madre: **Maohm** (tierra), **Randrast** (guardiana), **Maren** (madre de Crist). *Madre Patria* sigue siendo culto civil por Estado.
+- **Alma ≠ Aether, pero convergen**: no son lo mismo; donde el Alma actúa, el Aether responde. Nunca se explica del todo.
+- Las Escrituras son de la **Fe Original**: el tronco del que nacen las cuatro ramas. La restauracionista dice restaurarla; las otras tres la leen a su manera.
+- Crist vivió en las cordilleras de las Cuatro Coronas, en **Ammarvel, la Ciudad Anillada**, fortaleza-urbe en un valle cerrado, con tres murallas concéntricas.
+- Los textos completos están en `docs/escrituras/CRONICAS_DE_LAS_DOS_CORONAS.md` y los fragmentos para el juego en `assets/lore/escrituras.json`.

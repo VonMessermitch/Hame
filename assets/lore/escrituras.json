@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "nota": "Fragmentos de las Crónicas de las Dos Coronas para usar en el juego. Texto completo en docs/escrituras/.",
+  "fragmentos": [
+    {"id":"e01","libro":1,"tipo":"inscripcion","donde":"santuario dracónico","titulo":"Los cuatro que miden","texto":"Primero fueron los dragones, que miden con el vuelo; luego los de la Roca, que miden con el peso; luego los de la hondura, que miden con el silencio; después los hombres, que miden con la palabra."},
+    {"id":"e02","libro":1,"tipo":"tablilla","donde":"ruina de Orun","titulo":"Dos soles","texto":"Encendió dos soles para que ningún lado del mundo quedara sin testigo: Aster, que despierta, y Eiren, que reposa."},
+    {"id":"e03","libro":1,"tipo":"marginalia","donde":"archivo de Zvon","titulo":"Primer hombre","texto":"La tradición de los Pasos dice que el primer hombre se llamó Aun. La de la Piedra, que fue un coro. No corrijo."},
+    {"id":"e04","libro":2,"tipo":"tablilla","donde":"cámara ceremonial","titulo":"Las cuatro coronas","texto":"De la cuarta no hay nombre. Está escrita antes de ser fundada."},
+    {"id":"e05","libro":2,"tipo":"diario","donde":"expedición Praga 1914","titulo":"Doce reyes, once reyes","texto":"Orun lista doce reyes; los Pasos, once. El duodécimo parece ser el mismo hombre con dos rostros."},
+    {"id":"e06","libro":3,"tipo":"inscripcion","donde":"túnel antiguo","titulo":"Los caminantes","texto":"Quien emigra con sus muertos no huye. Se lleva a casa."},
+    {"id":"e07","libro":3,"tipo":"tablilla","donde":"entrada al valle","titulo":"El eco entero","texto":"Cuando llegaron a un valle cerrado entre cuatro cumbres, Ilvara se detuvo y dijo: aquí el eco vuelve entero."},
+    {"id":"e08","libro":4,"tipo":"canto","donde":"molino de una aldea","titulo":"El canto prohibido","texto":"Los reyes mandaron borrar este canto. El pueblo lo cantó mientras molía grano."},
+    {"id":"e09","libro":4,"tipo":"inscripcion","donde":"umbral de Ammarvel","titulo":"Nadie tomará corona","texto":"No tomará corona. Mirará a la Piedra, a los Pasos y a las alas, y a cada uno le hablará en su lengua sin haberla aprendido."},
+    {"id":"e10","libro":5,"tipo":"documento","donde":"mina de aetherita","titulo":"Regla de las Manos Ocultas","texto":"Nadie debe saber que somos muchos."},
+    {"id":"e11","libro":5,"tipo":"sello","donde":"tumba sellada","titulo":"El quinto sello","texto":"Un quinto sello apareció en el Pacto, sin firma. Nadie supo de quién era."},
+    {"id":"e12","libro":6,"tipo":"inscripcion","donde":"anillo exterior de Ammarvel","titulo":"Quien tenga corona","texto":"Quien tenga hambre, que coma. Quien tenga prisa, que espere. Quien tenga corona, que la deje en el suelo y vea si el suelo la acepta."},
+    {"id":"e13","libro":6,"tipo":"tablilla","donde":"tercera muralla","titulo":"La campana sonó una vez","texto":"Murió. Y dicen los testigos que la Campana de Orun, que llevaba siglos muda, sonó una sola vez."},
+    {"id":"e14","libro":6,"tipo":"reliquia","donde":"telar de Maren","titulo":"Un hilo en el suelo","texto":"Al tercer día, Maren fue a la tumba con su telar. La piedra estaba corrida. Había un hilo en el suelo."},
+    {"id":"e15","libro":6,"tipo":"marginalia","donde":"archivo de Zvon","titulo":"Subió o bajó","texto":"Hay quien dice que no subió, sino que bajó. No corrijo."},
+    {"id":"e16","libro":7,"tipo":"inscripcion","donde":"puerta sellada de Kor-Draun","titulo":"Aliento de quien no teme","texto":"Se sellaron las puertas con una aleación que solo se abre con el aliento de quien no la teme."},
+    {"id":"e17","libro":7,"tipo":"tablilla","donde":"torre de la Campana","titulo":"Teres","texto":"Si esta ciudad vuelve a abrirse, que lo haga alguien que haya perdido algo."},
+    {"id":"e18","libro":7,"tipo":"inscripcion","donde":"cuarta corona","titulo":"Último folio","texto":"La cuarta corona no cayó. Esperó."}
+  ]
+}
