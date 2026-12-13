@@ -27,6 +27,7 @@
   const URL = 'assets/models/weapons/brazos_fp.glb', MURL = 'assets/models/weapons/brazos_fp_mascara.png';
   const HS = 1.0;                                   // escala de las manos respecto del GLB (las manos procedurales eran grandes)
   const ANCLA_M = new T.Vector3(0, -.002, 0);        // idem para las manos de MANOS_FP (el origen del marco ya es el centro de la palma)
+  const ANCLA_MI = new T.Vector3(0, .008, 0);        // mano de apoyo de MANOS_FP: ~8 mm más abajo (en este marco +Y baja) para que las puntas no asomen sobre el guardamanos
   const ANCLA = new T.Vector3(0, -.003, -.043);      // punto del marco de agarre (FH32) donde cae el centro de la palma del GLB
   const HOMBRO = [.2, -.46, .02];                    // hombro (x se multiplica por el lado) en el espacio de cámara de VM13
   const POLO = [.45, -1, .1];                        // hacia dónde dobla el codo (abajo y afuera)
@@ -177,13 +178,31 @@
     // orientación en reposo del pulgar respecto de los dedos (ángulo en el plano XZ de la mano hacia +X)
     const td = P.thumb2.clone().sub(P.thumb1).normalize(); D.yaw0 = Math.atan2(td.dot(X), -td.dot(Z)); D.pit0 = Math.asin(Math.max(-1, Math.min(1, td.dot(Y))));
     D.inv = {}; D.keys.forEach((k) => { D.inv[k] = D.wq[k].clone().invert(); });
-    /* pulgar anatómico: oposición (gira alrededor del eje del antebrazo hacia la palma) y flexión de cada falange
-       (eje = dirección de la falange × dorso). Ejes guardados en el marco local de reposo de cada hueso. */
-    D.thOp = Z.clone().multiplyScalar(s).applyQuaternion(D.inv.thumb1);
+    /* NUDILLOS / LADOS: cada falange se flexiona alrededor de su propio eje anatómico Y×d (dorso × dirección de la falange):
+       una rotación positiva lleva la falange hacia la cara palmar (abajo) y nunca hacia el dorso (arriba). Calculado UNA vez en
+       reposo y guardado en el marco local del hueso (si se recalcula sobre la pose curvada, el eje degenera). */
+    D.Y = Y; D.cx = {};
+    DEDOS.forEach((f) => { for (let i = 1; i <= 3; i++) {
+      const k = f + i, d = P[f + (i + 1)].clone().sub(P[k]).normalize();
+      D.cx[k] = new T.Vector3().crossVectors(Y, d).normalize().applyQuaternion(D.inv[k]);
+    } });
+    /* pulgar: oposición alrededor del metacarpo del índice (muñeca -> nudillo del índice), con el signo que acerca la punta al
+       centro palmar; flexión de cada falange hacia ese centro (no hacia un eje fijo de la mano) */
+    const C = P.wrist.clone().lerp(M0, .62).addScaledVector(Y, -.03); D.Cp = C;
+    const ax0 = P.point1.clone().sub(P.wrist).normalize();
+    const pr = P.thumb4.clone().sub(P.thumb1), t0 = P.thumb4.distanceTo(C), t1 = pr.clone().applyAxisAngle(ax0, .15).add(P.thumb1).distanceTo(C);
+    D.thOp = ax0.clone().multiplyScalar(t1 < t0 ? 1 : -1).applyQuaternion(D.inv.thumb1);
     D.thFx = [1, 2, 3].map((i) => {
-      const d = P['thumb' + (i + 1)].clone().sub(P['thumb' + i]).normalize();
-      return new T.Vector3().crossVectors(d, Y).normalize().multiplyScalar(s).applyQuaternion(D.inv['thumb' + i]);
+      const j = P['thumb' + i], d = P['thumb' + (i + 1)].clone().sub(j).normalize(), to = C.clone().sub(j); to.addScaledVector(d, -to.dot(d));
+      return new T.Vector3().crossVectors(d, to).normalize().applyQuaternion(D.inv['thumb' + i]);
     });
+    /* ahuecado de la palma: el hueso palm (anular+meñique) gira alrededor de su eje hacia la cara palmar */
+    if (P.palm) {
+      const ap = M0.clone().sub(P.wrist).normalize(), rp = P.pink1.clone().sub(P.palm);
+      const sg = rp.clone().applyAxisAngle(ap, .1).dot(Y) < rp.dot(Y) ? 1 : -1;
+      D.cup = ap.multiplyScalar(sg).applyQuaternion(D.inv.palm);
+    }
+    D.hd = M0.clone().sub(P.wrist).normalize();                    // dirección muñeca -> nudillos en reposo (mundo de reposo)
     return D;
   }
 
@@ -299,6 +318,8 @@
   const AX = new T.Vector3(), _ux = new T.Vector3(1, 0, 0), _e = new T.Euler(), _m = new T.Matrix4();
   function visProf(o) { while (o) { if (!o.visible) return false; if (o.isScene) return true; o = o.parent; } return false; }
   const dec = (c, t, k) => c + (t - c) * k;
+  /* límites articulares [mín, máx] en rad: MCP (nudillo), PIP, DIP. Mínimo negativo pequeño = sin hiperextensión */
+  const LIM = [[-.1, 1.5], [-.05, 1.85], [-.05, 1.2]], WLIM = .95;
 
   /* hace que el hueso b apunte (en mundo) con su hijo hacia el punto W; usa la jerarquía ya actualizada */
   function apuntar(b, hijo, W) {
@@ -333,7 +354,7 @@
     const Qw = _q1.copy(_q4).multiply(D.wq.wrist);                                // orientación mundial de la muñeca (en el marco del grupo)
     const Qwc = _Qw.copy(Qw);
     // posición de la palma: ANCLA en el marco de agarre -> espacio del grupo (dividido por la escala)
-    const pt = _v1.copy(I.mfp ? ANCLA_M : ANCLA).applyMatrix4(I.Fg);
+    const pt = _v1.copy(I.mfp ? (I.side < 0 ? ANCLA_MI : ANCLA_M) : ANCLA).applyMatrix4(I.Fg);
     const off = _v2.copy(D.A0).sub(D.wp.wrist).applyQuaternion(_q4);
     const W = _W.copy(pt).sub(off);                                  // muñeca
 
@@ -347,7 +368,21 @@
     const minD = Math.abs(L1 - L2) + .03; if (d < minD) d = minD;
     const x = (L1 * L1 - L2 * L2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, L1 * L1 - x * x));
     const pp = _pole.addScaledVector(a, -_pole.dot(a)); if (pp.lengthSq() < 1e-6) pp.set(0, -1, 0); pp.normalize();
-    const E = _v5.copy(S).addScaledVector(a, x).addScaledVector(pp, h);
+    let E = _v5.copy(S).addScaledVector(a, x).addScaledVector(pp, h);
+    /* LÍMITE DE MUÑECA: si el ángulo entre el antebrazo y la mano pasa de ~55°, el codo rota sobre el eje hombro-muñeca
+       hacia donde el antebrazo queda alineado con la mano (la mano no se despega del arma; se dobla menos la muñeca) */
+    {
+      const hd = _d1.copy(D.hd).applyQuaternion(_q4), fa = _d2.copy(W).sub(E).normalize();
+      const bend = Math.acos(cl(fa.dot(hd), -1, 1));
+      if (bend > WLIM) {
+        const best = _d3.copy(hd).addScaledVector(a, -hd.dot(a)).multiplyScalar(-1);
+        if (best.lengthSq() > 1e-6) {
+          best.normalize(); const w = cl((bend - WLIM) / .7, 0, 1) * .85;
+          pp.lerp(best, w); if (pp.lengthSq() < 1e-6) pp.copy(best); pp.normalize();
+          E = _v5.copy(S).addScaledVector(a, x).addScaledVector(pp, h);
+        }
+      }
+    }
     const qA = _qA.setFromUnitVectors(D.dirA, _v1.copy(E).sub(S).normalize()).multiply(D.wq.arm);
     const qE = _qE.setFromUnitVectors(D.dirE, _v2.copy(W).sub(E).normalize()).multiply(D.wq.elbow);
     // torsión del antebrazo: se reparte entre el codo y la muñeca
@@ -365,12 +400,19 @@
       const g = 1 - quieto * .62, ext = (i === 0 && I.skip === 0);
       const mic = (Math.sin(t * .9 + i * 1.7 + I.fase) * .5 + .5) * .05 * idle;
       const sq = I.squeeze * .1;
-      const V4 = I.v, o4 = i * 4, a1 = V4 ? V4[o4] : c[i], a2 = V4 ? V4[o4 + 1] : c2[i], a3 = V4 ? V4[o4 + 2] : c2[i] * .6;
+      const V4 = I.v, o4 = i * 4;
+      let a1 = V4 ? V4[o4] : c[i], a2 = V4 ? V4[o4 + 1] : c2[i], a3 = V4 ? V4[o4 + 2] : c2[i] * .6;
+      /* poses de MANOS_FP: pensadas para la mano procedural (más chica); con los dedos del GLB, en un agarre (MCP > .55) las
+         falanges media y distal se recogen más para envolver el arma sin que las puntas asomen por encima */
+      // mano de apoyo (izquierda): el índice no tiene gatillo; acompaña al mayor para que no quede parado por encima del guardamanos
+      if (V4 && i === 0 && I.side < 0 && V4[5] > .7) { a1 = Math.max(a1, V4[4] * .9); a2 = Math.max(a2, V4[5] * .9); a3 = Math.max(a3, V4[6] * .9); }
+      if (V4 && a1 > .55) { const e = cl((a1 - .55) / .4, 0, 1); a1 *= 1 + .1 * e; a2 = a2 * (1 + .22 * e) + .1 * e; a3 = a3 * (1 + .35 * e) + .12 * e; }
       const t1 = ext ? 0 : (a1 * g + mic + sq), t2 = ext ? 0 : (a2 * g + mic * .6 + sq * .8), t3 = ext ? 0 : (a3 * g + mic * .4);
-      u[0] = dec(u[0], t1, kk); u[1] = dec(u[1], t2, kk); u[2] = dec(u[2], t3, kk);
+      // topes: sin hiperextensión (las falanges no se doblan hacia el dorso) y flexión máxima anatómica por articulación
+      u[0] = cl(dec(u[0], t1, kk), LIM[0][0], LIM[0][1]); u[1] = cl(dec(u[1], t2, kk), LIM[1][0], LIM[1][1]); u[2] = cl(dec(u[2], t3, kk), LIM[2][0], LIM[2][1]);
       for (let j = 1; j <= 3; j++) {
         const k = f + j, b = Bn[k]; if (!b) continue;
-        b.quaternion.copy(D.lq[k]).multiply(_q2.setFromAxisAngle(D.axis[k], -u[j - 1]));
+        b.quaternion.copy(D.lq[k]).multiply(_q2.setFromAxisAngle(D.cx[k], u[j - 1]));
       }
     }
     // pulgar: oposición hacia la palma + flexión de las falanges, en proporción a cuánto está cerrada la mano
@@ -378,12 +420,15 @@
     {
       const T0 = I.th; let cierre = 0; for (let i = 0; i < 4; i++) cierre += I.cur[i][0] + I.cur[i][1]; cierre = cl(cierre / (4 * 1.9), 0, 1);
       if (I.v) cierre = cl(Math.max(cierre, (I.v[18] || 0) * .8), 0, 1);
-      const op = (.62 * cierre + I.squeeze * .05), fl = (.55 * cierre + I.squeeze * .1);
+      // mano del arma: el pulgar se opone y envuelve la empuñadura; mano de apoyo: el pulgar queda a lo largo del costado del guardamanos
+      const opK = I.side > 0 ? 1.05 : .5;
+      const op = cl(opK * cierre + I.squeeze * .06, 0, 1.2), fl = cl((I.side > 0 ? .5 : .32) * cierre + I.squeeze * .12, -.05, .85);
       T0[0] = dec(T0[0], op, kk); T0[1] = dec(T0[1], fl, kk);
       const q1 = Bn.thumb1, q2 = Bn.thumb2, q3 = Bn.thumb3;
-      if (q1) q1.quaternion.copy(D.lq.thumb1).multiply(_q2.setFromAxisAngle(D.thOp, T0[0])).multiply(_q3.setFromAxisAngle(D.thFx[0], T0[1] * .35));
-      if (q2) q2.quaternion.copy(D.lq.thumb2).multiply(_q2.setFromAxisAngle(D.thFx[1], T0[1]));
-      if (q3) q3.quaternion.copy(D.lq.thumb3).multiply(_q2.setFromAxisAngle(D.thFx[2], T0[1] * .9));
+      if (q1) q1.quaternion.copy(D.lq.thumb1).multiply(_q2.setFromAxisAngle(D.thOp, T0[0])).multiply(_q3.setFromAxisAngle(D.thFx[0], T0[1] * .4));
+      if (q2) q2.quaternion.copy(D.lq.thumb2).multiply(_q2.setFromAxisAngle(D.thFx[1], T0[1] * .9));
+      if (q3) q3.quaternion.copy(D.lq.thumb3).multiply(_q2.setFromAxisAngle(D.thFx[2], T0[1] * .8));
+      if (Bn.palm && D.cup) Bn.palm.quaternion.copy(D.lq.palm).multiply(_q2.setFromAxisAngle(D.cup, cierre * .14));
     }
     // índice del gatillo (finger32): apunta a la articulación y a la punta
     if (req.idx) {
