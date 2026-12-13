@@ -433,7 +433,8 @@
       if (d < o.r && dy < 4 && d < bd) { bd = d; best = o; }
     }
     if (S.hold && (S.hold.o.gone || S.hold.o !== best)) { S.hold = null; S.eLatch = false; }
-    if (best && !S.mount) {
+    var mnt = S.mount || (SM.CN && SM.CN.mounted);
+    if (best && !mnt) {
       S.ctx = best;
       if (best.hold) {
         var down = (typeof keys !== 'undefined' && keys.KeyE) || S.eDown || S.eLatch;
@@ -441,8 +442,8 @@
         if (down) { S.hold.t += dt; if (pr) pr.textContent = best.label + '… ' + Math.round(100 * Math.min(1, S.hold.t / best.hold)) + '%'; if (S.hold.t >= best.hold) { S.hold = null; S.eLatch = false; if (pr) pr.textContent = ''; runInt(best); } }
         else { S.hold.t = Math.max(0, S.hold.t - dt * 2); if (pr) pr.textContent = '[E] ' + best.label + ' (mantené)'; }
       } else if (pr) pr.textContent = '[E] ' + best.label;
-    } else if (pr && /^\[E\]|…\s*\d+%$/.test(pr.textContent) && !S.mount) pr.textContent = '';
-    useBtn(best && !S.mount ? best.label : (S.mount ? 'BAJAR' : null));
+    } else if (pr && /^\[E\]|…\s*\d+%$/.test(pr.textContent) && !mnt) pr.textContent = '';
+    useBtn(best && !mnt ? best.label : (mnt ? 'BAJAR' : null));
   }
   function runInt(o) { try { if (o.fn) o.fn(o); } catch (e) { console.warn('[SM.M] int', e); } if (o.once !== false) o.gone = true; }
   function docPick(k, x, z) { return addInt({ x: x, z: z, r: 2.8, label: 'Recoger: ' + SM.DOCS[k].t, doc: true, fn: function () { addDoc(k); }, ok: function () { return M.docs.indexOf(k) < 0; } }); }
@@ -570,6 +571,8 @@
     };
     DR.onAviso = function (d, txt, rumbo) { alerta(txt, 3600); if (d.tipo === 'gran' && !S.granAviso) { S.granAviso = true; } };
     DR.hookEngine(function () { return level === 23 && M.running; });
+    if (DR._smWired) return true; DR._smWired = true;
+    var _dh = DR.hit; DR.hit = function (d, dmg, src) { if (src === 'jugador' && level === 23) S.stats.aciertos++; return _dh.apply(this, arguments); };
     SM.on('dragon:abatido', function (e) { if (level !== 23 || !M.running) return; S.stats.dragones++; S.dragKills = (S.dragKills || 0) + 1; sub('¡Dragón abatido! ' + (e.tipo === 'gran' ? 'EL GRAN DRAGÓN CAE' : e.tipo === 'salvaje' ? '(salvaje)' : '(Dragón Celestial)'), 3.5); feed_('Dragones abatidos: ' + S.stats.dragones); });
     SM.on('dragon:jinete', function () { if (level === 23) feed_('Jinete abatido: el pacto se rompe'); });
     SM.on('dragon:ala', function (e) { if (level === 23) feed_('Ala ' + e.lado + ' del dragón destrozada'); });
@@ -1087,7 +1090,7 @@
     if (P.hp <= 0 && !S.dying) die();
   };
   M.skipPhase = function () { if (S.steps) { S.si = S.steps.length - 1; nextStep(); } else if (S.W) { S.W.done = true; S.sec_.fin = true; } else phaseDone(); };    /* QA */
-  M._S = function () { return S; }; M._U = function () { return U; }; M._PH = PH;
+  M._S = function () { return S; }; M._U = function () { return U; }; M._PH = PH; M._hurt = hurtU; M._spawnDragon = spawnDragon; M._place = place;
 
   /* ====================================================================================================
      ARRANQUE

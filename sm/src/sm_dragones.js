@@ -98,9 +98,9 @@
   function shadeC(c, k) { var r = ((c >> 16) & 255) * k, g = ((c >> 8) & 255) * k, b = (c & 255) * k; return (clamp(r, 0, 255) << 16) | (clamp(g, 0, 255) << 8) | clamp(b, 0, 255); }
 
   function bodyModel(tipo) {
-    var K = { celestial: { kind: 'asalto', a: 0x8a2c22, b: 0x241210, mem: 0x5a1c18, edge: 0xd8b040, sc: 1.0 },
-      salvaje: { kind: 'rastreo', a: 0x5a6258, b: 0x1c2018, mem: 0x3a3a34, edge: 0x8a8a70, sc: 1.1 },
-      gran: { kind: 'pesado', a: 0x2a1a1c, b: 0x7a1a18, mem: 0x4a1218, edge: 0xe8c050, sc: 1.55 } }[tipo];
+    var K = { celestial: { kind: 'asalto', a: 0x8a2c22, b: 0x241210, mem: 0x5a1c18, edge: 0xd8b040, sc: 1.45 },
+      salvaje: { kind: 'rastreo', a: 0x5a6258, b: 0x1c2018, mem: 0x3a3a34, edge: 0x8a8a70, sc: 1.5 },
+      gran: { kind: 'pesado', a: 0x2a1a1c, b: 0x7a1a18, mem: 0x4a1218, edge: 0xe8c050, sc: 2.4 } }[tipo];
     var D = null;
     try { if (typeof mkDraco10 === 'function') { D = mkDraco10(K.kind, K.a, K.b); if (D.g.parent) D.g.parent.remove(D.g); var sh = D.g.children[D.g.children.length - 1]; if (sh && sh.rotation && sh.material === (typeof shM !== 'undefined' ? shM : null)) sh.visible = false; } } catch (e) { D = null; }
     var root = new T3.Group(), inner = new T3.Group(); root.add(inner);
