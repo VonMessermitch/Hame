@@ -10,6 +10,7 @@ mostrar el crédito: el juego debe incluirlos en su pantalla de créditos.
 | `assets/models/weapons/veyrn_v98.glb` (fusil **Veyrn V98**) | «Low-Poly Lebel M1886» | **TastyTony** (https://sketchfab.com/TastyTony) | **CC-BY 4.0** (http://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/low-poly-lebel-m1886-0515c4d0454c430ab7f9a93f1671428c | Escala a 1307 mm, ejes del juego, esqueleto (cuerpo, cerrojo, percutor, elevador), texturas procedurales, anclas de boca/miras/expulsión. Bayoneta y cartuchos son procedurales. Script: `tools/armas/convertir_v98.py`. |
 | `assets/models/weapons/veyrn_vmg19.glb` (fusil ametrallador **V-MG 19 «Karsk»**) | «Low-Poly BAR 1918» | **TastyTony** (https://sketchfab.com/TastyTony) | **CC-BY 4.0** (http://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/low-poly-bar-1918-e63c69174f15414ba14aeed9f3219191 | Escala a 1214 mm, ejes del juego, cargador alargado un 30 % y curvado para 26 cartuchos, esqueleto (cerrojo, manija de carga, selector, cargador), texturas procedurales. Bípode procedural. Script: `tools/armas/convertir_vmg19.py`. |
 | `assets/models/weapons/sable_caballeria.glb` (sable de caballería y su vaina: primera persona, jugador, NPC con sable y tropas de UNIFORMES) | «Cavalry Saber - WW1 Sabre Sword» | **Janovich** (https://sketchfab.com/janovich3D) | **CC-BY 4.0** (http://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/cavalry-saber-ww1-sabre-sword-94ba67d2f393457e8ee9d2d1fb2d7178 | Ejes del juego (puño en el origen, hoja +Y), punta a 0,93 m, separado en sable y vaina alineados, texturas reducidas (512/256 px) y materiales Phong en el juego. Script: `tools/armas/convertir_sable_caballeria.py`. |
+| `assets/models/weapons/brazos_fp.glb` + `brazos_fp_mascara.png` (brazos y manos de primera persona, todos los rigs de VM32; skins por facción) | «First Person arms» | **DJMaesen** (https://sketchfab.com/bumstrum) | **CC-BY 4.0** (http://creativecommons.org/licenses/by/4.0/) (autor y licencia vienen en `asset.extras` del GLB subido) | https://sketchfab.com/3d-models/first-person-arms-e3c42c05b22944e5839deb8e003f0987 | Partido en brazo derecho e izquierdo (3620 triángulos y 19 huesos cada uno), metros y ejes del juego (adelante −Z), sin tangentes ni segunda UV, textura de color en gris neutro para teñirla por facción (manga/guante; la piel queda) más máscara de zonas, normal a 512 px JPEG, sin oclusión ni metal/rugosidad. Script: `tools/armas/convertir_brazos_fp.py`. Código: `src/armas/brazos_fp_glb.js`. |
 
 Texto de crédito sugerido para la pantalla de créditos del juego:
 
@@ -21,8 +22,9 @@ El archivo fuente sin modificar queda en `assets/models/weapons/fuente/eisenmark
 > Fusil Veyrn V98: basado en «Low-Poly Lebel M1886» de TastyTony (Sketchfab), CC BY 4.0, modificado.
 > Fusil ametrallador V-MG 19: basado en «Low-Poly BAR 1918» de TastyTony (Sketchfab), CC BY 4.0, modificado.
 > Sable de caballería: basado en «Cavalry Saber - WW1 Sabre Sword» de Janovich (Sketchfab), CC BY 4.0, modificado.
+> Brazos y manos de primera persona: basados en «First Person arms» de DJMaesen (Sketchfab), CC BY 4.0, modificado.
 
-Fuentes sin modificar en `assets/models/weapons/fuente/`: `veyrn_sturm_v22k_subfusil_fuente.glb`, `veyrn_v98_fusil_fuente.glb`, `veyrn_ametralladora_fuente.glb`, `sable_caballeria_fuente.glb`.
+Fuentes sin modificar en `assets/models/weapons/fuente/`: `veyrn_sturm_v22k_subfusil_fuente.glb`, `veyrn_v98_fusil_fuente.glb`, `veyrn_ametralladora_fuente.glb`, `sable_caballeria_fuente.glb`, `brazos_fp_fuente.glb`.
 
 ## Armas y vía férrea de V.GAI (`assets/models/gai/`)
 

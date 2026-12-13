@@ -43,6 +43,8 @@ ARMAS_VEYRN = ["src/armas/" + m for m in ("manos_fp.js", "nucleo_armas.js", "arm
 SAQUEO = ["src/armas/saqueo.js"]
 # sable de caballería (GLB): primera persona, jugador, NPC con sable y UNIFORMES; va al final de cada modo
 SABLE_CAB = ["src/armas/sable_caballeria.js"]
+# [brazos_fp_glb] brazos y manos de primera persona (GLB, skins por facción): va después de los rigs de VM32 y de las armas de cada modo
+BRAZOS_FP = ["src/armas/brazos_fp_glb.js"]
 
 # módulos v50 que ningún modo del juego final necesita (el editor es solo de PC y no va al APK)
 NO_EDITOR = [m for m in V50_ALL if m not in ("editor_v50.js",)]
@@ -184,7 +186,7 @@ def build_mode(mid, spec, base, ae_scripts, stats):
     tail = base[pos:]
     # el </body> final cierra el documento: los módulos del modo van antes
     out = []; nblk = sum(1 for x in head if x[0] == "s" and not any(d in x[1] for d in ['data-vgai-module="%s"' % dm for dm in spec["drop_vgai"]]))
-    nblk += len(spec["voices"]) + len(v50_for(mid)) + len(spec["extra"]) + len(SABLE_CAB) + (2 if spec.get("nagant") else 0)
+    nblk += len(spec["voices"]) + len(v50_for(mid)) + len(spec["extra"]) + len(SABLE_CAB) + len(BRAZOS_FP) + (2 if spec.get("nagant") else 0)
     k = 0; module_list = []
     def emit(code, hint, kind):
         nonlocal k
@@ -226,6 +228,7 @@ def build_mode(mid, spec, base, ae_scripts, stats):
         extra_html.append('<script src="js/nagant_data.js"></script><script src="js/nagant_glb.js"></script>\n')
     for rel in spec["extra"]: addmod(rel)
     for rel in SABLE_CAB: addmod(rel)
+    for rel in BRAZOS_FP: addmod(rel)   # [brazos_fp_glb]
     html = "".join(out) + tail
     i = html.rfind("</body>")
     if i < 0: raise SystemExit("sin </body> en la base")
