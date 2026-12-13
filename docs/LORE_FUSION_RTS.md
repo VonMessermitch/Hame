@@ -267,6 +267,8 @@ El canon dice que los modelos y lugares reales «quedan como **guía de diseño 
 
 ## 13. Decisiones abiertas (para el creador)
 
+> **Cerradas en el §16** las de los puntos 1, 2, 3 y 7 (parcial). Quedan abiertas 4, 5, 6, 8 y 9.
+
 1. **¿Se adoptan los nombres de las Coronas del RTS** (Aurelion, Durn-Khaz, Sylvarath, Nhar-Vey) como nombres de tradición de las del canon, con la equivalencia del §7? La más débil es Aurelion ↔ Pasos.
 2. **¿«Marca» o «Reich»?** El canon dice Marca. ¿Se acepta que el RTS use «Reich» solo como nombre del juego de estrategia y no del mundo?
 3. **¿Cómo se llama el jefe de Estado de Eisenmark?** El repo no lo fija. Propuesta: *Markgraf*.
@@ -338,6 +340,20 @@ Objetivo: que lo nuevo (Cuarta Corona = Nhar-Vey, Guerra del Velo, Círculo del 
 - Black Sky sigue siendo **sin aliados** y sin héroe central: el Círculo del Velo es trasfondo, no enemigo jugable.
 - Koruna IV conserva sus tres finales.
 - Las fechas del canon (1881, 1904, 1921, 1922) no se mueven.
+
+---
+
+## 16. Decisiones cerradas `[canon decidido]`
+
+Tema cerrado por el creador. Lo que sigue manda sobre cualquier `[propuesta]` anterior.
+
+1. **Las Cuatro Coronas: humanos contra bestias y ghârn, con la crónica humana.** Las Coronas son reinos de humanos (*Homo sapienselfwer*, §4). Los ghârn y las bestias son el «otro lado» que cuenta la crónica humana. Los ghârn siguen siendo pueblos (no corrompidos de origen) y quien los lea como enemigos lee la versión de los vencedores. Las guerras de las Minas (1600–1800 E. H.) son la **reconquista**: humanos recuperando cordilleras y tierras libres de bestias y de ghârn.
+2. **Nombres del RTS: se adaptan primero, se adoptan después.** Aurelion, Durn-Khaz, Sylvarath y Nhar-Vey pasan a ser **nombres de tradición** de las Coronas del canon, con la equivalencia del §7. Se retocan donde choquen con el canon (Aurelion ↔ Pasos es el punto débil) y recién ahí se promueven a canon en los demás documentos.
+3. **La ciudad del asedio de 1666: la mejor edición.** Se usa **Varn** (antecesora de Varnholt/Falkenbrück) con el mapa del nivel 18 como base, porque da muro, puerta, iglesia, ciudadela, foso y río ya construidos. Varnholt es la misma plaza en 1923, así que 1666 y el nivel 20 son dos asedios del mismo lugar.
+4. **Dragones: siempre son amenaza, y también hay aliados.** Hay un eje de bien y mal real en el mundo. Los dragones salvajes y los del Velo son una amenaza que el jugador debe contar siempre. Los **Santuarios** (humanos + dragones, con pacto) y los dragones de linaje (Drakhar, etc.) son **aliados**, nunca gratis: tienen pacto, precio y una cara de riesgo.
+5. **Eisenmark: «Reich» y «Marca» se fusionan.** *Marca de Eisenmark* queda como el nombre del territorio y de la nación. *Reich* queda como la forma de Estado y la palabra del título oficial (el Reich de la Marca), usada en el sentido de «imperio» de este mundo. Jefe de Estado: *Markgraf*. La capital propuesta es Kronstadt `[abierto]`.
+
+Siguen abiertos: control de Vardenia, lunas (epítetos), continentes, relaciones Eisenmark–Volskaya y si el Círculo del Velo hereda a las Manos Ocultas.
 
 ---
 
