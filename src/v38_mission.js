@@ -387,17 +387,20 @@ $('bap18').addEventListener('touchstart',e=>{support18();e.preventDefault()},{pa
 {const _au=allyUpdate;allyUpdate=function(dt){if(level===18){for(const a of allies)if(a.name)a.g.visible=false;if(officer)officer.g.visible=false;return}return _au(dt)}}
 {const _mu=medUpd;medUpd=function(dt){if(level===18){if(MED)MED.g.visible=false;return}return _mu(dt)}}
 {const _ai=aiTick20;aiTick20=function(dt){if(level===18)return;return _ai(dt)}}
+/* el mapa 18 también lo usan Black Sky / Auferstehung: ahí las reglas de la misión (armas permitidas, puntos de control, trabajos) no van.
+   Battlefield (CQ50) sí las usa: carga N18.arm con las armas de la clase. */
+function op18(){return !!(typeof BSM!=='undefined'&&BSM&&BSM.on)}
 {const _hp=hitP;hitP=function(d){if(level===18){if(L9.cine)return;VM13.hit=1;d*=DK18(.6,.85,1.1)}_hp(d)}}
 {const _k=kill;kill=function(e){if(level===18){N18.kills++;const g=N18.grp[e.t13];if(g)g.k++}return _k(e)}}
 {const _h=hurt;hurt=function(e,d,m,by){if(level===18&&e&&e.unaware){e.unaware=false;e.active=true;e.alert=.2;for(const q of enemies)if(q.unaware&&q.t13===e.t13&&Math.hypot(q.g.position.x-e.g.position.x,q.g.position.z-e.g.position.z)<40){q.unaware=false;q.active=true}}return _h(e,d,m,by)}}
 {const _b=boom;boom=function(pos){const r=_b.apply(this,arguments);if(level===18&&pos){try{if(N18.bk)for(const b of N18.bk)if(!b.done&&Math.hypot(pos.x-WG18(b.mg[0]),pos.z-b.mg[1])<3.2)bkDone18(b,'p');for(const v of vehs18())if(v.side==='veyrn'&&Math.hypot(v.g.position.x-pos.x,v.g.position.z-pos.z)<3.5)dmgV18(v,v.type==='tank'?220:320,'x')}catch(e){}}return r}}
 {const _o=orderLt;orderLt=function(){if(playing&&level===18){const lv=level;level=16;try{_o()}finally{level=lv}return}return _o()}}
 {const _m=mm27;mm27=function(dt){if(level===18){const lv=level,sq=L13.sq,ld=L13.loud;level=13;L13.sq=N18.sq;L13.loud=true;try{_m(dt)}finally{level=lv;L13.sq=sq;L13.loud=ld}return}return _m(dt)}}
-{const _sw=swap;swap=function(){if(level===18&&playing){if(L9.cine||VM13.seq||P.mg)return;const A=N18.arm||['rifle'];P.cur=A[(A.indexOf(P.cur)+1)%A.length];P.rel=0;P.reloading=null;VM13.lift=0;return}_sw()}}
-{const _fi=fire;fire=function(){if(level===18&&playing){if(L9.cine)return;if(P.mg)return _fi();const A=N18.arm||['rifle'];if(!A.includes(P.cur))P.cur=A[0];const n=bullets.length;_fi();if(bullets.length>n){VM13.k=1;VM13.sl=1;vmShell13()}return}return _fi()}}
-{const _in=interact;interact=function(){if(level===18&&playing&&!L9.cine){if(P.mg){toggleMG();return}if(N18.work){N18.work=null;return}const pp=P.g.position;for(const c of works18())if(Math.hypot(pp.x-c.x,pp.z-c.z)<c.r){N18.work=Object.assign({},c,{t:0,src:c});return}if(nearMG()){toggleMG();return}return}return _in()}}
-{const _tg=throwG;throwG=function(){if(level===18&&playing&&(L9.cine||P.mg))return;return _tg()}}
-{const _rp=respawnP;respawnP=function(){_rp();if(level!==18)return;P.pr=false;P.cover=null;N18.work=null;go18(N18.cpPh||0,true);say('Punto de control.',1.6)}}
+{const _sw=swap;swap=function(){if(level===18&&playing&&!op18()){if(L9.cine||VM13.seq||P.mg)return;const A=N18.arm||['rifle'];P.cur=A[(A.indexOf(P.cur)+1)%A.length];P.rel=0;P.reloading=null;VM13.lift=0;return}_sw()}}
+{const _fi=fire;fire=function(){if(level===18&&playing&&!op18()){if(L9.cine)return;if(P.mg)return _fi();const A=N18.arm||['rifle'];if(!A.includes(P.cur))P.cur=A[0];const n=bullets.length;_fi();if(bullets.length>n){VM13.k=1;VM13.sl=1;vmShell13()}return}return _fi()}}
+{const _in=interact;interact=function(){if(level===18&&playing&&!L9.cine&&!op18()){if(P.mg){toggleMG();return}if(N18.work){N18.work=null;return}const pp=P.g.position;for(const c of works18())if(Math.hypot(pp.x-c.x,pp.z-c.z)<c.r){N18.work=Object.assign({},c,{t:0,src:c});return}if(nearMG()){toggleMG();return}return}return _in()}}
+{const _tg=throwG;throwG=function(){if(level===18&&playing&&!op18()&&(L9.cine||P.mg))return;return _tg()}}
+{const _rp=respawnP;respawnP=function(){_rp();if(level!==18||op18())return;P.pr=false;P.cover=null;N18.work=null;go18(N18.cpPh||0,true);say('Punto de control.',1.6)}}
 {const _s=surf35;surf35=function(){if(level===18){const p=P.g.position,z=p.z,x=p.x-X18;if(p.y>.6)return z<-540?'wood':'snow';if(z<-541&&z>-819&&Math.abs(x)<172)return'stone';return'snow'}return _s()}}
 {const _l=lvl35;lvl35=function(){const r=_l.apply(this,arguments);if(level===18){for(const k of['snow','stone','wood'])for(let i=1;i<=3;i++){dec35('fs_'+k+i);dec35('ld_'+k)}dec35('at_gun')}return r}}
 if(typeof VM32!=='undefined'&&VM32.pal&&VM32.pal[17])VM32.pal[18]=Object.assign({},VM32.pal[17],{sl:0x5c6878});
