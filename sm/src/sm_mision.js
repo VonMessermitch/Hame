@@ -64,7 +64,16 @@
     /* tren y vía (visual) */
     var rl = PT('corredor'); box(2.4, 0.15, 340, 0x3a3a38, rl[0], 0, rl[1] + 40, false);
   }
+  var hiddenBase = null;
+  function hideEngine() {
+    if (hiddenBase) return; hiddenBase = [];
+    scene.children.slice().forEach(function (o) {
+      if (o.isLight || o === P.g || o === (typeof blob !== 'undefined' ? blob : null) || o === (typeof mLight !== 'undefined' ? mLight : null) || o === cam || o.userData && o.userData.sm) return;
+      if (o.visible) { o.visible = false; hiddenBase.push(o); }
+    });
+  }
   function worldInit() {
+    hideEngine();
     var w = SM.W;
     if (w && !w.ready && typeof w.build === 'function') { try { w.build(); } catch (e) { console.warn('[SM.W] build', e); } }
     if (!W()) { fallbackWorld(); } else { warn('mundoOK', 'SM.W detectado: uso el mundo real'); }
@@ -202,11 +211,14 @@
     if (!g) { g = new T3.Group(); var b = new T3.Mesh(new T3.BoxGeometry(0.6, 1.7, 0.4), new T3.MeshLambertMaterial({ color: q.coat })); b.position.y = 0.9; g.add(b); }
     return g;
   }
+  var TRK = { arg: { infanteria: 'linea9', fusilero: 'linea9', asalto: 'alpino', caballeria: 'cab', explorador: 'exp', zapador: 'zap', artillero: 'art', antidraco: 'draco', capellan: 'santeros', mg: 'arg:ametrallador', oficial: 'alpino', quiroga: 'quiroga' },
+    zh: { infanteria: 'ej7', fusilero: 'reg32', marino: 'mar', elite: 'qipao', caz: 'caz', asalto: 'caz', guardia: 'guardia', monje: 'monjes', oficial: 'of', mg: 'reg32', volkov: 'volkov' } };
+  function trKey(fac, rol) { if (rol === 'capellan' && fac === 'arg') return 'isabel'; return (TRK[fac] && TRK[fac][rol]) || rol; }
   function bodyFor(fac, rol, o) {
     var g = null, key = rol;
     if (SM.TR && typeof SM.TR.make === 'function') {
       try {
-        var rg = REG[rol] || {}; var r = SM.TR.make(rg.rol || rol, { fac: fac, bando: fac, side: fac, uni: o.uni || rg.uni, nombre: o.name, oficial: rol === 'oficial', mando: rol === 'oficial', escala: o.scale });
+        var r = SM.TR.make(trKey(fac, rol), { fac: fac, nombre: o.name, escala: o.scale });
         g = r && (r.g || (r.isObject3D ? r : null)); if (g && g.parent) g.parent.remove(g);
       } catch (e) { warn('trmk', 'SM.TR.make falló (' + e.message + '): uso el respaldo con mkSoldier'); g = null; }
     } else warn('tr0', 'SM.TR no existe: soldados de respaldo con mkSoldier');
