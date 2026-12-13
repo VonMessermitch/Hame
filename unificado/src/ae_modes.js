@@ -28,6 +28,7 @@
   M.register({ id: 'xxi', nombre: 'Las Dos Lunas', pagina: 'xxi.html', misiones: ['21'], descripcion: 'Nivel 21, Varesk.' });
   M.register({ id: 'c211', nombre: 'Capítulo 21/1 · Varesk sitiada', pagina: 'c211.html', misiones: ['21.1'], descripcion: 'Varesk con ciudad viva.' });
   M.register({ id: 'koruna', nombre: 'Koruna IV', pagina: 'koruna.html', misiones: ['22'], descripcion: 'Nivel 22, el Reino de Orun.' });
+  M.register({ id: 'sarmiento', nombre: 'El Último Bastión de Sarmiento', pagina: 'sarmiento.html', misiones: ['23'], descripcion: 'Nivel 23, misión especial de 1899: la Gran Muralla de Sarmiento.' });
   M.register({ id: 'battlefield', nombre: 'Battlefield · Conquista', pagina: 'battlefield.html', misiones: ['bf'], descripcion: 'Conquista con bots sobre los mapas 17 y 18.' });
   M.register({ id: 'blacksky', nombre: 'Operation Black Sky', pagina: 'blacksky.html', misiones: ['bs'], descripcion: 'Battle royale sobre Varesk.' });
   /* Black Auferstehung comparte página (y motor) con Black Sky: mismos módulos, otra configuración de partida */

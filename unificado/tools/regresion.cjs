@@ -11,7 +11,7 @@ try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = requ
 const A = process.argv.slice(2), arg = (n, d) => { const i = A.indexOf('--' + n); return i >= 0 ? A[i + 1] : d; };
 const URL = arg('url', 'http://127.0.0.1:8765');
 const DATA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'briefings.json'), 'utf8'));
-const PAGES = { campana: 'campana.html', xxi: 'xxi.html', c211: 'c211.html', koruna: 'koruna.html', battlefield: 'battlefield.html', blacksky: 'blacksky.html', auferstehung: 'blacksky.html' };
+const PAGES = { campana: 'campana.html', xxi: 'xxi.html', c211: 'c211.html', koruna: 'koruna.html', sarmiento: 'sarmiento.html', battlefield: 'battlefield.html', blacksky: 'blacksky.html', auferstehung: 'blacksky.html' };
 const ids = (arg('ids', '') ? arg('ids').split(',') : Object.keys(DATA.misiones));
 const shotDir = arg('shots', ''), shotIds = (arg('shot-ids', '') || '').split(',').filter(Boolean);
 const PLAY_MS = +arg('play', 4000), LOAD_MS = +arg('load', 240000);

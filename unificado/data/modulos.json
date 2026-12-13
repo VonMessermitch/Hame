@@ -4,6 +4,7 @@
   "xxi":         { "quitar_v50": ["conquista_v50.js", "cq_zapador_v50.js", "bfhud_v50.js", "menu_bf_v50.js"] },
   "c211":        { "quitar_v50": ["conquista_v50.js", "cq_zapador_v50.js", "bfhud_v50.js", "menu_bf_v50.js"] },
   "koruna":      { "quitar_v50": ["conquista_v50.js", "cq_zapador_v50.js", "bfhud_v50.js", "menu_bf_v50.js", "veyrn_v50.js"] },
+  "sarmiento":   { "quitar_v50": ["conquista_v50.js", "cq_zapador_v50.js", "bfhud_v50.js", "menu_bf_v50.js", "veyrn_v50.js"] },
   "battlefield": { "quitar_v50": [] },
   "blacksky":    { "quitar_v50": ["conquista_v50.js", "cq_zapador_v50.js", "bfhud_v50.js", "menu_bf_v50.js"] }
 }

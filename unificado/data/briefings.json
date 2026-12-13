@@ -98,6 +98,16 @@
       "misiones": [
         "22"
       ]
+    },
+    {
+      "id": "E",
+      "numero": "✠",
+      "titulo": "Misiones especiales",
+      "subtitulo": "Batallas que estudia el Estado Mayor de 1922",
+      "resumen": "Antes de la Guerra Continental hubo batallas que cambiaron la doctrina. Esta es la primera guerra de fortalezas contra dragones.",
+      "misiones": [
+        "23"
+      ]
     }
   ],
   "operaciones": [
@@ -660,6 +670,26 @@
         "En las primeras fases tu placa queda en el suelo y el zepelín te vuelve a soltar; las radios acortan la espera. Desde la fase IV no hay vuelta. El ruido y el ámbar lunar atraen a los engendros."
       ],
       "armasVeyrn": true
+    },
+    "23": {
+      "modo": "sarmiento",
+      "nivel": 23,
+      "titulo": "XXIII · El Último Bastión de Sarmiento",
+      "acto": "E",
+      "corto": "Sarmiento 1899",
+      "fecha": "Invierno de 1899 E. H.",
+      "lugar": "Gran Muralla de Sarmiento · Península de Valdés · Teatro Austral de Limachiclayo",
+      "faccion": "Cuerpo Alpino de San Miguel · Argentum, contra la Operación Dragón del Mar Oriental de Zheng-Hua",
+      "mapa": {
+        "x": 300,
+        "y": 1270
+      },
+      "voz": "informe",
+      "texto": [
+        "MISIÓN ESPECIAL. Invierno de 1899. Zheng-Hua desembarca en la península de Valdés para tomar las galerías de las Cuatro Coronas que guarda la Gran Muralla de Sarmiento: piedra, acero y aether contra la marea oriental.",
+        "Seis fases: la muralla, la batería de San Jorge, los Fuertes de Acero, el Reino Subterráneo, el cañón San Martín y el último corredor.",
+        "Aquí, en el fin del mundo, se decide el destino de Aethrion. «Honor, Fe y Victoria.»"
+      ]
     }
   },
   "_cierre": "Las memorias de Okrim: lo escrito es lo que un veterano alcanza a decir; el resto lo corrige el velo.",

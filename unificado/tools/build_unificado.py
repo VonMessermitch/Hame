@@ -10,6 +10,7 @@ Qué hace
   3. Saca las voces de base64 a mp3 sueltos (dist/voz/*.mp3) y deja en el JS un mapa id -> URL (VOZ40.files) y duraciones.
   4. Copia index.html (launcher), data/, assets/ (audio procesado, catálogo, modelos, mapas) y escribe build_info.json.
 
+Modos: campana, xxi, c211, koruna, sarmiento, battlefield, blacksky.
 Uso: python3 unificado/tools/build_unificado.py [--no-chain] [--only modo,modo]"""
 import base64, hashlib, importlib.util, json, os, re, shutil, subprocess, sys, time
 from pathlib import Path
@@ -29,6 +30,7 @@ def load(path, name):
 b50 = load(ROOT / "v50" / "tools" / "build_v50.py", "b50")
 V50_ALL = list(b50.MODULES)
 _bkd = load(ROOT / "kd" / "tools" / "build_kd.py", "bkd"); _bkd.gen_data(); KD_MODS = _bkd.MODS
+_bsm = load(ROOT / "sm" / "tools" / "build_sm.py", "bsm"); SM_ALL = _bsm.ALL   # «El Último Bastión de Sarmiento» (nivel 23)
 BS_MODS = ["bs_auth.js", "bs_loot.js", "bs_bots.js", "bs_zep.js", "bs_fractura.js", "bs_map18.js", "bs_aufer.js", "bs_extract.js", "bs_match.js"]
 C211_MODS = ["c211_datos.js", "c211_ciudad.js", "c211_vida.js", "c211_sonido.js", "c211_fase2.js", "c211_flora.js"]
 XXI_MOD = "vGAI/src/varesk_two_moons_vgai.js"
@@ -54,6 +56,7 @@ MODES = {
     "xxi":         dict(title="Aethrion 1922 · Las Dos Lunas", drop_vgai=[], voices=["v52/data/voces_x21_v52.js"], extra=["v52/src/x21_ia_v52.js", "v52/src/x21_cielo_v52.js"] + ARMAS_VEYRN),
     "c211":        dict(title="Aethrion 1922 · Capítulo 21/1 · Varesk sitiada", drop_vgai=[], voices=["v52/data/voces_x21_v52.js"], extra=["v52/src/x21_ia_v52.js", "v52/src/x21_cielo_v52.js"] + ["c211/src/" + m for m in C211_MODS] + ARMAS_VEYRN, nagant=True),
     "koruna":      dict(title="Aethrion 1922 · Koruna IV", drop_vgai=[XXI_MOD, FLV21], voices=[], extra=["kd/src/" + m for m in KD_MODS]),
+    "sarmiento":   dict(title="Aethrion · El Último Bastión de Sarmiento (1899)", drop_vgai=[XXI_MOD, FLV21], voices=[], extra=list(SM_ALL)),
     "battlefield": dict(title="Aethrion 1922 · Battlefield", drop_vgai=[XXI_MOD, FLV21], voices=["v50/data/voces_eis_v50.js", "v50/data/voces_eis_extra_v50.js"], extra=list(ARMAS_VEYRN) + GAI),
     "blacksky":    dict(title="Aethrion 1922 · Operation Black Sky", drop_vgai=[], voices=["v52/data/voces_x21_v52.js"], extra=["v52/src/x21_ia_v52.js", "v52/src/x21_cielo_v52.js"] + ["bs/src/" + m for m in BS_MODS] + ARMAS_VEYRN + GAI),
 }
