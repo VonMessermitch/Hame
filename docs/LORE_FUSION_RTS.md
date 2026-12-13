@@ -28,6 +28,7 @@ Fuentes del canon: `docs/AETHRION_BESTIARIO_BIBLIA_MILITAR.md`, `docs/LORE_ESCRI
 | 9 naciones y bloques | **Casi coincide.** Diferencias menores (§8). |
 | «Reich», «Kaiser», «Berlín», «Reichstag» | **Choque.** Canon: Marca de Eisenmark, sin «Imperial» (§12). |
 | Facciones jugables del RTS | **Se conservan como apéndice de referencia** (§10). |
+| Enlace con Koruna IV y Black Sky | **Propuesta en §15.** |
 | Campaña y mapas del RTS | **Se conservan**, con nombres reales a sustituir en el mundo (§11–§12). |
 
 ---
@@ -284,6 +285,59 @@ Del repaso del RTS (carpeta `DOCUMENTATION/` de ese proyecto), a corregir **all�
 - `LORE_ARGENTUM_AETHRION.md`, `AETHRION_FACTION_MILITARY_BIBLE.md` y `AETHRION_WEAPONS_AND_AMMUNITION_BIBLE.md` todavía describen a Argentum como «en pre-integración» con 1 doctrina, 1 comandante y 1 arma. El código ya tiene 2 doctrinas, 3 comandantes, 7 edificios + 5 fortificaciones, 13 unidades, 10 tecnologías y 12 armas.
 - `AETHRION_FACTION_MILITARY_BIBLE.md` dice «3 facciones jugables completas»; ya son **4** (Vardenia sigue sin selector).
 - En `weapons_bible.js`, algunas fichas de Eisenmark conservan `unitIds` viejos (`eisen_schuetzen`, `eisen_sappeure`, `eisen_jaeger`, `reichsgarde`, `flammpionier`); el roster real usa `linieninfanterie`, `pioniergruppe`, `jaegergruppe` y `flammenwerfergruppe`.
+
+---
+
+## 15. Enlace con Koruna IV y Black Sky `[propuesta]`
+
+Objetivo: que lo nuevo (Cuarta Corona = Nhar-Vey, Guerra del Velo, Círculo del Velo, Falkenhayn, Nhar-Zul, Plaga Ámbar) explique lo que ya está escrito, **sin cambiar ni una línea de ese canon**. Todo es lectura nueva de hechos existentes.
+
+### 15.1 Hilo único
+
+| Eslabón | Qué dice el canon hoy | Lectura enlazada |
+|---|---|---|
+| **Cuarta Corona** | «Está escrita antes de ser fundada»; su símbolo aparece en la red de máquinas; «no cayó, esperó»; Koruna IV termina con «la cuarta corona… ha regresado». | Es **Nhar-Vey**: intentó someter al Aether y desató la **primera Guerra del Velo**. La red de máquinas es su obra, anterior a Orun. |
+| **Corazón de Orun** (Campana Silenciosa) | Máquina de Aether que sigue la resonancia 2:1 de Auralis y Veyra; mantiene dormidos a los guardianes; mover o tocar el Corazón «despierta» la ciudad. | Orun **construyó sobre** la red de la Cuarta y usó el Corazón como **regulador**: lo que Nhar-Vey quiso dominar, Orun lo mantuvo en silencio. Por eso «la Campana no suena». |
+| **Final C de Koruna IV** | Escapan sin el Corazón y «la red de Orun se activa bajo toda la cordillera». | La red despierta. Es la misma **instalación primordial** que el RTS sitúa en 1919–1920 bajo las Cordilleras Centrales. |
+| **Koruna II (1904) y III (1921)** | Expedición perdida; desaparece la patrulla de la Guardia de los Pasos. | Dos avisos de que la red ya se movía. **La III coincide con la salida pública del Círculo del Velo** (1921): `[abierto]` si fue casualidad o consecuencia. |
+| **Círculo del Velo / Falkenhayn** | (RTS) busca despertar a **Nhar-Zul**; sedes en Tebas, Karsk y Cordilleras Centrales. | Quiere **reactivar lo que Nhar-Vey dejó**. Los Remanentes, Durmientes y el Mariscal de Orun son lo que queda del intento de **contenerlo**: por eso responden a la vibración. |
+| **Fractura de Varesk** | Se abre al ponerse la luna Ámbar; grieta que escupe ceniza violeta, corrompe a hombres y criaturas; deja **ámbar lunar**. | Es una **grieta del Velo**: la red despierta, la conjunción Auralis–Veyra (2:1) la abre. Varesk es el **primer lugar poblado** donde se ve a plena escala. |
+| **Engendros** | Rastreros, brutos y orcos corrompidos; nacen en el borde y crecen cuanto más se cierra. | Son lo que provoca la **Plaga Ámbar**: ghârn (y algún humano) enfermos de aetherita lunar, no una especie. |
+| **Ámbar lunar** | Fragmentos caídos de la Fractura; material de las armas Reliquia. | **Aetherita** cristalizada por la conjunción de la luna Ámbar (Veyra). Brilla, atrae engendros y altera lo vivo. |
+
+### 15.2 Orden de los hechos propuesto
+1. Antigüedad: Nhar-Vey intenta dominar el Aether; Primera Guerra del Velo. Orun y las otras Coronas lo contienen.
+2. ~600 E. H.: caen las Coronas, evacuación de Kor-Draun, el Corazón queda de regulador.
+3. 1881: Pacto de la Campana Silenciosa (Praga y Zheng-Hua). 1904: Koruna II.
+4. 1919–1920: se descubre la instalación primordial. 1921: Koruna III y salida pública del Círculo del Velo.
+5. **1922, Koruna IV** (Praga). Según el final, la red despierta o no.
+6. **1922, Varesk**: la Fractura se abre bajo la luna Ámbar. `[abierto]` si ocurre **después** de Koruna IV (lo más coherente con el final C) o en paralelo.
+7. 1923 en adelante: Hrafnheim y Antárion, señales sincronizadas con la red (RTS 1925–1928).
+
+**Regla para no romper nada:** Black Sky no depende del final que elija el jugador en Koruna IV. La Fractura es un hecho aunque la red de Orun «no» se haya activado: en los finales A y B se lee como **réplica** de una activación anterior que ya estaba en marcha por la instalación de 1919.
+
+### 15.3 Gancho concreto en cada modo
+
+**Koruna IV**
+- Las inscripciones de la cámara del Corazón nombran, sin explicarlo, a la **corona anterior** («la que no tuvo nombre»). El RTS aporta su nombre solo fuera del mundo: *Nhar-Vey*.
+- El Mariscal sin Rostro y los Durmientes son **guardias del regulador**, no soldados de un reino cualquiera.
+- El símbolo anterior a las Coronas es el de **Nhar-Vey**.
+
+**Black Sky y Black Auferstehung**
+- La **radio con estática** y la **ceniza violeta** son la señal de la red despertando.
+- El **ámbar lunar** que se recoge es aetherita lunar (misma materia de las Reliquias).
+- Un **cuaderno o nota** recogible puede mencionar al **Círculo del Velo** como quien «pagó» los transportes mercenarios, sin dar nombres (`[abierto]`). Falkenhayn nunca aparece en pantalla en Black Sky.
+- Los **jefes custodios** (Coraza, Bruto Mayor) no cambian: son desertores y engendros de la Fractura.
+- La **Plaga Ámbar** da nombre a la enfermedad de los engendros; el parte de bajas de Black Sky puede decir «brote».
+
+**Campaña y 21/1**
+- El Capítulo 21/1 puede insinuar en el parte de radio que «Praga perdió contacto con la expedición» (Koruna IV) y que los observatorios notan la conjunción.
+
+### 15.4 Qué NO cambia
+- Los ghârn y los kirrik siguen siendo pueblos; los engendros son la excepción.
+- Black Sky sigue siendo **sin aliados** y sin héroe central: el Círculo del Velo es trasfondo, no enemigo jugable.
+- Koruna IV conserva sus tres finales.
+- Las fechas del canon (1881, 1904, 1921, 1922) no se mueven.
 
 ---
 
