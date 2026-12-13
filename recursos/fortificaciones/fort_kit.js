@@ -273,7 +273,7 @@
   BP.wedge = function (key, x, y, z, w, h, d, col, o) {
     o = o || {}; this.put(key, GEO.wedge(), x, y, z, w, h, d, 0, o.ry, 0, col, o);
     if (o.c !== 0) {
-      var n = max(2, min(14, Math.ceil(h / (o.step ? 0.35 : 0.9)))), ry = o.ry || 0, ca = cos(ry), sa = sin(ry);
+      var n = max(2, min(14, Math.ceil(h / (o.step ? 0.35 : 1.5)))), ry = o.ry || 0, ca = cos(ry), sa = sin(ry);
       for (var i = 0; i < n; i++) {
         var zc = -d / 2 + d * (i + 0.5) / n, top = y - h / 2 + h * (1 - (i + 0.5) / n);
         this.cb(x + zc * sa, z + zc * ca, w, d / n, top, y - h / 2, { ry: ry, step: o.step, tag: o.tag, piso: o.step });
@@ -445,10 +445,10 @@
   /* ---- sacos terreros: línea de sacos con núcleo (colisión = caja) ---- */
   function sackLine(B, x0, z0, x1, z1, courses, o) {
     o = o || {}; var dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz), a = Math.atan2(-dz, dx), d = B.D, ch = 0.4, th = o.th || 0.9, hh = courses * ch, ux = dx / L, uz = dz / L, nx = -uz, nz = ux;
-    B.put('sack', GEO.box(), (x0 + x1) / 2, hh / 2 + (o.y || 0), (z0 + z1) / 2, L, hh, th * (d === 0 ? 1 : 0.45), 0, a, 0, 0xb8a272, { tile: 1.4, ao: 0.3, jit: 0.16 });
+    B.put('sack', GEO.box(), (x0 + x1) / 2, hh / 2 + (o.y || 0), (z0 + z1) / 2, L, hh, th * (d < 2 ? 1 : 0.45), 0, a, 0, 0xb8a272, { tile: 1.4, ao: 0.3, jit: 0.16 });
     B.cb((x0 + x1) / 2, (z0 + z1) / 2, L, th, hh + (o.y || 0), o.y || 0, { ry: a, tag: o.tag });
-    if (d > 0) {
-      var len = d === 1 ? 0.9 : 0.66, cnt = Math.max(1, Math.round(L / len)), g = GEO.sph(d === 1 ? 5 : 7), cc;
+    if (d > 1) {
+      var len = 0.8, cnt = Math.max(1, Math.round(L / len)), g = GEO.sph(d === 1 ? 5 : 7), cc;
       for (cc = 0; cc < courses; cc++) for (var i = 0; i < cnt; i++) for (var side = -1; side <= 1; side += 2) {
         var t = (i + 0.5 + (cc % 2) * 0.5) / cnt; if (t > 1) continue; var px = x0 + dx * t + nx * side * th * 0.3, pz = z0 + dz * t + nz * side * th * 0.3;
         B.inst('sack', g, px, (o.y || 0) + ch * (cc + 0.5), pz, len * 1.0, ch * 0.95, th * 0.55, 0, a + (B.r() - 0.5) * 0.15, (B.r() - 0.5) * 0.12, 0xb8a272);
@@ -542,7 +542,7 @@
   /* ---- cúpula giratoria ---- */
   function cupulaP(B, o) {
     o = o || {}; var r = o.r || 2.6, nm = o.nombre || 'cupula', nc = o.canones || o['cañones'] || 1, K = o.kh || 1, rb = o.calibre || 0.11, L = o.largo || 4.6, d = B.D, y0 = o.y0 || 0, hueca = !!o.hueca, sp = o.sep || (rb * 3.4 + 0.1);
-    var colSh = o.col || 0x555a5f;
+    var colSh = o.col || 0x6a7076;
     /* barbeta fija (anillo de rodadura) */
     B.cyl('steel', 0, y0 + 0.3, 0, r * 1.1, 0.6, 0x45494e, { c: 0, seg: SEG(10, 14, 18) });
     if (hueca) B.ring(0, 0, r * 1.05, 0.5, y0 + 0.6 + 1.9 * K, y0, SEG(12, 16, 20), { }); else B.cc(0, 0, r * 1.02, y0 + 0.6 + 1.9 * K, y0, { pared: true });
@@ -624,7 +624,7 @@
       dib('bandera', B, { x: hw - 1.0, y: R, z: hd - 1.0, h: 9, tipo: 'arg', w: 3.4 }); dib('bandera', B, { x: -hw + 1.0, y: R, z: hd - 1.0, h: 9, tipo: 'cruz', w: 3.0 });
       B.tube('steel', [[0, R + 3.3, 0], [0, R + 8, 0]], 0.05, 0x9a9ea2, { rad: 4 }); B.box('steel', 0, R + 7.2, 0, 2.2, 0.06, 0.06, 0x9a9ea2, { c: 0 });
     } else if (v === 'art') {
-      cupulaP(B, { r: 3.1, y0: R, nombre: nm, canones: 1, calibre: 0.13, largo: 5.6, col: 0x4e5358, aether: false });
+      cupulaP(B, { r: 3.1, y0: R, nombre: nm, canones: 1, calibre: 0.13, largo: 5.6, col: 0x68707a, aether: false });
       B.box('wood', -hw + 1.8, R + 0.4, hd - 1.8, 1.0, 0.8, 1.0, C.madera, { tile: 1.5, piso: true }); B.box('steel', hw - 1.8, R + 0.45, hd - 1.8, 1.0, 0.9, 1.4, C.acero2, { tile: 1.5, piso: true });
     } else if (v === 'aa') {
       cupulaP(B, { r: 3.1, y0: R, nombre: nm, canones: 4, calibre: 0.075, largo: 3.9, sep: 0.34, col: 0x4c5156 });
@@ -676,7 +676,7 @@
       /* pararrayos con chispa */
       for (i = -1; i <= 1; i += 2) { B.cyl('steel', i * 9.5, y + 3.5, -2, 0.08, 7, 0x6a6e72, { c: 0, seg: 5 }); B.sph('aether', i * 9.5, y + 7.1, -2, 0.22, C.aether, { c: 0, ao: 0 }); }
     }
-    cupulaP(B, { r: 7.2, y0: y, kh: 3.2, nombre: nm, canones: 2, calibre: 0.55, largo: 21, sep: 2.5, col: 0x4e5358, aether: true, hueca: !!o.hueca });
+    cupulaP(B, { r: 7.2, y0: y, kh: 3.2, nombre: nm, canones: 2, calibre: 0.55, largo: 21, sep: 2.5, col: 0x6a7076, aether: true, hueca: !!o.hueca });
     return { y: y };
   }, { base: true });
 
@@ -685,7 +685,7 @@
     var L = o.L || 40, h = o.h || 9, th = o.th || 6, d = B.D, col = o.col || 0x85837d, i, hz = th / 2;
     B.box('conc', L / 2, h / 2, 0, L, h, th, col, { tile: 5, piso: true });
     B.wedge('conc', L / 2, 1.2, -hz - 0.8, L, 2.4, 1.6, 0x7a7872, { ry: PI });
-    var asp = []; for (i = 3; i < L - 2; i += 6) asp.push([i, i + 0.5, h + 0.5, h + 0.95]);
+    var asp = []; for (i = 3; i < L - 2; i += 9) asp.push([i, i + 0.5, h + 0.5, h + 0.95]);
     B.pared(0, -hz + 0.3, L, -hz + 0.3, h, h + 1.3, 0.6, 'conc', 0x8e8c86, asp, { c: 1 });
     B.baranda(0, hz - 0.15, L, hz - 0.15, h, 1.1, undefined, { c: 1 });
     for (i = 7; i < L - 3; i += 14) { B.box('conc', i, (h - 0.3) / 2, hz + 1.3, 1.8, h - 0.3, 2.6, 0x7e7c76, { tile: 4, pared: true }); B.wedge('conc', i, 2.0, hz + 3.3, 1.8, 4, 1.4, 0x7a7872, { ry: 0 }); B.box('steel', i, h - 0.2, hz + 1.3, 2.0, 0.2, 2.8, 0x46494e, { c: 0 }); }
@@ -701,7 +701,7 @@
     if (o.piquetes !== false) for (i = 0; i <= L / 2.4; i++) { var px = min(L, i * 2.4); B.cyl('steel', px, hh * 0.7, 0, 0.03, hh * 1.4, 0x3a3c40, { c: 0, seg: 5 }); if (d > 0) { B.box('steel', px, hh * 1.05, 0, 0.04, hh * 0.9, 0.04, 0x3a3c40, { c: 0, rx: 0.7 }); B.box('steel', px, hh * 1.05, 0, 0.04, hh * 0.9, 0.04, 0x3a3c40, { c: 0, rx: -0.7 }); } }
     var rows = filas === 1 ? [[0, hh * 0.5]] : [[-0.4, hh * 0.45], [0.4, hh * 0.45], [0, hh * 1.05]];
     if (d === 0) rows.forEach(function (r) { B.put('wire', GEO.quad(), L / 2, r[1], r[0], L, hh * 0.9, 1, 0, 0, 0, 0x9a9a98, { jit: 0, ao: 0, tile: 1 }); B.put('wire', GEO.quad(), L / 2, r[1], r[0], L, hh * 0.9, 1, 0, 0, 0, 0x9a9a98, { jit: 0, ao: 0, tile: 1, rx: 0 }); });
-    else { var g = GEO.torus(0.5, d === 1 ? 0.02 : 0.014, d === 1 ? 3 : 4, d === 1 ? 9 : 14), sp = d === 1 ? 0.6 : 0.34; rows.forEach(function (r) { for (var x = 0.2; x < L; x += sp) B.inst('steel', g, x, r[1], r[0], hh * 0.95, hh * 0.95, hh * 0.95, 0, PI / 2 + (B.r() - 0.5) * 0.25, (B.r() - 0.5) * 0.2, 0x8c8c8a); }); }
+    else { var g = GEO.torus(0.5, d === 1 ? 0.02 : 0.014, 3, d === 1 ? 8 : 10), sp = d === 1 ? 1.8 : 0.7; rows.forEach(function (r) { for (var x = 0.2; x < L; x += sp) B.inst('steel', g, x, r[1], r[0], hh * 0.95, hh * 0.95, hh * 0.95, 0, PI / 2 + (B.r() - 0.5) * 0.25, (B.r() - 0.5) * 0.2, 0x8c8c8a); }); }
     if (o.c !== 0) B.cb(L / 2, 0, L, filas === 1 ? 0.8 : 1.5, hh * 1.2, 0, {});
   }, { L: 12, filas: 2 });
 
