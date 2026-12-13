@@ -129,7 +129,10 @@
       fase: (contador * 2.11) % 6.283,
       amp: 0
     };
-    u.esq42 = rig;
+    /* no enumerable: Object3D.copy/clone copia userData con JSON.stringify y
+       rig.g apunta al propio grupo (ciclo -> «Maximum call stack size» al clonar
+       vehículos con tripulación, p. ej. el obús y el tractor del nivel 18). */
+    Object.defineProperty(u, 'esq42', { value: rig, writable: true, configurable: true, enumerable: false });
     registro.esqueletos++;
     return rig;
   }
