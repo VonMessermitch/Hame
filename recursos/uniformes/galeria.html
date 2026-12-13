@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uniformes de Aethrion · galería</title>
+<style>
+  :root { --bg: #14161a; --tx: #e8e2d0; --mu: #9a9484; --ac: #d0a040; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--tx); font: 14px/1.4 Georgia, serif; overflow: hidden; }
+  #ui { position: absolute; left: 0; top: 0; right: 0; padding: 10px 14px; background: linear-gradient(#14161ae0, #14161a00); pointer-events: none; }
+  #ui h1 { margin: 0; font-size: 18px; color: var(--ac); letter-spacing: .04em; }
+  #ui p { margin: 2px 0 0; color: var(--mu); font-size: 12px; }
+  #ficha { position: absolute; left: 12px; bottom: 12px; max-width: 560px; padding: 10px 12px; background: #000a; border-left: 3px solid var(--ac); font-size: 13px; }
+  #ficha b { color: var(--ac); }
+  #bar { position: absolute; right: 12px; top: 12px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: 60%; }
+  #bar button { background: #2a2c30; color: var(--tx); border: 1px solid #444; padding: 4px 8px; font: inherit; font-size: 12px; cursor: pointer; }
+  #bar button.on { border-color: var(--ac); color: var(--ac); }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<div id="ui"><h1>Uniformes de Aethrion</h1><p>recursos/uniformes/uniformes_aethrion.js · arrastrá para girar · rueda para acercar · tocá un soldado para su ficha · ?id=arg_antidraco&amp;D=2 para ver uno solo</p></div>
+<div id="bar"></div>
+<div id="ficha"></div>
+<script src="../../vendor/three.r128.min.js"></script>
+<script src="uniformes_aethrion.js"></script>
+<script>
+/* Galería suelta: usa el esqueleto propio de UNIFORMES (mismos pivotes que mkSoldier). Para ver los soldados dentro del motor,
+   construí el nivel con `python3 sm/tools/build_sm.py` y llamá UNIFORMES.crear(id) con mkSoldier presente (usa el del motor). */
+(function () {
+  var T = THREE, W = innerWidth, H = innerHeight, QS = new URLSearchParams(location.search);
+  var R = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(Math.min(2, devicePixelRatio)); R.setSize(W, H); document.body.appendChild(R.domElement);
+  var S = new T.Scene(); S.background = new T.Color(0x2a3038); S.fog = new T.Fog(0x2a3038, 60, 160);
+  var C = new T.PerspectiveCamera(40, W / H, 0.1, 400); UNIFORMES.camera = C;
+  S.add(new T.HemisphereLight(0xc8d4e0, 0x3a3428, 0.85));
+  var sun = new T.DirectionalLight(0xffe8c0, 0.8); sun.position.set(20, 40, 30); S.add(sun);
+  var gnd = new T.Mesh(new T.CircleGeometry(120, 48), new T.MeshLambertMaterial({ color: 0x4a4e48 })); gnd.rotation.x = -Math.PI / 2; S.add(gnd);
+  var group = new T.Group(), pick = []; S.add(group);
+  var D = +(QS.get('D') || 2), POSE = QS.get('pose') || 'idle', FAC = QS.get('fac') || '', ONLY = QS.get('id') || '', SOLO = QS.get('personajes') ? 1 : 0, SEED = +(QS.get('seed') || 7), NIEVE = QS.get('nieve') === '1' ? true : QS.get('nieve') === '0' ? false : undefined;
+  var sold = [], flags = [], t0 = 0;
+  UNIFORMES.config.detail = D;
+
+  function poseIt(g, k, t) {
+    var u = g.userData, p = u.pose || POSE;
+    var set = function (a, b, c, d, e, f, h) { u.aR.rotation.x = a; u.aL.rotation.x = b; u.eR.rotation.x = c; u.eL.rotation.x = d; u.aL.rotation.y = f || 0; u.aR.rotation.y = h || 0; };
+    u.l1.rotation.x = u.l2.rotation.x = u.k1.rotation.x = u.k2.rotation.x = 0; u.b.rotation.x = 0; u.hd.rotation.y = 0;
+    if (p === 'aim') set(-1.45, -1.35, -.15, -.2, 0, -.55, 0);
+    else if (p === 'marcha') { var s = Math.sin(t * 5); u.l1.rotation.x = s * .55; u.l2.rotation.x = -s * .55; u.k1.rotation.x = Math.max(0, -s) * .7; u.k2.rotation.x = Math.max(0, s) * .7; set(-s * .5 - .4, s * .5 - .4, -.5, -.5); }
+    else if (p === 'tpose') set(0, 0, 0, 0); else { u.aR.rotation.x = -.15; u.aL.rotation.x = -.15; u.eR.rotation.x = -.5; u.eL.rotation.x = -.3; u.aR.rotation.z = 0; }
+    if (p === 'tpose') { u.aR.rotation.z = 1.5; u.aL.rotation.z = -1.5; } else { u.aR.rotation.z = 0; u.aL.rotation.z = 0; }
+    if (u.arma && u.arma.userData.arma && p === 'idle') { u.aR.rotation.x = -.9; u.eR.rotation.x = -.8; u.aL.rotation.x = -1.0; u.eL.rotation.x = -.9; u.aL.rotation.y = -.45; }
+  }
+  function layout() {
+    while (group.children.length) { var c = group.children[0]; group.remove(c); }
+    sold.length = 0; pick.length = 0; flags.length = 0;
+    var ids = ONLY ? [ONLY] : UNIFORMES.list(FAC || undefined).map(function (o) { return o.id; });
+    var pers = Object.keys(UNIFORMES.PERSONAJES), items = SOLO ? pers.map(function (p) { return { p: p }; }) : ids.map(function (i) { return { u: i }; });
+    if (!ONLY && !FAC && !SOLO) pers.forEach(function (p) { items.push({ p: p }); });
+    var cols = ONLY ? 1 : QS.get('cols') ? +QS.get('cols') : Math.min(9, items.length), sp = 1.9;
+    items.forEach(function (it, i) {
+      var row = (i / cols) | 0, col = i % cols, x = (col - (cols - 1) / 2) * sp, z = -row * 2.6;
+      var g = it.p ? UNIFORMES.personaje(it.p, { detail: D, lod: false }) : UNIFORMES.crear(it.u, { seed: SEED + i * 13, detail: D, lod: false, nieve: NIEVE });
+      if (!g) return; g.position.set(x, 0, z); group.add(g); g.userData.gid = it.p || it.u; sold.push(g); pick.push(g);
+      var cat = it.p ? UNIFORMES.PERSONAJES[it.p].uni : it.u;
+      if (cat === 'arg_catafracto' && !it.p) { var h = UNIFORMES.caballo({ seed: i, detail: D }); h.g.position.set(x, 0, z); h.g.rotation.y = 0; group.add(h.g); group.remove(g); UNIFORMES.montar(h, g); g.userData.montado = true; h.g.userData.gid = it.u; h.g.userData.sold = g; pick.push(h.g); sold.push(g); h.g.position.x = x; }
+    });
+    if (!ONLY && !SOLO) { /* banderas */
+      ['arg', 'zh', 'vol', 'eis', 'arg_cab'].forEach(function (p, k) { var f = UNIFORMES.bandera({ pais: p, w: 1.5, alto: 3.4, fase: k }); f.position.set(-9 + k * 2.6, 0, 3.2); group.add(f); flags.push(f); });
+    }
+  }
+  var bar = document.getElementById('bar');
+  function btn(txt, fn, on) { var b = document.createElement('button'); b.textContent = txt; if (on) b.className = 'on'; b.onclick = function () { fn(); }; bar.appendChild(b); return b; }
+  function buildBar() {
+    bar.innerHTML = '';
+    [['todos', ''], ['Argentum', 'arg'], ['Zheng-Hua', 'zh'], ['Volskaya', 'vol'], ['Eisenmark', 'eis']].forEach(function (f) { btn(f[0], function () { FAC = f[1]; ONLY = ''; layout(); buildBar(); }, FAC === f[1] && !ONLY); });
+    [0, 1, 2].forEach(function (d) { btn('detalle ' + d, function () { D = d; UNIFORMES.config.detail = d; layout(); buildBar(); }, D === d); });
+    ['idle', 'aim', 'marcha', 'tpose'].forEach(function (p) { btn(p, function () { POSE = p; sold.forEach(function (g) { g.userData.pose = null; }); buildBar(); }, POSE === p); });
+    btn('nieve', function () { NIEVE = !NIEVE; layout(); buildBar(); }, NIEVE);
+  }
+  function ficha(g) {
+    var id = g.userData.gid, P = UNIFORMES.PERSONAJES[id], uid = P ? P.uni : id, F = UNIFORMES.get(uid); if (!F) return;
+    var st = UNIFORMES.stats(P ? uid : uid), m = UNIFORMES.medir(g.userData.sold || g);
+    document.getElementById('ficha').innerHTML = '<b>' + (P ? P.nombre : F.nombre) + '</b> · <i>' + uid + '</i> · ref. ' + F.ref + '<br>' + F.unidad + '<br>'
+      + 'alto: ' + st.alto.triangulos + ' tris · medio: ' + st.medio.triangulos + ' · bajo: ' + st.bajo.triangulos + ' · mono: ' + st.mono.triangulos + ' (1 draw call) · ahora: ' + m.triangulos + ' tris / ' + m.drawCalls + ' draw calls';
+  }
+  layout(); buildBar();
+  var az = +(QS.get('az') || 0.35), el = +(QS.get('el') || 0.12), dist = +(QS.get('dist') || (ONLY ? 5 : 22)), tgt = new T.Vector3(0, +(QS.get('ty') || (ONLY ? 1.1 : 1.0)), 0), drag = null;
+  if (!ONLY) tgt.z = -1;
+  addEventListener('pointerdown', function (e) { drag = [e.clientX, e.clientY, az, el, false]; });
+  addEventListener('pointermove', function (e) { if (!drag) return; var dx = e.clientX - drag[0], dy = e.clientY - drag[1]; if (Math.abs(dx) + Math.abs(dy) > 4) drag[4] = true; az = drag[2] - dx * 0.006; el = Math.max(-0.1, Math.min(1.4, drag[3] + dy * 0.006)); });
+  addEventListener('pointerup', function (e) {
+    if (drag && !drag[4]) { var rc = new T.Raycaster(); rc.setFromCamera({ x: e.clientX / W * 2 - 1, y: -e.clientY / H * 2 + 1 }, C); var hs = rc.intersectObjects(pick, true)[0]; if (hs) { var o = hs.object; while (o && !o.userData.gid) o = o.parent; if (o) ficha(o); } }
+    drag = null;
+  });
+  addEventListener('wheel', function (e) { dist = Math.max(2.5, Math.min(90, dist * (e.deltaY > 0 ? 1.1 : 0.9))); });
+  addEventListener('resize', function () { W = innerWidth; H = innerHeight; R.setSize(W, H); C.aspect = W / H; C.updateProjectionMatrix(); });
+  window.GAL = { view: function (a, e, d, x, y, z) { az = a; el = e; dist = d; tgt.set(x, y, z); }, scene: S, camera: C, group: group, sold: sold, layout: layout, ficha: ficha, setPose: function (p) { POSE = p; sold.forEach(function (g) { g.userData.pose = null; }); } };
+  var last = performance.now();
+  (function loop() {
+    var n = performance.now(), dt = (n - last) / 1000; last = n; t0 += dt;
+    sold.forEach(function (g, i) { poseIt(g, 0, t0 + i); });
+    C.position.set(tgt.x + Math.sin(az) * Math.cos(el) * dist, tgt.y + Math.sin(el) * dist, tgt.z + Math.cos(az) * Math.cos(el) * dist); C.lookAt(tgt);
+    R.render(S, C); requestAnimationFrame(loop);
+  })();
+})();
+</script>
+</body>
+</html>
