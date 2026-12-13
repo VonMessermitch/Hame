@@ -136,6 +136,7 @@
   /* recoge un ítem en inv → { ok, msg, swapped } */
   A.pickItem = function (inv, it) {
     var w, t;
+    if (it && it.q && !A.QUALITY[it.q]) it.q = 'comun';       /* 'buena' / 'oficial' son calidades de COFRE: una calidad inexistente rompía el daño y la mochila */
     if (it.kind === 'weapon') {
       w = A.WEAPONS[it.key]; if (!w) return { ok: false, msg: '' };
       if (inv.weapons[it.key]) {            /* ya la tenía: mejora la calidad o se queda con la munición del cargador */

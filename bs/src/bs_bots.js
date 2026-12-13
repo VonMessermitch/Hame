@@ -490,7 +490,15 @@
     bot.g.rotation.x = -1.5; bot.g.position.y = U.terr(bot.p.x, bot.p.z) + 0.2;
     if (bot.canopy) { bot.g.remove(bot.canopy); bot.canopy = null; }
     B.corpses.push(bot);
-    while (B.corpses.length > 22) { var o = B.corpses.shift(); try { scene.remove(o.g); } catch (e2) { } }
+    /* los cadáveres con botín sin saquear NO se retiran (hasta 40); primero se van los ya saqueados, el más viejo primero */
+    var L0 = window.BSLOOT;
+    while (B.corpses.length > 22) {
+      var k = -1, i;
+      for (i = 0; i < B.corpses.length - 1; i++) if (!(L0 && L0.lootable && L0.lootable(B.corpses[i]))) { k = i; break; }
+      if (k < 0) { if (B.corpses.length <= 40) break; k = 0; }
+      var o = B.corpses.splice(k, 1)[0];
+      try { if (o.bag && o.bag.grp) o.bag.grp.visible = false; scene.remove(o.g); } catch (e2) { }
+    }
     if (bot.loot) { bot.loot.claimed = null; bot.loot = null; }
     B.stats.botKills++;
   };

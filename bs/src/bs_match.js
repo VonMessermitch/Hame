@@ -80,6 +80,12 @@
       _fire.apply(this, arguments);
       if (bullets.length > n0 && P.weapons[P.cur].mag < m0) onPlayerShot(bullets[bullets.length - 1]);
     };
+    /* revisión del arma: R con el cargador lleno (como en los niveles 13-18) */
+    var _rel = w.reload;
+    if (typeof _rel === 'function') w.reload = function () {
+      if (M.on && P.cur !== 'sword' && M.groundOK()) { var ww = P.weapons[P.cur]; if (ww && ww.mag >= ww.max && !(P.rel > 0)) { try { VM13.ins = 2.4; } catch (e) { } return; } }
+      return _rel.apply(this, arguments);
+    };
     var _swap = w.swap;
     w.swap = function () {
       if (!M.on) return _swap.apply(this, arguments);
@@ -95,8 +101,9 @@
       if (Z.ps !== 'ground') return;
       return _jump.apply(this, arguments);
     };
-    /* primera persona: sable y escopeta tienen modelo propio en VM32 (el motor sólo los elige hasta el nivel 12) */
-    if (typeof w.vmKey32 === 'function') { var _vk = w.vmKey32; w.vmKey32 = function () { if (M.on && !P.mg) { if (P.cur === 'sword') return 'sb'; if (P.cur === 'shotgun') return 'Rf'; if (P.cur === 'revolver') return 'rv'; } return _vk.apply(this, arguments); }; }
+    /* primera persona (la vista la dibuja VEYRN_FP.vista21 vía vmUpd13): sable 'sb', pistola de reglamento 'P', escopeta 'Sg' (rig propio de VM32);
+       fusil, subfusil y ametralladora ligera son los GLB de Veyrn (V98, Sturm V22K, V-MG 19) que monta veyrn_fp.js sobre el slot */
+    if (typeof w.vmKey32 === 'function') { var _vk = w.vmKey32; w.vmKey32 = function () { if (M.on && !P.mg) { if (P.cur === 'sword') return 'sb'; if (P.cur === 'shotgun') return 'Sg'; if (P.cur === 'revolver') return 'P'; } return _vk.apply(this, arguments); }; }
     var _int = w.interact;
     w.interact = function () {
       if (!M.on) return _int.apply(this, arguments);
@@ -312,7 +319,7 @@
     if (!res) return;
     U.feed(res.text);
     B.onDeath(bot);
-    try { L.dropBag(bot.p.x, bot.p.z, bot.inv); } catch (e) { }
+    try { L.dropBag(bot.p.x, bot.p.z, bot.inv, bot); } catch (e) { }
     var kb = B.byId(by); if (kb) kb.kills++;
     if (by === 'P') { try { score += 100; U.tone('sine', 660, 880, 0.12, 0.06); } catch (e2) { } }
     if (res.over) finish();

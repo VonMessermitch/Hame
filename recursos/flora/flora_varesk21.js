@@ -21,10 +21,11 @@
   /* ---------------------------------------------------------------- rejilla de ocupación */
   var CS = 4, GX0 = -560, GZ0 = -600, GW = Math.ceil(1120 / CS), GH = Math.ceil(620 / CS), OCC = null;
   function cell(x, z) { var i = Math.floor((x - GX0) / CS), j = Math.floor((z - GZ0) / CS); return (i < 0 || j < 0 || i >= GW || j >= GH) ? -1 : j * GW + i; }
-  function markRect(x0, z0, x1, z1) {
+  function markRect(x0, z0, x1, z1, G0) {
+    var GR = G0 || OCC;
     var i0 = Math.max(0, Math.floor((x0 - GX0) / CS)), i1 = Math.min(GW - 1, Math.floor((x1 - GX0) / CS));
     var j0 = Math.max(0, Math.floor((z0 - GZ0) / CS)), j1 = Math.min(GH - 1, Math.floor((z1 - GZ0) / CS));
-    for (var j = j0; j <= j1; j++) for (var i = i0; i <= i1; i++) OCC[j * GW + i] = 1;
+    for (var j = j0; j <= j1; j++) for (var i = i0; i <= i1; i++) GR[j * GW + i] = 1;
   }
   function freeR(x, z, r) {
     var i0 = Math.floor((x - r - GX0) / CS), i1 = Math.floor((x + r - GX0) / CS), j0 = Math.floor((z - r - GZ0) / CS), j1 = Math.floor((z + r - GZ0) / CS);
@@ -50,22 +51,31 @@
 
     /* 1) ocupación: obstáculos existentes, edificios con margen, calles, rutas, canal, puertas y puntos de control */
     OCC = new Uint8Array(GW * GH);
+    var OCC0 = [];   /* rectángulos exactos [x0,z0,x1,z1] sólo obras (edificios, vallas, muros, calles): los reemplazos de la cola se comparan contra esto, no contra troncos */
     var OB = K.obstB ? K.obstB() : (typeof obstB !== 'undefined' ? obstB : []);
-    for (i = 0; i < OB.length; i++) { var b = OB[i], bx = b.x - X21; if (b.h < 0.25 && !b.step) continue; markRect(bx - b.hw - 0.8, b.z - b.hd - 0.8, bx + b.hw + 0.8, b.z + b.hd + 0.8); }
+    for (i = 0; i < OB.length; i++) { var b = OB[i], bx = b.x - X21; if (b.h < 0.25 && !b.step) continue; markRect(bx - b.hw - 0.8, b.z - b.hd - 0.8, bx + b.hw + 0.8, b.z + b.hd + 0.8); if (b.bid || b.hw > 0.7 || b.hd > 0.7) OCC0.push([bx - b.hw - 0.3, b.z - b.hd - 0.3, bx + b.hw + 0.3, b.z + b.hd + 0.3]); }
     try { if (typeof obst !== 'undefined') for (i = 0; i < obst.length; i++) { var o = obst[i]; markRect(o.x - X21 - o.r - 0.6, o.z - o.r - 0.6, o.x - X21 + o.r + 0.6, o.z + o.r + 0.6); } } catch (e) { }
     var BL = K.bld || [];
     for (i = 0; i < BL.length; i++) {
       var e = BL[i]; if (!e || !isFinite(e.x) || !e.w) continue;
       markRect(e.x - e.w / 2 - 1.6, e.z - e.d / 2 - 1.6, e.x + e.w / 2 + 1.6, e.z + e.d / 2 + 1.6);
+      OCC0.push([e.x - e.w / 2 - 0.5, e.z - e.d / 2 - 0.5, e.x + e.w / 2 + 0.5, e.z + e.d / 2 + 0.5]);
       if (e.dp) markRect(e.dp[0] - 4, e.dp[1] - 4, e.dp[0] + 4, e.dp[1] + 4);
     }
+    /* vallas de cierre por fase (gate21): se construyen después de la flora y los árboles quedaban dentro del alambre */
+    var GT = K.gates || [];
+    for (i = 0; i < GT.length; i++) { var gt = GT[i], gh = Math.abs(Math.sin(gt[3])) > 0.5; var gr = [gt[0] - (gh ? 2.8 : gt[2] / 2 + 2), gt[1] - (gh ? gt[2] / 2 + 2 : 2.8), gt[0] + (gh ? 2.8 : gt[2] / 2 + 2), gt[1] + (gh ? gt[2] / 2 + 2 : 2.8)]; markRect(gr[0], gr[1], gr[2], gr[3]); OCC0.push(gr); }
     var CPS = K.cps || [];
     for (i = 0; i < CPS.length; i++) markRect(CPS[i][0] - 8, CPS[i][1] - 8, CPS[i][0] + 8, CPS[i][1] + 8);
-    var RD = K.roads || [], RT = K.routeList ? K.routeList() : [];
+    var RD = (K.roads || []).concat(K.streets1 || []), RT = K.routeList ? K.routeList() : [];
     markRect(K.canal.x0 - 4, K.canal.z0 - 2, K.canal.x1 + 4, K.canal.z1 + 2);
     function roadClear(x, z, m) {
       for (var k = 0; k < RD.length; k++) if (K.segD(x, z, RD[k])[0] < RD[k][4] / 2 + m) return false;
       for (var q = 0; q < RT.length; q++) if (K.segD(x, z, RT[q])[0] < 4.5) return false;
+      return true;
+    }
+    function freeAt0(x, z, r) {
+      for (var q = 0; q < OCC0.length; q++) { var a = OCC0[q]; if (x > a[0] - r && x < a[2] + r && z > a[1] - r && z < a[3] + r) return false; }
       return true;
     }
     function land(x, z, m) { return K.landOK(x, z) && K.coastZ(x) - z > (m || 3); }
@@ -87,6 +97,8 @@
       for (i = 0; i < Q.length; i++) {
         var it = Q[i], x = it[1], z = it[2];
         if (it[4] && K.tf) { var p = K.tf(it[4], x, z); x = p[0]; z = p[1]; }
+        /* un reemplazo que cae dentro de un edificio, valla, calle o ruta se descarta (los árboles de la primera versión se plantaban a ciegas) */
+        if (!freeAt0(x, z, 1.0) || !roadClear(x, z, 0.4)) { ST.descartados = (ST.descartados || 0) + 1; continue; }
         var north = z < -470, id;
         if (it[0] === 'fern') id = north ? pickW(['helecho', 5, 'hierba', 2, 'tocon', 1]) : pickW(['espino', 3, 'helecho', 2, 'retama', 2]);
         else if (it[0] === 'cypress') id = 'cipres';

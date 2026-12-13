@@ -383,11 +383,11 @@
       try { var bi = A.rollContainer(AU.rnd, 'chest', 1, 'oficial'); for (var j = 0; j < bi.length; j++) A.pickItem(inv, bi[j]); } catch (er5) { }
       inv.arm.chaleco = { q: 'reliquia', dur: A.ARMOR.chaleco.dur.reliquia, max: A.ARMOR.chaleco.dur.reliquia }; inv.arm.casco = { q: 'superior', dur: A.ARMOR.casco.dur.superior, max: A.ARMOR.casco.dur.superior };
       inv.heal.botiquin = (inv.heal.botiquin || 0) + 2; inv.amber = 3 + ((AU.rnd() * 3) | 0);
-      if (e.kind === 'coraza') { try { A.pickItem(inv, A.mkItem('weapon', 'lmg', 1, 'oficial')); A.pickItem(inv, A.mkItem('ammo', 'mg', 120)); } catch (er7) { } }
+      if (e.kind === 'coraza') { try { A.pickItem(inv, A.mkItem('weapon', 'lmg', 1, 'excepcional')); A.pickItem(inv, A.mkItem('ammo', 'mg', 120)); } catch (er7) { } }
     }
-    else if (e.K.human) { if (AU.rnd() < 0.6) inv.ammo.rifle = 15; if (AU.rnd() < 0.35) inv.heal.venda = 1; if (AU.rnd() < 0.15) try { A.pickItem(inv, A.mkItem('weapon', 'rifle', 1, 'buena')); } catch (er8) { } }
+    else if (e.K.human) { if (AU.rnd() < 0.6) inv.ammo.rifle = 15; if (AU.rnd() < 0.35) inv.heal.venda = 1; if (AU.rnd() < 0.15) try { A.pickItem(inv, A.mkItem('weapon', 'rifle', 1, 'militar')); } catch (er8) { } }
     else { if (AU.rnd() < 0.18) inv.amber = 1; if (AU.rnd() < 0.2) inv.heal.venda = 1; if (e.kind === 'rastrero' && AU.rnd() < 0.5) inv.ammo.pistol = 12; }
-    try { L.dropBag(e.p.x, e.p.z, inv); } catch (er2) { }
+    try { L.dropBag(e.p.x, e.p.z, inv, e); } catch (er2) { }
     try { if (AU.onKill) AU.onKill(e, by); } catch (er6) { }
     roar(e, 0.5);
     for (var i = 0; i < B.list.length; i++) { var b = B.list[i]; if (b.tgt && b.tgt.ref === e) { b.tgt = null; if (b.st === 'fight') b.st = 'idle'; } }
@@ -397,7 +397,7 @@
     if (e.isD) { e.g.rotation.z = Math.min(1.4, e.dead * 1.6); }
     else e.g.rotation.x = -Math.min(1.5, e.dead * 3.2);
     if (e.dead > 5) e.p.y -= dt * 0.6;
-    if (e.dead > 7.5) { try { burst(e.p.x, e.p.y + 0.6, e.p.z, 0x3a2a44, 6, 0.9, 1.5); } catch (er) { } return true; }
+    if (e.dead > 7.5 && !(e.bag && L.lootable(e) && e.dead < 60)) { try { burst(e.p.x, e.p.y + 0.6, e.p.z, 0x3a2a44, 6, 0.9, 1.5); } catch (er) { } return true; }
     return false;
   }
 
@@ -518,7 +518,7 @@
     var m = BSM.match, res = A.registerDown(m, 'P', by && m.ents[by] ? by : null, w, BSM.t);
     if (res) U.feed(res.text);
     var pp = P.g.position, inv = L.pinv();
-    try { L.dropBag(pp.x, pp.z, inv); } catch (e) { }
+    try { L.dropBag(pp.x, pp.z, inv, { name: 'tus cosas' }); } catch (e) { }
     AU.tags.push(mkTag(pp.x, pp.z, 'P', 'Vos'));
     L.endPlayer(); L.startPlayer();
     AU.stats.pDowns++;
@@ -535,7 +535,7 @@
     if (!res) return false;
     U.feed(res.text);
     B.onDeath(bot);
-    try { L.dropBag(bot.p.x, bot.p.z, bot.inv); } catch (e) { }
+    try { L.dropBag(bot.p.x, bot.p.z, bot.inv, bot); } catch (e) { }
     AU.tags.push(mkTag(bot.p.x, bot.p.z, bot.id, bot.name));
     var kb = B.byId(by); if (kb) kb.kills++;
     if (by === 'P') { try { score += 60; U.tone('sine', 660, 880, 0.12, 0.06); } catch (e2) { } }
@@ -545,6 +545,7 @@
   };
   function reviveBot(bot) {
     var k = B.corpses.indexOf(bot); if (k >= 0) B.corpses.splice(k, 1);
+    bot.bag = null;     /* la bolsa queda en el suelo (se puede saquear) pero ya no está atada al cuerpo que resurge */
     if (!bot.g.parent) scene.add(bot.g);
     bot.alive = true; bot.hp = A.START_HP; bot.inv = A.newInv(); bot.cur = 'sword'; bot.st = 'fall'; bot.tgt = null; bot.loot = null; bot.heard = null; bot.path = null; bot.coverP = null; bot.healT = 0; bot.reloadT = 0;
     try { B.hold(bot, 'sword'); } catch (e) { }

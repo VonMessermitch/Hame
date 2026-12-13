@@ -119,7 +119,7 @@
       const Y = global.VEYRN50;                                          // v50 maneja XIX y XX: dibuja la vista temporalmente como nivel 18
       if (Y && Y.on && (Y.lv === 19 || Y.lv === 20)) return true;
       const M = global.VEYRN_MISSIONS_VGAI; if (M && ((M.N19 && M.N19.on) || (M.N20 && M.N20.on))) return true;
-      if (lv === 21) return !(global.BSM && global.BSM.on);
+      if (lv === 21) return true;                  // XXI, 21/1 y Black Sky / Auferstehung (en BS activo21() decide cuándo se ve)
       const C = global.CQ50; if (C && C.on && C.S && C.S.pt === 1) return true;
     } catch (e) { }
     return false;
@@ -182,6 +182,8 @@
     };
     if (vm.anim && /^ciclo/.test(vm.anim.nombre)) vm.anim.vel = vm.velG || 1;
     vm.update(dt, st);
+    // interacción (saquear, abrir, usar): el arma baja y se inclina como la vieja
+    if (V32.use > 0) { const q = win(1 - V32.use / .7, 0, .22, .6, 1); vm.root.position.y -= .11 * q; vm.root.position.x += .05 * q; vm.root.rotation.x -= .42 * q; vm.root.rotation.z -= .25 * q; }
     // granada: baja el arma como la vieja
     if (V32.thr >= 0) { const q = win(V32.thr, 0, .12, .45, .62); vm.root.position.y -= .14 * q; vm.root.rotation.x -= .35 * q; }
   }
@@ -281,7 +283,15 @@
     try { vmUpd13(dt); } finally { level = L; N18.on = n18; VF.ghost = false; }
   };
   function activo21() {
-    try { return !(global.BSM && global.BSM.on) && !(L9 && L9.cine) && !P.mg && !P.pzfOn && !P.veh && !(VM13 && VM13.seq) && !VF.fallo.todo; } catch (e) { return false; }
+    try {
+      if (L9 && L9.cine || P.mg || P.pzfOn || P.veh || (VM13 && VM13.seq) || VF.fallo.todo) return false;
+      const B = global.BSM;
+      if (B && B.on) {                    // Black Sky / Auferstehung: sólo con los pies en tierra y vivo (no en el zepelín, la caída, el resurgimiento ni como espectador)
+        const Z = global.BSZEP;
+        return !!Z && (Z.ps === 'ground' || Z.ps === 'land') && P.hp > 0 && B.phase !== 'dead' && B.phase !== 'over' && B.phase !== 'resp';
+      }
+      return true;
+    } catch (e) { return false; }
   }
   VF.npc = aplicarNPC;
   VF.lod = pasoLOD;

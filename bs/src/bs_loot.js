@@ -178,12 +178,16 @@
     return L.total;
   };
 
-  /* bolsa que suelta un caído */
-  L.dropBag = function (wx, wz, inv) {
+  /* botín de un caído: bolsa atada al cuerpo (ref = bot o engendro; ref.bag apunta a ella). Se saquea con USAR / [E] y se abre el panel. */
+  L.dropBag = function (wx, wz, inv, ref, y) {
     var items = A.dropOf(inv); if (!items.length) return null;
-    var c = makeContainer('bolsa', wx, U.terr(wx, wz), wz, items, U.rnd() * 6.283, 'bolsa', 'comun');
-    c.bag = true; L.total++; return c;
+    var c = makeContainer('bolsa', wx, y != null ? y : U.terr(wx, wz), wz, items, U.rnd() * 6.283, 'bolsa', 'comun');
+    c.bag = true; c.ref = ref || null; c.who = ref ? (ref.name || (ref.K && ref.K.n) || '') : ''; c.t0 = (typeof time === 'number' ? time : 0);
+    if (ref) ref.bag = c;
+    L.total++; return c;
   };
+  /* ¿el cuerpo todavía tiene algo para saquear? (bs_bots / bs_aufer no lo retiran mientras sea así) */
+  L.lootable = function (ref) { var c = ref && ref.bag; return !!(c && c.items && c.items.length); };
   L.nearest = function (x, z, maxD, y, filter) {
     var best = null, bd = maxD || 3;
     for (var i = 0; i < L.list.length; i++) {
@@ -251,12 +255,21 @@
   };
   /* USAR sobre un contenedor cercano; devuelve true si lo consumió */
   L.usePlayer = function () {
+    if (window.SAQUEO && SAQUEO.abierto()) { SAQUEO.cerrar(); return true; }
     var pp = P.g.position, c = L.nearest(pp.x, pp.z, 2.7, pp.y);
     if (!c) {
       var h = HU.inv && HU.inv.heal;
       if (h && P.hp < 100 && (h.botiquin > 0 || h.venda > 0)) { return L.healPlayer(); }
       return false;
     }
+    try { if (window.VM32) VM32.use = 0.7; } catch (e0) { }
+    if (c.bag && window.SAQUEO) { L.saquear(c); return true; }
+    L.takeAll(c);
+    if (L.invOn) L.drawInv();
+    return true;
+  };
+  /* toma todo lo que entre de un contenedor (cofres y cajas) */
+  L.takeAll = function (c) {
     var msgs = [], left = [], i;
     openVisual(c); if (!c.counted) { c.counted = 1; L.opened++; }
     for (i = 0; i < c.items.length; i++) {
@@ -267,10 +280,38 @@
     if (c.lamp) c.lamp.visible = !!left.length;
     if (c.amb && !hasAmber(left)) { c.grp.remove(c.amb); c.amb = null; }
     if (msgs.length) { U.feed('Recogido' + (c.tier && c.tier !== 'comun' ? ' (' + L.tierN[c.tier].trim() + ')' : '') + ': ' + msgs.join(' · ')); U.tone('square', 520, 420, 0.06, 0.04); }
-    if (L.invOn) L.drawInv();
     else if (left.length) U.say('No podés llevar más de eso.', 1.8);
-    return true;
+    if (c.bag && !left.length) c.grp.visible = false;
+    return msgs.length;
   };
+  /* panel de saqueo de una bolsa de caído: cada ítem con TOMAR, TOMAR TODO y CERRAR */
+  L.saquear = function (c) {
+    openVisual(c); if (!c.counted) { c.counted = 1; L.opened++; }
+    L.looting = c; L.stats.loots = (L.stats.loots || 0) + 1;
+    SAQUEO.abrir({
+      titulo: 'SAQUEAR · ' + (c.who || 'caído').toUpperCase(), sub: 'Armas, munición, curas y blindaje · lo que no te entra queda acá',
+      filas: function () {
+        return c.items.map(function (it) {
+          var q = it.q && it.q !== 'comun' ? A.qName(it.q) : '';
+          return { t: A.itemName(it), col: it.kind === 'weapon' || it.kind === 'armor' ? (A.QCOL[it.q] || '#e8dcc0') : it.kind === 'heal' ? '#9fe0a0' : it.kind === 'amber' ? '#f2b640' : '#e8dcc0', nota: it.kind === 'weapon' && L.owned(it.key) ? 'ya la tenés' : '' };
+        });
+      },
+      tomar: function (i) { takeOne(c, i); },
+      todo: function () { L.takeAll(c); if (!c.items.length) { U.tone('square', 520, 420, 0.06, 0.04); } },
+      alCerrar: function () { L.looting = null; if (c.lamp) c.lamp.visible = !!c.items.length; if (!c.items.length) c.grp.visible = false; if (L.invOn) L.drawInv(); },
+      o: { g: { position: { x: c.x, z: c.z } } }
+    });
+  };
+  function takeOne(c, i) {
+    var it = c.items[i]; if (!it) return;
+    var r = L.giveItem(it);
+    if (r.ok) {
+      c.items.splice(i, 1);
+      if (r.old && r.old.dur > 1) { var oi = A.mkItem('armor', r.armor, 1, r.old.q); oi.dur = r.old.dur; c.items.push(oi); }
+      U.feed('Saqueaste: ' + r.msg); U.tone('square', 520, 420, 0.06, 0.04);
+    } else U.say(r.msg || 'No podés llevar más de eso.', 1.6);
+    if (c.lamp) c.lamp.visible = !!c.items.length;
+  }
   /* curación con tiempo de uso: venda 2,4 s, botiquín 5 s; disparar o recibir daño la interrumpe */
   L.heal = null;
   L.healPlayer = function (pref) {
@@ -317,9 +358,10 @@
     if (pt <= 0) {
       pt = 0.12;
       var pp = P.g.position, txt = '';
-      if (showPrompt) {
+      if (showPrompt && !L.looting) {
         var c = L.nearest(pp.x, pp.z, 2.7, pp.y);
-        if (c) txt = '[E] USAR · ' + (c.items.length ? 'abrir ' : 'vacío: ') + L.names[c.kind] + (c.kind !== 'bolsa' ? L.tierN[c.tier] || '' : '') + (c.amb ? ' · ámbar' : '');
+        if (c && c.bag) txt = '[E] Saquear' + (c.who ? ' · ' + c.who : '') + ' (' + c.items.length + ')';
+        else if (c) txt = '[E] USAR · ' + (c.items.length ? 'abrir ' : 'vacío: ') + L.names[c.kind] + (c.kind !== 'bolsa' ? L.tierN[c.tier] || '' : '') + (c.amb ? ' · ámbar' : '');
         else if (L.heal) txt = '[E] cancelar la curación';
         else if (HU.inv && P.hp < 100 && (HU.inv.heal.botiquin || HU.inv.heal.venda)) txt = '[E] USAR · curarte (' + (HU.inv.heal.botiquin + HU.inv.heal.venda) + ')';
         if (!txt && L.extraHint) txt = L.extraHint;
@@ -341,7 +383,7 @@
   };
 
   L.clear = function () {
-    L.cancelHeal(null); L.closeInv(); L.glow.length = 0; L.extraHint = '';
+    L.cancelHeal(null); L.closeInv(); L.glow.length = 0; L.extraHint = ''; L.looting = null; try { if (window.SAQUEO && SAQUEO.abierto()) SAQUEO.cerrar(); } catch (e0) { }
     for (var i = 0; i < L.list.length; i++) { var c = L.list[i]; try { scene.remove(c.grp); } catch (e) { } }
     for (i = 0; i < L.obs.length; i++) { var k = obstB.indexOf(L.obs[i]); if (k >= 0) obstB.splice(k, 1); }
     L.list.length = 0; L.obs.length = 0; L.on = false; L.total = 0; L.opened = 0; L._hint = '';

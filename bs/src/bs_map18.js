@@ -20,7 +20,7 @@
     try {
       if (typeof house18 !== 'function') return;
       var _h = house18;
-      house18 = function (o) { try { HOUSES.push({ x: o.x, z: o.z, w: o.w, d: o.d, a: o.a || 0, int: !!o.int, fl: o.fl || 1 }); } catch (e) { } return _h.apply(this, arguments); };
+      house18 = function (o) { try { HOUSES.push({ x: o.x, z: o.z, w: o.w, d: o.d, a: o.a || 0, int: !!o.int, fl: o.fl || 1, doors: o.doors || [], dh: o.dh || 2.3 }); } catch (e) { } return _h.apply(this, arguments); };
     } catch (e) { }
   })();
   var ZONES = [
@@ -87,6 +87,34 @@
     for (i = 0; i < ZONES.length; i++) { var Q = ZONES[i]; for (k = 0; k < 8; k++) { var aa = k / 8 * 6.283; br.cover.push({ x: Q.cx + Math.cos(aa) * Q.r * 0.8, z: Q.cz + Math.sin(aa) * Q.r * 0.8 }); } }
   }
 
+  /* ---------------------------------------------------------------- puertas reales de las casas con interior
+     house18(int) corta el vano en el muro (puerta «open = 2»: sólo el marco, sin hoja) y el interior quedaba abierto a la calle: sin puerta
+     que se abra con E ni colisión que la siga. Se pone una hoja de DOORS_VGAI (una malla fusionada, ver VARESK21.liteDoor) en cada vano
+     de hasta 2,6 m; los portones anchos (fábrica, hangares) se dejan abiertos. Las casas de Varnholt son de una planta caminable: no
+     tienen escaleras (el «fl» de hs18 sólo cambia la fachada), así que aquí no hay nada que subir. */
+  M.doors = [];
+  function houseDoors() {
+    var D = window.DOORS_VGAI; if (!D || !D.addDoor || M.doorsBuilt) return;
+    M.doorsBuilt = true;
+    var t = 0.26, n = 0;
+    for (var i = 0; i < HOUSES.length; i++) {
+      var h = HOUSES[i]; if (!h.int || !h.doors) continue;
+      var c = Math.cos(h.a), s = Math.sin(h.a);
+      for (var k = 0; k < h.doors.length; k++) {
+        var q = h.doors[k], face = q[0], al = q[1], dw = q[2]; if (!(dw > 0.8 && dw <= 2.6)) continue;
+        var ns = face === 'n' || face === 's', sg = (face === 's' || face === 'e') ? 1 : -1;
+        var u = ns ? al : sg * (h.w / 2 - t / 2), v = ns ? sg * (h.d / 2 - t / 2) : al;
+        var x = X + h.x + u * c + v * s, z = h.z - u * s + v * c;
+        var ry = ns ? h.a : h.a - Math.PI / 2;
+        var inx = ns ? -sg * s : -sg * c, inz = ns ? -sg * c : sg * s;     /* hacia dentro de la casa */
+        var sw = 1, best = -9;
+        [1, -1].forEach(function (cand) { var ang = ry + cand * 1.62, dd = Math.cos(ang) * inx - Math.sin(ang) * inz; if (dd > best) { best = dd; sw = cand; } });
+        var y = 0; try { y = floor18(x - X, z) || 0; } catch (e) { }
+        var d = D.addDoor({ id: 'bs18_' + (n++), level: 18, kind: 'wood', x: x, y: y, z: z, width: dw, height: Math.min(h.dh, 2.6), ry: ry, swing: sw, open: false });
+        if (d) { try { if (window.VARESK21 && VARESK21.liteDoor) VARESK21.liteDoor(d, 0x4a3424, false); } catch (e2) { } M.doors.push(d); }
+      }
+    }
+  }
   /* ---------------------------------------------------------------- arranque / salida */
   M.start = function (cfg) {
     M.pend = true; M.on = true;
@@ -94,6 +122,7 @@
     startLevel18();               /* construye Varnholt y llama a go18 -> begin() */
     if (M.pend) begin();          /* por si go18 no pasó por el gancho */
     collect();
+    try { houseDoors(); } catch (eD) { if (window.console) console.warn('[BSMAP18] puertas', eD); }
     M.built = true;
   };
   function begin() {
@@ -117,6 +146,7 @@
     updT18 = function (dt) {
       if (!(M.on && level === 18)) return _u.apply(this, arguments);
       try { fx18(dt, false); } catch (e) { }
+      try { if (window.VARESK21 && VARESK21.botDoors) VARESK21.botDoors(dt, 18); } catch (eB) { }
       var pp = P.g.position, gr = window.BSZEP && BSZEP.ps === 'ground';
       if (gr) { pp.x = Math.max(X - 315, Math.min(X + 315, pp.x)); pp.z = Math.max(-915, Math.min(118, pp.z)); }
       var f = M.vfl(pp.x - X, pp.z); if (gr && pp.y < f) { pp.y = f; P.vy = Math.max(0, P.vy); P.gnd = true; }

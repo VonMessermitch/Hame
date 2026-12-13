@@ -506,6 +506,7 @@
      3. BATCHING Y COLISIONES (mismo patrón que v38_env)
      ========================================================================== */
   var Q21 = {}, SEC21 = 'r';
+  var DRY21 = null;   /* lista de huellas mientras furn21 ensaya una disposición (sin dibujar ni colisionar) */
   var BID21 = 0, BCNT21 = 0, GID21 = 0;   /* id del edificio en construcción (hs21/hollow21) */
 
   function q21(m) {
@@ -529,6 +530,7 @@
       Math.atan2(dz, dy), 0, -Math.asin(cl21(dx / L, -1, 1)));
   }
   function ob21(x, z, hw, hd, h, y0, st) {
+    if (DRY21) return {};      /* ensayo de mobiliario (furn21): no se registra colisión */
     var base = vfl21(x, z);
     var o = { x: X21 + x, z: z, hw: hw, hd: hd, h: h + base, y0: y0 || base };
     if (BID21) o.bid = BID21;     /* edificio al que pertenece (auditoría de solapamientos) */
@@ -1187,7 +1189,61 @@
      mobiliario interior por oficio. Todo se dibuja en coordenadas locales del
      edificio (K.P) para que gire con la planta.
      -------------------------------------------------------------------------- */
+  /* Mobiliario con disposición a prueba de puertas y escaleras. La escalera maciza ocupa siempre el rincón suroeste y la puerta cae
+     donde le toca a la fachada: había tinas de curtido, taquillas y bancos DENTRO de la escalera o delante del vano. Se ensayan las cuatro
+     simetrías (original, espejo en x, espejo en z, ambos) registrando las huellas, y se dibuja la primera que no pisa la escalera
+     (ni su pie) ni el pasillo de entrada. */
+  function furnMir21(K, mx, mz, rec) {
+    var f = mx * mz < 0 ? -1 : 1;
+    var R = function (kind, w, h, d, y, u, v, ry) {
+      var c = Math.abs(Math.cos(ry || 0)), sn = Math.abs(Math.sin(ry || 0));
+      var uu = mx * u, vv = mz * v;      /* huella ya espejada */
+      rec.push([uu - (c * w + sn * d) / 2, uu + (c * w + sn * d) / 2, vv - (sn * w + c * d) / 2, vv + (sn * w + c * d) / 2, y - h / 2, y + h / 2, Math.min(w, d)]);
+    };
+    return {
+      a: K.a,
+      P: function (u, v) { return K.P(mx * u, mz * v); },
+      b: function (bw, bh, bd, col, u, y, v, rx, ry, rz, m) {
+        if (rec) R('b', bw, bh, bd, y, u, v, ry); else K.b(bw, bh, bd, col, mx * u, y, mz * v, rx, f * (ry || 0), rz, m);
+      },
+      cy: function (r1, r2, h, col, u, y, v, rx, ry, rz, sg, m) {
+        if (rec) { var rr = Math.max(r1, r2) * 2; R('c', rr, h, rr, y, u, v, 0); } else K.cy(r1, r2, h, col, mx * u, y, mz * v, rx, f * (ry || 0), rz, sg, m);
+      },
+      g: function (g, col, u, y, v, rx, ry, rz, sx, sy, sz, m) { if (!rec) K.g(g, col, mx * u, y, mz * v, rx, f * (ry || 0), rz, sx, sy, sz, m); },
+      ob: function (u, v, hu, hv, h, y0) { if (!rec) return K.ob(mx * u, mz * v, hu, hv, h, y0); return {}; }
+    };
+  }
   function furn21(K, o, kind, w, d, h1) {
+    var th = 0.34, doorFace = o.door || 'n', dOff = o.dOff || 0, sw = 2.2, sz0 = d / 2 - 1.2, hz0 = sz0 - 8 * 0.52 - 0.26;
+    var ko = [
+      [-w / 2 + th - 0.1, -w / 2 + th + sw + 1.3, d / 2 - 3.5, d / 2],         /* pie de la escalera (acceso lateral a los primeros peldaños) */
+      [-w / 2 + th - 0.1, -w / 2 + th + sw + 0.1, hz0 - 0.2, d / 2]              /* cuerpo de la escalera */
+    ];
+    if (doorFace === 'n') ko.push([dOff - 1.0, dOff + 1.0, -d / 2 + th - 0.1, -d / 2 + th + 3.4]);
+    else if (doorFace === 's') ko.push([dOff - 1.0, dOff + 1.0, d / 2 - th - 3.4, d / 2 - th + 0.1]);
+    else if (doorFace === 'e') ko.push([w / 2 - th - 3.4, w / 2 - th + 0.1, dOff - 1.0, dOff + 1.0]);
+    else ko.push([-w / 2 + th - 0.1, -w / 2 + th + 3.4, dOff - 1.0, dOff + 1.0]);
+    var V4 = [[1, 1], [-1, 1], [1, -1], [-1, -1]], best = V4[0], bestN = 1e9, i, j, ns0 = [];
+    if (!o.a) {
+      for (i = 0; i < V4.length && bestN > 0; i++) {
+        var rec = [], n = 0;
+        DRY21 = rec;
+        try { furnRun21(furnMir21(K, V4[i][0], V4[i][1], rec), o, kind, w, d, h1); } catch (e) { DRY21 = null; throw e; }
+        DRY21 = null;
+        for (j = 0; j < rec.length; j++) {
+          var r = rec[j];
+          if (r[4] > 2.0 || r[5] < 0.2 || r[6] < 0.07) continue;     /* colgaduras y paños finos contra el muro no estorban */
+          for (var q = 0; q < ko.length; q++) if (r[0] < ko[q][1] && r[1] > ko[q][0] && r[2] < ko[q][3] && r[3] > ko[q][2]) { n++; break; }
+        }
+        ns0.push(n);
+        if (n < bestN) { bestN = n; best = V4[i]; }
+      }
+      if (window.__furnDbg) window.__furnDbg.push([kind, w, d, doorFace, dOff, ns0.join(',')]);
+      o.furnMir = best;
+      furnRun21(furnMir21(K, best[0], best[1], null), o, kind, w, d, h1);
+    } else furnRun21(K, o, kind, w, d, h1);
+  }
+  function furnRun21(K, o, kind, w, d, h1) {
     var y0 = 0.15;
     /* put() devuelve coordenadas LOCALES del edificio (las usan K.b/K.cy, que ya aplican
        K.P). Antes devolvía coordenadas de mundo y los muebles se desplazaban dos veces
@@ -1197,6 +1253,7 @@
       mt21(mat || 'wd', function () { K.b(bw, bh, bd, col, u, y, v, rx || 0, ry || 0, 0, 'c'); });
     };
     var light = function (u, y, v) {
+      if (DRY21) return;
       try {
         var m = new T.Mesh(new T.SphereGeometry(0.11, 8, 6),
           new T.MeshBasicMaterial({ color: 0xffd890 }));
@@ -1268,16 +1325,17 @@
     } else if (kind === 'curtiembre') {
       /* pilas de curtir con cal y pieles colgadas */
       for (var v = 0; v < 2; v++) {
-        var vp = put(-w / 2 + 2.6 + v * 3.4, d / 2 - 2.6);
+        var vp = put(-w / 2 + 5.6 + v * 3.4, d / 2 - 2.6);   /* fuera del rincón de la escalera (antes la 1.ª tina quedaba encima) */
         mt21('ml', function () { K.cy(1.05, 0.95, 0.9, 0x8a8478, vp[0], 0.45, vp[1], 0, 0, 0, 12); });
         mt21('ru', function () { K.cy(0.92, 0.92, 0.06, 0x3a2e22, vp[0], 0.86, vp[1], 0, 0, 0, 12); });
         var vw = K.P(vp[0], vp[1]); ob21(vw[0], vw[1], 1.0, 1.0, 0.95);
       }
-      /* bastidor con pieles */
-      for (var s = -1; s <= 1; s += 2) box(0.10, 2.2, 0.10, 0x5a4228, w / 2 - 0.7, 1.1, s * 1.2, 0, o.a);
-      box(0.10, 0.10, 2.6, 0x5a4228, w / 2 - 0.7, 2.1, 0, 0, o.a);
+      /* bastidor con pieles (si la puerta está en esa pared se corre al lado contrario del vano: antes sus postes quedaban en el hueco) */
+      var bz0 = (o.door === 'e' && Math.abs(o.dOff || 0) < 3.6) ? ((o.dOff || 0) >= 0 ? -2.6 : 2.6) : 0;
+      for (var s = -1; s <= 1; s += 2) box(0.10, 2.2, 0.10, 0x5a4228, w / 2 - 0.7, 1.1, bz0 + s * 1.2, 0, o.a);
+      box(0.10, 0.10, 2.6, 0x5a4228, w / 2 - 0.7, 2.1, bz0, 0, o.a);
       for (var hd = 0; hd < 3; hd++) {
-        mt21('lv', function () { K.b(0.06, 1.5, 0.9, 0x9a7a5a, w / 2 - 0.66, 1.35, -0.9 + hd * 0.9, 0.05, o.a, 0.04, 'c'); });
+        mt21('lv', function () { K.b(0.06, 1.5, 0.9, 0x9a7a5a, w / 2 - 0.66, 1.35, bz0 - 0.9 + hd * 0.9, 0.05, o.a, 0.04, 'c'); });
       }
       /* barriles de tinte y herramientas */
       mt21('wd', function () {
@@ -1323,7 +1381,7 @@
       var bd = put(-w / 2 + 1.2, d / 2 - 0.6);
       box(2.2, 1.3, 0.10, 0x3a2c20, bd[0], 2.5, bd[1], 0, o.a);
       var bdw = K.P(bd[0], bd[1] - 0.08);   /* put() es local: el cartel va en coordenadas de mundo, delante del tablero */
-      sign21(bdw[0], 2.5, bdw[1], o.a + Math.PI, 2.0, 0.9, 'HORARIOS', 0xb8ac8c);
+      if (!DRY21) sign21(bdw[0], 2.5, bdw[1], o.a + Math.PI, 2.0, 0.9, 'HORARIOS', 0xb8ac8c);
       var lug = put(w / 2 - 2.0, d / 2 - 1.6);
       box(0.7, 0.4, 0.5, 0x5a3a24, lug[0], 0.22, lug[1], 0, o.a);
       box(0.6, 0.36, 0.44, 0x6a4a2e, lug[0] + 0.1, 0.6, lug[1] + 0.1, 0.12, o.a);
@@ -1565,6 +1623,20 @@
     var doorFace = o.door || 'n', dOff = o.dOff || 0, doorW = 1.5, qh = 2.4, lod = lod21();
     var mat = o.mat || 'pl';
     var oo = { w: w, d: d, trim: trim, wall: wall, mat: mat, int: true, chimney: o.chimney };
+    /* el vano de la puerta sólo se abre en el centro de un tramo de fachada (los vanos se reparten cada ~3 m): si dOff caía entre
+       dos tramos NO se abría ninguna puerta y el edificio «entrable» quedaba tapiado (hotel, aduana vieja, solares del 21/1…).
+       Se ajusta al tramo más cercano, sin caer sobre el pie de la escalera maciza (oeste y sur) */
+    (function () {
+      var dns0 = doorFace === 'n' || doorFace === 's', dL = dns0 ? w : d, dn0 = Math.max(1, Math.round((dL - 1.2) / 3.0)), bestA = null, bestD = 1e9, i0;
+      for (i0 = 0; i0 < dn0; i0++) {
+        var al0 = -dL / 2 + (i0 + 0.5) * dL / dn0;
+        if (dn0 > 1 && doorFace === 'w' && al0 > d / 2 - 6.6) continue;
+        if (dn0 > 1 && doorFace === 's' && al0 < -w / 2 + th + 2.2 + 0.9) continue;
+        if (Math.abs(al0 - dOff) < bestD - 1e-6) { bestD = Math.abs(al0 - dOff); bestA = al0; }
+      }
+      if (bestA === null) bestA = -dL / 2 + 0.5 * dL / dn0;
+      dOff = bestA; o.dOff = bestA;
+    })();
 
     /* solado de planta baja */
     mt21(o.floor || 'fl', function () { K.b(w - 0.2, 0.14, d - 0.2, 0x5a4634, 0, 0.07, 0, 0, 0, 0, 'c'); });
@@ -1672,6 +1744,10 @@
     for (var rb = 0; rb < 5; rb++) {
       var p3 = [(r21() - 0.5) * (w - 1.2), (r21() - 0.5) * (d - 1.2)];
       if (p3[0] > hx0 - 0.5 && p3[0] < hx1 + 0.5 && p3[1] > hz0 - 0.5) continue;
+      /* ni en el pasillo de la puerta (los escombros quedaban en el umbral) ni al pie de la escalera */
+      var rbDoor = doorFace === 'n' ? (Math.abs(p3[0] - dOff) < 1.4 && p3[1] < -d / 2 + th + 3.8) : doorFace === 's' ? (Math.abs(p3[0] - dOff) < 1.4 && p3[1] > d / 2 - th - 3.8)
+        : doorFace === 'e' ? (Math.abs(p3[1] - dOff) < 1.4 && p3[0] > w / 2 - th - 3.8) : (Math.abs(p3[1] - dOff) < 1.4 && p3[0] < -w / 2 + th + 3.8);
+      if (rbDoor || (p3[0] < hx1 + 1.8 && p3[1] > sz0 - 3.0)) continue;
       mt21('gr', function () { K.b(0.3 + r21() * 0.5, 0.14, 0.3 + r21() * 0.4, 0x8a8478, p3[0], 0.14 / 2 + 0.07, p3[1], r21() * 0.4, r21() * 3, 0, 'r'); });
     }
     /* puerta abierta: hoja articulada en la jamba y batida contra el muro interior (sólo visual).
@@ -1681,7 +1757,9 @@
     var du = Math.cos(beta), dv = -Math.sin(beta);
     var lp = Fd.ns ? [cu, Fd.sg * (Fd.half + cv)] : [Fd.sg * (Fd.half + cv), cu];
     var ddu = Fd.ns ? du : Fd.sg * dv, ddv = Fd.ns ? Fd.sg * dv : du;
-    mt21('wd', function () { K.b(1.4, 2.3, 0.06, 0x4a3020, lp[0], 1.17, lp[1], 0, -Math.atan2(ddv, ddu), 0, 'c'); });
+    /* con el módulo de puertas cargado la hoja es una puerta real (se abre con E y su colisión la sigue, ver hollowDoor21);
+       la hoja fija batida contra el muro sólo queda de respaldo para las piezas aisladas (CAP21) o si no hay puertas */
+    if (CAP21 || !(window.DOORS_VGAI && window.DOORS_VGAI.addDoor)) mt21('wd', function () { K.b(1.4, 2.3, 0.06, 0x4a3020, lp[0], 1.17, lp[1], 0, -Math.atan2(ddv, ddu), 0, 'c'); });
     /* lámpara colgante del techo (geometría y material compartidos) */
     mt21('ru', function () { K.b(0.03, 0.7, 0.03, 0x2a2a28, 0, h1 - 0.55, 0); });
     try {
@@ -2221,12 +2299,17 @@
       puddle21((r21() - 0.5) * 4, cz + 6, 2.0 + r21());
       crate21(-2.2, cz + 10, 2, 0x4a3a28);
     }
-    /* escalera destruida entre dos casas */
+    /* escalera destruida entre dos casas: peldaños macizos apoyados en el suelo (antes flotaban a 0,3 m y la colisión era un bloque
+       de 3,2 m que no se podía subir) que llevan a un descanso caminable; colisión igual a lo dibujado */
+    var dsB = vfl21(-2, -270);
     for (var st = 0; st < 5; st++) {
-      bx21(2.6, 0.2, 0.8, 0x6a5540, -2.0, vfl21(-2, -270) + 0.4 + st * 0.55, -272 - st * 0.7, 0, 0, 0.05, 'c');
+      var dsTop = 0.55 * (st + 1), dsZ = -272 - st * 0.7;
+      bx21(2.6, dsTop, 0.8, st % 2 ? 0x6a5540 : 0x74604a, -2.0, dsB + dsTop / 2, dsZ, 0, 0, 0, 'c');
+      ob21(-2.0, dsZ, 1.3, 0.4, dsTop - 0.45, dsTop - 0.8, true);
     }
-    bx21(2.8, 0.3, 2.2, 0x5a4634, -2.0, vfl21(-2, -270) + 3.1, -276, 0, 0, 0, 'c');
-    ob21(-2.0, -274, 1.4, 2.2, 3.2);
+    bx21(2.8, 3.3, 2.2, 0x5a4634, -2.0, dsB + 1.65, -276, 0, 0, 0, 'c');          /* pedestal de escombro y descanso (arriba, y = 3,3) */
+    bx21(2.9, 0.12, 2.3, 0x6a5540, -2.0, dsB + 3.3 - 0.06, -276, 0, 0, 0, 'c');
+    ob21(-2.0, -276, 1.4, 1.1, 3.3 - 0.45);
     mound21(-2, -274, 4, 0.5);
     /* agujero en la pared entre dos locales */
     bx21(1.4, 2.0, 0.5, 0x100e0c, -4.6, vfl21(-4.6, -230) + 1.2, -230, 0, 0, 0, 'r');
@@ -2764,7 +2847,7 @@
         it.x = X21 + p[0]; it.z = p[1]; it.ry += phi;
       }
     }
-    var odd = (f.rot % 2) === 1;
+    var odd = (f.rot % 2) === 1, pendDoors = [];
     for (var o = ob0; o < obstB.length; o++) {
       var b = obstB[o], pb = T2(b.x - X21, b.z);
       b.x = X21 + pb[0]; b.z = pb[1];
@@ -2776,6 +2859,7 @@
       /* el punto de la puerta y su normal viajan con el edificio (si no, la escuadra buscaba la puerta en el sitio viejo) */
       if (be.dp) { var dq = T2(be.dp[0], be.dp[1]), d0 = T2(0, 0), d1 = T2(be.dn[0], be.dn[1]); be.dp = [dq[0], dq[1]]; be.dn = [Math.round(d1[0] - d0[0]), Math.round(d1[1] - d0[1])]; }
       if (odd) { var tw = be.w; be.w = be.d; be.d = tw; }
+      if (be.kind === 'hollow') pendDoors.push(be);
       (be.loot || []).forEach(function (lp) { var q2 = T2(lp[0], lp[2]); lp[0] = +q2[0].toFixed(1); lp[2] = +q2[1].toFixed(1); });
     }
     for (var m = mo0; m < MOUND21.length; m++) { var mp = T2(MOUND21[m][0], MOUND21[m][1]); MOUND21[m][0] = mp[0]; MOUND21[m][1] = mp[1]; MOUND21[m].fin = true; }
@@ -2794,6 +2878,8 @@
       var R = K21.routes[k];
       for (var rk in R) { var line = R[rk]; for (var li = 0; li < line.length; li++) line[li] = T2(line[li][0], line[li][1]); }
     }
+    /* puertas reales de los edificios entrables del sector, ya en su sitio definitivo (si se creaban antes, el marco las movía dos veces) */
+    for (var pdi = 0; pdi < pendDoors.length; pdi++) hollowDoor21(pendDoors[pdi]);
   }
 
   /* ---------- terreno, mar, costa, canal ---------- */
@@ -4397,6 +4483,8 @@
     if (!D || !D.addDoor) return null;
     var d = null;
     for (var i = 0; i < D.list.length; i++) if (D.list[i].id === id) d = D.list[i];
+    /* si el edificio ya tiene su puerta real en ese vano (hollowDoor21), la guionizada es esa misma */
+    for (var j = 0; j < D.list.length && !d; j++) { var q = D.list[j]; if (q.level === 21 && Math.hypot(q.x - (X21 + x), q.z - z) < 2.5) d = q; }
     if (!d) d = D.addDoor({ id: id, level: 21, kind: 'wood', x: X21 + x, z: z, width: 1.5, height: 2.4, ry: ry, swing: swing || 1, open: false });
     return d;
   }
@@ -4656,24 +4744,27 @@
     var ob = { x: X21 + x, z: z, hw: sw ? 1.8 : w / 2 + 1, hd: sw ? w / 2 + 1 : 1.8, h: 3.0, y0: 0 };
     V.gates.push({ g: g, ob: ob, openPh: openPh, fl: fl, on: false });
   }
+  /* [x, z, largo, giro, fase en que se abre]: datos estáticos para que la flora y los módulos externos sepan por dónde pasan las vallas */
+  var GATEDEF21 = (function () {
+    var H = Math.PI / 2;
+    return [
+      /* cierre del este de la plaza (x = 15): sólo se abre al llegar a los Curtidores */
+      [15, -463, 138, H, 2], [15, -300, 11, H, 2], [15, -261, 6, H, 2], [15, -244.5, 4, H, 2], [15, -223, 12, H, 2], [15, -181, 44, H, 2],
+      /* Almacenes: bocas del callejón, extremo oeste de la calle y ribera */
+      [54, -148, 33, 0, 3], [-67, -132, 80, H, 3], [103, -165, 36, 0, 3],
+      /* puentes del canal (la orilla este sólo se abre en el acto V) */
+      [142, -150, 11, H, 4], [142, -250, 6, H, 4], [142, -385, 12, H, 4],
+      /* salida de la estación hacia la fortaleza (x = 335) */
+      [335, -489, 86, H, 5], [335, -385, 98, H, 5], [335, -150, 52, H, 5], [335, -249, 98, H, 5], [335, -330, 12, H, 5], [335, -440, 12, H, 5],
+      /* fortaleza -> carretera (z = -290) */
+      [392, -290, 114, 0, 6], [505, -290, 80, 0, 6], [457, -290, 16, 0, 6],
+      /* carretera -> último muelle (z = -250) */
+      [387, -250, 105, 0, 7], [500, -250, 91, 0, 7], [447, -250, 14, 0, 7]
+    ];
+  })();
   function gates21() {
     V.gates = [];
-    var H = Math.PI / 2;
-    /* cierre del este de la plaza (x = 15): sólo se abre al llegar a los Curtidores */
-    gate21(15, -463, 138, H, 2); gate21(15, -300, 11, H, 2); gate21(15, -261, 6, H, 2); gate21(15, -244.5, 4, H, 2);
-    gate21(15, -223, 12, H, 2); gate21(15, -181, 44, H, 2);
-    /* Almacenes: bocas del callejón, extremo oeste de la calle y ribera */
-    gate21(54, -148, 33, 0, 3); gate21(-67, -132, 80, H, 3); gate21(103, -165, 36, 0, 3);
-    /* puentes del canal (la orilla este sólo se abre en el acto V) */
-    gate21(142, -150, 11, H, 4); gate21(142, -250, 6, H, 4); gate21(142, -385, 12, H, 4);
-    /* salida de la estación hacia la fortaleza (x = 335) */
-    gate21(335, -489, 86, H, 5); gate21(335, -385, 98, H, 5); gate21(335, -150, 52, H, 5);
-    gate21(335, -249, 98, H, 5);
-    gate21(335, -330, 12, H, 5); gate21(335, -440, 12, H, 5);
-    /* fortaleza -> carretera (z = -290) */
-    gate21(392, -290, 114, 0, 6); gate21(505, -290, 80, 0, 6); gate21(457, -290, 16, 0, 6);
-    /* carretera -> último muelle (z = -250) */
-    gate21(387, -250, 105, 0, 7); gate21(500, -250, 91, 0, 7); gate21(447, -250, 14, 0, 7);
+    for (var gi = 0; gi < GATEDEF21.length; gi++) { var gd = GATEDEF21[gi]; gate21(gd[0], gd[1], gd[2], gd[3], gd[4]); }
   }
   function applyGates21(ph) {
     for (var i = 0; i < V.gates.length; i++) {
@@ -5906,6 +5997,7 @@
         if (V.mode === 'bs') {
           /* Black Sky: sólo el mapa vivo (cielo, fuegos, zepelín, dragón); la lógica del modo vive en bs/src */
           if (V.bsGround && P && P.g) landClamp21(P.g.position);
+          try { botDoors21(dt, 21); } catch (eBd) { }
           V.T += dt;
           atmos21(dt);
           return;
@@ -6317,6 +6409,52 @@
     if ((o.shop && o.shop.sign) || o.poster) e.tags.push('poi');
     e.name = o.shop && o.shop.sign ? o.shop.sign : '';
     BLD21.push(e);
+    /* dentro de un marco rígido (frame21) la puerta se crea al terminar de reubicar el sector */
+    if (kind === 'hollow' && !INFRAME21) hollowDoor21(e);
+  }
+  /* puerta real del edificio entrable: hoja de DOORS_VGAI en el vano (1,5 × 2,4 m), centrada en el espesor del muro, que se
+     abre hacia dentro con E (o sola si se acerca un PNJ) y cuyo colisionador sigue a la hoja. Antes el vano quedaba abierto y
+     sólo había una hoja dibujada contra el muro interior: «puertas que no están y no funcionan». */
+  /* hoja de puerta liviana: la de DOORS_VGAI trae ~13 mallas por puerta (jambas, dintel, tablones, herrajes) y no deja de ser un
+     presupuesto de llamadas de dibujo en Android; se la reemplaza por UNA malla fusionada (jambas y dintel quedan dentro del muro) */
+  function liteDoor21(d, col, glass) {
+    try {
+      var g = d.group, pv = d.pivot, w = d.width, h = d.height, i;
+      for (i = g.children.length - 1; i >= 0; i--) if (g.children[i] !== pv) g.remove(g.children[i]);
+      var leaf = pv.children[0];
+      while (leaf.children.length) leaf.remove(leaf.children[leaf.children.length - 1]);
+      var q = PB();
+      pBox(q, w - 0.04, h - 0.04, 0.08, col || 0x62442a, 0, h / 2, 0, 0, 0, 0, 0.05);
+      if (glass) pBox(q, w - 0.5, h * 0.34, 0.1, 0x7a8e98, 0, h * 0.70, 0, 0, 0, 0, 0.02);
+      else { pBox(q, w * 0.72, 0.07, 0.1, 0x242424, -w * 0.10, h * 0.76, 0, 0, 0, 0, 0); pBox(q, w * 0.72, 0.07, 0.1, 0x242424, -w * 0.10, h * 0.24, 0, 0, 0, 0, 0); }
+      pBox(q, 0.13, 0.05, 0.16, 0xc8a458, w / 2 - 0.12, h * 0.46, 0, 0, 0, 0, 0);
+      pbMesh(q, leaf, VCM);
+    } catch (e) { }
+    return d;
+  }
+  /* Black Sky: los bots (BSBOT.list) están fuera de NPC11, así que el módulo de puertas no los ve y una puerta cerrada les cortaría el paso
+     (y el botín de los interiores). Cada 0,2 s se abre la puerta de cualquier bot vivo que se acerque y se la mantiene abierta mientras siga ahí. */
+  var BDT21 = 0;
+  function botDoors21(dt, lv) {
+    var D = window.DOORS_VGAI, B = window.BSBOT;
+    if (!D || !D.list || !B || !B.list || !B.list.length) return;
+    BDT21 -= dt || 0.016; if (BDT21 > 0) return; BDT21 = 0.2;
+    for (var i = 0; i < D.list.length; i++) {
+      var d = D.list[i]; if (d.level !== lv || d.locked) continue;
+      var near = false;
+      for (var j = 0; j < B.list.length && !near; j++) { var b = B.list[j]; if (b && b.alive && b.p && Math.abs(b.p.x - d.x) < 2.6 && Math.abs(b.p.z - d.z) < 2.6) near = true; }
+      if (near) { if (!d.open) D.setDoorOpen(d, true, true); else if (d.aiTimer < 1.2) d.aiTimer = 1.2; }
+    }
+  }
+  function hollowDoor21(e) {
+    var D = window.DOORS_VGAI;
+    if (!D || !D.addDoor || !e || !e.dp || !e.dn || CAP21) return null;
+    var nx = e.dn[0], nz = e.dn[1], lx = e.dp[0] - nx * 0.17, lz = e.dp[1] - nz * 0.17;
+    var wallX = Math.abs(nx) > 0.5, sw = (nx > 0 || nz > 0) ? 1 : -1;
+    var d = D.addDoor({ id: 'v21_' + e.id, level: 21, kind: e.name ? 'wood_glass' : 'wood', x: X21 + lx, y: vfl21(lx, lz), z: lz, width: 1.5, height: 2.4,
+      ry: wallX ? Math.PI / 2 : 0, swing: sw, open: false });
+    if (d) { d.bld21 = e.id; e.doorId = d.id; liteDoor21(d, e.name ? 0x6a4a30 : 0x62442a, !!e.name); }
+    return d;
   }
 
   /* ---------- piezas reutilizables: se construyen aisladas y se colocan en cualquier lugar ---------- */
@@ -6480,12 +6618,13 @@
     map: { roads: ROADS21 },
     /* extensiones: VARESK21.ext({ id, build(), load(ph, cp), tick(dt, pp), leave() }) */
     ext: function (o) { if (o && EXT21.indexOf(o) < 0) EXT21.push(o); return o; },
+    liteDoor: liteDoor21, botDoors: botDoors21,
     /* utillaje de construcción para extensiones (coords locales del mapa, x sin X21) */
     kit: {
       marDress: marDress21,
       sec: function (id) { SEC21 = id; }, mt: mt21, bx: bx21, cy: cy21, ge: ge21, bm: bm21, ob: ob21, cv: cv21, kit: kit21, rn: rn21,
       landOK: landOK21, coastZ: coastZ21, segD: segD21, vfl: vfl21, roads: ROADS21, streets1: W1_STREETS, plaza: PLZ21, canal: CANAL21,
-      tf: tf21, routeList: routeList21, freeSpot: freeSpot21,
+      tf: tf21, gates: GATEDEF21, routeList: routeList21, freeSpot: freeSpot21,
       crate: crate21, drum: drum21, sacks: sacks21, pallet: pallet21, handcart: handcart21, bicycle: bicycle21, net: net21,
       sandbag: sandbag21, crater: crater21, puddle: puddle21, wire: wire21, barbed: barbed21, tram: tram21, wagon: wagon21,
       crane: crane21, boat: boat21, lamp: lamp21, bench: bench21, poster: poster21, sign: sign21, signPost: signPost21,
