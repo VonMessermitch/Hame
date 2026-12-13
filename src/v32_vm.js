@@ -11,20 +11,30 @@
 const rnd32=Math.random;
 const VM32={on:false,own:false,drew:false,R:{},key:null,want:null,sw:1,t:0,rk:0,rv:0,rz:0,sx:0,sy:0,svx:0,svy:0,ly:null,lx:null,bob:0,spd:0,lp:null,
  runK:0,aimK:0,land:0,air:false,vyp:0,fl:0,flx:0,thr:-1,ins:0,boltS:0,ej:false,sl:0,relE:false,cas:[],smk:[],built:false,M:null,frame:0,f13:-1,cy:[0,0],ld:0,ldv:0,fxT:0,trT:0,
- pal:{lo:{gl:0x8a6a48,sl:0x4f6272},mid:{gl:0x4a3424,sl:0x4f6272},13:{gl:0x3a2a1c,sl:0x4a586c},17:{gl:0x5a564c,sl:0x5c6650},drum:{17:true},bay:{17:true}}};
+ pal:{lo:{gl:0x8a6a48,sl:0x8a948a},mid:{gl:0x4a3424,sl:0x8a948a},13:{gl:0x3a2a1c,sl:0x818c82},17:{gl:0x5a564c,sl:0x5c6650},drum:{17:true},bay:{17:true}}};
 const _q32=new T.Quaternion(),_e32=new T.Euler(),_p32=new T.Vector3(),_s32=new T.Vector3(),_Y32=new T.Vector3(0,1,0),_v32=new T.Vector3(),_w32=new T.Vector3(),_m32=new T.Matrix4();
 /* ---------- materiales: madera veteada, acero pavonado con desgaste, latón, lana/cuero teñidos por nivel ---------- */
 function tex32(f){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');f(x,64);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t}
+function tex32s(f,s){const c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d');f(x,s);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t}
 function mats32(){if(VM32.M)return VM32.M;const hi=G.detail>0;
  const wood=tex32((x,s)=>{x.fillStyle='#d6d6d6';x.fillRect(0,0,s,s);for(let i=0;i<34;i++){const y0=rnd32()*s,a=.08+rnd32()*.22;x.strokeStyle='rgba(40,24,10,'+a+')';x.lineWidth=.6+rnd32()*1.4;x.beginPath();x.moveTo(0,y0);for(let k=0;k<=8;k++)x.lineTo(k*8,y0+Math.sin(k*.9+i)*1.6);x.stroke()}for(let i=0;i<5;i++){x.fillStyle='rgba(255,255,255,.12)';x.fillRect(rnd32()*s,rnd32()*s,6+rnd32()*10,1)}x.fillStyle='rgba(30,18,8,.35)';x.beginPath();x.ellipse(rnd32()*s,rnd32()*s,3,1.6,0,0,6.3);x.fill()});
  const steel=tex32((x,s)=>{x.fillStyle='#cfcfcf';x.fillRect(0,0,s,s);for(let i=0;i<500;i++){const v=150+rnd32()*105|0;x.fillStyle='rgba('+v+','+v+','+v+',.5)';x.fillRect(rnd32()*s|0,rnd32()*s|0,1,1)}x.strokeStyle='rgba(255,255,255,.35)';for(let i=0;i<7;i++){x.lineWidth=.5;x.beginPath();const a=rnd32()*s,b=rnd32()*s;x.moveTo(a,b);x.lineTo(a+rnd32()*14-7,b+rnd32()*6-3);x.stroke()}x.fillStyle='rgba(120,70,40,.18)';for(let i=0;i<4;i++)x.fillRect(rnd32()*s,rnd32()*s,3,2)});
  const knit=tex32((x,s)=>{x.fillStyle='#e8e8e8';x.fillRect(0,0,s,s);x.strokeStyle='rgba(0,0,0,.16)';x.lineWidth=1;for(let y=0;y<s;y+=4)for(let k=0;k<s;k+=4){x.beginPath();x.moveTo(k,y);x.lineTo(k+2,y+3);x.lineTo(k+4,y);x.stroke()}});
  const cloth=tex32((x,s)=>{x.fillStyle='#e4e4e4';x.fillRect(0,0,s,s);for(let i=0;i<420;i++){const v=170+rnd32()*80|0;x.fillStyle='rgb('+v+','+v+','+v+')';x.fillRect(rnd32()*s|0,rnd32()*s|0,1+(rnd32()*2|0),1)}for(let y=0;y<s;y+=2){x.fillStyle='rgba(0,0,0,.05)';x.fillRect(0,y,s,1)}});
+ const wool=tex32s((x,s)=>{x.fillStyle='#cdd2c9';x.fillRect(0,0,s,s);for(let y=0;y<s;y+=2){x.fillStyle='rgba(0,0,0,.06)';x.fillRect(0,y,s,1)}for(let k=0;k<s;k+=2){x.fillStyle='rgba(0,0,0,.04)';x.fillRect(k,0,1,s)}
+  for(let i=0;i<5200;i++){const v=140+rnd32()*115|0;x.fillStyle='rgba('+v+','+(v+4)+','+(v-4)+','+(.25+rnd32()*.5)+')';x.fillRect(rnd32()*s|0,rnd32()*s|0,1,1)}
+  for(let i=0;i<650;i++){const px=rnd32()*s,py=rnd32()*s,a=rnd32()*6.3,l=2+rnd32()*5;x.strokeStyle=rnd32()<.5?'rgba(40,46,38,.22)':'rgba(240,244,232,.28)';x.lineWidth=.6;x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.cos(a)*l,py+Math.sin(a)*l);x.stroke()}
+  for(let i=0;i<9;i++){const px=rnd32()*s,py=rnd32()*s,r=10+rnd32()*22,g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,rnd32()<.6?'rgba(30,34,28,.30)':'rgba(255,255,245,.18)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(px-r,py-r,r*2,r*2)}
+  const st=(ax,ay,bx,by)=>{const n=Math.round(Math.hypot(bx-ax,by-ay)/6);for(let j=0;j<n;j++){const u0=j/n,u1=(j+.62)/n,X0=ax+(bx-ax)*u0,Y0=ay+(by-ay)*u0,X1=ax+(bx-ax)*u1,Y1=ay+(by-ay)*u1;x.lineCap='round';x.strokeStyle='rgba(20,22,16,.45)';x.lineWidth=2.4;x.beginPath();x.moveTo(X0+1,Y0+1.4);x.lineTo(X1+1,Y1+1.4);x.stroke();x.strokeStyle='rgba(246,240,214,.95)';x.lineWidth=1.5;x.beginPath();x.moveTo(X0,Y0);x.lineTo(X1,Y1);x.stroke()}};
+  st(s*.5,0,s*.5,s);st(0,s*.84,s,s*.84)},128);
+ const skin=tex32s((x,s)=>{x.fillStyle='#f3efec';x.fillRect(0,0,s,s);for(let i=0;i<14;i++){const px=rnd32()*s,py=rnd32()*s,r=10+rnd32()*22,g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,rnd32()<.5?'rgba(200,110,100,.16)':'rgba(215,190,120,.14)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(px-r,py-r,r*2,r*2)}
+  for(let i=0;i<1100;i++){const v=215+rnd32()*40|0;x.fillStyle='rgba('+v+','+(v-14)+','+(v-18)+','+(.2+rnd32()*.4)+')';x.fillRect(rnd32()*s|0,rnd32()*s|0,1,1)}
+  for(let i=0;i<60;i++){x.fillStyle='rgba(120,70,50,.12)';x.fillRect(rnd32()*s|0,rnd32()*s|0,1,1)}},128);
  const L=(o)=>new T.MeshLambertMaterial(Object.assign({vertexColors:true},o));
  VM32.M={w:L({map:wood}),s:hi?new T.MeshPhongMaterial({vertexColors:true,map:steel,shininess:46,specular:0x4c4c50}):L({map:steel}),b:hi?new T.MeshPhongMaterial({vertexColors:true,shininess:80,specular:0x8a7040}):L({}),
-  g:L({map:knit,color:0x4a3424}),c:L({map:cloth,color:0x4a586c}),l:L({map:cloth})};return VM32.M}
+  g:L({map:knit,color:0x4a3424}),c:L({map:wool,color:0x4a586c}),l:L({map:cloth}),k:L({map:skin})};return VM32.M}
 /* ---------- constructor: piezas por material, fusionadas en una malla por material y por pieza móvil ---------- */
-function B32(){return{w:PB(),s:PB(),b:PB(),g:PB(),c:PB(),l:PB()}}
+function B32(){return{w:PB(),s:PB(),b:PB(),g:PB(),c:PB(),l:PB(),k:PB()}}
 function F32(B,par){const M=mats32();for(const k in B)if(B[k].L.length){const m=pbMesh(B[k],par,M[k]);m.frustumCulled=false}return par}
 function M32(x,y,z,rx,ry,rz){_e32.set(rx||0,ry||0,rz||0,'YXZ');return new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(_e32),new T.Vector3(1,1,1))}
 function put32(q,geo,col,F,x,y,z,rx,ry,rz,wr){const L=M32(x,y,z,rx,ry,rz),W=F?F.clone().multiply(L):L;W.decompose(_p32,_q32,_s32);_e32.setFromQuaternion(_q32,'YXZ');pa(q,geo,col,_p32.x,_p32.y,_p32.z,_e32.x,_e32.y,_e32.z,1,1,1,wr===undefined?.05:wr)}
@@ -37,20 +47,66 @@ const V3=(a,b,c)=>new T.Vector3(a,b,c);
 /* marco de mano: centro de la palma, dirección de los dedos, dorso (las muñecas quedan detrás de la palma) */
 function FH32(pc,fd,yb){const Z=V3(-fd[0],-fd[1],-fd[2]).normalize(),X=new T.Vector3().crossVectors(V3(yb[0],yb[1],yb[2]),Z).normalize(),Y=new T.Vector3().crossVectors(Z,X);const M=new T.Matrix4().makeBasis(X,Y,Z);M.setPosition(pc[0]+Z.x*.047,pc[1]+Z.y*.047,pc[2]+Z.z*.047);return M}
 const GW32=0xf4f4f4,GS32=0xc8c8c8,GD32=0x9c9c9c;
-/* mano enguantada: palma, nudillos, 4 dedos de 2 falanges con articulación, pulgar de 2 falanges, puño del guante y manga hasta fuera de cámara */
-function hand32(B,F,side,o){o=o||{};const q=B.g,c=o.c||[1,1,1,1],c2=o.c2||c.map(v=>v*1.1),th=o.th||[.5,.2,.5,.3],sp=o.sp||0;
- bx(q,F,.082,.027,.088,GW32,0,0,-.047);bx(q,F,.07,.012,.052,GS32,0,-.016,-.03);bx(q,F,.034,.024,.05,GW32,-side*.028,-.008,-.026,0,-side*.3,0);
+const SK32={b:0xc7a393,d:0xc09c8c,k:0xb58476,t:0xcea99a,n:0xe2cfc6,p:0xc29383,c:0x96695a};
+const GO32={};function gCyO(a,b,h,s){const k=a+'|'+b+'|'+h+'|'+s;return GO32[k]||(GO32[k]=new T.CylinderGeometry(a,b,h,s,1,true))}
+const _I32=new T.Matrix4();
+/* elipsoide / pieza escalada dentro del marco F (la escala va en pa; el UV queda sin repetir porque sx*2<1) */
+function el32(q,geo,col,F,x,y,z,rx,ry,rz,sx,sy,sz,wr){const L=new T.Matrix4().compose(V3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0,'YXZ')),V3(sx,sy,sz)),W=F.clone().multiply(L);W.decompose(_p32,_q32,_s32);_e32.setFromQuaternion(_q32,'YXZ');pa(q,geo,col,_p32.x,_p32.y,_p32.z,_e32.x,_e32.y,_e32.z,_s32.x,_s32.y,_s32.z,wr===undefined?.025:wr)}
+/* hueso cónico a lo largo de -z (r1 detrás, r2 delante) y esfera de articulación */
+function bn32(q,F,r1,r2,len,col,SG){put32(q,gCyO(r1,r2,len,SG),col,F,0,0,-len/2,1.5708,0,0,.02)}
+function jt32(q,F,r,col,z,ky,SP,sy){el32(q,gSph(1,SP[0],SP[1]),col,F,0,0,z||0,0,0,0,r,r*(sy||1),r*(ky||1))}
+/* cilindro de lana con arrugas (pliegues) de A a E; el UV no se repite: geometría x2 y escala .5 */
+function wcyl32(rb,rt,L,ph,amp,sg){const g=new T.CylinderGeometry(rt*2,rb*2,L*2,sg||20,14,true),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(z,x),t=y/(L*2)+.5,e=amp*(1+1.6*Math.max(0,1-t*3)),k=1+e*(.55*Math.sin(a*3+ph+t*9)+.4*Math.sin(a*5-t*14+ph*2)+.3*Math.sin(a*2+t*22+ph*3));p.setX(i,x*k);p.setZ(i,z*k)}g.computeVertexNormals();return g}
+function pq32(q,geo,col,P,Q,wr){_e32.setFromQuaternion(Q,'YXZ');pa(q,geo,col,P.x,P.y,P.z,_e32.x,_e32.y,_e32.z,.5,.5,.5,wr===undefined?.03:wr)}
+function sleeve32(q,A,E){const d=E.clone().sub(A),Ld=d.length();d.normalize();const Q=new T.Quaternion().setFromUnitVectors(_Y32,d),Qz=new T.Quaternion().setFromUnitVectors(V3(0,0,1),d);
+ const L=Ld*1.35,m=A.clone().addScaledVector(d,.01+L/2);pq32(q,wcyl32(.046,.057,L,0,.03),0xd2d2d2,m,Q);
+ const cl=.074,c0=A.clone().addScaledVector(d,-.012),cm=c0.clone().addScaledVector(d,cl/2);pq32(q,wcyl32(.0545,.0565,cl,2.1,.016),0xe6e6e6,cm,Q);
+ pq32(q,new T.TorusGeometry(.1096,.0105,6,24),0xd4d4d4,c0,Qz);pq32(q,new T.TorusGeometry(.1136,.0095,6,24),0xe2e2e2,c0.clone().addScaledVector(d,cl),Qz)}
+/* mano desnuda: palma con volumen, dorso con tendones, nudillos, 4 dedos de 3 falanges, pulgar con eminencia tenar, uñas, muñeca fina y manga de lana con puño doblado */
+function hand32(B,F,side,o){o=o||{};const q=B.k,c=o.c||[1,1,1,1],c2=o.c2||c.map(v=>v*1.1),th=o.th||[.5,.2,.5,.3],sp=(o.sp||0)+.35,hi=G.detail>0,SG=hi?12:7,SP=hi?[11,8]:[7,5],S=SK32;
+ const ys=(x,z)=>-.001-.0125*Math.sqrt(Math.max(0,1-(x/.039)*(x/.039)-((z+.047)/.045)*((z+.047)/.045)));
+ el32(q,gSph(1,14,10),S.p,F,0,-.001,-.047,0,0,0,.039,.0125,.045);
+ el32(q,gSph(1,14,10),S.d,F,0,.005,-.05,0,0,0,.035,.0105,.04);
+ el32(q,gSph(1,12,8),S.d,F,0,-.003,-.012,0,0,0,.032,.0125,.022);
+ el32(q,gSph(1,12,8),S.p,F,side*.027,-.007,-.03,0,side*-.1,0,.0125,.008,.027);
+ el32(q,gSph(1,12,8),S.p,F,-side*.023,-.0105,-.038,0,side*.5,0,.0185,.0105,.031);
+ el32(q,gSph(1,10,7),S.d,F,-side*.034,-.006,-.067,0,0,0,.012,.008,.017);
+ /* muñeca oval (más fina que el puño) */
+ el32(q,gCyO(1,1,1,SG+4),S.d,F,0,0,.028,1.5708,0,0,.0275,.075,.0195);
+ if(hi){/* pliegues de la palma */
+  el32(q,gSph(1,8,4),S.c,F,-side*.011,ys(-side*.011,-.05)-.0004,-.05,0,side*.42,0,.0022,.0007,.022,0);
+  el32(q,gSph(1,8,4),S.c,F,0,ys(0,-.07)-.0004,-.07,0,0,0,.026,.0007,.0022,0);
+  el32(q,gSph(1,8,4),S.c,F,0,ys(0,-.056)-.0004,-.056,0,0,0,.022,.0007,.0018,0)}
  const FX=[.0285,.0095,-.0095,-.0275],L1=[.046,.05,.047,.037],L2=[.043,.047,.043,.034],WD=[.0185,.019,.018,.0158];
- for(let i=0;i<4;i++){const fx=-side*FX[i];bx(q,F,WD[i]*1.02,.011,.014,GS32,fx,.012,-.086);if(o.skip===i)continue;
-  const Fi=F.clone().multiply(M32(fx,-.001,-.089,-c[i],-side*sp*(i-1.5)*.1,0)),w=WD[i];bx(q,Fi,w,w*.94,L1[i],GW32,0,0,-L1[i]/2);bx(q,Fi,w*1.08,w*1.05,.011,GS32,0,.0005,-L1[i]);
-  const F2=Fi.clone().multiply(M32(0,0,-L1[i],-c2[i],0,0));bx(q,F2,w*.92,w*.88,L2[i],GW32,0,0,-L2[i]/2+.001);bx(q,F2,w*.78,w*.72,.008,GS32,0,-.001,-L2[i]+.002)}
- const Ft=F.clone().multiply(M32(-side*.043,-.011,-.03,-th[1],-side*th[0],-side*th[2]));bx(q,Ft,.022,.02,.044,GW32,0,0,-.022);bx(q,Ft,.023,.021,.01,GS32,0,0,-.044);
- const F3=Ft.clone().multiply(M32(0,0,-.044,-th[3],0,0));bx(q,F3,.02,.018,.034,GW32,0,0,-.016);
- bx(q,F,.088,.058,.046,GS32,0,-.003,.018);if(G.detail>=2){bx(q,F,.06,.002,.002,GD32,0,.014,-.062);bx(q,F,.002,.002,.05,GD32,-side*.012,.014,-.035)}
- if(o.el){const A=V3(0,0,.036).applyMatrix4(F),E=V3(o.el[0],o.el[1],o.el[2]);limb32(B.c,0xd8d8d8,A,E,.043,.054,1.35);limb32(B.c,0xa4a4a4,A.clone().lerp(E,-.03),A.clone().lerp(E,.13),.05,.053,1)}
+ for(let i=0;i<4;i++){const fx=-side*FX[i],w=WD[i],r=w*.5;
+  el32(q,gSph(1,SP[0],SP[1]),S.k,F,fx,.0035,-.0885,0,0,0,r*1.18,r*1.12,r*1.1);
+  el32(q,gSph(1,8,6),S.p,F,fx,-.0085,-.083,0,0,0,r*1.05,.0075,.011);
+  /* tendón extensor */
+  const tx=fx*.8,ty=.005+.0105*Math.sqrt(Math.max(0,1-(tx/.035)*(tx/.035)))-.0006;el32(q,gSph(1,8,5),S.t,F,tx,ty,-.054,0,-tx*2.4,0,.0034,.0021,.032,.02);
+  if(o.skip===i)continue;
+  const Fi=F.clone().multiply(M32(fx,-.001,-.089,-c[i],-side*sp*(i-1.5)*.1,0)),p1=L1[i],p2=L2[i]*.55,p3=L2[i]*.45,r1=r*.97,r2=r*.88,r3=r*.76,r4=r*.62;
+  bn32(q,Fi,r*1.0,r1*.96,p1,S.b,SG);jt32(q,Fi,r1*.96,S.k,-p1,1,SP,.95);
+  const F2=Fi.clone().multiply(M32(0,0,-p1,-c2[i],0,0));bn32(q,F2,r1*.97,r2*.95,p2,S.b,SG);jt32(q,F2,r2*.97,S.d,-p2,1,SP,.93);
+  const F3=F2.clone().multiply(M32(0,0,-p2,-c2[i]*.6,0,0));bn32(q,F3,r2*.95,r3,p3,S.b,SG);
+  el32(q,gSph(1,SP[0],SP[1]),S.t,F3,0,0,-p3,0,0,0,r3,r3*.92,r3*1.05);
+  el32(q,gSph(1,8,6),S.p,F3,0,-r3*.35,-p3*.55,0,0,0,r3*.95,r3*.7,p3*.5);
+  if(hi)el32(q,gSph(1,8,6),S.n,F3,0,r3*.78,-p3*.58,0,0,0,r3*.6,.0016,p3*.42,0)}
+ /* pulgar */
+ const Ft=F.clone().multiply(M32(-side*.043,-.011,-.03,-th[1],-side*th[0],-side*th[2]));
+ el32(q,gSph(1,SP[0],SP[1]),S.d,Ft,0,0,0,0,0,0,.0125,.0115,.0125);
+ bn32(q,Ft,.0122,.0099,.044,S.b,SG);jt32(q,Ft,.0104,S.k,-.044,1,SP,.95);
+ const F3=Ft.clone().multiply(M32(0,0,-.044,-th[3],0,0));bn32(q,F3,.0098,.0082,.034,S.b,SG);
+ el32(q,gSph(1,SP[0],SP[1]),S.t,F3,0,0,-.034,0,0,0,.0084,.0077,.0092);el32(q,gSph(1,8,6),S.p,F3,0,-.003,-.021,0,0,0,.0082,.0058,.0155);
+ if(hi)el32(q,gSph(1,8,6),S.n,F3,0,.0068,-.022,0,0,0,.0068,.0016,.0125,0);
+ if(o.el){const A=V3(0,0,.05).applyMatrix4(F),E=V3(o.el[0],o.el[1],o.el[2]);sleeve32(B.c,A,E)}
  return F}
-/* índice suelto (en el gatillo): falanges de la base al punto de contacto */
-function finger32(B,F,side,tip,joint){const b=V3(-side*.0285,-.001,-.089).applyMatrix4(F);seg32(B.g,GW32,b,joint,.0185,.0175);seg32(B.g,GS32,joint.clone().lerp(b,.12),joint.clone().lerp(tip,.12),.02,.019);seg32(B.g,GW32,joint,tip,.017,.016);return b}
+/* índice suelto (en el gatillo): tres falanges de la base al punto de contacto, con uña */
+function finger32(B,F,side,tip,joint){const q=B.k,SP=G.detail>0?[11,8]:[7,5],S=SK32,b=V3(-side*.0285,-.001,-.089).applyMatrix4(F),m=joint.clone().lerp(tip,.56),r=.0093;
+ limb32(q,S.b,b,joint,r,r*.9,1,12);el32(q,gSph(1,SP[0],SP[1]),S.k,_I32,joint.x,joint.y,joint.z,0,0,0,r*.95,r*.95,r*.95);
+ limb32(q,S.b,joint,m,r*.9,r*.82,1,12);el32(q,gSph(1,SP[0],SP[1]),S.d,_I32,m.x,m.y,m.z,0,0,0,r*.85,r*.85,r*.85);
+ limb32(q,S.b,m,tip,r*.82,r*.7,1,12);el32(q,gSph(1,SP[0],SP[1]),S.t,_I32,tip.x,tip.y,tip.z,0,0,0,r*.72,r*.7,r*.74);
+ if(G.detail>0){const z=m.clone().sub(tip).normalize(),up=V3(0,0,0).setFromMatrixColumn(F,1),x=new T.Vector3().crossVectors(up,z).normalize(),y=new T.Vector3().crossVectors(z,x),N=new T.Matrix4().makeBasis(x,y,z);N.setPosition(tip);el32(q,gSph(1,8,6),S.n,N,0,r*.6,.0045,0,0,0,r*.45,.0016,.0095,0)}
+ return b}
 /* ---------- fogonazo (estrella frontal + cono lateral + halo), compartido ---------- */
 function fxTex32(){if(VM32.FT)return VM32.FT;const star=tex32((x,s)=>{x.translate(32,32);for(let i=0;i<6;i++){x.rotate(Math.PI/3);const g=x.createLinearGradient(0,0,0,-30);g.addColorStop(0,'rgba(255,250,220,1)');g.addColorStop(.5,'rgba(255,170,60,.7)');g.addColorStop(1,'rgba(255,90,10,0)');x.fillStyle=g;x.beginPath();x.moveTo(-4-rnd32()*2,0);x.lineTo(0,-22-rnd32()*9);x.lineTo(4+rnd32()*2,0);x.fill()}const r=x.createRadialGradient(0,0,0,0,0,12);r.addColorStop(0,'rgba(255,255,240,1)');r.addColorStop(1,'rgba(255,160,40,0)');x.fillStyle=r;x.fillRect(-12,-12,24,24)});
  const cone=tex32((x,s)=>{const g=x.createLinearGradient(0,0,s,0);g.addColorStop(0,'rgba(255,250,225,1)');g.addColorStop(.35,'rgba(255,190,80,.85)');g.addColorStop(1,'rgba(255,80,10,0)');x.fillStyle=g;x.beginPath();x.moveTo(0,32);x.quadraticCurveTo(20,8,64,20);x.lineTo(48,32);x.lineTo(64,44);x.quadraticCurveTo(20,56,0,32);x.fill()});
