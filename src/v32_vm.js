@@ -149,7 +149,7 @@ function sabre32(){const R=rig32('b','sb'),g=R.gun,hi=G.detail>=2;let B=B32();
  bx(B.l,null,.024,.11,.03,0x3a2416,0,0,0);if(hi)for(let i=0;i<9;i++)bx(B.b,null,.025,.0025,.031,0xb8a070,0,-.045+i*.011,0,0,0,.4);
  bx(B.b,null,.03,.016,.036,0xb89a50,0,-.062,.002);bx(B.b,null,.026,.012,.11,0xb89a50,0,.058,-.018);bx(B.b,null,.012,.03,.01,0xb89a50,0,.07,.02);
  let y=.064,z=0,a=0;for(let i=0;i<5;i++){const L=.17;a+=.045;const cy=y+Math.cos(a)*L/2,czz=z+Math.sin(a)*L/2;bx(B.s,null,.0055,L+.004,.028-i*.002,0xb8bec4,0,cy,czz,-a,0,0,.02);if(i<4)bx(B.s,null,.0058,L,.004,0x6a7076,0,cy,czz+.012,-a);y+=Math.cos(a)*L;z+=Math.sin(a)*L}R.tip=V3(0,y,z);
- seg32(B.b,0xb89a50,V3(0,.058,-.07),V3(0,-.02,-.055),.006,.008);seg32(B.b,0xb89a50,V3(0,-.02,-.055),V3(0,-.06,-.02),.006,.008);F32(B,g);
+ seg32(B.b,0xb89a50,V3(0,.058,-.07),V3(0,-.02,-.055),.006,.008);seg32(B.b,0xb89a50,V3(0,-.02,-.055),V3(0,-.06,-.02),.006,.008);R.bl=grp32(g);F32(B,R.bl);
  B=B32();hand32(B,FH32([.029,0,.004],[0,0,-1],[1,0,0]),1,{c:[1.5,1.55,1.6,1.62],c2:[1.4,1.4,1.4,1.35],th:[1.15,.1,1.0,.35],el:[.13,-.3,.32]});F32(B,g);
  R.lh=grp32(g);R.fx=new T.Group();R.fl=new T.Sprite();R.fs=0;R.mz=V3();R.hip=[.21,-.2,-.42];R.aim=R.hip;R.W={kz:0,kr:0,sw:1,imp:0};return R}
 /* ---------- escopeta de dos caños (Black Sky): caños superpuestos que bisagran, guardamano, culata de nogal, manos enguantadas ----------
