@@ -238,6 +238,9 @@
     o = o || {}; var e = this.M.elements, th = o.ry || 0, yaw = Math.atan2(e[8], e[0]), a = yaw + th, ca = cos(a), sa = sin(a), by = e[13];
     top += by; y0 = (y0 || 0) + by; var wx = e[0] * x + e[8] * z + e[12], wz = e[2] * x + e[10] * z + e[14];
     var hh = (o.piso || (!o.pared && top - by <= 3.2 && y0 - by <= 0.6)) ? top - 0.45 : top, yb = y0 > 0.6 ? y0 : 0;
+    /* el motor apoya el pie en h+0.45: en losas y peldaños finos (espesor < 0.45) h quedaba por debajo de y0 y la caja era inválida
+       (el jugador atravesaba el escalón: «al llegar al 3.er piso te tira abajo»). La base baja lo justo para que h > y0. */
+    if (yb > 0 && yb > hh - 0.1) yb = max(0, hh - 0.1);
     var q = Math.round(a / (PI / 2)), axis = abs(a - q * PI / 2) < 0.02, hw = w / 2, hd = d / 2;
     if (axis) { if (q & 1) { var t = hw; hw = hd; hd = t; } this.col.push(mk(wx, wz, hw, hd, hh, yb, o)); return; }
     var long = w >= d, L = long ? w : d, S = long ? d : w, n = max(1, min(40, Math.ceil(L / max(0.8, S * 1.1)))), l = L / n, ux = long ? ca : sa, uz = long ? -sa : ca;
@@ -497,6 +500,9 @@
       var len = (l[1] === 'z') ? w : d, kind = vOf(l), cnt = max(0, Math.floor((len - 3.2) / 3.4));
       for (var lv = 0; lv < n; lv++) {
         var tipo = kind === 'mixto' ? (lv === 0 ? 'aspilleras' : 'ventanas') : kind; if (tipo === 'ninguna') continue;
+        /* la escalera de este nivel va pegada a la pared -z (nivel par) o +z (impar): sin ventanas ahí, o la colisión empuja al que sube
+           por el hueco y lo tira afuera (bug «al llegar al 3.er piso te tira abajo») */
+        if (o.escalera !== false && l === (lv % 2 === 0 ? '-z' : '+z')) continue;
         for (var k = 0; k < cnt; k++) { var a = cnt === 1 ? 0 : -(cnt - 1) * 1.7 + k * 3.4, ww = tipo === 'aspilleras' ? 1.3 : 1.3, yb = F[lv] + (tipo === 'aspilleras' ? 1.45 : 1.3), yt = yb + (tipo === 'aspilleras' ? 0.38 : 1.25), ok = true;
           holes[l].forEach(function (h) { if (a + ww / 2 + 0.4 > h[0] && a - ww / 2 - 0.4 < h[1] && yb < h[3]) ok = false; }); if (ok) holes[l].push([a - ww / 2, a + ww / 2, yb, yt]); }
       }
@@ -513,7 +519,7 @@
       var ns = Math.ceil(niv[j] / 0.45), len = ns * run, even = (j % 2 === 0), zc = even ? -hd + th / 2 + sw / 2 : hd - th / 2 - sw / 2, xEnd = even ? hw - th / 2 - 1.0 : -hw + th / 2 + 1.0, xc = xEnd + (even ? -len / 2 : len / 2);
       if (o.escalera !== false) {
         B.stairs(xc, zc, sw, len, F[j], F[j + 1], 'x', even ? 1 : -1, 'conc', 0x6e6c66, { hueco: j > 0, base: j > 0 ? F[j] : 0 });
-        var hl = len * 0.5 + 0.5; holesSlab[j] = [even ? xEnd - hl : xEnd - 0.1, zc - sw / 2 - 0.05, even ? xEnd + 0.1 : xEnd + hl, zc + sw / 2 + 0.05];
+        var hl = len + 0.3;   /* hueco de escalera en todo el tramo: el motor pide 2 m libres sobre la cabeza (si no, empuja al jugador afuera) */ holesSlab[j] = [even ? xEnd - hl : xEnd - 0.1, zc - sw / 2 - 0.05, even ? xEnd + 0.1 : xEnd + hl, zc + sw / 2 + 0.05];
         B.baranda(xc - len / 2, zc + (even ? sw / 2 : -sw / 2), xc + len / 2, zc + (even ? sw / 2 : -sw / 2), 0, 1.0, undefined, { c: 0 });
       }
     }
@@ -521,7 +527,7 @@
     for (j = 0; j < n; j++) { var last = j === n - 1, hs = o.escalera !== false ? [holesSlab[j]] : []; B.losa(-hw + th / 2, -hd + th / 2, hw - th / 2, hd - th / 2, F[j + 1], last ? 0.7 : 0.5, last ? 'conc' : 'steel', last ? 0x7a7872 : 0x50545a, last ? (o.escalera !== false && !o.cerrado ? hs : []) : hs); }
     if (n > 1 || true) { /* luces interiores */ for (j = 0; j < n; j++) for (i = 0; i < max(1, Math.round(w / 6)); i++) B.put('luz', GEO.box(), -hw + w * (i + 0.5) / max(1, Math.round(w / 6)), F[j + 1] - 0.58, 0, 0.5, 0.08, 0.3, 0, 0, 0, 0xffd890, { ao: 0 }); }
     /* cornisa y contrafuertes en cuña */
-    B.box(key, 0, H - 0.3, 0, w + 0.8, 0.6, d + 0.8, col, { ao: 0.1, pared: true, tile: 3 });
+    B.box(key, 0, H - 0.3, 0, w + 0.8, 0.6, d + 0.8, col, { ao: 0.1, c: 0, tile: 3 });   /* sin colisión: era una losa maciza que tapaba el hueco de la escalera a la azotea; la azotea ya tiene su losa */
     if (o.contrafuertes !== false) for (i = -1; i <= 1; i += 2) { B.wedge(key, i * (hw - 1.2), 1.75, hd + 0.75, 1.3, 3.5, 1.5, col, { ry: 0 }); B.wedge(key, i * (hw - 1.2), 1.75, -hd - 0.75, 1.3, 3.5, 1.5, col, { ry: PI });
       B.wedge(key, hw + 0.75, 1.75, i * (hd - 1.2), 1.5, 3.5, 1.3, col, { ry: PI / 2 }); B.wedge(key, -hw - 0.75, 1.75, i * (hd - 1.2), 1.5, 3.5, 1.3, col, { ry: -PI / 2 }); }
     /* mobiliario */
@@ -595,8 +601,10 @@
     escGato(B, -hw + 1.5, hd + 0.45, E.H, 0, 0);
     if (d > 0) { B.remaches(-hw, E.F[1] + 0.2, hd + 0.52, hw, E.F[1] + 0.2, hd + 0.52, Math.round(w * 1.3), 0.05); }
     if (v === 'mg') {
-      for (i = -1; i <= 1; i += 2) { dib('ametralladora', B, { x: i * 2.6, y: R, z: hd - 1.3 }); sackLine(B, i * 2.6 - 1.0, hd - 2.3, i * 2.6 + 1.0, hd - 2.3, 2, { y: R, nieve: false }); dib('ametralladora', B, { x: hw - 1.3, y: R, z: i * 2.6, ry: PI / 2 }); }
-      B.box('steel', -hw + 2.2, R + 0.5, -hd + 2.0, 1.3, 1.0, 1.0, C.acero2, { tile: 1.5, piso: true }); B.box('wood', -hw + 3.7, R + 0.4, -hd + 2.0, 0.9, 0.8, 0.9, C.madera, { tile: 1.5, piso: true });
+      /* las dos ametralladoras del frente miran a -z (al frente de la torre; en la Gran Muralla, la estepa) y la salida de la escalera
+         queda libre: la escalera del último nivel llega a la azotea pegada a +z */
+      for (i = -1; i <= 1; i += 2) { dib('ametralladora', B, { x: i * 2.6, y: R, z: -hd + 1.3, ry: PI }); sackLine(B, i * 2.6 - 1.0, -hd + 2.3, i * 2.6 + 1.0, -hd + 2.3, 2, { y: R, nieve: false }); dib('ametralladora', B, { x: hw - 1.3, y: R, z: i * 2.6, ry: PI / 2 }); }
+      B.box('steel', hw - 2.4, R + 0.5, hd - 1.6, 1.3, 1.0, 1.0, C.acero2, { tile: 1.5, piso: true }); B.box('wood', hw - 2.4, R + 0.4, -0.2, 0.9, 0.8, 0.9, C.madera, { tile: 1.5, piso: true });
       dib('bandera', B, { x: -hw + 1.0, y: R, z: hd - 1.0, h: 6.5, tipo: 'arg', w: 2.6 });
     } else if (v === 'obs') {
       var cw = 3.0, ch = 3.0, hs = [[-0.7, 0.7, R, R + 2.1], [-2.6, -1.2, R + 0.9, R + 2.3], [1.2, 2.6, R + 0.9, R + 2.3]], hq = [[-2.6, 2.6, R + 0.9, R + 2.3]];

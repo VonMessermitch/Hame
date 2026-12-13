@@ -450,7 +450,7 @@
   function runInt(o) { try { if (o.fn) o.fn(o); } catch (e) { console.warn('[SM.M] int', e); } if (o.once !== false) o.gone = true; }
   function docPick(k, x, z) { return addInt({ x: x, z: z, r: 2.8, label: 'Recoger: ' + SM.DOCS[k].t, doc: true, fn: function () { addDoc(k); }, ok: function () { return M.docs.indexOf(k) < 0; } }); }
   function useBtn(lbl) {
-    var b = $s('smUse'); if (!b) { b = document.createElement('button'); b.id = 'smUse'; b.style.cssText = 'position:fixed;right:max(14px,env(safe-area-inset-right));bottom:30%;z-index:22;background:#27384ddd;color:#f2f6f8;border:2px solid #9ad8ff;border-radius:10px;padding:12px 14px;font:700 14px Georgia,serif;display:none;max-width:44vw;text-align:center;touch-action:manipulation'; b.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true }); var f = function (e) { e.preventDefault(); e.stopPropagation(); onE(); }; b.addEventListener('click', f); b.addEventListener('touchend', f, { passive: false }); document.body.appendChild(b); }
+    var b = $s('smUse'); if (!b) { b = document.createElement('button'); b.id = 'smUse'; b.style.cssText = 'position:fixed;right:max(14px,env(safe-area-inset-right));top:24%;z-index:22;background:#27384ddd;color:#f2f6f8;border:2px solid #9ad8ff;border-radius:10px;padding:12px 14px;font:700 14px Georgia,serif;display:none;max-width:44vw;text-align:center;touch-action:manipulation'; b.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true }); var f = function (e) { e.preventDefault(); e.stopPropagation(); onE(); }; b.addEventListener('click', f); b.addEventListener('touchend', f, { passive: false }); document.body.appendChild(b); }
     var touch = false; try { touch = (typeof tmOn !== 'undefined') || ('ontouchstart' in window); } catch (e) { }
     if (lbl && touch) { b.style.display = 'block'; if (b._l !== lbl) { b._l = lbl; b.textContent = lbl; } } else b.style.display = 'none';
   }
@@ -510,6 +510,14 @@
       S.hudW = 'OLEADA ' + (w.i + 1) + '/' + w.total + ' · enemigos: ' + (al + w.q.length);
       /* los rezagados cargan si la ola se alarga */
       if (M.t - w.t0 > 70 && !w.rush) { w.rush = true; for (var i = 0; i < U.length; i++) { var u = U[i]; if (!u.dead && u.fac === 'zh' && !u.melee && u.wave === w.i + 1 && !u.noRush) { u.assault = true; u.hunt = true; u.goal = null; u.goals = null; u.st = 'adv'; u.hold = null; } } }
+      /* salida de seguridad: rezagados trabados lejos del jugador (costa, otro sector) no bloquean la fase */
+      if (!w.q.length && M.t - w.t0 > 110 && al > 0) {
+        var P0 = pp(), cut = M.t - w.t0 > 170 ? 60 : 130, nk = 0;
+        for (var j = 0; j < U.length; j++) { var v = U[j]; if (!v.dead && v.fac === 'zh' && v.wave === w.i + 1 && hyp(v.g.position.x - P0.x, v.g.position.z - P0.z) > cut) { killUnit(v, 'aliado'); nk++; } }
+        S.boats.forEach(function (b) { if (!b.done && b.wid === w.i + 1) { b.done = true; b.landed = true; b.rm = 1; } });
+        if (nk && !w.limpio) { w.limpio = true; feed_('La guarnición del sector barre a los rezagados de la oleada ' + (w.i + 1)); }
+        al = waveAlive(w.i + 1); w.alive = al;
+      }
       if (!w.q.length && al <= (w.wv.tol === undefined ? 1 : w.wv.tol)) {
         if (w.wv.fin) { try { w.wv.fin(w.i); } catch (e) { console.warn(e); } }
         if (w.i + 1 >= w.total) { w.done = true; w.st = 'fin'; S.hudW = ''; if (S.W.def.onDone) S.W.def.onDone(); }
@@ -620,6 +628,7 @@
     if (S.mount || !S.mgPos) return; var st = S.mgPos; S.mount = 'mg'; S.mgPrev = [pp().x, pp().z]; S.heat = 0; S.mgLock = 0; S.mgT = 0;
     P.g.position.set(st[0], st[1], st[2]); P.vy = 0; P.mvx = P.mvz = 0; try { fpv = true; } catch (e) { }
     mgGun = mgModel(); scene.add(mgGun); useBtn('BAJAR'); sub('Ametralladora pesada: mantené FUEGO. [E] bajar', 4);
+    if (S.fase && S.fase.id === 'muralla' && !S.mgOk) { S.mgOk = true; feed_('✔ Ametralladora de San Miguel en posición'); objetivo('Resistí las cuatro oleadas desde la torre San Miguel', null); }
   }
   function dismountMG() { if (S.mount !== 'mg') return; S.mount = null; if (mgGun) { scene.remove(mgGun); mgGun = null; } S.heat = 0; var h = $s('smHeat'); if (h) h.style.display = 'none'; }
   var _fw = new T3.Vector3();
@@ -729,7 +738,7 @@
   }
   PH.muralla = {
     enter: function () {
-      var wz = SM.MAPA.muralla.z, mg = PT('torre_miguel'); S.refuerzos = 8;
+      var wz = SM.MAPA.muralla.z, mg = PT('torre_miguel'); S.refuerzos = 8; S.mgOk = false;
       /* aliados en la muralla */
       var zz = FB.built ? wz + 8 : wz - 0.5;      /* sobre el adarve de la muralla (SM.W) */
       for (var i = 0; i < 9; i++) { var x = -150 + i * 38; if (Math.abs(x) < 12) x += 26; addUnit('arg', i % 4 === 3 ? 'explorador' : 'infanteria', x, zz, { hold: [x, zz], yaw: PI, flag: 'def', y: FB.built ? undefined : topY(x, zz, 30) }); }
