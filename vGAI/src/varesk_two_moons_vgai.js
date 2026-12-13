@@ -1905,6 +1905,8 @@
     ob21(x + 0.7, z + 0.35, 1.1, 0.75, 0.95);
   }
   function freeLamp21(x, z) {
+    /* flancos de la plaza (hs21 se construyen después de las farolas de las calles): oeste x -186..-172, este x 8..22 */
+    if (z < -170 && z > -345 && ((x > -188 && x < -170) || (x > 6 && x < 24))) return false;
     for (var i = 0; i < obstB.length; i++) {
       var b = obstB[i];
       if (Math.abs(X21 + x - b.x) < b.hw + 0.6 && Math.abs(z - b.z) < b.hd + 0.6) return false;
@@ -2279,11 +2281,13 @@
       x: 14, z: -244, w: 18, d: 14, h: 7.4, fl: 2, door: 'w', dOff: 0, int: true, wall: 0xc4b294,
       furn: 'curtiembre', mat: 'pl', floor: 'cc', arch: true, poster: 'c'
     });
-    cy21(1.5, 1.5, 0.9, 0x5a564e, 24, vfl21(24, -244) + 0.45, -244, 0, 0, 0, 12, 'c');
-    bx21(3.0, 0.1, 0.1, 0x6a5a40, 24, vfl21(24, -244) + 1.6, -244, 0, 0, 0, 'c');
-    cy21(0.08, 0.08, 1.6, 0x4a3a28, 24, vfl21(24, -244) + 2.4, -244, 0, 0, 0, 6);
+    /* patio trasero (al este del muro x = 23): antes la tina pisaba el muro y las pieles colgaban DENTRO del edificio */
+    cy21(1.5, 1.5, 0.9, 0x5a564e, 26.2, vfl21(26.2, -244) + 0.45, -244, 0, 0, 0, 12, 'c');
+    bx21(3.0, 0.1, 0.1, 0x6a5a40, 26.2, vfl21(26.2, -244) + 1.6, -244, 0, 0, 0, 'c');
+    cy21(0.08, 0.08, 1.6, 0x4a3a28, 26.2, vfl21(26.2, -244) + 2.4, -244, 0, 0, 0, 6);
+    ob21(26.2, -244, 1.5, 1.5, 0.9);
     for (var h = 0; h < 4; h++) {
-      bx21(2.4, 1.6, 0.1, 0x6a5030, 20 + h * 0.6, vfl21(20, -240) + 1.9, -239.5, 0, 0, 0, 'c');
+      bx21(2.4, 1.6, 0.1, 0x6a5030, 26.5 + h * 0.6, vfl21(26.5, -240) + 1.9, -240.5, 0, 0, 0, 'c');
     }
 
     /* el callejón: 7 m de ancho, cables, charcos y escombros */
@@ -2318,7 +2322,7 @@
     palm21(-6, -186, 5.6); vine21(6, -216, 3.0); vine21(-6, -288, 3.4);
     /* patio de secado con pieles al aire y pilas de cal */
     for (var pv = 0; pv < 3; pv++) {
-      var pvx = 22.4, pvz = -252 - pv * 3.2;
+      var pvx = 26.0, pvz = -252 - pv * 3.2;
       mt21('ml', function () {
         cy21(0.95, 0.88, 0.85, 0x8a8478, pvx, vfl21(pvx, pvz) + 0.43, pvz, 0, 0, 0, 12, 'c');
         cy21(0.80, 0.80, 0.06, 0x3a2e22, pvx, vfl21(pvx, pvz) + 0.82, pvz, 0, 0, 0, 12);
@@ -2327,7 +2331,7 @@
     }
     mt21('wd', function () {
       for (var rk = 0; rk < 2; rk++) {
-        var rkx = 20.0, rkz = -236 - rk * 4.4;
+        var rkx = 27.0, rkz = -236 - rk * 4.4;
         cy21(0.08, 0.10, 2.4, 0x5a4228, rkx, vfl21(rkx, rkz) + 1.2, rkz - 1.1, 0, 0, 0, 6);
         cy21(0.08, 0.10, 2.4, 0x5a4228, rkx, vfl21(rkx, rkz) + 1.2, rkz + 1.1, 0, 0, 0, 6);
         bx21(0.10, 0.10, 2.4, 0x5a4228, rkx, vfl21(rkx, rkz) + 2.3, rkz);
@@ -2643,7 +2647,7 @@
     fuelLive21(58, -740, 4.6, 6.4);
     fueltank21(58, -780, 4.6, 6.4);
     /* grúas del muelle */
-    crane21(96, -676, 24);
+    crane21(96, -682, 24);   /* corrida 6 m: la base pisaba el borde de un edificio */
     crane21(102, -756, 26);
     crane21(98, -812, 20);
     /* faro */
@@ -3161,6 +3165,10 @@
       if (!landOK21(cx, cz) || coastZ21(cx) - cz < 10) continue;
       var dst = 99;
       for (var sj = 0; sj < W1_STREETS.length; sj++) dst = Math.min(dst, segD21(cx, cz, W1_STREETS[sj])[0]);
+      /* nada sobre un edificio ya levantado (un grupo de barriles quedaba medio metido en la pared) */
+      var occ3 = false;
+      for (var ox3 = 0; ox3 <= 6.4 && !occ3; ox3 += 1.6) for (var oz3 = -2.4; oz3 <= 2.4; oz3 += 1.6) if (!freeLamp21(cx + ox3, cz + oz3)) { occ3 = true; break; }
+      if (occ3) continue;
       if (dst < 3.6) {
         if (c % 3 === 0) crate21(cx + 3.5, cz, 3, 0x4a3a28); else if (c % 3 === 1) drum21(cx + 3.2, cz, 3); else barrelsAndPlanks21(cx + 3, cz);
       }
