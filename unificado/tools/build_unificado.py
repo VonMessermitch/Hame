@@ -87,7 +87,7 @@ def run(cmd):
 def build_base():
     out = WORK / "Sombras_sobre_el_Nilo_1909_V.GAI.1.0.html"
     stamp = WORK / ".hash"
-    hh = hash_inputs()
+    hh = hash_inputs() + "-v42"   # cambia si cambia la receta de la cadena
     if "--no-chain" in ARGS and out.exists() or (out.exists() and stamp.exists() and stamp.read_text() == hh):
         print("base: reutilizada (entradas sin cambios)"); return out.read_text(encoding="utf-8")
     t = time.time()
@@ -98,8 +98,13 @@ def build_base():
         if s.is_file(): shutil.copy2(s, d)
         else: shutil.copytree(s, d, ignore=shutil.ignore_patterns("*.html", "tests", "__pycache__", "modelo", ".venv"))
     run([sys.executable, "src/build.py"])                                  # v15 + src/ -> v39
-    run([sys.executable, "v40/tools/build_v40.py", "--version", "41"])     # v39 + cerebro + modelos -> v41
-    run([sys.executable, "vGAI/tools/build_vgai.py"])                      # v41 + 14 módulos -> V.GAI.1.0
+    # v39 + cerebro + modelos + esqueleto ampliado, ragdoll apoyado en el suelo y cañón alineado (v42 de la serie v40).
+    # V.GAI lee el archivo con el nombre de la v41: se le pasa la v42 con el título que espera.
+    run([sys.executable, "v40/tools/build_v40.py", "--version", "42"])
+    v42 = (WORK / "v42" / "Sombras_sobre_el_Nilo_1909_v42.html").read_text(encoding="utf-8")
+    v42 = re.sub(r"<title>Sombras sobre el Nilo — 1909 \(v42[^<]*</title>", "<title>Sombras sobre el Nilo — 1909 (v41 · Edición Aethrion · modelos mejorados)</title>", v42, count=1)
+    (WORK / "Sombras_sobre_el_Nilo_1909_v41.html").write_text(v42, encoding="utf-8")
+    run([sys.executable, "vGAI/tools/build_vgai.py"])                      # v42 + 14 módulos -> V.GAI.1.0
     stamp.write_text(hh)
     print("base: reconstruida desde fuentes en %.1f s" % (time.time() - t))
     return out.read_text(encoding="utf-8")
@@ -184,7 +189,7 @@ def build_mode(mid, spec, base, ae_scripts, stats):
     tail = base[pos:]
     # el </body> final cierra el documento: los módulos del modo van antes
     out = []; nblk = sum(1 for x in head if x[0] == "s" and not any(d in x[1] for d in ['data-vgai-module="%s"' % dm for dm in spec["drop_vgai"]]))
-    nblk += len(spec["voices"]) + len(v50_for(mid)) + len(spec["extra"]) + len(SABLE_CAB) + (2 if spec.get("nagant") else 0)
+    nblk += len(spec["voices"]) + len(v50_for(mid)) + len(spec["extra"]) + len(SABLE_CAB) + (2 if spec.get("nagant", True) else 0)
     k = 0; module_list = []
     def emit(code, hint, kind):
         nonlocal k
@@ -222,7 +227,7 @@ def build_mode(mid, spec, base, ae_scripts, stats):
         extra_html.append(emit(code, hint or Path(rel).stem, "mod"))
     for rel in spec["voices"]: addmod(rel, Path(rel).stem, True)
     for m in v50_for(mid): addmod("v50/src/" + m)
-    if spec.get("nagant"):  # revólver Nagant GLB (Cap. 21/1); los mismos archivos los pide Iron Front en la campaña
+    if spec.get("nagant", True):  # revólver Nagant GLB en todos los modos (ningún revólver tiene otro GLB); Iron Front lo pide igual, NAG se protege de la doble carga
         extra_html.append('<script src="js/nagant_data.js"></script><script src="js/nagant_glb.js"></script>\n')
     for rel in spec["extra"]: addmod(rel)
     for rel in SABLE_CAB: addmod(rel)
