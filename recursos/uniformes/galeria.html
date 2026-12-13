@@ -56,7 +56,7 @@
     var ids = ONLY ? [ONLY] : UNIFORMES.list(FAC || undefined).map(function (o) { return o.id; });
     var pers = Object.keys(UNIFORMES.PERSONAJES), items = SOLO ? pers.map(function (p) { return { p: p }; }) : ids.map(function (i) { return { u: i }; });
     if (!ONLY && !FAC && !SOLO) pers.forEach(function (p) { items.push({ p: p }); });
-    var cols = ONLY ? 1 : QS.get('cols') ? +QS.get('cols') : Math.min(9, items.length), sp = 1.9;
+    var cols = ONLY ? 1 : QS.get('cols') ? +QS.get('cols') : Math.min(9, items.length), sp = 2.4;
     items.forEach(function (it, i) {
       var row = (i / cols) | 0, col = i % cols, x = (col - (cols - 1) / 2) * sp, z = -row * 2.6;
       var g = it.p ? UNIFORMES.personaje(it.p, { detail: D, lod: false }) : UNIFORMES.crear(it.u, { seed: SEED + i * 13, detail: D, lod: false, nieve: NIEVE });
@@ -65,7 +65,7 @@
       if (cat === 'arg_catafracto' && !it.p) { var h = UNIFORMES.caballo({ seed: i, detail: D }); h.g.position.set(x, 0, z); h.g.rotation.y = 0; group.add(h.g); group.remove(g); UNIFORMES.montar(h, g); g.userData.montado = true; h.g.userData.gid = it.u; h.g.userData.sold = g; pick.push(h.g); sold.push(g); h.g.position.x = x; }
     });
     if (!ONLY && !SOLO) { /* banderas */
-      ['arg', 'zh', 'vol', 'eis', 'arg_cab'].forEach(function (p, k) { var f = UNIFORMES.bandera({ pais: p, w: 1.5, alto: 3.4, fase: k }); f.position.set(-9 + k * 2.6, 0, 3.2); group.add(f); flags.push(f); });
+      ['arg', 'zh', 'vol', 'eis', 'arg_cab'].forEach(function (p, k) { var f = UNIFORMES.bandera({ pais: p, w: 1.5, alto: 3.4, fase: k }); f.position.set(-5 + k * 2.6, 0, -9); group.add(f); flags.push(f); });
     }
   }
   var bar = document.getElementById('bar');
