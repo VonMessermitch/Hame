@@ -534,6 +534,7 @@
     var base = vfl21(x, z);
     var o = { x: X21 + x, z: z, hw: hw, hd: hd, h: h + base, y0: y0 || base };
     if (BID21) o.bid = BID21;     /* edificio al que pertenece (auditoría de solapamientos) */
+    if (window.__obSrc) { try { o.src = String(new Error().stack).split('\n').slice(2, 4).join(' < ').replace(/\s+/g, ' ').slice(0, 160); } catch (eS) { } }   /* sólo en diagnóstico */
     if (st) o.step = true;
     obstB.push(o);
     return o;
@@ -2301,16 +2302,16 @@
     }
     /* escalera destruida entre dos casas: peldaños macizos apoyados en el suelo (antes flotaban a 0,3 m y la colisión era un bloque
        de 3,2 m que no se podía subir) que llevan a un descanso caminable; colisión igual a lo dibujado */
-    var dsB = vfl21(-2, -270);
+    var dsB = vfl21(0.5, -270);
     for (var st = 0; st < 5; st++) {
       var dsTop = 0.55 * (st + 1), dsZ = -272 - st * 0.7;
-      bx21(2.6, dsTop, 0.8, st % 2 ? 0x6a5540 : 0x74604a, -2.0, dsB + dsTop / 2, dsZ, 0, 0, 0, 'c');
-      ob21(-2.0, dsZ, 1.3, 0.4, dsTop - 0.45, dsTop - 0.8, true);
+      bx21(2.6, dsTop, 0.8, st % 2 ? 0x6a5540 : 0x74604a, 0.5, dsB + dsTop / 2, dsZ, 0, 0, 0, 'c');
+      ob21(0.5, dsZ, 1.3, 0.4, dsTop - 0.45, dsTop - 0.8, true);
     }
-    bx21(2.8, 3.3, 2.2, 0x5a4634, -2.0, dsB + 1.65, -276, 0, 0, 0, 'c');          /* pedestal de escombro y descanso (arriba, y = 3,3) */
-    bx21(2.9, 0.12, 2.3, 0x6a5540, -2.0, dsB + 3.3 - 0.06, -276, 0, 0, 0, 'c');
-    ob21(-2.0, -276, 1.4, 1.1, 3.3 - 0.45);
-    mound21(-2, -274, 4, 0.5);
+    bx21(2.8, 3.3, 2.2, 0x5a4634, 0.5, dsB + 1.65, -276, 0, 0, 0, 'c');          /* pedestal de escombro y descanso (arriba, y = 3,3) */
+    bx21(2.9, 0.12, 2.3, 0x6a5540, 0.5, dsB + 3.3 - 0.06, -276, 0, 0, 0, 'c');
+    ob21(0.5, -276, 1.4, 1.1, 3.3 - 0.45, 0, true);          /* «step»: se sube desde el último peldaño (2,75) sin que el borde del descanso la frene */
+    mound21(0.5, -274, 4, 0.5);
     /* agujero en la pared entre dos locales */
     bx21(1.4, 2.0, 0.5, 0x100e0c, -4.6, vfl21(-4.6, -230) + 1.2, -230, 0, 0, 0, 'r');
     crater21(1.4, -300, 1.8);
