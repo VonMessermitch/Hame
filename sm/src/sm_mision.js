@@ -46,6 +46,8 @@
     if (FB.built) { var c = PT('canon_martin'); if (Math.abs(x - (c[0] + 5)) < 14 && Math.abs(z - (c[1] - 5)) < 14) return c[2] || 62; }
     return 0;
   }
+  /* altura de la superficie pisable más alta bajo y=ymax (azoteas, adarve de la muralla) */
+  function topY(x, z, ymax) { var g = groundY(x, z); try { var f = floorAt({ x: x, y: ymax || 30, z: z }); if (f > g) g = f; } catch (e) { } return g; }
   function fallbackWorld() {
     if (FB.built) return; FB.built = true; var g = new T3.Group(); scene.add(g); FB.grp = g; FB.cols = [];
     warn('mundo', 'SM.W no existe: uso suelo plano y marcadores de respaldo (sólo para pruebas)');
@@ -257,8 +259,8 @@
   function aliveFlag(flag) { var n = 0; for (var i = 0; i < U.length; i++) if (!U[i].dead && U[i].flag === flag) n++; return n; }
 
   /* ---------- línea de tiro (obstáculos del motor) ---------- */
-  function los(ax, az, bx, bz) {
-    var w = W(); if (w && w.los) { try { return !!w.los(ax, 1.5, az, bx, 1.4, bz); } catch (e) { } }
+  function los(ax, az, bx, bz, ay, by) {
+    var w = W(); if (w && w.los) { try { return !!w.los(ax, (ay || 0) + (ay > 5 ? 2.5 : 1.5), az, bx, (by || 0) + (by > 5 ? 2.5 : 1.4), bz); } catch (e) { } }
     var d = hyp(bx - ax, bz - az), n = Math.min(20, Math.ceil(d / 4));
     for (var i = 1; i < n; i++) { var x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n; for (var k = 0; k < obstB.length; k++) { var b = obstB[k]; if (b.h > 2.4 && !b.step && Math.abs(x - b.x) < b.hw && Math.abs(z - b.z) < b.hd && !(b.y0 > 0)) return false; } }
     return true;
@@ -293,12 +295,12 @@
     var best = null, bd = u.rng * 1.15, p = u.g.position, i;
     for (i = 0; i < U.length; i++) {
       var o = U[i]; if (o.dead || o.fac === u.fac || o.cav) continue; var q = o.g.position, d = hyp(q.x - p.x, q.z - p.z);
-      if (d < bd && (d < 14 || losBudget-- > 0 && los(p.x, p.z, q.x, q.z))) { bd = d; best = o; }
+      if (d < bd && (d < 14 || losBudget-- > 0 && los(p.x, p.z, q.x, q.z, p.y, q.y))) { bd = d; best = o; }
     }
     if (u.fac === 'zh' && !u.melee) {
       var pl = pp(), dp = hyp(pl.x - p.x, pl.z - p.z);
-      if (!S.mount && dp < u.rng * 1.1 && (dp < bd * 1.1 || !best) && S.atk < DK(3, 4, 5) + 1 && (losBudget-- > 0 && los(p.x, p.z, pl.x, pl.z))) { best = 'p'; bd = dp; }
-      else if (S.mount && dp < u.rng * 1.1 && S.mount === 'mg' && (dp < bd || !best) && los(p.x, p.z, pl.x, pl.z)) { best = 'p'; bd = dp; }
+      if (!S.mount && dp < u.rng * 1.1 && (dp < bd * 1.1 || !best) && S.atk < DK(3, 4, 5) + 1 && (losBudget-- > 0 && los(p.x, p.z, pl.x, pl.z, p.y, pl.y))) { best = 'p'; bd = dp; }
+      else if (S.mount && dp < u.rng * 1.1 && S.mount === 'mg' && (dp < bd || !best) && los(p.x, p.z, pl.x, pl.z, p.y, pl.y)) { best = 'p'; bd = dp; }
     }
     if (u.fac === 'zh' && S.train && S.train.hp > 0) { var tp = S.train.g.position, dt_ = hyp(tp.x - p.x, tp.z - p.z); if (dt_ < u.rng && dt_ < bd) { best = 't'; bd = dt_; } }
     u.tgt = best; u.tdist = bd; return best;
@@ -638,8 +640,10 @@
     h.style.display = 'block'; var bar = h.firstChild; bar.style.width = (100 * Math.min(1, S.heat)) + '%'; bar.style.background = S.mgLock > 0 ? '#e03020' : S.heat > 0.7 ? '#ffb030' : '#9ad8ff';
   }
   /* ascensor del cañón: la plataforma sube con el jugador encima (no hay teletransporte) */
+  function realLift() { return !!(SM.W && SM.W.ascensor && SM.W.ascender); }
+  function liftPos() { if (realLift() && SM.W.ascensor.col) return [SM.W.ascensor.col.x, SM.W.ascensor.col.z]; return PT('ascensor_canon'); }
   function startLift(dir) {
-    if (S.lift) return; var a = PT('ascensor_canon'), c = PT('canon_martin'), g0 = groundY(a[0], a[1]), top = c[2] || 62;
+    if (S.lift) return; var a = PT('ascensor_canon'), c = PT('canon_martin'), g0 = groundY(a[0], a[1]), top = (W() && groundY(c[0], c[1]) > 20) ? groundY(c[0], c[1]) : (c[2] || 62);
     var plat = new T3.Mesh(new T3.BoxGeometry(5, 0.4, 5), new T3.MeshLambertMaterial({ color: 0x4a4e52 })); scene.add(plat);
     S.lift = { dir: dir, t: 0, dur: 7.5, a: a, c: c, y0: dir > 0 ? g0 : top, y1: dir > 0 ? top : g0, plat: plat, sx: pp().x, sz: pp().z };
     sub(dir > 0 ? 'El ascensor sube hacia la cúpula…' : 'El ascensor baja…', 3); try { snd(70, 6, 'sawtooth', 0.04); } catch (e) { }
@@ -727,12 +731,12 @@
     enter: function () {
       var wz = SM.MAPA.muralla.z, mg = PT('torre_miguel'); S.refuerzos = 8;
       /* aliados en la muralla */
-      var zz = FB.built ? wz + 8 : wz + 4;
-      for (var i = 0; i < 9; i++) { var x = -150 + i * 38; if (Math.abs(x) < 12) x += 26; addUnit('arg', i % 4 === 3 ? 'explorador' : 'infanteria', x, zz, { hold: [x, zz], yaw: PI, flag: 'def' }); }
-      for (i = 0; i < 4; i++) addUnit('arg', 'infanteria', 360, -60 + i * 28, { hold: [360, -60 + i * 28], yaw: -PI / 2, flag: 'def' });
+      var zz = FB.built ? wz + 8 : wz - 0.5;      /* sobre el adarve de la muralla (SM.W) */
+      for (var i = 0; i < 9; i++) { var x = -150 + i * 38; if (Math.abs(x) < 12) x += 26; addUnit('arg', i % 4 === 3 ? 'explorador' : 'infanteria', x, zz, { hold: [x, zz], yaw: PI, flag: 'def', y: FB.built ? undefined : topY(x, zz, 30) }); }
+      for (i = 0; i < 4; i++) addUnit('arg', 'infanteria', 360, -60 + i * 28, { hold: [360, -60 + i * 28], yaw: -PI / 2, flag: 'def', y: FB.built ? undefined : topY(360, -60 + i * 28, 30) });
       addUnit('arg', 'mg', mg[0] + 8, mg[1] + 5, { hold: [mg[0] + 8, mg[1] + 5], yaw: PI, flag: 'def' }); addUnit('arg', 'mg', 366, 10, { hold: [366, 10], yaw: -PI / 2, flag: 'def' });
-      S.mgPos = [mg[0], groundY(mg[0], mg[1] + 4), mg[1] + 4];
-      addInt({ x: mg[0], z: mg[1] + 4, y: S.mgPos[1], r: 3.8, label: 'Montar la ametralladora pesada', col: 0xffd25a, once: false, fn: function () { mountMG(); } });
+      S.mgPos = [mg[0], topY(mg[0], mg[1], 30), mg[1]];
+      addInt({ x: mg[0], z: mg[1], y: S.mgPos[1], r: 4.5, label: 'Montar la ametralladora pesada', col: 0xffd25a, once: false, fn: function () { mountMG(); } });
       docPick('orden', -9, -226); docPick('zh_carta', 366, -30);
       /* secundario: artilleros de Santa Bárbara clavados en su torre */
       var tb = PT('torre_barbara'); S.sec_.art = [];
@@ -939,16 +943,17 @@
   /* ---------- V · EL CAÑÓN SAN MARTÍN ---------- */
   PH.martin = {
     enter: function () {
-      var as = PT('ascensor_canon'), cn = PT('canon_martin'); wireDragons(); setupArgAllies(0);
+      var as = liftPos(), cn = PT('canon_martin'); wireDragons(); setupArgAllies(0);
       /* artilleros de la cúpula (decoración viva) */
       addUnit('arg', 'artillero', as[0] + 6, as[1] + 3, { hold: [as[0] + 6, as[1] + 3], noRef: true, name: 'Artillero', yaw: 0 });
       addUnit('arg', 'artillero', as[0] - 6, as[1] + 5, { hold: [as[0] - 6, as[1] + 5], noRef: true, name: 'Artillero' });
       runSteps([
         { id: 'ascensor', enter: function () {
-            objetivo('Subí a la cúpula: usá el ascensor del San Martín', as); addInt({ x: as[0], z: as[1], r: 5, label: 'Subir a la cúpula en el ascensor', col: 0xffd25a, fn: function () { startLift(1); } });
+            var la = liftPos(); objetivo('Subí a la cúpula: parate en la plataforma del ascensor del San Martín', la);
+            addInt({ x: la[0], z: la[1], r: 7, label: 'Activar el ascensor (parate en la plataforma)', col: 0xffd25a, once: false, fn: function () { if (realLift()) { SM.W.ascender(true); sub('Parate sobre la plataforma: sube sola.', 3); } else startLift(1); } });
             if (SM.CN) SM.CN.flotaSpawn(3);
           },
-          tick: function () { return S.liftDone === 1; } },
+          tick: function (dt, x) { if (realLift()) { var A = SM.W.ascensor; A.auto = false; var on = dist(pp().x, pp().z, A.col.x, A.col.z) < 2.3 && pp().y < 3; x.st = on ? (x.st || 0) + dt : 0; if (x.st > 1.2 && A.dest === 0) { SM.W.ascender(true); } return pp().y > 50; } return S.liftDone === 1; } },
         { id: 'montar', enter: function () {
             say('aurelio'); objetivo('Montá el C.A.D. 380/95 «San Martín» (E)', cn); var st = SM.CN ? SM.CN.estacion('martin') : [cn[0], cn[2] || 62, cn[1]]; S.mgr = st;
             addInt({ x: st[0], z: st[2], y: st[1], r: 8, label: 'Montar el cañón San Martín', col: 0x9ad8ff, once: false, fn: function () { if (SM.CN) SM.CN.mount('martin'); else sub('SM.CN no existe: sin cañón', 3); } });
@@ -972,11 +977,11 @@
             return false;
           } },
         { id: 'bajar', enter: function () {
-            if (SM.CN && SM.CN.mounted) SM.CN.dismount(); objetivo('Bajá de la cúpula en el ascensor', as); S.liftDone = 0;
-            addInt({ x: as[0] + 0, z: as[1], r: 30, y: undefined, label: 'Bajar en el ascensor', col: 0xffd25a, mark: false, fn: function () { if (pp().y > 20) startLift(-1); else sub('Ya estás abajo', 1.5); }, once: false, ok: function () { return pp().y > 20 && !S.lift; } });
+            if (SM.CN && SM.CN.mounted) SM.CN.dismount(); var la = liftPos(); objetivo('Bajá de la cúpula: el ascensor te espera', la); S.liftDone = 0;
+            if (realLift()) SM.W.ascensor.auto = false; addInt({ x: la[0], z: la[1], r: 14, y: undefined, label: 'Bajar en el ascensor', col: 0xffd25a, mark: false, once: false, ok: function () { return pp().y > 20 && !S.lift; }, fn: function () { if (realLift()) { SM.W.ascender(false); sub('Parate sobre la plataforma: baja sola.', 3); } else startLift(-1); } });
           },
-          tick: function () { return S.liftDone === -1; } }
-      ]);
+          tick: function (dt, x) { if (realLift()) { var A = SM.W.ascensor; A.auto = false; var on = dist(pp().x, pp().z, A.col.x, A.col.z) < 2.3 && pp().y > 40; x.st = on ? (x.st || 0) + dt : 0; if (x.st > 1.2 && A.dest !== 0) SM.W.ascender(false); return pp().y < 4 && x.t > 3; } return S.liftDone === -1; } }
+    ]);
     },
     tick: function (dt) { stepTick(dt); }
   };
@@ -1041,7 +1046,7 @@
     if ($s('smEnd')) return; SM.emit('fin', { ok: true });
     var st = M.stats, prec = st.disparos ? Math.round(100 * Math.min(1, st.aciertos / st.disparos)) : 0, vivos = 0; for (var i = 0; i < U.length; i++) if (!U[i].dead && U[i].fac === 'arg') vivos++;
     var d = document.createElement('div'); d.id = 'smEnd';
-    d.style.cssText = 'position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#18222cf0,#06090cf8);color:#e8eef2;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:70;font:17px Georgia,serif;text-align:center;padding:20px;overflow:auto';
+    d.style.cssText = 'position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#18222cf0,#06090cf8);color:#e8eef2;display:flex;flex-direction:column;align-items:center;justify-content:safe center;z-index:70;font:17px Georgia,serif;text-align:center;padding:20px;overflow:auto';
     var rows = [['Bajas enemigas', st.bajas + ' (' + st.bajasJug + ' del Teniente Ríos)'], ['Dragones abatidos', st.dragones], ['Precisión', prec + ' %  (' + st.aciertos + ' / ' + st.disparos + ')'], ['Tiempo', fmtT(M.t)], ['Aliados vivos', vivos + '  (caídos: ' + st.aliadosMuertos + ')'], ['Documentos', M.docs.length + ' / ' + Object.keys(SM.DOCS).length], ['Secundarios', (st.secundarios || 0) + ' · Santa Bárbara: ' + (M.apoyoBarbara ? 'a salvo' : 'perdida')], ['Buques hundidos', st.flota || 0], ['Reintentos', st.muertes || 0]];
     d.innerHTML = '<div style="font-size:13px;letter-spacing:.3em;color:#9ab0c0">OPERACIÓN MURALLA DE SAN MIGUEL · 1899</div><div style="font-size:30px;color:#c8d8e4;margin:10px 0 4px">EL BASTIÓN RESISTE</div><div style="max-width:560px;font-style:italic;opacity:.85;margin-bottom:14px">' + SM.LEMAS.mision + '</div>' +
       '<table style="border-collapse:collapse;min-width:min(420px,90vw);text-align:left;font-size:16px">' + rows.map(function (r) { return '<tr><td style="padding:4px 14px 4px 0;color:#9ab0c0">' + r[0] + '</td><td style="padding:4px 0;font-weight:bold">' + r[1] + '</td></tr>'; }).join('') + '</table>' +

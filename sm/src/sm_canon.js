@@ -42,7 +42,8 @@
     var pts = (SM.MAPA && SM.MAPA.pts) || {};
     var p = id === 'martin' ? pts.canon_martin : pts.torre_jorge; if (!p) return [0, 0, 0];
     var y = p[2] !== undefined ? p[2] : gY(p[0], p[1]);
-    if (id === 'jorge' && p[2] === undefined) { y = Math.max(y, 0); }
+    if (id === 'martin' && SM.W && SM.W.pts && SM.W.pts.plateau_canon) { var q = SM.W.pts.plateau_canon; return [q[0], q[2], q[1]]; }
+    if (id === 'jorge' && SM.W) { try { y = Math.max(y, floorAt({ x: p[0], y: 40, z: p[1] })); } catch (e) { } }
     return [p[0], y, p[1]];
   };
   /* parámetros de las armas */
