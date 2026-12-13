@@ -292,7 +292,7 @@
     id: 'fe_del_hacedor',
     label: 'Fe del Hacedor',
     god: 'El Hacedor',
-    note: 'Monoteísmo. El Hacedor creó el universo. No existe Jesucristo en Aethrion.',
+    note: 'Monoteísmo. El Hacedor creó el universo. El nombre "Jesucristo" no se usa en Aethrion: el Hijo del Hacedor es Crist.',
     branches: {
       ortodoxa: { label: 'ortodoxa', emphasis: 'liturgia, iconos, ayuno, autoridad sinodal', tolerance: 0.35 },
       apostolica: { label: 'apostólica', emphasis: 'sacramentos, santos, peregrinación', tolerance: 0.5 },

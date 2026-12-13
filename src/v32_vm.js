@@ -152,6 +152,39 @@ function sabre32(){const R=rig32('b','sb'),g=R.gun,hi=G.detail>=2;let B=B32();
  seg32(B.b,0xb89a50,V3(0,.058,-.07),V3(0,-.02,-.055),.006,.008);seg32(B.b,0xb89a50,V3(0,-.02,-.055),V3(0,-.06,-.02),.006,.008);F32(B,g);
  B=B32();hand32(B,FH32([.029,0,.004],[0,0,-1],[1,0,0]),1,{c:[1.5,1.55,1.6,1.62],c2:[1.4,1.4,1.4,1.35],th:[1.15,.1,1.0,.35],el:[.13,-.3,.32]});F32(B,g);
  R.lh=grp32(g);R.fx=new T.Group();R.fl=new T.Sprite();R.fs=0;R.mz=V3();R.hip=[.21,-.2,-.42];R.aim=R.hip;R.W={kz:0,kr:0,sw:1,imp:0};return R}
+/* ---------- escopeta de dos caños (Black Sky): caños superpuestos que bisagran, guardamano, culata de nogal, manos enguantadas ----------
+   Los caños (R.brl) giran alrededor de la bisagra (delante de la caja); la mano izquierda sigue el guardamano y en la recarga
+   va a la bolsa por los cartuchos y los mete en la recámara. */
+const SGP32=V3(0,.012,-.03),SGH32=V3(-.012,-.057,-.30);
+function shotgun32(){const R=rig32('g','Sg'),g=R.gun,hi=G.detail>=2;let B=B32();const w=B.w,s=B.s;
+ /* caja (fija): llave, placas laterales, gatillos, guardamonte, martillos */
+ bx(s,null,.048,.05,.11,ST32,0,.004,.025);bx(s,null,.05,.036,.09,ST32b,0,-.004,.03);bx(s,null,.012,.01,.03,ST32,0,.03,.072);
+ for(const k of[-1,1]){bx(s,null,.006,.012,.012,ST32b,k*.012,.03,.086,-.5);if(hi)bx(s,null,.004,.04,.07,0x6a6e74,k*.0255,.0,.03)}
+ bx(s,null,.014,.004,.07,ST32,0,-.032,.045);bx(s,null,.014,.028,.004,ST32,0,-.02,.012);bx(s,null,.014,.024,.004,ST32,0,-.02,.08,.4);
+ /* culata */
+ bx(w,null,.036,.05,.17,WD32,0,-.014,.16,.04);bx(w,null,.04,.116,.2,WD32,0,-.066,.33,-.12);bx(s,null,.042,.12,.008,ST32b,0,-.068,.434,-.12);
+ if(hi){bx(w,null,.0405,.003,.13,0x3a2410,0,-.01,.34,-.12);for(let i=0;i<5;i++)bx(w,null,.0415,.002,.03,0x2a180c,0,-.032+i*.002,.2+i*.012,.1)}
+ F32(B,g);
+ /* caños (con bisagra): dos tubos, cinta superior, punto de mira, gancho y guardamano */
+ const br=R.brl=grp32(g,SGP32.x,SGP32.y,SGP32.z);B=B32();
+ for(const k of[-1,1])cz(B.s,null,.0128,.0128,.60,ST32,k*.0132,.004,-.30,12);
+ bx(B.s,null,.012,.0045,.6,ST32b,0,.0165,-.30);cz(B.s,null,.0036,.0036,.008,0xe8e0c0,0,.0215,-.585,6);
+ for(const k of[-1,1])cz(B.s,null,.0098,.0098,.004,0x08080a,k*.0132,.004,-.6012,10);
+ bx(B.s,null,.044,.026,.05,ST32b,0,-.008,.0,0);bx(B.s,null,.03,.012,.02,ST32,0,-.024,-.02);
+ bx(B.w,null,.042,.032,.22,WD32b,0,-.018,-.265);bx(B.w,null,.044,.01,.2,WD32,0,-.036,-.265);
+ for(const z of[-.2,-.36,-.52])bx(B.s,null,.045,.03,.008,ST32b,0,.004,z);
+ F32(B,br);
+ /* gatillos (el generic R.trig se mueve al disparar) */
+ const tr=R.trig=grp32(g,0,-.014,.034);B=B32();bx(B.s,null,.005,.02,.006,ST32b,-.006,-.01,0,.25);bx(B.s,null,.005,.02,.006,ST32b,.006,-.01,0,.25);F32(B,tr);
+ /* mano derecha en la empuñadura, índice en el gatillo */
+ const rh=R.rh=grp32(g);B=B32();const FR=FH32([.034,-.048,.1],[-.05,-.4,-.92],[1,.2,0]);hand32(B,FR,1,{skip:0,c:[0,1.45,1.5,1.55],c2:[0,1.35,1.35,1.3],th:[.95,.35,.9,.25],el:[.2,-.36,.58]});
+ finger32(B,FR,1,V3(.002,-.032,.045),V3(.016,-.028,.02));F32(B,rh);
+ /* mano izquierda bajo el guardamano; cuando los caños se abren acompaña la caída (R.lh gira alrededor de la bisagra) */
+ const lh=R.lh=grp32(g);B=B32();hand32(B,FH32([SGH32.x,SGH32.y,SGH32.z],[.45,.3,-.84],[-.45,-.89,0]),-1,{c:[.95,1.0,1.05,1.1],c2:[.75,.75,.75,.75],th:[.25,-.35,.3,.2],el:[-.3,-.47,-.14]});F32(B,lh);
+ /* dos cartuchos rojos de latón en la mano izquierda (recarga) */
+ const nm=R.nmag=grp32(lh,SGH32.x+.002,SGH32.y+.032,SGH32.z-.006);B=B32();for(const k of[-1,1]){cz(B.b,null,.0098,.0098,.012,BR32,k*.011,0,.026,10);cz(B.b,null,.0098,.0098,.05,0xa03020,k*.011,0,-.006,10)}F32(B,nm);nm.visible=false;
+ flash32(R,0,.016,-.66,.17);R.ej=V3(0,.032,.02);R.cas={r:.0098,l:.07};
+ R.hip=[.115,-.108,-.36];R.aim=[0,-.05,-.31];R.W={kz:1.8,kr:1.7,sw:1.1,imp:4.6};return R}
 /* ---------- brazo de lanzamiento de granada ---------- */
 function throwArm32(){const g=new T.Group(),B=B32();hand32(B,FH32([0,0,0],[.2,.1,-.97],[-.3,.95,0]),-1,{c:[1.25,1.3,1.35,1.4],c2:[1.1,1.1,1.1,1.1],th:[.6,.1,.6,.3],el:[-.12,-.3,.3]});F32(B,g);
  const gr=new T.Group(),q=B32();put32(q.s,gSph(.03,8,6),0x3a4a2a,null,0,0,0);for(let i=0;i<3;i++)bx(q.s,null,.062,.004,.062,0x2a3a1e,0,-.018+i*.018,0);bx(q.s,null,.012,.022,.012,0x5a5e64,0,.034,0);bx(q.s,null,.008,.04,.01,0x6a6e74,.012,.025,0,0,0,-.3);F32(q,gr);gr.position.set(.0,.035,-.05);g.add(gr);g.userData.gr=gr;g.visible=false;return g}
@@ -175,22 +208,22 @@ function fxUpd32(dt){for(const c of VM32.cas){if(!c.m.visible)continue;c.t-=dt;i
 /* ---------- montaje: sustituye los modelos VM13 y añade los de 1–12 ---------- */
 function vmBuild32(){if(VM32.built)return;if(!VM13.scene&&typeof vmInit13==='function')vmInit13();if(!VM13.scene)return;VM32.built=true;const S=VM13.scene;
  for(const w of[VM13.P,VM13.Rf,VM13.Sm])if(w&&w.root)S.remove(w.root);for(const s of VM13.sh)s.m.visible=false;VM13.sh=[];
- const R=VM32.R;R.P=pistol32();R.Rf=rifle32(true);R.Sm=smg32();R.dr=smg32({drum:true,key:'dr'});R.lm=smg32({lmg:true,key:'lm'});R.rv=revs32();R.sb=sabre32();
- for(const k in R){const r=R[k];r.root.rotation.order='YXZ';S.add(r.root);r.b={};for(const n of['bolt','mag','nmag','slide','clip','rnds','rhB'])if(r[n])r.b[n]=r[n].position.clone()}
+ const R=VM32.R;R.P=pistol32();R.Rf=rifle32(true);R.Sm=smg32();R.dr=smg32({drum:true,key:'dr'});R.lm=smg32({lmg:true,key:'lm'});R.rv=revs32();R.sb=sabre32();R.Sg=shotgun32();
+ for(const k in R){const r=R[k];r.root.rotation.order='YXZ';S.add(r.root);r.b={};for(const n of['bolt','mag','nmag','slide','clip','rnds','rhB','brl'])if(r[n])r.b[n]=r[n].position.clone()}
  VM13.P=R.P;VM13.Rf=R.Rf;VM13.Sm=R.Sm;VM32.TA=throwArm32();S.add(VM32.TA);VM32.hemi=S.children.find(o=>o.isHemisphereLight);if(VM32.hemi)VM32.h0={i:VM32.hemi.intensity,c:VM32.hemi.color.getHex()};
  const C=VM13.cam,_up=C.updateProjectionMatrix.bind(C);C.updateProjectionMatrix=function(){VM32.drew=true;return _up()};smkPool32()}
 function vmKey32(){const c=P.cur;if(level<=12){if(c==='sword'||((P.swT>=0||P.swC>0)&&c!=='rifle'))return'sb';return c==='rifle'?'Rf':c==='smg'?'Sm':'rv'}
- if(VM13.seq&&VM13.seq.show)return VM13.seq.show;if(c==='rifle')return'Rf';if(c==='lmg')return'lm';if(c==='smg')return VM32.pal.drum[level]?'dr':'Sm';return'P'}
+ if(VM13.seq&&VM13.seq.show)return VM13.seq.show;if(c==='rifle')return'Rf';if(c==='shotgun'&&VM32.R.Sg)return'Sg';if(c==='lmg')return'lm';if(c==='smg')return VM32.pal.drum[level]?'dr':'Sm';return'P'}
 function hide32(){for(const k in VM32.R)VM32.R[k].root.visible=false;if(VM32.TA)VM32.TA.visible=false}
 const ez32=t=>t<=0?0:t>=1?1:t*t*(3-2*t),win32=(u,a,b,c,d)=>u<a||u>d?0:u<b?ez32((u-a)/(b-a)):u<=c?1:1-ez32((u-c)/(d-c));
 function pal32(){const p=VM32.pal,lv=level;let o=p[lv]||(lv>=17?p[17]:lv>=13?p[13]:lv<=8?p.lo:p.mid);let sl=o.sl;if(lv<=12&&typeof EIS!=='undefined'&&((typeof L10!=='undefined'&&L10.eis)||(typeof L12!=='undefined'&&L12.skin)))sl=EIS.coat;const M=mats32();if(VM32.pk!==lv+':'+sl){VM32.pk=lv+':'+sl;M.g.color.setHex(o.gl);M.c.color.setHex(sl)}
  if(VM32.hemi&&lv<=12&&typeof hemi!=='undefined'){const h=VM32.hemi;h.intensity+=(Math.min(1.3,Math.max(.6,hemi.intensity*.85))-h.intensity)*.05;h.color.copy(hemi.color).lerp(_W32,.55)}else if(VM32.hemi&&VM32.h0){VM32.hemi.intensity=VM32.h0.i;VM32.hemi.color.setHex(VM32.h0.c)}}
 const _W32=new T.Color(0xffffff);
 /* ---------- disparo: muelle de retroceso, fogonazo, humo, vaina, mecanismo ---------- */
-function shot32(c){const k=level<=12?(c==='rifle'?'Rf':c==='smg'?'Sm':'rv'):(c==='rifle'?'Rf':c==='smg'?(VM32.pal.drum[level]?'dr':'Sm'):c==='lmg'?'lm':'P'),R=VM32.R[k];if(!R)return;
+function shot32(c){const k=level<=12?(c==='rifle'?'Rf':c==='smg'?'Sm':'rv'):(c==='rifle'?'Rf':c==='smg'?(VM32.pal.drum[level]?'dr':'Sm'):c==='lmg'?'lm':c==='shotgun'&&VM32.R.Sg?'Sg':'P'),R=VM32.R[k];if(!R)return;
  VM32.rv+=R.W.imp*(.85+rnd32()*.3);VM32.rz=(rnd32()-.5)*2;VM32.fxT=.04;VM32.sl=1;VM32.trT=.09;VM32.shotN=(VM32.shotN||0)+1;
  if(R.gs){const sd=P.alt?0:1;VM32.gk=VM32.gk||[0,0];VM32.gkv=VM32.gkv||[0,0];VM32.gkv[sd]+=7;VM32.cy[sd]+=1.0472;VM32.gside=sd}
- if(!VM32.on)return;if(c==='rifle'){VM32.boltS=1;VM32.ej=false}else if(!R.gs)eject32(R);smoke32(R,c==='rifle'?2:c==='smg'?(rnd32()<.35?1:0):1);
+ if(!VM32.on)return;if(c==='rifle'){VM32.boltS=1;VM32.ej=false}else if(!R.gs&&R.k!=='g')eject32(R);smoke32(R,c==='rifle'?2:c==='smg'?(rnd32()<.35?1:0):R.k==='g'?3:1);
  if(R.gs)R.fx=R.fxs[VM32.gside||0];R.fx.rotation.z=rnd32()*6.3;R.fx.scale.setScalar((.75+rnd32()*.45)*(1-.45*VM32.aimK));R.fx.children[1].scale.x=R.fs*(1.6+rnd32()*1.4);R.fx.children[2].scale.x=R.fs*(1.6+rnd32()*1.4)}
 /* ---------- pose completa de cada fotograma ---------- */
 function vmPose32(dt){vmBuild32();if(!VM32.built)return;dt=Math.min(dt||.016,.05);const t=VM32.t+=dt;pal32();
@@ -215,22 +248,50 @@ function vmPose32(dt){vmBuild32();if(!VM32.built)return;dt=Math.min(dt||.016,.05
  if(k==='p'){px-=.01*rk;py-=.06*rk;pz+=.04*rk;rx-=.75*rk;ry+=.25*rk;rz+=.15*rk}else if(k==='v'){py-=.05*rk;rx-=.6*rk}else if(k==='b'){py-=.04*rk;rx+=.35*rk;rz-=.2*rk}else{px-=.05*rk;py+=.005*rk;pz+=.02*rk;rx-=.22*rk;ry+=.7*rk;rz+=.5*rk}
  px+=sx*.05;ry+=sx*.6;rz+=sx*.3;py-=sy*.035;rx+=sy*.5;py-=VM32.ld*.05;rx-=VM32.ld*.1;py-=(1-lift)*.32;rx-=(1-lift)*.8;
  if(VM32.thr>=0){VM32.thr+=dt;const q=win32(VM32.thr,0,.12,.45,.62);py-=.14*q;rx-=.35*q;px+=.04*q;rz-=.3*q;thrArm32(VM32.thr);if(VM32.thr>.62){VM32.thr=-1;VM32.TA.visible=false}}
+ if(VM32.use>0){VM32.use=Math.max(0,VM32.use-dt);const q=win32(1-VM32.use/.7,0,.22,.6,1);py-=.11*q;rx-=.42*q;px+=.05*q;pz+=.05*q;rz-=.25*q}
  /* cuerpo a cuerpo */let mel=0;
  if(P.bt>=0&&k==='r'&&typeof BY!=='undefined'){const S=BY[P.bs]||BY[0],u=P.bt/S.d;mel=1;if(S.k==='s'){const a=u<.35?ez32(u/.35):1-ez32((u-.35)/.08),b=win32(u,.35,.5,.58,1);pz+=.06*a-.3*b;px-=.07*b;py+=.03*b-.01*a;ry-=.05*b;rx+=.05*b}
   else{const a=win32(u,0,.3,.3,.32),b=win32(u,.28,.55,.62,1);ry+=-.5*a+1.45*b;rz+=.25*a+.7*b;px+=.05*a-.18*b;pz-=.12*b;py+=.04*b;rx+=.2*b}}
- else if(P.swT>=0&&k==='b'&&typeof SW!=='undefined'){const S=SW[P.sc]||SW[0],u=P.swT/S.d;mel=1;if(S.k==='h'){const s=S.a0<0?1:-1,a=ez32(u/.2),b=ez32((u-.2)/.3),c=ez32((u-.5)/.5),m=u<.2?a:u<.5?1:1-c;
-   const sw_=u<.2?s:u<.5?s-2*s*b:-s;px+=(sw_*.22)*m;py+=.06*m;rx+=-1.35*m;ry+=sw_*1.05*m;rz+=s*.35*m;pz-=.08*m*(u>.2&&u<.5?1:.4)}
-  else{const a=ez32(u/.4),b=ez32((u-.4)/.15),c=ez32((u-.55)/.45),m=u<.55?1:1-c;const ang=u<.4?.7*a:.7-2.6*b;rx+=ang*m;py+=(u<.4?.12*a:.12-.3*b)*m;px-=.12*m;pz-=.05*m}}
+ else if(P.swT>=0&&k==='b'&&typeof SW!=='undefined'){const S=SW[P.sc]||SW[0],u=P.swT/S.d;mel=1;const o=sab32(S,u);px+=o.d[0];py+=o.d[1];pz+=o.d[2];VM32.sab=o;
+  /* silbido al arrancar el tajo */const ws=S.k==='v'?.23:.22;if(u<ws)VM32.whD=0;else if(!VM32.whD){VM32.whD=1;if(typeof nz18==='function'){nz18(.03,S.k==='v'?.24:.17,'bandpass',S.k==='v'?700:1400,S.k==='v'?260:420,.16);nz18(.02,.1,'highpass',3200,1800,.05)}}}
  else if(P.swT>=0&&k!=='b'){const S=typeof SW!=='undefined'&&SW[P.sc]||{d:.42},u=P.swT/S.d,m=win32(u,0,.25,.4,1);mel=1;pz-=.18*m;rx-=.5*m;px-=.06*m;rz+=.3*m}
- py-=.03*bw;pz-=.03*bw;rz+=.12*bw;R.root.position.set(px,py-VM32.fl*.03,pz);R.root.rotation.set(rx,ry,rz);
+ py-=.03*bw;pz-=.03*bw;rz+=.12*bw;R.root.position.set(px,py-VM32.fl*.03,pz);R.root.rotation.set(rx,ry,rz);if(mel&&k==='b'&&VM32.sab)sabQ32(R,VM32.sab,t);
  const rkk=VM32.rk;R.kick.position.set(0,rkk*.012,rkk*.07*R.W.kz);R.kick.rotation.set(rkk*.2*R.W.kr+VM32.fl*.16,VM32.rz*rkk*.05+VM32.fl*VM32.flx*.1,VM32.rz*rkk*.07+VM32.fl*VM32.flx*.2);
  /* restablecer piezas */const g=R.gun;g.position.set(0,0,0);g.rotation.set(0,0,0);R.piv.rotation.set(0,0,0);if(R.lh){R.lh.position.set(0,0,0);R.lh.rotation.set(0,0,0);R.lh.visible=true}if(R.rh){R.rh.visible=true}
  for(const n in R.b){R[n].position.copy(R.b[n]);R[n].rotation.set(0,0,0)}if(R.rhB)R.rhB.visible=false;if(R.lh2)R.lh2.visible=false;if(R.clip)R.clip.visible=false;if(R.mag)R.mag.visible=true;if(R.nmag)R.nmag.visible=false;if(R.bay)R.bay.visible=level<=12||!!(VM32.pal.bay&&VM32.pal.bay[level]);
  if(R.trig)R.trig.rotation.x=VM32.trT>0?.35:0;
+ if(k==='b')trail32(R,dt,mel&&VM32.sab?VM32.sab.tr:0);else trail32(null,dt,0);if(!mel)VM32.sab=null;
  /* fogonazo */const fon=VM32.fxT>0&&!mel;if(R.gs){for(const f of R.fxs)f.visible=false;if(fon)R.fx.visible=true}else R.fx.visible=fon;R.fl.visible=fon;if(VM13.lt)VM13.lt.intensity=fon?2.6:0;
- if(k==='r')rifleMech32(R,rl,w);else if(k==='s')smgMech32(R,rl,w);else if(k==='p')pistolMech32(R,rl,w);else if(k==='v')revMech32(R,rl,dt,aimK);
+ if(k==='r')rifleMech32(R,rl,w);else if(k==='s')smgMech32(R,rl,w);else if(k==='p')pistolMech32(R,rl,w);else if(k==='v')revMech32(R,rl,dt,aimK);else if(k==='g')sgMech32(R,rl,w);
  /* inspección */const ins=level>=13?(VM13.ins||0):VM32.ins;if(level<=12&&VM32.ins>0)VM32.ins-=dt;if(ins>0&&rl<0&&!mel){const u=1-ins/2.4,s=Math.sin(Math.min(1,u)*Math.PI),s2=win32(u,.35,.45,.6,.7);g.rotation.y+=s*.85;g.rotation.z+=s*.4;g.rotation.x+=s2*.25;g.position.x-=s*.05;g.position.y+=s*.02;
-  if(k==='r'&&R.bolt){R.bolt.rotation.z=s2*1.25;R.bolt.position.z=R.b.bolt.z+s2*.035;if(s2>0){R.rh.visible=false;R.rhB.visible=true}}if(k==='p'&&R.slide)R.slide.position.z=s2*.012;if(k==='s'&&R.mag)R.mag.position.y=R.b.mag.y-Math.sin(s2*Math.PI)*.006}}
+  if(k==='r'&&R.bolt){R.bolt.rotation.z=s2*1.25;R.bolt.position.z=R.b.bolt.z+s2*.035;if(s2>0){R.rh.visible=false;R.rhB.visible=true}}if(k==='p'&&R.slide)R.slide.position.z=s2*.012;if(k==='g')sgBreak32(R,-.55*win32(u,.3,.45,.65,.8));if(k==='s'&&R.mag)R.mag.position.y=R.b.mag.y-Math.sin(s2*Math.PI)*.006}}
+/* ---------- sable: poses clave del tajo (anticipación → aceleración → corte → seguimiento → recuperación) ----------
+   la orientación de cada clave es un cuaternión absoluto de la mano (null = pose de reposo de ese fotograma) y se interpola con slerp,
+   así la hoja barre de lado a lado sin que el antebrazo cruce la cámara. Clave: [u, dx,dy,dz, q|null, estela, curva de llegada]
+   curvas: o=frena al llegar, i=acelera, l=lineal, s=suave. El golpe del motor cae en u≈.30 (slash a t>.3).
+   combo de 5 (v17): tajo h+, revés h-, estocada t, molinete s (barrido amplio h+), aplastante v */
+const SABK32={
+ 'h+':[[0,0,0,0,null,0,'s'],[.17,.12,.12,.02,[.27,.223,-.431,.832],0,'o'],[.22,.13,.13,.02,[.25,.24,-.45,.823],0,'l'],[.29,.02,.1,-.1,[-.199,.429,-.607,.639],.6,'i'],[.36,-.22,.08,-.14,[-.248,.689,-.593,-.336],1,'l'],[.5,-.38,0,-.04,[-.388,.271,-.632,-.614],.4,'o'],[.72,-.14,-.02,0,null,0,'s'],[1,0,0,0,null,0,'s']],
+ 'h-':[[0,0,0,0,null,0,'s'],[.17,-.2,.12,0,[.321,-.313,.385,.807],0,'o'],[.22,-.21,.13,0,[.3,-.33,.4,.8],0,'l'],[.29,-.14,.1,-.1,[.314,-.766,.517,.216],.6,'i'],[.36,.02,.08,-.14,[.217,-.36,.645,-.638],1,'l'],[.5,.12,0,-.02,[-.202,-.115,.731,-.642],.4,'o'],[.72,.04,-.02,0,null,0,'s'],[1,0,0,0,null,0,'s']],
+ 't':[[0,0,0,0,null,0,'s'],[.2,.05,-.03,.1,[-.418,.727,-.37,.399],0,'o'],[.25,.05,-.03,.11,[-.41,.73,-.38,.39],0,'l'],[.34,-.05,.04,-.3,[-.375,.719,-.507,.293],1,'i'],[.52,-.05,.04,-.28,[-.379,.713,-.513,.291],.2,'l'],[.75,-.02,.01,-.08,null,0,'s'],[1,0,0,0,null,0,'s']],
+ 'v':[[0,0,0,0,null,0,'s'],[.18,.08,.22,-.02,[.017,-.057,-.033,.998],0,'o'],[.23,.09,.24,-.02,[.093,-.098,-.036,.99],0,'l'],[.28,.02,.18,-.12,[-.212,.066,-.021,.975],.6,'i'],[.36,-.14,-.12,-.18,[-.808,.411,.026,.422],1,'l'],[.56,-.15,-.14,-.17,[-.828,.425,.028,.366],.15,'l'],[.8,-.05,-.05,-.05,null,0,'s'],[1,0,0,0,null,0,'s']]};
+function sabE32(c,x){x=x<0?0:x>1?1:x;return c==='o'?1-Math.pow(1-x,3):c==='i'?x*x:c==='l'?x:ez32(x)}
+function sab32(S,u){const K=SABK32[S.k==='v'?'v':S.k==='t'?'t':S.k==='s'||S.a0<0?'h+':'h-'];u=Math.max(0,Math.min(1,u));let i=1;while(i<K.length-1&&K[i][0]<u)i++;const A=K[i-1],B=K[i],e=sabE32(B[6],(u-A[0])/Math.max(1e-4,B[0]-A[0])),L=n=>A[n]+(B[n]-A[n])*e;
+ return{d:[L(1),L(2),L(3)],qa:A[4],qb:B[4],e,tr:L(5),u}}
+const _qa32=new T.Quaternion(),_qb32=new T.Quaternion(),_q032=new T.Quaternion();
+function sabQ32(R,o,t){const r=R.root.quaternion;_q032.copy(r);if(o.qa)_qa32.fromArray(o.qa);else _qa32.copy(_q032);if(o.qb)_qb32.fromArray(o.qb);else _qb32.copy(_q032);_qa32.slerp(_qb32,o.e);r.copy(_qa32);
+ /* golpe: vibración de la hoja durante la pausa de impacto del motor */if(P.swHit&&typeof hs!=='undefined'&&hs>0){const q=Math.min(1,hs/.08);R.root.rotateZ(Math.sin(t*120)*.035*q);R.root.position.y+=Math.sin(t*95)*.007*q}}
+/* estela del filo: cinta aditiva entre el medio de la hoja y la punta, con los últimos fotogramas */
+const _ta32=new T.Vector3(),_tb32=new T.Vector3();
+function trail32(R,dt,on){let Tr=VM32.trl;if(!Tr){if(!VM13.scene)return;const N=16,g=new T.BufferGeometry(),pos=new Float32Array(N*2*3),col=new Float32Array(N*2*3),idx=[];for(let i=0;i<N-1;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
+  g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('color',new T.BufferAttribute(col,3));g.setIndex(idx);
+  const m=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));m.frustumCulled=false;m.renderOrder=5;m.visible=false;VM13.scene.add(m);Tr=VM32.trl={m,N,pts:[]}}
+ const P_=Tr.pts;for(const q of P_)q.t+=dt;while(P_.length&&P_[0].t>.11)P_.shift();
+ if(R&&on>.02&&R.tip){R.root.updateMatrixWorld(true);_ta32.set(0,.2,.012).applyMatrix4(R.gun.matrixWorld);_tb32.copy(R.tip).applyMatrix4(R.gun.matrixWorld);P_.push({a:_ta32.clone(),b:_tb32.clone(),t:0,k:on});if(P_.length>Tr.N)P_.shift()}
+ const n=P_.length;if(n<2){Tr.m.visible=false;return}const pos=Tr.m.geometry.attributes.position.array,col=Tr.m.geometry.attributes.color.array;
+ for(let i=0;i<Tr.N;i++){const q=P_[Math.min(i,n-1)],j=i*6,f=i<n?Math.max(0,1-q.t/.11)*(i/(n-1))*q.k:0,c=[.78*f,.85*f,.95*f];
+  pos[j]=q.a.x;pos[j+1]=q.a.y;pos[j+2]=q.a.z;pos[j+3]=q.b.x;pos[j+4]=q.b.y;pos[j+5]=q.b.z;col[j]=c[0]*.25;col[j+1]=c[1]*.25;col[j+2]=c[2]*.25;col[j+3]=c[0];col[j+4]=c[1];col[j+5]=c[2]}
+ Tr.m.geometry.attributes.position.needsUpdate=true;Tr.m.geometry.attributes.color.needsUpdate=true;Tr.m.geometry.setDrawRange(0,(n-1)*6);Tr.m.visible=true}
 function thrArm32(u){const A=VM32.TA;if(!A)return;A.visible=u<.6;const gr=A.userData.gr;gr.visible=u<.34;let x,y,z,r;if(u<.25){const q=ez32(u/.25);x=-.26+.08*q;y=-.42+.4*q;z=-.28;r=.7*q}else if(u<.4){const q=ez32((u-.25)/.15);x=-.18+.12*q;y=-.02+.04*q;z=-.28-.3*q;r=.7-1.5*q}else{const q=ez32((u-.4)/.2);x=-.06-.15*q;y=.02-.45*q;z=-.58+.2*q;r=-.8}A.position.set(x,y,z);A.rotation.set(r,.2,0)}
 /* fusil: ciclo de cerrojo tras cada disparo (levantar, atrás —sale la vaina—, adelante, abajo) dentro del tiempo de recarga del disparo; recarga con peine */
 function rifleMech32(R,rl,w){const g=R.gun,bo=R.bolt,b0=R.b.bolt,K=R.knob;let lift=0,back=0,hand=false,appr=0;
@@ -264,6 +325,21 @@ function revMech32(R,rl,dt,aimK){VM32.gk=VM32.gk||[0,0];VM32.gkv=VM32.gkv||[0,0]
  for(let i=0;i<2;i++){const G_=R.gs[i],sd=i?-1:1;VM32.gkv[i]+=(-170*VM32.gk[i]-15*VM32.gkv[i])*dt;VM32.gk[i]+=VM32.gkv[i]*dt;const gk=VM32.gk[i];
   VM32.cyc[i]+=(VM32.cy[i]-VM32.cyc[i])*Math.min(1,dt*18)+dt*12*sw;G_.cy.rotation.z=VM32.cyc[i];G_.cy.position.x=-sd*.032*sw;G_.hm.rotation.x=gk>.08?0:-.5*(1-Math.min(1,VM32.gk[i]*4));
   G_.g.position.set(sd*.13*(1-.3*aimK-.35*tl),gk*.01+.05*tl,gk*.03);G_.g.rotation.set(gk*.32+1.15*tl,sd*.04*(1-aimK),-sd*.05+sd*.35*tl)}}
+/* escopeta: los caños giran sobre la bisagra; la mano izquierda los acompaña, va por los cartuchos y los mete */
+function sgBreak32(R,th){const c=Math.cos(th),n=Math.sin(th),p=SGP32;R.brl.rotation.x=th;R.lh.rotation.x=th;R.lh.position.set(0,p.y-(p.y*c-p.z*n),p.z-(p.y*n+p.z*c))}
+function sgMech32(R,rl,w){const g=R.gun,fx=R.fx;if(fx)fx.position.x=((VM32.shotN||0)&1?-1:1)*.0132;
+ if(rl<0){VM32.sgE=false;return}
+ const tl=ez32(rl/.14)*(1-ez32((rl-.88)/.12));g.rotation.set(.14*tl,.1*tl,-.32*tl);g.position.y+=.016*tl;
+ const th=-.62*win32(rl,.12,.24,.72,.84);if(rl>.2&&!VM32.sgE){VM32.sgE=true;eject32(R,2)}
+ sgBreak32(R,th);
+ /* palma de la mano izquierda: guardamano -> bolsa -> recámara -> guardamano */
+ const P0=SGH32,rot=(a,v)=>{const c=Math.cos(a),n=Math.sin(a);return V3(v.x,v.y*c-v.z*n,v.y*n+v.z*c)};
+ const hold=rot(th,P0).add(R.lh.position),pouch=V3(-.1,-.23,-.1),breech=V3(-.03,-.015,-.04+.02*Math.sin(Math.max(0,(rl-.5)/.2)*Math.PI*2));
+ let tg=hold;
+ if(rl>=.22&&rl<.36)tg=hold.clone().lerp(pouch,ez32((rl-.22)/.14));else if(rl>=.36&&rl<.46)tg=pouch;else if(rl>=.46&&rl<.6)tg=pouch.clone().lerp(breech,ez32((rl-.46)/.14));
+ else if(rl>=.6&&rl<.7)tg=breech;else if(rl>=.7&&rl<.84)tg=breech.clone().lerp(hold,ez32((rl-.7)/.14));
+ const lr=th*(1-win32(rl,.26,.4,.62,.76)*.9),q=rot(lr,P0);R.lh.rotation.x=lr;R.lh.position.set(tg.x-q.x,tg.y-q.y,tg.z-q.z);
+ R.nmag.visible=rl>.38&&rl<.66}
 /* ---------- enganches ---------- */
 {const _v=vmUpd13;vmUpd13=function(dt){if(VM13.scene&&!VM32.built)vmBuild32();_v(dt);VM32.f13=VM32.frame;VM32.on=!!VM13.on;if(!VM13.on){if(VM32.built)hide32();return}if(VM32.err)return;try{vmPose32(dt)}catch(e){VM32.err=e;console.error('v32_vm',e)}}}
 {const _i=vmInit13;vmInit13=function(){_i();vmBuild32()}}

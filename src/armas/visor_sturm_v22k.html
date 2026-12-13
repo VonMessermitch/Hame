@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Visor · Veyrn Sturm V22K «Varnholt»</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;background:#1b1d21;color:#cfd3d8;font:13px system-ui,sans-serif;overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%}
+#ui{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:4px;max-width:200px;max-height:96%;overflow:auto}
+#ui button{background:#2c3038;color:#dfe3e8;border:1px solid #4a505a;padding:4px 8px;border-radius:3px;cursor:pointer;text-align:left}
+#ui button:hover{background:#3b414c}#ui .g{color:#8a919c;margin-top:6px;font-size:11px}
+#st{position:absolute;right:8px;top:8px;background:#0008;padding:6px 8px;border-radius:3px;white-space:pre;font:11px monospace}
+</style></head><body>
+<canvas id="c"></canvas><div id="ui"></div><div id="st"></div>
+<!-- Abre sin servidor: el GLB va embebido en base64 (sturm_v22k_b64.js, generado por tools/armas/convertir_sturm_v22k.py) -->
+<script src="../../vendor/three.r128.min.js"></script>
+<script src="../../vendor/GLTFLoader.r128.js"></script>
+<script src="sturm_v22k_b64.js"></script>
+<script src="manos_fp.js"></script>
+<script src="nucleo_armas.js"></script>
+<script src="arma_sturm_v22k.js"></script>
+<script>
+const ARMA = ARMA_STURM_V22K;
+/* parámetros: ?cam=fp|orb  &aim=1  &anim=nombre&t=seg  &disp=fase(0..1)[&ultimo=1]  &plegada=1  &mun=n  &det=0..3  &ui=0
+   orbital: &az=grados &el=grados &d=metros &cx= &cy= (centro, por defecto el arma en el origen, sin pose de cadera) */
+const Q = new URLSearchParams(location.search);
+const cv = document.getElementById('c');
+const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true });
+R.setPixelRatio(1);
+const S = new THREE.Scene(); S.background = new THREE.Color(Q.get('bg') ? +Q.get('bg') : 0x2a2d33);
+S.add(new THREE.HemisphereLight(0xa8b4d0, 0x2a2620, .7));
+const dl = new THREE.DirectionalLight(0xfff0e0, .55); dl.position.set(-1, 2, 1.5); S.add(dl);
+const cam = new THREE.PerspectiveCamera(+(Q.get('fov') || 70), 1, .01, 10); S.add(cam);
+const luzC = new THREE.DirectionalLight(0xffffff, .3); luzC.position.set(.5, 1, 1); cam.add(luzC);
+let modo = Q.get('cam') || 'fp', vm = null, apuntar = Q.get('aim') === '1', corriendo = false, vel = 0, disparando = false;
+let orb = { az: +(Q.get('az') ?? 90) * Math.PI / 180, el: +(Q.get('el') ?? 8) * Math.PI / 180, d: +(Q.get('d') || .9) };
+function tam() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
+addEventListener('resize', tam); tam();
+cv.addEventListener('pointermove', e => { if (e.buttons && modo === 'orb') { orb.az -= e.movementX * .01; orb.el = Math.max(-1.4, Math.min(1.4, orb.el + e.movementY * .01)); } });
+cv.addEventListener('wheel', e => { orb.d = Math.max(.15, Math.min(3, orb.d * (1 + e.deltaY * .001))); });
+const centro = new THREE.Vector3(+(Q.get('cx') || 0), +(Q.get('cy') || .03), +(Q.get('cz') || -.18));
+function camara() {
+  if (modo === 'cus') { const a = Q.get('pos').split(',').map(Number), b = Q.get('look').split(',').map(Number); cam.position.set(...a); cam.lookAt(...b); }
+  else if (modo === 'fp') { cam.position.set(0, 0, 0); cam.rotation.set(0, 0, 0); }
+  else {
+    const c = centro;
+    cam.position.set(c.x + Math.sin(orb.az) * Math.cos(orb.el) * orb.d, c.y + Math.sin(orb.el) * orb.d, c.z + Math.cos(orb.az) * Math.cos(orb.el) * orb.d);
+    cam.lookAt(c);
+  }
+  cam.updateProjectionMatrix();
+}
+function estudio() {
+  if (modo === 'orb') { vm.root.position.set(0, 0, 0); vm.root.rotation.set(0, 0, 0); }
+  if (Q.get('manos') === '0') for (const m of [vm.manoD, vm.manoI]) { m.root.visible = false; m.brazo.visible = false; }
+}   // en la vista orbital el arma se ve sin la pose de cadera
+const ui = document.getElementById('ui');
+if (Q.get('ui') === '0') ui.style.display = document.getElementById('st').style.display = 'none';
+function btn(t, f) { const b = document.createElement('button'); b.textContent = t; b.onclick = f; ui.appendChild(b); }
+function g(t) { const d = document.createElement('div'); d.className = 'g'; d.textContent = t; ui.appendChild(d); }
+let ultimo = performance.now(), evlog = [];
+ARMA.cargar(undefined, { detalle: +(Q.get('det') ?? 2) }).then(v => {
+  vm = v; S.add(vm.root);
+  vm.on('*', (d, e) => { evlog.unshift(e); evlog.length = 6; });
+  g('Animaciones');
+  for (const a of ['sacar', 'guardar', 'clic', 'recarga', 'recarga_tactica', 'plegar_culata', 'desplegar_culata', 'revision', 'inspeccionar', 'interaccion', 'seguro']) btn(a, () => vm.play(a));
+  g('Disparo');
+  btn('un tiro', () => vm.disparar()); btn('mantener fuego on/off', () => disparando = !disparando); btn('ráfaga corta', () => { vm.setModo('rafaga'); });
+  btn('modo auto', () => vm.setModo('auto')); btn('modo semi', () => vm.setModo('semi'));
+  g('Estado');
+  btn('apuntar on/off', () => apuntar = !apuntar);
+  btn('caminar on/off', () => vel = vel ? 0 : 3.2);
+  btn('correr on/off', () => { corriendo = !corriendo; vel = corriendo ? 6.5 : 0; });
+  btn('munición = 40', () => vm.setMunicion(40)); btn('munición = 3', () => vm.setMunicion(3)); btn('munición = 0', () => vm.setMunicion(0));
+  g('Cámara'); btn('FP / orbital', () => modo = modo === 'fp' ? 'orb' : 'fp');
+  g('Detalle'); for (let i = 0; i < 4; i++) btn('detalle ' + i, () => vm.setDetalle(i));
+  if (Q.get('mun') !== null) vm.setMunicion(+Q.get('mun'));
+  if (Q.get('plegada')) { vm.est.culata = 1; }
+  window.VM = vm;
+  const est = { apuntar: apuntar ? 1 : 0 };
+  const calentar = () => { for (let i = 0; i < 60; i++) vm.update(.016, est); };
+  if (Q.get('anim')) { calentar(); vm.seek(Q.get('anim'), +(Q.get('t') || 0), { faltan: +(Q.get('faltan') || 4) }); }
+  else if (Q.get('disp') !== null) { calentar(); vm.seekDisparo(+Q.get('disp'), Q.get('ultimo') === '1'); }
+  else calentar();
+  if (Q.get('frozen')) { window.DONE = true; estudio(); camara(); R.render(S, cam); return; }
+  window.DONE = true;
+  (function loop() {
+    const n = performance.now(), dt = (n - ultimo) / 1000; ultimo = n;
+    vm.update(dt, { apuntar, velocidad: vel, correr: corriendo, disparando });
+    estudio(); camara(); R.render(S, cam);
+    const s = vm.estadisticas();
+    document.getElementById('st').textContent = 'tris ' + s.triangulos + '  verts ' + s.vertices + '  mallas ' + s.mallas + '\ndetalle ' + s.detalle + '  munición ' + s.municion + '/' + vm.capacidad + (s.cerrojoAbierto ? ' (cerrojo abierto)' : '') + '\nmodo ' + s.modo + (s.seguro ? ' · SEGURO' : '') + '\nanim ' + (s.animacion || '-') + '\nevt ' + evlog.join(' ');
+    requestAnimationFrame(loop);
+  })();
+}).catch(e => { document.getElementById('st').textContent = 'ERROR ' + e; console.error(e); });
+</script></body></html>

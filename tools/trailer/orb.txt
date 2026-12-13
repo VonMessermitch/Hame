@@ -1,0 +1,1 @@
+(()=>{const L=Object.values(RIF50.list||{});let s=null,bd=1e9;const pp=P.g.position;for(const q of L){const g=q.g||(q.s&&q.s.g)||(q.o&&q.o.g)||(q.npc&&q.npc.g);if(!g||!g.position)continue;const d=g.position.distanceTo(pp);if(d>2.5&&d<bd){bd=d;s=g}}window.__T=s;return L.length+' '+(s?bd.toFixed(1):'none')+' '+(L[0]?Object.keys(L[0]).join(','):'')})()

@@ -1,0 +1,1 @@
+if(window.__T){const g=window.__T.position,a=t*.6+.5,r=3.2;cam.position.set(g.x+Math.sin(a)*r,1.5,g.z+Math.cos(a)*r);cam.lookAt(g.x,1.25,g.z);P.g.visible=false;}

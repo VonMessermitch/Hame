@@ -3,3 +3,15 @@
 assets/voz/*.wav
 tools/voz/modelo/
 tools/voz/.venv/
+__pycache__/
+node_modules/
+trailer/cine_aethrion/frames/
+trailer/cine_aethrion/work/
+trailer/cine_aethrion/shots/
+entregas/
+
+# Unificado: salida y caché de build (se regeneran con unificado/tools/build_unificado.py)
+unificado/dist/
+unificado/build/
+apk/app/src/main/assets/
+Aethrion_1922.apk

@@ -1,0 +1,554 @@
+{
+  "v50_r01": {
+    "archivo": "v50_r01.mp3",
+    "texto": "Señores, el enemigo mira al sur, donde lo esperan nuestros cañones. Nosotros llegamos por el norte, donde nadie nos espera.",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 6.869,
+    "kb": 40.6
+  },
+  "v50_r02": {
+    "archivo": "v50_r02.mp3",
+    "texto": "¡Al suelo, muchachos! ¡Que la arena de Drovna los reciba como a hijos!",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 3.84,
+    "kb": 22.8
+  },
+  "v50_r03": {
+    "archivo": "v50_r03.mp3",
+    "texto": "¡Ahora, adelante! ¡Quien se queda en la playa es un blanco, quien corre es una leyenda!",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 4.373,
+    "kb": 26.0
+  },
+  "v50_r04": {
+    "archivo": "v50_r04.mp3",
+    "texto": "Esa ametralladora del almacén norte nos escupe fuego. Brandt, silenciala y que suba el telón.",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 5.269,
+    "kb": 31.2
+  },
+  "v50_r05": {
+    "archivo": "v50_r05.mp3",
+    "texto": "¡Brandt! La ametralladora está entre los almacenes, a las doce. ¡Granada y adelante!",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 4.459,
+    "kb": 26.4
+  },
+  "v50_r06": {
+    "archivo": "v50_r06.mp3",
+    "texto": "¡Bravo! Así se abre una puerta: de una patada y sonriendo.",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 3.179,
+    "kb": 19.0
+  },
+  "v50_r07": {
+    "archivo": "v50_r07.mp3",
+    "texto": "Los almacenes serán nuestros cuando calle el último fusil. Entrá por el norte, yo sigo por el muelle.",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 5.696,
+    "kb": 33.8
+  },
+  "v50_r08": {
+    "archivo": "v50_r08.mp3",
+    "texto": "Brandt, cubrí el flanco del muelle. Si el Fronterizo nos muerde por ahí, el tiro nos sale por la culata.",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 5.632,
+    "kb": 33.3
+  },
+  "v50_r09": {
+    "archivo": "v50_r09.mp3",
+    "texto": "¡Volvé al muelle, Brandt! ¡Un flanco abierto es una invitación a cenar!",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 3.819,
+    "kb": 22.8
+  },
+  "v50_r10": {
+    "archivo": "v50_r10.mp3",
+    "texto": "Flanco asegurado. Un ejército que no mira de costado es un ejército de ciegos.",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 4.587,
+    "kb": 27.3
+  },
+  "v50_r11": {
+    "archivo": "v50_r11.mp3",
+    "texto": "Ahora la calle del almacén. Drovna nos espera, y está despeinada.",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 3.669,
+    "kb": 21.8
+  },
+  "v50_r12": {
+    "archivo": "v50_r12.mp3",
+    "texto": "Si encontrás el cable del telégrafo del puerto, cortalo. Que sus cañones se enteren tarde de todo.",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 5.483,
+    "kb": 32.5
+  },
+  "v50_r13": {
+    "archivo": "v50_r13.mp3",
+    "texto": "¡Telégrafo mudo! Sus baterías van a llegar tarde a su propio funeral.",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 4.096,
+    "kb": 24.3
+  },
+  "v50_r14": {
+    "archivo": "v50_r14.mp3",
+    "texto": "¡Adelante, a la bomba de agua! Quien domina el agua domina el pueblo.",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 3.584,
+    "kb": 21.4
+  },
+  "v50_r15": {
+    "archivo": "v50_r15.mp3",
+    "texto": "Calle por calle, puerta por puerta. Drovna es un tablero y ustedes son mis alfiles.",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 4.693,
+    "kb": 27.8
+  },
+  "v50_r16": {
+    "archivo": "v50_r16.mp3",
+    "texto": "Van a contraatacar desde el sur con su blindado. Que vengan: aguantamos Drovna con fuego y con teatro.",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 6.016,
+    "kb": 35.6
+  },
+  "v50_r17": {
+    "archivo": "v50_r17.mp3",
+    "texto": "¡Aguanten! ¡Los hombres de mar, en tierra también somos tormenta!",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 3.541,
+    "kb": 21.1
+  },
+  "v50_r18": {
+    "archivo": "v50_r18.mp3",
+    "texto": "¡Blindado por el riel! ¡Granadas bajo las orugas, o el AT-18 de la caja!",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 4.459,
+    "kb": 26.4
+  },
+  "v50_r19": {
+    "archivo": "v50_r19.mp3",
+    "texto": "Se retiran. Perfecto: ya saben que somos reales. Y mientras miran Drovna, nosotros les damos la vuelta.",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 5.867,
+    "kb": 34.7
+  },
+  "v50_r20": {
+    "archivo": "v50_r20.mp3",
+    "texto": "Ahora el golpe de mano: por el riel, hacia el sur. Fortificaron el frente y se olvidaron de su espalda.",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 5.568,
+    "kb": 32.9
+  },
+  "v50_r21": {
+    "archivo": "v50_r21.mp3",
+    "texto": "Brandt, el flanco este, junto al carbón. Que nadie nos toque la costura.",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 4.011,
+    "kb": 23.9
+  },
+  "v50_r22": {
+    "archivo": "v50_r22.mp3",
+    "texto": "Terek es el nudo del ferrocarril. Tomalo, y las Tres Cruces se quedan sin sangre.",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 4.48,
+    "kb": 26.6
+  },
+  "v50_r23": {
+    "archivo": "v50_r23.mp3",
+    "texto": "En la caseta de la estación el comandante guarda un mapa de baterías. Traémelo y su artillería queda ciega.",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 5.952,
+    "kb": 35.2
+  },
+  "v50_r24": {
+    "archivo": "v50_r24.mp3",
+    "texto": "Cruzamos su campo de tiro. ¡Cuando silben los obuses, al suelo!",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 3.605,
+    "kb": 21.5
+  },
+  "v50_r25": {
+    "archivo": "v50_r25.mp3",
+    "texto": "¡Al suelo! ¡Cúbranse!",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 1.365,
+    "kb": 8.3
+  },
+  "v50_r26": {
+    "archivo": "v50_r26.mp3",
+    "texto": "La trinchera de las Tres Cruces mira al sur. Hoy les mostramos el norte. ¡Asalto!",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 4.565,
+    "kb": 27.1
+  },
+  "v50_r27": {
+    "archivo": "v50_r27.mp3",
+    "texto": "Weber, las cargas a las casamatas, por la espalda. ¡Que el cemento aprenda a volar!",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 4.352,
+    "kb": 25.9
+  },
+  "v50_r28": {
+    "archivo": "v50_r28.mp3",
+    "texto": "Las Tres Cruces cayeron sin disparar un tiro hacia el mar. Una obra de arte, caballeros.",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 5.013,
+    "kb": 29.7
+  },
+  "v50_r29": {
+    "archivo": "v50_r29.mp3",
+    "texto": "Barranco Sokol, hacia el sur. Mi flota espera una señal en el mar, y esa señal es el faro.",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 5.184,
+    "kb": 30.7
+  },
+  "v50_r30": {
+    "archivo": "v50_r30.mp3",
+    "texto": "El Puesto de Karsk. Tomalo, y el golfo es nuestro.",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 2.752,
+    "kb": 16.5
+  },
+  "v50_r31": {
+    "archivo": "v50_r31.mp3",
+    "texto": "¡El faro, Brandt! Encendelo: que la flota vea el camino y que Karsk vea el final.",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 4.352,
+    "kb": 25.9
+  },
+  "v50_r32": {
+    "archivo": "v50_r32.mp3",
+    "texto": "A todas las unidades: el faro de Karsk está encendido. Desembarco principal, ¡adelante a toda máquina!",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 6.016,
+    "kb": 35.6
+  },
+  "v50_r33": {
+    "archivo": "v50_r33.mp3",
+    "texto": "El desierto, el mar o la montaña: da igual. Quien sorprende, vence. Brindo por ustedes, señores.",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 5.397,
+    "kb": 31.9
+  },
+  "v50_r34": {
+    "archivo": "v50_r34.mp3",
+    "texto": "¡Pegados al muro del malecón, Herr Oberleutnant! ¡Es lo único que nos cubre!",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 4.117,
+    "kb": 24.5
+  },
+  "v50_r35": {
+    "archivo": "v50_r35.mp3",
+    "texto": "Las cargas están puestas. ¡Retrocedan, que el cemento va a volar!",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 3.605,
+    "kb": 21.5
+  },
+  "v50_r36": {
+    "archivo": "v50_r36.mp3",
+    "texto": "¡Contacto al frente! Fronterizos entre los almacenes.",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 3.072,
+    "kb": 18.3
+  },
+  "v50_r37": {
+    "archivo": "v50_r37.mp3",
+    "texto": "Por acá, Herr Oberleutnant. El General quiere el flanco cubierto.",
+    "voz": "em_alex",
+    "idioma": "es",
+    "segundos": 3.499,
+    "kb": 20.8
+  },
+  "v50_b01": {
+    "archivo": "v50_b01.mp3",
+    "texto": "Hace dieciocho días perdimos Falkenbrück. No vengo a vengar a nadie: vengo a traer a casa a los míos.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 6.144,
+    "kb": 36.3
+  },
+  "v50_b02": {
+    "archivo": "v50_b02.mp3",
+    "texto": "Bajamos por la cresta en silencio. Nieve fresca: las huellas hablan. Pisen donde yo piso.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 5.483,
+    "kb": 32.5
+  },
+  "v50_b03": {
+    "archivo": "v50_b03.mp3",
+    "texto": "Dos puestos de escucha en los pinos. Sin ruido, Brandt: cada disparo se oye hasta el pueblo.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 5.376,
+    "kb": 31.8
+  },
+  "v50_b04": {
+    "archivo": "v50_b04.mp3",
+    "texto": "Cubrí el flanco, Brandt. Una patrulla viene por el camino de la capilla.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 4.181,
+    "kb": 24.9
+  },
+  "v50_b05": {
+    "archivo": "v50_b05.mp3",
+    "texto": "Volvé al flanco, Brandt. Yo cuido a mis hombres; vos cuidá ese camino.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 4.117,
+    "kb": 24.5
+  },
+  "v50_b06": {
+    "archivo": "v50_b06.mp3",
+    "texto": "Bien. Nadie quedó atrás. Es la única victoria que cuenta.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 3.541,
+    "kb": 21.1
+  },
+  "v50_b07": {
+    "archivo": "v50_b07.mp3",
+    "texto": "Hay un herido junto al sendero: Pohl. Atendelo si podés. No dejamos a nadie.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 4.352,
+    "kb": 25.9
+  },
+  "v50_b08": {
+    "archivo": "v50_b08.mp3",
+    "texto": "Gracias, Herr Oberleutnant. Todavía puedo disparar.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 3.008,
+    "kb": 18.0
+  },
+  "v50_b09": {
+    "archivo": "v50_b09.mp3",
+    "texto": "A la capilla. Allí repartimos munición y reagrupamos.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 3.371,
+    "kb": 20.1
+  },
+  "v50_b10": {
+    "archivo": "v50_b10.mp3",
+    "texto": "La Cota 214 domina el muro. Subí, Brandt: desde ahí los grifos verán lo que vemos nosotros.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 6.336,
+    "kb": 37.4
+  },
+  "v50_b11": {
+    "archivo": "v50_b11.mp3",
+    "texto": "Bengalas sobre la trinchera. Los grifos de Aldric ya están en el aire.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 4.309,
+    "kb": 25.6
+  },
+  "v50_b12": {
+    "archivo": "v50_b12.mp3",
+    "texto": "Aquí Aldric, escuadrilla de grifos. Vemos las bengalas. ¡Bajamos en picada sobre el muro!",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 5.291,
+    "kb": 31.4
+  },
+  "v50_b13": {
+    "archivo": "v50_b13.mp3",
+    "texto": "El muro tiembla. Es la hora de entrar por detrás.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 2.816,
+    "kb": 16.9
+  },
+  "v50_b14": {
+    "archivo": "v50_b14.mp3",
+    "texto": "¡Al suelo! ¡Morteros! ¡Cabeza abajo: la patria no necesita héroes muertos!",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 4.565,
+    "kb": 27.1
+  },
+  "v50_b15": {
+    "archivo": "v50_b15.mp3",
+    "texto": "Trinchera por el flanco, de este a oeste. Sin prisa y sin descuidos.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 4.075,
+    "kb": 24.2
+  },
+  "v50_b16": {
+    "archivo": "v50_b16.mp3",
+    "texto": "Haas, la carga al búnker central. Brandt, cubrilo.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 3.093,
+    "kb": 18.4
+  },
+  "v50_b17": {
+    "archivo": "v50_b17.mp3",
+    "texto": "Crucemos el foso. La columna del sur ya llega: nos encontramos en el paso.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 4.715,
+    "kb": 28.0
+  },
+  "v50_b18": {
+    "archivo": "v50_b18.mp3",
+    "texto": "Van a contraatacar desde el norte, con su carro. Aguantamos aquí: esta trinchera es la puerta de Falkenbrück.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 6.485,
+    "kb": 38.4
+  },
+  "v50_b19": {
+    "archivo": "v50_b19.mp3",
+    "texto": "Mantengan la línea. Los de mi derecha, cuiden a los heridos.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 3.499,
+    "kb": 20.8
+  },
+  "v50_b20": {
+    "archivo": "v50_b20.mp3",
+    "texto": "¡El carro Sokol rompe nuestra línea! El AT-18 está en la caja de la trinchera: usalo, Brandt.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 5.888,
+    "kb": 34.9
+  },
+  "v50_b21": {
+    "archivo": "v50_b21.mp3",
+    "texto": "Resistimos. Ahora, la meseta.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 1.92,
+    "kb": 11.5
+  },
+  "v50_b22": {
+    "archivo": "v50_b22.mp3",
+    "texto": "La batería de la meseta nos barre. Dos piezas: que no disparen otra vez.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 4.181,
+    "kb": 24.9
+  },
+  "v50_b23": {
+    "archivo": "v50_b23.mp3",
+    "texto": "Las ametralladoras antiaéreas detienen a los grifos. Silencialas y vuelan por nosotros.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 5.461,
+    "kb": 32.3
+  },
+  "v50_b24": {
+    "archivo": "v50_b24.mp3",
+    "texto": "Cielo despejado. Escuadrilla, ¡en picada sobre la muralla!",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 3.413,
+    "kb": 20.4
+  },
+  "v50_b25": {
+    "archivo": "v50_b25.mp3",
+    "texto": "La puerta del riel está abierta. Entremos a Falkenbrück por donde no nos esperan.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 4.949,
+    "kb": 29.4
+  },
+  "v50_b26": {
+    "archivo": "v50_b26.mp3",
+    "texto": "Los obuses FRUST de la playa de vías castigan la ciudad. Saboteálos, Brandt.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 4.715,
+    "kb": 28.0
+  },
+  "v50_b27": {
+    "archivo": "v50_b27.mp3",
+    "texto": "La plaza. Un carro Sokol y fusileros. Con calma y con cabeza.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 3.755,
+    "kb": 22.4
+  },
+  "v50_b28": {
+    "archivo": "v50_b28.mp3",
+    "texto": "La ciudadela. Falkenbrück vuelve a casa hoy.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 2.731,
+    "kb": 16.3
+  },
+  "v50_b29": {
+    "archivo": "v50_b29.mp3",
+    "texto": "Izá la bandera, Brandt. Con tus manos, para que tus hijos lo cuenten.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 3.989,
+    "kb": 23.8
+  },
+  "v50_b30": {
+    "archivo": "v50_b30.mp3",
+    "texto": "A todas las unidades: el Bastión de Hierro es de Veyrn. Hoy no quedó ningún hombre sin que alguien lo llevara. Gracias.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 6.72,
+    "kb": 39.7
+  },
+  "v50_b31": {
+    "archivo": "v50_b31.mp3",
+    "texto": "La línea está cortada. Aquí no pasa ni una orden.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 3.115,
+    "kb": 18.6
+  },
+  "v50_b32": {
+    "archivo": "v50_b32.mp3",
+    "texto": "Que pasen los carros. Tenemos la trinchera, y ellos tienen prisa.",
+    "voz": "em_santa",
+    "idioma": "es",
+    "segundos": 3.947,
+    "kb": 23.5
+  }
+}

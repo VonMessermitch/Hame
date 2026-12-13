@@ -1,0 +1,58 @@
+{
+ "eis_z000": {
+  "archivo": "eis_z000.mp3",
+  "texto": "¡Pasada por el norte!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 6.4
+ },
+ "eis_z001": {
+  "archivo": "eis_z001.mp3",
+  "texto": "¡Pasada por el sur!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 5.9
+ },
+ "eis_z002": {
+  "archivo": "eis_z002.mp3",
+  "texto": "Impacto largo… ¡corrigiendo!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 7.8
+ },
+ "eis_z003": {
+  "archivo": "eis_z003.mp3",
+  "texto": "¡El azul! ¡El de la izquierda!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 7.1
+ },
+ "eis_z004": {
+  "archivo": "eis_z004.mp3",
+  "texto": "¡El verde! ¡El de la izquierda!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 7.0
+ },
+ "eis_z005": {
+  "archivo": "eis_z005.mp3",
+  "texto": "¡El amarillo! ¡El de la izquierda!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 7.5
+ },
+ "eis_z006": {
+  "archivo": "eis_z006.mp3",
+  "texto": "¡El azul! ¡El de la derecha!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 7.2
+ },
+ "eis_z007": {
+  "archivo": "eis_z007.mp3",
+  "texto": "¡El rojo! ¡El de la derecha!",
+  "hablante": "Koller",
+  "idioma": "es",
+  "kb": 7.2
+ }
+}

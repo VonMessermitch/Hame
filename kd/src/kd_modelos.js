@@ -1,0 +1,135 @@
+/* PRAGA_MODELOS · adaptador de modelos externos (.glb/.gltf) al esqueleto de la escuadra.
+   PRAGA_MODELOS.adaptar(gltfScene, opts) -> { g, u, sockets, bones, mapa, escala, reporte, update(), pose(o,k,st), adjuntar(obj,socket), dispose() }
+   - g: grupo raiz (frente +z, pies en y=0, altura opts.altura || 1.8 m)
+   - u: rig proxy canonico (l1 l2 k1 k2 b ch hd aR aL eR eL mR mL), animable con KD.U.applyPose y todos los canales de pose (incl. WRX..WLZ)
+   - update(): copia la pose del proxy a los huesos reales (llamar cada cuadro tras applyPose)
+   - sockets: mano_der, mano_izq, cabeza, espalda, cadera_izq, cadera_der, pecho (colgados de los HUESOS reales, orientados como el proxy)
+   opts: { altura:1.8, frente:'z+'|'z-', rotY:grados }.  Solo depende de THREE r128.  Ver docs/MODELOS_SOLDADOS_IMPORTAR.md */
+(function (G) {
+  'use strict'; var T = G.THREE; if (!T) return;
+  var VERSION = '1.0.0', DOWN = new T.Vector3(0, -1, 0);
+  var FING = /thumb|index|middle|ring|pinky|pinkie|dedo|finger|indice|medio|anular|menique|pulgar/;
+  /* nombre de hueso -> {k: clave, s: 'R'|'L'|''}; Mixamo (mixamorig:*), Rigify (DEF-*), nombres en espanol */
+  function clasificar(nombre) {
+    var n = String(nombre || '').toLowerCase().replace(/^mixamorig[:_]?/, '').replace(/^def[-_]/, '').replace(/^(org|mch)[-_]/, '');
+    if (/armature|root$/.test(n) || FING.test(n) || /toe|punta|twist|tweak|(^|[._-])ik|pole/.test(n)) return null;
+    var s = '';
+    if (/left|(^|[^a-z])izq|[._-]l$|^l[._-]|[._-]l[._-]/.test(n)) s = 'L';
+    else if (/right|(^|[^a-z])der(echo|echa)?([^a-z]|$)|[._-]r$|^r[._-]|[._-]r[._-]/.test(n)) s = 'R';
+    var k = null;
+    if (/upleg|thigh|upperleg|upper_leg|muslo|femur/.test(n)) k = 'muslo';
+    else if (/shin|calf|lowerleg|lower_leg|pantorrilla|rodilla|tibia|canilla|leg/.test(n)) k = 'canilla';
+    else if (/foot|(^|[^a-z])pie([^a-z]|$)/.test(n)) k = 'pie';
+    else if (/forearm|fore_arm|lowerarm|lower_arm|antebrazo|codo/.test(n)) k = 'antebrazo';
+    else if (/hand|mano|muneca|wrist/.test(n)) k = 'mano';
+    else if (/upperarm|upper_arm|brazo|arm/.test(n)) k = 'brazo';
+    else if (/shoulder|clavicle|hombro|clavicula/.test(n)) k = 'hombro';
+    else if (/head|cabeza/.test(n)) k = 'cabeza';
+    else if (/neck|cuello/.test(n)) k = 'cuello';
+    else if (/hips|pelvis|cadera/.test(n)) k = 'cadera';
+    else if (/spine|columna|chest|pecho|torso|abdomen/.test(n)) k = 'columna';
+    if (!k) return null; if (k === 'cadera' || k === 'columna' || k === 'cabeza' || k === 'cuello') s = ''; return { k: k, s: s };
+  }
+  function depth(o) { var d = 0; while (o.parent) { d++; o = o.parent; } return d; }
+  function wq(o) { var q = new T.Quaternion(); o.matrixWorld.decompose(new T.Vector3(), q, new T.Vector3()); return q; }
+  function wp(o) { return new T.Vector3().setFromMatrixPosition(o.matrixWorld); }
+  function nodo(o) { return !o.isMesh && !o.isLight && !o.isCamera; }
+  function relQ(o, g) { var q = new T.Quaternion(); for (var n = o; n && n !== g; n = n.parent) q.premultiply(n.quaternion); return q; }
+
+  function mkProxy() {
+    var g = new T.Group(), u = {};
+    function grp(par, x, y, z) { var o = new T.Group(); o.position.set(x, y, z); if (par) par.add(o); return o; }
+    u.l1 = grp(g, -.16, .8, 0); u.l2 = grp(g, .16, .8, 0); u.k1 = grp(u.l1, 0, -.4, 0); u.k2 = grp(u.l2, 0, -.4, 0);
+    u.b = grp(g, 0, .8, 0); u.ch = grp(u.b, 0, .15, 0); u.hd = grp(u.ch, 0, .74, 0);
+    u.aR = grp(u.ch, -.46, .58, 0); u.aL = grp(u.ch, .46, .58, 0); u.aR.rotation.order = u.aL.rotation.order = 'YXZ';
+    u.eR = grp(u.aR, 0, -.36, 0); u.eL = grp(u.aL, 0, -.36, 0); u.mR = grp(u.eR, 0, -.42, 0); u.mL = grp(u.eL, 0, -.42, 0);
+    u.mR.rotation.order = u.mL.rotation.order = 'YXZ'; g.userData = u; return { g: g, u: u };
+  }
+
+  function adaptar(scene, opts) {
+    opts = opts || {}; if (!scene) return null;
+    var report = { avisos: [], faltan: [] };
+    var P = mkProxy(), u = P.u, g = P.g; g.name = 'soldado_externo';
+    var modelo = new T.Group(); modelo.name = 'modelo_externo'; modelo.add(scene); g.add(modelo);
+    if (opts.rotY) modelo.rotation.y = opts.rotY * Math.PI / 180; else if (opts.frente === 'z-') modelo.rotation.y = Math.PI;
+    g.updateMatrixWorld(true);
+    function caja() { var b = new T.Box3(), has = false; scene.traverse(function (o) { if (o.isMesh) has = true; }); if (has) b.setFromObject(scene); if (b.isEmpty()) scene.traverse(function (o) { b.expandByPoint(wp(o)); }); return b; }
+    var altura = opts.altura || 1.8, bb = caja(), h = bb.max.y - bb.min.y;
+    if (!(h > 1e-4)) { report.avisos.push('altura nula; escala 1'); h = altura; }
+    var k = altura / h; modelo.scale.setScalar(k); g.updateMatrixWorld(true);
+    var bb2 = caja(); modelo.position.set(-(bb2.min.x + bb2.max.x) / 2, -bb2.min.y, -(bb2.min.z + bb2.max.z) / 2); g.updateMatrixWorld(true);
+
+    /* mapeo de huesos */
+    var cand = { muslo: { R: [], L: [] }, canilla: { R: [], L: [] }, antebrazo: { R: [], L: [] }, mano: { R: [], L: [] }, brazo: { R: [], L: [] }, cabeza: [], columna: [], cadera: [] };
+    scene.traverse(function (o) {
+      if (o === scene || !nodo(o)) return; var c = clasificar(o.name); if (!c) return; var l = cand[c.k]; if (!l) return; if (c.s) l = l[c.s]; if (l && l.push) l.push(o);
+    });
+    function uno(l, ult) { if (!l || !l.length) return null; l = l.slice().sort(function (a, b) { return depth(a) - depth(b); }); return ult ? l[l.length - 1] : l[0]; }
+    var M = { l1: uno(cand.muslo.R), l2: uno(cand.muslo.L), k1: uno(cand.canilla.R), k2: uno(cand.canilla.L), aR: uno(cand.brazo.R), aL: uno(cand.brazo.L), eR: uno(cand.antebrazo.R), eL: uno(cand.antebrazo.L), mR: uno(cand.mano.R), mL: uno(cand.mano.L), hd: uno(cand.cabeza) };
+    var sp = cand.columna.slice().sort(function (a, b) { return depth(a) - depth(b); });
+    M.b = sp.length > 1 ? sp[0] : null; M.ch = sp.length ? sp[sp.length - 1] : null; M.cadera = uno(cand.cadera);
+    if (!M.ch) M.ch = M.cadera;
+    /* nuestro "derecho" es -x; si el modelo trae la derecha en +x, se intercambian los lados */
+    if (M.l1 && M.l2 && wp(M.l1).x > wp(M.l2).x) { ['l', 'k'].forEach(function (p) { var t = M[p + '1']; M[p + '1'] = M[p + '2']; M[p + '2'] = t; }); ['a', 'e', 'm'].forEach(function (p) { var t = M[p + 'R']; M[p + 'R'] = M[p + 'L']; M[p + 'L'] = t; }); report.avisos.push('lados intercambiados (derecha del modelo en +x)'); }
+    ['l1', 'l2', 'k1', 'k2', 'aR', 'aL', 'eR', 'eL', 'hd', 'ch'].forEach(function (n) { if (!M[n]) report.faltan.push(n); });
+    if (report.faltan.length) report.avisos.push('faltan huesos (esos segmentos no se animan): ' + report.faltan.join(','));
+
+    /* reposo y alineacion de extremidades hacia abajo (T-pose / A-pose -> brazos y piernas "colgando") */
+    var KEYS = ['l1', 'l2', 'k1', 'k2', 'b', 'ch', 'hd', 'aR', 'aL', 'eR', 'eL', 'mR', 'mL'];
+    var sig = { l1: 'k1', l2: 'k2', aR: 'eR', aL: 'eL', eR: 'mR', eL: 'mL', k1: 'pie', k2: 'pie' };
+    var info = {}, usados = {};
+    KEYS.forEach(function (n) {
+      var b = M[n]; if (!b) return; if (usados[b.uuid]) { report.avisos.push(n + ' comparte hueso con ' + usados[b.uuid]); return; } usados[b.uuid] = n;
+      var A = new T.Quaternion(), ext = /^[lkaem]/.test(n) && n !== 'b';
+      if (ext) {
+        var a, c;
+        if (n[0] === 'm') { a = wp(M['e' + n[1]] || b); c = wp(b); if (a.distanceToSquared(c) < 1e-8) a = null; }
+        else { a = wp(b); var hj = M[sig[n]]; if (!hj) { var cs = b.children.filter(function (x) { return nodo(x) && !FING.test((x.name || '').toLowerCase()) && !/toe|punta/.test((x.name || '').toLowerCase()); }); hj = cs[0]; } c = hj ? wp(hj) : null; }
+        if (a && c) { var d = c.clone().sub(a); if (d.lengthSq() > 1e-8) A.setFromUnitVectors(d.normalize(), DOWN); }
+      }
+      info[n] = { b: b, A: A, base: A.clone().multiply(wq(b)) };
+    });
+    var orden = Object.keys(info).sort(function (a, b) { return depth(info[a].b) - depth(info[b].b); });
+    var caderaH = M.cadera || M.b, caderaY = caderaH ? caderaH.position.y : 0, caderaMueve = caderaH && !usados[caderaH.uuid];
+
+    var _q = new T.Quaternion();
+    function update() {
+      g.updateMatrixWorld(true);
+      if (caderaMueve) caderaH.position.y = caderaY + (u.b.position.y - .8) / (modelo.scale.x || 1);
+      for (var i = 0; i < orden.length; i++) {
+        var n = orden[i], I = info[n], bone = I.b, par = bone.parent;
+        _q.copy(relQ(u[n], g)).multiply(I.base);                    /* mundo deseado (marco de g) */
+        par.updateWorldMatrix(true, false);
+        var pq = wq(par); pq.premultiply(wq(g).invert()).invert();  /* mundo del padre en marco de g, invertido */
+        bone.quaternion.copy(pq.multiply(_q)); bone.updateMatrix(); bone.updateMatrixWorld(true);
+      }
+    }
+
+    /* sockets colgados de los huesos reales; su mundo = delta del proxy (mismo marco que u.*) */
+    var skt = {}, hipP = caderaH ? wp(caderaH) : new T.Vector3(0, altura * .5, 0), hy = M.hd ? wp(M.hd).y : altura * .93, sc = altura / 1.8;
+    function sock(nombre, n, off) {
+      var I = info[n]; if (!I) return; var o = new T.Object3D(); o.name = 'socket_' + nombre;
+      o.position.copy(I.b.worldToLocal(wp(I.b).add(off))); o.quaternion.copy(I.base).invert(); I.b.add(o); skt[nombre] = o;
+    }
+    if (info.mR) sock('mano_der', 'mR', new T.Vector3(0, -.08 * sc, 0)); else if (info.eR) sock('mano_der', 'eR', new T.Vector3(0, -.28 * sc, 0));
+    if (info.mL) sock('mano_izq', 'mL', new T.Vector3(0, -.08 * sc, 0)); else if (info.eL) sock('mano_izq', 'eL', new T.Vector3(0, -.28 * sc, 0));
+    if (info.hd) sock('cabeza', 'hd', new T.Vector3(0, .1 * sc, 0));
+    var tor = info.ch ? 'ch' : (info.b ? 'b' : null);
+    if (tor) {
+      var cp = wp(info[tor].b), yc = hipP.y * .45 + hy * .55;
+      sock('espalda', tor, new T.Vector3(0, yc - cp.y, -.2 * sc)); sock('pecho', tor, new T.Vector3(0, yc - cp.y, .2 * sc));
+      var tb = info.b ? 'b' : tor, bp = wp(info[tb].b);
+      sock('cadera_izq', tb, new T.Vector3(.3 * sc, hipP.y - bp.y, 0)); sock('cadera_der', tb, new T.Vector3(-.3 * sc, hipP.y - bp.y, 0));
+    }
+    var ad = {
+      g: g, u: u, modelo: modelo, escena: scene, sockets: skt, bones: M, escala: k, altura: altura, reporte: report, update: update,
+      mapa: (function () { var o = {}; Object.keys(info).forEach(function (n) { o[n] = info[n].b.name; }); return o; })(),
+      pose: function (o, kk, st) { var U = G.KD && G.KD.U; if (U && U.applyPose) U.applyPose(g, u, o || {}, kk === undefined ? 1 : kk, st || { }); update(); },
+      adjuntar: function (obj, socket) { var s = skt[socket]; if (!s) return false; s.add(obj); return true; },
+      dispose: function () { scene.traverse(function (o) { if (o.geometry && o.geometry.dispose) o.geometry.dispose(); var ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; ms.forEach(function (m) { Object.keys(m).forEach(function (kx) { var v = m[kx]; if (v && v.isTexture) v.dispose(); }); if (m.dispose) m.dispose(); }); }); }
+    };
+    g.userData.adaptador = ad; g.userData.update = update; update();
+    return ad;
+  }
+  G.PRAGA_MODELOS = { VERSION: VERSION, adaptar: adaptar, clasificar: clasificar };
+})(typeof window !== 'undefined' ? window : globalThis);

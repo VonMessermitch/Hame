@@ -47,14 +47,57 @@
     return out;
   }
 
+  var pend = {};
+  /* Unificado: si el clip no está embebido (VOZ.datos[id] vacío), VOZ.files[id] da la URL de un mp3 suelto. */
+  function desdeArchivo(id, url, ac, cb) {
+    if (pend[id]) { pend[id].push(cb); return; }
+    pend[id] = [cb];
+    function fin(err, buf) { var l = pend[id] || []; delete pend[id]; for (var i = 0; i < l.length; i++) { try { l[i](err, buf); } catch (e) {} } }
+    try {
+      fetch(url).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+        .then(function (ab) { return new Promise(function (ok, no) { var p = ac.decodeAudioData(ab, ok, no); if (p && p.catch) p.catch(no); }); })
+        .then(function (buf) { cache[id] = buf; fin(null, buf); })
+        .catch(function () { fin(new Error('no se pudo cargar: ' + id)); });
+    } catch (e) { fin(e); }
+  }
+
   function decodificar(id, cb) {
     if (cache[id]) { cb(null, cache[id]); return; }
     var b64 = VOZ.datos && VOZ.datos[id];
-    if (!b64) { cb(new Error('sin clip: ' + id)); return; }
     var ac = audio();
+    if (!b64) {
+      var url = VOZ.files && VOZ.files[id];
+      if (!url) { cb(new Error('sin clip: ' + id)); return; }
+      if (!ac) { cb(new Error('sin AudioContext')); return; }
+      desdeArchivo(id, url, ac, cb); return;
+    }
     if (!ac) { cb(new Error('sin AudioContext')); return; }
     ac.decodeAudioData(b64aBytes(b64).buffer, function (buf) { cache[id] = buf; cb(null, buf); }, function () { cb(new Error('no se pudo decodificar: ' + id)); });
   }
+
+  /* Precarga (pantalla de carga): descarga y decodifica los clips pedidos, con progreso real. */
+  VOZ.precargar = function (ids, onProg, conc) {
+    return new Promise(function (resolve) {
+      ids = (ids || []).filter(function (i) { return !cache[i]; });
+      var total = ids.length, hechos = 0, ok = 0, i = 0, vivos = 0; conc = conc || 4;
+      if (!total) { resolve({ total: 0, ok: 0 }); return; }
+      function paso() {
+        while (vivos < conc && i < total) {
+          (function (id) {
+            vivos++;
+            decodificar(id, function (err) { vivos--; hechos++; if (!err) ok++; if (onProg) { try { onProg(hechos, total); } catch (e) {} } if (hechos >= total) resolve({ total: total, ok: ok }); else paso(); });
+          })(ids[i++]);
+        }
+      }
+      paso();
+    });
+  };
+  VOZ.idsArchivo = function (prefijos) {
+    var out = [], f = VOZ.files || {};
+    for (var k in f) { if (!prefijos || !prefijos.length) { out.push(k); continue; } for (var j = 0; j < prefijos.length; j++) if (k.indexOf(prefijos[j]) === 0) { out.push(k); break; } }
+    return out;
+  };
+  VOZ._cache = cache;
 
   VOZ.porTexto = function (texto) {
     if (!VOZ.texto) return null;

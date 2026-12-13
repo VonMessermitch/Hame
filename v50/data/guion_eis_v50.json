@@ -1,0 +1,500 @@
+{
+  "_nota": "EISENMARK · Campamento Tokovsky ampliado. Guion de voces (Kokoro). Formato de tools/voz/guion.json; el texto coincide EXACTAMENTE con el subtítulo de EIS50.L (talk) para que voz40 lo encuentre por texto normalizado. Fuente: scratchpad eis/lines.py; docs/EISENMARK_TOKOVSKY_SPEC.md §7.",
+  "lineas": [
+    {
+      "id": "eis_k01",
+      "hablante": "Koller",
+      "estacion": "truppen",
+      "texto": "Hasta ahora aprendiste a caminar, recluta. Ahora mirá a quién vas a acompañar: el ejército de la Marca de Eisenmark.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.0
+    },
+    {
+      "id": "eis_k02",
+      "hablante": "Koller",
+      "estacion": "truppen",
+      "texto": "Tres filas. La primera es la infantería: la línea aguanta, el granadero abre, el jäger ve, el Sturmtrupp entra.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.0
+    },
+    {
+      "id": "eis_k03",
+      "hablante": "Koller",
+      "estacion": "truppen",
+      "texto": "Segunda fila, el apoyo: ametralladora, mortero, cañón, antitanque, francotirador, sanidad, radio y obras.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.0
+    },
+    {
+      "id": "eis_k04",
+      "hablante": "Koller",
+      "estacion": "truppen",
+      "texto": "Tercera fila: los que miran desde el aire y los que cazan dracos. Los jinetes y el acero los vemos más adelante.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.0
+    },
+    {
+      "id": "eis_k05",
+      "hablante": "Koller",
+      "estacion": "truppen",
+      "texto": "¿Ves el escudo del hombro? Un dragón de hierro, de líneas rectas. Lo llevás vos también. No lo manches.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.0
+    },
+    {
+      "id": "eis_k06",
+      "hablante": "Koller",
+      "estacion": "truppen",
+      "texto": "Bien. Ahora a la escuela de oficiales: el Hauptmann Reuss quiere hablarte de doctrina.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.0
+    },
+    {
+      "id": "eis_r01",
+      "hablante": "Reuss",
+      "estacion": "doktrin",
+      "texto": "Recluta Wolff. Todo ejército tiene una manera de pelear. La nuestra tiene tres. Elegí la tuya.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95
+    },
+    {
+      "id": "eis_r02",
+      "hablante": "Reuss",
+      "estacion": "doktrin",
+      "texto": "Stahlwall, el muro de acero: resistir, cavar y cobrar caro cada metro. Más sacos, más cobertura, la escuadra se afirma.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95
+    },
+    {
+      "id": "eis_r03",
+      "hablante": "Reuss",
+      "estacion": "doktrin",
+      "texto": "Sturmfaust, el puño de asalto: entrar primero y fuerte. Más granadas, subfusil desde el principio, la escuadra ataca.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95
+    },
+    {
+      "id": "eis_r04",
+      "hablante": "Reuss",
+      "estacion": "doktrin",
+      "texto": "Eisenbewegung, el acero en movimiento: flanquear con motores y caballos. Más aguante al correr, la escuadra maniobra.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95
+    },
+    {
+      "id": "eis_r05",
+      "hablante": "Reuss",
+      "estacion": "doktrin",
+      "texto": "Anotado. Una doctrina no te vuelve mejor tirador. Solo te dice qué hacer cuando todo sale mal.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95
+    },
+    {
+      "id": "eis_r06",
+      "hablante": "Reuss",
+      "estacion": "doktrin",
+      "texto": "Y acordate: las órdenes se dan con la voz clara. Detenerse, cubrirse, atacar, reagrupar. Cuatro verbos y un ejército entero.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95
+    },
+    {
+      "id": "eis_b01",
+      "hablante": "Halm",
+      "estacion": "verband",
+      "texto": "Sanitätsfeldwebel Halm. Al frente se llega con las botas puestas, o en camilla. Este muñeco perdió sangre. Vení.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95
+    },
+    {
+      "id": "eis_b02",
+      "hablante": "Halm",
+      "estacion": "verband",
+      "texto": "Primero, cortá la hemorragia: apretá con el vendaje. Mantené USAR hasta que deje de gotear.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95
+    },
+    {
+      "id": "eis_b03",
+      "hablante": "Halm",
+      "estacion": "verband",
+      "texto": "Ahora arrastralo hasta la camilla, agachado. El fogueo no distingue entre camilleros y blancos.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95
+    },
+    {
+      "id": "eis_b04",
+      "hablante": "Halm",
+      "estacion": "verband",
+      "texto": "Bien. Un herido bien atendido vuelve a pelear. Uno mal atendido vuelve a casa en una caja.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.95
+    },
+    {
+      "id": "eis_k07",
+      "hablante": "Koller",
+      "estacion": "verband",
+      "texto": "Ahora a la trinchera de Hartwig. Tiene palas de sobra y paciencia de menos.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.0
+    },
+    {
+      "id": "eis_h01",
+      "hablante": "Hartwig",
+      "estacion": "pionier",
+      "texto": "Feldwebel Hartwig, Pioniere. Una trinchera se cava de a segmentos, y cada segmento te salva la vida una vez.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 0.92
+    },
+    {
+      "id": "eis_h02",
+      "hablante": "Hartwig",
+      "estacion": "pionier",
+      "texto": "Tomá la pala del depósito. Elegí el lugar con el fantasma verde. Si está rojo, ahí no se cava.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 0.92
+    },
+    {
+      "id": "eis_h03",
+      "hablante": "Hartwig",
+      "estacion": "pionier",
+      "texto": "Colocá tres segmentos de trinchera, uno junto al otro. Cada uno lleva su parapeto de sacos.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 0.92
+    },
+    {
+      "id": "eis_h04",
+      "hablante": "Hartwig",
+      "estacion": "pionier",
+      "texto": "Ahora el nido de ametralladora, al final de la línea. Un segmento reforzado, con sacos hasta el pecho.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 0.92
+    },
+    {
+      "id": "eis_h05",
+      "hablante": "Hartwig",
+      "estacion": "pionier",
+      "texto": "Línea terminada. No es bonita, pero aguanta. Y eso, en la Marca, es lo más bonito que hay.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 0.92
+    },
+    {
+      "id": "eis_k08",
+      "hablante": "Koller",
+      "estacion": "pionier",
+      "texto": "Ahora lo que de verdad hace ruido. Exposición de armas, recluta, y esta vez no te distraigas.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.0
+    },
+    {
+      "id": "eis_w01",
+      "hablante": "Lindner",
+      "estacion": "mg",
+      "texto": "Cabo Lindner, MG-Trupp. Una MG 08 son tres hombres: el tirador, el asistente de cinta y el municionador.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 1.05
+    },
+    {
+      "id": "eis_w02",
+      "hablante": "Lindner",
+      "estacion": "mg",
+      "texto": "Hoy sos el tirador. Montala en el nido de tu trinchera: USAR frente al afuste.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 1.05
+    },
+    {
+      "id": "eis_w03",
+      "hablante": "Lindner",
+      "estacion": "mg",
+      "texto": "Ráfagas cortas. Barré el sector izquierdo, después el centro, después el derecho.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 1.05
+    },
+    {
+      "id": "eis_w04",
+      "hablante": "Lindner",
+      "estacion": "mg",
+      "texto": "¡Se acabó la cinta! Recargá con REC y esperá que el asistente enganche la nueva.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 1.05
+    },
+    {
+      "id": "eis_w05",
+      "hablante": "Lindner",
+      "estacion": "mg",
+      "texto": "Si la tenés que quemar, quemala en ráfagas. El agua del manguito también se cansa.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 1.05
+    },
+    {
+      "id": "eis_w06",
+      "hablante": "Lindner",
+      "estacion": "mg",
+      "texto": "Tres sectores limpios. Así se defiende una línea: con paciencia y con cinta.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 1.05
+    },
+    {
+      "id": "eis_m01",
+      "hablante": "Kovač",
+      "estacion": "moerser",
+      "texto": "Oberleutnant Kovač, artillería. El mortero no ve el blanco. Vos sí. Sos los ojos de la batería.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.9
+    },
+    {
+      "id": "eis_m02",
+      "hablante": "Kovač",
+      "estacion": "moerser",
+      "texto": "Subí al puesto de observación y mirá por los prismáticos. Marcá el blanco con USAR.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.9
+    },
+    {
+      "id": "eis_m03",
+      "hablante": "Funker",
+      "estacion": "moerser",
+      "texto": "Funker a batería: blanco marcado a seiscientos metros. Esperando corrección.",
+      "voz": "ef_dora",
+      "idioma": "es",
+      "velocidad": 1.0
+    },
+    {
+      "id": "eis_m04",
+      "hablante": "Kovač",
+      "estacion": "moerser",
+      "texto": "Largo. Pedí cuarenta metros menos.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.9
+    },
+    {
+      "id": "eis_m05",
+      "hablante": "Kovač",
+      "estacion": "moerser",
+      "texto": "Corto. Pedí cuarenta metros más.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.9
+    },
+    {
+      "id": "eis_m06",
+      "hablante": "Kovač",
+      "estacion": "moerser",
+      "texto": "¡Sobre el blanco! Fuego de eficacia: tres granadas. Así se pelea sin ver al enemigo.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 0.9
+    },
+    {
+      "id": "eis_k09",
+      "hablante": "Koller",
+      "estacion": "moerser",
+      "texto": "Ahora al parque de blindados. El Feldwebel Roth lo cuida más que a su madre.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.0
+    },
+    {
+      "id": "eis_p01",
+      "hablante": "Roth",
+      "estacion": "panzer",
+      "texto": "Feldwebel Roth, Panzerführer. El acero no se pasea: se usa. Acá están los cuatro modelos de la Marca.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 0.95
+    },
+    {
+      "id": "eis_p02",
+      "hablante": "Roth",
+      "estacion": "panzer",
+      "texto": "Panzerwagen E-1: blindado ligero de ruedas. Rápido, explora y no aguanta nada. Subí y mirá el campo.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 0.95
+    },
+    {
+      "id": "eis_p03",
+      "hablante": "Roth",
+      "estacion": "panzer",
+      "texto": "Kampfwagen E-2: carro de orugas con cañón. Acompaña a la infantería y rompe nidos.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 0.95
+    },
+    {
+      "id": "eis_p04",
+      "hablante": "Roth",
+      "estacion": "panzer",
+      "texto": "Stahlpanzer E-3: carro medio, cañón largo y coraza seria. El que sostiene el frente.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 0.95
+    },
+    {
+      "id": "eis_p05",
+      "hablante": "Roth",
+      "estacion": "panzer",
+      "texto": "Belagerungspanzer E-4: carro de asedio. Lento, enorme, hecho para reventar líneas fortificadas.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 0.95
+    },
+    {
+      "id": "eis_p06",
+      "hablante": "Roth",
+      "estacion": "panzer",
+      "texto": "Y recordá: un blindado sin infantería es una lata cara. Y una infantería sin blindados, también.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 0.95
+    },
+    {
+      "id": "eis_v01",
+      "hablante": "Varga",
+      "estacion": "reiter",
+      "texto": "Rittmeister Varga, caballería. En terreno abierto un jinete vale tres infantes. En barro, uno mal pagado.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05
+    },
+    {
+      "id": "eis_v02",
+      "hablante": "Varga",
+      "estacion": "reiter",
+      "texto": "Acercate al caballo y montá con USAR. Se monta por la izquierda y sin gritos.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05
+    },
+    {
+      "id": "eis_v03",
+      "hablante": "Varga",
+      "estacion": "reiter",
+      "texto": "Paso, trote, galope. Pasá por las tres puertas sin tirar una sola baliza.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05
+    },
+    {
+      "id": "eis_v04",
+      "hablante": "Varga",
+      "estacion": "reiter",
+      "texto": "Mirá cómo carga un escuadrón. Cuando bajan las lanzas, la tierra avisa antes que el oído.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05
+    },
+    {
+      "id": "eis_v05",
+      "hablante": "Varga",
+      "estacion": "reiter",
+      "texto": "Bien. Desmontá: el caballo no es un taxi.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.05
+    },
+    {
+      "id": "eis_a01",
+      "hablante": "Adler",
+      "estacion": "draken",
+      "texto": "Oberleutnant Adler, Luftstützpunkt. Un draco no se esquiva: se derriba. Esto es la Drachenjäger.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 1.08
+    },
+    {
+      "id": "eis_a02",
+      "hablante": "Adler",
+      "estacion": "draken",
+      "texto": "Ese es un draco de práctica, con balizas. Seguilo con la ametralladora antiaérea y mantené el fuego.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 1.08
+    },
+    {
+      "id": "eis_a03",
+      "hablante": "Adler",
+      "estacion": "draken",
+      "texto": "Adelantate al vuelo. Se dispara donde va a estar, no donde está.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 1.08
+    },
+    {
+      "id": "eis_a04",
+      "hablante": "Adler",
+      "estacion": "draken",
+      "texto": "Tres pasadas acertadas. En uno de verdad, apuntá al ala y al cuello: la coraza de escamas es más gruesa en el lomo.",
+      "voz": "em_santa",
+      "idioma": "es",
+      "velocidad": 1.08
+    },
+    {
+      "id": "eis_k10",
+      "hablante": "Koller",
+      "estacion": "draken",
+      "texto": "Fin de las exhibiciones. Ahora vas a trabajar con gente de verdad. Bueno, con reclutas.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.0
+    },
+    {
+      "id": "eis_k11",
+      "hablante": "Koller",
+      "estacion": "comun",
+      "texto": "¡Otra vez, recluta! Y esta vez con ganas.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.0
+    },
+    {
+      "id": "eis_k12",
+      "hablante": "Koller",
+      "estacion": "comun",
+      "texto": "Eso no era un sector. Era el paisaje.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.0
+    },
+    {
+      "id": "eis_k13",
+      "hablante": "Koller",
+      "estacion": "comun",
+      "texto": "Un ejército son cuatro cosas: infantería, apoyo, caballos y acero. Ahora sabés con quién te vas a pelear. Y con quién morir.",
+      "voz": "em_alex",
+      "idioma": "es",
+      "velocidad": 1.0
+    }
+  ]
+}

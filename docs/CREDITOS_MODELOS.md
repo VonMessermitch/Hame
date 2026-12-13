@@ -1,0 +1,38 @@
+# Créditos de modelos 3D de terceros
+
+Todo modelo externo que entre al repo se registra acá (autor, licencia, fuente, qué se le hizo). Las licencias CC-BY exigen
+mostrar el crédito: el juego debe incluirlos en su pantalla de créditos.
+
+| Activo en el repo | Modelo original | Autor | Licencia | Fuente | Modificaciones |
+|---|---|---|---|---|---|
+| `assets/models/weapons/eisenmark_c10_22.glb` (pistola reglamentaria **C10/22** de Eisenmark) | «C96 pistol» | **luka.macurov** (https://sketchfab.com/luka.macurov) | **CC-BY 4.0** (http://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/c96-pistol-8cff1263f74a42cabde6cd4f77470f90 | Escalado a metros reales, ejes del juego, re-jerarquizado como esqueleto de arma (cuerpo, cañón, cerrojo, martillo, gatillo, seguro...), boca del cañón ensanchada (calibre 9,6), grabados nuevos en las texturas («9» en las cachas y dragón de hierro de Eisenmark en el armazón), albedo aclarado, rugosidad remapeada y texturas recomprimidas (JPEG). Script: `tools/armas/convertir_c10_22.py`. |
+| `assets/models/weapons/veyrn_sturm_v22k.glb` (subfusil **Sturm V22K «Varnholt»** de Veyrn) | «Low-Poly Danuvia 43M» | **TastyTony** (https://sketchfab.com/TastyTony) | **CC-BY 4.0** (http://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/low-poly-danuvia-43m-4e8cf61ec46b42d89911340cab8a0dc4 | Escala a 953 mm, ejes del juego, esqueleto en español (cuerpo, cerrojo, cargador, culata plegable, seguro), texturas procedurales PBR nuevas, atributo de desgaste de cantos. Script: `tools/armas/convertir_sturm_v22k.py`. |
+| `assets/models/weapons/veyrn_v98.glb` (fusil **Veyrn V98**) | «Low-Poly Lebel M1886» | **TastyTony** (https://sketchfab.com/TastyTony) | **CC-BY 4.0** (http://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/low-poly-lebel-m1886-0515c4d0454c430ab7f9a93f1671428c | Escala a 1307 mm, ejes del juego, esqueleto (cuerpo, cerrojo, percutor, elevador), texturas procedurales, anclas de boca/miras/expulsión. Bayoneta y cartuchos son procedurales. Script: `tools/armas/convertir_v98.py`. |
+| `assets/models/weapons/veyrn_vmg19.glb` (fusil ametrallador **V-MG 19 «Karsk»**) | «Low-Poly BAR 1918» | **TastyTony** (https://sketchfab.com/TastyTony) | **CC-BY 4.0** (http://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/low-poly-bar-1918-e63c69174f15414ba14aeed9f3219191 | Escala a 1214 mm, ejes del juego, cargador alargado un 30 % y curvado para 26 cartuchos, esqueleto (cerrojo, manija de carga, selector, cargador), texturas procedurales. Bípode procedural. Script: `tools/armas/convertir_vmg19.py`. |
+
+Texto de crédito sugerido para la pantalla de créditos del juego:
+
+> Pistola C10/22: basada en «C96 pistol» de luka.macurov (Sketchfab), licencia CC BY 4.0, modificada.
+
+El archivo fuente sin modificar queda en `assets/models/weapons/fuente/eisenmark_c10_22_pistola_fuente.glb`.
+
+> Subfusil Sturm V22K: basado en «Low-Poly Danuvia 43M» de TastyTony (Sketchfab), CC BY 4.0, modificado.
+> Fusil Veyrn V98: basado en «Low-Poly Lebel M1886» de TastyTony (Sketchfab), CC BY 4.0, modificado.
+> Fusil ametrallador V-MG 19: basado en «Low-Poly BAR 1918» de TastyTony (Sketchfab), CC BY 4.0, modificado.
+
+Fuentes sin modificar en `assets/models/weapons/fuente/`: `veyrn_sturm_v22k_subfusil_fuente.glb`, `veyrn_v98_fusil_fuente.glb`, `veyrn_ametralladora_fuente.glb`.
+
+## Armas y vía férrea de V.GAI (`assets/models/gai/`)
+
+| Archivo | Modelo | Autor | Licencia |
+|---|---|---|---|
+| `free_french_berthier_rifle_ww1-ww2_weapon.glb` | [FREE French Berthier Rifle WW1-WW2 Weapon](https://sketchfab.com/3d-models/free-french-berthier-rifle-ww1-ww2-weapon-0c9c743d81f647b6999571aec2e4c3d3) | remidoes3d | CC-BY-4.0 |
+| `gleisabschnitt__wwii_railway.glb` | [Gleisabschnitt | WWII Railway](https://sketchfab.com/3d-models/gleisabschnitt-wwii-railway-b8a23bf1330e4741be2e3732b9bd9372) | Alexandr Kovbasa | CC-BY-4.0 |
+| `mannlicher_m95_infanterie_repetier-gewehr_m.95.glb` | [Mannlicher M95 (Infanterie Repetier-Gewehr M.95)](https://sketchfab.com/3d-models/mannlicher-m95-infanterie-repetier-gewehr-m95-a5387036a8e84edf88fdcc96c7c88f61) | Vasikle | CC-BY-4.0 |
+| `nambu_type_99_machine_gun.glb` | [Nambu Type 99 Machine Gun](https://sketchfab.com/3d-models/nambu-type-99-machine-gun-82365dfca7d7420bb05fde249c62d44b) | Alexander Kirby | CC-BY-4.0 |
+| `p08_luger_stsndard.glb` | [P08 Luger Stsndard](https://sketchfab.com/3d-models/p08-luger-stsndard-a6911ae4e07947f492e177396aae7979) | ARIA | CC-BY-4.0 |
+| `sten_mk5.glb` | [STEN Mk5](https://sketchfab.com/3d-models/sten-mk5-746a00d1a1bd4278927839fdc903dff6) | Alexander Kirby | CC-BY-4.0 |
+| `steyr_hahn_m1912_m12_hand_gun.glb` | [Steyr Hahn M1912 M12 hand gun](https://sketchfab.com/3d-models/steyr-hahn-m1912-m12-hand-gun-beec1c8451fc459591410a3cc002c549) | MatthewZhiginas | CC-BY-4.0 |
+| `stielhandgranate_-_german_grenade.glb` | [Stielhandgranate - German Grenade](https://sketchfab.com/3d-models/stielhandgranate-german-grenade-c49ce26939d64641afac1175a8d62338) | Janovich | CC-BY-4.0 |
+| `suomi_kp-31.glb` | [Suomi KP-31](https://sketchfab.com/3d-models/suomi-kp-31-7e5a00199276485b96b4749f68a0a9a0) | soidev | CC-BY-4.0 |
+| `type_14_nambu_pistol.glb` | [Type 14 Nambu Pistol](https://sketchfab.com/3d-models/type-14-nambu-pistol-0388cd97cae54d9eb5ec3a10ad37e8cd) | slogan2380 | SKETCHFAB Standard |

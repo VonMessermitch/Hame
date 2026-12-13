@@ -185,7 +185,8 @@ function thinkE33(e,a,dt){AI33.dbg.think++;const p=e.g.position;seeE33(e,a,dt);h
  e.gcd=1e9;
  const tx=a.lkx,tz=a.lkz,dl=Math.hypot(tx-p.x,tz-p.z),age=time-a.lkT,s=a.s,sq=a.sq,pf=a.pf;
  if((s==='MELEE'||s==='GRENADE'||s==='EVADE')&&time<a.actT)return;
- if(a.vis&&a.d<2.1&&time>a.melT&&!e.hold){setSE33(a,'MELEE',.5);a.actT=time+.55;a.melT=time+1.6;a.mh=0;AI33.dbg.melee++;return}
+ if(a.vis&&a.d<9&&time>(a.bayT||0)&&typeof BAY50!=='undefined'){a.bayT=time+3;try{if(BAY50.state(e)==='sheathed')BAY50.fix(e)}catch(er){}}
+ if(a.vis&&a.d<2.4&&time>a.melT&&!e.hold){setSE33(a,'MELEE',.5);a.actT=time+.55;a.melT=time+1.6;a.mh=0;AI33.dbg.melee++;try{if(typeof BAY50!=='undefined')BAY50.thrust(e,{g:{position:a.T.p}})}catch(er){}return}
  if(a.rel>0&&!e.hold&&!a.cov&&!MOVEE33[s]){if(moveE33(e,a,'near','TAKE_COVER',1.2))return}
  const passive=s==='GUARD'||s==='INVESTIGATE'||s==='SEARCH'||s==='ALERT';
  if(time<a.decT&&!(a.vis&&passive))return;
