@@ -75,6 +75,7 @@ def main():
     wt = G.accesor(j, b, at['WEIGHTS_0']).astype(np.float64)
     idx = G.accesor(j, b, pr['indices']).reshape(-1, 3).astype(int)
     sk = j['skins'][0]; jn = sk['joints']; names = [j['nodes'][n]['name'] for n in jn]
+    IBM = G.accesor(j, b, sk['inverseBindMatrices']).reshape(-1, 4, 4).transpose(0, 2, 1).astype(np.float64); BIND = {}
     Wn = mundo_nodos(j)
     # hijos por nodo y nombres
     padre = {}
@@ -135,9 +136,20 @@ def main():
             todos.append(i)
             for c in j['nodes'][i].get('children', []): rec(c)
         rec(jn[sid[0]])
-        # mundo en el marco del juego (metros, unos ejes)
+        # mundo en el marco del juego (metros, unos ejes).
+        # OJO: en este modelo la pose de reposo de los nodos NO es la pose con la que se pintó la malla (bind pose): los huesos
+        # quedaban corridos 4-5 cm del centro de los dedos y la malla se deformaba al doblarlos. La pose de vinculación real es
+        # inversa(inverseBindMatrix) de cada hueso; los nodos sin bind (puntas «4») se cuelgan de su padre con su transformación local.
+        def bind_mundo(i):
+            if i in BIND: return BIND[i]
+            if i in jn and not np.allclose(IBM[jn.index(i)], np.eye(4)):
+                M = np.linalg.inv(IBM[jn.index(i)])
+            else:
+                M = bind_mundo(padre[i]) @ matriz(j['nodes'][i])
+            BIND[i] = M; return M
         def mundo_j(i):
-            M = Wn[i]; R = RT @ M[:3, :3]; p = RT @ M[:3, 3] * ESC
+            M = bind_mundo(i); R = RT @ M[:3, :3]; p = RT @ M[:3, 3] * ESC
+            U, _, Vt = np.linalg.svd(R); R = U @ Vt                       # sin escala residual
             N = np.eye(4); N[:3, :3] = R; N[:3, 3] = p; return N
         WJ = {i: mundo_j(i) for i in todos}
         # nodos glTF

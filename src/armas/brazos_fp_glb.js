@@ -177,6 +177,13 @@
     // orientación en reposo del pulgar respecto de los dedos (ángulo en el plano XZ de la mano hacia +X)
     const td = P.thumb2.clone().sub(P.thumb1).normalize(); D.yaw0 = Math.atan2(td.dot(X), -td.dot(Z)); D.pit0 = Math.asin(Math.max(-1, Math.min(1, td.dot(Y))));
     D.inv = {}; D.keys.forEach((k) => { D.inv[k] = D.wq[k].clone().invert(); });
+    /* pulgar anatómico: oposición (gira alrededor del eje del antebrazo hacia la palma) y flexión de cada falange
+       (eje = dirección de la falange × dorso). Ejes guardados en el marco local de reposo de cada hueso. */
+    D.thOp = Z.clone().multiplyScalar(s).applyQuaternion(D.inv.thumb1);
+    D.thFx = [1, 2, 3].map((i) => {
+      const d = P['thumb' + (i + 1)].clone().sub(P['thumb' + i]).normalize();
+      return new T.Vector3().crossVectors(d, Y).normalize().multiplyScalar(s).applyQuaternion(D.inv['thumb' + i]);
+    });
     return D;
   }
 
@@ -366,23 +373,17 @@
         b.quaternion.copy(D.lq[k]).multiply(_q2.setFromAxisAngle(D.axis[k], -u[j - 1]));
       }
     }
-    // pulgar: cada falange apunta en la dirección que le daba el pulgar procedural (th = giro Y, flexión X, giro Z, flexión de la 2.ª), en el marco de agarre
+    // pulgar: oposición hacia la palma + flexión de las falanges, en proporción a cuánto está cerrada la mano
+    //   (con el esqueleto reajustado a la malla —ver tools/armas/convertir_brazos_fp.py— el puño cierra limpio con op≈.6, fl≈.6)
     {
-      const th = I.thp, T0 = I.th, op = 1 - quieto * .55; if (I.v) { th[0] = I.v[16]; th[1] = I.v[18]; th[2] = I.v[17]; th[3] = I.v[19]; I.t3 = I.v[20]; }
-      T0[0] = dec(T0[0], th[0] * op, kk); T0[1] = dec(T0[1], th[1] * op, kk); T0[2] = dec(T0[2], th[2] * op, kk); T0[3] = dec(T0[3], th[3] * op + I.squeeze * .08, kk);
-      I.mesh.updateMatrixWorld(true);
-      _q5.setFromEuler(_e.set(-T0[1], -s * T0[0], -s * T0[2], 'YXZ'));
-      _m.multiplyMatrices(I.grp.matrixWorld, I.Fg);
-      const d1 = _d1.set(0, 0, -1).applyQuaternion(_q5).transformDirection(_m);
-      _q6.copy(_q5).multiply(_q3.setFromAxisAngle(_ux, -T0[3]));
-      const d2 = _d2.set(0, 0, -1).applyQuaternion(_q6).transformDirection(_m);
-      _q6.multiply(_q3.setFromAxisAngle(_ux, I.t3 != null ? -I.t3 * op : -T0[3] * .4 - .12));
-      const d3 = _d3.set(0, 0, -1).applyQuaternion(_q6).transformDirection(_m);
-      const ds = [d1, d2, d3], ks = ['thumb1', 'thumb2', 'thumb3'], ch = ['thumb2', 'thumb3', 'thumb4'];
-      for (let n = 0; n < 3; n++) {
-        const b = Bn[ks[n]]; b.updateWorldMatrix(true, false); b.getWorldPosition(_v4); _v5.copy(_v4).addScaledVector(ds[n], .1);
-        apuntar(b, Bn[ch[n]], _v5);
-      }
+      const T0 = I.th; let cierre = 0; for (let i = 0; i < 4; i++) cierre += I.cur[i][0] + I.cur[i][1]; cierre = cl(cierre / (4 * 1.9), 0, 1);
+      if (I.v) cierre = cl(Math.max(cierre, (I.v[18] || 0) * .8), 0, 1);
+      const op = (.62 * cierre + I.squeeze * .05), fl = (.55 * cierre + I.squeeze * .1);
+      T0[0] = dec(T0[0], op, kk); T0[1] = dec(T0[1], fl, kk);
+      const q1 = Bn.thumb1, q2 = Bn.thumb2, q3 = Bn.thumb3;
+      if (q1) q1.quaternion.copy(D.lq.thumb1).multiply(_q2.setFromAxisAngle(D.thOp, T0[0])).multiply(_q3.setFromAxisAngle(D.thFx[0], T0[1] * .35));
+      if (q2) q2.quaternion.copy(D.lq.thumb2).multiply(_q2.setFromAxisAngle(D.thFx[1], T0[1]));
+      if (q3) q3.quaternion.copy(D.lq.thumb3).multiply(_q2.setFromAxisAngle(D.thFx[2], T0[1] * .9));
     }
     // índice del gatillo (finger32): apunta a la articulación y a la punta
     if (req.idx) {
