@@ -20086,7 +20086,7 @@ opt37();if(!$('opt37'))setTimeout(opt37,700);
     id: 'fe_del_hacedor',
     label: 'Fe del Hacedor',
     god: 'El Hacedor',
-    note: 'Monoteísmo. El Hacedor creó el universo. No existe Jesucristo en Aethrion.',
+    note: 'Monoteísmo. El Hacedor creó el universo. El nombre "Jesucristo" no se usa en Aethrion: el Hijo del Hacedor es Crist.',
     branches: {
       ortodoxa: { label: 'ortodoxa', emphasis: 'liturgia, iconos, ayuno, autoridad sinodal', tolerance: 0.35 },
       apostolica: { label: 'apostólica', emphasis: 'sacramentos, santos, peregrinación', tolerance: 0.5 },
@@ -28174,6 +28174,132 @@ opt37();if(!$('opt37'))setTimeout(opt37,700);
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
+<script>/* v40/src/apuntado_v42.js */
+/* apuntado_v42.js — alinea el cañón del arma del jugador con la cámara.
+ *
+ * Problema: el arma cuelga de la mano (mR), así que el cañón hereda la pose
+ * del brazo y queda ~25° fuera de la línea de disparo (el disparo sale de la
+ * cámara, el cañón apunta a otro lado).
+ *
+ * Solución aditiva: un pivote invisible entre la mano y el arma. Mientras el
+ * jugador apunta (P.aim > 0, P.g.userData.ak > 0) el pivote gira en espacio
+ * mundial lo justo para que el eje -Y local del arma (el cañón) coincida con
+ * la dirección de la cámara. Al dejar de apuntar vuelve suave a identidad.
+ * No cambia la posición del arma: sigue en la mano.
+ *
+ * ?apuntado=0 desactiva la capa.
+ */
+(function () {
+  'use strict';
+  if (typeof window.AETH !== 'object' || !window.AETH) return;
+  var V = AETH.v42 = AETH.v42 || {};
+  if (V.apuntado) return;
+
+  var T = window.THREE;
+  if (!T) return;
+
+  var ACTIVO = !/[?&]apuntado=0/.test(location.search);
+  var pivote = null, errores = 0, correcciones = 0, ultimoAng = 0;
+  var qId = new T.Quaternion(), qCorr = new T.Quaternion(), qPadre = new T.Quaternion();
+  var qLocal = new T.Quaternion(), qAplic = new T.Quaternion(), qObj = new T.Quaternion();
+  var canon = new T.Vector3(), meta = new T.Vector3();
+
+  function armaActual() {
+    if (typeof pW !== 'object' || !pW) return null;
+    if (typeof P === 'undefined' || !P) return null;
+    var w = P.cur === 'smg' ? pW.smg : P.cur === 'revolver' ? pW.rev : pW.rifle;
+    return w && w.visible ? w : null;
+  }
+
+  /* Crea el pivote y mueve dentro las armas de la mano derecha. Se repite en
+     cada frame por si otra capa reemplaza un arma (p. ej. la MP38 del nivel 9). */
+  function preparar() {
+    if (typeof P === 'undefined' || !P.g || !P.g.userData) return false;
+    var mR = P.g.userData.mR;
+    if (!mR) return false;
+    if (!pivote) {
+      pivote = new T.Group();
+      pivote.name = 'v42_apuntado';
+      mR.add(pivote);
+    } else if (pivote.parent !== mR) {
+      mR.add(pivote);
+    }
+    if (typeof pW !== 'object' || !pW) return false;
+    var nombres = ['rifle', 'smg', 'rev'];
+    for (var i = 0; i < nombres.length; i++) {
+      var w = pW[nombres[i]];
+      if (w && w.parent && w.parent !== pivote) pivote.add(w);
+    }
+    return true;
+  }
+
+  function angulo() { return ultimoAng; }
+
+  function paso(dt) {
+    if (!ACTIVO) return;
+    try {
+      if (typeof P === 'undefined' || typeof cam === 'undefined') return;
+      if (!preparar()) return;
+      var w = armaActual();
+      var ak = P.g && P.g.userData ? (P.g.userData.ak || 0) : 0;
+      var apuntando = !!w && P.aim > 0 && ak > 0.02 && !P.mg && !P.gun9;
+      if (!apuntando) {
+        pivote.quaternion.slerp(qId, Math.min(1, dt * 6));
+        return;
+      }
+      cam.getWorldDirection(meta);
+      if (meta.lengthSq() < 1e-6) return;
+      meta.normalize();
+      pivote.updateWorldMatrix(true, false);
+      pivote.getWorldQuaternion(qObj);
+      canon.set(0, -1, 0).applyQuaternion(qObj).normalize();
+      ultimoAng = canon.angleTo(meta);
+      qCorr.setFromUnitVectors(canon, meta);
+      pivote.parent.getWorldQuaternion(qPadre);
+      qLocal.copy(qPadre).invert().multiply(qCorr).multiply(qPadre);
+      qAplic.copy(qId).slerp(qLocal, Math.min(1, dt * 10) * Math.min(1, ak * 1.4));
+      pivote.quaternion.premultiply(qAplic);
+      correcciones++;
+    } catch (e) {
+      errores++;
+      if (errores < 4 && window.console) console.warn('[v42 apuntado]', e);
+    }
+  }
+
+  /* Enganche con el bucle del juego: corre después de animP, cuando la pose
+     del brazo ya está aplicada. */
+  V.apuntado = {
+    activo: ACTIVO,
+    estado: function () {
+      return {
+        activo: ACTIVO,
+        pivote: !!pivote,
+        armas: pivote ? pivote.children.length : 0,
+        correcciones: correcciones,
+        angulo: +(ultimoAng * 180 / Math.PI).toFixed(2),
+        errores: errores
+      };
+    },
+    preparar: preparar,
+    paso: paso
+  };
+
+  /* Dos vías: la capa de esqueleto ya expone posarGrupo(), y además se
+     engancha requestAnimationFrame como red de seguridad. */
+  var previo = window.__v42apuntadoRAF;
+  if (!previo) {
+    window.__v42apuntadoRAF = true;
+    var ultimo = 0;
+    (function bucle(t) {
+      var dt = ultimo ? Math.min(0.05, (t - ultimo) / 1000) : 0.016;
+      ultimo = t;
+      paso(dt);
+      requestAnimationFrame(bucle);
+    })(performance.now());
+  }
+})();
+
+</script>
 <script>/* v40/src/qa_v42.js */
 /* =========================================================================
    v40/src/qa_v42.js — pruebas de diagnóstico del esqueleto, la fusión de
@@ -28498,16 +28624,28 @@ opt37();if(!$('opt37'))setTimeout(opt37,700);
     P.cd = cd0; P.rel = rel0; P.roll = roll0;
     var b = bullets.length > antes ? bullets[bullets.length - 1] : null;
     var dot = b ? b.v.clone().normalize().dot(dv) : -1;
+    /* Se apunta de verdad durante ~0,5 s para que la capa de alineación
+       (AETH.v42.apuntado) asiente el cañón sobre la línea de la cámara. */
+    var aim0 = P.aim, ak0 = u.ak;
+    var alin = AETH.v42.apuntado;
+    P.aim = 2; u.ak = 1;
+    if (alin) for (var n = 0; n < 30; n++) alin.paso(1 / 60);
     var gq = new T.Quaternion();
     pW.rifle.getWorldQuaternion(gq);
     var canon = new T.Vector3(0, -1, 0).applyQuaternion(gq).normalize();
     var ang = Math.acos(Math.max(-1, Math.min(1, canon.dot(dv)))) * 180 / Math.PI;
-    var agarrada = pW.rifle.parent === u.mR;
-    var ok = !!b && agarrada && dot > 0.9999 && ang < 45;
+    P.aim = aim0; u.ak = ak0;
+    if (alin) alin.paso(1 / 60);
+    /* El arma cuelga de un pivote dentro de la mano (capa de apuntado):
+       sigue en la mano aunque su padre directo ya no sea mR. */
+    var agarrada = pW.rifle.parent === u.mR || (pW.rifle.parent && pW.rifle.parent.parent === u.mR);
+    /* La dispersión del fusil desvía la bala de la cámara unas milésimas:
+       0,999 (≈2,5°) admite esa dispersión y sigue detectando un cañón desviado. */
+    var ok = !!b && agarrada && !!alin && dot > 0.999 && ang < 4;
     return {
       ok: ok,
       detalle: 'bala·cámara ' + num(dot, 4) + ' · cañón ' + num(ang, 1) + '° · arma en la mano: ' + agarrada,
-      datos: { existeBala: !!b, dotBalaCamara: num(dot, 4), anguloCanonCamara: num(ang, 1), armaEnMano: agarrada }
+      datos: { existeBala: !!b, dotBalaCamara: num(dot, 4), anguloCanonCamara: num(ang, 1), armaEnMano: agarrada, capaApuntado: !!alin }
     };
   }
 
@@ -28669,6 +28807,16 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
   'use strict';
   var VOZ = window.VOZ40 || (window.VOZ40 = {});
   var cache = {}, ctx = null, ganancia = null, activo = null;
+  var picos = {}, busVoz = null, duck = null, duckTimer = null;
+
+  /* Comprime el clip a -3 dBFS aproximados: todas las líneas suenan parejas
+     aunque Kokoro las haya generado con picos distintos. */
+  var PICO_OBJETIVO = 0.7;
+  function picoDe(buf) {
+    var d = buf.getChannelData(0), p = 0, i = d.length;
+    while (i--) { var v = d[i] < 0 ? -d[i] : d[i]; if (v > p) p = v; }
+    return p;
+  }
 
   function normalizar(t) {
     return String(t || '')
@@ -28678,8 +28826,10 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
   }
 
   function audio() {
-    var ac = window.ac;
-    if (ac && ac.decodeAudioData) return ac;
+    /* El motor declara `let ac` (enlace global léxico, no propiedad de
+       window): se usa ese contexto para compartir reloj y reanudación. */
+    try { if (typeof ac === 'object' && ac && ac.decodeAudioData) return ac; } catch (e) {}
+    if (window.ac && window.ac.decodeAudioData) return window.ac;
     if (!ctx) {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
@@ -28687,6 +28837,7 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
     }
     return ctx;
   }
+  VOZ.contexto = audio;
 
   function destino(ac) {
     var bus = null;
@@ -28701,36 +28852,151 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
     return out;
   }
 
+  var pend = {};
+  /* Unificado: si el clip no está embebido (VOZ.datos[id] vacío), VOZ.files[id] da la URL de un mp3 suelto. */
+  function desdeArchivo(id, url, ac, cb) {
+    if (pend[id]) { pend[id].push(cb); return; }
+    pend[id] = [cb];
+    function fin(err, buf) { var l = pend[id] || []; delete pend[id]; for (var i = 0; i < l.length; i++) { try { l[i](err, buf); } catch (e) {} } }
+    try {
+      fetch(url).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+        .then(function (ab) { return new Promise(function (ok, no) { var p = ac.decodeAudioData(ab, ok, no); if (p && p.catch) p.catch(no); }); })
+        .then(function (buf) { cache[id] = buf; fin(null, buf); })
+        .catch(function () { fin(new Error('no se pudo cargar: ' + id)); });
+    } catch (e) { fin(e); }
+  }
+
   function decodificar(id, cb) {
     if (cache[id]) { cb(null, cache[id]); return; }
     var b64 = VOZ.datos && VOZ.datos[id];
-    if (!b64) { cb(new Error('sin clip: ' + id)); return; }
     var ac = audio();
+    if (!b64) {
+      var url = VOZ.files && VOZ.files[id];
+      if (!url) { cb(new Error('sin clip: ' + id)); return; }
+      if (!ac) { cb(new Error('sin AudioContext')); return; }
+      desdeArchivo(id, url, ac, cb); return;
+    }
     if (!ac) { cb(new Error('sin AudioContext')); return; }
-    ac.decodeAudioData(b64aBytes(b64).buffer, function (buf) { cache[id] = buf; cb(null, buf); }, function () { cb(new Error('no se pudo decodificar: ' + id)); });
+    ac.decodeAudioData(b64aBytes(b64).buffer, function (buf) {
+      cache[id] = buf;
+      try { picos[id] = picoDe(buf); } catch (e) { picos[id] = 0; }
+      cb(null, buf);
+    }, function () { cb(new Error('no se pudo decodificar: ' + id)); });
   }
+
+  /* Precarga (pantalla de carga): descarga y decodifica los clips pedidos, con progreso real. */
+  VOZ.precargar = function (ids, onProg, conc) {
+    return new Promise(function (resolve) {
+      ids = (ids || []).filter(function (i) { return !cache[i]; });
+      var total = ids.length, hechos = 0, ok = 0, i = 0, vivos = 0; conc = conc || 4;
+      if (!total) { resolve({ total: 0, ok: 0 }); return; }
+      function paso() {
+        while (vivos < conc && i < total) {
+          (function (id) {
+            vivos++;
+            decodificar(id, function (err) { vivos--; hechos++; if (!err) ok++; if (onProg) { try { onProg(hechos, total); } catch (e) {} } if (hechos >= total) resolve({ total: total, ok: ok }); else paso(); });
+          })(ids[i++]);
+        }
+      }
+      paso();
+    });
+  };
+  VOZ.idsArchivo = function (prefijos) {
+    var out = [], f = VOZ.files || {};
+    for (var k in f) { if (!prefijos || !prefijos.length) { out.push(k); continue; } for (var j = 0; j < prefijos.length; j++) if (k.indexOf(prefijos[j]) === 0) { out.push(k); break; } }
+    return out;
+  };
+  VOZ._cache = cache;
 
   VOZ.porTexto = function (texto) {
     if (!VOZ.texto) return null;
     return VOZ.texto[normalizar(texto)] || null;
   };
 
-  VOZ.decir = function (id, volumen) {
+  /* Atenúa la música y el ambiente mientras habla una voz (ducking -6 dB) y
+     los devuelve al terminar. Solo toca el bus maestro; la voz va aparte. */
+  function bajarFondo(ac) {
+    if (duck) return;
+    try {
+      if (typeof window.AB !== 'function') return;
+      var bus = AB();
+      if (!bus || !bus.gain) return;
+      duck = { bus: bus, valor: bus.gain.value, t: ac.currentTime };
+      bus.gain.cancelScheduledValues(ac.currentTime);
+      bus.gain.setTargetAtTime(duck.valor * 0.5, ac.currentTime, 0.06);
+    } catch (e) { duck = null; }
+  }
+  function subirFondo(ac) {
+    if (!duck) return;
+    try {
+      var t = ac.currentTime;
+      duck.bus.gain.cancelScheduledValues(t);
+      duck.bus.gain.setTargetAtTime(duck.valor, t, 0.12);
+    } catch (e) {}
+    duck = null;
+  }
+
+  /* El subtítulo dura lo que dura la voz: nunca se corta una frase a mitad. */
+  function sostenerSubtitulo(dur, durPedida) {
+    try {
+      var e = document.getElementById('sub');
+      if (!e || !e.textContent) return;
+      if (e.style.opacity === '0' || e.style.opacity === '') return;
+      var objetivo = dur + 0.6;
+      /* Solo alarga: si el subtítulo ya duraba más que la voz, no lo acorta. */
+      if (durPedida && objetivo <= durPedida) return;
+      if (typeof subT !== 'undefined' && subT) clearTimeout(subT);
+      subT = setTimeout(function () { e.style.opacity = 0; }, objetivo * 1000);
+    } catch (err) {}
+  }
+
+  VOZ.decir = function (id, volumen, durPedida) {
     decodificar(id, function (err, buf) {
       if (err) return;
-      var ac = audio(), src, g;
+      var ac = audio(), src, g, bus;
       if (!ac) return;
       try { if (ac.state === 'suspended' && ac.resume) ac.resume(); } catch (e) {}
       src = ac.createBufferSource(); g = ac.createGain();
       src.buffer = buf;
-      g.gain.value = volumen == null ? 1 : volumen;
-      src.connect(g); g.connect(destino(ac));
-      try { if (activo) activo.stop(); } catch (e) {}
+      var p = picos[id] || 0, gan = p > 0.01 ? PICO_OBJETIVO / p : 1;
+      gan = gan < 0.4 ? 0.4 : gan > 3 ? 3 : gan;
+      var vol = volumen == null ? 1 : volumen;
+      try { if (typeof G === 'object' && G && G.vol != null) vol *= G.vol; } catch (e) {}
+      g.gain.value = gan * vol;
+      /* La voz va directo a la salida, fuera del bus que se atenúa. */
+      if (!busVoz) { busVoz = ac.createGain(); busVoz.connect(ac.destination); }
+      bus = busVoz;
+      src.connect(g); g.connect(bus);
+      try { if (activo) { activo._fade = true; activo.stop(ac.currentTime + 0.08); } } catch (e) {}
       activo = src;
-      src.onended = function () { if (activo === src) activo = null; };
+      if (duckTimer) { clearTimeout(duckTimer); duckTimer = null; }
+      bajarFondo(ac);
+      sostenerSubtitulo(buf.duration || 3, durPedida);
+      src.onended = function () {
+        if (activo !== src) return;
+        activo = null;
+        subirFondo(ac);
+      };
+      duckTimer = setTimeout(function () { if (!activo) subirFondo(ac); duckTimer = null; }, ((buf.duration || 3) + 0.4) * 1000);
       src.start();
     });
   };
+
+  /* Precarga los clips en el primer gesto del jugador: la primera línea ya
+     suena sin esperar a decodificar. */
+  (function precargaAlTocar() {
+    function quitar() {
+      window.removeEventListener('pointerdown', arrancar, true);
+      window.removeEventListener('keydown', arrancar, true);
+    }
+    function arrancar() {
+      quitar();
+      var ids = VOZ.datos ? Object.keys(VOZ.datos) : [];
+      if (ids.length && VOZ.precargar) { try { VOZ.precargar(ids); } catch (e) {} }
+    }
+    window.addEventListener('pointerdown', arrancar, true);
+    window.addEventListener('keydown', arrancar, true);
+  })();
 
   /* Extrae el texto hablado de una línea de subtítulo. Acepta
      [hablante, texto, dur], {text}, o una cadena "Hablante: «texto»". */
@@ -28747,13 +29013,13 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
   /* Un clip por frase y ventana de 250 ms: evita que un mismo texto suene
      dos veces si el juego lo muestra por dos canales distintos. */
   VOZ._ultimo = null;
-  function sonarTexto(texto) {
+  function sonarTexto(texto, durPedida) {
     var id = VOZ.porTexto(texto);
     if (!id) return false;
     var ahora = Date.now();
     if (VOZ._ultimo && VOZ._ultimo.id === id && ahora - VOZ._ultimo.t < 250) return false;
     VOZ._ultimo = { id: id, t: ahora };
-    VOZ.decir(id);
+    VOZ.decir(id, null, durPedida);
     return true;
   }
   VOZ.sonarTexto = sonarTexto;
@@ -28781,12 +29047,16 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
     if (typeof window.say === 'function' && !window.say._voz40) {
       var sayOriginal = window.say;
       window.say = function () {
+        /* Primero el subtítulo (para que exista) y después la voz, que puede
+           alargar su duración hasta el final del clip. */
+        var r = sayOriginal.apply(this, arguments);
         try {
+          var dur = typeof arguments[1] === 'number' ? arguments[1] : 0;
           for (var i = 0; i < arguments.length; i++) {
-            if (typeof arguments[i] === 'string' && sonarTexto(textoDe(arguments[i]))) break;
+            if (typeof arguments[i] === 'string' && sonarTexto(textoDe(arguments[i]), dur)) break;
           }
         } catch (e) {}
-        return sayOriginal.apply(this, arguments);
+        return r;
       };
       window.say._voz40 = true;
       enganchado = true;

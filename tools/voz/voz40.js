@@ -15,6 +15,16 @@
   'use strict';
   var VOZ = window.VOZ40 || (window.VOZ40 = {});
   var cache = {}, ctx = null, ganancia = null, activo = null;
+  var picos = {}, busVoz = null, duck = null, duckTimer = null;
+
+  /* Comprime el clip a -3 dBFS aproximados: todas las líneas suenan parejas
+     aunque Kokoro las haya generado con picos distintos. */
+  var PICO_OBJETIVO = 0.7;
+  function picoDe(buf) {
+    var d = buf.getChannelData(0), p = 0, i = d.length;
+    while (i--) { var v = d[i] < 0 ? -d[i] : d[i]; if (v > p) p = v; }
+    return p;
+  }
 
   function normalizar(t) {
     return String(t || '')
@@ -24,8 +34,10 @@
   }
 
   function audio() {
-    var ac = window.ac;
-    if (ac && ac.decodeAudioData) return ac;
+    /* El motor declara `let ac` (enlace global léxico, no propiedad de
+       window): se usa ese contexto para compartir reloj y reanudación. */
+    try { if (typeof ac === 'object' && ac && ac.decodeAudioData) return ac; } catch (e) {}
+    if (window.ac && window.ac.decodeAudioData) return window.ac;
     if (!ctx) {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
@@ -33,6 +45,7 @@
     }
     return ctx;
   }
+  VOZ.contexto = audio;
 
   function destino(ac) {
     var bus = null;
@@ -72,7 +85,11 @@
       desdeArchivo(id, url, ac, cb); return;
     }
     if (!ac) { cb(new Error('sin AudioContext')); return; }
-    ac.decodeAudioData(b64aBytes(b64).buffer, function (buf) { cache[id] = buf; cb(null, buf); }, function () { cb(new Error('no se pudo decodificar: ' + id)); });
+    ac.decodeAudioData(b64aBytes(b64).buffer, function (buf) {
+      cache[id] = buf;
+      try { picos[id] = picoDe(buf); } catch (e) { picos[id] = 0; }
+      cb(null, buf);
+    }, function () { cb(new Error('no se pudo decodificar: ' + id)); });
   }
 
   /* Precarga (pantalla de carga): descarga y decodifica los clips pedidos, con progreso real. */
@@ -104,22 +121,90 @@
     return VOZ.texto[normalizar(texto)] || null;
   };
 
-  VOZ.decir = function (id, volumen) {
+  /* Atenúa la música y el ambiente mientras habla una voz (ducking -6 dB) y
+     los devuelve al terminar. Solo toca el bus maestro; la voz va aparte. */
+  function bajarFondo(ac) {
+    if (duck) return;
+    try {
+      if (typeof window.AB !== 'function') return;
+      var bus = AB();
+      if (!bus || !bus.gain) return;
+      duck = { bus: bus, valor: bus.gain.value, t: ac.currentTime };
+      bus.gain.cancelScheduledValues(ac.currentTime);
+      bus.gain.setTargetAtTime(duck.valor * 0.5, ac.currentTime, 0.06);
+    } catch (e) { duck = null; }
+  }
+  function subirFondo(ac) {
+    if (!duck) return;
+    try {
+      var t = ac.currentTime;
+      duck.bus.gain.cancelScheduledValues(t);
+      duck.bus.gain.setTargetAtTime(duck.valor, t, 0.12);
+    } catch (e) {}
+    duck = null;
+  }
+
+  /* El subtítulo dura lo que dura la voz: nunca se corta una frase a mitad. */
+  function sostenerSubtitulo(dur, durPedida) {
+    try {
+      var e = document.getElementById('sub');
+      if (!e || !e.textContent) return;
+      if (e.style.opacity === '0' || e.style.opacity === '') return;
+      var objetivo = dur + 0.6;
+      /* Solo alarga: si el subtítulo ya duraba más que la voz, no lo acorta. */
+      if (durPedida && objetivo <= durPedida) return;
+      if (typeof subT !== 'undefined' && subT) clearTimeout(subT);
+      subT = setTimeout(function () { e.style.opacity = 0; }, objetivo * 1000);
+    } catch (err) {}
+  }
+
+  VOZ.decir = function (id, volumen, durPedida) {
     decodificar(id, function (err, buf) {
       if (err) return;
-      var ac = audio(), src, g;
+      var ac = audio(), src, g, bus;
       if (!ac) return;
       try { if (ac.state === 'suspended' && ac.resume) ac.resume(); } catch (e) {}
       src = ac.createBufferSource(); g = ac.createGain();
       src.buffer = buf;
-      g.gain.value = volumen == null ? 1 : volumen;
-      src.connect(g); g.connect(destino(ac));
-      try { if (activo) activo.stop(); } catch (e) {}
+      var p = picos[id] || 0, gan = p > 0.01 ? PICO_OBJETIVO / p : 1;
+      gan = gan < 0.4 ? 0.4 : gan > 3 ? 3 : gan;
+      var vol = volumen == null ? 1 : volumen;
+      try { if (typeof G === 'object' && G && G.vol != null) vol *= G.vol; } catch (e) {}
+      g.gain.value = gan * vol;
+      /* La voz va directo a la salida, fuera del bus que se atenúa. */
+      if (!busVoz) { busVoz = ac.createGain(); busVoz.connect(ac.destination); }
+      bus = busVoz;
+      src.connect(g); g.connect(bus);
+      try { if (activo) { activo._fade = true; activo.stop(ac.currentTime + 0.08); } } catch (e) {}
       activo = src;
-      src.onended = function () { if (activo === src) activo = null; };
+      if (duckTimer) { clearTimeout(duckTimer); duckTimer = null; }
+      bajarFondo(ac);
+      sostenerSubtitulo(buf.duration || 3, durPedida);
+      src.onended = function () {
+        if (activo !== src) return;
+        activo = null;
+        subirFondo(ac);
+      };
+      duckTimer = setTimeout(function () { if (!activo) subirFondo(ac); duckTimer = null; }, ((buf.duration || 3) + 0.4) * 1000);
       src.start();
     });
   };
+
+  /* Precarga los clips en el primer gesto del jugador: la primera línea ya
+     suena sin esperar a decodificar. */
+  (function precargaAlTocar() {
+    function quitar() {
+      window.removeEventListener('pointerdown', arrancar, true);
+      window.removeEventListener('keydown', arrancar, true);
+    }
+    function arrancar() {
+      quitar();
+      var ids = VOZ.datos ? Object.keys(VOZ.datos) : [];
+      if (ids.length && VOZ.precargar) { try { VOZ.precargar(ids); } catch (e) {} }
+    }
+    window.addEventListener('pointerdown', arrancar, true);
+    window.addEventListener('keydown', arrancar, true);
+  })();
 
   /* Extrae el texto hablado de una línea de subtítulo. Acepta
      [hablante, texto, dur], {text}, o una cadena "Hablante: «texto»". */
@@ -136,13 +221,13 @@
   /* Un clip por frase y ventana de 250 ms: evita que un mismo texto suene
      dos veces si el juego lo muestra por dos canales distintos. */
   VOZ._ultimo = null;
-  function sonarTexto(texto) {
+  function sonarTexto(texto, durPedida) {
     var id = VOZ.porTexto(texto);
     if (!id) return false;
     var ahora = Date.now();
     if (VOZ._ultimo && VOZ._ultimo.id === id && ahora - VOZ._ultimo.t < 250) return false;
     VOZ._ultimo = { id: id, t: ahora };
-    VOZ.decir(id);
+    VOZ.decir(id, null, durPedida);
     return true;
   }
   VOZ.sonarTexto = sonarTexto;
@@ -170,12 +255,16 @@
     if (typeof window.say === 'function' && !window.say._voz40) {
       var sayOriginal = window.say;
       window.say = function () {
+        /* Primero el subtítulo (para que exista) y después la voz, que puede
+           alargar su duración hasta el final del clip. */
+        var r = sayOriginal.apply(this, arguments);
         try {
+          var dur = typeof arguments[1] === 'number' ? arguments[1] : 0;
           for (var i = 0; i < arguments.length; i++) {
-            if (typeof arguments[i] === 'string' && sonarTexto(textoDe(arguments[i]))) break;
+            if (typeof arguments[i] === 'string' && sonarTexto(textoDe(arguments[i]), dur)) break;
           }
         } catch (e) {}
-        return sayOriginal.apply(this, arguments);
+        return r;
       };
       window.say._voz40 = true;
       enganchado = true;

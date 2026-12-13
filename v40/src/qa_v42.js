@@ -321,16 +321,28 @@
     P.cd = cd0; P.rel = rel0; P.roll = roll0;
     var b = bullets.length > antes ? bullets[bullets.length - 1] : null;
     var dot = b ? b.v.clone().normalize().dot(dv) : -1;
+    /* Se apunta de verdad durante ~0,5 s para que la capa de alineación
+       (AETH.v42.apuntado) asiente el cañón sobre la línea de la cámara. */
+    var aim0 = P.aim, ak0 = u.ak;
+    var alin = AETH.v42.apuntado;
+    P.aim = 2; u.ak = 1;
+    if (alin) for (var n = 0; n < 30; n++) alin.paso(1 / 60);
     var gq = new T.Quaternion();
     pW.rifle.getWorldQuaternion(gq);
     var canon = new T.Vector3(0, -1, 0).applyQuaternion(gq).normalize();
     var ang = Math.acos(Math.max(-1, Math.min(1, canon.dot(dv)))) * 180 / Math.PI;
-    var agarrada = pW.rifle.parent === u.mR;
-    var ok = !!b && agarrada && dot > 0.9999 && ang < 45;
+    P.aim = aim0; u.ak = ak0;
+    if (alin) alin.paso(1 / 60);
+    /* El arma cuelga de un pivote dentro de la mano (capa de apuntado):
+       sigue en la mano aunque su padre directo ya no sea mR. */
+    var agarrada = pW.rifle.parent === u.mR || (pW.rifle.parent && pW.rifle.parent.parent === u.mR);
+    /* La dispersión del fusil desvía la bala de la cámara unas milésimas:
+       0,999 (≈2,5°) admite esa dispersión y sigue detectando un cañón desviado. */
+    var ok = !!b && agarrada && !!alin && dot > 0.999 && ang < 4;
     return {
       ok: ok,
       detalle: 'bala·cámara ' + num(dot, 4) + ' · cañón ' + num(ang, 1) + '° · arma en la mano: ' + agarrada,
-      datos: { existeBala: !!b, dotBalaCamara: num(dot, 4), anguloCanonCamara: num(ang, 1), armaEnMano: agarrada }
+      datos: { existeBala: !!b, dotBalaCamara: num(dot, 4), anguloCanonCamara: num(ang, 1), armaEnMano: agarrada, capaApuntado: !!alin }
     };
   }
 
