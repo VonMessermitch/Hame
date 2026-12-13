@@ -39,6 +39,7 @@
 
   /* ---------------------------------------------------------------- piezas */
   function tilo(x, z, s) {
+    if (window.FLORA21 && FLORA21.plant('tilo', x, z, s)) { cnt('tilo'); return; }   /* biblioteca flora_aethrion: misma especie, modelo nuevo */
     var y = y0(x, z), h = 2.6 * s, ry = rn() * 6.28;
     K.cy(0.17 * s, 0.26 * s, h, 0x4a3a2c, x, y + h / 2, z, 0, ry, 0, 7);
     var cols = [0xa08a36, 0x8a7a2e, 0xb09a40, 0x7a7a34, 0x9a6a2a];
@@ -52,6 +53,7 @@
     cnt('tilo');
   }
   function sauce(x, z, s) {
+    if (window.FLORA21 && FLORA21.plant('sauce', x, z, s)) { cnt('sauce'); return; }   /* biblioteca flora_aethrion: misma especie, modelo nuevo */
     var y = y0(x, z), h = 2.2 * s, ry = rn() * 6.28, lean = (rn() - 0.5) * 0.3;
     K.cy(0.2 * s, 0.32 * s, h, 0x3e3428, x, y + h / 2, z, lean, ry, 0, 7);
     var c = pick([0x6a7a5a, 0x5e7050, 0x76866a]);
@@ -65,6 +67,7 @@
     cnt('sauce');
   }
   function pino(x, z, s) {
+    if (window.FLORA21 && FLORA21.plant('pino', x, z, s * 0.85)) { cnt('pino'); return; }   /* biblioteca flora_aethrion: misma especie, modelo nuevo */
     var y = y0(x, z), h = 2.0 * s, ry = rn() * 6.28;
     K.cy(0.15 * s, 0.24 * s, h + 3 * s, 0x3a2c22, x, y + (h + 3 * s) / 2, z, 0, ry, 0, 6);
     var cs = [0x223428, 0x2a3c2c, 0x1e2e24];
@@ -73,6 +76,7 @@
     cnt('pino');
   }
   function brezo(x, z) {
+    if (window.FLORA21 && FLORA21.plant('brezo', x, z, 0.85 + rn() * 0.4, true)) { cnt('brezo'); return; }
     var y = y0(x, z), n = 3 + ((rn() * 3) | 0);
     for (var i = 0; i < n; i++) {
       var dx = (rn() - 0.5) * 1.4, dz = (rn() - 0.5) * 1.4, w = 0.35 + rn() * 0.35, hh = 0.22 + rn() * 0.2;
@@ -83,6 +87,7 @@
     cnt('brezo');
   }
   function cardo(x, z) {
+    if (window.FLORA21 && FLORA21.plant('cardo', x, z, 0.85 + rn() * 0.4, true)) { cnt('cardo'); return; }
     var y = y0(x, z), n = 2 + ((rn() * 3) | 0);
     for (var i = 0; i < n; i++) {
       var dx = (rn() - 0.5) * 0.8, dz = (rn() - 0.5) * 0.8, h = 0.7 + rn() * 0.6, tl = (rn() - 0.5) * 0.3;
@@ -93,6 +98,7 @@
     cnt('cardo');
   }
   function junco(x, z) {
+    if (window.FLORA21 && FLORA21.plant('junco', x, z, 0.85 + rn() * 0.4, true)) { cnt('junco'); return; }
     var y = y0(x, z), n = 7 + ((rn() * 6) | 0);
     for (var i = 0; i < n; i++) {
       var dx = (rn() - 0.5) * 1.6, dz = (rn() - 0.5) * 1.2, h = 0.9 + rn() * 0.9;
@@ -185,6 +191,7 @@
         C.secF(gx, gz); geranio(gx, gz); C.markF(gx, gz, 0.45); ng++;
       }
     });
+    try { if (window.FLORA21) FLORA21.flush(); } catch (eF) { }
     FL.ms = Math.round(performance.now() - t0);
   }
 

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flora de Aethrion · galería</title>
+<style>
+  :root { --bg: #14161a; --tx: #e8e2d0; --mu: #9a9484; --ac: #d0a040; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--tx); font: 14px/1.4 Georgia, serif; overflow: hidden; }
+  #ui { position: absolute; left: 0; top: 0; right: 0; padding: 10px 14px; background: linear-gradient(#14161ae0, #14161a00); pointer-events: none; }
+  #ui h1 { margin: 0; font-size: 18px; color: var(--ac); letter-spacing: .04em; }
+  #ui p { margin: 2px 0 0; color: var(--mu); font-size: 12px; }
+  #ficha { position: absolute; left: 12px; bottom: 12px; max-width: 520px; padding: 10px 12px; background: #000a; border-left: 3px solid var(--ac); }
+  #ficha b { color: var(--ac); }
+  #bar { position: absolute; right: 12px; top: 12px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: 55%; }
+  #bar button { background: #2a2c30; color: var(--tx); border: 1px solid #444; padding: 4px 8px; font: inherit; font-size: 12px; cursor: pointer; }
+  #bar button.on { border-color: var(--ac); color: var(--ac); }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<div id="ui"><h1>Flora de Aethrion</h1><p>recursos/flora/flora_aethrion.js · arrastrá para girar · rueda para acercar · tocá una planta para su ficha</p></div>
+<div id="bar"></div>
+<div id="ficha"></div>
+<script src="../../vendor/three.r128.min.js"></script>
+<script src="flora_aethrion.js"></script>
+<script>
+(function () {
+  var T = THREE, W = innerWidth, H = innerHeight;
+  var R = new T.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(2, devicePixelRatio)); R.setSize(W, H); document.body.appendChild(R.domElement);
+  var S = new T.Scene(); S.background = new T.Color(0x2a3038); S.fog = new T.Fog(0x2a3038, 60, 140);
+  var C = new T.PerspectiveCamera(45, W / H, 0.1, 400);
+  S.add(new T.HemisphereLight(0xc8d4e0, 0x3a3428, 0.75));
+  var sun = new T.DirectionalLight(0xffe0b0, 0.75); sun.position.set(30, 50, 20); S.add(sun);
+  var gnd = new T.Mesh(new T.CircleGeometry(90, 40), new T.MeshLambertMaterial({ color: 0x4a4a3a })); gnd.rotation.x = -Math.PI / 2; S.add(gnd);
+  var ids = Object.keys(FLORA.SP), D = +(new URLSearchParams(location.search).get('D') || 1), group = new T.Group(); S.add(group);
+  var pick = [];
+  function layout() {
+    while (group.children.length) group.remove(group.children[0]);
+    pick.length = 0;
+    var cols = 7;
+    ids.forEach(function (id, i) {
+      var sp = FLORA.SP[id], row = (i / cols) | 0, col = i % cols;
+      for (var v = 0; v < (sp.tipo === 'mata' ? 1 : 2); v++) {
+        var m = FLORA.malla(id, v, D); m.position.set((col - (cols - 1) / 2) * 12 + v * 4.5 - (sp.tipo === 'mata' ? 0 : 2), 0, -row * 16 + v * 2.5);
+        m.userData.id = id; group.add(m); pick.push(m);
+        m.onBeforeRender = FLORA._wind;
+      }
+    });
+  }
+  layout();
+  var bar = document.getElementById('bar');
+  [0, 1, 2].forEach(function (d) { var b = document.createElement('button'); b.textContent = 'detalle ' + d; b.className = d === D ? 'on' : ''; b.onclick = function () { D = d; layout(); [].forEach.call(bar.children, function (x) { x.className = ''; }); b.className = 'on'; }; bar.appendChild(b); });
+  function ficha(id) {
+    var sp = FLORA.SP[id], g = FLORA.geo(id, 0, D);
+    document.getElementById('ficha').innerHTML = '<b>' + sp.n + '</b> · <i>' + id + '</i> · ' + sp.tipo + ' · ~' + sp.alto + ' m · ' + (g.attributes.position.count / 3 | 0) + ' triángulos<br>' + sp.lore + '<br><span style="color:#9a9484">Dónde: ' + sp.donde + '</span>';
+  }
+  ficha(ids[0]);
+  var az = 0.6, el = 0.42, dist = 90, tgt = new T.Vector3(0, 4, -24), drag = null;
+  addEventListener('pointerdown', function (e) { drag = [e.clientX, e.clientY, az, el, false]; });
+  addEventListener('pointermove', function (e) { if (!drag) return; var dx = e.clientX - drag[0], dy = e.clientY - drag[1]; if (Math.abs(dx) + Math.abs(dy) > 4) drag[4] = true; az = drag[2] - dx * 0.006; el = Math.max(0.05, Math.min(1.4, drag[3] + dy * 0.004)); });
+  addEventListener('pointerup', function (e) {
+    if (drag && !drag[4]) { var rc = new T.Raycaster(); rc.setFromCamera({ x: e.clientX / W * 2 - 1, y: -e.clientY / H * 2 + 1 }, C); var h = rc.intersectObjects(pick)[0]; if (h) { ficha(h.object.userData.id); tgt.copy(h.object.position).add(new T.Vector3(0, 4, 0)); dist = 22; } }
+    drag = null;
+  });
+  addEventListener('wheel', function (e) { dist = Math.max(8, Math.min(160, dist * (e.deltaY > 0 ? 1.1 : 0.9))); });
+  addEventListener('resize', function () { W = innerWidth; H = innerHeight; R.setSize(W, H); C.aspect = W / H; C.updateProjectionMatrix(); });
+  window.GAL = { view: function (a, e, d, x, y, z) { az = a; el = e; dist = d; tgt.set(x, y, z); }, ficha: ficha };
+  (function loop() {
+    C.position.set(tgt.x + Math.sin(az) * Math.cos(el) * dist, tgt.y + Math.sin(el) * dist, tgt.z + Math.cos(az) * Math.cos(el) * dist); C.lookAt(tgt);
+    R.render(S, C); requestAnimationFrame(loop);
+  })();
+})();
+</script>
+</body>
+</html>

@@ -29,9 +29,10 @@ def load(path, name):
 b50 = load(ROOT / "v50" / "tools" / "build_v50.py", "b50")
 V50_ALL = list(b50.MODULES)
 _bkd = load(ROOT / "kd" / "tools" / "build_kd.py", "bkd"); _bkd.gen_data(); KD_MODS = _bkd.MODS
-BS_MODS = ["bs_auth.js", "bs_loot.js", "bs_bots.js", "bs_zep.js", "bs_fractura.js", "bs_map18.js", "bs_aufer.js", "bs_match.js"]
+BS_MODS = ["bs_auth.js", "bs_loot.js", "bs_bots.js", "bs_zep.js", "bs_fractura.js", "bs_map18.js", "bs_aufer.js", "bs_extract.js", "bs_match.js"]
 C211_MODS = ["c211_datos.js", "c211_ciudad.js", "c211_vida.js", "c211_sonido.js", "c211_fase2.js", "c211_flora.js"]
 XXI_MOD = "vGAI/src/varesk_two_moons_vgai.js"
+FLV21 = "recursos/flora/flora_varesk21.js"   # flora del mapa XXI: solo donde va el nivel XXI
 # armas de Veyrn (V98, Sturm V22K, V-MG 19): manos, núcleo, las tres armas y la integración con el motor. Los GLB van como archivos en assets/models/weapons
 # armas y vía férrea de V.GAI (Google AI): GLB en assets/models/gai/ (si faltan, cada módulo deja el arma procedural)
 GAI = ["vGAI/src/" + m for m in ("nambu_vgai.js", "rifles_vgai.js", "railway_vgai.js", "steyr_vgai.js", "eisenmark_weapons_vgai.js", "smg_lmg_vgai.js")] + ["src/armas/sonidos_faccion.js"]
@@ -49,11 +50,11 @@ def v50_for(mode):
     return [m for m in V50_ALL if m not in drop]
 
 MODES = {
-    "campana":     dict(title="Aethrion 1922 · Campaña", drop_vgai=[XXI_MOD], voices=["v50/data/voces_v50.js", "v50/data/voces_eis_v50.js", "v50/data/voces_eis_extra_v50.js"], extra=list(ARMAS_VEYRN) + GAI),
+    "campana":     dict(title="Aethrion 1922 · Campaña", drop_vgai=[XXI_MOD, FLV21], voices=["v50/data/voces_v50.js", "v50/data/voces_eis_v50.js", "v50/data/voces_eis_extra_v50.js"], extra=list(ARMAS_VEYRN) + GAI),
     "xxi":         dict(title="Aethrion 1922 · Las Dos Lunas", drop_vgai=[], voices=["v52/data/voces_x21_v52.js"], extra=["v52/src/x21_ia_v52.js", "v52/src/x21_cielo_v52.js"] + ARMAS_VEYRN),
     "c211":        dict(title="Aethrion 1922 · Capítulo 21/1 · Varesk sitiada", drop_vgai=[], voices=["v52/data/voces_x21_v52.js"], extra=["v52/src/x21_ia_v52.js", "v52/src/x21_cielo_v52.js"] + ["c211/src/" + m for m in C211_MODS] + ARMAS_VEYRN, nagant=True),
-    "koruna":      dict(title="Aethrion 1922 · Koruna IV", drop_vgai=[XXI_MOD], voices=[], extra=["kd/src/" + m for m in KD_MODS]),
-    "battlefield": dict(title="Aethrion 1922 · Battlefield", drop_vgai=[XXI_MOD], voices=["v50/data/voces_eis_v50.js", "v50/data/voces_eis_extra_v50.js"], extra=list(ARMAS_VEYRN) + GAI),
+    "koruna":      dict(title="Aethrion 1922 · Koruna IV", drop_vgai=[XXI_MOD, FLV21], voices=[], extra=["kd/src/" + m for m in KD_MODS]),
+    "battlefield": dict(title="Aethrion 1922 · Battlefield", drop_vgai=[XXI_MOD, FLV21], voices=["v50/data/voces_eis_v50.js", "v50/data/voces_eis_extra_v50.js"], extra=list(ARMAS_VEYRN) + GAI),
     "blacksky":    dict(title="Aethrion 1922 · Operation Black Sky", drop_vgai=[], voices=["v52/data/voces_x21_v52.js"], extra=["v52/src/x21_ia_v52.js", "v52/src/x21_cielo_v52.js"] + ["bs/src/" + m for m in BS_MODS] + ARMAS_VEYRN + GAI),
 }
 ONLY = None
@@ -61,7 +62,7 @@ for i, a in enumerate(ARGS):
     if a == "--only": ONLY = ARGS[i + 1].split(",")
 
 # ------------------------------------------------------------------ 1. cadena de base
-CHAIN_IN = ["original_v15.html", "src", "vendor", "v40", "vGAI", "iron-v1-demo/ai", "tools/voz"]
+CHAIN_IN = ["original_v15.html", "src", "vendor", "v40", "vGAI", "recursos/flora", "iron-v1-demo/ai", "tools/voz"]
 
 def hash_inputs():
     h = hashlib.sha1()

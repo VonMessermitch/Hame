@@ -79,7 +79,12 @@
      2. TERRENO
      ========================================================================== */
   var MOUND21 = [];
-  var INFRAME21 = false, BUILD21 = false;   /* [x,z,r,h] montones de escombro transitables */
+  var INFRAME21 = false, BUILD21 = false;
+  /* flora de Aethrion (recursos/flora): si la biblioteca está cargada, las palmeras/helechos/ravenalas/olivos
+     tropicales de la primera versión del mapa se encolan y flora_varesk21.js planta en su lugar especies del norte
+     (Varesk es un puerto frío a fines de octubre). [tipo, x, z, alto, marco] · marco = sector local (tf21) o null */
+  var FLQ21 = null, FRN21 = null;
+  function flq21(k, x, z, h) { if (!FLQ21) return false; FLQ21.push([k, x, z, h || 0, INFRAME21 ? FRN21 : null]); return true; }   /* [x,z,r,h] montones de escombro transitables */
 
   function vfl21(x, z) {
     /* El puerto es una explanada: se mantiene a nivel 0 para que toda la
@@ -1844,6 +1849,7 @@
   }
   function palm21(x, z, h) {
     h = h || 8;
+    if (flq21('palm', x, z, h)) { ob21(x, z, 0.3, 0.3, h * 0.8); return; }
     var y = vfl21(x, z), lean = (r21() - 0.5) * 1.6;
     for (var i = 0; i < 6; i++) {
       var t = i / 6, t2 = (i + 1) / 6;
@@ -1867,6 +1873,7 @@
   }
   function fern21(x, z, s) {
     s = s || 1;
+    if (flq21('fern', x, z, s)) return;
     var y = vfl21(x, z);
     for (var f = 0; f < 7; f++) {
       var a = f / 7 * 6.283;
@@ -1880,6 +1887,7 @@
   }
   function ravenala21(x, z, h) {
     h = h || 5.2;
+    if (flq21('raven', x, z, h)) { ob21(x, z, 0.3, 0.3, h); return; }
     var y = vfl21(x, z);
     cy21(0.22, 0.3, h, 0x5a4a34, x, y + h / 2, z, 0, 0, 0, 7, 'r');
     for (var f = 0; f < 11; f++) {
@@ -1891,6 +1899,7 @@
   }
   function olive21(x, z, s) {
     s = s || 1;
+    if (flq21('olive', x, z, s)) { ob21(x, z, 0.3, 0.3, 3 * s); return; }
     var y = vfl21(x, z);
     cy21(0.18 * s, 0.28 * s, 2.4 * s, 0x4a3c2a, x, y + 1.2 * s, z, 0, 0, 0.04, 6, 'r');
     for (var i = 0; i < 4; i++) {
@@ -1902,6 +1911,7 @@
   }
   function cypress21(x, z, h) {
     h = h || 7;
+    if (flq21('cypress', x, z, h)) { ob21(x, z, 0.3, 0.3, h * 0.6); return; }
     var y = vfl21(x, z);
     cy21(0.14, 0.2, h * 0.3, 0x4a3a28, x, y + h * 0.15, z, 0, 0, 0, 6, 'r');
     ge21(gCone(h * 0.22, h, 7), 0x2e4028, x, y + h * 0.55, z, 0, 0, 0, 1, 1, 1, 'r');
@@ -2740,7 +2750,7 @@
     var f = FR21[name], k;
     var c0 = {};
     for (k in Q21) c0[k] = Q21[k].L.length;
-    INFRAME21 = true;
+    INFRAME21 = true; FRN21 = name;
     var bl0 = BLD21.length, ob0 = obstB.length, cv0 = covers.length, mo0 = MOUND21.length, vg0 = V.g.children.length, sc0 = scene.children.length;
     var rt0 = {};
     for (k in K21.routes) rt0[k] = K21.routes[k];
@@ -3560,6 +3570,7 @@
     V.g = new T.Group();
     scene.add(V.g);
     BUILD21 = true;
+    FLQ21 = (window.FLORA && window.FLORA.SP && !window.FLORA_OFF) ? [] : null;
     ground21();
     canal21();
     coast21();
@@ -6482,7 +6493,9 @@
       say: saySq, radio: radio21, sfx: sfx21, dust: dust21, marker: marker21, obj: obj21,
       /* Fase II (acontecimientos y objetivos secundarios): combate y apoyo reales del nivel */
       spFoe: spFoe21, foes: foes21, blast: blast21, shell: shell21, nearestFoe: nearestFoe21, losOk: losOk, V: V, at: at21,
-      seaY: SEA_Y, piers: PIERS21, coast: COAST21
+      seaY: SEA_Y, piers: PIERS21, coast: COAST21,
+      /* flora: cola de especies tropicales reemplazadas, edificios registrados y puntos de control */
+      floraQ: function () { return FLQ21; }, bld: BLD21, cps: K21.cps, obstB: function () { return obstB; }, X21: X21
     }
   };
   window.VARESK21 = api;

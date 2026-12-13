@@ -29,6 +29,10 @@ MODULES = [
     "vGAI/src/battlefield_vgai.js",
     "vGAI/src/perf_vgai.js",
     "vGAI/src/varesk_two_moons_vgai.js",
+    # flora de Aethrion (biblioteca reutilizable + integraciones en el mapa 18 y en el mapa XXI y sus modos)
+    "recursos/flora/flora_aethrion.js",
+    "recursos/flora/flora_mapa18.js",
+    "recursos/flora/flora_varesk21.js",
 ]
 
 

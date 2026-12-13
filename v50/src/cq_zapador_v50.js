@@ -74,7 +74,7 @@
     } catch (e) { }
     rm(live, l);
   }
-  Z.clear = () => { while (live.length) kill(live[0]); };
+  Z.clear = () => { while (live.length) kill(live[0]); if (FM && FM.g.parent) { scene.remove(FM.g); scene.remove(FM.pole); scene.remove(FM.line); } Z.fr = null; };
   function addLive(rec) { live.push(rec); return rec; }
 
   /* ---------------------------------------------------------------- el jugador: validación y costes por encima de la herramienta */
@@ -135,6 +135,7 @@
       if (!near) for (const f of S.flags) if (f.own === S.pt && hyp(f.x - p.x, f.z - p.z) < CFG.restockR) { near = true; break; }
       if (near && Z.sup < CFG.supMax) { Z.sup++; hud(); say_('Reponiendo suministros: ' + Z.sup + '/' + CFG.supMax, 1.2); }
     }
+    try { frontTick(S, dt); } catch (eF) { }
     if (Z.enabled()) hud(); else hide();
     botSappers(S, dt);
   };
@@ -184,6 +185,50 @@
 
   /* ---------------------------------------------------------------- HUD (solo clase Zapador) */
   let el = null, lastSig = '';
+  /* ---------------------------------------------------------------- v53: indicador del FRENTE para el zapador
+     Frente = primera bandera (desde la base propia) que no es del bando del jugador; si son todas propias, la base enemiga.
+     Mientras lleva pala o sacos: tres galones rojos en el suelo delante del jugador apuntando al frente, un mástil rojo
+     sobre el punto del frente, una línea discontinua desde la obra fantasma hacia el frente y rumbo/distancia en el panel. */
+  function frontOf(S) {
+    const t = S.pt, fl = S.flags || [];
+    const ord = t === 0 ? fl.slice() : fl.slice().reverse();
+    for (const f of ord) if (f.own !== t) return { x: f.x, z: f.z, name: 'Bandera ' + f.id + ' · ' + f.name, cont: f.own === -1 };
+    const b = baseOf(S, 1 - t); return { x: b[0], z: b[1], name: S.M.bases[1 - t] || 'base enemiga', cont: false };
+  }
+  Z.front = () => { const S = S_(); return S ? frontOf(S) : null; };
+  let FM = null;
+  function frontMesh() {
+    if (FM) return FM;
+    const g = new T.Group(), red = new T.MeshBasicMaterial({ color: 0xd8382a, transparent: true, opacity: .8, depthWrite: false, fog: false });
+    const chev = new T.Shape(); chev.moveTo(0, .55); chev.lineTo(.7, -.15); chev.lineTo(.48, -.36); chev.lineTo(0, .12); chev.lineTo(-.48, -.36); chev.lineTo(-.7, -.15); chev.lineTo(0, .55);
+    const cg = new T.ShapeGeometry(chev); cg.rotateX(-Math.PI / 2); cg.rotateY(Math.PI);
+    const arrows = new T.Group(); for (let i = 0; i < 3; i++) { const m = new T.Mesh(cg, red.clone()); m.position.set(0, .06, 2.2 + i * .9); m.renderOrder = 5; arrows.add(m); } g.add(arrows);
+    const pole = new T.Group(), pm = new T.MeshBasicMaterial({ color: 0xd8382a, fog: false });
+    const st = new T.Mesh(new T.CylinderGeometry(.12, .12, 14, 6), pm); st.position.y = 7; pole.add(st);
+    const fg = new T.Mesh(new T.PlaneGeometry(2.4, 1.3), new T.MeshBasicMaterial({ color: 0xd8382a, side: T.DoubleSide, fog: false })); fg.position.set(1.2, 13.2, 0); pole.add(fg);
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const cx = cv.getContext('2d'); cx.font = 'bold 40px Georgia'; cx.textAlign = 'center'; cx.fillStyle = '#000a'; cx.fillRect(0, 0, 256, 64); cx.fillStyle = '#ff6a4a'; cx.fillText('FRENTE', 128, 46);
+    const sp = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(cv), depthTest: false, depthWrite: false, fog: false, transparent: true })); sp.scale.set(5, 1.25, 1); sp.position.y = 16; sp.renderOrder = 999; pole.add(sp);
+    const lg = new T.BufferGeometry().setFromPoints([new T.Vector3(), new T.Vector3(0, 0, 1)]);
+    const line = new T.Line(lg, new T.LineDashedMaterial({ color: 0xff5a3a, dashSize: .8, gapSize: .5, depthTest: false, fog: false })); line.renderOrder = 6;
+    FM = { g, arrows, pole, line, mats: arrows.children.map(m => m.material) };
+    return FM;
+  }
+  function frontTick(S, dt) {
+    const show = Z.enabled() && !!(HM.current() || H.pl);
+    if (!show) { if (FM && FM.g.parent) { scene.remove(FM.g); scene.remove(FM.pole); scene.remove(FM.line); } Z.fr = null; return; }
+    const f = frontOf(S), m = frontMesh(), p = P.g.position;
+    if (!m.g.parent) { scene.add(m.g); scene.add(m.pole); scene.add(m.line); }
+    const dx = f.x - p.x, dz = f.z - p.z, d = hyp(dx, dz) || 1, ang = Math.atan2(dx, dz);
+    m.g.position.set(p.x, Math.max(0, (p.y || 0) - 0.02), p.z); m.g.rotation.y = ang;
+    const tt = (Z.t || 0); m.mats.forEach((mt, i) => { mt.opacity = .25 + .6 * Math.max(0, Math.sin(tt * 5 - i * 1.1)); });
+    m.pole.position.set(f.x, 0, f.z); m.pole.visible = d > 12;
+    const gp = H.pl ? { x: H.pl.x, z: H.pl.z } : null;
+    if (gp) { const pos = m.line.geometry.attributes.position, L = Math.min(25, hyp(f.x - gp.x, f.z - gp.z)); pos.setXYZ(0, gp.x, .3, gp.z); pos.setXYZ(1, gp.x + (f.x - gp.x) / (hyp(f.x - gp.x, f.z - gp.z) || 1) * L, .3, gp.z + (f.z - gp.z) / (hyp(f.x - gp.x, f.z - gp.z) || 1) * L); pos.needsUpdate = true; m.line.geometry.computeBoundingSphere(); m.line.computeLineDistances(); m.line.visible = true; }
+    else m.line.visible = false;
+    /* rumbo relativo a la cámara: flecha que gira en el panel */
+    const rel = ang - Math.atan2(-Math.sin(yaw), -Math.cos(yaw));
+    Z.fr = { name: f.name, d: Math.round(d), rel: Math.round(rel * 180 / Math.PI), cont: f.cont };
+  }
   function mk() {
     if (el) return el;
     el = document.createElement('div'); el.id = 'cq_zap';
@@ -212,8 +257,9 @@
   function hud() {
     mk(); el.style.display = 'flex';
     const S = S_(), cd = Z.cd > 0 ? ' · espera ' + Math.ceil(Z.cd) + ' s' : '';
-    const sig = [Z.sup, HM.current(), Math.ceil(Z.cd), live.length].join('|'); if (sig === lastSig) return; lastSig = sig;
-    document.getElementById('cqz_t').innerHTML = '<b style="color:#ffd54a">ZAPADOR</b> · Suministros ' + Z.sup + '/' + CFG.supMax + cd + ' · <span style="opacity:.7">Obras ' + live.filter(l => l.own === 'P').length + ' · ' + (HM.current() || 'sin herramienta') + '</span>';
+    const sig = [Z.sup, HM.current(), Math.ceil(Z.cd), live.length, Z.fr ? Z.fr.name + Math.round(Z.fr.d / 5) + Math.round(Z.fr.rel / 8) : ''].join('|'); if (sig === lastSig) return; lastSig = sig;
+    const fr = Z.fr ? '<br><span style="color:#ff7a5a"><span style="display:inline-block;transform:rotate(' + (-Z.fr.rel) + 'deg)">▲</span> FRENTE · ' + Z.fr.name + (Z.fr.cont ? ' (en disputa)' : '') + ' · ' + Z.fr.d + ' m</span> <span style="opacity:.7">— cavá de cara a las flechas rojas</span>' : '';
+    document.getElementById('cqz_t').innerHTML = '<b style="color:#ffd54a">ZAPADOR</b> · Suministros ' + Z.sup + '/' + CFG.supMax + cd + ' · <span style="opacity:.7">Obras ' + live.filter(l => l.own === 'P').length + ' · ' + (HM.current() || 'sin herramienta') + '</span>' + fr;
   }
   function hide() { if (el) el.style.display = 'none'; }
   addEventListener('keydown', e => {
@@ -225,5 +271,5 @@
   Z.stats = () => ({ sup: Z.sup, live: live.length, bag: live.filter(l => l.k === 'saco').length, seg: live.filter(l => l.k === 'seg').length, nest: live.filter(l => l.k === 'nest').length, botBuilds: live.filter(l => l.own === 'B').length });
 
   /* ---------------------------------------------------------------- ciclo: se engancha a update (solo con CQ50.on) */
-  { const _u = update; update = function (dt) { const r = _u.apply(this, arguments); try { if (CQ.on) { const S = S_(); if (S && S._zInit !== true) { S._zInit = true; Z.reset(); } Z.tick(Math.min(dt || 0, .1)); } else if (live.length) Z.clear(); } catch (e) { if (!Z.err) { Z.err = 1; console.warn('CQ zap', e); } } return r; }; }
+  { const _u = update; update = function (dt) { const r = _u.apply(this, arguments); try { if (CQ.on) { const S = S_(); if (S && S._zInit !== true) { S._zInit = true; Z.reset(); } Z.tick(Math.min(dt || 0, .1)); } else if (live.length || (FM && FM.g.parent)) Z.clear(); } catch (e) { if (!Z.err) { Z.err = 1; console.warn('CQ zap', e); } } return r; }; }
 })();

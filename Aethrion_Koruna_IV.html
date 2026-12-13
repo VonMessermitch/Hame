@@ -11398,7 +11398,8 @@ function thinkE33(e,a,dt){AI33.dbg.think++;const p=e.g.position;seeE33(e,a,dt);h
  e.gcd=1e9;
  const tx=a.lkx,tz=a.lkz,dl=Math.hypot(tx-p.x,tz-p.z),age=time-a.lkT,s=a.s,sq=a.sq,pf=a.pf;
  if((s==='MELEE'||s==='GRENADE'||s==='EVADE')&&time<a.actT)return;
- if(a.vis&&a.d<2.1&&time>a.melT&&!e.hold){setSE33(a,'MELEE',.5);a.actT=time+.55;a.melT=time+1.6;a.mh=0;AI33.dbg.melee++;return}
+ if(a.vis&&a.d<9&&time>(a.bayT||0)&&typeof BAY50!=='undefined'){a.bayT=time+3;try{if(BAY50.state(e)==='sheathed')BAY50.fix(e)}catch(er){}}
+ if(a.vis&&a.d<2.4&&time>a.melT&&!e.hold){setSE33(a,'MELEE',.5);a.actT=time+.55;a.melT=time+1.6;a.mh=0;AI33.dbg.melee++;try{if(typeof BAY50!=='undefined')BAY50.thrust(e,{g:{position:a.T.p}})}catch(er){}return}
  if(a.rel>0&&!e.hold&&!a.cov&&!MOVEE33[s]){if(moveE33(e,a,'near','TAKE_COVER',1.2))return}
  const passive=s==='GUARD'||s==='INVESTIGATE'||s==='SEARCH'||s==='ALERT';
  if(time<a.decT&&!(a.vis&&passive))return;
@@ -33605,7 +33606,12 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
      2. TERRENO
      ========================================================================== */
   var MOUND21 = [];
-  var INFRAME21 = false, BUILD21 = false;   /* [x,z,r,h] montones de escombro transitables */
+  var INFRAME21 = false, BUILD21 = false;
+  /* flora de Aethrion (recursos/flora): si la biblioteca está cargada, las palmeras/helechos/ravenalas/olivos
+     tropicales de la primera versión del mapa se encolan y flora_varesk21.js planta en su lugar especies del norte
+     (Varesk es un puerto frío a fines de octubre). [tipo, x, z, alto, marco] · marco = sector local (tf21) o null */
+  var FLQ21 = null, FRN21 = null;
+  function flq21(k, x, z, h) { if (!FLQ21) return false; FLQ21.push([k, x, z, h || 0, INFRAME21 ? FRN21 : null]); return true; }   /* [x,z,r,h] montones de escombro transitables */
 
   function vfl21(x, z) {
     /* El puerto es una explanada: se mantiene a nivel 0 para que toda la
@@ -35370,6 +35376,7 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
   }
   function palm21(x, z, h) {
     h = h || 8;
+    if (flq21('palm', x, z, h)) { ob21(x, z, 0.3, 0.3, h * 0.8); return; }
     var y = vfl21(x, z), lean = (r21() - 0.5) * 1.6;
     for (var i = 0; i < 6; i++) {
       var t = i / 6, t2 = (i + 1) / 6;
@@ -35393,6 +35400,7 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
   }
   function fern21(x, z, s) {
     s = s || 1;
+    if (flq21('fern', x, z, s)) return;
     var y = vfl21(x, z);
     for (var f = 0; f < 7; f++) {
       var a = f / 7 * 6.283;
@@ -35406,6 +35414,7 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
   }
   function ravenala21(x, z, h) {
     h = h || 5.2;
+    if (flq21('raven', x, z, h)) { ob21(x, z, 0.3, 0.3, h); return; }
     var y = vfl21(x, z);
     cy21(0.22, 0.3, h, 0x5a4a34, x, y + h / 2, z, 0, 0, 0, 7, 'r');
     for (var f = 0; f < 11; f++) {
@@ -35417,6 +35426,7 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
   }
   function olive21(x, z, s) {
     s = s || 1;
+    if (flq21('olive', x, z, s)) { ob21(x, z, 0.3, 0.3, 3 * s); return; }
     var y = vfl21(x, z);
     cy21(0.18 * s, 0.28 * s, 2.4 * s, 0x4a3c2a, x, y + 1.2 * s, z, 0, 0, 0.04, 6, 'r');
     for (var i = 0; i < 4; i++) {
@@ -35428,6 +35438,7 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
   }
   function cypress21(x, z, h) {
     h = h || 7;
+    if (flq21('cypress', x, z, h)) { ob21(x, z, 0.3, 0.3, h * 0.6); return; }
     var y = vfl21(x, z);
     cy21(0.14, 0.2, h * 0.3, 0x4a3a28, x, y + h * 0.15, z, 0, 0, 0, 6, 'r');
     ge21(gCone(h * 0.22, h, 7), 0x2e4028, x, y + h * 0.55, z, 0, 0, 0, 1, 1, 1, 'r');
@@ -36266,7 +36277,7 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
     var f = FR21[name], k;
     var c0 = {};
     for (k in Q21) c0[k] = Q21[k].L.length;
-    INFRAME21 = true;
+    INFRAME21 = true; FRN21 = name;
     var bl0 = BLD21.length, ob0 = obstB.length, cv0 = covers.length, mo0 = MOUND21.length, vg0 = V.g.children.length, sc0 = scene.children.length;
     var rt0 = {};
     for (k in K21.routes) rt0[k] = K21.routes[k];
@@ -37086,6 +37097,7 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
     V.g = new T.Group();
     scene.add(V.g);
     BUILD21 = true;
+    FLQ21 = (window.FLORA && window.FLORA.SP && !window.FLORA_OFF) ? [] : null;
     ground21();
     canal21();
     coast21();
@@ -40008,7 +40020,9 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
       say: saySq, radio: radio21, sfx: sfx21, dust: dust21, marker: marker21, obj: obj21,
       /* Fase II (acontecimientos y objetivos secundarios): combate y apoyo reales del nivel */
       spFoe: spFoe21, foes: foes21, blast: blast21, shell: shell21, nearestFoe: nearestFoe21, losOk: losOk, V: V, at: at21,
-      seaY: SEA_Y, piers: PIERS21, coast: COAST21
+      seaY: SEA_Y, piers: PIERS21, coast: COAST21,
+      /* flora: cola de especies tropicales reemplazadas, edificios registrados y puntos de control */
+      floraQ: function () { return FLQ21; }, bld: BLD21, cps: K21.cps, obstB: function () { return obstB; }, X21: X21
     }
   };
   window.VARESK21 = api;
@@ -40037,6 +40051,719 @@ VOZ40.texto={"vamos recluta detras de mi y no te pierdas que el campamento no ti
   else installHooks21();
   /* reintento por si el DOM tarda */
   setTimeout(function () { try { installHooks21(); } catch (e) { } }, 900);
+})();
+
+</script>
+<script data-vgai-module="recursos/flora/flora_aethrion.js">
+/* =========================================================================
+   recursos/flora/flora_aethrion.js — FLORA DE AETHRION · biblioteca reutilizable (window.FLORA)
+
+   Especies procedurales (Three.js r128, sin texturas) inventadas dentro del canon de Aethrion: año de 410 días,
+   dos soles y dos lunas (la Ámbar y la Pálida), Fe del Hacedor y sus santos (Bran, Corvus, Ogmar, Alda, Nerea).
+   Fichas, lore y API: docs/FLORA_AETHRION.md · galería: recursos/flora/galeria.html
+
+   Diseño
+     · Cada especie es una función (rnd, D) → piezas; se fusionan en UNA BufferGeometry no indexada con
+       posición, normal (facetada, estilo low-poly del juego) y color por vértice (variación por cara + degradé de altura).
+     · Geometrías cacheadas por especie·variante·detalle (D 0 bajo, 1 medio, 2 alto).
+     · FLORA.bosque(): plantaciones instanciadas (InstancedMesh por especie·variante·parcela) con tinte por ejemplar,
+       esfera de recorte por parcela y viento suave en el vertex shader (un solo uniforme de tiempo).
+     · Sin dependencias del motor: el que la usa decide colisión (radio de tronco en FLORA.SP[id].tronco) y sitio.
+
+   API
+     FLORA.SP                      catálogo { id: { n, lore, donde, tipo:'arbol'|'arbusto'|'mata', alto, tronco, ... } }
+     FLORA.geo(id, v, D)           BufferGeometry cacheada (v = variante 0..2)
+     FLORA.mat()                   material compartido (Lambert + colores por vértice + viento)
+     FLORA.bosque({ parcela })     → { add(id, x, y, z, s, ry, tinte), build(padre) → { mallas, n }, dispose() }
+     FLORA.tick(t)                 avanza el viento (llamar una vez por cuadro; barato)
+     FLORA.rnd(seed)               generador determinista
+     FLORA.malla(id, v, D)         malla suelta (galería, piezas de catálogo)
+   Integraciones: flora_varesk21.js (mapa XXI y sus modos) · flora_mapa18.js (bosque de Dravik, treeGeo18)
+   ========================================================================= */
+(function () {
+  'use strict';
+  if (typeof window === 'undefined' || typeof THREE === 'undefined') return;
+  var T = THREE;
+  var F = window.FLORA = window.FLORA || {};
+  F.v = 1;
+
+  /* ---------------------------------------------------------------- utilidades */
+  F.rnd = function (seed) { var s = (seed >>> 0) || 1; return function () { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; };
+  function hash3(x, y, z) { var h = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return h - Math.floor(h); }
+  var _m = new T.Matrix4(), _q = new T.Quaternion(), _e = new T.Euler(), _v = new T.Vector3(), _s = new T.Vector3(), _c = new T.Color(), _up = new T.Vector3(0, 1, 0);
+
+  /* Constructor de geometría fusionada: piezas con color base, matriz, ruido de forma y degradé */
+  function GB() { this.p = []; this.n = []; this.c = []; }
+  /* o: { col, col2 (color de arriba), x,y,z, rx,ry,rz, sx,sy,sz, jit (ruido de forma, m), dark (oscurecer base 0..1), shade (variación por cara) } */
+  GB.prototype.add = function (geo, o) {
+    var g = geo.index ? geo.toNonIndexed() : geo.clone();
+    var pos = g.attributes.position, i, n = pos.count;
+    if (o.jit) {
+      for (i = 0; i < n; i++) {
+        var x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), k = o.jit;
+        pos.setXYZ(i, x + (hash3(x, y, z) - 0.5) * k, y + (hash3(y, z, x) - 0.5) * k, z + (hash3(z, x, y) - 0.5) * k);
+      }
+    }
+    _e.set(o.rx || 0, o.ry || 0, o.rz || 0); _q.setFromEuler(_e);
+    _v.set(o.x || 0, o.y || 0, o.z || 0); _s.set(o.sx || 1, o.sy || 1, o.sz || 1);
+    _m.compose(_v, _q, _s); g.applyMatrix4(_m);
+    if (o.at) g.translate(o.at.x, o.at.y, o.at.z);
+    g.computeVertexNormals();
+    var nor = g.attributes.normal; pos = g.attributes.position; n = pos.count;
+    var c0 = new T.Color(o.col), c1 = new T.Color(o.col2 === undefined ? o.col : o.col2), ymin = 1e9, ymax = -1e9;
+    for (i = 0; i < n; i++) { var yy = pos.getY(i); if (yy < ymin) ymin = yy; if (yy > ymax) ymax = yy; }
+    var span = Math.max(0.001, ymax - ymin), sh = o.shade === undefined ? 0.16 : o.shade, dk = o.dark || 0;
+    for (i = 0; i < n; i += 3) {
+      /* una variación por cara: el facetado se lee como hojas/corteza */
+      var cx = (pos.getX(i) + pos.getX(i + 1) + pos.getX(i + 2)) / 3, cy = (pos.getY(i) + pos.getY(i + 1) + pos.getY(i + 2)) / 3, cz = (pos.getZ(i) + pos.getZ(i + 1) + pos.getZ(i + 2)) / 3;
+      var f = 1 - sh / 2 + sh * hash3(cx * 3.1, cy * 2.7, cz * 3.3);
+      for (var j = 0; j < 3; j++) {
+        var t = (pos.getY(i + j) - ymin) / span;
+        _c.copy(c0).lerp(c1, t).multiplyScalar(f * (1 - dk * (1 - t)));
+        this.p.push(pos.getX(i + j), pos.getY(i + j), pos.getZ(i + j));
+        this.n.push(nor.getX(i + j), nor.getY(i + j), nor.getZ(i + j));
+        this.c.push(_c.r, _c.g, _c.b);
+      }
+    }
+    g.dispose();
+    return this;
+  };
+  /* rama/tronco cilíndrico de A a B */
+  GB.prototype.limb = function (ax, ay, az, bx, by, bz, r0, r1, col, seg, col2) {
+    var dx = bx - ax, dy = by - ay, dz = bz - az, L = Math.hypot(dx, dy, dz) || 0.001;
+    var g = new T.CylinderGeometry(r1, r0, L, seg || 5, 1, true);
+    g.translate(0, L / 2, 0);
+    var q = new T.Quaternion().setFromUnitVectors(_up, new T.Vector3(dx / L, dy / L, dz / L));
+    g.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(q)); g.translate(ax, ay, az);
+    return this.add(g, { col: col, col2: col2, shade: 0.22 });
+  };
+  GB.prototype.geo = function () {
+    var g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3));
+    g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3));
+    g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3));
+    g.computeBoundingSphere(); g.computeBoundingBox();
+    return g;
+  };
+  /* formas base */
+  function blob(D) { return new T.IcosahedronGeometry(1, D > 1 ? 1 : 0); }
+  function cone(r, h, seg) { return new T.ConeGeometry(r, h, seg || 7, 1, false); }
+  function pick(r, a) { return a[(r() * a.length) | 0]; }
+
+  /* copa de racimos: n bolas alrededor de un centro, con ramas que las sostienen */
+  function crown(b, r, o) {
+    var n = o.n, cx = o.x || 0, cy = o.y, cz = o.z || 0, R = o.R, cols = o.cols, i;
+    for (i = 0; i < n; i++) {
+      var a = i / n * 6.283 + r() * 0.8, rr = R * (0.35 + r() * 0.55), up = (r() - 0.3) * R * 0.55;
+      var px = cx + Math.cos(a) * rr, pz = cz + Math.sin(a) * rr, py = cy + up, s = R * (0.42 + r() * 0.3) * (o.k || 1);
+      if (o.limbs) b.limb(cx * 0.3, o.base, cz * 0.3, px * 0.8, py - s * 0.3, pz * 0.8, o.limbs, o.limbs * 0.5, o.bark, 4);
+      b.add(blob(o.D), { col: pick(r, cols), col2: o.top, x: px, y: py, z: pz, sx: s * (o.fx || 1), sy: s * (o.fy || 0.82), sz: s * (o.fz || 1), ry: r() * 6, jit: s * 0.28 });
+    }
+    /* racimo central para tapar el hueco */
+    b.add(blob(o.D), { col: pick(r, cols), col2: o.top, x: cx, y: cy + R * 0.25, z: cz, sx: R * 0.62, sy: R * 0.55, sz: R * 0.62, jit: R * 0.2 });
+  }
+
+  /* ---------------------------------------------------------------- CATÁLOGO */
+  var SP = F.SP = {};
+  function def(id, o, fn) { o.id = id; o.fn = fn; SP[id] = o; }
+
+  /* --- árboles --- */
+  def('tilo', { n: 'Tilo de San Bran', tipo: 'arbol', alto: 9, tronco: 0.34, donde: 'plazas, avenidas y ribera',
+    lore: 'Bajo los tilos de la plaza se armaban las fraguas de feria de San Bran, patrono de herreros y máquinas. En octubre la copa se vuelve ocre y deja una alfombra de hojas.' },
+  function (r, D) {
+    var b = new GB(), h = 3.2 + r() * 0.8;
+    b.add(new T.CylinderGeometry(0.2, 0.32, h, 7, 1, true), { col: 0x4a3a2c, col2: 0x5a4834, y: h / 2, shade: 0.25 });
+    b.add(cone(0.55, 0.6, 7), { col: 0x3e3024, y: 0.25 });                       /* raíces */
+    crown(b, r, { D: D, n: D ? 7 : 5, y: h + 2.3, R: 2.9, cols: [0xa08a36, 0x8f7c30, 0xb09a40, 0x8a7a34, 0x9a6a2a], top: 0xc8b050, limbs: 0.11, base: h - 0.4, bark: 0x4a3a2c });
+    b.add(new T.CircleGeometry(2.4, 9), { col: 0x8a6a2a, col2: 0x8a6a2a, rx: -Math.PI / 2, y: 0.03, shade: 0.4 });   /* hojarasca */
+    return b;
+  });
+  def('sauce', { n: 'Sauce de Santa Nerea', tipo: 'arbol', alto: 7.5, tronco: 0.38, donde: 'orillas del canal y del puerto',
+    lore: 'Santa Nerea cuida a marineros y ahogados: las viudas de pescadores atan cintas a sus ramas colgantes.' },
+  function (r, D) {
+    var b = new GB(), h = 2.6 + r() * 0.6, lx = (r() - 0.5) * 0.9;
+    b.limb(0, 0, 0, lx, h, 0, 0.36, 0.26, 0x3e3428, 6, 0x4a3e30);
+    var cx = lx, cy = h + 1.2, n = D ? 14 : 9, i;
+    crown(b, r, { D: D, n: D ? 5 : 4, x: cx, y: cy, R: 2.6, cols: [0x6a7a5a, 0x5e7050, 0x76866a], top: 0x8a9a74, fy: 0.6, limbs: 0.1, base: h - 0.2, bark: 0x3e3428 });
+    for (i = 0; i < n; i++) {   /* cortinas: tiras que cuelgan casi hasta el suelo */
+      var a = i / n * 6.283 + r() * 0.3, rr = 2.0 + r() * 0.9, L = 2.6 + r() * 1.6;
+      b.add(new T.PlaneGeometry(0.55, L, 1, 3), { col: pick(r, [0x6a7a5a, 0x7e8e6a, 0x5a6a4a]), col2: 0x8a9a70, x: cx + Math.cos(a) * rr, y: cy + 0.3 - L / 2, z: Math.sin(a) * rr, ry: -a + 1.57, rz: (r() - 0.5) * 0.15, jit: 0.12, shade: 0.3 });
+    }
+    /* cinta de las viudas */
+    b.add(new T.PlaneGeometry(0.08, 0.9), { col: pick(r, [0xb02a2a, 0xe8e0d0, 0x2a5ab0]), x: cx + 1.6, y: cy - 0.8, z: 0.4, ry: 0.4 });
+    return b;
+  });
+  def('pino', { n: 'Pino de Ogmar', tipo: 'arbol', alto: 13, tronco: 0.3, donde: 'colinas del norte y bordes del oeste',
+    lore: 'San Ogmar, patrono de mineros y derrumbes: con su madera se apuntalan las galerías. Huele a resina en todo el barrio alto.' },
+  function (r, D) {
+    var b = new GB(), H = 11 + r() * 3, i, n = D ? 6 : 4;
+    b.add(new T.CylinderGeometry(0.12, 0.3, H, 6, 1, true), { col: 0x3a2c22, col2: 0x6a4a30, y: H / 2 });
+    for (i = 0; i < n; i++) {
+      var t = i / n, rr = 3.0 * (1 - t * 0.78) * (0.85 + r() * 0.3), hh = 2.6 - t * 0.8, y = 3.2 + t * (H - 3.6);
+      b.add(cone(rr, hh, D ? 8 : 6), { col: pick(r, [0x223428, 0x2a3c2c, 0x1e2e24]), col2: 0x3a5038, y: y + hh / 2, ry: r() * 6, jit: rr * 0.18, dark: 0.35, sx: 1 + (r() - 0.5) * 0.2, sz: 1 + (r() - 0.5) * 0.2 });
+    }
+    b.add(cone(0.5, 1.4, 5), { col: 0x2a3c2c, y: H + 0.4 });
+    return b;
+  });
+  def('fresno', { n: 'Fresno ámbar', tipo: 'arbol', alto: 12, tronco: 0.3, donde: 'patios, solares altos y bordes de la ciudad vieja',
+    lore: 'Dicen que bebe la luz de la luna Ámbar: en octubre su copa se vuelve dorada y, en las noches de Ámbar llena, sus sámaras brillan como brasas. Los niños las juntan «para la suerte».' },
+  function (r, D) {
+    var b = new GB(), h = 5 + r(), i;
+    b.limb(0, 0, 0, 0.2, h, 0.1, 0.3, 0.2, 0x6a6458, 6, 0x8a8476);
+    for (i = 0; i < 3; i++) { var a = i * 2.1 + r(); b.limb(0.2, h - 0.5, 0.1, Math.cos(a) * 2.2, h + 2.4 + r(), Math.sin(a) * 2.2, 0.14, 0.07, 0x6a6458, 4); }
+    crown(b, r, { D: D, n: D ? 8 : 6, y: h + 3.2, R: 3.3, cols: [0xd09a28, 0xc08a20, 0xe0b040, 0xb07a1e], top: 0xf0c860, fy: 0.7, k: 0.85 });
+    /* sámaras que brillan (colores saturados: con niebla y de noche se leen como brasas) */
+    for (i = 0; i < (D ? 10 : 5); i++) { var a2 = r() * 6.283, rr = 1 + r() * 2.6; b.add(new T.OctahedronGeometry(0.16, 0), { col: 0xffb030, col2: 0xffe080, x: Math.cos(a2) * rr, y: h + 1.8 + r() * 2.8, z: Math.sin(a2) * rr, shade: 0 }); }
+    return b;
+  });
+  def('abedul', { n: 'Abedul de las Dos Lunas', tipo: 'arbol', alto: 10, tronco: 0.2, donde: 'claros, bordes de bosque y jardines',
+    lore: 'Corteza blanca con marcas negras en forma de media luna, siempre de a pares: «una por la Ámbar y otra por la Pálida». Con su corteza se escriben las cartas a los que están en el frente.' },
+  function (r, D) {
+    var b = new GB(), n = 1 + ((r() * 2.2) | 0), i, k;
+    for (k = 0; k < n; k++) {
+      var a = k * 2.3 + r(), ox = k ? Math.cos(a) * 0.5 : 0, oz = k ? Math.sin(a) * 0.5 : 0, H = 7 + r() * 3 - k, tx = ox * 2.2, tz = oz * 2.2;
+      b.limb(ox, 0, oz, tx, H, tz, 0.17 - k * 0.03, 0.08, 0xe8e4da, 6, 0xd8d4ca);
+      for (i = 0; i < (D > 1 ? 5 : D ? 3 : 2); i++) {   /* medias lunas negras de a pares */
+        var t = 0.15 + i * 0.16, mx = ox + (tx - ox) * t, mz = oz + (tz - oz) * t, my = H * t, ang = r() * 6.283;
+        b.add(new T.BoxGeometry(0.16, 0.05, 0.05), { col: 0x1a1a1a, x: mx + Math.cos(ang) * 0.15, y: my, z: mz + Math.sin(ang) * 0.15, ry: -ang, shade: 0 });
+        b.add(new T.BoxGeometry(0.1, 0.04, 0.05), { col: 0x1a1a1a, x: mx + Math.cos(ang) * 0.14, y: my + 0.1, z: mz + Math.sin(ang) * 0.14, ry: -ang, shade: 0 });
+      }
+      crown(b, r, { D: D, n: D ? 5 : 3, x: tx, y: H - 0.6, z: tz, R: 1.9, cols: [0xd8c860, 0xc8b84a, 0xe0d070, 0xb8b048], top: 0xf0e090, fy: 1.1, k: 0.85 });
+    }
+    return b;
+  });
+  def('roble', { n: 'Roble negro de Veyrn', tipo: 'arbol', alto: 11, tronco: 0.62, donde: 'colinas, cementerios y patios de cuartel',
+    lore: 'El árbol de los juramentos de Veyrn: bajo sus ramas se firmaban levas y paces. Su corteza casi negra «guarda los nombres» tallados de los que se fueron.' },
+  function (r, D) {
+    var b = new GB(), h = 3.4 + r() * 0.6, i;
+    b.add(new T.CylinderGeometry(0.5, 0.72, h, 8, 1, true), { col: 0x221c18, col2: 0x2e2620, y: h / 2, jit: 0.12 });
+    for (i = 0; i < 4; i++) { var a = i * 1.57 + r() * 0.6; b.limb(0, 0.2, 0, Math.cos(a) * 1.2, 0, Math.sin(a) * 1.2, 0.3, 0.1, 0x221c18, 4); }   /* raíces */
+    var nb = D ? 5 : 4;
+    for (i = 0; i < nb; i++) { var a2 = i / nb * 6.283 + r() * 0.5, L = 3 + r() * 1.5; b.limb(0, h - 0.3, 0, Math.cos(a2) * L, h + 1.6 + r() * 1.2, Math.sin(a2) * L, 0.26, 0.12, 0x221c18, 5); }
+    crown(b, r, { D: D, n: D ? 9 : 6, y: h + 3.0, R: 4.4, cols: [0x2e3a24, 0x34421e, 0x5a4a24, 0x3a4626], top: 0x6a6a34, fy: 0.62 });
+    b.add(new T.CircleGeometry(3.2, 9), { col: 0x4a3a20, rx: -Math.PI / 2, y: 0.03, shade: 0.4 });
+    return b;
+  });
+  def('serbal', { n: 'Serbal de Corvus', tipo: 'arbol', alto: 6, tronco: 0.2, donde: 'junto a cuarteles, hospitales y ruinas',
+    lore: 'San Corvus vela por soldados y heridos. Sus bayas rojas «como gotas de sangre» se mascan para el dolor; se planta junto a los hospitales de campaña.' },
+  function (r, D) {
+    var b = new GB(), h = 2.4 + r() * 0.6, i;
+    b.limb(0, 0, 0, 0.15, h, 0, 0.18, 0.12, 0x5a4a3a, 6);
+    crown(b, r, { D: D, n: D ? 6 : 4, y: h + 1.4, R: 2.0, cols: [0xb0502a, 0xc06a30, 0x9a4a28, 0xa86a2a], top: 0xd08a40, limbs: 0.07, base: h - 0.3, bark: 0x5a4a3a });
+    for (i = 0; i < (D ? 9 : 5); i++) { var a = r() * 6.283, rr = 0.8 + r() * 1.3; b.add(new T.DodecahedronGeometry(0.2, 0), { col: 0xc01818, col2: 0xe02a20, x: Math.cos(a) * rr, y: h + 0.7 + r() * 1.6, z: Math.sin(a) * rr, sy: 0.8, shade: 0.1 }); }
+    return b;
+  });
+  def('alerce', { n: 'Alerce de Ogmar', tipo: 'arbol', alto: 14, tronco: 0.3, donde: 'laderas altas y bosques del norte',
+    lore: 'El único «pino» que pierde las agujas: en octubre se vuelve oro viejo. Los mineros dicen que avisa los derrumbes porque cruje antes que la roca.' },
+  function (r, D) {
+    var b = new GB(), H = 12 + r() * 3, i, n = D ? 7 : 5;
+    b.add(new T.CylinderGeometry(0.1, 0.32, H, 6, 1, true), { col: 0x4a3426, col2: 0x6a4a34, y: H / 2 });
+    for (i = 0; i < n; i++) {
+      var t = i / n, rr = 2.6 * (1 - t * 0.8), y = 2.6 + t * (H - 3.2);
+      b.add(cone(rr, 1.9 - t * 0.5, D ? 9 : 6), { col: pick(r, [0xb88a2a, 0xc89a34, 0xa87a24]), col2: 0xe0b04a, y: y + 0.9, ry: r() * 6, jit: rr * 0.22, dark: 0.3, sy: 0.9 });
+    }
+    return b;
+  });
+  def('cipres', { n: 'Ciprés de Nerea', tipo: 'arbol', alto: 9, tronco: 0.22, donde: 'cementerios, capillas y miradores al mar',
+    lore: 'Se planta junto a las tumbas vacías de los ahogados: apunta al cielo «para que el alma encuentre el camino aunque el cuerpo siga en el mar».' },
+  function (r, D) {
+    var b = new GB(), H = 7.5 + r() * 2.5;
+    b.add(new T.CylinderGeometry(0.1, 0.2, 1.2, 5, 1, true), { col: 0x3a2c22, y: 0.6 });
+    b.add(new T.IcosahedronGeometry(1, D > 1 ? 1 : 0), { col: 0x1e3024, col2: 0x2e4630, y: 1 + H * 0.45, sx: 1.0, sy: H * 0.55, sz: 1.0, jit: 0.25, dark: 0.3 });
+    b.add(cone(0.6, 1.6, 6), { col: 0x243a2a, y: 1 + H * 0.92 });
+    return b;
+  });
+  def('olmo', { n: 'Olmo del Hacedor', tipo: 'arbol', alto: 12, tronco: 0.4, donde: 'calles anchas, avenidas y frente a iglesias',
+    lore: '«Lo que el Hacedor sostiene, el olmo lo cobija»: copa en forma de copa de vino, abierta hacia arriba. Era el árbol de las avenidas antes de la guerra.' },
+  function (r, D) {
+    var b = new GB(), h = 3.6 + r() * 0.6, i, n = D ? 5 : 4;
+    b.add(new T.CylinderGeometry(0.28, 0.42, h, 7, 1, true), { col: 0x4a4038, col2: 0x5a5046, y: h / 2 });
+    for (i = 0; i < n; i++) { var a = i / n * 6.283 + r() * 0.4, L = 2.4 + r() * 0.8; b.limb(0, h - 0.2, 0, Math.cos(a) * L, h + 4 + r() * 1.5, Math.sin(a) * L, 0.18, 0.08, 0x4a4038, 5); }
+    crown(b, r, { D: D, n: D ? 8 : 6, y: h + 5.0, R: 3.6, cols: [0x8a9a3a, 0x9aa848, 0x7a8a34, 0xa8a040], top: 0xc8c060, fy: 0.55 });
+    return b;
+  });
+  def('calcinado', { n: 'Árbol calcinado', tipo: 'arbol', alto: 7, tronco: 0.32, donde: 'frentes, cráteres y barrios bombardeados',
+    lore: 'Lo que queda después de la artillería: tronco negro partido y ramas peladas. Los soldados le dicen «el centinela».' },
+  function (r, D) {
+    var b = new GB(), h = 4 + r() * 3, i;
+    b.add(new T.CylinderGeometry(0.2, 0.34, h, 6, 1, true), { col: 0x141210, col2: 0x2a2420, y: h / 2, rz: (r() - 0.5) * 0.15, jit: 0.08 });
+    b.add(cone(0.24, 0.8, 5), { col: 0x1a1816, x: 0.05, y: h + 0.3, rz: 0.5 });
+    for (i = 0; i < (D ? 5 : 3); i++) { var a = r() * 6.283, y = h * (0.45 + r() * 0.45), L = 1 + r() * 1.6; b.limb(0, y, 0, Math.cos(a) * L, y + 0.6 + r(), Math.sin(a) * L, 0.08, 0.02, 0x1a1816, 4); }
+    return b;
+  });
+  def('tocon', { n: 'Tocón', tipo: 'mata', alto: 0.7, tronco: 0.35, donde: 'leñeras, bordes de bosque, barricadas',
+    lore: 'Árbol talado para leña o para barricadas: el invierno de Veyrn dura 140 días.' },
+  function (r, D) {
+    var b = new GB(), h = 0.4 + r() * 0.4;
+    b.add(new T.CylinderGeometry(0.32, 0.42, h, 8, 1, false), { col: 0x4a3a2a, col2: 0x8a6a40, y: h / 2, jit: 0.04 });
+    return b;
+  });
+
+  /* --- arbustos y matas --- */
+  def('espino', { n: 'Espino lunar', tipo: 'arbusto', alto: 2.2, tronco: 0.3, donde: 'setos, cercos de huertas y escombros',
+    lore: 'Arbusto espinoso de flor violeta pálida que abre de noche bajo las dos lunas. Las abuelas lo ponen en los cercos «para que la Fractura no entre».' },
+  function (r, D) {
+    var b = new GB(), i, n = D ? 5 : 3;
+    for (i = 0; i < n; i++) { var a = i / n * 6.283 + r(), rr = 0.4 + r() * 0.5, s = 0.6 + r() * 0.4; b.add(blob(D), { col: pick(r, [0x2e3a2a, 0x34402c, 0x283424]), col2: 0x3a4a34, x: Math.cos(a) * rr, y: 0.7 + r() * 0.6, z: Math.sin(a) * rr, sx: s, sy: s * 0.85, sz: s, jit: 0.25 }); }
+    for (i = 0; i < (D ? 12 : 6); i++) { var a2 = r() * 6.283, rr2 = 0.4 + r() * 0.8; b.add(new T.OctahedronGeometry(0.09, 0), { col: 0xc8b0f0, col2: 0xe8d8ff, x: Math.cos(a2) * rr2, y: 0.9 + r() * 0.9, z: Math.sin(a2) * rr2, shade: 0 }); }
+    return b;
+  });
+  def('retama', { n: 'Retama de Alda', tipo: 'arbusto', alto: 1.6, tronco: 0, donde: 'taludes, vías del tren y bordes de camino',
+    lore: 'Flor amarilla de Santa Alda, patrona de la sanación y los partos: con sus ramas se barren las casas de las parturientas.' },
+  function (r, D) {
+    var b = new GB(), i, n = D > 1 ? 14 : D ? 10 : 7;
+    for (i = 0; i < n; i++) { var a = r() * 6.283, L = 1 + r() * 0.8; b.limb(0, 0, 0, Math.cos(a) * L * 0.5, L, Math.sin(a) * L * 0.5, 0.03, 0.015, 0x3a5a2a, 3); b.add(blob(0), { col: pick(r, [0xd8b830, 0xe8c840, 0xc8a828]), x: Math.cos(a) * L * 0.5, y: L, z: Math.sin(a) * L * 0.5, sx: 0.2, sy: 0.16, sz: 0.2, shade: 0.1 }); }
+    return b;
+  });
+  def('brezo', { n: 'Brezo lunar', tipo: 'mata', alto: 0.5, tronco: 0, donde: 'solares, escombros y laderas',
+    lore: 'Mata baja de flor violácea pálida: abre de noche y se dice que «guarda la luz» de la Ámbar.' },
+  function (r, D) {
+    var b = new GB(), i, n = D ? 6 : 4;
+    for (i = 0; i < n; i++) {   /* cojines bajos de hoja oscura */
+      var dx = (r() - 0.5) * 1.4, dz = (r() - 0.5) * 1.4, s = 0.28 + r() * 0.2;
+      b.add(blob(0), { col: pick(r, [0x3a3a2a, 0x34382a, 0x42402e]), col2: 0x5a5440, x: dx, y: s * 0.3, z: dz, sx: s * 1.5, sy: s * 0.75, sz: s * 1.4, jit: 0.08, ry: r() * 6 });
+    }
+    for (i = 0; i < (D ? 12 : 6); i++) {   /* espigas de flor pequeñas */
+      var a = r() * 6.283, rr = r() * 0.75, h = 0.32 + r() * 0.2;
+      b.add(new T.ConeGeometry(0.05, 0.22, 4), { col: pick(r, [0x8a6aa8, 0x9a7ab8, 0x7a5a98]), col2: 0xc8b0e0, x: Math.cos(a) * rr, y: h, z: Math.sin(a) * rr, shade: 0.1 });
+    }
+    return b;
+  });
+  def('cardo', { n: 'Cardo de Corvus', tipo: 'mata', alto: 1.2, tronco: 0, donde: 'escombros y bordes quemados',
+    lore: 'Tallo alto de cabeza negra-morada: «crece donde cayó un soldado» (San Corvus).' },
+  function (r, D) {
+    var b = new GB(), i, n = 2 + ((r() * 3) | 0);
+    for (i = 0; i < n; i++) {
+      var dx = (r() - 0.5) * 0.8, dz = (r() - 0.5) * 0.8, h = 0.8 + r() * 0.6, tl = (r() - 0.5) * 0.3;
+      b.limb(dx, 0, dz, dx + tl * h, h, dz, 0.025, 0.02, 0x4a5236, 3);
+      b.add(new T.DodecahedronGeometry(0.1, 0), { col: 0x3a1a30, col2: 0x6a3a6a, x: dx + tl * h, y: h + 0.05, z: dz, sy: 1.2, shade: 0.1 });
+      b.add(new T.BoxGeometry(0.34, 0.02, 0.1), { col: 0x56603e, x: dx, y: h * 0.4, z: dz, ry: r() * 3, rz: 0.5 });
+    }
+    return b;
+  });
+  def('junco', { n: 'Junco eirhama', tipo: 'mata', alto: 1.6, tronco: 0, donde: 'costa, orillas del canal y charcas',
+    lore: 'Los eirhama trenzan con él cestos y techos; en la costa marca dónde el suelo deja de ser firme.' },
+  function (r, D) {
+    var b = new GB(), i, n = D ? 12 : 7;
+    for (i = 0; i < n; i++) {
+      var dx = (r() - 0.5) * 1.5, dz = (r() - 0.5) * 1.1, h = 0.9 + r() * 0.9, tl = (r() - 0.5) * 0.3;
+      b.limb(dx, 0, dz, dx + tl * h * 0.5, h, dz + (r() - 0.5) * 0.2, 0.022, 0.012, pick(r, [0x8a8a5a, 0x7a7a4a, 0x9a9466]), 3, 0xb0a870);
+      if (r() < 0.35) b.add(new T.CylinderGeometry(0.045, 0.045, 0.18, 5), { col: 0x5a4026, x: dx + tl * h * 0.5, y: h + 0.05, z: dz });
+    }
+    return b;
+  });
+  def('helecho', { n: 'Helecho de Ogmar', tipo: 'mata', alto: 1.1, tronco: 0, donde: 'sotobosque, bocas de mina y muros húmedos',
+    lore: 'En otoño se vuelve color óxido. Los mineros lo ponen en la entrada de las galerías: si se marchita de golpe, hay gas.' },
+  function (r, D) {
+    var b = new GB(), i, n = D ? 9 : 6;
+    for (i = 0; i < n; i++) {
+      var a = i / n * 6.283 + r() * 0.3, L = 0.9 + r() * 0.4;
+      var g = new T.PlaneGeometry(0.34, L, 1, 2); g.translate(0, L / 2, 0); g.rotateX(-0.9 - r() * 0.3); g.rotateY(-a + 1.57);
+      b.add(g, { col: pick(r, [0x8a5a2a, 0x7a6a2e, 0x4a5a2a, 0x9a6a30]), col2: 0xb08a40, jit: 0.06, shade: 0.25 });
+    }
+    return b;
+  });
+  def('hierba', { n: 'Hierba de octubre', tipo: 'mata', alto: 0.7, tronco: 0, donde: 'en todos lados donde no pisan los carros',
+    lore: 'Pasto alto ya amarillo por el frío; entre las matas suele haber vainas vacías.' },
+  function (r, D) {
+    var b = new GB(), i, n = D ? 8 : 5;
+    for (i = 0; i < n; i++) {
+      var a = r() * 6.283, h = 0.45 + r() * 0.4, g = new T.ConeGeometry(0.16, h, 3, 1, true); g.translate(0, h / 2, 0); g.rotateZ((r() - 0.5) * 0.5);
+      b.add(g, { col: pick(r, [0x8a8448, 0x9a904e, 0x6a7a3a]), col2: 0xc0b070, x: Math.cos(a) * r() * 0.5, z: Math.sin(a) * r() * 0.5, ry: r() * 6, shade: 0.2 });
+    }
+    return b;
+  });
+
+  /* --- especies de invierno (mapa 18 y niveles nevados) --- */
+  def('abeto_nevado', { n: 'Abeto de Ogmar con nieve', tipo: 'arbol', alto: 13, tronco: 0.3, donde: 'bosques nevados',
+    lore: 'El mismo pino de Ogmar en pleno invierno de Veyrn: la nieve se acumula en cada piso.' },
+  function (r, D) {
+    var b = new GB(), H = 11 + r() * 2, i, n = D > 1 ? 5 : D ? 4 : 3;
+    b.add(new T.CylinderGeometry(0.12, 0.26, 3.2, 6, 1, true), { col: 0x4a3a2a, y: 1.6 });
+    for (i = 0; i < n; i++) {
+      var t = i / n, rr = 3.0 * (1 - t * 0.72), hh = 4.2 - t * 1.6, y = 2 + t * (H - 4.2);
+      b.add(cone(rr, hh, D ? 8 : 7), { col: pick(r, [0x24382a, 0x2a4030, 0x30462e]), col2: 0x3a5038, y: y + hh / 2, ry: i * 0.4, jit: rr * 0.12, dark: 0.3 });
+      if (D || i >= n - 2) b.add(cone(rr * 0.8, hh * 0.42, D ? 8 : 7), { col: 0xe4eaf2, col2: 0xffffff, y: y + hh * 0.66, ry: i * 0.4 + 0.2, jit: rr * 0.08, shade: 0.06 });
+    }
+    return b;
+  });
+  def('pino_silvestre', { n: 'Pino rojo de Dravik con escarcha', tipo: 'arbol', alto: 13, tronco: 0.26, donde: 'bosque de Dravik, caminos nevados',
+    lore: 'Tronco alto y desnudo que arriba se vuelve rojo-anaranjado; la copa es una mesa de ramas donde la nieve se asienta. Los guardabosques de Dravik marcaban con él los caminos.' },
+  function (r, D) {
+    var b = new GB(), H = 10, i;
+    b.add(new T.CylinderGeometry(0.14, 0.26, H, 6, 1, true), { col: 0x5a4434, col2: 0xb8683a, y: H / 2, shade: 0.2 });
+    for (i = 0; i < (D ? 4 : 2); i++) { var a = i * 1.9 + r(), y = 7.4 + i * 0.6; b.limb(0, y, 0, Math.cos(a) * 1.8, y + 1.1, Math.sin(a) * 1.8, 0.08, 0.04, 0xa8603a, 4); }
+    var n = D > 1 ? 5 : D ? 4 : 2;
+    for (i = 0; i < n; i++) {
+      var a2 = i / n * 6.283 + r() * 0.5, rr = i ? 1.3 + r() * 0.5 : 0, s = i ? 1.4 + r() * 0.4 : 2.4, cy = 10.1 + (i ? -0.7 + r() * 0.9 : 0);
+      b.add(blob(0), { col: pick(r, [0x2e4630, 0x34502e, 0x283e2a]), col2: 0x3a5434, x: Math.cos(a2) * rr, y: cy, z: Math.sin(a2) * rr, sx: s, sy: s * 0.48, sz: s, jit: 0.3, dark: 0.3 });
+      if (D || !i) b.add(blob(0), { col: 0xe4e9ef, col2: 0xffffff, x: Math.cos(a2) * rr, y: cy + s * 0.32, z: Math.sin(a2) * rr, sx: s * 0.85, sy: s * 0.2, sz: s * 0.85, jit: 0.15, shade: 0.05 });
+    }
+    return b;
+  });
+
+  /* ---------------------------------------------------------------- geometrías cacheadas */
+  var CACHE = {};
+  F.geo = function (id, v, D) {
+    v = v | 0; D = D === undefined ? 1 : D | 0;
+    var k = id + '|' + v + '|' + D;
+    if (CACHE[k]) return CACHE[k];
+    var sp = SP[id]; if (!sp) return null;
+    var seed = 0; for (var i = 0; i < id.length; i++) seed = seed * 31 + id.charCodeAt(i);
+    var b = sp.fn(F.rnd(seed * 7 + v * 1013 + 17), D);
+    return (CACHE[k] = b.geo());
+  };
+  F.verts = function (id, D) { var g = F.geo(id, 0, D); return g ? g.attributes.position.count : 0; };
+
+  /* ---------------------------------------------------------------- material con viento */
+  var MAT = null, U = { uT: { value: 0 }, uW: { value: 1 } };
+  F.mat = function () {
+    if (MAT) return MAT;
+    MAT = new T.MeshLambertMaterial({ vertexColors: true });
+    MAT.onBeforeCompile = function (sh) {
+      sh.uniforms.uT = U.uT; sh.uniforms.uW = U.uW;
+      sh.vertexShader = 'uniform float uT;\nuniform float uW;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\n' +
+        '#ifdef USE_INSTANCING\n' +
+        '  float fh = max(0.0, position.y - 1.2);\n' +
+        '  float fp = instanceMatrix[3].x * 0.13 + instanceMatrix[3].z * 0.17;\n' +
+        '  transformed.x += sin(uT * 1.3 + fp) * 0.018 * fh * uW;\n' +
+        '  transformed.z += cos(uT * 1.1 + fp * 1.3) * 0.014 * fh * uW;\n' +
+        '#endif\n');
+    };
+    MAT.customProgramCacheKey = function () { return 'flora_aethrion_v1'; };
+    return MAT;
+  };
+  F.tick = function (t) { U.uT.value = t; };
+  var _lastW = 0;
+  function windClock() { var t = performance.now(); if (t !== _lastW) { _lastW = t; U.uT.value = t / 1000; } }
+  F._wind = windClock;
+  F.wind = function (k) { U.uW.value = k; };
+
+  /* ---------------------------------------------------------------- plantaciones instanciadas */
+  F.bosque = function (opt) {
+    opt = opt || {};
+    /* NV variantes por especie de árbol (cada variante es un dibujo más por parcela: 2 es buen equilibrio en móvil) */
+    var P = opt.parcela || 200, D = opt.D === undefined ? 1 : opt.D, NV = opt.variantes || 2, list = [], out = { mallas: [], n: 0, cull: [] };
+    return {
+      add: function (id, x, y, z, s, ry, tint, v) { if (SP[id]) list.push([id, v === undefined ? (SP[id].tipo === 'arbol' ? (Math.abs(Math.floor(x * 7.31 + z * 3.17)) % NV) : 0) : v, x, y, z, s || 1, ry || 0, tint || 1]); return list.length; },
+      n: function () { return list.length; },
+      list: list,
+      build: function (parent) {
+        var groups = {}, i;
+        for (i = 0; i < list.length; i++) { var it = list[i], k = it[0] + '|' + (SP[it[0]].tipo === 'mata' ? 0 : it[1]) + '|' + Math.floor(it[2] / P) + '|' + Math.floor(it[4] / P); (groups[k] || (groups[k] = [])).push(it); }
+        var mat = F.mat(), m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), sc = new T.Vector3(), c = new T.Color();
+        for (var k in groups) {
+          var a = groups[k], parts = k.split('|'), base = F.geo(parts[0], +parts[1], D); if (!base) continue;
+          var g = base.clone(), x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, ymax = 0;
+          for (i = 0; i < a.length; i++) { x0 = Math.min(x0, a[i][2]); x1 = Math.max(x1, a[i][2]); z0 = Math.min(z0, a[i][4]); z1 = Math.max(z1, a[i][4]); ymax = Math.max(ymax, a[i][3]); }
+          var R = (base.boundingSphere ? base.boundingSphere.radius : 8) * 1.4;
+          g.boundingSphere = new T.Sphere(new T.Vector3((x0 + x1) / 2, ymax + 4, (z0 + z1) / 2), Math.hypot(x1 - x0, z1 - z0) / 2 + R);
+          var im = new T.InstancedMesh(g, mat, a.length);
+          for (i = 0; i < a.length; i++) {
+            var t = a[i]; e.set(0, t[6], 0); q.setFromEuler(e); v.set(t[2], t[3], t[4]);
+            var sx = t[5] * (0.92 + ((i * 37) % 17) / 100); sc.set(sx, t[5], sx);
+            m4.compose(v, q, sc); im.setMatrixAt(i, m4); c.setRGB(t[7], t[7], t[7]); im.setColorAt(i, c);
+          }
+          im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+          im.onBeforeRender = windClock;
+          im.name = 'flora_' + parts[0]; im.userData.flora = parts[0];
+          (parent || scene).add(im); out.mallas.push(im); out.cull.push({ m: im, c: g.boundingSphere.center, r: g.boundingSphere.radius }); out.n += a.length;
+        }
+        return out;
+      },
+      dispose: function () { for (var i = 0; i < out.mallas.length; i++) { var m = out.mallas[i]; if (m.parent) m.parent.remove(m); m.geometry.dispose(); m.dispose && m.dispose(); } out.mallas.length = 0; out.cull.length = 0; }
+    };
+  };
+  /* para la galería y pruebas: una malla suelta */
+  F.malla = function (id, v, D) { var m = new T.Mesh(F.geo(id, v, D), F.mat()); m.name = 'flora_' + id; return m; };
+})();
+
+</script>
+<script data-vgai-module="recursos/flora/flora_mapa18.js">
+/* =========================================================================
+   recursos/flora/flora_mapa18.js — FLORA DE AETHRION en el mapa 18 (Varn · bosque de Dravik) y en el catálogo de piezas
+
+   treeGeo18(kind, D) del motor (src/v38_env.js) daba un abeto de conos lisos (0) y un «pino» de tronco y octaedro (1).
+   Se reemplaza por las especies de la biblioteca con el mismo tamaño y punto de apoyo:
+     kind 0 → abeto_nevado (abeto de Ogmar con nieve por piso, facetado y con variación de color)
+     kind 1 → pino_silvestre (pino rojo de Dravik: tronco que se vuelve anaranjado arriba, copa en mesa con escarcha)
+   La interfaz no cambia (devuelve BufferGeometry con color por vértice, sin uv): trees18, piezas_v50 (abeto_nevado,
+   abedul, bosquecillo) y cualquier otro que llame a treeGeo18 heredan el modelo nuevo. FLORA_OFF = true lo desactiva.
+   ========================================================================= */
+(function () {
+  'use strict';
+  if (typeof window === 'undefined') return;
+  function hook() {
+    if (!window.FLORA || !window.FLORA.geo || typeof window.treeGeo18 !== 'function' || window.treeGeo18._flora) return !!(window.treeGeo18 && window.treeGeo18._flora);
+    var orig = window.treeGeo18;
+    var nu = function (kind, D) {
+      if (window.FLORA_OFF) return orig(kind, D);
+      try {
+        var g = FLORA.geo(kind === 1 ? 'pino_silvestre' : 'abeto_nevado', 0, D === undefined ? 1 : D);
+        if (g) return g.clone();
+      } catch (e) { }
+      return orig(kind, D);
+    };
+    nu._flora = 1; nu._orig = orig;
+    window.treeGeo18 = nu;
+    try { treeGeo18 = nu; } catch (e2) { }
+    return true;
+  }
+  if (!hook()) {
+    var n = 0, iv = setInterval(function () { if (hook() || ++n > 80) clearInterval(iv); }, 100);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook);
+  }
+})();
+
+</script>
+<script data-vgai-module="recursos/flora/flora_varesk21.js">
+/* =========================================================================
+   recursos/flora/flora_varesk21.js — FLORA DE AETHRION en el mapa XXI (Varesk) y sus modos
+   (capítulo XXI, Capítulo 21/1, Black Sky y Black Auferstehung sobre el mapa 21).
+
+   · Reemplaza las palmeras/helechos/ravenalas/olivos de la primera versión del mapa (cola FLQ21 de vGAI) por
+     especies del norte: Varesk es un puerto frío de Veyrn a fines de octubre.
+   · Rellena la tierra vacía con criterio de bioma: colinas del norte (pinar de Ogmar con alerces, abedules y robles),
+     borde oeste (pinos y abedules), costa y canal (sauces de Nerea, juncos), barrios (tilos, olmos, serbales,
+     fresnos ámbar, espinos), escombros (árboles calcinados y cardos), avenidas arboladas y el cerco de tilos de la plaza.
+   · Respeta calles, rutas de la IA, puntos de control, puertas, edificios, canal, costa y todo obstáculo existente.
+   · Todo instanciado (FLORA.bosque), con recorte por distancia en V.cull y colisión de tronco (obstB) en los árboles.
+   API: window.FLORA21 = { stats, plant(id, x, z, s), flush() }   (coords locales del mapa, x sin X21)
+   ========================================================================= */
+(function () {
+  'use strict';
+  if (typeof window === 'undefined') return;
+  var F21 = window.FLORA21 = { stats: null, _pend: [] };
+
+  function det() { try { return (typeof G !== 'undefined' && G.detail !== undefined) ? +G.detail : 1; } catch (e) { return 1; } }
+
+  /* ---------------------------------------------------------------- rejilla de ocupación */
+  var CS = 4, GX0 = -560, GZ0 = -600, GW = Math.ceil(1120 / CS), GH = Math.ceil(620 / CS), OCC = null;
+  function cell(x, z) { var i = Math.floor((x - GX0) / CS), j = Math.floor((z - GZ0) / CS); return (i < 0 || j < 0 || i >= GW || j >= GH) ? -1 : j * GW + i; }
+  function markRect(x0, z0, x1, z1) {
+    var i0 = Math.max(0, Math.floor((x0 - GX0) / CS)), i1 = Math.min(GW - 1, Math.floor((x1 - GX0) / CS));
+    var j0 = Math.max(0, Math.floor((z0 - GZ0) / CS)), j1 = Math.min(GH - 1, Math.floor((z1 - GZ0) / CS));
+    for (var j = j0; j <= j1; j++) for (var i = i0; i <= i1; i++) OCC[j * GW + i] = 1;
+  }
+  function freeR(x, z, r) {
+    var i0 = Math.floor((x - r - GX0) / CS), i1 = Math.floor((x + r - GX0) / CS), j0 = Math.floor((z - r - GZ0) / CS), j1 = Math.floor((z + r - GZ0) / CS);
+    for (var j = j0; j <= j1; j++) for (var i = i0; i <= i1; i++) { if (i < 0 || j < 0 || i >= GW || j >= GH) return false; if (OCC[j * GW + i]) return false; }
+    return true;
+  }
+  /* ruido de valor suave para los bosquecillos (sin dependencias) */
+  function h2(x, z) { var h = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return h - Math.floor(h); }
+  function vn(x, z) {
+    var xi = Math.floor(x), zi = Math.floor(z), fx = x - xi, fz = z - zi; fx = fx * fx * (3 - 2 * fx); fz = fz * fz * (3 - 2 * fz);
+    var a = h2(xi, zi), b = h2(xi + 1, zi), c = h2(xi, zi + 1), d = h2(xi + 1, zi + 1);
+    return a + (b - a) * fx + (c - a) * fz + (a - b - c + d) * fx * fz;
+  }
+  function grove(x, z) { return vn(x / 46, z / 46) * 0.65 + vn(x / 13 + 7, z / 13 - 3) * 0.35; }
+
+  function build(K) {
+    var FL = window.FLORA; if (!FL || !FL.bosque) return;
+    var t0 = performance.now(), X21 = K.X21 || 240000, D = det();
+    var rnd = FL.rnd(21021), i, j;
+    var FOR = FL.bosque({ parcela: 300, D: D > 1 ? 2 : D > 0 ? 1 : 0 });
+    var low = D === 0, ST = { arboles: 0, matas: 0, reemplazos: 0, avenida: 0, plaza: 0, por: {} };
+    function cnt(id) { ST.por[id] = (ST.por[id] || 0) + 1; }
+
+    /* 1) ocupación: obstáculos existentes, edificios con margen, calles, rutas, canal, puertas y puntos de control */
+    OCC = new Uint8Array(GW * GH);
+    var OB = K.obstB ? K.obstB() : (typeof obstB !== 'undefined' ? obstB : []);
+    for (i = 0; i < OB.length; i++) { var b = OB[i], bx = b.x - X21; if (b.h < 0.25 && !b.step) continue; markRect(bx - b.hw - 0.8, b.z - b.hd - 0.8, bx + b.hw + 0.8, b.z + b.hd + 0.8); }
+    try { if (typeof obst !== 'undefined') for (i = 0; i < obst.length; i++) { var o = obst[i]; markRect(o.x - X21 - o.r - 0.6, o.z - o.r - 0.6, o.x - X21 + o.r + 0.6, o.z + o.r + 0.6); } } catch (e) { }
+    var BL = K.bld || [];
+    for (i = 0; i < BL.length; i++) {
+      var e = BL[i]; if (!e || !isFinite(e.x) || !e.w) continue;
+      markRect(e.x - e.w / 2 - 1.6, e.z - e.d / 2 - 1.6, e.x + e.w / 2 + 1.6, e.z + e.d / 2 + 1.6);
+      if (e.dp) markRect(e.dp[0] - 4, e.dp[1] - 4, e.dp[0] + 4, e.dp[1] + 4);
+    }
+    var CPS = K.cps || [];
+    for (i = 0; i < CPS.length; i++) markRect(CPS[i][0] - 8, CPS[i][1] - 8, CPS[i][0] + 8, CPS[i][1] + 8);
+    var RD = K.roads || [], RT = K.routeList ? K.routeList() : [];
+    markRect(K.canal.x0 - 4, K.canal.z0 - 2, K.canal.x1 + 4, K.canal.z1 + 2);
+    function roadClear(x, z, m) {
+      for (var k = 0; k < RD.length; k++) if (K.segD(x, z, RD[k])[0] < RD[k][4] / 2 + m) return false;
+      for (var q = 0; q < RT.length; q++) if (K.segD(x, z, RT[q])[0] < 4.5) return false;
+      return true;
+    }
+    function land(x, z, m) { return K.landOK(x, z) && K.coastZ(x) - z > (m || 3); }
+
+    function tree(id, x, z, s, tint) {
+      var sp = FL.SP[id]; if (!sp) return;
+      var y = K.vfl(x, z), ry = rnd() * 6.283;
+      FOR.add(id, x, y - 0.05, z, s, ry, tint || (0.86 + rnd() * 0.22));
+      if (sp.tronco > 0 && z > -533) { try { K.ob(x, z, sp.tronco * s, sp.tronco * s, sp.alto * s * 0.7); } catch (e2) { } }
+      markRect(x - (sp.tipo === 'arbol' ? 2.2 : 0.8) * s, z - (sp.tipo === 'arbol' ? 2.2 : 0.8) * s, x + (sp.tipo === 'arbol' ? 2.2 : 0.8) * s, z + (sp.tipo === 'arbol' ? 2.2 : 0.8) * s);
+      if (sp.tipo === 'arbol') ST.arboles++; else ST.matas++;
+      cnt(id);
+    }
+    function pickW(tab) { var t = 0, k; for (k = 0; k < tab.length; k += 2) t += tab[k + 1]; var r = rnd() * t; for (k = 0; k < tab.length; k += 2) { r -= tab[k + 1]; if (r <= 0) return tab[k]; } return tab[0]; }
+
+    /* 2) reemplazos de la cola tropical */
+    var Q = K.floraQ ? K.floraQ() : null;
+    if (Q) {
+      for (i = 0; i < Q.length; i++) {
+        var it = Q[i], x = it[1], z = it[2];
+        if (it[4] && K.tf) { var p = K.tf(it[4], x, z); x = p[0]; z = p[1]; }
+        var north = z < -470, id;
+        if (it[0] === 'fern') id = north ? pickW(['helecho', 5, 'hierba', 2, 'tocon', 1]) : pickW(['espino', 3, 'helecho', 2, 'retama', 2]);
+        else if (it[0] === 'cypress') id = 'cipres';
+        else if (it[0] === 'olive') id = pickW(['roble', 2, 'tilo', 2]);
+        else if (north) id = pickW(['pino', 5, 'alerce', 3, 'abedul', 2, 'roble', 1]);
+        else if (x < -470) id = pickW(['pino', 3, 'abedul', 2]);
+        else if (z > -215 && z < -190 && x > -150 && x < -5) id = 'tilo';
+        else id = pickW(['tilo', 3, 'fresno', 2, 'serbal', 2, 'abedul', 2, 'olmo', 1]);
+        var sp0 = FL.SP[id], hs = it[0] === 'fern' ? 1 : Math.max(0.75, Math.min(1.3, (it[3] || 8) / 8 * (8 / sp0.alto) * 1.25));
+        if (sp0.tipo !== 'arbol') hs = 0.8 + rnd() * 0.5;
+        var y = K.vfl(x, z);
+        FOR.add(id, x, y - 0.05, z, hs, rnd() * 6.283, 0.86 + rnd() * 0.22);
+        markRect(x - 2, z - 2, x + 2, z + 2);
+        if (sp0.tipo === 'arbol') ST.arboles++; else ST.matas++;
+        ST.reemplazos++; cnt(id);
+      }
+      Q.length = 0;
+    }
+
+    /* 3) cerco de tilos de San Bran alrededor de la plaza (lado interior, dejando las esquinas libres) */
+    var PZ = K.plaza;
+    for (var side = 0; side < 4; side++) {
+      var horiz = side < 2, L = horiz ? PZ.x1 - PZ.x0 : PZ.z1 - PZ.z0;
+      for (var d = 12; d < L - 10; d += 15) {
+        var px = horiz ? PZ.x0 + d : (side === 2 ? PZ.x0 + 2.6 : PZ.x1 - 2.6), pz = horiz ? (side === 0 ? PZ.z0 + 2.6 : PZ.z1 - 2.6) : PZ.z0 + d;
+        if (!freeR(px, pz, 0.9) || !roadClear(px, pz, 1.0)) continue;
+        tree('tilo', px, pz, 0.85 + rnd() * 0.2); ST.plaza++;
+      }
+    }
+
+    /* la plaza queda abierta (es el campo de batalla del capítulo II): solo el cerco de tilos */
+    markRect(PZ.x0 + 4, PZ.z0 + 4, PZ.x1 - 4, PZ.z1 - 4);
+
+    /* 4) avenidas: olmos y tilos en la vereda de las calles anchas */
+    for (i = 0; i < RD.length; i++) {
+      var r = RD[i], LL = Math.hypot(r[2] - r[0], r[3] - r[1]); if (r[4] < 10 || LL < 50) continue;
+      var nx = -(r[3] - r[1]) / LL, nz = (r[2] - r[0]) / LL, off = r[4] / 2 + 2.4, avId = (i % 3) ? 'olmo' : 'tilo';
+      for (var dd = 10; dd < LL - 8; dd += low ? 30 : 19) {
+        for (var sd = -1; sd <= 1; sd += 2) {
+          var ax = r[0] + (r[2] - r[0]) * dd / LL + nx * off * sd, az = r[1] + (r[3] - r[1]) * dd / LL + nz * off * sd;
+          if (!land(ax, az, 5) || !freeR(ax, az, 1.4)) continue;
+          var ok = true;
+          for (var k2 = 0; k2 < RD.length && ok; k2++) if (k2 !== i && K.segD(ax, az, RD[k2])[0] < RD[k2][4] / 2 + 2) ok = false;
+          for (var q2 = 0; q2 < RT.length && ok; q2++) if (K.segD(ax, az, RT[q2])[0] < 3.2) ok = false;
+          if (!ok) continue;
+          tree(avId, ax, az, 0.8 + rnd() * 0.25); ST.avenida++;
+        }
+      }
+    }
+
+    /* 4b) riberas: sauces de Nerea y juncales a lo largo del canal (fuera de los puentes) y de la costa */
+    var CN = K.canal;
+    for (var cz2 = CN.z0 + 8; cz2 < CN.z1 - 6; cz2 += low ? 22 : 13) {
+      for (var cs2 = -1; cs2 <= 1; cs2 += 2) {
+        var wx = (cs2 < 0 ? CN.x0 - 6.6 : CN.x1 + 6.6) + (rnd() - 0.3) * cs2, wz = cz2 + (rnd() - 0.5) * 5;
+        if (!land(wx, wz, 4) || !roadClear(wx, wz, 1.2) || !freeR(wx, wz, 0.6)) continue;
+        if (rnd() < 0.55) { tree('sauce', wx, wz, 0.8 + rnd() * 0.3); ST.ribera = (ST.ribera || 0) + 1; }
+        else tree('junco', wx, wz, 0.9 + rnd() * 0.4);
+      }
+    }
+    for (var kx = -540; kx < 540; kx += low ? 16 : 9) {
+      var kz = K.coastZ(kx) - 3.4 - rnd() * 4;
+      if (!K.landOK(kx, kz) || !roadClear(kx, kz, 0.8) || !freeR(kx, kz, 0.6)) continue;
+      var rr2 = rnd();
+      if (rr2 < 0.16 && freeR(kx, kz, 2.2)) tree('sauce', kx, kz, 0.75 + rnd() * 0.3);
+      else if (rr2 < 0.7) tree('junco', kx, kz, 0.8 + rnd() * 0.5);
+      else tree('hierba', kx, kz, 0.9 + rnd() * 0.4);
+    }
+
+    /* 5) relleno por biomas en la tierra vacía */
+    var STEP = low ? 10 : 7, maxT = (low ? 300 : 620) + ST.arboles, maxM = low ? 500 : 1200;
+    for (var gz = -531; gz < -40; gz += STEP) {
+      for (var gx = -543; gx < 543; gx += STEP) {
+        if (ST.arboles >= maxT && ST.matas >= maxM) break;
+        var cx = gx + (rnd() - 0.5) * STEP * 0.9, cz = gz + (rnd() - 0.5) * STEP * 0.9;
+        if (!land(cx, cz, 2.5)) continue;
+        var cst = K.coastZ(cx) - cz, nCanal = Math.abs(cx - 128) < 16 && cz > K.canal.z0 && cz < K.canal.z1;
+        var y0 = K.vfl(cx, cz), rubble = y0 > 0.35, gv = grove(cx, cz);
+        var biome = cz < -455 ? 'norte' : cx < -480 ? 'oeste' : (cst < 16 || nCanal) ? 'agua' : rubble ? 'escombro' : 'ciudad';
+        /* densidad por bioma (bosque cerrado arriba, árboles sueltos en la ciudad) */
+        var pT = { norte: 0.62, oeste: 0.5, agua: 0.22, escombro: 0.16, ciudad: 0.14 }[biome] * (0.35 + gv * 1.3);
+        var pM = { norte: 0.45, oeste: 0.4, agua: 0.55, escombro: 0.55, ciudad: 0.3 }[biome];
+        var roll = rnd();
+        if (roll < pT && ST.arboles < maxT && freeR(cx, cz, 2.6) && roadClear(cx, cz, 2.0)) {
+          var tid = biome === 'norte' ? pickW(['pino', 6, 'alerce', 3, 'abedul', 3, 'roble', 2, 'calcinado', 0.4])
+            : biome === 'oeste' ? pickW(['pino', 4, 'abedul', 3, 'alerce', 1, 'roble', 1])
+              : biome === 'agua' ? pickW(['sauce', 5, 'abedul', 1, 'cipres', cst < 10 ? 1 : 0.2])
+                : biome === 'escombro' ? pickW(['calcinado', 5, 'serbal', 1, 'abedul', 1])
+                  : pickW(['tilo', 3, 'fresno', 2, 'serbal', 2, 'abedul', 2, 'olmo', 1, 'roble', 1, 'calcinado', 0.6]);
+          tree(tid, cx, cz, 0.78 + rnd() * 0.42);
+          /* un bosquecillo pide compañía baja */
+          if (ST.matas < maxM && rnd() < 0.5) {
+            var ua = rnd() * 6.283, ux = cx + Math.cos(ua) * 3.2, uz = cz + Math.sin(ua) * 3.2;
+            if (land(ux, uz, 2) && freeR(ux, uz, 0.8) && roadClear(ux, uz, 0.8)) tree(biome === 'norte' || biome === 'oeste' ? pickW(['helecho', 3, 'hierba', 2, 'tocon', 1]) : pickW(['hierba', 3, 'espino', 1, 'brezo', 1]), ux, uz, 0.8 + rnd() * 0.4);
+          }
+        } else if (roll < pT + pM * 0.5 && ST.matas < maxM && freeR(cx, cz, 0.9) && roadClear(cx, cz, 0.9)) {
+          var mid = biome === 'norte' ? pickW(['helecho', 3, 'hierba', 3, 'brezo', 2, 'tocon', 1, 'espino', 1])
+            : biome === 'oeste' ? pickW(['retama', 2, 'hierba', 3, 'helecho', 1, 'brezo', 1])
+              : biome === 'agua' ? pickW(['junco', 6, 'hierba', 2])
+                : biome === 'escombro' ? pickW(['cardo', 4, 'brezo', 2, 'hierba', 1, 'tocon', 1])
+                  : pickW(['hierba', 3, 'brezo', 2, 'espino', 2, 'retama', 2, 'cardo', 1]);
+          tree(mid, cx, cz, 0.75 + rnd() * 0.5);
+        }
+      }
+    }
+    /* 6) fondo: un pinar continuo detrás del límite norte (z < -532), para que el horizonte no sea vacío */
+    for (var bxx = -560; bxx < 560; bxx += low ? 14 : 9) {
+      for (var row = 0; row < (low ? 2 : 3); row++) {
+        var fx = bxx + (rnd() - 0.5) * 6, fz = -538 - row * 9 - rnd() * 6;
+        if (fx > 236 && fx < 266) continue;   /* boca del túnel del tren */
+        FOR.add(pickW(['pino', 5, 'alerce', 3, 'abedul', 1]), fx, -0.1, fz, 0.9 + rnd() * 0.5, rnd() * 6.283, 0.8 + rnd() * 0.2);
+        ST.arboles++;
+      }
+    }
+
+    var out = FOR.build(K.V.g);
+    place(out, X21, K);
+    ST.mallas = out.mallas.length; ST.ms = Math.round(performance.now() - t0);
+    F21.stats = ST; F21.forest = FOR; F21.out = out; F21.K = K;
+  }
+
+  /* las mallas van con origen local (x - X21) y se corren a X21: con X21 = 240000 el float32 de las matrices de instancia
+     cuantizaría los vértices a ~1,6 cm (el mismo motivo por el que merge21 usa origen local) */
+  function place(out, X21, K) {
+    for (var i = 0; i < out.mallas.length; i++) { var m = out.mallas[i]; m.position.x = X21; m.matrixAutoUpdate = false; m.updateMatrix(); }
+    for (var j = 0; j < out.cull.length; j++) { var c = out.cull[j]; K.V.cull.push({ m: c.m, c: { x: c.c.x + X21, y: c.c.y, z: c.c.z }, r: c.r }); }
+  }
+  /* --- plantación externa (p. ej. c211_flora): se acumula y se instancia en flush() --- */
+  F21.plant = function (id, x, z, s, noOb) {
+    var FL = window.FLORA, K = F21.K || (window.VARESK21 && VARESK21.kit); if (!FL || !FL.SP[id] || !K) return false;
+    var sp = FL.SP[id];
+    F21._pend.push([id, x, K.vfl(x, z) - 0.05, z, s || 1, Math.random() * 6.283, 0.86 + Math.random() * 0.22]);
+    if (!noOb && sp.tronco > 0) { try { K.ob(x, z, sp.tronco * (s || 1), sp.tronco * (s || 1), sp.alto * (s || 1) * 0.7); } catch (e) { } }
+    if (OCC) markRect(x - 2, z - 2, x + 2, z + 2);
+    return true;
+  };
+  F21.flush = function () {
+    var FL = window.FLORA, K = F21.K || (window.VARESK21 && VARESK21.kit); if (!FL || !K || !F21._pend.length) return 0;
+    var f = FL.bosque({ parcela: 300, D: det() > 1 ? 2 : det() > 0 ? 1 : 0 });
+    for (var i = 0; i < F21._pend.length; i++) { var p = F21._pend[i]; f.add(p[0], p[1], p[2], p[3], p[4], p[5], p[6]); }
+    var n = F21._pend.length; F21._pend.length = 0;
+    var out = f.build(K.V.g);
+    place(out, K.X21 || 240000, K);
+    if (F21.stats) F21.stats.externos = (F21.stats.externos || 0) + n;
+    return n;
+  };
+
+  function reg() {
+    if (!window.VARESK21 || !VARESK21.ext) return false;
+    VARESK21.ext({
+      id: 'flora21',
+      build: function () { try { build(VARESK21.kit); } catch (e) { if (window.console) console.warn('[flora21]', e); } },
+      load: function () { try { F21.flush(); } catch (e) { } }
+    });
+    return true;
+  }
+  if (!reg()) { var tries = 0, iv = setInterval(function () { if (reg() || ++tries > 60) clearInterval(iv); }, 100); }
 })();
 
 </script>
@@ -43018,6 +43745,11 @@ function prep(s){
 
 /* ------------------------------------------------------------------ BAY50: estados y animaciones */
 const BD={drawing:.6,fixing:1.0,unfixing:.5,returning:.65};
+/* v53: si el NPC no se anima (lejos, oculto o LOD 3) la bayoneta y la estocada avanzan igual por reloj real:
+   antes quedaban trabadas en 'drawing'/'fixing' o con s.th vivo y el NPC no volvía a atacar nunca */
+function catchUp(s){if(!s)return;const now=performance.now();if(!s.lastSt){s.lastSt=now;return}let dt=(now-s.lastSt)/1000;if(dt<.3)return;s.lastSt=now;dt=min(dt,6);
+ if(s.th){s.th.t+=dt;if(s.th.t>=TH.dur)s.th=null}
+ const b=s.bay;if(!b)return;let k=0;while(dt>0&&k++<6&&b.st!=='sheathed'&&b.st!=='fixed'){const r=max(.001,(b.dur||0)-b.t+.001),d=min(dt,r);bayStep(s,d);dt-=d}bW=0;bTy=0}
 function bayTo(s,st,cb){const b=s.bay;b.st=st;b.t=0;b.dur=BD[st]||0;b.ph=0;if(cb!==undefined)b.cb=cb}
 function bmParent(s,p,x,y,z){const bm=s.bm;if(bm.parent!==p){if(bm.parent)bm.parent.remove(bm);p.add(bm)}bm.position.set(x,y,z);bm.rotation.set(0,0,0);bm.scale.setScalar(p===s.gun?1/GS:1)}
 let bW=0,bTy=0,bK=0;   /* peso de la mano izquierda, tipo de objetivo (1 vaina, 2 transporte, 3 boca) y parámetro */
@@ -43134,7 +43866,7 @@ const out={};
 const hs={lpx:0,lpy:0,lpz:0,car:0};
 function lodOf(s){const g=s.g,c=typeof cam!=='undefined'?cam.position:null;if(!c)return 0;const dx=g.position.x-c.x,dz=g.position.z-c.z,d2=dx*dx+dz*dz;return d2<CFG.nearD*CFG.nearD?0:d2<CFG.midD*CFG.midD?1:d2<CFG.farD*CFG.farD?2:3}
 
-function solve(s,dt,ctx){
+function solve(s,dt,ctx){s.lastSt=performance.now();
  const u=s.u,g=s.g,vr=s.vr,sc=g.scale.x||1,PX=g.position.x,PZ=g.position.z;s.clock+=dt;
  /* ---- medir el movimiento real (de ahí sale la cadencia: nada de patinar) */
  let tele=false;
@@ -43294,13 +44026,13 @@ const BAY50={
  v:1,faction,
  isRifleman:function(e){return isRifleman(e)},
  mark:function(e,on){if(e)e.rif50=on===undefined?true:!!on;const s=getS(e,false);if(s&&s.prepared&&on===false)BAY50._strip(s)},
- state:function(e){const s=getS(e,false);return s&&s.bay?s.bay.st:'sheathed'},
- fix:function(e,cb){const s=ensure(e);if(!s||!s.bm||!s.bay){if(cb)try{cb(e)}catch(er){}return false}
+ state:function(e){const s=getS(e,false);catchUp(s);return s&&s.bay?s.bay.st:'sheathed'},
+ fix:function(e,cb){const s=ensure(e);catchUp(s);if(!s||!s.bm||!s.bay){if(cb)try{cb(e)}catch(er){}return false}
   const b=s.bay;if(b.st==='fixed'){if(cb)try{cb(e)}catch(er){}return true}
   if(b.st==='sheathed'){bayTo(s,'drawing',cb||null)}
   else if(b.st==='returning'||b.st==='unfixing'){b.cb=cb||null;b.after='fix'}
   else if(cb)b.cb=cb;return true},
- unfix:function(e,cb){const s=ensure(e);if(!s||!s.bm||!s.bay){if(cb)try{cb(e)}catch(er){}return false}
+ unfix:function(e,cb){const s=ensure(e);catchUp(s);if(!s||!s.bm||!s.bay){if(cb)try{cb(e)}catch(er){}return false}
   const b=s.bay;if(b.st==='sheathed'){if(cb)try{cb(e)}catch(er){}return true}
   s.th=null;
   if(b.st==='fixed'){bayTo(s,'unfixing',cb||null)}
@@ -43309,7 +44041,8 @@ const BAY50={
   else if(b.st==='fixing'||b.st==='drawing'){bmParent(s,s.u.mL,0,-.08,0);bayTo(s,'returning',cb||null);b.ph=1;bK=1}
   else{b.after=null;if(cb)b.cb=cb}return true},
  /* estocada con recuperación: true si conectó (el daño lo aplica FUSILEROS) */
- thrust:function(e,target){const s=ensure(e);if(!s||!s.bay||s.bay.st!=='fixed'||s.th||s.rl)return false;
+ /* v53: también sin calar (culatazo) o sin vaina BAY50 (fusil con hoja fija u otra arma larga); no a mitad de calar/envainar */
+ thrust:function(e,target){const s=ensure(e);catchUp(s);if(!s||s.th||s.rl||!s.gun)return false;if(s.bay&&s.bm&&s.bay.st!=='fixed'&&s.bay.st!=='sheathed')return false;
   const tp=target&&(target.g?target.g.position:target.position||target);let hit=false;
   if(tp){const p=s.g.position,dx=tp.x-p.x,dz=tp.z-p.z,d=hyp(dx,dz);hit=d<=3.3;s.thF=atan2(dx,dz);s.thFace=d<6.5;}
   s.th={t:0};s.mode='charge';s.pend='charge';s.pendT=0;s.thAt=s.clock;
@@ -44165,6 +44898,11 @@ window.LOCO50=LOCO50;window.BAY50=BAY50;
     /* bayoneta contextual: amenaza cercana y sin ganas de recargar */
     if (r.bay === 'fixed' && !r.sub && time - r.calmT > RIF.cfg.calmUnfix && !(od && od.state === 'active')) bayUnfix(o, r);
     if (r.bay === 'sheathed' && !r.sub && F.vis && F.d < 7 && as !== 'ok' && r.mov && viable(o, r, F)) { setSub(o, r, 'equip'); bayFix(o, r); stopHere(o, r); }
+    /* v53: enemigo encima (<6 m) aunque haya munición: estocada si está calada, si no calar ya (también guarnición fija) */
+    if (!r.sub && F.vis && F.o && F.d < 6 && viable(o, r, F)) {
+      if (r.bay === 'fixed') { setSub(o, r, F.d < 3.4 || !r.mov ? 'melee' : 'charge'); S.closeMelee = (S.closeMelee || 0) + 1; }
+      else if (r.bay === 'sheathed' && F.d > 2) { setSub(o, r, 'equip'); bayFix(o, r); }
+    }
   }
 
   /* ------------------------------------------------------------------ */
@@ -45234,6 +45972,11 @@ try{if(typeof rend!=='undefined'&&rend&&!rend._mx50){const _r=rend.render.bind(r
     let tx = 0, tz = 0, moving = false;
     if (b.fleeT > 0) {
       b.fleeT -= dt; const fl = hyp(b.fx, b.fz) || 1; stepTo(b, p.x + b.fx / fl * 4, p.z + b.fz / fl * 4, sp * 1.2, dt); b.face = Math.atan2(b.fx, b.fz); b.fleeing = 1; moving = true;
+    } else if (b.chgT > 0 && b.tgt) {
+      // v53: carga a la bayoneta (decidida en botFrame): corre recto hasta la estocada
+      b.chgT -= dt; b.fleeing = 0; const q = b.tgt === 'P' ? P.g.position : b.tgt.g.position;
+      if (b.td > 2.1) { stepTo(b, q.x, q.z, sp * 1.3, dt); moving = true; } else { b.vx = b.vz = 0; }
+      b.face = Math.atan2(q.x - p.x, q.z - p.z);
     } else if (b.mode === 'resup' && b.noAmmo) {
       b.push = 0; if (!b.rsrc) b.rsrc = supplyPoint(b);
       const sp0 = b.rsrc; if (sp0) { const d = stepTo(b, sp0[0], sp0[1], sp * 1.05, dt); b.face = Math.atan2(sp0[0] - p.x, sp0[1] - p.z); moving = true; if (d < 3) { const c = sp0[2], k = b.res0; if (c) { const g = Math.min(c.cq, k); c.cq -= g; b.res = g; } else b.res = k; b.noAmmo = 0; b.mag = BW[b.kind].mag; b.rel = 1.5; b.rsrc = null; S.st.resup++; } } else { b.noAmmo = 0; b.res = 10; }
@@ -45330,12 +46073,21 @@ try{if(typeof rend!=='undefined'&&rend&&!rend._mx50){const _r=rend.render.bind(r
     if (!b.tgt && b.mode === 'fight') b.mode = b.arrived ? 'cap' : 'move';
     const moving = moveBot(b, ddt);
     if (b.tgt && b.tgt !== 'P' && b.tgt.dead) { b.tgt = null; b.los = false; }
-    if (b.lod === 0 && b.kind !== 'mg' && b.tgt && b.td < 14 && (b.bayT = (b.bayT || 0) - ddt) <= 0) { b.bayT = 4; try { if (typeof BAY50 !== 'undefined' && BAY50.state(b.ent) === 'sheathed') BAY50.fix(b.ent); } catch (e) { } }
-    if (b.tgt && b.los && b.cd <= 0 && b.rel <= 0 && b.td < BW[b.kind].rng && !b.fleeing && !b.noAmmo && !(b.retT > 0 && b.td > 8) && !(b.cv && b.cv.st !== 'peek')) {
-      if (b.td < 3.2 && b.kind !== 'mg') { // bayoneta
-        let hit = false; try { if (typeof BAY50 !== 'undefined' && BAY50.thrust) hit = BAY50.thrust(b.ent, b.tgt === 'P' ? { g: P.g } : b.tgt); } catch (e) { hit = rnd() < .5; }
-        b.cd = 1.3; if (hit || rnd() < .4) { if (b.tgt === 'P') { if (P.inv <= 0 && !S.dead) hitP(26); } else if (b.tgt.inv <= 0) dmgBot(b.tgt, 55, b); }
-      } else botShoot(b, b.tgt);
+    if (b.lod < 2 && b.kind !== 'mg' && b.tgt && b.td < 18 && (b.bayT = (b.bayT || 0) - ddt) <= 0) { b.bayT = 4; try { if (typeof BAY50 !== 'undefined' && BAY50.state(b.ent) === 'sheathed') BAY50.fix(b.ent); } catch (e) { } }
+    // v53: decide cargar a la bayoneta: enemigo cerca y visible, sin munición, recargando o por arrojo (oficiales/asalto más)
+    if (b.kind !== 'mg' && b.mode !== 'resup' && b.tgt && b.los && !b.fleeing && b.td < 11 && b.td > 2.3 && !(b.chgT > 0) && (b.chgCd = (b.chgCd || 0) - ddt) <= 0) {
+      b.chgCd = 1.2 + rnd() * 1.2;
+      const bay = (() => { try { if (typeof BAY50 === 'undefined') return true; const st = BAY50.state(b.ent); return st !== 'fixing' && st !== 'drawing' && st !== 'unfixing' && st !== 'returning'; } catch (e) { return true; } })();
+      const pr = (b.noAmmo || b.rel > 0 || b.mag <= 0 ? .7 : .25) + (b.kind === 'assault' || b.kind === 'officer' ? .1 : 0) + (b.td < 7 ? .3 : 0) - Math.min(1, b.sup || 0) * .15;
+      if (bay && rnd() < pr) { b.chgT = 4.5; S.st.charges = (S.st.charges || 0) + 1; }
+    }
+    // v53: la estocada no depende de tener munición, de no estar recargando ni de la cobertura
+    if (b.tgt && b.los && b.kind !== 'mg' && b.td < 3.2 && !b.fleeing && (b.mcd = (b.mcd || 0) - ddt) <= 0) { // bayoneta
+      let hit = false; try { if (typeof BAY50 !== 'undefined' && BAY50.thrust) hit = BAY50.thrust(b.ent, b.tgt === 'P' ? { g: P.g } : b.tgt); } catch (e) { hit = rnd() < .5; }
+      b.mcd = 1.15 + rnd() * .4; b.cd = Math.max(b.cd, .6); b.chgT = 0; S.st.thrusts = (S.st.thrusts || 0) + 1;
+      if (hit || rnd() < .4) { if (b.tgt === 'P') { if (P.inv <= 0 && !S.dead) hitP(26); } else if (b.tgt.inv <= 0) dmgBot(b.tgt, 55, b); }
+    } else if (b.tgt && b.los && b.cd <= 0 && b.rel <= 0 && b.td < BW[b.kind].rng && !b.fleeing && !b.noAmmo && !(b.chgT > 0 && b.td < 7) && !(b.retT > 0 && b.td > 8) && !(b.cv && b.cv.st !== 'peek')) {
+      botShoot(b, b.tgt);
     }
     b.g.rotation.y = b.yaw;
     // animación (LOCO50 se engancha en animE / npcAnim11)
@@ -51178,7 +51930,7 @@ E.sub('build', () => { try { ensure() } catch (e) {} });
     } catch (e) { }
     rm(live, l);
   }
-  Z.clear = () => { while (live.length) kill(live[0]); };
+  Z.clear = () => { while (live.length) kill(live[0]); if (FM && FM.g.parent) { scene.remove(FM.g); scene.remove(FM.pole); scene.remove(FM.line); } Z.fr = null; };
   function addLive(rec) { live.push(rec); return rec; }
 
   /* ---------------------------------------------------------------- el jugador: validación y costes por encima de la herramienta */
@@ -51239,6 +51991,7 @@ E.sub('build', () => { try { ensure() } catch (e) {} });
       if (!near) for (const f of S.flags) if (f.own === S.pt && hyp(f.x - p.x, f.z - p.z) < CFG.restockR) { near = true; break; }
       if (near && Z.sup < CFG.supMax) { Z.sup++; hud(); say_('Reponiendo suministros: ' + Z.sup + '/' + CFG.supMax, 1.2); }
     }
+    try { frontTick(S, dt); } catch (eF) { }
     if (Z.enabled()) hud(); else hide();
     botSappers(S, dt);
   };
@@ -51288,6 +52041,50 @@ E.sub('build', () => { try { ensure() } catch (e) {} });
 
   /* ---------------------------------------------------------------- HUD (solo clase Zapador) */
   let el = null, lastSig = '';
+  /* ---------------------------------------------------------------- v53: indicador del FRENTE para el zapador
+     Frente = primera bandera (desde la base propia) que no es del bando del jugador; si son todas propias, la base enemiga.
+     Mientras lleva pala o sacos: tres galones rojos en el suelo delante del jugador apuntando al frente, un mástil rojo
+     sobre el punto del frente, una línea discontinua desde la obra fantasma hacia el frente y rumbo/distancia en el panel. */
+  function frontOf(S) {
+    const t = S.pt, fl = S.flags || [];
+    const ord = t === 0 ? fl.slice() : fl.slice().reverse();
+    for (const f of ord) if (f.own !== t) return { x: f.x, z: f.z, name: 'Bandera ' + f.id + ' · ' + f.name, cont: f.own === -1 };
+    const b = baseOf(S, 1 - t); return { x: b[0], z: b[1], name: S.M.bases[1 - t] || 'base enemiga', cont: false };
+  }
+  Z.front = () => { const S = S_(); return S ? frontOf(S) : null; };
+  let FM = null;
+  function frontMesh() {
+    if (FM) return FM;
+    const g = new T.Group(), red = new T.MeshBasicMaterial({ color: 0xd8382a, transparent: true, opacity: .8, depthWrite: false, fog: false });
+    const chev = new T.Shape(); chev.moveTo(0, .55); chev.lineTo(.7, -.15); chev.lineTo(.48, -.36); chev.lineTo(0, .12); chev.lineTo(-.48, -.36); chev.lineTo(-.7, -.15); chev.lineTo(0, .55);
+    const cg = new T.ShapeGeometry(chev); cg.rotateX(-Math.PI / 2); cg.rotateY(Math.PI);
+    const arrows = new T.Group(); for (let i = 0; i < 3; i++) { const m = new T.Mesh(cg, red.clone()); m.position.set(0, .06, 2.2 + i * .9); m.renderOrder = 5; arrows.add(m); } g.add(arrows);
+    const pole = new T.Group(), pm = new T.MeshBasicMaterial({ color: 0xd8382a, fog: false });
+    const st = new T.Mesh(new T.CylinderGeometry(.12, .12, 14, 6), pm); st.position.y = 7; pole.add(st);
+    const fg = new T.Mesh(new T.PlaneGeometry(2.4, 1.3), new T.MeshBasicMaterial({ color: 0xd8382a, side: T.DoubleSide, fog: false })); fg.position.set(1.2, 13.2, 0); pole.add(fg);
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const cx = cv.getContext('2d'); cx.font = 'bold 40px Georgia'; cx.textAlign = 'center'; cx.fillStyle = '#000a'; cx.fillRect(0, 0, 256, 64); cx.fillStyle = '#ff6a4a'; cx.fillText('FRENTE', 128, 46);
+    const sp = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(cv), depthTest: false, depthWrite: false, fog: false, transparent: true })); sp.scale.set(5, 1.25, 1); sp.position.y = 16; sp.renderOrder = 999; pole.add(sp);
+    const lg = new T.BufferGeometry().setFromPoints([new T.Vector3(), new T.Vector3(0, 0, 1)]);
+    const line = new T.Line(lg, new T.LineDashedMaterial({ color: 0xff5a3a, dashSize: .8, gapSize: .5, depthTest: false, fog: false })); line.renderOrder = 6;
+    FM = { g, arrows, pole, line, mats: arrows.children.map(m => m.material) };
+    return FM;
+  }
+  function frontTick(S, dt) {
+    const show = Z.enabled() && !!(HM.current() || H.pl);
+    if (!show) { if (FM && FM.g.parent) { scene.remove(FM.g); scene.remove(FM.pole); scene.remove(FM.line); } Z.fr = null; return; }
+    const f = frontOf(S), m = frontMesh(), p = P.g.position;
+    if (!m.g.parent) { scene.add(m.g); scene.add(m.pole); scene.add(m.line); }
+    const dx = f.x - p.x, dz = f.z - p.z, d = hyp(dx, dz) || 1, ang = Math.atan2(dx, dz);
+    m.g.position.set(p.x, Math.max(0, (p.y || 0) - 0.02), p.z); m.g.rotation.y = ang;
+    const tt = (Z.t || 0); m.mats.forEach((mt, i) => { mt.opacity = .25 + .6 * Math.max(0, Math.sin(tt * 5 - i * 1.1)); });
+    m.pole.position.set(f.x, 0, f.z); m.pole.visible = d > 12;
+    const gp = H.pl ? { x: H.pl.x, z: H.pl.z } : null;
+    if (gp) { const pos = m.line.geometry.attributes.position, L = Math.min(25, hyp(f.x - gp.x, f.z - gp.z)); pos.setXYZ(0, gp.x, .3, gp.z); pos.setXYZ(1, gp.x + (f.x - gp.x) / (hyp(f.x - gp.x, f.z - gp.z) || 1) * L, .3, gp.z + (f.z - gp.z) / (hyp(f.x - gp.x, f.z - gp.z) || 1) * L); pos.needsUpdate = true; m.line.geometry.computeBoundingSphere(); m.line.computeLineDistances(); m.line.visible = true; }
+    else m.line.visible = false;
+    /* rumbo relativo a la cámara: flecha que gira en el panel */
+    const rel = ang - Math.atan2(-Math.sin(yaw), -Math.cos(yaw));
+    Z.fr = { name: f.name, d: Math.round(d), rel: Math.round(rel * 180 / Math.PI), cont: f.cont };
+  }
   function mk() {
     if (el) return el;
     el = document.createElement('div'); el.id = 'cq_zap';
@@ -51316,8 +52113,9 @@ E.sub('build', () => { try { ensure() } catch (e) {} });
   function hud() {
     mk(); el.style.display = 'flex';
     const S = S_(), cd = Z.cd > 0 ? ' · espera ' + Math.ceil(Z.cd) + ' s' : '';
-    const sig = [Z.sup, HM.current(), Math.ceil(Z.cd), live.length].join('|'); if (sig === lastSig) return; lastSig = sig;
-    document.getElementById('cqz_t').innerHTML = '<b style="color:#ffd54a">ZAPADOR</b> · Suministros ' + Z.sup + '/' + CFG.supMax + cd + ' · <span style="opacity:.7">Obras ' + live.filter(l => l.own === 'P').length + ' · ' + (HM.current() || 'sin herramienta') + '</span>';
+    const sig = [Z.sup, HM.current(), Math.ceil(Z.cd), live.length, Z.fr ? Z.fr.name + Math.round(Z.fr.d / 5) + Math.round(Z.fr.rel / 8) : ''].join('|'); if (sig === lastSig) return; lastSig = sig;
+    const fr = Z.fr ? '<br><span style="color:#ff7a5a"><span style="display:inline-block;transform:rotate(' + (-Z.fr.rel) + 'deg)">▲</span> FRENTE · ' + Z.fr.name + (Z.fr.cont ? ' (en disputa)' : '') + ' · ' + Z.fr.d + ' m</span> <span style="opacity:.7">— cavá de cara a las flechas rojas</span>' : '';
+    document.getElementById('cqz_t').innerHTML = '<b style="color:#ffd54a">ZAPADOR</b> · Suministros ' + Z.sup + '/' + CFG.supMax + cd + ' · <span style="opacity:.7">Obras ' + live.filter(l => l.own === 'P').length + ' · ' + (HM.current() || 'sin herramienta') + '</span>' + fr;
   }
   function hide() { if (el) el.style.display = 'none'; }
   addEventListener('keydown', e => {
@@ -51329,7 +52127,7 @@ E.sub('build', () => { try { ensure() } catch (e) {} });
   Z.stats = () => ({ sup: Z.sup, live: live.length, bag: live.filter(l => l.k === 'saco').length, seg: live.filter(l => l.k === 'seg').length, nest: live.filter(l => l.k === 'nest').length, botBuilds: live.filter(l => l.own === 'B').length });
 
   /* ---------------------------------------------------------------- ciclo: se engancha a update (solo con CQ50.on) */
-  { const _u = update; update = function (dt) { const r = _u.apply(this, arguments); try { if (CQ.on) { const S = S_(); if (S && S._zInit !== true) { S._zInit = true; Z.reset(); } Z.tick(Math.min(dt || 0, .1)); } else if (live.length) Z.clear(); } catch (e) { if (!Z.err) { Z.err = 1; console.warn('CQ zap', e); } } return r; }; }
+  { const _u = update; update = function (dt) { const r = _u.apply(this, arguments); try { if (CQ.on) { const S = S_(); if (S && S._zInit !== true) { S._zInit = true; Z.reset(); } Z.tick(Math.min(dt || 0, .1)); } else if (live.length || (FM && FM.g.parent)) Z.clear(); } catch (e) { if (!Z.err) { Z.err = 1; console.warn('CQ zap', e); } } return r; }; }
 })();
 
 /* ==== v50/src/eis_hud_v50.js ==== */

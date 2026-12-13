@@ -763,6 +763,11 @@
     let tx = 0, tz = 0, moving = false;
     if (b.fleeT > 0) {
       b.fleeT -= dt; const fl = hyp(b.fx, b.fz) || 1; stepTo(b, p.x + b.fx / fl * 4, p.z + b.fz / fl * 4, sp * 1.2, dt); b.face = Math.atan2(b.fx, b.fz); b.fleeing = 1; moving = true;
+    } else if (b.chgT > 0 && b.tgt) {
+      // v53: carga a la bayoneta (decidida en botFrame): corre recto hasta la estocada
+      b.chgT -= dt; b.fleeing = 0; const q = b.tgt === 'P' ? P.g.position : b.tgt.g.position;
+      if (b.td > 2.1) { stepTo(b, q.x, q.z, sp * 1.3, dt); moving = true; } else { b.vx = b.vz = 0; }
+      b.face = Math.atan2(q.x - p.x, q.z - p.z);
     } else if (b.mode === 'resup' && b.noAmmo) {
       b.push = 0; if (!b.rsrc) b.rsrc = supplyPoint(b);
       const sp0 = b.rsrc; if (sp0) { const d = stepTo(b, sp0[0], sp0[1], sp * 1.05, dt); b.face = Math.atan2(sp0[0] - p.x, sp0[1] - p.z); moving = true; if (d < 3) { const c = sp0[2], k = b.res0; if (c) { const g = Math.min(c.cq, k); c.cq -= g; b.res = g; } else b.res = k; b.noAmmo = 0; b.mag = BW[b.kind].mag; b.rel = 1.5; b.rsrc = null; S.st.resup++; } } else { b.noAmmo = 0; b.res = 10; }
@@ -859,12 +864,21 @@
     if (!b.tgt && b.mode === 'fight') b.mode = b.arrived ? 'cap' : 'move';
     const moving = moveBot(b, ddt);
     if (b.tgt && b.tgt !== 'P' && b.tgt.dead) { b.tgt = null; b.los = false; }
-    if (b.lod === 0 && b.kind !== 'mg' && b.tgt && b.td < 14 && (b.bayT = (b.bayT || 0) - ddt) <= 0) { b.bayT = 4; try { if (typeof BAY50 !== 'undefined' && BAY50.state(b.ent) === 'sheathed') BAY50.fix(b.ent); } catch (e) { } }
-    if (b.tgt && b.los && b.cd <= 0 && b.rel <= 0 && b.td < BW[b.kind].rng && !b.fleeing && !b.noAmmo && !(b.retT > 0 && b.td > 8) && !(b.cv && b.cv.st !== 'peek')) {
-      if (b.td < 3.2 && b.kind !== 'mg') { // bayoneta
-        let hit = false; try { if (typeof BAY50 !== 'undefined' && BAY50.thrust) hit = BAY50.thrust(b.ent, b.tgt === 'P' ? { g: P.g } : b.tgt); } catch (e) { hit = rnd() < .5; }
-        b.cd = 1.3; if (hit || rnd() < .4) { if (b.tgt === 'P') { if (P.inv <= 0 && !S.dead) hitP(26); } else if (b.tgt.inv <= 0) dmgBot(b.tgt, 55, b); }
-      } else botShoot(b, b.tgt);
+    if (b.lod < 2 && b.kind !== 'mg' && b.tgt && b.td < 18 && (b.bayT = (b.bayT || 0) - ddt) <= 0) { b.bayT = 4; try { if (typeof BAY50 !== 'undefined' && BAY50.state(b.ent) === 'sheathed') BAY50.fix(b.ent); } catch (e) { } }
+    // v53: decide cargar a la bayoneta: enemigo cerca y visible, sin munición, recargando o por arrojo (oficiales/asalto más)
+    if (b.kind !== 'mg' && b.mode !== 'resup' && b.tgt && b.los && !b.fleeing && b.td < 11 && b.td > 2.3 && !(b.chgT > 0) && (b.chgCd = (b.chgCd || 0) - ddt) <= 0) {
+      b.chgCd = 1.2 + rnd() * 1.2;
+      const bay = (() => { try { if (typeof BAY50 === 'undefined') return true; const st = BAY50.state(b.ent); return st !== 'fixing' && st !== 'drawing' && st !== 'unfixing' && st !== 'returning'; } catch (e) { return true; } })();
+      const pr = (b.noAmmo || b.rel > 0 || b.mag <= 0 ? .7 : .25) + (b.kind === 'assault' || b.kind === 'officer' ? .1 : 0) + (b.td < 7 ? .3 : 0) - Math.min(1, b.sup || 0) * .15;
+      if (bay && rnd() < pr) { b.chgT = 4.5; S.st.charges = (S.st.charges || 0) + 1; }
+    }
+    // v53: la estocada no depende de tener munición, de no estar recargando ni de la cobertura
+    if (b.tgt && b.los && b.kind !== 'mg' && b.td < 3.2 && !b.fleeing && (b.mcd = (b.mcd || 0) - ddt) <= 0) { // bayoneta
+      let hit = false; try { if (typeof BAY50 !== 'undefined' && BAY50.thrust) hit = BAY50.thrust(b.ent, b.tgt === 'P' ? { g: P.g } : b.tgt); } catch (e) { hit = rnd() < .5; }
+      b.mcd = 1.15 + rnd() * .4; b.cd = Math.max(b.cd, .6); b.chgT = 0; S.st.thrusts = (S.st.thrusts || 0) + 1;
+      if (hit || rnd() < .4) { if (b.tgt === 'P') { if (P.inv <= 0 && !S.dead) hitP(26); } else if (b.tgt.inv <= 0) dmgBot(b.tgt, 55, b); }
+    } else if (b.tgt && b.los && b.cd <= 0 && b.rel <= 0 && b.td < BW[b.kind].rng && !b.fleeing && !b.noAmmo && !(b.chgT > 0 && b.td < 7) && !(b.retT > 0 && b.td > 8) && !(b.cv && b.cv.st !== 'peek')) {
+      botShoot(b, b.tgt);
     }
     b.g.rotation.y = b.yaw;
     // animación (LOCO50 se engancha en animE / npcAnim11)

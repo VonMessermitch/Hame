@@ -79,7 +79,11 @@
     orco:     { base: 'orcoH',  hp: 190, sp: 4.4, dmg: 22, rng: 1.9, cd: 1.15, sc: 1.22, n: 'orco corrompido' },
     trasgo:   { base: 'trasgo', hp: 85,  sp: 5.6, dmg: 12, rng: 1.6, cd: 0.7,  sc: 0.9,  n: 'trasgo corrompido' },
     rastrero: { base: 'trasgo', hp: 95,  sp: 4.8, dmg: 24, rng: 42,  cd: 2.4,  sc: 0.92, n: 'rastrero', ranged: true },
-    bruto:    { base: 'orcoH',  hp: 460, sp: 3.4, dmg: 36, rng: 2.3, cd: 1.7,  sc: 1.48, n: 'bruto', shield: true }
+    bruto:    { base: 'orcoH',  hp: 460, sp: 3.4, dmg: 36, rng: 2.3, cd: 1.7,  sc: 1.48, n: 'bruto', shield: true },
+    /* v53 · custodia de las extracciones (Black Sky y Auferstehung) */
+    guardia:  { base: 'sol',    hp: 170, sp: 4.2, dmg: 15, rng: 62,  cd: 1.5,  sc: 1.0,  n: 'guardia de la Autoridad', ranged: true, human: true, wid: 'fusil', trc: 0xffd070, snd: 'rifle', pts: 90 },
+    coraza:   { base: 'sol',    hp: 1700, sp: 2.9, dmg: 9, rng: 70,  cd: 2.6,  sc: 1.32, n: 'Coraza de la Autoridad', art: 'a la ', ranged: true, human: true, boss: true, armor: 0.38, burst: 7, bi: 0.11, wid: 'ametralladora', trc: 0xff9050, snd: 'ametralladora', pts: 900 },
+    mayor:    { base: 'orcoH',  hp: 1600, sp: 3.6, dmg: 48, rng: 2.9, cd: 1.8,  sc: 1.9,  n: 'Bruto Mayor', shield: true, boss: true, slam: 30, pts: 900 }
   };
   var DRACO = {
     ceniciento: { base: 'rastreo', hp: 720, sp: 6.2, dmg: 30, sc: 1.2, cA: 0x58545a, cB: 0x262228, n: 'draco ceniciento' },
@@ -93,6 +97,24 @@
       [u.aR, u.aL, u.l1, u.l2].forEach(function (lb, k) { if (!lb) return; mb(lb, 0.02, 0.5, 0.02, vein, (k % 2 ? 1 : -1) * 0.07, -0.25, 0.09).rotation.z = 0.25; });
       for (var s = -1; s <= 1; s += 2) mb(u.hd, 0.07, 0.04, 0.03, eye, s * 0.085, 0.1, 0.2);
       var halo = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), bas(0xa040ff, 0.18)); halo.position.set(0, 0.1, 0.2); u.hd.add(halo);
+    } catch (er) { }
+  }
+  /* Autoridad de Ocupación: capote negro, brazal rojo, máscara de gas; la Coraza lleva placas, yelmo con visor y ojos rojos */
+  function authority(e, heavy) {
+    var u = e.g.userData, blk = lam(0x18181c), red = lam(0x9a1a14), st = lam(0x3a3c40), eye = bas(0xff3a22);
+    try {
+      mb(u.ch, 0.5, 0.62, 0.34, blk, 0, 0.12, 0);
+      [u.aR, u.aL].forEach(function (a, k) { if (a) mb(a, 0.13, 0.1, 0.13, red, 0, -0.12, 0); });
+      mb(u.hd, 0.2, 0.16, 0.09, lam(0x2a2a2a), 0, -0.02, 0.15);
+      var f = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.1, 8), st); f.rotation.x = 1.57; f.position.set(0, -0.07, 0.23); u.hd.add(f);
+      for (var s2 = -1; s2 <= 1; s2 += 2) mb(u.hd, 0.06, 0.05, 0.02, heavy ? eye : bas(0x9ab0a0, 0.7), s2 * 0.06, 0.05, 0.2);
+      if (heavy) {
+        mb(u.hd, 0.34, 0.3, 0.34, st, 0, 0.08, 0); mb(u.hd, 0.3, 0.035, 0.03, bas(0xff2a1a), 0, 0.05, 0.18);
+        mb(u.ch, 0.56, 0.5, 0.12, st, 0, 0.15, 0.2); mb(u.ch, 0.56, 0.5, 0.1, st, 0, 0.15, -0.2);
+        [u.aR, u.aL].forEach(function (a, k) { if (a) mb(a, 0.22, 0.16, 0.22, st, 0, 0.02, 0); });
+        [u.l1, u.l2].forEach(function (l) { if (l) mb(l, 0.17, 0.32, 0.17, st, 0, -0.2, 0.03); });
+        var drum = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.08, 12), st); drum.position.set(0, -0.32, 0.3); drum.rotation.z = 1.57; u.mR && u.mR.add(drum);
+      }
     } catch (er) { }
   }
   function crossbow() {
@@ -118,11 +140,12 @@
     e0.g.scale.setScalar(K.sc); e0.s = K.sc;
     if (kind === 'rastrero' || kind === 'trasgo') { try { while (u.mR.children.length) u.mR.remove(u.mR.children[0]); } catch (er2) { } }
     if (kind === 'rastrero') { var cb = crossbow(); cb.rotation.x = -1.4; u.mR.add(cb); }
-    if (kind === 'bruto') { var d = door(); d.position.set(0.05, -0.35, 0.22); d.rotation.set(0, 0.25, 0); (u.eL || u.aL).add(d); }
-    corrupt(e0);
+    if (kind === 'bruto' || kind === 'mayor') { var d = door(); d.position.set(0.05, -0.35, 0.22); d.rotation.set(0, 0.25, 0); (u.eL || u.aL).add(d); }
+    if (K.human) authority(e0, kind === 'coraza'); else corrupt(e0);
+    if (kind === 'mayor') { try { var cr = new THREE.Mesh(new THREE.SphereGeometry(0.34, 10, 8), bas(0xc040ff, 0.22)); cr.position.set(0, 0.15, 0); u.hd.add(cr); } catch (er3) { } }
     var e = {
       id: 'E' + (++AU.nid), kind: kind, K: K, e: e0, g: e0.g, p: e0.g.position, hp: K.hp * ({ easy: 0.8, normal: 1, hard: 1.2 }[difficulty] || 1), max: K.hp, alive: true, mode: 'ground', spd: 0,
-      tgt: null, st: emerge ? 'emerge' : 'hunt', em: emerge ? 1.4 : 0, cd: 1 + AU.rnd(), thinkT: 0, ashT: AU.rnd(), dead: 0, vx: 0, vz: 0, threat: kind === 'bruto' ? 0.8 : 1.15, isD: false, wander: null, stuck: 0
+      tgt: null, st: emerge ? 'emerge' : 'hunt', em: emerge ? 1.4 : 0, cd: 1 + AU.rnd(), thinkT: 0, ashT: AU.rnd(), dead: 0, vx: 0, vz: 0, threat: kind === 'bruto' || K.boss ? 0.8 : 1.15, isD: false, wander: null, stuck: 0, home: null, bn: 0, slamCd: 4
     };
     e.p.y = U.terr(wx, wz) - (emerge ? 1.8 * K.sc : 0);
     e0.hp = e.hp;
@@ -160,15 +183,17 @@
     return a;
   }
   function think(e, T) {
-    var best = null, bs = 1e9, i, p = e.p, sight = e.isD ? 95 : e.kind === 'rastrero' ? 70 : 55;
+    var best = null, bs = 1e9, i, p = e.p, sight = e.isD ? 95 : e.kind === 'rastrero' || e.K.human ? 70 : 55, H = e.home;
     for (i = 0; i < T.length; i++) {
       var t = T[i], d = hyp(t.p.x - p.x, t.p.z - p.z), smell = t.amber ? 55 + 22 * Math.min(6, t.amber) : 0;
+      if (H && hyp(t.p.x - H.x, t.p.z - H.z) > H.r + (e.K.ranged ? 45 : 14)) continue;   /* custodia: no persigue fuera de su puesto */
       var sc = d - (t.amber ? 18 * Math.min(4, t.amber) : 0);
       if (d > sight && d > smell) continue;
       if (d > 14 && d > smell && B.losLeft > 0) { B.losLeft--; if (!U.los(p.x, p.y + 1.4, p.z, t.p.x, t.p.y + 1.3, t.p.z)) continue; }
       if (sc < bs) { bs = sc; best = t; }
     }
     if (best) { e.tgt = best; e.st = 'hunt'; e.wander = null; return; }
+    if (H) { e.tgt = null; if (!e.wander || hyp(e.wander[0] - p.x, e.wander[1] - p.z) < 1.5) { var ha = AU.rnd() * 6.283, hr = Math.sqrt(AU.rnd()) * H.r * 0.6; e.wander = [H.x + Math.cos(ha) * hr, H.z + Math.sin(ha) * hr]; } e.st = 'guard'; return; }
     /* ruido reciente */
     var tn = now();
     for (i = B.noise.length - 1; i >= 0; i--) {
@@ -208,12 +233,19 @@
   function face(e, x, z, k) { e.g.rotation.y = angLerp(e.g.rotation.y, Math.atan2(x - e.p.x, z - e.p.z), k); }
   function hitTarget(e, t, dmg, wid) {
     if (!t) return;
-    if (t.id === 'P') { AU.stats.eDmgP += dmg; BSM.hurt('P', dmg, e.isD ? 'DRACO' : 'ENGENDRO', wid || (e.isD ? 'draco' : 'engendro')); return; }
+    var who = e.isD ? 'DRACO' : e.K.human ? (e.K.boss ? 'CORAZA' : 'GUARDIA') : e.kind === 'mayor' ? 'MAYOR' : 'ENGENDRO';
+    if (t.id === 'P') { AU.stats.eDmgP += dmg; BSM.hurt('P', dmg, who, wid || (e.isD ? 'draco' : 'engendro')); return; }
     var b = t.ref; if (!b || !b.alive) return;
-    AU.stats.eDmgB += dmg; BSM.hurt(b.id, dmg, e.isD ? 'DRACO' : 'ENGENDRO', wid || (e.isD ? 'draco' : 'engendro'));
+    AU.stats.eDmgB += dmg; BSM.hurt(b.id, dmg, who, wid || (e.isD ? 'draco' : 'engendro'));
     if (b.alive && b.st !== 'fight') { b.st = 'fight'; b.tgt = { ref: e, x: e.p.x, z: e.p.z, y: e.p.y, d: hyp(e.p.x - b.p.x, e.p.z - b.p.z) }; b.seenT = now(); b.aimT = b.react * 0.6; }
   }
 
+  function slam(e, far) {
+    var p = e.p;
+    for (var i = 0; i < TG.length; i++) { var t = TG[i], d = hyp(t.p.x - p.x, t.p.z - p.z); if (d < 4.6) hitTarget(e, t, Math.round(e.K.slam * (1 - d / 9)), 'pisoton'); }
+    if (!far) { try { burst(p.x, p.y + 0.2, p.z, 0x5a3a2a, 18, 0.9, 7); burst(p.x, p.y + 0.3, p.z, 0x9a40ff, 8, 0.6, 5); U.tone('sawtooth', 90, 40, 0.5, 0.09); var dc = hyp(P.g.position.x - p.x, P.g.position.z - p.z); if (dc < 18 && typeof shake !== 'undefined') shake = Math.max(shake, 0.9 * (1 - dc / 18)); } catch (er) { } }
+    roar(e, 0.8);
+  }
   /* ---------------------------------------------------------------- comportamiento por cuadro */
   var TG = [];
   function engTick(e, dt, far) {
@@ -228,24 +260,31 @@
     e.cd -= dt; if (e.e.atk > 0) e.e.atk = Math.max(0, e.e.atk - dt); if (e.e.aim > 0) e.e.aim = Math.max(0, e.e.aim - dt);
     var ax = 0, az = 0, t = e.tgt;
     if (t && (t.id === 'P' ? !pAlive() : !(t.ref && t.ref.alive && t.ref.mode === 'ground'))) { e.tgt = t = null; }
+    var H = e.home, out = H && hyp(p.x - H.x, p.z - H.z) > H.r;
     if (t) {
       var d = hyp(t.p.x - p.x, t.p.z - p.z);
       if (K.ranged) {
-        if (d > 30) walk(e, t.p.x, t.p.z, K.sp, dt, 0); else if (d < 12) walk(e, p.x - (t.p.x - p.x), p.z - (t.p.z - p.z), K.sp * 0.8, dt, 0);
+        if (out) walk(e, H.x, H.z, K.sp, dt, 1);
+        else if (d > (H ? 45 : 30)) walk(e, t.p.x, t.p.z, K.sp, dt, 0); else if (d < (K.human ? 7 : 12)) walk(e, p.x - (t.p.x - p.x), p.z - (t.p.z - p.z), K.sp * 0.8, dt, 0);
         else { e.vx *= 0.8; e.vz *= 0.8; e.spd = hyp(e.vx, e.vz); face(e, t.p.x, t.p.z, Math.min(1, dt * 6)); }
         if (d < K.rng && e.cd <= 0) {
-          e.cd = K.cd * (0.85 + Math.random() * 0.3); face(e, t.p.x, t.p.z, 1); e.e.aim = 0.6;
+          if (K.burst) { e.bn++; e.cd = e.bn < K.burst ? K.bi : K.cd * (0.85 + Math.random() * 0.3); if (e.bn >= K.burst) e.bn = 0; }
+          else e.cd = K.cd * (0.85 + Math.random() * 0.3);
+          face(e, t.p.x, t.p.z, 1); e.e.aim = 0.6;
           var los = U.los(p.x, p.y + 1.3, p.z, t.p.x, t.p.y + 1.3, t.p.z);
           if (los) {
-            var hit = Math.random() < Math.max(0.12, 0.62 - d / 110);
-            try { var o = new THREE.Vector3(p.x, p.y + 1.3 * K.sc, p.z), q = new THREE.Vector3(t.p.x + (hit ? 0 : (Math.random() - 0.5) * 3), t.p.y + 1.2, t.p.z + (hit ? 0 : (Math.random() - 0.5) * 3)); if (!far) trc16(o, q, 0x5a3a7a); } catch (er) { }
-            if (!far) U.tone('triangle', 640, 220, 0.12, 0.03);
-            if (hit) hitTarget(e, t, K.dmg, 'ballesta');
+            var hit = Math.random() < Math.max(K.burst ? 0.1 : 0.12, (K.burst ? 0.42 : 0.62) - d / 110);
+            try { var o = new THREE.Vector3(p.x, p.y + 1.3 * K.sc, p.z), q = new THREE.Vector3(t.p.x + (hit ? 0 : (Math.random() - 0.5) * 3), t.p.y + 1.2, t.p.z + (hit ? 0 : (Math.random() - 0.5) * 3)); if (!far) trc16(o, q, K.trc || 0x5a3a7a); } catch (er) { }
+            if (K.snd) { try { U.snd(K.snd, 0.8, p.x, p.z, { reach: 70, max: 520 }); } catch (er4) { } } else if (!far) U.tone('triangle', 640, 220, 0.12, 0.03);
+            if (hit) hitTarget(e, t, K.dmg, K.wid || 'ballesta');
           }
         }
       } else {
         var stop = K.rng * 0.8;
-        if (d > stop) walk(e, t.p.x, t.p.z, K.sp * (d > 20 ? 1 : 1.12), dt, stop); else { e.vx *= 0.6; e.vz *= 0.6; e.spd = 0; face(e, t.p.x, t.p.z, Math.min(1, dt * 8)); }
+        if (out && d > K.rng * 3) walk(e, H.x, H.z, K.sp, dt, 1);
+        else if (d > stop) walk(e, t.p.x, t.p.z, K.sp * (d > 20 ? 1 : 1.12), dt, stop); else { e.vx *= 0.6; e.vz *= 0.6; e.spd = 0; face(e, t.p.x, t.p.z, Math.min(1, dt * 8)); }
+        /* Bruto Mayor: pisotón en área */
+        if (K.slam) { e.slamCd -= dt; if (d < 5 && e.slamCd <= 0) { e.slamCd = 6 + Math.random() * 2; e.e.atk = 0.8; slam(e, far); } }
         if (d < K.rng && e.cd <= 0) {
           e.cd = K.cd * (0.85 + Math.random() * 0.3); e.e.atk = 0.55;
           if (!far) { U.tone('square', 180, 90, 0.12, 0.05); try { burst(t.p.x, t.p.y + 1.1, t.p.z, 0xaa1a10, 3, 0.25, 2); } catch (er) { } }
@@ -260,7 +299,7 @@
     if (!far) {
       e.e.t += dt * (0.6 + e.spd * 0.28);
       try { animE(e.e, e.spd > 0.4 ? ax : 0, e.spd > 0.4 ? az : 0, dt, false); } catch (er) { }
-      e.ashT -= dt; if (e.ashT <= 0) { e.ashT = 0.5 + Math.random() * 0.6; try { burst(p.x, p.y + 1.4 * K.sc, p.z, 0x3a2a44, 2, 0.9, 0.6); } catch (er2) { } }
+      if (!K.human) { e.ashT -= dt; if (e.ashT <= 0) { e.ashT = 0.5 + Math.random() * 0.6; try { burst(p.x, p.y + 1.4 * K.sc, p.z, 0x3a2a44, 2, 0.9, 0.6); } catch (er2) { } } }
     }
   }
   function dracoTick(e, dt, far) {
@@ -321,7 +360,7 @@
       var src = by === 'P' ? P.g.position : (B.byId(by) || {}).p;
       if (src) { var fx = Math.sin(e.g.rotation.y), fz = Math.cos(e.g.rotation.y), dx = src.x - e.p.x, dz = src.z - e.p.z, dl = hyp(dx, dz) || 1; if ((dx * fx + dz * fz) / dl > 0.45 && wid !== 'sword') { dmg *= 0.22; try { burst(e.p.x + fx * 0.6, e.p.y + 1.3 * e.K.sc, e.p.z + fz * 0.6, 0xd8c8a0, 3, 0.2, 3); U.tone('square', 1100, 700, 0.04, 0.02); } catch (er) { } } }
     }
-    e.hp -= dmg; e.e && (e.e.flash = 0.08);
+    dmg = Math.min(dmg, Math.max(0, e.hp)); e.hp -= dmg; e.e && (e.e.flash = 0.08);
     try { burst(e.p.x, e.p.y + (e.isD ? 1.8 : 1.2) * e.K.sc, e.p.z, 0x3a1450, 3, 0.3, 2); } catch (er2) { }
     /* se vuelve contra quien lo hirió */
     if (by === 'P' && pAlive()) e.tgt = { ref: null, id: 'P', p: P.g.position, amber: L.amber() };
@@ -333,14 +372,23 @@
   function killEnt(e, by) {
     e.alive = false; e.dead = 0.01; e.mode = 'dead';
     if (e.isD) AU.stats.dKills++; else AU.stats.eKills++;
-    var pts = e.isD ? 400 : e.kind === 'bruto' ? 120 : 60;
-    if (by === 'P') { try { score += pts; } catch (er) { } U.feed('Abatiste a un ' + e.K.n + ' (+' + pts + ')'); U.tone('sine', 520, 780, 0.15, 0.05); }
-    else { var bb = B.byId(by); if (bb) U.feed(bb.name + ' abatió a un ' + e.K.n); }
+    var pts = e.K.pts || (e.isD ? 400 : e.kind === 'bruto' ? 120 : 60), art = e.K.art || (e.K.boss ? 'al ' : 'a un ');
+    if (e.K.boss) AU.stats.bKills = (AU.stats.bKills || 0) + 1;
+    if (by === 'P') { try { score += pts; } catch (er) { } U.feed('Abatiste ' + art + e.K.n + ' (+' + pts + ')'); U.tone('sine', 520, 780, 0.15, 0.05); }
+    else { var bb = B.byId(by); if (bb) U.feed(bb.name + ' abatió ' + art + e.K.n); }
     /* botín: los dracos dejan ámbar (y a veces algo más); los engendros, a veces */
     var inv = A.newInv(); delete inv.weapons.sword;
     if (e.isD) { inv.amber = 2 + ((AU.rnd() * 2) | 0); if (AU.rnd() < 0.6) inv.arm.chaleco = { q: 'superior', dur: A.ARMOR.chaleco.dur.superior, max: A.ARMOR.chaleco.dur.superior }; if (AU.rnd() < 0.5) inv.heal.botiquin = 1; }
+    else if (e.K.boss) {   /* mini boss: botín de oficial */
+      try { var bi = A.rollContainer(AU.rnd, 'chest', 1, 'oficial'); for (var j = 0; j < bi.length; j++) A.pickItem(inv, bi[j]); } catch (er5) { }
+      inv.arm.chaleco = { q: 'reliquia', dur: A.ARMOR.chaleco.dur.reliquia, max: A.ARMOR.chaleco.dur.reliquia }; inv.arm.casco = { q: 'superior', dur: A.ARMOR.casco.dur.superior, max: A.ARMOR.casco.dur.superior };
+      inv.heal.botiquin = (inv.heal.botiquin || 0) + 2; inv.amber = 3 + ((AU.rnd() * 3) | 0);
+      if (e.kind === 'coraza') { try { A.pickItem(inv, A.mkItem('weapon', 'lmg', 1, 'oficial')); A.pickItem(inv, A.mkItem('ammo', 'mg', 120)); } catch (er7) { } }
+    }
+    else if (e.K.human) { if (AU.rnd() < 0.6) inv.ammo.rifle = 15; if (AU.rnd() < 0.35) inv.heal.venda = 1; if (AU.rnd() < 0.15) try { A.pickItem(inv, A.mkItem('weapon', 'rifle', 1, 'buena')); } catch (er8) { } }
     else { if (AU.rnd() < 0.18) inv.amber = 1; if (AU.rnd() < 0.2) inv.heal.venda = 1; if (e.kind === 'rastrero' && AU.rnd() < 0.5) inv.ammo.pistol = 12; }
     try { L.dropBag(e.p.x, e.p.z, inv); } catch (er2) { }
+    try { if (AU.onKill) AU.onKill(e, by); } catch (er6) { }
     roar(e, 0.5);
     for (var i = 0; i < B.list.length; i++) { var b = B.list[i]; if (b.tgt && b.tgt.ref === e) { b.tgt = null; if (b.st === 'fight') b.st = 'idle'; } }
   }
@@ -465,6 +513,7 @@
 
   /* ================================================================= resurgimiento */
   AU.playerDown = function (by, w) {
+    if (AU.lite) return false;
     if (!AU.on || !AU.canRespawn()) return false;
     var m = BSM.match, res = A.registerDown(m, 'P', by && m.ents[by] ? by : null, w, BSM.t);
     if (res) U.feed(res.text);
@@ -480,6 +529,7 @@
     return true;
   };
   AU.botDown = function (bot, by, wid) {
+    if (AU.lite) return false;
     if (!AU.on || !AU.canRespawn()) return false;
     var m = BSM.match, res = A.registerDown(m, bot.id, by === 'P' ? 'P' : (m.ents[by] ? by : null), wid, BSM.t);
     if (!res) return false;
@@ -539,6 +589,7 @@
   /* ================================================================= USAR: placas y radios */
   function nearest(list, x, z, r, f) { var best = null, bd = r; for (var i = 0; i < list.length; i++) { var o = list[i]; if (f && !f(o)) continue; var d = hyp(o.x - x, o.z - z); if (d < bd) { bd = d; best = o; } } return best; }
   AU.use = function () {
+    if (AU.lite) return false;
     if (!AU.on || !BSM.groundOK()) return false;
     var pp = P.g.position, tg = nearest(AU.tags, pp.x, pp.z, 2.2);
     if (tg) {
@@ -572,10 +623,12 @@
   /* ================================================================= ciclo */
   AU.start = function (cfg, rnd) {
     AU.end(true);
-    AU.on = true; AU.cfg = cfg; AU.rnd = rnd || Math.random; AU.radioCut = 0; AU.spT = 35; AU.dT = 95; AU.closedSaid = false; AU.pResp = null; AU.nid = 0;
+    AU.on = true; AU.lite = !!(cfg && cfg.lite); AU.cfg = cfg; AU.rnd = rnd || Math.random; AU.radioCut = 0; AU.spT = 35; AU.dT = 95; AU.closedSaid = false; AU.pResp = null; AU.nid = 0;
     AU.stats = { spawned: 0, eKills: 0, dKills: 0, pDowns: 0, bDowns: 0, respawns: 0, tags: 0, radios: 0, eDmgP: 0, eDmgB: 0 };
     B.extra = AU.ents;
     hookB();
+    /* modo liviano (Black Sky): solo las criaturas/guardias que otro módulo pida (extracción custodiada) */
+    if (AU.lite) { L.mapExtra = mapExtra; hookMM(); return; }
     var br = U.map().br, zs = br.zones.slice(), X = U.X, i;
     /* alcantarillas: 2–3 por zona + algunas sueltas */
     for (i = 0; i < zs.length; i++) {
@@ -587,14 +640,14 @@
     var NM = ['Estación Ámbar', 'Estación Cuervo', 'Estación Faro', 'Estación Yunque', 'Estación Sauce'];
     for (i = 0; i < zs.length && AU.radios.length < 4; i++) { var f2 = freeSite(X + zs[i].cx, zs[i].cz, 4, zs[i].r * 0.6); if (f2) AU.radios.push(mkRadio(f2[0], f2[1], NM[AU.radios.length] + ' · ' + (zs[i].short || zs[i].name))); }
     U.navDirty();
-    L.mapExtra = mapExtra; L.invExtra = invExtra;
+    L.mapExtra = mapExtra; L.invExtra = invExtra; hookMM();
     try { Z.objText = 'BLACK AUFERSTEHUNG · SALTÁ sobre ' + (U.geo().name || 'la ciudad'); } catch (e) { }
   };
   AU.tick = function (dt) {
     if (!AU.on) return;
     var cp = cam.position, i;
     TG = targets();
-    if (BSM.phase !== 'over') {
+    if (BSM.phase !== 'over' && !AU.lite) {
       AU.spT -= dt; if (AU.spT <= 0) { AU.spT = Math.max(14, 30 - phase() * 3) + AU.rnd() * 10; if (BSM.t > 40) spawnWave(); }
       AU.dT -= dt; if (AU.dT <= 0) { AU.dT = Math.max(45, 90 - phase() * 8) + AU.rnd() * 30; spawnDracoWave(); }
     }
@@ -607,8 +660,7 @@
       else if (e.isD) dracoTick(e, dt, false); else engTick(e, dt, false);
     }
     scanBullets(dt);
-    respTick(dt);
-    hintTick();
+    if (!AU.lite) { respTick(dt); hintTick(); }
     /* placas y radios: brillo */
     var tt = now();
     for (i = 0; i < AU.tags.length; i++) { var tg = AU.tags[i]; tg.halo.scale.setScalar(1 + Math.sin(tt * 4 + i) * 0.25); }
@@ -628,29 +680,63 @@
 
   /* ================================================================= HUD, mapa y resultado */
   AU.hud = function () {
+    if (AU.lite) return '';
     var n = 0, d = 0; for (var i = 0; i < AU.ents.length; i++) if (AU.ents[i].alive) { if (AU.ents[i].isD) d++; else n++; }
     var c = AU.canRespawn();
     return '<br><span style="font-size:12px;color:' + (c ? '#9ad0ff' : '#ff9a8a') + '">RESURGIMIENTO ' + (c ? AU.respT() + ' s' : 'CLAUSURADO') + '</span><br><span style="font-size:12px;color:#c890ff">ENGENDROS ' + n + (d ? ' · DRACOS ' + d : '') + '</span>';
   };
   AU.waitText = function () { if (!AU.pResp) return ''; return 'RESURGIMIENTO EN ' + Math.max(0, Math.ceil(AU.pResp.T - AU.pResp.t)) + ' s' + (AU.radioCut ? ' · radio −' + AU.radioCut + ' s' : '') + ' · tu placa quedó en el suelo'; };
   AU.resultRows = function () {
+    if (AU.lite) return AU.stats.eKills - (AU.stats.bKills || 0) > 0 ? '<tr><td>Guardias abatidos</td><td>' + (AU.stats.eKills - (AU.stats.bKills || 0)) + '</td></tr>' : '';
     var s = AU.stats, e = BSM.match && BSM.match.ents.P;
     return '<tr><td>Derribos sufridos</td><td>' + ((e && e.downs) || 0) + '</td></tr><tr><td>Engendros abatidos</td><td>' + s.eKills + '</td></tr><tr><td>Dracos abatidos</td><td>' + s.dKills + '</td></tr><tr><td>Placas recogidas</td><td>' + s.tags + '</td></tr><tr><td>Radios transmitidas</td><td>' + s.radios + '</td></tr>';
   };
+  /* alcantarillas: aro violeta (más vivo si escupió engendros hace poco) */
+  function sewerMark(c, x, y, rr, hot) {
+    c.fillStyle = hot ? '#d070ff' : '#5a2a80'; c.strokeStyle = hot ? '#fff' : '#c8a0f0'; c.lineWidth = 1.2;
+    c.beginPath(); c.arc(x, y, rr, 0, 6.283); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(x - rr * .6, y); c.lineTo(x + rr * .6, y); c.moveTo(x, y - rr * .6); c.lineTo(x, y + rr * .6); c.stroke();
+  }
+  /* minimapa redondo (mm27): alcantarillas y radios cercanas, en la misma proyección girada del motor */
+  function mmOverlay() {
+    var c = document.getElementById('mm27'); if (!c || c.style.display === 'none') return;
+    /* misma proyección que hud_compass_vgai (RA 50 m, rumbo = -yaw) */
+    var x = c.getContext('2d'), W = 300, C = W / 2, RA = 50, sc = C / RA, pp = P.g.position, hd = -yaw;
+    var rx = Math.cos(hd), rz = Math.sin(hd), fx = Math.sin(hd), fz = -Math.cos(hd), tt = now(), i;
+    var mp = function (wx, wz) { var dx = wx - pp.x, dz = wz - pp.z; return [C + sc * (rx * dx + rz * dz), C - sc * (fx * dx + fz * dz)]; };
+    x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.beginPath(); x.arc(C, C, C - 4, 0, 6.283); x.clip();
+    for (i = 0; i < AU.sewers.length; i++) { var sw = AU.sewers[i]; if (hyp(sw.x - pp.x, sw.z - pp.z) > RA + 4) continue; var q = mp(sw.x, sw.z); sewerMark(x, q[0], q[1], 7, tt - sw.last < 6); }
+    for (i = 0; i < AU.radios.length; i++) { var rd = AU.radios[i]; if (hyp(rd.x - pp.x, rd.z - pp.z) > RA + 4) continue; var q2 = mp(rd.x, rd.z); x.fillStyle = rd.used ? '#777' : '#2a6ad0'; x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.fillRect(q2[0] - 6, q2[1] - 6, 12, 12); x.strokeRect(q2[0] - 6, q2[1] - 6, 12, 12); }
+    x.restore();
+  }
+  /* se engancha al iniciar (el HUD vGAI reemplaza mm27 al cargar la página) */
+  function hookMM() {
+    if (typeof window.mm27 !== 'function' || window.mm27.__au) return;
+    var o = window.mm27, w = function (dt) { var r = o.apply(this, arguments); if (AU.on) { try { mmOverlay(); } catch (e) { } } return r; };
+    w.__au = 1; w._vgai = o._vgai; w._cq = o._cq; window.mm27 = w;
+  }
   function mapExtra(c, X, Y) {
-    var i;
+    var i, tt = now();
+    for (i = 0; i < AU.sewers.length; i++) { var sw = AU.sewers[i]; sewerMark(c, X(sw.x - U.X), Y(sw.z), 3.2, tt - sw.last < 6); }
     for (i = 0; i < AU.radios.length; i++) { var r = AU.radios[i]; c.fillStyle = r.used ? '#777' : '#2a6ad0'; c.fillRect(X(r.x - U.X) - 3, Y(r.z) - 3, 6, 6); }
     for (i = 0; i < AU.tags.length; i++) { var t = AU.tags[i]; if (t.owner !== 'P') continue; c.fillStyle = '#ffd040'; c.beginPath(); c.arc(X(t.x - U.X), Y(t.z), 4, 0, 6.283); c.fill(); }
     var pp = P.g.position;
     for (i = 0; i < AU.ents.length; i++) { var e = AU.ents[i]; if (!e.alive || !e.isD || hyp(e.p.x - pp.x, e.p.z - pp.z) > 140) continue; c.fillStyle = '#c02020'; c.beginPath(); c.moveTo(X(e.p.x - U.X), Y(e.p.z) - 5); c.lineTo(X(e.p.x - U.X) + 4, Y(e.p.z) + 3); c.lineTo(X(e.p.x - U.X) - 4, Y(e.p.z) + 3); c.fill(); }
   }
   function invExtra() {
-    return '<h3>RESURGIMIENTO</h3><div class="r"><span>' + (AU.canRespawn() ? 'Activo · espera ' + AU.respT() + ' s' : 'Clausurado desde la fase IV') + ' <small>· radios usadas ' + AU.stats.radios + '/' + AU.radios.length + ' (cuadros azules en el mapa) · tu placa en amarillo</small></span></div>';
+    return '<h3>RESURGIMIENTO</h3><div class="r"><span>' + (AU.canRespawn() ? 'Activo · espera ' + AU.respT() + ' s' : 'Clausurado desde la fase IV') + ' <small>· radios usadas ' + AU.stats.radios + '/' + AU.radios.length + ' (cuadros azules en el mapa) · tu placa en amarillo · alcantarillas: aros violetas (brillan si escupieron engendros)</small></span></div>';
   }
   AU.report = function () {
     var e = 0, d = 0; for (var i = 0; i < AU.ents.length; i++) if (AU.ents[i].alive) { if (AU.ents[i].isD) d++; else e++; }
     return { on: AU.on, eng: e, dracos: d, sewers: AU.sewers.length, radios: AU.radios.length, tags: AU.tags.length, wait: AU.wait.length, resp: AU.pResp ? +(AU.pResp.T - AU.pResp.t).toFixed(1) : null, can: AU.canRespawn(), stats: AU.stats };
   };
+  /* custodia: guardias y mini bosses atados a un puesto (extracción) */
+  AU.spawnGuard = function (kind, wx, wz, home) {
+    var e = DRACO[kind] ? spawnDraco(kind, wx, wz) : spawnEng(kind, wx, wz, false);
+    if (e) { e.home = home || { x: wx, z: wz, r: 12 }; e.st = 'guard'; e.g.rotation.y = AU.rnd() * 6.283; }
+    return e;
+  };
+  AU.alive = function (f) { var n = 0; for (var i = 0; i < AU.ents.length; i++) if (AU.ents[i].alive && (!f || f(AU.ents[i]))) n++; return n; };
   /* para pruebas */
   AU.spawnTest = function (kind, dist) {
     var pp = P.g.position, a = yaw, x = pp.x - Math.sin(a) * (dist || 14), z = pp.z - Math.cos(a) * (dist || 14);

@@ -12,7 +12,7 @@ def load(path, name):
 bxxi = load(ROOT/"v51"/"tools"/"build_xxi.py", "bxxi")   # trae b50 y el MENU del XXI
 b50 = bxxi.b50
 # orden: autoridad (funciones puras) -> botín -> bots -> zepelín/salto -> partida y menú
-MODULES = ["bs_auth.js", "bs_loot.js", "bs_bots.js", "bs_zep.js", "bs_fractura.js", "bs_map18.js", "bs_aufer.js", "bs_match.js"]
+MODULES = ["bs_auth.js", "bs_loot.js", "bs_bots.js", "bs_zep.js", "bs_fractura.js", "bs_map18.js", "bs_aufer.js", "bs_extract.js", "bs_match.js"]
 def main():
     html = b50.SRC.read_text(encoding="utf-8")
     code = "\n".join("/* ==== v50/src/%s ==== */\n" % m + (ROOT/"v50"/"src"/m).read_text(encoding="utf-8") for m in b50.MODULES)

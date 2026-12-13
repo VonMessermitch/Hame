@@ -132,6 +132,8 @@
       var zs = BR.zones; for (i = 0; i < zs.length; i++) { c.fillStyle = '#7a5a2a88'; c.beginPath(); c.arc(X(zs[i].cx), Y(zs[i].cz), zs[i].r * sx, 0, 6.283); c.fill(); c.fillStyle = '#2a1a08'; c.fillText(zs[i].name.replace(/^(Barrio|Plaza|Distrito|Estación|Fortaleza|Carretera) (de los |de la |de )?/, ''), X(zs[i].cx), Y(zs[i].cz) + 3); }
     } catch (e2) { }
     var r = Z.route;
+    /* extras del modo (Auferstehung: alcantarillas, radios; extracción) */
+    try { if (window.BSLOOT && BSLOOT.mapExtra) BSLOOT.mapExtra(c, X, Y); } catch (eX) { }
     /* la Fractura: círculo actual y siguiente */
     try { var F = window.BSFR && BSFR.on ? BSFR : null; if (F) { c.strokeStyle = '#8a30d0'; c.lineWidth = 2; c.beginPath(); c.arc(X(F.cur.cx), Y(F.cur.cz), F.cur.r * sx, 0, 6.283); c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 1; c.setLineDash([3, 3]); c.beginPath(); c.arc(X(F.next.cx), Y(F.next.cz), F.next.r * sx, 0, 6.283); c.stroke(); c.setLineDash([]); } } catch (eF) { }
     /* ruta */

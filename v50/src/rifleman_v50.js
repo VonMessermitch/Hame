@@ -753,6 +753,11 @@
     /* bayoneta contextual: amenaza cercana y sin ganas de recargar */
     if (r.bay === 'fixed' && !r.sub && time - r.calmT > RIF.cfg.calmUnfix && !(od && od.state === 'active')) bayUnfix(o, r);
     if (r.bay === 'sheathed' && !r.sub && F.vis && F.d < 7 && as !== 'ok' && r.mov && viable(o, r, F)) { setSub(o, r, 'equip'); bayFix(o, r); stopHere(o, r); }
+    /* v53: enemigo encima (<6 m) aunque haya munición: estocada si está calada, si no calar ya (también guarnición fija) */
+    if (!r.sub && F.vis && F.o && F.d < 6 && viable(o, r, F)) {
+      if (r.bay === 'fixed') { setSub(o, r, F.d < 3.4 || !r.mov ? 'melee' : 'charge'); S.closeMelee = (S.closeMelee || 0) + 1; }
+      else if (r.bay === 'sheathed' && F.d > 2) { setSub(o, r, 'equip'); bayFix(o, r); }
+    }
   }
 
   /* ------------------------------------------------------------------ */

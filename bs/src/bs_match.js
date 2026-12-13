@@ -186,7 +186,10 @@
     M.match.ents.P.name = 'Vos';
     L.build(M.rnd);
     if (window.BSFR) BSFR.start(M.rnd, U.geo().zone);
-    if (cfg.aufer && window.BSAUF) BSAUF.start(cfg, M.rnd); else if (window.BSAUF) BSAUF.on = false;
+    /* Black Sky también usa el motor de criaturas, en modo liviano: solo la custodia de las extracciones */
+    if (window.BSAUF) BSAUF.start(cfg.aufer ? cfg : { lite: true, n: cfg.n, diff: cfg.diff, map: cfg.map }, M.rnd);
+    if (window.BSEXT) { BSEXT.start(); BSEXT.hookMM(); }
+    M.extracted = null;
     M.t = 0; M.phase = 'board'; M.on = true; M.spec = null; M.resultOpen = false; M.lastHit = null; M.melee = null;
     M.stats = { dmgDealt: 0, dmgTaken: 0, shots: 0 }; M.perf = { sum: 0, max: 0, n: 0 };
     Z.begin(M.rnd, bots, cfg);
@@ -242,6 +245,7 @@
       stormT -= dt; if (stormT <= 0 && M.groundOK() && M.t > 120) { stormT = 1; stormTick(); }
     }
     if (window.BSAUF && BSAUF.on) BSAUF.tick(dt);
+    if (window.BSEXT && BSEXT.on) { BSEXT.rehook(); BSEXT.tick(dt); }
     var invB = M.groundOK() && P.hp > 0; if (invB !== M._invB) { M._invB = invB; L.showInvButton(invB); }
     B.hunt = (window.BSFR && BSFR.on) ? (BSFR.ph >= 4 || (BSFR.ph >= 2 && A.aliveCount(M.match) <= 4)) : (M.t > 300 || (M.t > 150 && A.aliveCount(M.match) <= 4));
     B.tick(dt, M.rnd);
@@ -262,7 +266,7 @@
     var ot = M.phase === 'ground' ? (M.cfg.aufer ? 'BLACK AUFERSTEHUNG · ' : 'ÚLTIMO EN PIE · ') + 'quedan ' + A.aliveCount(M.match) + (window.BSFR && BSFR.on ? (BSFR.outside ? ' · ¡FUERA DEL PERÍMETRO!' : '') : (B.zone.r < 300 ? ' · el cerco se cierra' : '')) : (M.phase === 'dead' || M.phase === 'over' || M.phase === 'resp' ? (window.BSAUF && BSAUF.on && BSAUF.waitText ? BSAUF.waitText() : '') : (Z.objText || ''));
     var oe = $('obj'); if (oe && oe.textContent !== ot) oe.textContent = ot;
     /* brújula: centro de la zona */
-    if (M.groundOK()) { try { L9.obj = [U.X + B.zone.cx, B.zone.cz]; } catch (e) { } }
+    if (M.groundOK()) { try { var xt = window.BSEXT && BSEXT.target(); L9.obj = xt ? [xt.x, xt.z] : [U.X + B.zone.cx, B.zone.cz]; } catch (e) { } }
   }
   function refreshHud(force) {
     if (!M.match) return;
@@ -270,6 +274,7 @@
     var s = '<b>' + left + '</b> <span style="font-size:13px;color:#c8b890">/ ' + m.n + ' VIVOS</span><br><span style="font-size:12px;color:#c8b890">BAJAS ' + k + '</span>';
     if (window.BSFR && BSFR.on) s += '<br><span style="font-size:12px;color:' + (BSFR.outside ? '#ff9ad8' : '#d8b0ff') + '">' + BSFR.status() + '</span>';
     if (window.BSAUF && BSAUF.on) s += BSAUF.hud();
+    if (window.BSEXT && BSEXT.on) s += BSEXT.hud();
     if (el && el._h !== s) { el._h = s; el.innerHTML = s; }
   }
 
@@ -327,6 +332,13 @@
     if (res && res.over) { M.phase = 'over'; }
     showResult();
   };
+  /* victoria por extracción (bs_extract) */
+  M.extractWin = function (name) {
+    if (M.phase === 'over' || M.phase === 'dead' || !M.match) return;
+    M.extracted = name || 'el camión'; M.phase = 'over'; M.victory = true; P.inv = 9999;
+    try { firing = false; L.cancelHeal(null); L.closeInv(); score += 1500; } catch (e) { }
+    showResult();
+  };
   function finish() {
     var m = M.match;
     if (m.winner === 'P') { M.phase = 'over'; M.victory = true; try { firing = false; } catch (e) { } showResult(); }
@@ -337,15 +349,15 @@
   function fmt(t) { var s = Math.max(0, Math.round(t)), mm = Math.floor(s / 60); return mm + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); }
   function showResult() {
     var m = M.match, e = m.ents.P, el = $('bsRes'), c = el.querySelector('.c');
-    var won = m.winner === 'P', st = A.standings(m).slice(0, 6), killer = e.by && m.ents[e.by] ? m.ents[e.by].name : (e.by === 'FRACTURA' ? 'la Fractura' : e.by === 'ENGENDRO' ? 'un engendro' : e.by === 'DRACO' ? 'un draco' : null);
+    var ext = M.extracted, won = m.winner === 'P' || !!ext, st = A.standings(m).slice(0, 6), KN = { FRACTURA: 'la Fractura', ENGENDRO: 'un engendro', DRACO: 'un draco', GUARDIA: 'un guardia de la Autoridad', CORAZA: 'la Coraza de la Autoridad', MAYOR: 'el Bruto Mayor' }, killer = e.by && m.ents[e.by] ? m.ents[e.by].name : (KN[e.by] || null);
     var t = (e.diedAt || M.t) - (M.jumpT0 || 0);
     var rows = ''; for (var i = 0; i < st.length; i++) rows += '<tr><td>' + (st[i].place || '—') + '.º ' + st[i].name + (st[i].human ? ' (vos)' : '') + '</td><td>' + st[i].kills + ' bajas</td></tr>';
-    var title = won ? 'VICTORIA' : (m.over ? 'PARTIDA TERMINADA' : 'ABATIDO');
-    var place = won ? 1 : e.place;
-    c.innerHTML = '<h1>' + title + '</h1><div class="pl">#' + place + '<span style="font-size:20px;color:#b89a60"> de ' + m.n + '</span></div>' +
-      (won ? '<div style="color:#ffd98a">Último en pie en ' + (U.geo().name || 'Varesk') + '.</div>' : (killer ? '<div style="color:#e8b090">Te abatió ' + killer + (e.byW ? ' · ' + A.WEAPONS[e.byW].n : '') + '</div>' : '<div style="color:#e8b090">Caíste.</div>')) +
+    var title = ext ? 'EXTRAÍDO' : won ? 'VICTORIA' : (m.over ? 'PARTIDA TERMINADA' : 'ABATIDO');
+    var place = ext ? A.aliveCount(m) : won ? 1 : e.place;
+    c.innerHTML = '<h1>' + title + '</h1>' + (ext ? '<div class="pl" style="color:#9aff9a">A SALVO</div>' : '<div class="pl">#' + place + '<span style="font-size:20px;color:#b89a60"> de ' + m.n + '</span></div>') +
+      (ext ? '<div style="color:#9aff9a">Saliste de ' + (U.geo().name || 'Varesk') + ' en el camión de ' + ext + ' (+1500) con ' + Math.max(0, A.aliveCount(m) - 1) + ' rivales todavía en pie.</div>' : won ? '<div style="color:#ffd98a">Último en pie en ' + (U.geo().name || 'Varesk') + '.</div>' : (killer ? '<div style="color:#e8b090">Te abatió ' + killer + (e.byW ? ' · ' + A.WEAPONS[e.byW].n : '') + '</div>' : '<div style="color:#e8b090">Caíste.</div>')) +
       (m.over && !won && m.winner ? '<div style="color:#c8b890;margin-top:4px">Ganó ' + m.ents[m.winner].name + '</div>' : '') +
-      '<table><tr><td>Bajas</td><td>' + e.kills + '</td></tr><tr><td>Tiempo de partida</td><td>' + fmt(e.alive ? M.t - (M.jumpT0 || 0) : t) + '</td></tr><tr><td>Daño infligido</td><td>' + Math.round(M.stats.dmgDealt) + '</td></tr><tr><td>Daño recibido</td><td>' + Math.round(M.stats.dmgTaken) + '</td></tr><tr><td>Cajas abiertas</td><td>' + L.opened + '</td></tr><tr><td>Ámbar lunar</td><td>' + (L.stats.amber || 0) + '</td></tr>' + (window.BSAUF && BSAUF.on ? BSAUF.resultRows() : '') + '</table><table>' + rows + '</table>' +
+      '<table><tr><td>Bajas</td><td>' + e.kills + '</td></tr><tr><td>Tiempo de partida</td><td>' + fmt(e.alive ? M.t - (M.jumpT0 || 0) : t) + '</td></tr><tr><td>Daño infligido</td><td>' + Math.round(M.stats.dmgDealt) + '</td></tr><tr><td>Daño recibido</td><td>' + Math.round(M.stats.dmgTaken) + '</td></tr><tr><td>Cajas abiertas</td><td>' + L.opened + '</td></tr><tr><td>Ámbar lunar</td><td>' + (L.stats.amber || 0) + '</td></tr>' + (window.BSAUF && BSAUF.on ? BSAUF.resultRows() : '') + (window.BSEXT && BSEXT.stats.opened ? '<tr><td>Custodias abatidas (mini bosses)</td><td>' + ((BSAUF.stats && BSAUF.stats.bKills) || 0) + '</td></tr>' : '') + '</table><table>' + rows + '</table>' +
       '<div class="r">' + (!m.over && !won ? '<button id="bsSpecB" type="button">Espectar</button>' : '') + '<button id="bsAgain" class="go" type="button">Otra partida</button><button id="bsMenu" type="button">Menú</button></div>';
     el.style.display = 'flex'; M.resultOpen = true; try { if (typeof V16 !== 'undefined') V16.hadLock = false; document.exitPointerLock && document.exitPointerLock(); } catch (e2) { }
     var sb = $('bsSpecB'); if (sb) sb.onclick = function () { el.style.display = 'none'; M.resultOpen = false; startSpec(); };
@@ -393,6 +405,7 @@
     M.on = false; M.phase = 'idle'; M.specOn = false;
     try { Z.end(); } catch (e) { }
     try { if (window.BSFR) BSFR.end(); } catch (eF) { }
+    try { if (window.BSEXT) BSEXT.end(); } catch (eX) { }
     try { if (window.BSAUF && BSAUF.on) BSAUF.end(); } catch (eA) { }
     try { L.showInvButton(false); M._invB = false; } catch (eI) { }
     try { B.clear(); } catch (e1) { }

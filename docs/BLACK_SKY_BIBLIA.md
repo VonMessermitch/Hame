@@ -60,7 +60,7 @@ Las dos capas interactúan: el ruido de un combate atrae engendros y terceros.
 ## 5. Arquitectura
 - Código del modo: `bs/src/*.js`; build: `bs/tools/build_bs.py` → `Aethrion_Black_Sky.html`
   (sobre la base de la versión XXI-only: `v51/tools/build_xxi.py`).
-- Módulos actuales: `bs_auth`, `bs_loot`, `bs_bots`, `bs_zep`, `bs_fractura`, `bs_map18`, `bs_aufer`, `bs_match` (en ese orden en `build_bs.py` y `build_unificado.py`).
+- Módulos actuales: `bs_auth`, `bs_loot`, `bs_bots`, `bs_zep`, `bs_fractura`, `bs_map18`, `bs_aufer`, `bs_extract`, `bs_match` (en ese orden en `build_bs.py` y `build_unificado.py`).
 - Módulos previstos (originales): `bs_match` (MatchManager + BattleRoyaleManager), `bs_zep` (ZeppelinDeployment),
   `bs_zone` (La Fractura), `bs_loot` (Loot + inventario), `bs_bots` (bots individuales),
   `bs_res` (Resurgence), `bs_pve` (engendros, bandas, dracos), `bs_boss` (mini bosses),
@@ -93,7 +93,8 @@ Las dos capas interactúan: el ruido de un combate atrae engendros y terceros.
 | 4 | hecha | Calidades común→reliquia; cofres por zona en tres rangos (común / buena / de oficial, lámpara de color, ribete violeta en los de oficial) con densidad por zona; casco y chaleco que absorben y se desgastan; venda (2,4 s) y botiquín (5 s) con tiempo de uso cancelable; ámbar lunar (puntos, brilla, atrae engendros); MOCHILA (I/Tab o botón) con armas, blindaje, curas, munición, ámbar y mapa de la Fractura. |
 | 5-6 | hecha (modo aparte) | **Black Auferstehung** (`bs_aufer.js`, `BSAUF`, misión `ba`): resurgimiento en fases I-III (placa en el suelo, 30 s base, estaciones de radio −8 s, mínimo 10 s, vuelta en paracaídas desde una nueva pasada del zepelín; «RESURGIMIENTO CLAUSURADO» desde la fase IV); engendros (orcos y trasgos corrompidos, rastreros con ballesta que salen de las alcantarillas, brutos con puerta-escudo) y dracos (ceniciento con aliento de ceniza, acorazado con carga, explorador que chilla y convoca); el ruido y el ámbar los atraen y atacan a jugador y bots por igual. |
 | Mapas | hecha | Mapa XXI (Varesk) o mapa 18 (Varnholt, `bs_map18.js`: 14 zonas con densidad, río/acequia/lago, interiores como puntos de botín) elegibles en Black Sky y en Black Auferstehung. |
-| 7-10 | pendiente | mini bosses, extracción, tranvía, caballos, eventos, interfaz diegética, rendimiento |
+| 7 | hecha | **Extracción custodiada** (`bs_extract.js`, `BSEXT`): desde la fase III se abren 2 camiones de extracción dentro del próximo círculo (muelle/puerto/ciudadela preferidos, ≥110 m entre sí), anunciados por megáfono y marcados en minimapa (EXT, en el borde si están lejos), mapa de la mochila y mapa del zepelín. Cada uno lo guarda un **mini boss** con escolta: en Black Sky el **Coraza** (1700 PV, blindaje 38 %, ráfagas de ametralladora) + 3 guardias de la Autoridad; en Auferstehung el **Bruto Mayor** (1600 PV, puerta-escudo, golpe de área) + orco y 2 rastreros. Atados a su sitio (correa), vuelven si se los aleja. Abatido el jefe, el anillo pasa a verde: 12 s dentro del anillo → «EXTRAÍDO / A SALVO» (+1500). Si la Fractura deja el camión afuera, se pierde. Botín de jefe: nivel de oficial, chaleco reliquia, casco superior, botiquines y ámbar. Alcantarillas y radios también en minimapa/mapas. |
+| 8-10 | pendiente | tranvía, caballos, eventos, interfaz diegética, rendimiento |
 
 Decisión de inicio (fase 2): se aterriza **sólo con sable de abordaje**; fusil, subfusil, pistola, escopeta y ametralladora ligera, munición y vendas están en cofres/cajas.
 Pruebas (headless): 16 bots y 30 bots, todos saltan y aterrizan fuera de colisiones, 14-29 bajas entre bots, partida termina con ganador en 340-630 s simulados; ~0.2-0.3 ms por cuadro (lógica nueva, media). Sin fugas tras 3 partidas (scene/obstB/enemigos/NPC/balas estables).

@@ -220,6 +220,11 @@ function prep(s){
 
 /* ------------------------------------------------------------------ BAY50: estados y animaciones */
 const BD={drawing:.6,fixing:1.0,unfixing:.5,returning:.65};
+/* v53: si el NPC no se anima (lejos, oculto o LOD 3) la bayoneta y la estocada avanzan igual por reloj real:
+   antes quedaban trabadas en 'drawing'/'fixing' o con s.th vivo y el NPC no volvía a atacar nunca */
+function catchUp(s){if(!s)return;const now=performance.now();if(!s.lastSt){s.lastSt=now;return}let dt=(now-s.lastSt)/1000;if(dt<.3)return;s.lastSt=now;dt=min(dt,6);
+ if(s.th){s.th.t+=dt;if(s.th.t>=TH.dur)s.th=null}
+ const b=s.bay;if(!b)return;let k=0;while(dt>0&&k++<6&&b.st!=='sheathed'&&b.st!=='fixed'){const r=max(.001,(b.dur||0)-b.t+.001),d=min(dt,r);bayStep(s,d);dt-=d}bW=0;bTy=0}
 function bayTo(s,st,cb){const b=s.bay;b.st=st;b.t=0;b.dur=BD[st]||0;b.ph=0;if(cb!==undefined)b.cb=cb}
 function bmParent(s,p,x,y,z){const bm=s.bm;if(bm.parent!==p){if(bm.parent)bm.parent.remove(bm);p.add(bm)}bm.position.set(x,y,z);bm.rotation.set(0,0,0);bm.scale.setScalar(p===s.gun?1/GS:1)}
 let bW=0,bTy=0,bK=0;   /* peso de la mano izquierda, tipo de objetivo (1 vaina, 2 transporte, 3 boca) y parámetro */
@@ -336,7 +341,7 @@ const out={};
 const hs={lpx:0,lpy:0,lpz:0,car:0};
 function lodOf(s){const g=s.g,c=typeof cam!=='undefined'?cam.position:null;if(!c)return 0;const dx=g.position.x-c.x,dz=g.position.z-c.z,d2=dx*dx+dz*dz;return d2<CFG.nearD*CFG.nearD?0:d2<CFG.midD*CFG.midD?1:d2<CFG.farD*CFG.farD?2:3}
 
-function solve(s,dt,ctx){
+function solve(s,dt,ctx){s.lastSt=performance.now();
  const u=s.u,g=s.g,vr=s.vr,sc=g.scale.x||1,PX=g.position.x,PZ=g.position.z;s.clock+=dt;
  /* ---- medir el movimiento real (de ahí sale la cadencia: nada de patinar) */
  let tele=false;
@@ -496,13 +501,13 @@ const BAY50={
  v:1,faction,
  isRifleman:function(e){return isRifleman(e)},
  mark:function(e,on){if(e)e.rif50=on===undefined?true:!!on;const s=getS(e,false);if(s&&s.prepared&&on===false)BAY50._strip(s)},
- state:function(e){const s=getS(e,false);return s&&s.bay?s.bay.st:'sheathed'},
- fix:function(e,cb){const s=ensure(e);if(!s||!s.bm||!s.bay){if(cb)try{cb(e)}catch(er){}return false}
+ state:function(e){const s=getS(e,false);catchUp(s);return s&&s.bay?s.bay.st:'sheathed'},
+ fix:function(e,cb){const s=ensure(e);catchUp(s);if(!s||!s.bm||!s.bay){if(cb)try{cb(e)}catch(er){}return false}
   const b=s.bay;if(b.st==='fixed'){if(cb)try{cb(e)}catch(er){}return true}
   if(b.st==='sheathed'){bayTo(s,'drawing',cb||null)}
   else if(b.st==='returning'||b.st==='unfixing'){b.cb=cb||null;b.after='fix'}
   else if(cb)b.cb=cb;return true},
- unfix:function(e,cb){const s=ensure(e);if(!s||!s.bm||!s.bay){if(cb)try{cb(e)}catch(er){}return false}
+ unfix:function(e,cb){const s=ensure(e);catchUp(s);if(!s||!s.bm||!s.bay){if(cb)try{cb(e)}catch(er){}return false}
   const b=s.bay;if(b.st==='sheathed'){if(cb)try{cb(e)}catch(er){}return true}
   s.th=null;
   if(b.st==='fixed'){bayTo(s,'unfixing',cb||null)}
@@ -511,7 +516,8 @@ const BAY50={
   else if(b.st==='fixing'||b.st==='drawing'){bmParent(s,s.u.mL,0,-.08,0);bayTo(s,'returning',cb||null);b.ph=1;bK=1}
   else{b.after=null;if(cb)b.cb=cb}return true},
  /* estocada con recuperación: true si conectó (el daño lo aplica FUSILEROS) */
- thrust:function(e,target){const s=ensure(e);if(!s||!s.bay||s.bay.st!=='fixed'||s.th||s.rl)return false;
+ /* v53: también sin calar (culatazo) o sin vaina BAY50 (fusil con hoja fija u otra arma larga); no a mitad de calar/envainar */
+ thrust:function(e,target){const s=ensure(e);catchUp(s);if(!s||s.th||s.rl||!s.gun)return false;if(s.bay&&s.bm&&s.bay.st!=='fixed'&&s.bay.st!=='sheathed')return false;
   const tp=target&&(target.g?target.g.position:target.position||target);let hit=false;
   if(tp){const p=s.g.position,dx=tp.x-p.x,dz=tp.z-p.z,d=hyp(dx,dz);hit=d<=3.3;s.thF=atan2(dx,dz);s.thFace=d<6.5;}
   s.th={t:0};s.mode='charge';s.pend='charge';s.pendT=0;s.thAt=s.clock;
