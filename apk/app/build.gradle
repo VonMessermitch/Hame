@@ -7,10 +7,22 @@ android {
         applicationId 'ar.aethrion.juego'
         minSdk 24
         targetSdk 34
-        versionCode 1
+        // número de ejecución de GitHub Actions: cada APK nueva tiene versionCode mayor y se instala encima de la anterior
+        versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
         versionName '1.0'
     }
+    // firma fija (clave de depuración del repo, NO secreta): antes cada ejecución de CI firmaba con una clave nueva
+    // y Android no dejaba instalar la APK nueva encima de la anterior
+    signingConfigs {
+        debug {
+            storeFile rootProject.file('aethrion_debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
     buildTypes {
+        debug { signingConfig signingConfigs.debug }
         release { minifyEnabled false }
     }
     compileOptions {

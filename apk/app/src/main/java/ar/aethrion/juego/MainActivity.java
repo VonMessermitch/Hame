@@ -1,6 +1,8 @@
 package ar.aethrion.juego;
 
 import android.app.Activity;
+import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
@@ -38,7 +40,9 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
-        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        /* Todo sale del APK: sin caché HTTP. Con LOAD_DEFAULT, tras instalar una versión nueva el WebView podía servir
+           un HTML viejo que apunta a js/<nombre>-<hash viejo>.js, archivos que ya no existen: el juego no arrancaba. */
+        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         web.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         web.setBackgroundColor(0xff000000);
 
@@ -48,8 +52,24 @@ public class MainActivity extends Activity {
                 return loader.shouldInterceptRequest(r.getUrl());
             }
         });
+        limpiarSiActualizo();
         web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
         inmersivo();
+    }
+
+    /** Tras instalar una versión nueva: vacía la caché del WebView (el guardado en localStorage se conserva). */
+    private void limpiarSiActualizo() {
+        try {
+            PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+            String v = pi.lastUpdateTime + ":" + pi.versionCode;
+            SharedPreferences sp = getSharedPreferences("aethrion", MODE_PRIVATE);
+            if (!v.equals(sp.getString("ver", ""))) {
+                web.clearCache(true);
+                sp.edit().putString("ver", v).apply();
+            }
+        } catch (Exception e) {
+            web.clearCache(true);
+        }
     }
 
     private void inmersivo() {

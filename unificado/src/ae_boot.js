@@ -20,6 +20,20 @@
   window.AE_HOLD = true;
   var AE = window.AE = { mid: mid, mis: mis, cfg: cfg, auto: Q.get('auto') === '1', pct: 0, stage: '', ready: false, started: false, done: false, err: null, t0: performance.now(), log: [] };
   function L(s) { AE.log.push(((performance.now() - AE.t0) / 1000).toFixed(2) + ' ' + s); }
+  /* aviso de errores en pantalla (sobre todo para el APK, donde no hay consola): toque para cerrar; máximo 4 */
+  (function () {
+    var box = null, n = 0, vistos = {};
+    function show(msg) {
+      try {
+        if (n >= 4 || vistos[msg]) return; vistos[msg] = 1; n++; AE.errs = (AE.errs || []).concat(msg);
+        if (!document.body) return;
+        if (!box) { box = document.createElement('div'); box.id = 'aeErr'; box.style.cssText = 'position:fixed;left:6px;bottom:6px;max-width:70vw;z-index:2147483646;background:rgba(60,8,8,.88);color:#ffd9c8;font:11px/1.35 monospace;padding:6px 8px;border:1px solid #c44;border-radius:4px;white-space:pre-wrap;word-break:break-word;pointer-events:auto'; box.onclick = function () { box.remove(); box = null; }; document.body.appendChild(box); }
+        box.textContent += (box.textContent ? '\n' : '⚠ Error (tocá para cerrar; mandá captura):\n') + msg.slice(0, 220);
+      } catch (e) { }
+    }
+    window.addEventListener('error', function (ev) { if (!ev || ev.target && ev.target !== window) return; var f = (ev.filename || '').split('/').pop(); show((ev.message || 'error') + (f ? ' @ ' + f + ':' + ev.lineno : '')); });
+    window.addEventListener('unhandledrejection', function (ev) { var r = ev && ev.reason; var m = r && (r.message || String(r)) || ''; if (/fetch|Failed to fetch|NetworkError|11434|api\/glb/i.test(m)) return; show('promesa: ' + m); });
+  })();
   try { AE_SAVE.pull(); AE_SAVE.apply(); } catch (e) { } /* pull: conserva lo cambiado dentro del juego; apply: opciones globales -> claves del motor */
   try { AE_SAVE.last(mid); } catch (e) { }
 

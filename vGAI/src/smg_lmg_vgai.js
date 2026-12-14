@@ -886,6 +886,9 @@
       window.smgMech32 = function (R, rl, w) {
         var res = _sm.apply(this, arguments);
         if (!R || !R.vgSmgLmgId || !R.vgLoaded) return res;
+        /* el estado del cargador procedural (fuera/oculto durante la recarga) se lee ANTES de ocultar el modelo procedural:
+           antes se leía después y el cargador del GLB quedaba siempre oculto (Suomi sin tambor, Sten sin cargador) */
+        var magOut = !!(rl >= 0 && R.mag && !R.mag.visible);   /* fuera de la recarga smgMech32 no toca mag.visible */
         hideProceduralSmgLmg(R);
 
         var id = R.vgSmgLmgId;
@@ -911,7 +914,7 @@
         if (R.vgMag) {
           var magDy = (R.mag && R.b && R.b.mag) ? (R.mag.position.y - R.b.mag.y) : 0;
           var magDz = (R.mag && R.b && R.b.mag) ? (R.mag.position.z - R.b.mag.z) : 0;
-          var hideMag = !!(R.mag && !R.mag.visible);
+          var hideMag = magOut;
 
           if (id === 'suomi') {
             R.vgMag.position.set(0, magDy, magDz);

@@ -125,7 +125,7 @@ function isRifleman(e){
  if(e.wpn&&e.wpn!=='r'&&e.wpn!=='rifle')return false;
  if(e.type&&e.type!=='sol')return false;
  const gp=s&&s.gun?s.gun:findGun(u);return !!gp}
-function findGun(u){for(const h of[u.mR,u.mL]){for(let i=0;i<h.children.length;i++){const c=h.children[i];if(gunKind(c))return c}}return null}
+function findGun(u){for(const h of[u.mR,u.mL]){for(let i=0;i<h.children.length;i++){const c=h.children[i];if(c.visible!==false&&gunKind(c))return c}}return null}
 
 /* ------------------------------------------------------------------ estado por soldado */
 function hashId(x){x=(x*2654435761)>>>0;x^=x>>>15;x=Math.imul(x,2246822519)>>>0;x^=x>>>13;return(x>>>0)/4294967296}
@@ -205,7 +205,7 @@ function prep(s){
  const gun=findGun(u);if(!gun){s.gun=null;return false}
  s.gun=gun;s.gk=gunKind(gun);gun.userData.g50=s.gk;
  s.rif=isRifleman(e);
- if(s.rif){ /* quitar bayoneta fija del fusil NPC: solo FUSILERO ESTÁNDAR usa el sistema */
+ if(s.rif&&!s.sg){ /* quitar bayoneta fija del fusil NPC: solo FUSILERO ESTÁNDAR usa el sistema */
   if(s.gk==='mk8'&&gun.userData.bay)gun.userData.bay.visible=false;
   else if(gun.isMesh&&(s.gk==='gun'||s.gk==='carb')&&gun.geometry===WGC[s.gk==='gun'?'rifle':'carb'])gun.geometry=gunNoBayGeo(s.gk==='gun'?'rifle':'carb');
   s.fac=faction(e);
@@ -543,21 +543,35 @@ function startReload(s,dur){if(s.rl||!s.prepared&&!prep(s))return;if(!s.gun)retu
  if(!s.clip){const m=new T.Mesh(clipGeo(),VCM);m.position.set(0,-.05,.02);m.rotation.set(.3,0,0);m.visible=false;s.u.mR.add(m);s.clip=m}}
 
 /* ------------------------------------------------------------------ enganches en el juego */
+/* pose cacheada: en los cuadros que el LOD salta, el animador original ya pisó el rig; se reaplica la última pose resuelta
+   para que no parpadee entre dos poses (brazo «roto», mano lejos del arma). arms=0: solo piernas/tronco (legsOnly). */
+const PJ=['l1','l2','k1','k2','b','ch','hd'],PA=['aR','aL','eR','eL'];
+function savePose(s,arms){const u=s.u,n=(PJ.length+(arms?PA.length:0))*3+6;let a=s.lp;if(!a||a.length!==n)a=s.lp=new Float32Array(n);let i=0;
+ for(const k of PJ){const r=u[k].rotation;a[i++]=r.x;a[i++]=r.y;a[i++]=r.z}
+ if(arms)for(const k of PA){const r=u[k].rotation;a[i++]=r.x;a[i++]=r.y;a[i++]=r.z}
+ a[i++]=u.b.position.y;a[i++]=u.b.position.z;a[i++]=u.l1.position.y;a[i++]=u.l1.position.z;a[i++]=u.l2.position.y;a[i++]=u.l2.position.z;s.lpA=arms?1:0}
+function restorePose(s){const a=s.lp;if(!a)return;const u=s.u;let i=0;
+ for(const k of PJ){u[k].rotation.set(a[i],a[i+1],a[i+2]);i+=3}
+ if(s.lpA)for(const k of PA){u[k].rotation.set(a[i],a[i+1],a[i+2]);i+=3}
+ u.b.position.y=a[i++];u.b.position.z=a[i++];u.l1.position.y=a[i++];u.l1.position.z=a[i++];u.l2.position.y=a[i++];u.l2.position.z=a[i++]}
 const GAIT_ACTS={idle:1,walk:1,run:1,aim:1,crouch:1,crouchaim:1};
 function drive(e,u,dt,ctx){
  const t0=performance.now();
  let s=u.l50;if(!s)s=u.l50=mkS(e,u);if(s.e!==e)s.e=e;
  if(s.bad){return false}
+ /* cambio de arma (bots de Black Sky: hold() oculta la anterior y deja otra visible): el solver agarraba el arma oculta */
+ if(s.gun&&(s.gun.visible===false||(s.gun.parent!==u.mR&&s.gun.parent!==u.mL))){if(s.gun.visible===false&&s.gun.parent!==u.mR)u.mR.add(s.gun);s.gun=null;s.prepared=false;s.pf=0}
+ if(!s.gun&&s.pf&&((s.fc|0)&15)===0&&findGun(u)){s.prepared=false;s.pf=0}
  if(!s.prepared&&!s.pf){s.pf=1;prep(s)}
  /* LOD + escalonado */
  const lod=lodOf(s);s.lod=lod;if(lod===3){s.gap=9;return false}
  s.acc+=dt;const every=lod===0?1:lod===1?2:4;
- s.fc=(s.fc|0)+1;if(every>1&&((s.fc+s.id)%every)!==0&&s.own){return true}
+ s.fc=(s.fc|0)+1;if(every>1&&((s.fc+s.id)%every)!==0&&s.own){restorePose(s);return true}
  const ddt=s.acc;s.acc=0;if(ddt<=0)return true;
  if(s.gap>.35||!s.own){s.own=true;s.tk=0;s.cap=null;if(s.gap>.35)s.init=false}s.gap=0;
  try{
   ctx.crouch=ctx.crouch||false;
-  solve(s,min(ddt,.1),ctx);ST.drv++;
+  solve(s,min(ddt,.1),ctx);ST.drv++;savePose(s,!!s.gun);
   if(s.th&&s.thFace&&s.th.t<.3){const g=s.g,da=((s.thF-g.rotation.y+PI*3)%(2*PI))-PI;g.rotation.y+=da*min(1,ddt*12)}
  }catch(er){ST.errs++;ST.err=String(er&&er.stack||er).slice(0,300);s.bad=(s.errN=(s.errN||0)+1)>4}
  ST.ms+=performance.now()-t0;ST.calls++;return true}
@@ -595,9 +609,9 @@ npcAnim11=function(n,dt){
 function legsOnly(n,u,dt,ctx){
  let s=u.l50;if(!s)s=u.l50=mkS(n,u);s.e=n;if(s.bad)return;
  const lod=lodOf(s);if(lod===3)return;
- const every=lod===0?1:lod===1?2:4;s.acc+=dt;s.fc=(s.fc|0)+1;if(every>1&&((s.fc+s.id)%every)!==0&&s.own)return;const ddt=s.acc;s.acc=0;
+ const every=lod===0?1:lod===1?2:4;s.acc+=dt;s.fc=(s.fc|0)+1;if(every>1&&((s.fc+s.id)%every)!==0&&s.own){restorePose(s);return}const ddt=s.acc;s.acc=0;
  if(s.gap>.35||!s.own){s.own=true;s.tk=0;s.cap=null}s.gap=0;
- try{solveLegs(s,min(ddt,.1),ctx)}catch(er){ST.errs++;ST.err=String(er&&er.stack||er).slice(0,300);s.bad=(s.errN=(s.errN||0)+1)>4}}
+ try{solveLegs(s,min(ddt,.1),ctx);savePose(s,0)}catch(er){ST.errs++;ST.err=String(er&&er.stack||er).slice(0,300);s.bad=(s.errN=(s.errN||0)+1)>4}}
 function solveLegs(s,dt,ctx){
  /* igual que solve() pero sin tocar brazos/arma: se reutiliza con un gun nulo */
  const g0=s.gun;s.gun=null;try{solve(s,dt,ctx)}finally{s.gun=g0}}

@@ -21,6 +21,9 @@ Pantalla completa, horizontal, pantalla siempre encendida. El botón Atrás cier
 
 ## Notas
 - Es un APK *debug* (firmado con la clave de depuración): sirve para probar e instalar a mano, no para Play Store.
+- La firma es **fija** (`apk/aethrion_debug.keystore`, clave de depuración sin valor secreto) y el `versionCode` es el número de ejecución de GitHub Actions: cada APK nueva se instala encima de la anterior sin perder el guardado. Las APK anteriores a este cambio tenían otra firma: hay que desinstalarlas una vez.
+- Al abrir una versión nueva el WebView vacía su caché (`LOAD_NO_CACHE` + `clearCache`): antes podía servir HTML viejo que apuntaba a scripts que ya no existían.
+- Si algo falla dentro del juego aparece un recuadro rojo abajo a la izquierda con el error: mandá una captura.
 - El editor de mapas es solo de PC: no está en ningún modo del APK.
 - Para probar lo mismo en el navegador sin compilar: `python3 unificado/tools/build_unificado.py && python3 -m http.server 8765 --directory unificado/dist` y abrir `http://127.0.0.1:8765/`.
 - No se compiló el APK en el entorno de desarrollo (no hay SDK de Android): lo compila el workflow de GitHub.
