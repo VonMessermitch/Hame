@@ -40,3 +40,11 @@ Fuentes sin modificar en `assets/models/weapons/fuente/`: `veyrn_sturm_v22k_subf
 | `stielhandgranate_-_german_grenade.glb` | [Stielhandgranate - German Grenade](https://sketchfab.com/3d-models/stielhandgranate-german-grenade-c49ce26939d64641afac1175a8d62338) | Janovich | CC-BY-4.0 |
 | `suomi_kp-31.glb` | [Suomi KP-31](https://sketchfab.com/3d-models/suomi-kp-31-7e5a00199276485b96b4749f68a0a9a0) | soidev | CC-BY-4.0 |
 | `type_14_nambu_pistol.glb` | [Type 14 Nambu Pistol](https://sketchfab.com/3d-models/type-14-nambu-pistol-0388cd97cae54d9eb5ec3a10ad37e8cd) | slogan2380 | SKETCHFAB Standard |
+
+## Cascos de la Gran Guerra (`assets/models/helmets/`)
+
+| Archivo | Modelo | Autor | Licencia |
+|---|---|---|---|
+| `great_war_helmets.glb` | [Great War helmets](https://sketchfab.com/3d-models/great-war-helmets-bbb1f1743a144b9791ba8622485f59f1) (Brodie, Adrian, Stahlhelm) | Volmet | CC-BY-4.0 |
+
+Se usa a través de `recursos/cascos/cascos_gw.js`: las mallas se reorientan, se ajustan a la cabeza del motor y se pintan por vértice con la paleta de cada facción (la textura original, de un solo color, no se usa).
