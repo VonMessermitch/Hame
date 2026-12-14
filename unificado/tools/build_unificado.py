@@ -50,6 +50,7 @@ FIORDO = ["v53/src/x_fiordo_v53.js", "v54/src/x_fiordo_v54.js"]
 # [cascos_gw] cascos de la Gran Guerra (GLB de Volmet, CC-BY-4.0) para Eisenmark, Veyrn, Volskaya M22, Zheng-Hua y Nilo; va al final de cada modo (envuelve mkSoldier, veyrn32, dressV38…)
 POSTERS = ["recursos/posters/posters_data.js", "recursos/posters/posters.js"]   # carteles: mapa 21 (visten la mitad de los «¡Alistaos!») y Varnholt (nivel 18)
 BALAS = ["recursos/ia/balas_muros.js"]   # balas y línea de tiro que no atraviesan muros (todos los modos)
+MRAE = ["recursos/mrae/mrae_runtime.js"]   # MRAE Runtime: inspector/corrector de esqueletos y animación (todos los modos, va al final)
 CASCOS = ["recursos/cascos/cascos_gw.js", "recursos/cascos/cascos_juego.js"]
 # [muralla_ia] IA de murallas (escaleras + adarve + parapetos) del nivel 18 (Varnholt/Falkenbrück): solo campaña; se activa solo con level===18 y si existe VARN18
 MURALLA = ["recursos/ia/muralla_ia.js"]
@@ -199,7 +200,7 @@ def build_mode(mid, spec, base, ae_scripts, stats):
     tail = base[pos:]
     # el </body> final cierra el documento: los módulos del modo van antes
     out = []; nblk = sum(1 for x in head if x[0] == "s" and not any(d in x[1] for d in ['data-vgai-module="%s"' % dm for dm in spec["drop_vgai"]]))
-    nblk += len(spec["voices"]) + len(v50_for(mid)) + len(spec["extra"]) + len(SABLE_CAB) + len(BRAZOS_FP) + len(CASCOS) + len(BALAS) + (2 if spec.get("nagant", True) else 0)   # [brazos_fp_glb]
+    nblk += len(spec["voices"]) + len(v50_for(mid)) + len(spec["extra"]) + len(SABLE_CAB) + len(BRAZOS_FP) + len(CASCOS) + len(BALAS) + len(MRAE) + (2 if spec.get("nagant", True) else 0)   # [brazos_fp_glb]
     k = 0; module_list = []
     def emit(code, hint, kind):
         nonlocal k
@@ -244,6 +245,7 @@ def build_mode(mid, spec, base, ae_scripts, stats):
     for rel in BRAZOS_FP: addmod(rel)   # [brazos_fp_glb]
     for rel in CASCOS: addmod(rel)   # [cascos_gw]
     for rel in BALAS: addmod(rel)   # [balas_muros]
+    for rel in MRAE: addmod(rel)   # [mrae_runtime]
     html = "".join(out) + tail
     i = html.rfind("</body>")
     if i < 0: raise SystemExit("sin </body> en la base")

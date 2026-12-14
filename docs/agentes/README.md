@@ -32,3 +32,5 @@ también el archivo correspondiente de acá.
 - **Máximo 5 en paralelo**, cada uno con archivos propios y una SPEC común con
   coordenadas, nombres exactos de funciones y reglas.
 - **Los agentes no hacen commit.** Integra, prueba y hace commit el coordinador.
+
+- [`aethrion-mrae.md`](aethrion-mrae.md) · **MRAE** · Rigging, esqueletos y animación (agente permanente; runtime en `recursos/mrae/`, guía en `docs/MRAE.md`).

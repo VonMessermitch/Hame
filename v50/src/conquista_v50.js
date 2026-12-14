@@ -316,7 +316,7 @@
     cvRelease(b); b.sup = 0; b.fleeT = 0; b.retT = 0; b.retGi = undefined; if (b.br) { b.br.fear = 0; b.br.mor = 1; b.br.shock = 0; } ammoInit(b); b.gn = { officer: 1, assault: 2, rifle: 1, mg: 0 }[b.kind] | 0; b.grCd = 15 + rnd() * 20; b.grp = b.id & 1;
     if (b.form === 'E') { e.flash = 0; e.stun = 0; e.alert = 99; e.lastBy = null; e.vx = e.vz = 0; e.aim = 0; if (enemies.indexOf(e) < 0) enemies.push(e); } else { e.act = 'idle'; e.vx = e.vz = 0; }
     b.yaw = b.team ? Math.PI : 0; g.rotation.y = b.yaw;
-    b.gi = b.sq.goal >= 0 ? S.M.marks[b.sq.goal + 1] : ci;
+    b.gi = b.sq.goal >= 0 ? S.M.marks[b.sq.goal + 1] : ci; b.ri = undefined; b.rOff = 0; b.rStk = 0; b.holdX = undefined;
     S.allyDirty = 1;
   }
   function deployInitial() {
@@ -654,6 +654,7 @@
       if (sc > bs) { bs = sc; best = f.i; }
     }
     if (best !== sq.goal) { sq.goal = best; for (const m of sq.m) { m.arrived = false; m.gi = S.M.marks[best + 1]; } }
+    if (S.pg && (sq.planG !== sq.goal || !sq.ruta && S.t - (sq.rT || -99) > 20 || S.t - (sq.rT || 0) > 75)) { sq.planG = sq.goal; sq.pend = 1; }
     sq.gT = 12 + rnd() * 9;
   }
   function think(b, dt) {
@@ -777,7 +778,8 @@
       // se queda disparando; a veces un paso lateral
       b.strT -= dt; if (b.strT <= 0) { b.strT = 1.2 + rnd() * 2.2; b.strD = rnd() < .5 ? -1 : 1; b.stp = rnd() < .55 ? 1 : 0; }
       const q = b.tgt === 'P' ? P.g.position : b.tgt.g.position;
-      if (b.stp) { const dx = q.x - p.x, dz = q.z - p.z, d = hyp(dx, dz) || 1; tx = p.x - dz / d * b.strD * 3; tz = p.z + dx / d * b.strD * 3; moving = true; stepTo(b, tx, tz, 1.8, dt); }
+      const pbd = S.pg && pelBound(b, dt, sp); if (pbd) { moving = true; b.push = 0; }
+      if (b.stp && !pbd) { const dx = q.x - p.x, dz = q.z - p.z, d = hyp(dx, dz) || 1; tx = p.x - dz / d * b.strD * 3; tz = p.z + dx / d * b.strD * 3; moving = true; stepTo(b, tx, tz, 1.8, dt); }
       // empuje si pasa mucho tiempo sin acercar
       b.push += dt; if (b.push > 6 && b.td > 18) { stepTo(b, q.x, q.z, sp * .6, dt); moving = true; }
       if (!moving) { b.vx = b.vz = 0; }
@@ -786,10 +788,12 @@
       b.push = 0;
       const f = S.flags[b.sq.goal >= 0 ? b.sq.goal : 0];
       b.wT -= dt;
-      if (b.wT <= 0 || (hyp(p.x - b.wx, p.z - b.wz) < 1.2 && b.wT < 3)) { const a = rnd() * 6.283, r = 3 + rnd() * 7; b.wx = f.x + Math.cos(a) * r; b.wz = f.z + Math.sin(a) * r; b.wT = 3 + rnd() * 5; }
+      if (b.wT <= 0 || (hyp(p.x - b.wx, p.z - b.wz) < 1.2 && b.wT < 3)) { const ap = b.holdX !== undefined && b.sq.man === 'apoyo', a = rnd() * 6.283, r = ap ? 1 + rnd() * 3 : 3 + rnd() * 7; b.wx = (ap ? b.holdX : f.x) + Math.cos(a) * r; b.wz = (ap ? b.holdZ : f.z) + Math.sin(a) * r; b.wT = ap ? 5 + rnd() * 6 : 3 + rnd() * 5; }
       const d = hyp(b.wx - p.x, b.wz - p.z);
       if (d > 1.2) { stepTo(b, b.wx, b.wz, sp * .55, dt); moving = true; b.face = Math.atan2(b.wx - p.x, b.wz - p.z); } else { b.vx = b.vz = 0; }
       if (b.tgt) { const q = b.tgt === 'P' ? P.g.position : b.tgt.g.position; b.face = Math.atan2(q.x - p.x, q.z - p.z); }
+    } else if (b.mode === 'move' && S.pg && (b.pm = pelMove(b, dt, sp)) > 0) {
+      b.push = 0; moving = b.pm === 2; if (!moving) { b.vx = b.vz = 0; }
     } else {
       b.push = 0;
       // seguir el carril hacia la bandera del escuadrón
@@ -843,6 +847,161 @@
     const n = S.M.chain[k]; p.x = S.X + n[0] + (rnd() - .5) * 4; p.z = n[1] + (rnd() - .5) * 4; if (fw) { b.pn = b.tn; b.ci = b.tn; } return true;
   }
 
+  /* ------------------------------------------------------------------ PELOTONES (v54): maniobra de escuadra por todo el mapa
+     Antes todos los bots seguían el mismo carril 1D (chain) y el frente era una línea. Ahora cada escuadra recibe una maniobra
+     (frente · flanco izq/der · apoyo de fuego) con ruta propia por una rejilla A* de 3 m (corredor de 75 m alrededor del carril),
+     avanza en formación, hace fuego y maniobra por mitades al entrar en contacto y, si algo falla, vuelve al carril. */
+  const PC = 3, PCOR = 75;
+  function pelGrid() {
+    const M = S.M, bd = M.bounds, x0 = bd[0], x1 = bd[1], z0 = bd[2], z1 = bd[3], W = Math.ceil((x1 - x0) / PC), H = Math.ceil((z1 - z0) / PC);
+    const wk = new Uint8Array(W * H), dch = new Uint8Array(W * H).fill(255), fl = new Float32Array(W * H), ch = M.chain;
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const lx = x0 + (i + .5) * PC, lz = z0 + (j + .5) * PC; let dm = 1e9;
+      for (let k = 0; k < ch.length - 1; k++) { const a = ch[k], b = ch[k + 1], sx = b[0] - a[0], sz = b[1] - a[1], L2 = sx * sx + sz * sz || 1, t = cl(((lx - a[0]) * sx + (lz - a[1]) * sz) / L2, 0, 1), d = hyp(lx - a[0] - sx * t, lz - a[1] - sz * t); if (d < dm) dm = d; }
+      const c = i + j * W; dch[c] = Math.min(255, dm | 0); if (dm > PCOR) continue;
+      fl[c] = lvFloor(lx, lz);
+      if (boxH(S.X + lx, lz, .55) > .75) continue;
+      wk[c] = 1;
+    }
+    for (const o of (typeof obst !== 'undefined' ? obst : [])) { if (!o || !(o.r > .3)) continue; const lx = o.x - S.X; if (lx < x0 - 5 || lx > x1 + 5 || o.z < z0 - 5 || o.z > z1 + 5) continue; const rr = o.r + .6, i0 = Math.max(0, Math.floor((lx - rr - x0) / PC)), i1 = Math.min(W - 1, Math.floor((lx + rr - x0) / PC)), j0 = Math.max(0, Math.floor((o.z - rr - z0) / PC)), j1 = Math.min(H - 1, Math.floor((o.z + rr - z0) / PC)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const cx = x0 + (i + .5) * PC, cz = z0 + (j + .5) * PC; if (hyp(cx - lx, cz - o.z) < rr + PC * .5) wk[i + j * W] = 0; } }
+    /* pendiente: celdas con saltos de >1,5 m respecto de un vecino quedan fuera (barrancos, terraplenes, orillas) */
+    for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const c = i + j * W; if (!wk[c]) continue; const h = fl[c]; if (Math.abs(fl[c + 1] - h) > 1.5 || Math.abs(fl[c - 1] - h) > 1.5 || Math.abs(fl[c + W] - h) > 1.5 || Math.abs(fl[c - W] - h) > 1.5) wk[c] = 2; }
+    for (let c = 0; c < wk.length; c++) if (wk[c] === 2) wk[c] = 0;
+    S.pg = { x0, z0, W, H, wk, dch };
+    S.st.pel = { rutas: 0, fallos: 0, flanco: 0, apoyo: 0, frente: 0, carril: 0, bound: 0, ms: 0 };
+  }
+  function pelCell(x, z) { const g = S.pg, i = Math.floor((x - S.X - g.x0) / PC), j = Math.floor((z - g.z0) / PC); return i < 0 || j < 0 || i >= g.W || j >= g.H ? -1 : i + j * g.W; }
+  function pelFree(c) { return c >= 0 && S.pg.wk[c] === 1; }
+  function pelNear(x, z, r) {   // celda caminable más cercana a (x,z) dentro de r m
+    const g = S.pg, c0 = pelCell(x, z); if (pelFree(c0)) return c0; if (c0 < 0) return -1;
+    const ci = c0 % g.W, cj = (c0 / g.W) | 0, R = Math.ceil(r / PC);
+    for (let k = 1; k <= R; k++) for (let dj = -k; dj <= k; dj++) for (let di = -k; di <= k; di++) { if (Math.max(Math.abs(di), Math.abs(dj)) !== k) continue; const i = ci + di, j = cj + dj; if (i < 0 || j < 0 || i >= g.W || j >= g.H) continue; const c = i + j * g.W; if (g.wk[c] === 1) return c; }
+    return -1;
+  }
+  function pelXZ(c) { const g = S.pg; return [S.X + g.x0 + (c % g.W + .5) * PC, g.z0 + (((c / g.W) | 0) + .5) * PC]; }
+  function pelLine(ax, az, bx, bz) { const L = hyp(bx - ax, bz - az), n = Math.max(1, Math.ceil(L / 1.2)); for (let k = 1; k < n; k++) { const t = k / n; if (!pelFree(pelCell(ax + (bx - ax) * t, az + (bz - az) * t))) return false; } return true; }
+  /* A* 8-vecinos; lanePen > 0 encarece las celdas a <14 m del carril (los flancos rodean de verdad) */
+  function pelAstar(sx, sz, tx, tz, lanePen) {
+    const g = S.pg, a = pelNear(sx, sz, 9), b = pelNear(tx, tz, 12); if (a < 0 || b < 0) return null;
+    const N = g.W * g.H; if (!S.pgG || S.pgG.length !== N) { S.pgG = new Float32Array(N); S.pgP = new Int32Array(N); S.pgV = new Uint32Array(N); S.pgStamp = 0; }
+    const G = S.pgG, Pr = S.pgP, V = S.pgV, st = ++S.pgStamp, bi = b % g.W, bj = (b / g.W) | 0;
+    if (!S.pgH || S.pgH.length < N) { S.pgH = new Int32Array(N); S.pgF = new Float32Array(N); }
+    const heap = S.pgH, hf = S.pgF; let hn = 0;
+    const push = (c, f) => { let i = hn++; while (i > 0) { const p = (i - 1) >> 1; if (hf[p] <= f) break; heap[i] = heap[p]; hf[i] = hf[p]; i = p; } heap[i] = c; hf[i] = f; };
+    const pop = () => { const top = heap[0], lc = heap[--hn], lf = hf[hn]; let i = 0; for (; ;) { const l = 2 * i + 1; if (l >= hn) break; const r = l + 1, m = r < hn && hf[r] < hf[l] ? r : l; if (hf[m] >= lf) break; heap[i] = heap[m]; hf[i] = hf[m]; i = m; } heap[i] = lc; hf[i] = lf; return top; };
+    const h = c => { const di = Math.abs(c % g.W - bi), dj = Math.abs(((c / g.W) | 0) - bj); return (Math.max(di, dj) + .414 * Math.min(di, dj)) * PC; };
+    V[a] = st; G[a] = 0; Pr[a] = -1; push(a, h(a));
+    let it = 0, found = false;
+    while (hn > 0 && it++ < 14000) {
+      const c = pop(); if (c === b) { found = true; break; }
+      const ci = c % g.W, cj = (c / g.W) | 0, gc = G[c];
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        if (!di && !dj) continue; const i = ci + di, j = cj + dj; if (i < 0 || j < 0 || i >= g.W || j >= g.H) continue;
+        const n = i + j * g.W; if (g.wk[n] !== 1) continue;
+        if (di && dj && (g.wk[ci + di + cj * g.W] !== 1 || g.wk[ci + (cj + dj) * g.W] !== 1)) continue;   // sin cortar esquinas
+        let cost = (di && dj ? 1.414 : 1) * PC; if (lanePen > 0 && g.dch[n] < 14) cost *= 1 + lanePen;
+        const ng = gc + cost; if (V[n] === st && ng >= G[n]) continue;
+        V[n] = st; G[n] = ng; Pr[n] = c; push(n, ng + h(n));
+      }
+    }
+    if (!found) return null;
+    const cells = []; for (let c = b; c >= 0; c = Pr[c]) cells.push(c); cells.reverse();
+    /* tirado de cuerda + densificado a ≤12 m (puntos de formación) */
+    const pts = cells.map(pelXZ), out = [pts[0]]; let k = 0;
+    while (k < pts.length - 1) { let m = pts.length - 1; while (m > k + 1 && !pelLine(pts[k][0], pts[k][1], pts[m][0], pts[m][1])) m--; out.push(pts[m]); k = m; }
+    const dn = [out[0]]; for (let i = 1; i < out.length; i++) { const p0 = out[i - 1], p1 = out[i], L = hyp(p1[0] - p0[0], p1[1] - p0[1]), n = Math.max(1, Math.ceil(L / 12)); for (let s = 1; s <= n; s++) dn.push([p0[0] + (p1[0] - p0[0]) * s / n, p0[1] + (p1[1] - p0[1]) * s / n]); }
+    return dn;
+  }
+  function pelLeader(sq) { if (sq.ldr && !sq.ldr.dead) return sq.ldr; for (const m of sq.m) if (!m.dead) return m; return null; }
+  /* asigna maniobra y ruta a la escuadra para su bandera objetivo */
+  function pelPlan(sq) {
+    if (!S.pg || sq.goal < 0) return;
+    sq.pT = S.t;
+    const t0 = performance.now(), f = S.flags[sq.goal], l = pelLeader(sq); sq.ruta = null; sq.man = 'carril'; sq.hold = null;
+    if (!l) return;
+    const lp = l.g.position, M = S.M, ch = M.chain, ci = f.ci, a = ch[Math.max(0, ci - 1)], b = ch[Math.min(ch.length - 1, ci + 1)];
+    let tx = b[0] - a[0], tz = b[1] - a[1]; const tl = hyp(tx, tz) || 1; tx /= tl; tz /= tl;
+    const nx = -tz, nz = tx, bk = sq.team ? 1 : -1;       // bk: hacia nuestra retaguardia sobre el carril
+    const dl = hyp(f.x - lp.x, f.z - lp.z);
+    if (dl > 160) { sq.man = 'carril'; return; }   // lejos del objetivo: el carril lleva hasta la zona; la maniobra se planea a ≤160 m (más barato y con sentido táctico)
+    /* reparto por bandera: el primero de frente, los siguientes flanquean o dan apoyo; algo de azar para que no sea un guion */
+    let n = 0; for (const o of S.sq[sq.team]) if (o !== sq && o.goal === sq.goal && o.man && o.man !== 'carril') n++;
+    let man = dl < 40 ? 'frente' : n === 0 ? (rnd() < .35 ? 'frente' : 'flanco') : n === 1 ? (rnd() < .6 ? 'flanco' : 'apoyo') : (rnd() < .5 ? 'apoyo' : 'flanco');
+    if (f.own === sq.team && !f.disp) man = rnd() < .5 ? 'apoyo' : 'frente';   // defensa: posición de tiro a un costado
+    let side = sq.side || (rnd() < .5 ? -1 : 1); for (const o of S.sq[sq.team]) if (o !== sq && o.goal === sq.goal && o.side) side = -o.side;
+    let route = null, hold = null;
+    const tryVia = (vx, vz, pen, fin) => {
+      const r1 = pelAstar(lp.x, lp.z, vx, vz, pen); if (!r1) return null; if (!fin) return r1;
+      const r2 = pelAstar(r1[r1.length - 1][0], r1[r1.length - 1][1], f.x, f.z, 0); if (!r2) return null; return r1.concat(r2.slice(1));
+    };
+    if (man === 'flanco') {
+      for (const s of [side, -side]) { for (const R of [40, 30, 22]) { route = tryVia(f.x + nx * s * R + tx * bk * 14, f.z + nz * s * R + tz * bk * 14, 1.6, true); if (route) { side = s; break; } } if (route) break; }
+      if (!route) man = 'frente';
+    }
+    if (man === 'apoyo') {
+      for (const s of [side, -side]) { for (const [R, B] of [[24, 34], [34, 26], [16, 40]]) { const c = pelNear(f.x + nx * s * R + tx * bk * B, f.z + nz * s * R + tz * bk * B, 8); if (c < 0) continue; const p = pelXZ(c); if (!los(p[0], p[1], f.x, f.z)) continue; route = tryVia(p[0], p[1], .8, false); if (route) { hold = p; side = s; break; } } if (route) break; }
+      if (!route) man = 'frente';
+    }
+    if (man === 'frente') route = pelAstar(lp.x, lp.z, f.x, f.z, 0);
+    { const dtp = performance.now() - t0; S.st.pel.ms += dtp; S.st.pel.msMax = Math.max(S.st.pel.msMax || 0, Math.round(dtp)); }
+    if (!route || route.length < 2) { S.st.pel.fallos++; sq.man = 'carril'; return; }
+    sq.ruta = route; sq.man = man; sq.side = man === 'frente' ? 0 : side; sq.hold = hold; sq.rT = S.t; sq.bnd = 0; sq.bndT = 5;
+    S.st.pel.rutas++; S.st.pel[man]++;
+    for (const m of sq.m) { m.ri = undefined; m.rOff = 0; m.rStk = 0; if (!m.dead) m.arrived = false; }
+  }
+  function pelSlot(b) { const k = b.sq.m.indexOf(b); return k <= 0 ? 0 : (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 2.4; }
+  /* sigue la ruta de la escuadra; devuelve 0 si no aplica (usa el carril), 1 si la maneja quieto, 2 si se movió */
+  function pelMove(b, dt, sp, adv) {
+    const sq = b.sq, R = sq.ruta; if (!R || b.rOff || b.retT > 0) return 0;
+    const p = b.g.position;
+    if (b.ri === undefined) {      // se incorpora (despliegue o reaparición): al punto de la ruta más cercano por delante
+      let bi = 0, bd = 1e9; for (let i = 0; i < R.length; i++) { const d = hyp(R[i][0] - p.x, R[i][1] - p.z); if (d < bd) { bd = d; bi = i; } }
+      if (bd > 40) { b.rOff = 1; b.rOffT = S.t; return 0; }
+      b.ri = Math.min(R.length - 1, bi + (bd < 6 ? 1 : 0));
+    }
+    if (b.arrived) return 0;
+    const l = pelLeader(sq), last = R.length - 1;
+    const q = R[b.ri], q1 = R[Math.min(last, b.ri + 1)], sx = q1[0] - q[0], sz = q1[1] - q[1], sl = hyp(sx, sz) || 1;
+    let off = b.ri === last ? 0 : pelSlot(b), tx = q[0] - sz / sl * off, tz = q[1] + sx / sl * off;
+    if (off && !pelFree(pelCell(tx, tz))) { tx = q[0]; tz = q[1]; }
+    let k = adv || 1;
+    if (l && l !== b && !l.rOff && l.ri !== undefined && b.ri > l.ri + 1) k = .25;                 // no adelantarse al jefe
+    if (l === b) { let behind = 0, nn = 0; for (const m of sq.m) if (m !== b && !m.dead && !m.rOff && m.ri !== undefined) { nn++; if (m.ri < b.ri - 2) behind++; } if (nn && behind > nn / 2) k *= .55; }   // el jefe espera a la escuadra
+    const d = stepTo(b, tx, tz, sp * k, dt); b.face = Math.atan2(tx - p.x, tz - p.z);
+    if (d < (b.ri === last ? 3.5 : 2.6)) {
+      if (b.ri < last) b.ri++;
+      else { b.arrived = true; b.pn = b.tn = b.ci = b.gi = S.M.marks[sq.goal + 1]; if (sq.man === 'apoyo' && sq.hold) { b.holdX = sq.hold[0] + (rnd() - .5) * 6; b.holdZ = sq.hold[1] + (rnd() - .5) * 6; } return 1; }
+    }
+    /* trabado: paso lateral y, si persiste, vuelve al carril */
+    b.rAcc = (b.rAcc || 0) + dt; if (b.rAcc > 1.4) { const mx = hyp(p.x - (b.rlx || 0), p.z - (b.rlz || 0)); b.rlx = p.x; b.rlz = p.z; b.rAcc = 0; if (mx < .3 * sp * k) { b.rStk = (b.rStk || 0) + 1; if (b.rStk >= 2 && b.ri < last) b.ri++; if (b.rStk >= 4) { pelDrop(b); return 0; } } else b.rStk = 0; }
+    return 2;
+  }
+  function pelDrop(b) {   // abandona la ruta y vuelve al carril desde el nodo más cercano
+    const p = b.g.position, ch = S.M.chain; let k = 0, bd = 1e9; for (let i = 0; i < ch.length; i++) { const d = hyp(S.X + ch[i][0] - p.x, ch[i][1] - p.z); if (d < bd) { bd = d; k = i; } }
+    b.rOff = 1; b.rOffT = S.t; b.pn = b.tn = b.ci = k; b.arrived = false; b.gi = b.sq.goal >= 0 ? S.M.marks[b.sq.goal + 1] : k; S.st.pel.carril++;
+  }
+  /* fuego y maniobra: en contacto, una mitad fija (MG y la mitad quieta) y la otra avanza por la ruta disparando */
+  function pelBound(b, dt, sp) {
+    const sq = b.sq; if (!sq.ruta || b.rOff || b.arrived || b.kind === 'mg' || sq.man === 'apoyo' || !(b.td > 12)) return false;
+    if (b.ri === undefined) return false;
+    const k = sq.m.indexOf(b); if ((k & 1) !== sq.bnd) return false;
+    const f0 = b.face, r = pelMove(b, dt, sp, .55); b.face = f0; if (r === 2) { S.st.pel.bound++; return true; } return false;
+  }
+  function pelTick(dt) {
+    if (!S.pg) return;
+    S.pgQ = (S.pgQ || 0) - dt;
+    if (S.pgQ <= 0) for (const t of [S.fr & 1, 1 - (S.fr & 1)]) { let done = false; for (const sq of S.sq[t]) if (sq.pend && pelLeader(sq)) { sq.pend = 0; pelPlan(sq); S.pgQ = .35; done = true; break; } if (done) break; }   // como mucho un plan cada 0,35 s
+    for (const t of [0, 1]) for (const sq of S.sq[t]) {
+      if (!sq.ruta && sq.goal >= 0 && S.t - (sq.pT || -99) > 4 && pelLeader(sq)) sq.pend = 1;
+      if (sq.ruta) {
+        sq.bndT -= dt; if (sq.bndT <= 0) { sq.bndT = 4.5 + rnd() * 2.5; sq.bnd ^= 1; }
+        const f = S.flags[sq.goal];
+        /* el apoyo pasa al asalto cuando la bandera cambia de manos o al minuto */
+        if (sq.man === 'apoyo' && f && (S.t - sq.rT > 60 || (f.own === sq.team && Math.abs(f.cap) > .99 && S.t - sq.rT > 25))) { sq.man = 'frente'; const l = pelLeader(sq); if (l) { const r = pelAstar(l.g.position.x, l.g.position.z, f.x, f.z, 0); if (r) { sq.ruta = r; sq.rT = S.t; sq.hold = null; for (const m of sq.m) { m.ri = undefined; m.arrived = false; m.holdX = undefined; } } } }
+      }
+      for (const m of sq.m) if (m.rOff && !m.dead && S.t - (m.rOffT || 0) > 8 && sq.ruta && !m.arrived) { const p = m.g.position, R = sq.ruta; let bd = 1e9; for (let i = 0; i < R.length; i += 2) bd = Math.min(bd, hyp(R[i][0] - p.x, R[i][1] - p.z)); if (bd < 25) { m.rOff = 0; m.ri = undefined; } else m.rOffT = S.t; }
+    }
+  }
   function botFrame(b, dt) {
     if (b.dead) return;
     const p = b.g.position;
@@ -1201,7 +1360,7 @@
     try { if (cfg.map === 17 && typeof atmo17 === 'function') atmo17(2); else if (cfg.map === 18) sky18(M.sky); } catch (e) { }
     $('fade12').style.opacity = 0; $('tc').style.display = 'block'; playing = true;
     S.vr = densify(M.vroute, 18);
-    S.stuckLog = []; buildLos(); buildCover(); buildFlags(); buildUI();
+    S.stuckLog = []; buildLos(); buildCover(); buildFlags(); buildUI(); try { const tg = performance.now(); pelGrid(); S.st.pel.grid = Math.round(performance.now() - tg); } catch (e) { S.pg = null; console.warn('CQ pelotones', e); }
     S.frames = 0; for (const id of ['score', 'combo', 'style']) { const e = document.getElementById(id); if (e) e.style.display = 'none'; }
     createArmies();
     // jugador
@@ -1242,6 +1401,7 @@
     // escuadras: objetivos
     for (const t of [0, 1]) for (const s of S.sq[t]) { s.gT -= dt; if (s.gT <= 0 || S.sqRe) { if (s.gT <= 0 || rnd() < .5) pickGoal(s); } }
     S.sqRe = 0;
+    try { pelTick(dt); } catch (e) { if (!S.perr) { S.perr = 1; console.warn('CQ pel', e); } }
     for (let i = 0; i < S.bots.length; i++) { try { botFrame(S.bots[i], dt); } catch (e) { if (!S.berr) { S.berr = 1; console.warn('CQ bot', e); } } }
     S.respT += dt; if (S.respT > .5) { S.respT = 0; respawnTick(); }
     S.vehT += dt; if (S.vehT > 1) { S.vehT = 0; vehTick(); }
@@ -1375,6 +1535,7 @@
   CQ.perf = function () { const r = { frames: PERF.n, msAvg: +(PERF.ms / Math.max(1, PERF.n)).toFixed(3), msMax: +PERF.max.toFixed(2) }; PERF.n = 0; PERF.ms = 0; PERF.max = 0; return r; };
   CQ.flagsInfo = () => S && S.flags.map(f => ({ id: f.id, name: f.name, lx: Math.round(f.lx), z: Math.round(f.z), own: f.own, cap: +f.cap.toFixed(2) }));
   CQ.state = () => S;
+  CQ.pelotones = () => S && { st: S.st.pel, sq: [0, 1].map(t => S.sq[t].map(q => ({ goal: q.goal, man: q.man, side: q.side, pts: q.ruta ? q.ruta.length : 0, ruta: q.ruta ? q.ruta.filter((_, i) => i % 3 === 0).map(r => [Math.round(r[0] - S.X), Math.round(r[1])]) : null, vivos: q.m.filter(m => !m.dead).length, enRuta: q.m.filter(m => !m.dead && m.ri !== undefined && !m.rOff).length }))) };
   CQ.floor = (x, z) => S ? lvFloor(x - S.X, z) : 0;
   CQ.addCover = addCoverBox; CQ.dropCover = dropCoverBox;
   CQ.brain = v => { try { if (typeof BRAIN50 !== 'undefined' && BRAIN50 && BRAIN50.setOn) return BRAIN50.setOn(!!v); } catch (e) { } return false; };
