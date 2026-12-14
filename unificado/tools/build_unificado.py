@@ -45,6 +45,8 @@ SAQUEO = ["src/armas/saqueo.js"]
 SABLE_CAB = ["src/armas/sable_caballeria.js"]
 # [brazos_fp_glb] brazos y manos de primera persona (GLB, skins por facción): va después de los rigs de VM32 y de las armas de cada modo
 BRAZOS_FP = ["src/armas/brazos_fp_glb.js"]
+# [fiordo_v53_v54] nivel 15 «El fiordo de los condenados» (FreeBuff): colisiones, arquitectura, Flak, nidos y dotación de MG-15, marinos de Zheng-Hua. Solo campaña; se activan solo en level 15
+FIORDO = ["v53/src/x_fiordo_v53.js", "v54/src/x_fiordo_v54.js"]
 
 # módulos v50 que ningún modo del juego final necesita (el editor es solo de PC y no va al APK)
 NO_EDITOR = [m for m in V50_ALL if m not in ("editor_v50.js",)]
@@ -58,7 +60,7 @@ def v50_for(mode):
     return [m for m in V50_ALL if m not in drop]
 
 MODES = {
-    "campana":     dict(title="Aethrion 1922 · Campaña", drop_vgai=[XXI_MOD, FLV21], voices=["v50/data/voces_v50.js", "v50/data/voces_eis_v50.js", "v50/data/voces_eis_extra_v50.js"], extra=list(ARMAS_VEYRN) + GAI),
+    "campana":     dict(title="Aethrion 1922 · Campaña", drop_vgai=[XXI_MOD, FLV21], voices=["v50/data/voces_v50.js", "v50/data/voces_eis_v50.js", "v50/data/voces_eis_extra_v50.js"], extra=list(ARMAS_VEYRN) + GAI + FIORDO),
     "xxi":         dict(title="Aethrion 1922 · Las Dos Lunas", drop_vgai=[], voices=["v52/data/voces_x21_v52.js"], extra=["v52/src/x21_ia_v52.js", "v52/src/x21_cielo_v52.js"] + ARMAS_VEYRN + SAQUEO),
     "c211":        dict(title="Aethrion 1922 · Capítulo 21/1 · Varesk sitiada", drop_vgai=[], voices=["v52/data/voces_x21_v52.js"], extra=["v52/src/x21_ia_v52.js", "v52/src/x21_cielo_v52.js"] + ["c211/src/" + m for m in C211_MODS] + ARMAS_VEYRN + SAQUEO, nagant=True),
     "koruna":      dict(title="Aethrion 1922 · Koruna IV", drop_vgai=[XXI_MOD, FLV21], voices=[], extra=["kd/src/" + m for m in KD_MODS]),
