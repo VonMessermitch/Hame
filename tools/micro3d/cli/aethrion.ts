@@ -108,6 +108,26 @@ function escribirGLB(geo: THREE.BufferGeometry, nombre: string): Buffer {
   return Buffer.concat([head, cj, js, cb, bin]);
 }
 
+/* colores por vértice que ya trae un GLB (COLOR_0 del primer primitivo que lo tenga); null si no hay */
+function leerColoresGLB(buf: Buffer): {p: Float32Array; c: Float32Array} | null {
+  if (buf.length < 20 || buf.readUInt32LE(0) !== 0x46546c67) return null;
+  const jl = buf.readUInt32LE(12); const js = JSON.parse(buf.subarray(20, 20 + jl).toString('utf8'));
+  const bin = buf.subarray(20 + jl + 8);
+  const prim = (js.meshes || []).flatMap((m: any) => m.primitives).find((q: any) => q.attributes && q.attributes.COLOR_0 != null);
+  if (!prim) return null;
+  const leer = (ai: number, comps: number) => {
+    const a = js.accessors[ai], bv = js.bufferViews[a.bufferView], off = (bv.byteOffset || 0) + (a.byteOffset || 0);
+    const nc = a.type === 'VEC4' ? 4 : a.type === 'VEC3' ? 3 : 2, st = bv.byteStride || 0, out = new Float32Array(a.count * comps);
+    const tam = a.componentType === 5126 ? 4 : a.componentType === 5123 ? 2 : 1, paso = st || nc * tam;
+    for (let i = 0; i < a.count; i++) for (let k = 0; k < comps; k++) {
+      const o = off + i * paso + k * tam;
+      out[i * comps + k] = a.componentType === 5126 ? bin.readFloatLE(o) : a.componentType === 5123 ? bin.readUInt16LE(o) / 65535 : bin.readUInt8(o) / 255;
+    }
+    return out;
+  };
+  return {p: leer(prim.attributes.POSITION, 3), c: leer(prim.attributes.COLOR_0, 3)};
+}
+
 /* ---------- proceso ---------- */
 async function main() {
   const {file, o} = args(process.argv.slice(2));
@@ -133,6 +153,13 @@ async function main() {
   const fr = typeof o.frente === 'string' ? o.frente : '+z';
   if (!(fr in giro)) fallo('--frente debe ser +z, -z, +x o -x');
   geo.rotateY(giro[fr]);
+  /* si el GLB trae color por vértice y no hay textura, se guarda para pasarlo a la malla recortada */
+  let vc: {p: Float32Array; c: Float32Array} | null = null;
+  if (!em.material.textureDataUrl && typeof o.color !== 'string' && /\.glb$/i.test(file)) {
+    vc = leerColoresGLB(buf);
+    if (vc) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(vc.p, 3));
+      if (o.zarriba) g.rotateX(-Math.PI / 2); g.rotateY(giro[fr]); vc.p = (g.getAttribute('position') as THREE.BufferAttribute).array as Float32Array; }
+  }
 
   /* recorte: SimplifyModifier fusiona por posición y colapsa aristas; conserva uv */
   const tris = Math.max(12, Math.round(num(o.tris, 1500)));
@@ -151,6 +178,24 @@ async function main() {
     }
   }
 
+  /* color heredado: vecino más cercano en una grilla hash (el recorte conserva posiciones originales) */
+  let heredado: Float32Array | null = null;
+  if (vc) {
+    geo.computeBoundingBox(); const t = Math.max(...geo.boundingBox!.getSize(new THREE.Vector3()).toArray()) / 200 || 1e-3;
+    const celda = new Map<string, number[]>(), kk = (x: number, y: number, z: number) => Math.floor(x / t) + ',' + Math.floor(y / t) + ',' + Math.floor(z / t);
+    for (let i = 0; i < vc.p.length / 3; i++) { const q = kk(vc.p[i * 3], vc.p[i * 3 + 1], vc.p[i * 3 + 2]); (celda.get(q) || celda.set(q, []).get(q)!).push(i); }
+    const P = geo.getAttribute('position'); heredado = new Float32Array(P.count * 3);
+    for (let i = 0; i < P.count; i++) {
+      const x = P.getX(i), y = P.getY(i), z = P.getZ(i); let best = -1, bd = Infinity;
+      const cx = Math.floor(x / t), cy = Math.floor(y / t), cz = Math.floor(z / t);
+      for (let r = 1; r <= 4 && best < 0; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) for (let c2 = -r; c2 <= r; c2++)
+        for (const j of celda.get((cx + a) + ',' + (cy + b) + ',' + (cz + c2)) || []) {
+          const dd = (vc.p[j * 3] - x) ** 2 + (vc.p[j * 3 + 1] - y) ** 2 + (vc.p[j * 3 + 2] - z) ** 2; if (dd < bd) { bd = dd; best = j; }
+        }
+      if (best >= 0) heredado.set(vc.c.subarray(best * 3, best * 3 + 3), i * 3);
+    }
+  }
+
   /* escala y apoyo */
   geo.computeBoundingBox(); let bb = geo.boundingBox!; const sz = bb.getSize(new THREE.Vector3()), ce = bb.getCenter(new THREE.Vector3());
   geo.translate(-ce.x, -bb.min.y, -ce.z);
@@ -166,7 +211,8 @@ async function main() {
   const col = new Float32Array(pos.count * 3), c = [0, 0, 0];
   const r = img ? Math.max(1, Math.round(Math.min(img.w, img.h) / 256)) : 0;
   for (let i = 0; i < pos.count; i++) {
-    if (img && uv) muestrear(img, uv.getX(i), uv.getY(i), r, c); else { c[0] = base.r; c[1] = base.g; c[2] = base.b; }
+    if (heredado) { c[0] = heredado[i * 3]; c[1] = heredado[i * 3 + 1]; c[2] = heredado[i * 3 + 2]; }
+    else if (img && uv) muestrear(img, uv.getX(i), uv.getY(i), r, c); else { c[0] = base.r; c[1] = base.g; c[2] = base.b; }
     /* oclusión barata: más oscuro abajo y en caras que miran al suelo */
     const yy = pos.getY(i) / H, ny = nor.getY(i);
     const sombra = 1 - ao * (.55 * (1 - Math.min(1, yy * 1.6)) + .45 * Math.max(0, -ny));
@@ -181,7 +227,7 @@ async function main() {
   const glb = escribirGLB(geo, nombre); fs.writeFileSync(out, glb);
   const triF = geo.getIndex()!.count / 3; const s = bb.getSize(new THREE.Vector3());
   console.log(`OK ${path.relative(raiz, out)} · ${tri0} → ${triF} triángulos · ${pos.count} vértices · ${(glb.length / 1024).toFixed(1)} KB · ` +
-    `tamaño ${s.x.toFixed(3)} × ${s.y.toFixed(3)} × ${s.z.toFixed(3)} m · color ${img ? 'horneado de la textura ' + img.w + '×' + img.h : 'plano'}`);
+    `tamaño ${s.x.toFixed(3)} × ${s.y.toFixed(3)} × ${s.z.toFixed(3)} m · color ${heredado ? 'heredado del GLB (COLOR_0)' : img ? 'horneado de la textura ' + img.w + '×' + img.h : 'plano'}`);
 
   /* crédito */
   if (!o['sin-credito']) {

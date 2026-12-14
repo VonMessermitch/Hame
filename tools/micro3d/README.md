@@ -55,6 +55,30 @@ En el juego se carga con `GLTFLoader` y `new THREE.MeshLambertMaterial({vertexCo
 | Prop chico (cajón, cantimplora, radio) | 200–800 |
 | Prop grande (carro, pieza de artillería) | 2.000–6.000 |
 
+## Personaje desde dos fotos en T-pose: `cli/inflar_tpose.py`
+
+Arma una malla cerrada a partir de una foto de frente y otra de espalda (fondo de estudio liso) por «inflado» de
+silueta: el grosor de cada punto sale de su distancia al borde, así brazos, piernas y cabeza quedan como tubos
+redondeados. Necesita Python con numpy, scipy y Pillow.
+
+```bash
+# alta (color por vértice, ~200k triángulos)
+python3 cli/inflar_tpose.py frente.jpg espalda.jpg soldado.glb --alto 1.8
+# low-poly para el juego (~5.500 triángulos, atlas frente|espalda de 512 px, ~170 KB)
+python3 cli/inflar_tpose.py frente.jpg espalda.jpg soldado_lp.glb --paso 12 --textura 512
+```
+
+Opciones: `--paso` (px por celda), `--k` (achatado de la sección), `--suavizado`, `--contorno` (suavizado del
+borde), `--borde` (px del borde que toman el color del interior, saca el halo del fondo y la luz de recorte).
+En el juego, al cargar el GLB con textura, poner `map.encoding = THREE.LinearEncoding` (el motor trabaja en lineal;
+con sRGB se ve oscuro).
+
+Límite: es 2,5D. Lo que ninguna de las dos fotos ve (costados, entre brazo y torso, debajo del ala del casco) se
+inventa como un perfil redondeado; cartucheras y cantimplora quedan pegadas al cuerpo; no tiene esqueleto. Sirve
+para NPC lejanos o como base de modelado, no como personaje AAA.
+
+`npm run aethrion` conserva ahora el color por vértice (COLOR_0) de un GLB sin textura, por vecino más cercano.
+
 ## Flujo recomendado
 1. Foto del objeto sobre un fondo liso, o 4 vistas (frente, lado, atrás, arriba).
 2. En la app:
