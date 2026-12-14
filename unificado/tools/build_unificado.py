@@ -47,6 +47,8 @@ SABLE_CAB = ["src/armas/sable_caballeria.js"]
 BRAZOS_FP = ["src/armas/brazos_fp_glb.js"]
 # [fiordo_v53_v54] nivel 15 «El fiordo de los condenados» (FreeBuff): colisiones, arquitectura, Flak, nidos y dotación de MG-15, marinos de Zheng-Hua. Solo campaña; se activan solo en level 15
 FIORDO = ["v53/src/x_fiordo_v53.js", "v54/src/x_fiordo_v54.js"]
+# [cascos_gw] cascos de la Gran Guerra (GLB de Volmet, CC-BY-4.0) para Eisenmark, Veyrn, Volskaya M22, Zheng-Hua y Nilo; va al final de cada modo (envuelve mkSoldier, veyrn32, dressV38…)
+CASCOS = ["recursos/cascos/cascos_gw.js", "recursos/cascos/cascos_juego.js"]
 
 # módulos v50 que ningún modo del juego final necesita (el editor es solo de PC y no va al APK)
 NO_EDITOR = [m for m in V50_ALL if m not in ("editor_v50.js",)]
@@ -193,7 +195,7 @@ def build_mode(mid, spec, base, ae_scripts, stats):
     tail = base[pos:]
     # el </body> final cierra el documento: los módulos del modo van antes
     out = []; nblk = sum(1 for x in head if x[0] == "s" and not any(d in x[1] for d in ['data-vgai-module="%s"' % dm for dm in spec["drop_vgai"]]))
-    nblk += len(spec["voices"]) + len(v50_for(mid)) + len(spec["extra"]) + len(SABLE_CAB) + len(BRAZOS_FP) + (2 if spec.get("nagant", True) else 0)   # [brazos_fp_glb]
+    nblk += len(spec["voices"]) + len(v50_for(mid)) + len(spec["extra"]) + len(SABLE_CAB) + len(BRAZOS_FP) + len(CASCOS) + (2 if spec.get("nagant", True) else 0)   # [brazos_fp_glb]
     k = 0; module_list = []
     def emit(code, hint, kind):
         nonlocal k
@@ -236,6 +238,7 @@ def build_mode(mid, spec, base, ae_scripts, stats):
     for rel in spec["extra"]: addmod(rel)
     for rel in SABLE_CAB: addmod(rel)
     for rel in BRAZOS_FP: addmod(rel)   # [brazos_fp_glb]
+    for rel in CASCOS: addmod(rel)   # [cascos_gw]
     html = "".join(out) + tail
     i = html.rfind("</body>")
     if i < 0: raise SystemExit("sin </body> en la base")

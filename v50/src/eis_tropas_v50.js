@@ -334,7 +334,10 @@ M.make = function (role, o) {
   const cx = { rn, pipe: kit.pipe, dr: kit.dragon, cv: (rn() * 4) | 0, coatC: shade(S.coat, .85), sc: cfg.sc || pick(rn, [0x6a6a50, C.sand, 0x5a5a5e, C.gar]), cfg };
   gear20(g, Object.assign({}, kit.gear, { boots: true }));
   /* casco: variante anti-clones (liso / banda / correas / camuflaje) */
-  if (kit.helm.kind !== 'none') { const hv = cfg.hv !== undefined ? cfg.hv : (rn() < .35 ? 0 : 1 + ((rn() * 3) | 0)); const hm = put(n, u.hd, 'helm|' + kit.helm.kind + '|' + (kit.helm.col | 0) + '|' + hv + '|' + kit.pipe + '|' + kit.dragon, q => helmQ(q, kit.helm.kind, kit.helm.col, hv, kit.pipe, kit.dragon)); hm.rotation.z = (rn() - .5) * .08; hm.rotation.x = (rn() - .5) * .06; }
+  /* [cascos_gw] Stahlhelm de la Gran Guerra (recursos/cascos) para el casco de línea y el de asalto */
+  const GW = window.CASCOS_GW, gwK = kit.helm.kind === 'std' || kit.helm.kind === 'sturm';
+  if (gwK && GW && GW.listo) { const hm = GW.poner(u.hd, kit.helm.col && kit.helm.col !== C.helm ? Object.assign({}, GW.PALETAS.eisenmark, { base: kit.helm.col }) : 'eisenmark', { semilla: 1 + ((rn() * 4) | 0), sucio: kit.helm.kind === 'sturm' ? .75 : .5 }); if (hm) { hm.userData.k50 = 1; hm.name = 'cascoGW'; (n.k50 = n.k50 || []).push(hm); hm.rotation.z = (rn() - .5) * .08; } }
+  else if (kit.helm.kind !== 'none') { const hv = cfg.hv !== undefined ? cfg.hv : (rn() < .35 ? 0 : 1 + ((rn() * 3) | 0)); const hm = put(n, u.hd, 'helm|' + kit.helm.kind + '|' + (kit.helm.col | 0) + '|' + hv + '|' + kit.pipe + '|' + kit.dragon, q => helmQ(q, kit.helm.kind, kit.helm.col, hv, kit.pipe, kit.dragon)); hm.rotation.z = (rn() - .5) * .08; hm.rotation.x = (rn() - .5) * .06; }
   for (const e of kit.equip) { const f = EQ[e]; if (f && (e !== 'holster' || !(o.M && cfg.holsterStat))) { try { f(n, u, cx); } catch (er) { E.err.n++; E.err.last = 'eq.' + e + ': ' + er.message; } } }
   /* variación: pañuelo, hombreras sucias, tamaño y porte */
   if (!cfg.officer && cfg.helm !== 'flight' && rn() < .22 && cfg.eq.indexOf('scarf') < 0) EQ.scarf(n, u, cx);

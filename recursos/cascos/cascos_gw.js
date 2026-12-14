@@ -27,7 +27,7 @@
   const URL = 'assets/models/helmets/great_war_helmets.glb';
   const TIPOS = ['Brodie', 'Adrian', 'Stahlhelm'];
   /* giro (Y) que lleva el frente de cada malla a +Z: el Adrian mira a +X, el Stahlhelm a -X */
-  const FRENTE = { Brodie: 0, Adrian: -Math.PI / 2, Stahlhelm: Math.PI / 2 };
+  const FRENTE = { Brodie: 0, Adrian: -Math.PI / 2, Stahlhelm: -Math.PI / 2 };
   /* ancho total del ala (m, marco del hd) y altura del borde inferior sobre el origen del hd.
      La cabeza de mkSoldier es un cubo de 0,40 × 0,385 (x ±0,2, y −0,025…0,36, z −0,2…0,225): las esquinas
      superiores quedan a 0,283 del eje, así que la copa tiene que cubrirlas. Referencia: el casco «helm» de v16
@@ -39,7 +39,7 @@
     eisenmark: { tipo: 'Stahlhelm', base: 0x3a4148, borde: 0x23282d, insignia: 'hexagono', ins: 0x5a6068, ins2: 0x7a1a24, lado: 1 }, // Stahlhelm hechtgrau, escudo de hierro con ribete granate
     veyrn:     { tipo: 'Stahlhelm', base: 0x2e3236, borde: 0x1a1c1e, insignia: 'franja', ins: 0x2e4c7e },                     // acero oscuro, franja azul de cuello
     volskaya:  { tipo: 'Adrian',    base: 0x56603f, borde: 0x3a402a, insignia: 'escarapela', ins: 0xe6e2d6, ins2: 0x2c6a3a },  // verde ruso, escarapela blanca y verde
-    zhenghua:  { tipo: 'Brodie',    base: 0x6a6440, borde: 0x4a462c, insignia: 'estrella', ins: 0xc8322a },                    // caqui de la infantería de marina, estrella roja
+    zhenghua:  { tipo: 'Brodie',    base: 0x6a6440, borde: 0x4a462c, insignia: 'estrella', ins: 0xd0201a },                    // caqui de la infantería de marina, estrella roja
     praga:     { tipo: 'Brodie',    base: 0x2c2e2a, borde: 0x1c1d1a, insignia: 'escarapela', ins: 0xd8d4c8, ins2: 0xb02020 },  // ala ancha negra (vz.20) — opcional, Praga ya tiene PRAGA_CASCO
     nilo:      { tipo: 'Brodie',    base: 0x4e5a52, borde: 0x343c36, insignia: false },                                        // reemplazo del casco «helm» genérico de los capítulos I–IX
     aliado:    { tipo: 'Adrian',    base: 0x5a6a7c, borde: 0x3a4652, insignia: 'escarapela', ins: 0xe6e2d6, ins2: 0x2a3a7a }
@@ -127,6 +127,7 @@
     if (forma === 'hexagono') { const a = new T.CircleGeometry(s, 6); put(a, c2, .002); const b = new T.CircleGeometry(s * .74, 6); put(b, c1, .003); }
     else if (forma === 'escarapela') { put(new T.CircleGeometry(s, 14), c1, .002); put(new T.CircleGeometry(s * .55, 12), c2, .003); }
     else if (forma === 'estrella') { put(estrella(s), c1, .002); }
+    else if (forma === 'cruz') { put(new T.CircleGeometry(s, 14), c2 != null ? c2 : 0xf2f2ee, .002); put(new T.PlaneGeometry(s * 1.3, s * .36), c1, .003); put(new T.PlaneGeometry(s * .36, s * 1.3), c1, .0031); }
     else if (forma === 'franja') { put(new T.PlaneGeometry(s * 3.2, s * .7), c1, .002); }
   }
   function estrella(s) { const sh = new T.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI / 2, r = i % 2 ? s * .42 : s; const x = Math.cos(a) * r, y = Math.sin(a) * r; i ? sh.lineTo(x, y) : sh.moveTo(x, y); } return new T.ShapeGeometry(sh); }
@@ -156,7 +157,7 @@
       const tmp = new T.Mesh(C.geo[tipo]); tmp.updateMatrixWorld(true);
       if (P.insignia === 'hexagono') decal(partes, 'hexagono', .034, P, tmp, new T.Vector3(P.lado || -1, 0, .15).normalize(), .52, P.ins, P.ins2);   // costado izquierdo, como la calcomanía de escudo
       else if (P.insignia === 'franja') decal(partes, 'franja', .02, P, tmp, new T.Vector3(0, 0, -1), .34, P.ins);
-      else decal(partes, P.insignia, P.insignia === 'estrella' ? .036 : .03, P, tmp, new T.Vector3(0, 0, 1), tipo === 'Brodie' ? .62 : .5, P.ins, P.ins2);
+      else decal(partes, P.insignia, P.insignia === 'estrella' ? .058 : P.insignia === 'cruz' ? .05 : .03, P, tmp, new T.Vector3(0, 0, 1), tipo === 'Brodie' ? .62 : .5, P.ins, P.ins2);
     }
     gm = partes.length > 1 ? unir(partes) : g0; C.cache.set(key, gm); C.stats.geos++; return gm;
   }
