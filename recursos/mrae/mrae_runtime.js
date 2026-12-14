@@ -23,7 +23,7 @@
   if (typeof window === 'undefined' || window.MRAE || typeof THREE === 'undefined') return;
   var T = THREE, MOB = /Android|Mobi|iPhone|iPad|moto/i.test(navigator.userAgent || '');
   var M = window.MRAE = { v: '1.0', on: true, fix: true, mob: MOB };
-  var ST = M.st = { rigs: 0, piel: 0, frames: 0, ms: 0, msMax: 0, nan: 0, rodilla: 0, codo: 0, rango: 0, huesoNaN: 0, pesosNorm: 0, patina: 0, salto: 0, jerarquia: 0, faltan: 0, escala: 0, errs: 0, err: '' };
+  var ST = M.st = { rigs: 0, piel: 0, frames: 0, ms: 0, msMax: 0, nan: 0, rodilla: 0, codo: 0, rango: 0, huesoNaN: 0, pesosNorm: 0, patina: 0, salto: 0, jerarquia: 0, jerAlt: 0, religados: 0, faltan: 0, escala: 0, errs: 0, err: '' };
   /* ---------------- perfil humanoide del juego (ejes medidos en el propio motor: rodilla flexiona +x, codo flexiona -x) */
   var J = ['b', 'ch', 'hd', 'aR', 'aL', 'eR', 'eL', 'mR', 'mL', 'l1', 'l2', 'k1', 'k2', 'an1', 'an2', 'to1', 'to2'];
   var NUC = ['b', 'ch', 'hd', 'aR', 'aL', 'eR', 'eL', 'l1', 'l2', 'k1', 'k2'];
@@ -42,14 +42,30 @@
 
   function isAnc(a, d) { for (var o = d && d.parent; o; o = o.parent) if (o === a) return true; return false; }
   function finite3(v) { return v.x === v.x && v.y === v.y && v.z === v.z && Math.abs(v.x) < 1e6 && Math.abs(v.y) < 1e6 && Math.abs(v.z) < 1e6; }
+  /* ---------------- religado de clones: Object3D.clone() copia userData por JSON, así que u.l1… quedan como objetos planos
+     (no son huesos: animarlos rompe con «reading 'x'»). Se busca un rig sano con el mismo árbol y se reasignan por ruta. */
+  function pathOf(root, n) { var a = []; for (var q = n; q && q !== root; q = q.parent) { var p = q.parent; if (!p) return null; a.push(p.children.indexOf(q)); } return q === root ? a.reverse() : null; }
+  function nodeAt(root, path) { var q = root; for (var i = 0; i < path.length && q; i++) q = q.children[path[i]]; return q || null; }
+  function sig(o, d) { if (d > 4) return ''; var s = o.children.length + '('; for (var i = 0; i < o.children.length && i < 12; i++) s += sig(o.children[i], d + 1) + ','; return s + ')'; }
+  function religar(o) {
+    var so = sig(o, 0);
+    for (var i = 0; i < rigs.length; i++) {
+      var t = rigs[i]; if (t.o === o || !(t.u.l1 && t.u.l1.isObject3D)) continue; if ((t.sig || (t.sig = sig(t.o, 0))) !== so) continue;
+      var u = o.userData, ok = 0; for (var k = 0; k < J.length; k++) { var jt = t.u[J[k]]; if (!jt || !jt.isObject3D) continue; var pa = pathOf(t.o, jt), n = pa && nodeAt(o, pa); if (n) { u[J[k]] = n; ok++; } }
+      if (ok) { ST.religados++; return true; }
+    }
+    return false;
+  }
   function register(o) {
     var u = o.userData; if (!u || !u.l1 || !u.k1 || !u.ch) return;
+    if (!u.l1.isObject3D) { if (!M.fix || !religar(o)) { if (!o._mraeTry) { o._mraeTry = 1; ST.faltan++; AUD.faltan['clon sin religar'] = (AUD.faltan['clon sin religar'] || 0) + 1; } return; } }
     if (seen) { if (seen.has(o)) return; seen.add(o); } else if (u._mrae) return;
     var r = { o: o, u: u, j: [], n: [], good: [], fixT: [], lx: o.position.x, lz: o.position.z, lt: now, ll: 0, slide: 0, dead: 0 };
     var tipo = u.l1.userData && u.l1.userData.uni ? 'uniforme' : (u.an1 ? 'humanoide+tobillo' : 'humanoide'), falt = [];
     for (var i = 0; i < J.length; i++) { var k = J[i], jo = u[k]; if (jo && jo.isObject3D) { r.j.push(jo); r.n.push(k); r.good.push([jo.rotation.x, jo.rotation.y, jo.rotation.z, jo.position.x, jo.position.y, jo.position.z]); r.fixT.push(-9); } else if (NUC.indexOf(k) >= 0) falt.push(k); }
-    for (var c in PADRE) { var a = u[PADRE[c]], d = u[c]; if (a && d && a.isObject3D && d.isObject3D && !isAnc(a, d)) { ST.jerarquia++; if (AUD.jerarquia.length < 20) AUD.jerarquia.push(tipo + ': ' + c + ' no cuelga de ' + PADRE[c]); } }
+    var alt = 0; for (var c in PADRE) { var a = u[PADRE[c]], d = u[c]; if (a && d && a.isObject3D && d.isObject3D && !isAnc(a, d)) { alt = 1; if (AUD.jerarquia.length < 20) AUD.jerarquia.push((u.l50 || u.l2s || u.lk50 ? 'pierna LOCO2' : 'rig propio') + ': ' + c + ' no cuelga de ' + PADRE[c]); } }
     for (i = 0; i < r.j.length; i++) { var s = r.j[i].scale; if (Math.abs(s.x) < 1e-4 || Math.abs(s.y) < 1e-4 || Math.abs(s.z) < 1e-4) ST.escala++; }
+    if (alt) { ST.jerAlt++; tipo += ' (jerarquía alternativa)'; }   /* informativo: LOCO2 y algunos rigs propios reparentan piernas/cabeza a propósito; se vigila igual */
     if (falt.length) { ST.faltan++; AUD.faltan[falt.join(',')] = (AUD.faltan[falt.join(',')] || 0) + 1; }
     AUD.tipos[tipo] = (AUD.tipos[tipo] || 0) + 1;
     u._mrae = r; rigs.push(r); ST.rigs = rigs.length;

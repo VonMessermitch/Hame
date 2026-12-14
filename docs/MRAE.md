@@ -62,8 +62,25 @@ Antes de MRAE faltaban tres cosas:
   - Las correcciones son recortes locales. No cambian proporciones ni modelos.
 - **Perfil reutilizable.** `MRAE.perfil.humanoide` define articulaciones, núcleo, padres y límites. Un soldado, NPC o enemigo nuevo que use `human()`, `mkSoldier` o `UNIFORMES.crear` queda cubierto automáticamente: LOCO50/LOCO2 lo animan y MRAE lo vigila.
 
-## 3. Resultados medidos
-Ver la sección «Auditoría en juego» más abajo, que se actualiza con cada pasada de `MRAE.auditoria()` e `informe()` por nivel.
+## 3. Auditoría en juego (2026-12-14, Chromium headless, 20 s de juego por nivel, primero sin corregir)
+| Nivel / modo | Rigs vigilados | NaN | Rodilla inv. | Codo inv. | Patina | Coste medio | Pico |
+|---|---|---|---|---|---|---|---|
+| 1 campaña | 6 | 0 | 0 | 0 | 0 | 0,19 ms | 24 ms (1.ª pasada) |
+| 11 campamento | 41 | 0 | 0 | 0 | 0 | 0,22 ms | 9,6 ms |
+| 18 Varnholt | 37 | 0 | 0 | 0 | 0 | 0,26–0,36 ms | 7 ms |
+| 21 XXI | 18 | 0 | 0 | 0 | 0 | — | — |
+| 22 Koruna | 8 | 0 | 0 | 0 | 0 | 0,04 ms | 1,4 ms |
+| 23 Sarmiento | 23 | 0 | 0 | 0 | 0 | 0,14 ms | 5,3 ms |
+| bf Battlefield | 20 | 0 | 0 | 0 | 0 | 0,09 ms | 1,8 ms |
+| bs Black Sky | 4 | 0 | 0 | 0 | 0 | 0,10 ms | 2,4 ms |
+
+Rangos reales medidos (rad, eje x): rodilla 0…2,53, codo −2,19…0, muslo −2,93…1,19, hombro −2,7…0,35. Los límites de MRAE dejan margen sobre esos valores: no tocan ninguna pose legítima (cuerpo a tierra, de rodillas, carga, estocada).
+
+**Hallazgos reales**
+1. **Tripulantes y pasajeros clonados (nivel 18, grupos `crew`/`pax`).** `Object3D.clone()` copia el `userData` por JSON, y sus articulaciones quedan como objetos planos, no como huesos. Cualquier código que los anima rompe con «Cannot read properties of undefined (reading 'x')»; se vio de forma intermitente en el 18. Además, clonar un soldado serializa toda su geometría: en una prueba se agotó la memoria. **Corrección:** el religado de MRAE busca un rig sano con el mismo árbol y reasigna las articulaciones por ruta. Está verificado: el clon queda con 4 de 4 huesos reales dentro de su propio árbol (`religados: 1`). **Causa raíz pendiente** (para MRAE Engineer): los constructores de tripulación deberían clonar con `userData` vacío y religar, o construir con `human()`.
+2. **Jerarquía alternativa (nivel 21, 7 rigs).** La cabeza no cuelga del pecho y la rodilla no cuelga del muslo. Son rigs propios y las piernas reconstruidas de LOCO2. Se clasifica como informativo, no como error, y se vigilan igual.
+3. **Forzado de prueba.** Una rodilla a −1,5 rad se recorta a −0,12 y un codo a +1,2, a +0,32.
+4. **Mallas con piel.** En estas pasadas no se registró ninguna `SkinnedMesh`: los brazos FP GLB no se montaron en el navegador de pruebas. La normalización de pesos y la vigilancia de huesos quedan activas para cuando aparezcan.
 
 ## 4. Qué NO hace todavía (honesto)
 - No hay IK completo de dos huesos para la mano de apoyo de los NPC. LOCO50 usa una pseudo-IK que coloca la mano bajo el guardamano. MRAE no la reemplaza.
