@@ -63,6 +63,7 @@ function door18(K,o,face,al,dw,open,D){const tc=o.trim||0xcfc8b8,dh=o.dh||2.3;fp
  if(D>0&&!o.noCan){fp18(K,o,face,al,dh+.35,.42,dw+.9,.1,.9,o.roof||0x3a3a3a);for(const s of[-1,1])fp18(K,o,face,al+s*(dw/2+.3),dh+.2,.8,.06,.3,.06,0x2a2a2a)}}
 /* edificio completo con muros, zócalo, cornisa, cubierta, frontones, ventanas, puertas y chimeneas */
 function house18(o){const D=K18.D,a=o.a||0,K=kit18(o.x,o.z,a),w=o.w,d=o.d,h=o.h,wc=o.wall,rc=o.roof||0x3e3c3a,tc=o.trim||0xcfc8b8,m=o.mat||'c',faces=o.faces||'nsew',fl=o.fl||1;const prev=SEC18;SEC18=o.sec||sec18(o.x,o.z);
+ (K18.casas||(K18.casas=[])).push({x:o.x,z:o.z,a,w,d,h,faces,doors:(o.doors||[]).map(q=>q[0])});/* registro para carteles y otros adornos de fachada */
  const doors=o.int?(o.doors||[]):[];
  if(o.int){const t=.26;const segs=(face,L)=>{const gs=doors.filter(q=>q[0]===face).map(q=>[q[1]-q[2]/2,q[1]+q[2]/2]).sort((p,q)=>p[0]-q[0]);const out=[];let s=-L/2;for(const g of gs){if(g[0]>s)out.push([s,g[0]]);out.push([g[0],g[1],1]);s=g[1]}if(s<L/2)out.push([s,L/2]);return out};
   for(const face of['n','s','w','e']){const ns=face==='n'||face==='s',L=ns?w:d-2*t,sg=(face==='s'||face==='e')?1:-1;for(const sgm of segs(face,L)){const len=sgm[1]-sgm[0],c=(sgm[0]+sgm[1])/2;const y0=sgm[2]?(o.dh||2.3):0,hh=h-y0;if(hh<=.05)continue;
