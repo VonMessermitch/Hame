@@ -31,7 +31,7 @@ function sp18(k,x,z,o){o=o||{};const kind=o.kind||{mosin:'rifle',stv:'storm',bar
  const e=sp13(wk,x+X18-X13,z,{tag:o.tag,y:o.y,hold:o.hold,role:kind==='officer'?'off':undefined,un:o.un,pat:o.pat?o.pat.map(p=>[p[0]+X18-X13,p[1]]):undefined,f:o.f});e.t13=o.tag||'v';e.kind18=kind;
  try{veyrn32(e,kind)}catch(er){}e.k8n=EN18[kind]||EN18.rifle;if(!o.un){e.unaware=false;e.active=true;e.alert=.3+R()*.9}e.side=R()<.5?1:-1;e.goal18=o.goal||null;e.keep18=!!o.keep;
  const dm=DK18(.85,1,1.15);e.hp*=dm*(o.hp||1);e.max=e.hp;if(typeof floor18==='function'&&!o.y){const f=floor18(x,z);if(f>.05)e.g.position.y=f}
- const g=N18.grp[e.t13]||(N18.grp[e.t13]={n:0,k:0});g.n++;N18.dbg.spawn++;return e}
+ const g=N18.grp[e.t13]||(N18.grp[e.t13]={n:0,k:0});g.n++;N18.dbg.spawn++;if(o.mur&&window.MURALLA_IA)try{MURALLA_IA.assign(e,'foe')}catch(er){}return e}
 const foes18=tag=>enemies.filter(e=>e.hp>0&&(!tag||String(e.t13).startsWith(tag))&&!e.ret17);
 const qN18=tag=>N18.q.filter(q=>String(q.o.tag).startsWith(tag)).length;
 const left18=tag=>foes18(tag).length+qN18(tag);
@@ -60,12 +60,12 @@ function ally18(x,z,o){o=o||{};const n=npc11(WG18(x),z,{name:o.name||'Soldado de
 function hurtA18(n,d){if(n.down17||n.dead17||n.inv18||L9.cine)return;n.hp-=d*DK18(.5,.75,.95);if(n.hp<=0)down18(n)}
 function down18(n){if(n.down17)return;n.down17=time;n.down29=true;n.lock=true;n.tgt=null;n.route18=null;n.heal18=null;n.act='lie';n.g.rotation.order='YXZ';n.g.rotation.x=-1.5708;n.g.position.y=.18+(n.g.position.y>.3?n.g.position.y:0);
  if(n.sq18){feed('✚ '+n.name+' herido · atendelo (USAR) antes de que sea tarde');if(!N18.dm||time-N18.dm>5){N18.dm=time;talk([[n.name.split(' ').pop(),['¡Me dieron! ¡Ayuda!','¡La pierna! ¡No la siento!','¡Herido! ¡Acá, rápido!'][R()*3|0],1.8]])}}}
-function revive18(n,by){if(!n.down17||n.dead17)return;n.down17=0;n.down29=false;n.lock=false;n.hp=60;n.g.rotation.x=0;n.g.position.y=0;n.act='idle';N18.saved++;feed('✚ '+(by||'Vos')+' atendió a '+n.name);score+=150}
+function revive18(n,by){if(!n.down17||n.dead17)return;n.down17=0;n.down29=false;n.lock=false;n.hp=60;n.g.rotation.x=0;n.g.position.y=n.g.position.y>1.2?n.g.position.y-.18:0;n.act='idle';N18.saved++;feed('✚ '+(by||'Vos')+' atendió a '+n.name);score+=150}
 function mkSq18(keys,cx,cz){return keys.map((k,i)=>{const o=Object.assign({name:NM18[k]||('Soldado '+['Lebedev','Kuzmin','Zorin','Antonov','Gromov'][i%5]),key:k},SQK18[k]||{});const n=ally18(cx+(i%3)*1.8-1.8,cz+2+(i/3|0)*1.8,o);n.sq18=1;return n})}
 /* sección independiente: avanza por su ruta a saltos, ocupa puestos y combate sola */
 function secA18(tag,n,route,posts,o){o=o||{};const L=[];for(let i=0;i<n;i++){const s=route[0];const a=ally18(s[0]+(i%3)*2-2,s[1]+(i/3|0)*2,{name:(o.nm||'Fusilero')+' '+['Ilyin','Sorokin','Popov','Vasko','Tarasov','Zhukov','Fedin','Gusev','Markov','Nosov'][(i+tag.length*3)%10],w:o.mg&&i===0?'lmg':R()<.25?'smg':'r',look:o.look});
   a.sec18=tag;a.on=false;a.lock=true;a.route18=route.slice(1).map(p=>[WG18(p[0])+(R()-.5)*4,p[1]+(R()-.5)*3]);a.ri=0;a.post18=posts?[WG18(posts[i%posts.length][0])+(i>=posts.length?2:0),posts[i%posts.length][1]]:null;a.wait18=o.wait||0;L.push(a)}return L}
-function foeNear18(p,rng){let b=null,bd=rng;for(const e of enemies){if(e.hp<=0||e.unaware)continue;const q=e.g.position,d=Math.hypot(q.x-p.x,q.z-p.z);if(d<bd){if(N18.los>=10)break;N18.los++;N18.dbg.los++;if(losClear(p.x,1.5,p.z,q.x,1.3,q.z)){bd=d;b=e}}}return b}
+function foeNear18(p,rng){let b=null,bd=rng;for(const e of enemies){if(e.hp<=0||e.unaware)continue;const q=e.g.position,d=Math.hypot(q.x-p.x,q.z-p.z);if(d<bd){if(N18.los>=10)break;N18.los++;N18.dbg.los++;if(losClear(p.x,(p.y||0)+1.5,p.z,q.x,(q.y||0)+1.3,q.z)){bd=d;b=e}}}return b}
 function shoot18(n,dt){n.ft=(n.ft||R())-dt;if(n.ft<=0){n.ft=.6+R()*.4;n.tg=foeNear18(n.g.position,n.wpn==='p'?40:n.kind17==='marksman'?120:85)}const e=n.tg&&n.tg.hp>0&&enemies.includes(n.tg)?n.tg:null;if(!e)return false;const p=n.g.position,q=e.g.position;n.f=Math.atan2(q.x-p.x,q.z-p.z);if(n.mag===undefined)n.mag=MAG30[n.wpn]||5;if(n.rl>0){n.rl-=dt;if(n.rl<=0)n.mag=MAG30[n.wpn]||5;n.act='crouch';return true}n.act='crouchaim';fire30(n,e,Math.hypot(q.x-p.x,q.z-p.z),dt);return true}
 function mv18(n,dt,tg,sp){const p=n.g.position,d=Math.hypot(p.x-tg[0],p.z-tg[1]);if(d<1.3){n.sk18=0;n.ld18=undefined;return true}n.tgt=[tg[0],tg[1]];n.sp=sp;n.act='run';n.ck18=(n.ck18||0)-dt;if(n.ck18>0)return false;n.ck18=1.5;
  if(n.ld18!==undefined&&n.ld18-d<.5)n.sk18=(n.sk18||0)+1;else n.sk18=0;n.ld18=d;
@@ -73,6 +73,7 @@ function mv18(n,dt,tg,sp){const p=n.g.position,d=Math.hypot(p.x-tg[0],p.z-tg[1])
 function allyUpd18(dt){const free=[],pp=P.g.position;N18.ar=(N18.ar||0)+1;let ix=0;
  for(const n of N18.all){ix++;if(!alive18(n))continue;const p=n.g.position,dp=Math.hypot(p.x-pp.x,p.z-pp.z);
   if(n.down17){if(n.g.visible&&time-n.down17>DK18(90,60,40)){if(n.key18==='moroz'){n.dead17=1;n.g.visible=false;N18.morozEv=1;feed('✚ El teniente Moroz fue evacuado por los camilleros')}else{n.dead17=1;N18.lost++;if(n.sq18){feed('✝ '+n.name+' no sobrevivió');score=Math.max(0,score-300)}}}continue}
+  if(n.murM18)continue;/* en la muralla: lo maneja MURALLA_IA */
   if(n.sec18){/* activación perezosa por distancia (presupuesto Android) */const far=dp>DK18(140,130,120)-(+G.detail===0?25:0);if(far){if(n.g.visible){n.g.visible=false;N18.dbg.hid++}
     if(n.route18&&n.route18.length&&(N18.ar+ix)%30===0&&!vis18(n.route18[0][0],n.route18[0][1])){const w=n.route18.shift();p.set(w[0],p.y,w[1])}else if(n.route18&&!n.route18.length&&n.post18&&((N18.ar+ix)%40===0)&&!vis18(n.post18[0],n.post18[1]))p.set(n.post18[0],p.y,n.post18[1]);continue}
    if(!n.g.visible){if(vis18(p.x,p.z)&&dp>40)continue;n.g.visible=true}
@@ -160,7 +161,7 @@ const AT18=[['I','ANTES DEL AMANECER','05:10 · Bosque de Dravik'],['II','EL MUR
 const SKYP18=['dawn','dawn','morning','morning','morning','day','day'];
 const CPS18=[[0,40],[-30,-108],[40,-268],[-20,-468],[0,-524],[-70,-655],[0,-742]];
 function act18(ph){const a=AT18[ph];say('ACTO '+a[0]+' · «'+a[1]+'» · '+a[2],4.5)}
-function clearAll18(){for(const e of[...enemies])despawn18(e);N18.q=[];N18.grp={};for(const s of N18.sh)scene.remove(s.m);N18.sh=[];
+function clearAll18(){try{if(window.MURALLA_IA)MURALLA_IA.clear()}catch(er){}for(const e of[...enemies])despawn18(e);N18.q=[];N18.grp={};for(const s of N18.sh)scene.remove(s.m);N18.sh=[];
  for(const n of N18.all){scene.remove(n.g);const i=NPC11.indexOf(n);if(i>=0)NPC11.splice(i,1)}N18.all=[];N18.sq=[];L13.sq=[];L9.tgts=[];
  try{VEH32.clear()}catch(e){}N18.veh=[];for(const c of N18.chg){scene.remove(c.m);scene.remove(c.bc.g)}N18.chg=[];N18.works=[];bcnClr18();
  for(const M of N18.mg){scene.remove(M.g);const i=MGS.indexOf(M);if(i>=0)MGS.splice(i,1)}N18.mg=[];N18.nests=null;AIR38.aa.length=0;try{airClear38()}catch(e){}
@@ -273,7 +274,7 @@ function upd3_18(dt){const pp=P.g.position;if(N18.st===0)return;
   if(N18.T>5&&!left18('op')&&!(N18.opGun&&N18.opGun.alive&&N18.opGun.gc&&N18.opGun.gc.state==='manned')){N18.st=2;bcnClr18();score+=1000;feed('★ PUESTO AVANZADO DESTRUIDO');bcn18(0,-530,0x9adfff);talk([[NM18.moroz,'¡A la puerta! ¡Falkenbrück nos espera!',2.2]])}}
  if(N18.st===2){obj18('Llegá a la puerta sur de Falkenbrück',0,-530);if(Math.hypot(pp.x-X18,pp.z+530)<14)go18(4,false)}}
 /* ======================= V · FALKENBRÜCK ======================= */
-function st4_18(jump){N18.st=0;airHooks18();if(!jump)sky18('morning',30);N18.arm=['rifle','revolver','smg'];if(P.weapons.smg.reserve<100){P.weapons.smg.reserve=140;feed('★ Recogés un subfusil Sorvin M21 de la armería de la puerta')}
+function st4_18(jump){N18.st=0;airHooks18();try{if(window.MURALLA_IA&&MURALLA_IA.n18)MURALLA_IA.n18.phase(4,jump)}catch(er){}if(!jump)sky18('morning',30);N18.arm=['rifle','revolver','smg'];if(P.weapons.smg.reserve<100){P.weapons.smg.reserve=140;feed('★ Recogés un subfusil Sorvin M21 de la armería de la puerta')}
  for(let i=0;i<Math.round(4*DIF18());i++)q18(i%2?'stv':'mosin',[[-8+i*5,-556],[6,-562],[-6,-566]],{tag:'gate',kind:i%2?'storm':'rifle',hold:i===0,fb:30});
  for(let i=0;i<Math.round(6*DIF18());i++)q18(i===1?'bar':i%2?'stv':'mosin',[[-8,-582-i*4],[8,-586-i*4],[0,-598]],{tag:'av',kind:i===1?'mg':i%2?'storm':'rifle',hold:i<2,fb:40});
  /* barricada de piedra en la calle transversal */{const g=new T.Group(),q=PB();for(let i=0;i<6;i++)pBox(q,1.6,1.2+R()*.6,1.2,0x7a766c,(i-2.5)*1.5,.7,(R()-.5)*.4,0,R()*.3,0);for(let i=0;i<3;i++)pBox(q,1.4,.8,1,0x6a665c,(i-1)*1.5,1.6,0);pbMesh(q,g,VCV);g.position.set(WG18(-40),0,-604);g.rotation.y=Math.PI/2;scene.add(g);N18.barr={g,ob:[{x:WG18(-40),z:-604,hw:.8,hd:4.6,h:2}]};obstB.push(N18.barr.ob[0])}
@@ -359,7 +360,7 @@ function fx18(dt,cine){if(cine){AIR38.fr++;try{airUpd38(dt)}catch(e){}}if(L13.tq
  try{vehUpd32(dt)}catch(e){if(!N18.vw){N18.vw=1;console.warn('vehUpd32',e)}}try{weather18(dt)}catch(e){}if(N18.flagG&&N18.flagG.position.y<11.4)N18.flagG.position.y+=dt*1.25}
 const UPD18=[upd0_18,upd1_18,upd2_18,upd3_18,upd4_18,upd5_18,upd6_18];
 const WN18={rifle:'FUSIL VOLSK M11 · 7,62',revolver:'REVÓLVER KARSK M95',smg:'SUBFUSIL SORVIN M21'};
-function updT18(dt){const t0=performance.now();N18.los=0;N18.capTxt='';N18.capTgt=null;fx18(dt,false);allyUpd18(dt);pump18(dt);tac18(dt);farFx18(dt);if(N18.ph===0)try{stealth13(dt)}catch(e){}
+function updT18(dt){const t0=performance.now();N18.los=0;N18.capTxt='';N18.capTgt=null;fx18(dt,false);allyUpd18(dt);if(window.MURALLA_IA)MURALLA_IA.update(dt);pump18(dt);tac18(dt);farFx18(dt);if(N18.ph===0)try{stealth13(dt)}catch(e){}
  N18.T+=dt;UPD18[N18.ph](dt);if(N18.capTgt&&!L9.cine)L9.obj=N18.capTgt;workUpd18(dt);
  const pp=P.g.position;pp.x=CL30(pp.x,WG18(-315),WG18(315));pp.z=CL30(pp.z,-915,118);{const f=floor18(pp.x-X18,pp.z);if(pp.y<f){pp.y=f;P.vy=Math.max(0,P.vy);P.gnd=true}}
  if(!L9.cine){if(N18.ot)$('obj').textContent=N18.ot;if(!P.mg){const w=P.weapons[P.cur];$('ammo').textContent=w?(WN18[P.cur]||'')+(P.rel>0?' · RECARGANDO':' · '+w.mag+' / '+w.reserve)+' · GRANADAS '+P.grenades+(N18.ph>=3?' · APOYO '+(N18.ph<=4?'PICADOR '+N18.pic:'FRUST '+N18.art):''):''}}
