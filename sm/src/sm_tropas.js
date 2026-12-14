@@ -35,6 +35,9 @@
   ROLES['arg:ceremonia'] = { fac: 'arg', uni: 'arg_ceremonia_chaco', rol: 'ceremonia', nombre: 'Granadero de ceremonia', hp: 45, vel: 3.2 };
   ROLES['arg:artillero_gala'] = { fac: 'arg', uni: 'arg_artillero_gala', rol: 'artillero', nombre: 'Artillero de gala', hp: 45, vel: 3.2 };
   ROLES['arg:husar'] = { fac: 'arg', uni: 'arg_husar_gala', rol: 'caballeria', nombre: 'Húsar de gala', hp: 80, vel: 3.4 };
+  ROLES['arg:elite'] = { fac: 'arg', uni: 'arg_elite', rol: 'asalto', nombre: 'Embozado del Sol de Hierro', hp: 90, vel: 3.5 };
+  ROLES['arg:elite_sable'] = { fac: 'arg', uni: 'arg_elite_sable', rol: 'asalto', nombre: 'Embozado del Sol de Hierro (sable)', hp: 85, vel: 3.7 };
+  ROLES['arg:elite_oficial'] = { fac: 'arg', uni: 'arg_elite_oficial', rol: 'oficial', nombre: 'Capitán del Sol de Hierro', hp: 110, vel: 3.4 };
   ROLES['vol:tanquista'] = { fac: 'vol', uni: 'vol_tanquista', rol: 'mercenario', nombre: 'Tanquista volskayano', hp: 70, vel: 3.4 };
   var NOMBRADOS = { rios: 'arg', sarmiento: 'arg', isabel: 'arg', quiroga: 'arg', lenz: 'arg', keller: 'eis', volkov: 'vol', gao: 'zh' };
   Object.keys(NOMBRADOS).forEach(function (k) { ROLES[k] = { fac: NOMBRADOS[k], personaje: k, rol: 'personaje', nombre: (SM.CAST && SM.CAST[k]) || k, hp: k === 'volkov' ? 260 : k === 'gao' ? 200 : 120, vel: 3.4 }; });

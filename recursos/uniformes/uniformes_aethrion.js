@@ -241,6 +241,7 @@
     explorador: { n: 'Exploradores Australes', fac: 'arg', campo: PAL.gris, vivo: PAL.caqui, num: '5', hombrera: 'tira', borde: PAL.caqui },
     zapador: { n: 'Zapadores de Argentum', fac: 'arg', campo: PAL.verde, vivo: 0x1a1a1e, num: '1', hombrera: 'tira', borde: PAL.latonA },
     artilleria: { n: 'Artillería de la Fe', fac: 'arg', campo: PAL.nocheArt, vivo: PAL.rojoArt, num: '3', hombrera: 'trenzada', borde: PAL.plata },
+    elite: { n: 'Guardia Embozada «Sol de Hierro» (élite)', fac: 'arg', campo: PAL.estuario, vivo: PAL.oro, num: '', hombrera: 'trenzada', borde: PAL.oro, faja: PAL.celeste, lamela: PAL.cuero },
     antidraco: { n: 'Sección Antidracónica «Escama de Hierro»', fac: 'arg', campo: PAL.verde, vivo: PAL.azul, num: '8', hombrera: 'tira', borde: PAL.azul },
     ametrallador: { n: 'Ametralladores', fac: 'arg', campo: PAL.verde, vivo: 0xd8c040, num: '4', hombrera: 'tira', borde: 0xd8c040 },
     santeros: { n: 'Santeros y Orden de la Cruz', fac: 'arg', campo: PAL.habito, vivo: PAL.blanco, num: '', hombrera: 'ninguna', borde: PAL.blanco },
@@ -356,6 +357,26 @@
     c: { coat: 0x1a2030, vivo: 0xeeeeee, pants: 0x1a2030, boot: 0x1a1210, leather: 0x2a1a10, glove: 0, metal: C.oro, hat: 0x1a2030 },
     sil: 'habito', leg: 'recto', boot: 'baja', cuello: 'alto', cu: { col: 0xeeeeee }, head: 'velo', falda: { len: .92, col: 0x1a2030 }, piel: 'eu', pelo: 'oscuro',
     eq: ['cruz_pecho', 'cruz_gran', 'rosario', 'cinto_cuerda', 'escapulario'], gun: null
+  });
+  /* Guardia Embozada «Sol de Hierro»: élite de Argentum (ver docs/ARGENTUM_ELITE.md). Paño estuario casi negro, vivos oro, faja celeste,
+     coraza laminar de cuero, embozo de paño negro, casco de acero pavonado con el sol de ocho rayos. Tres variantes de rol. */
+  S('arg_elite', {
+    nombre: 'Embozado del Sol de Hierro (asalto)', fac: 'arg', ref: 'argentum_elite 01-04', arma: 'elite', rol: 'asalto', unidad: 'Guardia Embozada «Sol de Hierro»',
+    c: { coat: shade(C.estuario, .72), vivo: C.oro, pants: shade(C.estuario, .6), boot: 0x14100c, leather: C.cuero, glove: 0x141418, metal: C.latonA, hat: 0x1c2230, lamela: C.cuero, faja: C.celeste, embozo: C.negroCab },
+    leg: 'bombacha', boot: 'alta', cu: { col: C.oro, num: '' }, head: 'stahl', headC: 0x1c2230,
+    eq: ['lamelar_arg', 'faja_celeste', 'embozo', 'cruzado', 'cinto', 'cart2', 'vivo_manga', 'hombreras', 'brazaletes', 'granada?'], gun: 'fusil_arg', faces: [0]
+  });
+  S('arg_elite_sable', {
+    nombre: 'Embozado del Sol de Hierro (sable y revólver)', fac: 'arg', ref: 'argentum_elite 01-02', arma: 'elite', rol: 'asalto_cqb', unidad: 'Guardia Embozada «Sol de Hierro»',
+    c: { coat: shade(C.estuario, .72), vivo: C.oro, pants: shade(C.estuario, .6), boot: 0x14100c, leather: C.cuero, glove: 0x141418, metal: C.latonA, hat: 0x1c2230, lamela: shade(C.negroCab, 1.4), faja: C.celeste, embozo: C.negroCab },
+    leg: 'jinete', boot: 'alta', cu: { col: C.oro, num: '' }, head: 'stahl', headC: 0x1c2230,
+    eq: ['lamelar_arg', 'faja_celeste', 'embozo', 'cinto', 'pistolera', 'vivo_manga', 'hombreras', 'brazaletes'], gun: 'cinto_sable', sable: true, faces: [0]
+  });
+  S('arg_elite_oficial', {
+    nombre: 'Capitán del Sol de Hierro (alamares de oro)', fac: 'arg', ref: 'argentum_elite 03', arma: 'elite', rol: 'oficial', unidad: 'Guardia Embozada «Sol de Hierro»',
+    c: { coat: shade(C.estuario, .72), vivo: C.oro, pants: C.celeste, boot: 0x14100c, leather: C.cuero, glove: 0x141418, metal: C.oro, hat: 0x1c2230, faja: C.celeste },
+    leg: 'recto', boot: 'alta', cu: { col: C.oro, num: '' }, head: 'stahl', headC: 0x1c2230, rank: 3,
+    eq: ['alamares_oro', 'faja_celeste', 'cinto', 'sambrowne', 'pistolera', 'vivo_manga', 'hombreras', 'brazaletes'], gun: 'cinto_sable', sable: true, faces: [1, 5]
   });
   S('arg_ceremonia_chaco', {
     nombre: 'Granadero de ceremonia (chacó)', fac: 'arg', ref: '07', arma: 'linea', rol: 'ceremonia', unidad: 'Granaderos de ceremonia',
@@ -805,6 +826,7 @@
       q.box(.3, .1, .02, shade(c.malla || 0x7a7e80, .8), 0, .02, .2);
     }
     if (X.has('mascara') || X.has('mascara_zh')) maskGas(X, q);
+    if (X.has('embozo')) embozo(X, q);
     if (X.has('cuentas') && X.mid) { }
   }
   function maskGas(X, q) {
@@ -1009,6 +1031,29 @@
       if (hi) { A.tor(.02, .005, 4, 8, PAL.plata, -w - .005, y, tz(X, -w, y) + .014, 0, 0, 0); A.tor(.02, .005, 4, 8, PAL.plata, w + .005, y, tz(X, w, y) + .014, 0, 0, 0); }
     }
     if (X.mid) { A.loft([{ y: -.05, a: .3, b: .205 }, { y: -.02, a: .3, b: .205 }], X.seg, TE, PAL.plata, false, false); A.loft([{ y: .7, a: .152, b: .132 }, { y: .74, a: .152, b: .132 }], X.seg, 2.4, PAL.plata, false, false); }
+  };
+  /* --- élite «Sol de Hierro» --- */
+  EQ.lamelar_arg = function (X) {            /* coraza laminar de cuero con cordón de oro y sol de ocho rayos en el pecho */
+    var A = X.A.ch, lam = X.c.lamela || PAL.cuero, rows = X.hi ? 6 : X.mid ? 3 : 1;
+    for (var i = 0; i < rows; i++) { var y = .62 - i * (.5 / rows), ab = tAt(X.secs, y), h = .5 / rows; A.loft([{ y: y + h * .52, a: ab[0] + .012, b: ab[1] + .016 }, { y: y - h * .52, a: ab[0] + .022, b: ab[1] + .028 }], X.seg + 2, TE, i % 2 ? shade(lam, 1.18) : lam, false, false); if (X.hi) A.loft([{ y: y - h * .5, a: ab[0] + .026, b: ab[1] + .031 }, { y: y - h * .56, a: ab[0] + .026, b: ab[1] + .031 }], X.seg, TE, PAL.oro, false, false); }
+    if (X.mid) A.sol8(.05, PAL.latonA, 0, .48, tz(X, 0, .48) + .045, 0, 0, 0, !X.hi);
+  };
+  EQ.faja_celeste = function (X) {           /* faja de seda celeste anudada a la izquierda, con caída */
+    var col = X.c.faja || PAL.celeste; beltRing(X, col, .13);
+    if (X.mid) { X.A.b.box(.1, .1, .04, shade(col, .85), -.17, .16, tz(X, -.17, .17) + .02); X.A.b.box(.07, .3, .015, col, -.19, .02, tz(X, -.19, .1) + .03, .05, 0, -.12); if (X.hi) X.A.b.box(.06, .24, .015, shade(col, .9), -.13, .0, tz(X, -.13, .1) + .028, .03, 0, .1); }
+  };
+  function embozo(X, q) {                   /* embozo de paño: tapa nariz, boca y cuello; deja los ojos (se llama desde buildHead) */
+    var col = X.c.embozo || PAL.negroCab, sg = X.hi ? 12 : 8;
+    q.sph(.19, sg, col, 0, .095, .015, 1.02, .6, 1.1); q.box(.25, .17, .07, col, 0, .1, .15); q.box(.2, .07, .05, col, 0, .145, .185);
+    q.cyl(.09, .1, .14, sg, shade(col, 1.1), 0, -.02, 0);
+    if (X.hi) q.box(.24, .012, .03, shade(col, .7), 0, .185, .16);
+  }
+  EQ.alamares_oro = function (X) {           /* alamares de oro del capitán (ref 03): cinco pasadas con botón esférico */
+    var A = X.A.ch, hi = X.hi; for (var i = 0; i < (hi ? 6 : 3); i++) {
+      var y = .6 - i * (hi ? .085 : .16), w = .17 - i * .006, z = tz(X, 0, y) + .012;
+      A.cord([[-w, y, tz(X, -w, y) + .012], [0, y + .004, z], [w, y, tz(X, w, y) + .012]], .011, PAL.oro);
+      if (X.mid) { A.sph(.016, 5, PAL.oro, -w * .5, y, z); A.sph(.016, 5, PAL.oro, w * .5, y, z); }
+    }
   };
   EQ.cordon_hombro = function (X) { var A = X.A.ch, pts = curve([[-.25, .7, .02], [-.2, .6, tz(X, -.2, .6) + .02], [-.05, .45, tz(X, -.05, .45) + .02], [.08, .38, tz(X, .08, .38) + .02], [.1, .3, tz(X, .1, .3) + .02]], 8); A.cord(pts, .011, PAL.plata); A.cyl(.012, .012, .05, 5, PAL.plata, .1, .27, tz(X, .1, .27) + .02, 0, 0, 0); };
   EQ.aiguillette = function (X) {
