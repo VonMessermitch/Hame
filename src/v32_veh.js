@@ -274,8 +274,20 @@ function vhTplShip32(kind){const V=vhVC32.veyrn,HC=kind==='transport'?0x3e4246:0
 /* =====================================================================
    INSTANCIAS Y API
    ===================================================================== */
+/* clonado de plantillas con soldados dentro (dotaciones): Object3D.clone() copia userData por JSON, así que las articulaciones
+   (u.l1, u.k1…) quedaban como objetos planos (las animaciones de dotación no las movían y fallaban con «reading 'x'») y se
+   serializaba la geometría entera de cada soldado. Acá se apartan las referencias antes de clonar y se re-apuntan al nodo
+   equivalente del clon (mismo orden de recorrido). Lo demás del userData se copia como antes. */
+function vhCloneRig32(src){const saved=[],isRef=v=>v&&typeof v==='object'&&(v.isObject3D||v.isMaterial||v.isTexture||v.isBufferGeometry);
+ src.traverse(o=>{const u=o.userData;if(!u)return;let ref=null;for(const k in u){const v=u[k];if(v&&typeof v==='object'&&(isRef(v)||Array.isArray(v)&&v.some(isRef)||!Array.isArray(v)&&Object.values(v).some(isRef))){(ref||(ref={}))[k]=v}}if(ref){for(const k in ref)delete u[k];saved.push([o,ref])}});
+ let g;try{g=src.clone(true)}finally{for(const [o,ref] of saved)Object.assign(o.userData,ref)}
+ if(!saved.length)return g;
+ const a=[],b=[];src.traverse(o=>a.push(o));g.traverse(o=>b.push(o));const map=new Map();if(a.length===b.length)for(let i=0;i<a.length;i++)map.set(a[i],b[i]);
+ const re=v=>v&&v.isObject3D?(map.get(v)||v):v;
+ for(const [o,ref] of saved){const c=map.get(o);if(!c)continue;for(const k in ref){const v=ref[k];c.userData[k]=isRef(v)?re(v):Array.isArray(v)?v.map(re):Object.assign({},...Object.keys(v).map(q=>({[q]:re(v[q])})))}}
+ return g}
 function vhInst32(key,side,fn,arg){const k=key+'|'+side+'|'+(arg||'')+'|'+vhDet32();let t=VEH32.tpl[k];if(!t){t=VEH32.tpl[k]=fn(arg!==undefined?arg:side,side);t.g.updateMatrixWorld(true);let n=0;t.g.traverse(o=>{if(o.isMesh&&o.geometry.attributes.position)n+=o.geometry.attributes.position.count});t.verts=n}
- const S=t.spec,g=t.g.clone(true);const v={g,kind:key,variant:arg||null,side,ally:side==='volsk',type:S.type,name:S.name,hp:S.hp,maxhp:S.hp,alive:true,on:false,spec:S,verts:t.verts,
+ const S=t.spec,g=vhCloneRig32(t.g);const v={g,kind:key,variant:arg||null,side,ally:side==='volsk',type:S.type,name:S.name,hp:S.hp,maxhp:S.hp,alive:true,on:false,spec:S,verts:t.verts,
   mounts:[],wh:[],whr:[],steer:[],trk:[],crew:[],rods:[],v:0,st:0,steerA:0,yr:0,path:null,pi:0,hold:false,fire:true,halt:false,crewHp:S.crewHp||0,crewMax:S.crewHp||0,t:R()*9,smT:0,snT:0,kick:0,ws:0,ob:null,hit:null,fires:[],seats:S.seats||null};
  g.traverse(o=>{const n=o.name;if(!n)return;if(o.isMesh&&n[0]==='w'&&n.length>1&&!isNaN(+n.slice(1))){v.wh.push(o);v.whr.push(+n.slice(1))}else if(n==='steer')v.steer.push(o);else if(n==='trk'){o.material=o.material.clone();if(o.material.map){o.material.map=o.material.map.clone();o.material.map.needsUpdate=true;o.material.map.repeat.set(8,1)}v.trk.push(o)}else if(n==='crew')v.crew.push(o);else if(n==='rodL'||n==='rodR')v.rods.push(o)});
  for(const M of S.mounts){const y=g.getObjectByName('tur'+M.n),p=g.getObjectByName('gun'+M.n),m=g.getObjectByName('muz'+M.n);if(!y||!m)continue;const o=Object.assign({},M,{y,p:p||y,m,cd0:M.cd,cd:2+R()*M.cd,base:M.base||y.rotation.y||0,yaw:0,pit:0,tgt:null,tk:'',tt:R()*.5,burst:0,bt:0,tele:0,rec:0,p0z:(p||y).position.z,brk:14,tl:null,gl:null});
