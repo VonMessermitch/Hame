@@ -77,7 +77,7 @@ for i, a in enumerate(ARGS):
     if a == "--only": ONLY = ARGS[i + 1].split(",")
 
 # ------------------------------------------------------------------ 1. cadena de base
-CHAIN_IN = ["original_v15.html", "src", "vendor", "v40", "vGAI", "recursos/flora", "iron-v1-demo/ai", "tools/voz"]
+CHAIN_IN = ["original_v15.html", "src", "vendor", "v40", "vGAI", "recursos/flora", "recursos/varnholt", "iron-v1-demo/ai", "tools/voz"]
 
 def hash_inputs():
     h = hashlib.sha1()

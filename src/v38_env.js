@@ -11,9 +11,23 @@
    aeródromo veyrn improvisado al NE.
    Coordenadas LOCALES (x' = X18 + x; X18 en v38_lib.js). Norte = −z.
    API: buildVarn18(), sky18(phase[,blend]), weather18(dt), floor18(x,z),
-        collapse18(id), towerDmg18(stage), K18.
+        collapse18(id), towerDmg18(stage), K18, VARN18.
+
+   CONTRATO PARA LA IA · VARN18 (global, se rellena en buildVarn18; coordenadas LOCALES, sin X18; mundo: x = X18 + x)
+     VARN18.escaleras:[{id, pie:[x,z], cima:[x,y,z], muro:'nombre', n, alto, ancho, dir:[dx,dz]}]
+        pie  = punto del suelo 0,6 m antes del primer peldaño (entrada de la escalera); cima = punto del carril del adarve
+        junto al descansillo (y = cota del adarve). Peldaños macizos de .42 m: el jugador/NPC los sube con floorAt() y
+        resolve(p,r,p.y) normales (llamar a resolve con py explícito, también py=0).
+     VARN18.adarve:[{a:[x,y,z], b:[x,y,z]}]  segmentos caminables (eje del carril, 2,3 m útiles); incluye los cruces por
+        el interior de las torres (puerta a centro de la sala) y por encima de los dinteles de las puertas.
+     VARN18.parapetos:[{x,y,z,f,lado:'ext'|'int'}]  posiciones de tiro (centro del cuerpo) detrás de los huecos entre almenas
+        y tras las aspilleras de las torres; f = ángulo de cara hacia afuera (atan2(dx,dz); 0 = +z); 'ext' dispara hacia el
+        exterior de la muralla (campo), 'int' hacia la ciudad.
+     VARN18.muros:[{id,a,b,h,t,interior:[nx,nz]}]  tramos de muralla (cota del adarve = h, 7 m)
+     VARN18.suelo(x,z,y) -> cota del suelo caminable bajo (x,z) para un pie a altura y (incluye adarve y peldaños)
+   Modelos reutilizables en recursos/varnholt/ (VarnMuralla, VarnTorre, VarnEscalera, VarnCasa), ver README.md.
    ===================================================================== */
-let K18=null;
+let K18=null;var VARN18=null;
 const W18={built:false,u:{value:0},smk:[],fl:[],ms:[],sl:null,fogP:null,col:{},tw:{},phase:'dawn',tgt:null,blend:0,fogN:12,fogF:300,fogC:0x2e3850,snow:.5,ft:2,ct:0,dt:0,gust:0,wind:2.2,tr:null,cull:[]};
 const RN18=(()=>{let s=0x56617231;return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}})();
 /* segundo generador SOLO para lo que tiene colisión: igual en todos los niveles de detalle */
@@ -30,6 +44,8 @@ function bm18(c,x0,y0,z0,x1,y1,z1,th,m){const dx=x1-x0,dy=y1-y0,dz=z1-z0,L=Math.
 function rk18(x,y,z,sx,sy,sz,c,d){ge18(gRock17(d||0),c,x,y,z,RN18()*6,RN18()*6,RN18()*.4,sx,sy,sz)}
 function ob18(x,z,hw,hd,h,y0,st){const o={x:X18+x,z,hw,hd,h:h+Y18};if(CAP18)CAP18.push(o);if(y0||Y18)o.y0=(y0||0)+Y18;if(st)o.step=true;obstB.push(o);K18.obs++;return o}
 function cv18(x,z,r){covers.push({x:X18+x,z,r:r||1.4});K18.cover.push(pt18(x,z))}
+/* adaptador de los modelos reutilizables de recursos/varnholt (VarnMuralla, VarnTorre, VarnEscalera, VarnCasa) */
+const VC18={box:(w,h,d,c,x,y,z,m)=>bx18(w,h,d,c,x,y,z,0,0,0,m),ob:(x,z,hw,hd,h,y0,st)=>ob18(x,z,hw,hd,h,y0,st),get D(){return K18.D},get SN(){return SN18},shade:(c,k)=>shade(c,k),rnd:()=>RP18()};
 /* kit de edificio: marco local (u a lo largo de w, v a lo largo de d) girado "a" */
 function kit18(cx,cz,a){const c=Math.cos(a),s=Math.sin(a);const P=(u,v)=>[cx+u*c+v*s,cz-u*s+v*c];
  return{a,P,b:(w,h,d,col,u,y,v,rx,ry,rz,m)=>{const p=P(u,v);bx18(w,h,d,col,p[0],y,p[1],rx,a+(ry||0),rz,m)},
@@ -47,18 +63,19 @@ function door18(K,o,face,al,dw,open,D){const tc=o.trim||0xcfc8b8,dh=o.dh||2.3;fp
  if(D>0&&!o.noCan){fp18(K,o,face,al,dh+.35,.42,dw+.9,.1,.9,o.roof||0x3a3a3a);for(const s of[-1,1])fp18(K,o,face,al+s*(dw/2+.3),dh+.2,.8,.06,.3,.06,0x2a2a2a)}}
 /* edificio completo con muros, zócalo, cornisa, cubierta, frontones, ventanas, puertas y chimeneas */
 function house18(o){const D=K18.D,a=o.a||0,K=kit18(o.x,o.z,a),w=o.w,d=o.d,h=o.h,wc=o.wall,rc=o.roof||0x3e3c3a,tc=o.trim||0xcfc8b8,m=o.mat||'c',faces=o.faces||'nsew',fl=o.fl||1;const prev=SEC18;SEC18=o.sec||sec18(o.x,o.z);
- const doors=o.doors||[];
+ const doors=o.int?(o.doors||[]):[];
  if(o.int){const t=.26;const segs=(face,L)=>{const gs=doors.filter(q=>q[0]===face).map(q=>[q[1]-q[2]/2,q[1]+q[2]/2]).sort((p,q)=>p[0]-q[0]);const out=[];let s=-L/2;for(const g of gs){if(g[0]>s)out.push([s,g[0]]);out.push([g[0],g[1],1]);s=g[1]}if(s<L/2)out.push([s,L/2]);return out};
   for(const face of['n','s','w','e']){const ns=face==='n'||face==='s',L=ns?w:d-2*t,sg=(face==='s'||face==='e')?1:-1;for(const sgm of segs(face,L)){const len=sgm[1]-sgm[0],c=(sgm[0]+sgm[1])/2;const y0=sgm[2]?(o.dh||2.3):0,hh=h-y0;if(hh<=.05)continue;
    if(ns){K.b(len,hh,t,wc,c,y0+hh/2,sg*(d/2-t/2),0,0,0,m);if(!sgm[2])K.ob(c,sg*(d/2-t/2),len/2,t/2+.05,h)}else{K.b(t,hh,len,wc,sg*(w/2-t/2),y0+hh/2,c,0,0,0,m);if(!sgm[2])K.ob(sg*(w/2-t/2),c,t/2+.05,len/2,h)}}}
-  K.b(w-.5,.08,d-.5,0x5a4632,0,.04,0,0,0,0,'c');K.b(w-.5,.06,d-.5,shade(wc,.55),0,h-.03,0)}
+  if(window.VarnCasa){const r=VarnCasa.interior(K,VC18,{w,d,h,fl,wall:wc,doors,faces,ws:o.ws,ww:o.ww,lit:o.lit});K18.ints.push({x:o.x,z:o.z,a,w,d,h,fl,doors:doors.map(q=>q.slice(0,3)),items:r.items})}
+  else{K.b(w-.5,.08,d-.5,0x5a4632,0,.04,0,0,0,0,'r');K.b(w-.5,.06,d-.5,shade(wc,.55),0,h-.03,0,0,0,0,'r')}}
  else{K.b(w,h,d,wc,0,h/2,0,0,0,0,m);K.ob(0,0,w/2,d/2,h+(o.flat?0:1.2))}
  K.b(w+.24,.45,d+.24,o.plinth||0x5e5a54,0,.22,0,0,0,0,'c');
- if(D>0&&!o.noPost)for(const su of[-1,1])for(const sv of[-1,1])K.b(.3,h,.3,tc,su*w/2,h/2,sv*d/2);
+ if(D>0&&!o.noPost)for(const su of[-1,1])for(const sv of[-1,1])K.b(.3,h,.3,tc,su*(w/2-.015),h/2,sv*(d/2-.015));
  K.b(w+.3,.24,d+.3,tc,0,h-.12,0);for(let f=1;f<fl;f++)K.b(w+.14,.14,d+.14,shade(tc,.9),0,f*h/fl,0);
  let top=h;
- if(o.flat){K.b(w+.4,.3,d+.4,rc,0,h+.15,0);for(const s of[-1,1]){K.b(w+.5,.55,.25,tc,0,h+.42,s*(d/2+.1));K.b(.25,.55,d+.5,tc,s*(w/2+.1),h+.42,0)}top=h+.7}
- else{const rh=o.rh||Math.min(d*.42,4),ang=Math.atan2(rh,d/2),L=Math.hypot(d/2,rh)+.55;K.g(gTri17(),wc,0,h,0,0,0,0,w,rh,d,m);
+ if(o.flat){K.b(w+.4,.3,d+.4,rc,0,h+.15,0);if(o.int)K.ob(0,0,w/2,d/2,h+.3,h-.05);for(const s of[-1,1]){K.b(w+.5,.55,.25,tc,0,h+.42,s*(d/2+.1));K.b(.25,.55,d+.5,tc,s*(w/2+.1),h+.42,0)}top=h+.7}
+ else{const rh=o.rh||Math.min(d*.42,4),ang=Math.atan2(rh,d/2),L=Math.hypot(d/2,rh)+.55;K.g(gTri17(),wc,0,h,0,0,0,0,w,rh,d,m);if(o.int)K.ob(0,0,w/2,d/2,h+.5,h-.05);if(rh>=2.4)K.ob(0,0,w/2,d*.2,h+rh*.6,h+1.2);
   for(const s of[-1,1])K.b(w+.7,.16,L,rc,0,h+rh/2+.09*Math.cos(ang)-Math.sin(ang)*.25,s*(d/4+.09*Math.sin(ang)+Math.cos(ang)*.25),s*ang,0,0,'c');
   K.b(w+.74,.2,.32,shade(rc,.75),0,h+rh+.06,0);if(D>0){for(const su of[-1,1])K.b(.12,.16,L*2*Math.cos(ang),tc,su*(w/2+.36),h+.05,0)}
   if(o.vent){K.b(w*.5,.9,1.1,shade(rc,.9),0,h+rh+.5,0);K.b(w*.5+.3,.12,1.6,rc,0,h+rh+1,0)}top=h+rh}
@@ -191,9 +208,9 @@ function row18(x0,x1,z0,z1,face,sty,o){o=o||{};const ns=face==='n'||face==='s',d
   if(face==='n'){x=p+w/2;z=z0+d/2;a=0;fc='n'}else if(face==='s'){x=p+w/2;z=z1-d/2;a=0;fc='s'}else if(face==='w'){x=x0+d/2;z=p+w/2;a=Math.PI/2;fc='s'}else{x=x1-d/2;z=p+w/2;a=Math.PI/2;fc='n'}
   /* con a=π/2: u→−z, v→+x: la cara 's' mira al +x... la calle oeste (x0) necesita 'n' */
   if(face==='w')fc='n';if(face==='e')fc='s';
-  const rx=ns?w/2:d/2,rz=ns?d/2:w/2;if(free18(x-rx,x+rx,z-rz,z+rz)){hs18({x,z,a,w,d,faces:fc+(P()<.3?(fc==='n'?'s':'n'):''),doors:[[fc,(P()-.5)*w*.4,1.4,0]]},s);res18(x-rx,x+rx,z-rz,z+rz);
+  const rx=ns?w/2:d/2,rz=ns?d/2:w/2;if(free18(x-rx,x+rx,z-rz,z+rz)){hs18({x,z,a,w,d,faces:fc+(P()<.3?(fc==='n'?'s':'n'):''),doors:[[fc,(P()-.5)*w*.4,1.4,0]],int:(x1===-7&&face==="e")||(x0===7&&face==="w")},s);res18(x-rx,x+rx,z-rz,z+rz);
    const cs=face==='n'?[[x-rx-.9,z0-1],[x+rx+.9,z0-1]]:face==='s'?[[x-rx-.9,z1+1],[x+rx+.9,z1+1]]:face==='w'?[[x0-1,z-rz-.9],[x0-1,z+rz+.9]]:[[x1+1,z-rz-.9],[x1+1,z+rz+.9]];if(k%2===0)for(const c of cs)cv18(c[0],c[1],1.2)}
-  p+=w+(P()<.25?.6:0);k++}}
+  p+=w+(P()<.25?1.8:0);k++}}
 function block18(x0,x1,z0,z1,sty,edges){for(const e of edges||'nswe')row18(x0,x1,z0,z1,e,sty)}
 /* bosque: abeto (0) y pino silvestre (1), instanciados por región con esfera de recorte propia */
 function treeGeo18(kind,D){const pb=PB();
@@ -213,7 +230,7 @@ function tree18(x,z,s,kind){W18.tr.push([x,z,s,kind||0])}
 function dSeg18(x,z,P){let b=1e9;for(let i=0;i<P.length-1;i++){const [ax,az]=P[i],[bx,bz]=P[i+1],dx=bx-ax,dz=bz-az,L2=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/L2));b=Math.min(b,Math.hypot(x-ax-dx*t,z-az-dz*t))}return b}
 function buildVarn18(){if(W18.built)return;W18.built=true;const X=X18,D=(G.detail===undefined?1:+G.detail);W18.tr=[];
  const P=pt18;
- K18={D,obs:0,cover:[],tanks:[],
+ K18={D,obs:0,cover:[],tanks:[],ints:[],
   bounds:{x0:-320,x1:320,z0:120,z1:-920},
   start:P(0,40,{yaw:0}),frustClear:P(30,20,{r:28}),frustSlots:[P(18,10,{ry:0}),P(26,8,{ry:0}),P(34,8,{ry:0}),P(42,10,{ry:0}),P(22,32,{ry:Math.PI}),P(38,32,{ry:Math.PI})],lake:P(-200,0,{rx:59,rz:46}),cabin:P(-75,-5),
   line:{trenchZ:-190,trench2Z:-232,wireZ:[-148,-158],ditch:{z0:ZD18[0],z1:ZD18[1]},ditchCross:P(-35,-172,{w:8}),bunkers:[],dugouts:[],gaps:[P(-35,-190),P(0,-190)]},
@@ -329,18 +346,44 @@ function buildVarn18(){if(W18.built)return;W18.built=true;const X=X18,D=(G.detai
  /* reservas (las manzanas de relleno no las invaden) */
  res18(-64,-20,-648,-630);res18(-24,24,-674,-626);res18(6,22,-625,-609);res18(84,136,-602,-562);res18(84,140,-708,-656);
  res18(-21,-7,-583,-567);res18(-21,-7,-624,-608);res18(7,21,-698,-682);res18(-21,-7,-748,-732);
- /* murallas, torres, puertas */
- wlg18(-170,-540,170,-540,[[0,12],[-130,10]],7,2.5,WC,'c',{cren:true});wlg18(-170,-540,-170,-818,[],7,2.5,WC,'c',{cren:true});wlg18(170,-540,170,-818,[[-700,5]],7,2.5,WC,'c',{cren:true});
- for(const [x,z,s,h] of[[-170,-540,8,12],[170,-540,8,12],[-170,-818,8,12],[170,-818,8,12],[-9,-540,6,11],[9,-540,6,11],[-138,-540,5,10],[-122,-540,5,10],[-170,-680,6,10],[170,-760,6,10],[170,-694.5,4,9],[170,-705.5,4,9]])twr18(x,z,s,h,WC);
- bx18(12,3,3,WC,0,8.5,-540,0,0,0,'c');bx18(12.4,.15,3.4,SN18,0,10.1,-540);bx18(10,2.5,3,WC,-130,8.2,-540,0,0,0,'c');bx18(10.4,.15,3.4,SN18,-130,9.5,-540);
- if(D>0){for(const x of[-150,-100,-60,40,90,140])bx18(6+RN18()*5,3+RN18()*2,.2,0x84847e,x,2.5,-538.6,0,0,0,'c');bx18(1.6,1.2,.1,0x2a3a6a,-4,7.6,-538.4);bx18(1.6,1.2,.1,0x2a3a6a,4,7.6,-538.4)}
+ /* murallas con adarve, torres con cuerpo de guardia, puertas y escaleras (modelos de recursos/varnholt) */
+ {const HW=7,TT=3.2,AN=1.6,L0=.15;
+  VARN18={escaleras:[],adarve:[],parapetos:[],muros:[],suelo:(x,z,y)=>floorAt({x:X18+x,y:y===undefined?99:y,z})};window.VARN18=VARN18;
+  const MU={sur:{c:-540,ax:'x',s:-1,n:'muralla_sur'},oeste:{c:-170,ax:'z',s:1,n:'muralla_oeste'},este:{c:170,ax:'z',s:-1,n:'muralla_este'}};
+  /* escaleras: [id, muro, pie(borde inferior), dir de subida] ; el muro queda del lado `lado` (centro de la escalera a TT/2+AN/2 del eje) */
+  const ST=[['S1','sur',-13,-1],['S2','sur',13,1],['S3','sur',-143,-1],['S4','sur',-117.5,1],['S5','sur',-60,-1],['S6','sur',70,1],
+   ['W1','oeste',-575,-1],['W2','oeste',-640,-1],['W3','oeste',-740,-1],['E1','este',-575,-1],['E2','este',-640,-1],['E3','este',-712,-1],['E4','este',-785,-1]];
+  const stairs=[];
+  for(const [id,mk,p0,dd] of ST){const m=MU[mk],off=TT/2+AN/2,wx=m.ax==='x';
+   const pie=wx?[p0,m.c+m.s*off]:[m.c+m.s*off,p0],dir=wx?[dd,0]:[0,dd],lado=wx?[0,-m.s]:[-m.s,0];
+   const e=VarnEscalera.construir(VC18,{id,muro:m.n,pie,dir,lado,alto:HW,ancho:AN,col:0x938e82});
+   const lane=wx?[e.desc[0],m.c+m.s*L0]:[m.c+m.s*L0,e.desc[1]];e.cima=[lane[0],HW,lane[1]];e.mk=mk;stairs.push(e);
+   VARN18.escaleras.push({id:e.id,pie:e.pie,cima:e.cima,muro:e.muro,n:e.n,alto:e.alto,ancho:e.ancho,dir:e.dir})}
+  const wall=(mk,a,b,huecos)=>{const m=MU[mk],wx=m.ax==='x',u0=Math.min(wx?a[0]:a[1],wx?b[0]:b[1]),u1=Math.max(wx?a[0]:a[1],wx?b[0]:b[1]);
+   const acc=stairs.filter(e=>e.mk===mk&&e.acceso.u1>u0&&e.acceso.u0<u1).map(e=>[e.acceso.u0,e.acceso.u1]);
+   const r=VarnMuralla.construir(VC18,{id:m.n,a,b,interior:wx?[0,m.s]:[m.s,0],h:HW,t:TT,col:WC,huecos,accesos:acc});
+   VARN18.adarve.push(...r.segmentos);VARN18.parapetos.push(...r.parapetos);VARN18.muros.push({id:m.n,a,b,h:HW,t:TT,interior:wx?[0,m.s]:[m.s,0],huecos:r.huecos})};
+  /* sur (z=-540): corner O | puerta del ferrocarril | cuerpo | Puerta Sur | cuerpo | corner E */
+  wall('sur',[-166,-540],[-140.5,-540],[]);wall('sur',[-135.5,-540],[-124.5,-540],[{c:-130,w:11,alt:5.4}]);wall('sur',[-119.5,-540],[-12,-540],[]);wall('sur',[-6,-540],[6,-540],[{c:0,w:12,alt:5.6}]);wall('sur',[12,-540],[166,-540],[]);
+  wall('oeste',[-170,-544],[-170,-677],[]);wall('oeste',[-170,-683],[-170,-814],[]);
+  wall('este',[170,-544],[170,-692.5],[]);wall('este',[170,-696.5],[170,-703.5],[{c:-700,w:7,alt:5}]);wall('este',[170,-707.5],[170,-757],[]);wall('este',[170,-763],[170,-814],[]);
+  /* torres: [id,x,z,s,h,puertas] — puertas por donde llega el adarve (off = carril: +-.15 hacia la ciudad) */
+  const TW=[['T_so',-170,-540,8,11.6,[['e',-L0],['n',L0]]],['T_se',170,-540,8,11.6,[['w',-L0],['n',-L0]]],['T_no',-170,-818,8,11.6,[['s',L0]]],['T_ne',170,-818,8,11.6,[['s',-L0]]],
+   ['T_pS_o',-9,-540,6,10.8,[['w',-L0],['e',-L0]]],['T_pS_e',9,-540,6,10.8,[['w',-L0],['e',-L0]]],['T_fc_o',-138,-540,5,10.4,[['w',-L0],['e',-L0]]],['T_fc_e',-122,-540,5,10.4,[['w',-L0],['e',-L0]]],
+   ['T_o',-170,-680,6,10.8,[['n',L0],['s',L0]]],['T_e',170,-760,6,10.8,[['n',-L0],['s',-L0]]],['T_pE_n',170,-694.5,4,10.2,[['s',-L0],['n',-L0]]],['T_pE_s',170,-705.5,4,10.2,[['s',-L0],['n',-L0]]]];
+  for(const [id,x,z,s,h,pu] of TW){const t=VarnTorre.construir(VC18,{id,x,z,s,h,hA:HW,col:WC,puertas:pu.map(q=>({lado:q[0],off:q[1],ancho:2}))});VARN18.adarve.push(...t.adarve);VARN18.parapetos.push(...t.parapetos);(K18.towers||(K18.towers=[])).push({id,x,z,s,h})}
+  /* estandartes junto a la Puerta Sur y manchas de reparación (en la cara exterior del muro) */
+  if(D>0){bx18(1.6,1.2,.1,0x2a3a6a,-5,5.2,-536.95);bx18(1.6,1.2,.1,0x2a3a6a,5,5.2,-536.95);bx18(1.6,1.2,.1,0x6a2a2a,-130,6.1,-538.3);
+   for(const x of[-100,-60,40,90,140])bx18(6+RN18()*5,3+RN18()*2,.1,0x84847e,x,2.5,-538.3,0,0,0,'c')}}
  wlg18(-170,-818.5,170,-818.5,[[-130,4.4],[0,9]],1.1,.6,0x7a766e,'c');
  /* calles empedradas con nieve sucia */
- for(const [x0,z0,x1,z1] of[[-7,-541,7,-767],[-170,-644,170,-656],[-89,-541,-81,-767],[56,-541,64,-767],[-170,-541,170,-549],[-89,-600,166,-608],[-89,-716,166,-724],[-170,-764,170,-770],[-170,-812,170,-818]])bx18(x1-x0,.06,Math.abs(z1-z0),0x8e8c86,(x0+x1)/2,.03,(z0+z1)/2,0,0,0,'c');
+ /* las calles transversales se cortan en los cruces: ninguna cara coplanar entre calles */
+ {const VS=[[-89,-81],[-7,7],[56,64]],HS=[[-170,-644,170,-656],[-170,-541,170,-549],[-89,-600,166,-608],[-89,-716,166,-724],[-170,-764,170,-770],[-170,-812,170,-818]],st=(x0,z0,x1,z1)=>{if(x1-x0>.05)bx18(x1-x0,.06,Math.abs(z1-z0),0x8e8c86,(x0+x1)/2,.03,(z0+z1)/2,0,0,0,'c')};
+  for(const [a,b] of VS)st(a,-541,b,-767);for(const [x0,z0,x1,z1] of HS){let a=x0;for(const [va,vb] of VS){if(vb<=a||va>=x1)continue;st(a,z0,Math.min(va,x1),z1);a=Math.max(a,vb)}st(a,z0,x1,z1)}}
  /* plaza del mercado: fuente con columna, puestos, faroles */
- {bx18(44,.07,44,0x9a968e,0,.04,-650,0,0,0,'c');cy18(3.2,3.4,.8,0x9a9488,0,.4,-650,0,0,0,16,'c');cy18(2.8,2.8,.1,0xc8d4dc,0,.75,-650,0,0,0,16,'r');cy18(.45,.55,4.5,0xb0a890,0,2.6,-650,0,0,0,8,'c');bx18(.9,1.4,.9,0x5a6a62,0,5.5,-650,0,0,0,'c');ob18(0,-650,3,3,.8);cv18(0,-645.5,1.6);cv18(0,-654.5,1.6);
+ {bx18(44,.07,44,0x9a968e,0,.04,-650,0,0,0,'c');cy18(3.2,3.4,.8,0x9a9488,0,.4,-650,0,0,0,16,'c');cy18(2.8,2.8,.1,0xc8d4dc,0,.78,-650,0,0,0,16,'r');cy18(.45,.55,4.5,0xb0a890,0,2.6,-650,0,0,0,8,'c');bx18(.9,1.4,.9,0x5a6a62,0,5.5,-650,0,0,0,'c');ob18(0,-650,3,3,.8);cv18(0,-645.5,1.6);cv18(0,-654.5,1.6);
   for(const [x,z,r] of[[-16,-634,0],[-16,-666,0],[16,-634,0],[16,-666,0],[-17,-650,1.57],[17,-658,1.57]]){for(const a of[-1,1])for(const b of[-1,1])cy18(.06,.06,2.4,0x4a3a28,x+a*1.3,1.2,z+b*.8,0,0,0,5);for(let i=0;i<4;i++)bx18(.7,.08,2,i%2?0xd8d0c0:0x8a3a2a,x-1.05+i*.7,2.45,z,.15,0,0,'r');bx18(2.6,.9,.6,0x5a4632,x,.45,z+.5,0,0,0,'r');crates18(x-1,z-.9,2,0x6a5236);ob18(x,z+.5,1.3,.3,.9)}
-  for(const [x,z] of[[-21,-629],[21,-629],[-21,-671],[21,-671],[-8,-560],[8,-560],[-8,-740],[8,-740]]){cy18(.08,.12,3.6,0x1a1a1a,x,1.8,z,0,0,0,6,'c');bx18(.4,.5,.4,0xffd890,x,3.8,z,0,0,0,'c');ob18(x,z,.15,.15,3.6)}}
+  for(const [x,z] of[[-21,-629],[21,-629],[-21,-671],[21,-671],[-8,-560],[8,-560],[-8,-752],[8,-752]]){cy18(.08,.12,3.6,0x1a1a1a,x,1.8,z,0,0,0,6,'c');bx18(.4,.5,.4,0xffd890,x,3.8,z,0,0,0,'c');ob18(x,z,.15,.15,3.6)}}
  /* iglesia: nave con bancos (interior) y torre con escalera de 4 tramos hasta el campanario (y=14) */
  {const SC=0xb4a88e;house18({x:-46,z:-638,w:32,d:12,h:9,wall:SC,roof:0xcfd5dd,trim:0xd8ceb6,rh:6.5,int:true,doors:[['n',4,2.4],['e',0,1.8],['s',-8,1.4]],faces:'ns',ws:5,wh:3.2,ww:1.2,wy:4.6,mat:'c',lit:.4,cv:false});
   for(let i=0;i<7;i++){const x=-56+i*2.6;for(const z of[-641.2,-634.8]){bx18(.5,.9,3.4,0x5a3e28,x,.45,z,0,0,0,'r');ob18(x,z,.3,1.7,.9)}}bx18(2,1.1,4,0xd8d0c0,-60.4,.55,-638,0,0,0,'c');ob18(-60.4,-638,1,2,1.1);bx18(.1,2,.1,0xc8a040,-60.4,2,-638);bx18(.1,.1,1,0xc8a040,-60.4,2.5,-638);
@@ -352,6 +395,8 @@ function buildVarn18(){if(W18.built)return;W18.built=true;const X=X18,D=(G.detai
   bx18(9,.5,9,shade(SC,.8),-26,TH+4.2,-638,0,0,0,'c');pa(Q18(-26,-638),gCone(6,8.5,4),0x5a6a6e,X-26,TH+4.45+4.25,-638,0,.785,0);cy18(.06,.06,2.4,0x2a2a2a,-26,TH+14,-638,0,0,0,5);bx18(1.2,.08,.08,0x2a2a2a,-26,TH+14.5,-638);
   if(D>0){cy18(1.1,1.1,.12,0xe8e0c8,-21.9,11,-638,0,0,1.5708,16,'c');bx18(.08,.8,.06,0x1a1a1a,-21.8,11.2,-638);for(const y of[4,8])for(const z of[-640,-636])bx18(.12,1.4,.4,0x1a1a1a,-21.95,y,z)}
   bx18(.5,.6,.5,0x6a5a3a,-26,TH+.8,-638,0,0,0,'c');cy18(.9,.6,1.2,0x6a5a2a,-26,TH+2.6,-638,0,0,0,10,'c');
+  for(const sd of[-1,1])for(const x of[-60,-49,-38]){const z=-638+sd*(6+.4);bx18(1,7.4,.8,SC,x,3.7,z,0,0,0,'c');bx18(1.1,.12,.9,SN18,x,7.46,z);ob18(x,z,.5,.4,7.4)}
+  cy18(1.5,1.5,.12,0x2a3a5a,-62.07,6.4,-638,0,0,1.5708,16,'c');if(D>0){bx18(.08,3.0,.1,0xd8ceb6,-62.1,6.4,-638);bx18(.08,.1,3.0,0xd8ceb6,-62.1,6.4,-638);cy18(.35,.35,.14,0xd8ceb6,-62.11,6.4,-638,0,0,1.5708,10,'c')}
   stairT18(-23.975,-640.8,-.35,0,12,0,3.5,1.2);slab18(-29.4,-28.0,-641.4,-640.2,3.5);
   stairT18(-28.8,-640.025,0,.35,12,3.5,7,1.2);slab18(-29.4,-28.2,-636.0,-634.6,7);
   stairT18(-28.025,-635.2,.35,0,12,7,10.5,1.2);slab18(-24.0,-22.6,-635.8,-634.6,10.5);
@@ -364,7 +409,7 @@ function buildVarn18(){if(W18.built)return;W18.built=true;const X=X18,D=(G.detai
   bx18(6,3.2,.6,BR,4.3,1.6,-616,0,1.4,.25,'b');ob18(4.3,-616,2.8,4,3.2);ob18(14,-617,7,6,.4,0,true);ob18(14,-617,4,3.5,.9,0,true);W18.col.casa.rob=CAP18;CAP18=null;SEC18=null}
  /* cuartel (planta baja transitable) y patio de armas */
  {house18({x:110,z:-572,w:44,d:12,h:7.2,fl:2,wall:BR,roof:0xcfd4da,trim:0xd8ccb0,flat:true,int:true,doors:[['n',0,2.4],['s',-12,1.8],['s',12,1.8]],faces:'ns',ws:3,ww:.9,wh:1.6,mat:'b',lit:.35,cv:false});bx18(43,.12,11,0x6a5a4a,110,3.5,-572,0,0,0,'r');
-  for(let i=0;i<8;i++){bx18(.9,.6,2,0x4a4a3a,92+i*5,.3,-575,0,0,0,'r');ob18(92+i*5,-575,.45,1,.6)}cy18(.08,.1,11,0xd0d0d0,110,5.5,-592,0,0,0,6,'c');ob18(110,-592,.2,.2,11);bx18(46,.05,18,0x9a968e,110,.04,-590,0,0,0,'c');sb18(96,-598,104,-598,1.2);sb18(116,-598,124,-598,1.2)}
+  for(let i=0;i<8;i++){bx18(.9,.6,2,0x4a4a3a,92+i*5,.3,-575,0,0,0,'r');ob18(92+i*5,-575,.45,1,.6)}for(const s of[-1,1]){cy18(.28,.32,4.4,0xc8c0ae,110+s*3.2,2.2,-579.6,0,0,0,10,'c');bx18(.9,.3,.9,0xb8b0a0,110+s*3.2,.15,-579.6,0,0,0,'c');ob18(110+s*3.2,-579.6,.45,.45,4.4)}bx18(7.6,.5,1.3,0xc8c0ae,110,4.65,-579.6,0,0,0,'c');cy18(.08,.1,11,0xd0d0d0,110,5.5,-592,0,0,0,6,'c');ob18(110,-592,.2,.2,11);bx18(46,.05,18,0x9a968e,110,.04,-590,0,0,0,'c');sb18(96,-598,104,-598,1.2);sb18(116,-598,124,-598,1.2)}
  /* fábrica de municiones: nave con techo en sierra, chimenea; muro oeste colapsable ('fabrica') */
  {const FC=0x8a4430;house18({x:110,z:-690,w:44,d:26,h:9,wall:FC,roof:0xcfd4da,trim:0xc8bca0,flat:true,int:true,doors:[['s',-10,5],['s',10,5],['n',0,5],['w',0,7]],faces:'nsw',ws:4,wh:3,ww:1.6,wy:5,mat:'b',lit:.4,noCan:true,dh:4.2,cv:false});
   for(let i=0;i<6;i++){const x=88+3.67+i*7.33;ge18(gTri17(),0xcfd5dc,x,9.4,-690,0,Math.PI/2,0,26,2.2,7.3,'r');if(D>0)bx18(.2,1.4,25,0x30383c,x+1.8,10.5,-690,0,0,.55,'c')}
@@ -376,7 +421,7 @@ function buildVarn18(){if(W18.built)return;W18.built=true;const X=X18,D=(G.detai
   SEC18='rub_fabrica';CAP18=[];for(let i=0;i<20;i++)bx18(.8+RP18()*1.4,.3+RP18()*.6,.8+RP18()*1.4,FC,84+RP18()*8,.2,-694+RP18()*8,RP18(),RP18()*3,RP18(),'b');bx18(.4,.5,8,0x5a5a56,88,3.6,-690,.4,0,.6,'c');ob18(88,-690,4,4,.1,0,true);W18.col.fabrica.rob=CAP18;CAP18=null;SEC18=null}
  /* estación (vestíbulo transitable), andén con marquesina, playa de vías, talleres de locomotoras, tanque de agua */
  {house18({x:-112,z:-692,w:12,d:26,h:6.5,wall:0x9a5038,roof:0xcfd4da,trim:0xd8ccb0,flat:true,int:true,doors:[['w',-6,2],['w',6,2],['e',0,2.4]],faces:'we',ws:3,mat:'b',lit:.5,cv:false});
-  bx18(9.8,.9,44,0x8a8680,-122.9,.45,-692,0,0,0,'c');ob18(-122.9,-692,4.9,22,.45,0,true);for(let z=-712;z<-670;z+=6)cy18(.1,.1,3.4,0x2a2a2a,-121,2.6,z,0,0,0,6,'c');bx18(9,.2,44,0x4a4a48,-122.6,4.3,-692,0,0,.06,'c');bx18(9.2,.1,44.2,SN18,-122.6,4.45,-692,0,0,.06);bx18(.1,.8,1.6,0xe8e0c8,-118.1,4.8,-692);
+  bx18(9.8,.9,44,0x8a8680,-122.9,.45,-692,0,0,0,'c');ob18(-122.9,-692,4.9,22,.45,0,true);for(let z=-712;z<-670;z+=6)cy18(.1,.1,3.4,0x2a2a2a,-121,2.6,z,0,0,0,6,'c');bx18(9,.2,44,0x4a4a48,-122.6,4.3,-692,0,0,.06,'c');bx18(9.2,.1,44.2,SN18,-122.6,4.45,-692,0,0,.06);bx18(.1,.8,1.6,0xe8e0c8,-118.1,4.8,-692);cy18(.7,.7,.1,0xe8e0c8,-117.93,5.9,-692,0,0,1.5708,14,'c');bx18(.04,.5,.06,0x1a1a1a,-117.86,6,-692);for(const z of[-678,-706]){bx18(.5,.1,2.2,0x5a4430,-120.6,1.15,z,0,0,0,'r');bx18(.1,.5,2.2,0x5a4430,-120.85,1.5,z,0,0,0,'r');for(const k of[-.9,.9])bx18(.4,.25,.1,0x2a2a2a,-120.6,1.0,z+k,0,0,0,'r');ob18(-120.7,z,.3,1.1,1.5,.9)}
   rail18(-147,-652,-772);rail18(-157,-662,-772);railD18(-130,-630,-147,-652);railD18(-147,-650,-157,-662);
   house18({x:-152,z:-742,w:22,d:30,h:8,wall:0x8a4430,roof:0xcfd5dc,trim:0xc8bca0,rh:4,vent:true,int:true,doors:[['s',-5,4.5],['s',5,4.5],['n',-5,4.5]],faces:'we',mat:'b',dh:5.2,noCan:true,cv:false});
   for(const x of[-157,-147]){bx18(1.3,.05,24,0x1a1816,x,.04,-742,0,0,0,'c')}bx18(3,.9,1,0x5a4632,-162,.45,-735,0,0,0,'r');ob18(-162,-735,1.5,.5,.9);crates18(-145,-752,4,0x4a4a3a);
@@ -394,7 +439,7 @@ function buildVarn18(){if(W18.built)return;W18.built=true;const X=X18,D=(G.detai
   for(let z=-772;z>-810;z-=8)for(const s of[-1,1])bx18(.2,.3,.3,0xffd890,s*3.5,4.6,z,0,0,0,'c');
   if(D>0)for(let i=0;i<6;i++)for(const s of[-1,1])bx18(.12,1.2,.4,0x1a1a1a,s*11.05,9+(i%2)*3,-796+i*2.6);
   house18({x:18,z:-776,w:6,d:5,h:3,wall:0x7a7a72,roof:0x8a8a84,trim:0x9a9a92,flat:true,int:true,doors:[['w',0,1.2]],faces:'s',mat:'c',lit:.6,cv:false});
-  cy18(.09,.12,12.5,0xb0b0aa,-20,6.25,-792,0,0,0,6,'c');cy18(.18,.18,.2,0xc8a040,-20,12.6,-792,0,0,0,8,'c');ob18(-20,-792,.2,.2,12.5);bx18(2,.6,2,0x8a8a84,-20,.3,-792,0,0,0,'c');
+  cy18(.09,.12,12.5,0xb0b0aa,-20,6.25,-792,0,0,0,6,'c');cy18(.18,.18,.2,0xc8a040,-20,12.6,-792,0,0,0,8,'c');ob18(-20,-792,.2,.2,12.5);bx18(2,.6,2,0x8a8a84,-20,.3,-792,0,0,0,'c');ob18(-20,-792,1,1,.6);
   sb18(-28,-800,-20,-806,1.2);sb18(10,-806,18,-806,1.2);crates18(-28,-776,6,0x4a5a3a);drum18(26,-772,4);cv18(-24,-784,1.4);cv18(12,-786,1.4)}
  /* torre de comunicaciones (secciones separadas para towerDmg18) */
  {const tx=25,tz=-795,H=30,w=2.4,k=y=>w*(1-y/H*.7);for(let y=0;y<H;y+=2.5){SEC18=y<17.5?'riv':'tw1';const y1=Math.min(H,y+2.5),a=k(y),b=k(y1);for(const sa of[-1,1])for(const sb of[-1,1])bm18(0x3a3e40,tx+sa*a,y,tz+sb*a,tx+sa*b,y1,tz+sb*b,.14,'c');
@@ -409,12 +454,12 @@ function buildVarn18(){if(W18.built)return;W18.built=true;const X=X18,D=(G.detai
   for(const [x,z] of[[-70,-776],[90,-776],[-130,-772]])crates18(x,z,6,0x5a4a32);
   bx18(9.8,.5,25,0x8a8478,0,-.22,-831,0,0,0,'c');for(const s of[-1,1])wl18(s*4.9,-819,s*4.9,-843,1.1,.5,0x8a8274,'c');for(const z of[-826.5,-835.5])bx18(9.8,2.6,2.2,0x7a7468,0,-1.5,z,0,0,0,'c');for(const z of[-822.5,-831,-839.5]){bx18(9.6,.6,3.4,0x7a7468,0,-.8,z-.0,.0,0,0,'c')}
   bx18(4.4,.4,25,0x3a3a3a,-130,-.22,-831,0,0,0,'c');rail18(-130,ZR18[0],ZR18[1],false);for(const s of[-1,1]){const x=-130+s*2.25;bx18(.3,.3,25,0x4a4e50,x,6,-831,0,0,0,'c');bx18(.3,.4,25,0x4a4e50,x,.2,-831,0,0,0,'c');for(let i=0;i<6;i++){const z=-819-i*4.8;bm18(0x4a4e50,x,0,z,x,6,z,.18,'c');bm18(0x4a4e50,x,0,z,x,6,z-4.8,.12,'c')}ob18(x+s*.1,-831,.15,12.5,6)}for(let i=0;i<5;i++)bx18(4.6,.18,.2,0x4a4e50,-130,6,-819-i*6,0,0,0,'c');for(const z of[-826,-836])bx18(3,3,2,0x7a7468,-130,-1.8,z,0,0,0,'c');
-  if(D>0)for(let i=0;i<24;i++){const x=-300+RN18()*600;if(Math.abs(x)<8||Math.abs(x+130)<5)continue;bx18(1.5+RN18()*3,.12,1+RN18()*2,0xdde4ea,x,-2.32,-825-RN18()*12,0,RN18()*3,0,'r')}}
+  if(D>0)for(let i=0;i<24;i++){const x=-300+RN18()*600;if(Math.abs(x)<8||Math.abs(x+130)<5)continue;bx18(1.5+RN18()*3,.12,1+RN18()*2,0xdde4ea,x,-2.32+(i%5)*.03,-825-RN18()*12,0,RN18()*3,0,'r')}}
  /* caminos */
  road18([[0,124],[0,-164]],5);road18([[0,-140],[-35,-145],[-35,-166]],5);road18([[-35,-178],[-35,-184],[0,-205],[0,-538]],5);road18([[0,-845],[0,-922]],5);road18([[0,-356],[-62,-344]],3.5);road18([[64,-476],[64,-530],[185,-530],[200,-640]],4);road18([[173,-700],[205,-700]],4);
  rail18(-130,124,ZD18[0]);rail18(-130,ZD18[1],ZR18[0]);rail18(-130,ZR18[1],-924);
  /* ================== AERÓDROMO VEYRN (NE, extramuros) ================== */
- {const A=K18.airfield;bx18(40,.05,170,0xe2e6ea,225,.03,-722,0,0,0,'r');for(let z=-640;z>-805;z-=14)bx18(1.2,.5,.5,0xb04020,205,.25,z,0,0,0,'r');
+ {const A=K18.airfield;bx18(40,.07,170,0xe2e6ea,225,.04,-722,0,0,0,'r');for(let z=-640;z>-805;z-=14)bx18(1.2,.5,.5,0xb04020,205,.25,z,0,0,0,'r');
   const hangar=(x,z)=>{const Wd=0x5a4632;wl18(x+7,z-9,x+7,z+9,6,.3,Wd,'r');wl18(x-7,z-9,x+7,z-9,6,.3,Wd,'r');wl18(x-7,z+9,x+7,z+9,6,.3,Wd,'r');ge18(gTri17(),Wd,x,6,z,0,Math.PI/2,0,18.6,2.6,14.6,'r');for(const s of[-1,1])bx18(14.8,.12,9.8,SN18,x,7.35,z+s*4.6,s*.27,0,0);A.hangars.push(P(x-3,z));crates18(x+3,z+5,6,0x4a4a3a)};hangar(272,-680);hangar(272,-760);
   for(const [x,z] of[[250,-652],[252,-706],[250,-736],[252,-790]]){for(const a of[-1,1])for(const b of[-1,1]){cy18(.15,.2,4,0x4a3a28,x+a*1.8,2,z+b*1.8,0,0,0,6,'r');ob18(x+a*1.8,z+b*1.8,.2,.2,4)}bx18(4.4,.25,4.4,0x5a4632,x,4.1,z,0,0,0,'r');bx18(4.6,.1,4.6,SN18,x,4.28,z);cy18(.18,.18,4.6,0x3a2e22,x,4.6,z,0,0,1.5708,6,'r');bx18(2.4,.5,.8,0x5a4632,x+3,.25,z,0,0,0,'r');A.roosts.push(P(x,z,{y:4.3}))}
   for(let i=0;i<4;i++)tent18(292,-650-i*14,1.57,0x5a5a4e);drum18(262,-718,9);drum18(262,-724,6);ring18(205,-700,2.6,1.1,Math.PI/2,.5);
@@ -431,6 +476,15 @@ function buildVarn18(){if(W18.built)return;W18.built=true;const X=X18,D=(G.detai
   IV:{main:[[0,-470],[0,-536]],w:[[-130,-450],[-130,-536]],e:[[64,-476],[64,-528],[185,-528],[200,-640]]},
   V:{main:[[0,-536],[0,-604],[0,-626],[11,-650],[0,-674],[0,-764]],w:[[-130,-536],[-130,-560],[-120,-580],[-120,-604],[-85,-604],[-85,-650],[-122,-650],[-122.9,-686],[-112,-686],[-112,-692],[-103,-692],[-103,-712],[-85,-720],[-85,-766]],e:[[60,-548],[60,-604],[60,-650],[100,-650],[100,-677],[100,-690],[108,-690],[108,-720],[60,-720],[60,-766]]},
   VI:{main:[[0,-764],[0,-790],[0,-812],[0,-831],[0,-860],[0,-910]],w:[[-85,-766],[-40,-766],[-40,-790],[-31,-790],[-24,-786],[-20,-774],[-8,-774],[-2,-774],[0,-780]],e:[[60,-766],[20,-766],[3,-766],[0,-774],[6,-774],[18,-776]],air:[[170,-700],[205,-700],[230,-700]]}};
+ /* ================== TAPONES DE RANURAS ================== */
+ /* Entre dos obstáculos a ras de suelo, una ranura de .12–.95 m de ancho y más de 1,5 m de largo parece pasable pero no entra el jugador (r .5):
+    se rellena con un pilar de piedra del mismo alto (visual y colisión iguales, 2 cm de holgura visual para no crear caras coplanares). */
+ {const O=obstB.filter(o=>!o.po&&!o.door&&!o.step&&o.h-(o.y0||0)>.4&&(o.y0||0)<1&&Math.abs(o.x-X)<260&&o.z<-535&&o.z>-830&&o.hw<30&&o.hd<30),fill=[];K18.sealed=0;
+  for(let i=0;i<O.length;i++)for(let j=i+1;j<O.length;j++){const a=O[i],b=O[j],gx=Math.abs(a.x-b.x)-(a.hw+b.hw),gz=Math.abs(a.z-b.z)-(a.hd+b.hd);let r=null;
+   if(gx<=0&&gz>.12&&gz<.95){const x0=Math.max(a.x-a.hw,b.x-b.hw),x1=Math.min(a.x+a.hw,b.x+b.hw),lo=a.z<b.z?a:b,hi=a.z<b.z?b:a;if(x1-x0>1.5)r=[x0,x1,lo.z+lo.hd,hi.z-hi.hd]}
+   else if(gz<=0&&gx>.12&&gx<.95){const z0=Math.max(a.z-a.hd,b.z-b.hd),z1=Math.min(a.z+a.hd,b.z+b.hd),lo=a.x<b.x?a:b,hi=a.x<b.x?b:a;if(z1-z0>1.5)r=[lo.x+lo.hw,hi.x-hi.hw,z0,z1]}
+   if(r)fill.push([r,Math.min(a.h,b.h,3.2)])}
+  for(const [r,h] of fill){const w=r[1]-r[0],d=r[3]-r[2],cx=(r[0]+r[1])/2-X,cz=(r[2]+r[3])/2;if(w<.05||d<.05)continue;bx18(Math.max(.04,w-.04),h,Math.max(.04,d-.04),0x75716a,cx,h/2,cz,0,0,0,'c');ob18(cx,cz,w/2,d/2,h);K18.sealed++}}
  /* ================== FUSIÓN DE SECTORES ================== */
  {const MT={r:new T.MeshLambertMaterial({vertexColors:true,map:tex17('r')}),c:new T.MeshLambertMaterial({vertexColors:true,map:tex18('b')}),b:new T.MeshLambertMaterial({vertexColors:true,map:tex18('b')})},UVK={r:.5,c:.55,b:.7};
   for(const k in S18){for(const mk of['r','c','b']){const q=S18[k][mk];if(!q.L.length)continue;const g=pbGeo(q);triUV17(g,UVK[mk]);const m=new T.Mesh(g,MT[mk]);m.matrixAutoUpdate=false;m.updateMatrix();if(!/^(col|rub|tw)/.test(k))W18.cull.push({m,c:g.boundingSphere.center,r:g.boundingSphere.radius});K18.sectors[k+'_'+mk]=g.attributes.position.count;q.L.length=0;
