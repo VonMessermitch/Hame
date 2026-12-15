@@ -650,7 +650,9 @@
 
   /* ---- casamata ---- */
   reg('casamata', 'Búnker de hormigón con aspilleras, glacis y puerta trasera. o.cupula (nombre) o o.nido; o.w, o.d', function (B, o) {
-    var w = o.w || 9, dp = o.d || 7, E = edificio(B, { w: w, d: dp, niveles: [o.h || 3.4], th: 1.2, vent: { '+z': 'aspilleras', '+x': 'aspilleras', '-x': 'aspilleras' }, puertas: [{ lado: '-z', a: 0, w: 1.5, h: 2.3, nivel: 0 }], parapeto: o.cupula ? 0.5 : 0.9, contrafuertes: true, col: o.col || 0x85837d });
+    /* la puerta va en el rincón libre al pie de la escalera interior (pared -z, la escalera sube hacia +x):
+       centrada caía sobre los peldaños altos y el búnker quedaba cerrado */
+    var w = o.w || 9, dp = o.d || 7, E = edificio(B, { w: w, d: dp, niveles: [o.h || 3.4], th: 1.2, vent: { '+z': 'aspilleras', '+x': 'aspilleras', '-x': 'aspilleras' }, puertas: [{ lado: '-z', a: -w / 2 + 2.55, w: 1.2, h: 2.3, nivel: 0 }], parapeto: o.cupula ? 0.5 : 0.9, contrafuertes: true, col: o.col || 0x85837d });
     B.wedge('conc', 0, 0.55, E.hd + 1.4, w - 0.6, 1.1, 2.0, 0x7a7872, { ry: 0 });
     var R = E.roof;
     if (o.cupula) cupulaP(B, { r: min(w, dp) * 0.34, y0: R, nombre: o.cupula === true ? 'cupula' : o.cupula, canones: o.canones || 1, calibre: 0.1, largo: 3.6 });

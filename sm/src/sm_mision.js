@@ -77,6 +77,9 @@
   function worldInit() {
     hideEngine();
     var w = SM.W;
+    /* colisiones fantasma: clearStage() no vacía obst/obstB y quedaban cajas y círculos de otros niveles
+       (túnel norte cortado, búnkeres trabados). Antes de levantar el mundo de Sarmiento se vacían una vez. */
+    if (w && !w.ready) { try { if (typeof obst !== 'undefined') obst.length = 0; if (typeof obstB !== 'undefined') obstB.length = 0; } catch (e) { } }
     if (w && !w.ready && typeof w.build === 'function') { try { w.build(); } catch (e) { console.warn('[SM.W] build', e); } }
     if (!W()) { fallbackWorld(); } else { warn('mundoOK', 'SM.W detectado: uso el mundo real'); }
     if (SM.DR) { SM.DR.groundY = groundY; }
@@ -634,6 +637,8 @@
   var _fw = new T3.Vector3();
   function mgTick(dt) {
     var st = S.mgPos; P.g.position.set(st[0], st[1], st[2]); P.vy = 0; P.mvx = P.mvz = 0;
+    /* límite de giro del montaje y depresión suficiente para batir el pie de la muralla y la playa */
+    if (S.mgYaw) { try { var yw = Math.atan2(Math.sin(yaw), Math.cos(yaw)), c0 = S.mgYaw[0], c1 = S.mgYaw[1]; if (yw < c0 || yw > c1) yaw = Math.abs(yw - c0) < Math.abs(yw - c1) ? c0 : c1; if (pitch < -0.75) pitch = -0.75; } catch (e) { } }
     try { cam.getWorldDirection(_fw); } catch (e) { return; }
     mgGun.position.copy(cam.position).addScaledVector(_fw, 1.3); mgGun.position.y -= 0.75; mgGun.quaternion.copy(cam.quaternion);
     S.mgT -= dt; var down = false; try { down = !!firing; } catch (e) { }
@@ -740,12 +745,15 @@
     enter: function () {
       var wz = SM.MAPA.muralla.z, mg = PT('torre_miguel'); S.refuerzos = 8; S.mgOk = false;
       /* aliados en la muralla */
-      var zz = FB.built ? wz + 8 : wz - 0.5;      /* sobre el adarve de la muralla (SM.W) */
-      for (var i = 0; i < 9; i++) { var x = -150 + i * 38; if (Math.abs(x) < 12) x += 26; addUnit('arg', i % 4 === 3 ? 'explorador' : 'infanteria', x, zz, { hold: [x, zz], yaw: PI, flag: 'def', y: FB.built ? undefined : topY(x, zz, 30) }); }
-      for (i = 0; i < 4; i++) addUnit('arg', 'infanteria', 360, -60 + i * 28, { hold: [360, -60 + i * 28], yaw: -PI / 2, flag: 'def', y: FB.built ? undefined : topY(360, -60 + i * 28, 30) });
-      addUnit('arg', 'mg', mg[0] + 8, mg[1] + 5, { hold: [mg[0] + 8, mg[1] + 5], yaw: PI, flag: 'def' }); addUnit('arg', 'mg', 366, 10, { hold: [366, 10], yaw: -PI / 2, flag: 'def' });
-      S.mgPos = [mg[0], topY(mg[0], mg[1], 30), mg[1]];
-      addInt({ x: mg[0], z: mg[1], y: S.mgPos[1], r: 4.5, label: 'Montar la ametralladora pesada', col: 0xffd25a, once: false, fn: function () { mountMG(); } });
+      /* defensores SOBRE el adarve, pegados al parapeto (antes, con el mundo real, quedaban en el suelo detrás del muro sin línea de tiro) */
+      /* las colisiones se cargan por sectores cerca del jugador: la altura del adarve se fija (muro del kit = 9 m) */
+      var zz = wz - 1.6, CX = SM.MAPA.muralla.costa.x + 1.4, WALLY = 9, i, x;
+      for (i = 0; i < 9; i++) { x = -150 + i * 38; if (Math.abs(x) < 12) x += 26; addUnit('arg', i % 4 === 3 ? 'explorador' : 'infanteria', x, zz, { hold: [x, zz], yaw: PI, flag: 'def', y: WALLY }); }
+      for (i = 0; i < 6; i++) { var cz = -200 + i * 70; addUnit('arg', i % 3 === 2 ? 'explorador' : 'infanteria', CX, cz, { hold: [CX, cz], yaw: PI / 2, flag: 'def', y: WALLY }); }
+      addUnit('arg', 'mg', 200, zz, { hold: [200, zz], yaw: PI, flag: 'def', y: WALLY }); addUnit('arg', 'mg', CX, 10, { hold: [CX, 10], yaw: PI / 2, flag: 'def', y: WALLY });
+      /* ametralladora de San Miguel: rincón noreste de la azotea, con campo de tiro del norte (estepa) al este (playa) */
+      var mx = mg[0] + 4.3, mz = mg[1] - 4.3; S.mgPos = [mx, 12.6, mz]; S.mgYaw = [-3.1, 0.5];
+      addInt({ x: S.mgPos[0], z: S.mgPos[2], y: S.mgPos[1], r: 4.5, label: 'Montar la ametralladora pesada', col: 0xffd25a, once: false, fn: function () { mountMG(); } });
       docPick('orden', -9, -226); docPick('zh_carta', 366, -30);
       /* secundario: artilleros de Santa Bárbara clavados en su torre */
       var tb = PT('torre_barbara'); S.sec_.art = [];
@@ -1192,7 +1200,7 @@
       if (level === 23 && M.running) { if (S.mount || (SM.CN && SM.CN.mounted) || S.lift) return; var w = P.weapons[P.cur], m0 = w ? w.mag : 0; var r = _fire.apply(this, arguments); if (w && w.mag < m0) S.stats.disparos++; return r; } return _fire.apply(this, arguments);
     };
     var _int = window.interact; window.interact = function () { if (level === 23 && M.running) { onE(); return; } return _int.apply(this, arguments); };
-    var _bm = window.boom; if (_bm) window.boom = function (pos) { var r = _bm.apply(this, arguments); if (level === 23 && M.running && pos) { try { aoe(pos.x, pos.z, 7.5, 130, null, 'jugador'); if (SM.DR) SM.DR.splash(pos.x, pos.y, pos.z, 9, 110, 'jugador'); } catch (e) { } } return r; };
+    var _bm = window.boom; if (_bm) window.boom = function (pos) { var r = _bm.apply(this, arguments); if (level === 23 && M.running && pos) { try { aoe(pos.x, pos.z, 7.5, 130, 'zh', 'jugador'); if (SM.DR) SM.DR.splash(pos.x, pos.y, pos.z, 9, 110, 'jugador'); } catch (e) { } } return r; };
     /* balas del jugador contra los soldados de esta misión */
     try {
       var _v9 = v9Hit;
@@ -1201,7 +1209,7 @@
           var pos = b.m.position, pr = b._smp; if (!pr) pr = b._smp = new T3.Vector3().copy(pos).addScaledVector(b.v, -0.017);
           var ax = pr.x, az = pr.z, ay = pr.y, bx = pos.x, bz = pos.z, by = pos.y, dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz;
           for (var i = 0; i < U.length; i++) {
-            var u = U[i]; if (u.dead) continue; var q = u.g.position, sc = (u.g.scale.y || 1);
+            var u = U[i]; if (u.dead || u.fac !== 'zh') continue; /* sin fuego amigo: la bala pasa entre los propios */ var q = u.g.position, sc = (u.g.scale.y || 1);
             var t = L2 > 1e-6 ? clamp(((q.x - ax) * dx + (q.z - az) * dz) / L2, 0, 1) : 0, cx = ax + dx * t, cz = az + dz * t, cy = ay + (by - ay) * t;
             if (hyp(cx - q.x, cz - q.z) < 0.55 * sc * (u.hasHorse ? 1.4 : 1) && cy > q.y - 0.1 && cy < q.y + (u.hasHorse ? 3.3 : 1.95 * sc)) {
               var head = cy > q.y + 1.55 * sc; hurtU(u, b.dmg * (head ? 2.2 : 1), 'jugador', head); S.stats.aciertos++;

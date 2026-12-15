@@ -113,7 +113,7 @@
   var D$ = function (B, n, o) { if (!okp(o.x || 0, o.z || 0)) return; return FK.dibujar(n, B, o); };
   /* tramos largos en cortes de 60 m (cada corte pertenece al sector donde cae su inicio); esc: posiciones absolutas de escaleras */
   function tramo(B, n, x0, z0, L, o, eje, esc) { for (var a = 0; a < L; a += 60) { var l = min(60, L - a), oo = {}, kk; for (kk in o) oo[kk] = o[kk]; oo.L = l; oo.x = eje === 'z' ? x0 : x0 + a; oo.z = eje === 'z' ? z0 + a : z0;
-      if (esc) oo.escaleras = esc.filter(function (e) { return e - a > 2 && e - a < l - 2; }).map(function (e) { return e - a; }); D$(B, n, oo); } }
+      /* esc: posiciones ABSOLUTAS (x o z del mundo); antes se restaba solo el offset del tramo y las negativas se descartaban */ if (esc) oo.escaleras = esc.map(function (e) { return e - (eje === 'z' ? z0 : x0) - a; }).filter(function (e) { return e > 2 && e < l - 2; }); D$(B, n, oo); } }
   function torre(B, id, v, ry, extra) { var p = PT[id]; var o = { x: p[0], z: p[1], ry: ry || 0, variante: v, nombre: id.replace('torre_', '').replace('mando_', '') }; if (extra) for (var k in extra) o[k] = extra[k]; return D$(B, 'torre', o); }
   function fuerte(B, p, ry, lado, id) {
     if (!okp(p[0], p[1])) return;
@@ -129,8 +129,10 @@
   var BUILD = {};
   /* --- muralla: Gran Muralla, torres miguel y bárbara, puerta norte con portón, foso --- */
   BUILD.muralla = function (B) {
-    tramo(B, 'muro', -384, -260, 248, {}, 'x', [-360, -250, -190]); tramo(B, 'muro', -124.5, -260, 113.5, {}, 'x', [-60]); tramo(B, 'muro', 11, -260, 369, {}, 'x', [60, 250]);
-    torre(B, 'torre_miguel', 'mg', 0); torre(B, 'torre_barbara', 'art', 0, { nombre: 'barbara' });
+    tramo(B, 'muro', -384, -260, 248 + 11.5, {}, 'x', [-360, -250, -190]); tramo(B, 'muro', -124.5, -260, 113.5, {}, 'x', [-60]); tramo(B, 'muro', 11, -260, 352.5, {}, 'x', [60, 250]); tramo(B, 'muro', 374.5, -260, 5.5, {}, 'x');
+    /* San Miguel en el ángulo noreste (muralla norte + muralla costera): domina la estepa y la playa de Zarmentis.
+       Un piso más que la muralla (azotea 12,6 m) para tirar por encima del parapeto costero. */
+    torre(B, 'torre_miguel', 'mg', 0, { niveles: [4.8, 4.4, 3.4] }); torre(B, 'torre_barbara', 'art', 0, { nombre: 'barbara' });
     D$(B, 'portal', { x: 0, y: 0, z: -260, ry: PI, w: 8, h: 6.5, texto: 'SARMIENTO' });
     tramo(B, 'foso', -250, -282, 235, {}, 'x'); tramo(B, 'foso', 15, -282, 235, {}, 'x');
     D$(B, 'postesCadena', { x: -10, z: -275, L: 8, h: 2.6 }); D$(B, 'postesCadena', { x: 2, z: -275, L: 8, h: 2.6 });
@@ -377,7 +379,7 @@
   if (SM.on) SM.on('fase', function (d) { if (d && d.id && W.ready) W.setFase(d.id); });
 
   /* ======================================================= daño visual */
-  var DSRC = { torre_miguel: [-130, 14, -262], torre_barbara: [150, 14, -252], torre_santiago: [-60, 18, -170], torre_jorge: [230, 14, -130], torre_gabriel: [40, 14, 120], torre_rafael: [-60, 14, 290], mando_inmaculada: [-120, 16, 160], puerta_norte: [0, 12, -262], muralla: [-60, 10, -260] };
+  var DSRC = { torre_miguel: [369, 17, -262], torre_barbara: [150, 14, -252], torre_santiago: [-60, 18, -170], torre_jorge: [230, 14, -130], torre_gabriel: [40, 14, 120], torre_rafael: [-60, 14, 290], mando_inmaculada: [-120, 16, 160], puerta_norte: [0, 12, -262], muralla: [-60, 10, -260] };
   W.damage = function (id, n) {
     ensureFX(); if (!DSRC[id] && DSRC['torre_' + id]) id = 'torre_' + id; if (!DSRC[id] && id === 'inmaculada') id = 'mando_inmaculada'; var s = DSRC[id]; if (!s) return 0;
     var d = (W.dmg[id] = (W.dmg[id] || 0) + (n === undefined ? 25 : n)); FX.src = FX.src.filter(function (q) { return q.id !== id; });
