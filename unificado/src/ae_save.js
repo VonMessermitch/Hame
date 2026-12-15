@@ -33,7 +33,7 @@
   function blank() {
     return { v: VER, created: Date.now(), opts: { q: 'alta', res: .75, part: 1, detail: 1, fov: 65, sens: 1, vol: .8, music: 1, fog: 1, fps: 0,
       touch: {}, ps2fog: null, aimode: null, diff: 'normal' },
-      campaign: { done: {}, cp: {}, last: null, stats: {} }, ops: { bf: { map: 17, faction: 'volkskaya', cls: 'assault', size: 8 }, bs: { n: 16, diff: 'normal', map: 21 }, ba: { n: 16, diff: 'normal', map: 21 } },
+      campaign: { done: {}, cp: {}, cpMax: {}, last: null, stats: {} }, ops: { bf: { map: 17, faction: 'volkskaya', cls: 'assault', size: 8 }, bs: { n: 16, diff: 'normal', map: 21 }, ba: { n: 16, diff: 'normal', map: 21 } },
       high: 0, migrated: [] };
   }
   var D = null;
@@ -43,6 +43,8 @@
     var B = blank();
     for (var k in B) if (D[k] === undefined) D[k] = B[k];
     for (var k2 in B.opts) if (D.opts[k2] === undefined) D.opts[k2] = B.opts[k2];
+    if (!D.campaign || typeof D.campaign !== 'object') D.campaign = B.campaign;
+    for (var k4 in B.campaign) if (D.campaign[k4] === undefined) D.campaign[k4] = B.campaign[k4];
     if (!D.ops || typeof D.ops !== 'object') D.ops = B.ops; for (var k3 in B.ops) if (!D.ops[k3]) D.ops[k3] = B.ops[k3];
     if (D.v < VER) D.v = VER;
     migrate();
@@ -58,7 +60,9 @@
     once('touch', function () { var t = jp(rd('nilo_touch37'), null); if (t) D.opts.touch = t; });
     once('misc', function () { var a = rd('ps2fog20'); if (a) D.opts.ps2fog = a; var b = rd('aimode20'); if (b) D.opts.aimode = b; });
     once('done', function () { for (var k in LEGACY_DONE) if (rd(k) === '1') D.campaign.done[LEGACY_DONE[k]] = 1; });
-    once('cp', function () { for (var k in LEGACY_CP) { var v = rd(k); if (v != null && v !== '') D.campaign.cp[LEGACY_CP[k]] = v; } });
+    once('cp', function () { for (var k in LEGACY_CP) { var v = rd(k); if (v != null && v !== '') D.campaign.cpMax[LEGACY_CP[k]] = v; } });
+    /* guardados con la migración vieja: campaign.cp tenía el punto más lejano alcanzado; ahora cp es lo que ELIGIÓ el jugador (default «desde el principio») y lo alcanzado va en cpMax */
+    once('cp2', function () { for (var k in D.campaign.cp) if (D.campaign.cpMax[k] == null) D.campaign.cpMax[k] = D.campaign.cp[k]; D.campaign.cp = {}; });
     if (did) save();
   }
   /* relee las claves viejas (misiones que terminaron dentro de un modo) */
@@ -69,7 +73,7 @@
     var a = rd('ps2fog20'); if (a) D.opts.ps2fog = a; var b = rd('aimode20'); if (b) D.opts.aimode = b;
     D.high = Math.max(D.high | 0, parseInt(rd('nilo_high') || '0', 10) || 0);
     for (var k in LEGACY_DONE) if (rd(k) === '1') D.campaign.done[LEGACY_DONE[k]] = 1;
-    for (var k2 in LEGACY_CP) { var v = rd(k2); if (v != null && v !== '') D.campaign.cp[LEGACY_CP[k2]] = v; }
+    for (var k2 in LEGACY_CP) { var v = rd(k2); if (v != null && v !== '') D.campaign.cpMax[LEGACY_CP[k2]] = v; }
     save();
   }
   /* escribe las opciones globales en las claves que lee el motor */
@@ -104,6 +108,9 @@
     setOpt: function (k, v) { D.opts[k] = v; save(); },
     isDone: function (id) { return !!D.campaign.done[id]; },
     complete: function (id, stats) { D.campaign.done[id] = 1; if (stats) D.campaign.stats[id] = stats; save(); },
+    /* punto de control elegido para una misión (string; '' = desde el principio) y el más lejano alcanzado */
+    cp: function (id, v) { if (v !== undefined) { if (v === null || v === '') delete D.campaign.cp[id]; else D.campaign.cp[id] = String(v); save(); } return D.campaign.cp[id] == null ? '' : D.campaign.cp[id]; },
+    cpMax: function (id) { return D.campaign.cpMax[id] == null ? '' : D.campaign.cpMax[id]; },
     last: function (id) { if (id !== undefined) { D.campaign.last = id; save(); } return D.campaign.last; },
     next: next, started: started,
     reset: function () { D = blank(); save(); }

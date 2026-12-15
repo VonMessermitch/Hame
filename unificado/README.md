@@ -22,8 +22,8 @@ La carpeta `unificado/dist/` y `unificado/build/` no se versionan (están en `.g
 | Archivo | Qué es |
 |---|---|
 | `src/launcher.html` | Menú principal con estética de 1922: Continuar campaña, Campaña por actos (0–VI), Operaciones (Battlefield, Black Sky, Iron Front), Opciones, Créditos |
-| `src/ae_modes.js` | `MODES.register(...)`: registro de modos; `MODES.launch(idMisión, cfg)` abre la página del modo con `?m=<id>` |
-| `src/ae_save.js` | `AE_SAVE`: guardado unificado con versión (`aethrion_save_v1`); migra las claves viejas de `localStorage` y las espeja (el motor las sigue leyendo); opciones globales compartidas |
+| `src/ae_modes.js` | `MODES.register(...)`: registro de modos; `MODES.launch(idMisión, cfg)` abre la página del modo con `?m=<id>`; `MODES.CPS`: puntos de control por misión (11, 12–23) que muestra el launcher |
+| `src/ae_save.js` | `AE_SAVE`: guardado unificado con versión (`aethrion_save_v1`); migra las claves viejas de `localStorage` y las espeja (el motor las sigue leyendo); opciones globales compartidas; `AE_SAVE.cp(id)` = punto de control elegido por misión (`campaign.cp`, vacío = desde el principio) y `cpMax` = el más lejano alcanzado (claves viejas `*cp`) |
 | `src/ae_boot.js` | Arranque del modo: **pantalla de carga estilo CoD1** + elección directa del nivel + precarga real + pantalla de fin (Siguiente / Reintentar / Menú) |
 | `data/briefings.json` | Actos, misiones, fechas E. H., lugares, facciones, coordenadas del mapa y textos de briefing (editable) |
 | `tools/build_unificado.py` | Build (arriba) |
@@ -61,7 +61,8 @@ Las misiones 1–10 y 22, que no guardaban nada, se registran al terminar (`AE_S
 | Koruna IV, 9 sectores (`startLevel22` × 9) | 9/9, estado idéntico, 0 PAGEERROR | idéntico en `koruna.html` (aunque sin `conquista`, `bfhud`, `menu_bf`, `veyrn` ni el nivel XXI) |
 | `unificado/tools/regresion.cjs` (26 misiones: carga → CONTINUAR → jugar → Pausa → Menú) | — | 26/26 |
 | `unificado/tools/flujo_launcher.cjs` (clic real en el launcher, Tokovsky y Battlefield, vuelta al menú, «Continuar») | — | OK |
-| `unificado/tools/test_save.cjs` (migración y orden de campaña hasta el 22) | — | 14/14 |
+| `unificado/tools/test_save.cjs` (migración y orden de campaña hasta el 22) | — | OK |
+| `unificado/tools/test_cps.cjs` (puntos de control: tabla = selects reales, selector, recuerdo, arranque en 12/17/18/23) | — | OK |
 | `unificado/tools/check_dist.cjs` (referencias rotas, const/let duplicados, voces, datos) | — | 0 problemas |
 | `unificado/tools/check_js.sh` (`node --check` en todo `.js`, 275 archivos) | — | 0 errores |
 

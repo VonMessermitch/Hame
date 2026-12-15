@@ -16,7 +16,9 @@ ok(S.next() === '1' && !S.started(), 'partida nueva: continuar -> misión 1 (pr�
 ok(S.opts().q === 'baja' && S.opts().sens === 1.4 && S.opts().vol === .5, 'migra nilo_gfx (calidad, sensibilidad, volumen)');
 ok(S.data.high === 1234, 'migra el récord (nilo_high)');
 const d = S.data.campaign.done; ok(['11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21'].every(k => d[k]), 'migra las 11 misiones terminadas (11 a 21)');
-ok(S.data.campaign.cp['12'] === '3', 'migra el punto de control de la misión 12');
+ok(S.data.campaign.cpMax['12'] === '3' && S.cpMax('12') === '3', 'migra el punto de control alcanzado de la misión 12 (cpMax)');
+ok(S.cp('12') === '' && !S.data.campaign.cp['12'], 'el punto de control elegido arranca vacío = desde el principio');
+S.cp('12', '4'); ok(S.cp('12') === '4' && S.data.campaign.cp['12'] === '4', 'recuerda el punto de control elegido (campaign.cp)'); S.cp('12', ''); ok(S.cp('12') === '', 'volver a «desde el principio» borra la elección');
 ok(S.opts().ps2fog === 'light', 'migra ps2fog20');
 ok(S.next() === '21.1', 'guardado viejo con 11…21 hechos: continuar -> 21/1 (no vuelve al prólogo)');
 // 3. «Continuar campaña» conoce todos los niveles hasta el 22

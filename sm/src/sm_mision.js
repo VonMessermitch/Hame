@@ -98,13 +98,32 @@
   function radio(t, s) { try { talk([[SM.CAST.radio, t, s || 4.5]]); } catch (e) { sub(t, s); } }
   function feed_(t) { try { feed(t); } catch (e) { } }
   function objetivo(txt, pt) { S.objTxt = txt; S.objPt = pt || null; try { if (pt) obj9(txt, pt[0], pt[1]); else obj9(txt); } catch (e) { var o = $s('obj'); if (o) o.textContent = txt; } }
+  /* Banners en COLA: uno por vez (nunca uno encima de otro); los repetidos se descartan y la cola guarda como máximo 3.
+     El elemento está display:none mientras no se muestra, así no ocupa lugar en la pila de arriba-centro (stack37 en v37_hud.js). */
+  var banQ = [], banBusy = false;
+  function banShow(it) {
+    var b = $s('smBan'); if (!b) { b = document.createElement('div'); b.id = 'smBan'; b.style.cssText = 'position:fixed;left:50%;top:26%;transform:translateX(-50%);z-index:30;text-align:center;pointer-events:none;color:#f3e6c4;font:700 30px/1.15 Georgia,serif;text-shadow:0 2px 8px #000,0 0 18px #000;opacity:0;transition:opacity .5s;max-width:92vw;display:none'; document.body.appendChild(b); }
+    banBusy = true; b._txt = it.txt;
+    b.innerHTML = it.txt + (it.sub2 ? '<div style="font:italic 16px Georgia,serif;opacity:.85;margin-top:6px">' + it.sub2 + '</div>' : ''); b.style.display = 'block'; void b.offsetWidth; b.style.opacity = 1;
+    clearTimeout(b._t); clearTimeout(b._t2);
+    b._t = setTimeout(function () {
+      b.style.opacity = 0;
+      b._t2 = setTimeout(function () { var n = banQ.shift(); if (n) banShow(n); else { banBusy = false; b._txt = null; b.style.display = 'none'; } }, 550);
+    }, it.ms);
+  }
   function banner(txt, sub2, ms) {
-    var b = $s('smBan'); if (!b) { b = document.createElement('div'); b.id = 'smBan'; b.style.cssText = 'position:fixed;left:50%;top:26%;transform:translateX(-50%);z-index:30;text-align:center;pointer-events:none;color:#f3e6c4;font:700 30px/1.15 Georgia,serif;text-shadow:0 2px 8px #000,0 0 18px #000;opacity:0;transition:opacity .5s;max-width:92vw'; document.body.appendChild(b); }
-    b.innerHTML = txt + (sub2 ? '<div style="font:italic 16px Georgia,serif;opacity:.85;margin-top:6px">' + sub2 + '</div>' : ''); b.style.opacity = 1; clearTimeout(b._t); b._t = setTimeout(function () { b.style.opacity = 0; }, ms || 3500);
+    var it = { txt: txt, sub2: sub2, ms: ms || 3500 }, b = $s('smBan');
+    if (banBusy) {
+      if (b && b._txt === txt) return;                                  /* el mismo banner ya está en pantalla */
+      for (var i = 0; i < banQ.length; i++) if (banQ[i].txt === txt) return;
+      banQ.push(it); if (banQ.length > 3) banQ.shift(); return;
+    }
+    banShow(it);
   }
   function alerta(txt, ms) {
-    var b = $s('smAl'); if (!b) { b = document.createElement('div'); b.id = 'smAl'; b.style.cssText = 'position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:29;text-align:center;pointer-events:none;color:#ffb0a0;font:700 20px/1.2 Georgia,serif;text-shadow:0 2px 6px #000,0 0 12px #a00;opacity:0;transition:opacity .25s;background:#2a0a08aa;padding:6px 16px;border:1px solid #c8442c;border-radius:4px;max-width:92vw'; document.body.appendChild(b); }
-    b.textContent = '⚠ ' + txt; b.style.opacity = 1; clearTimeout(b._t); b._t = setTimeout(function () { b.style.opacity = 0; }, ms || 3200);
+    var b = $s('smAl'); if (!b) { b = document.createElement('div'); b.id = 'smAl'; b.style.cssText = 'position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:29;text-align:center;pointer-events:none;color:#ffb0a0;font:700 20px/1.2 Georgia,serif;text-shadow:0 2px 6px #000,0 0 12px #a00;opacity:0;transition:opacity .25s;background:#2a0a08aa;padding:6px 16px;border:1px solid #c8442c;border-radius:4px;max-width:92vw;display:none'; document.body.appendChild(b); }
+    b.textContent = '⚠ ' + txt; b.style.display = 'block'; void b.offsetWidth; b.style.opacity = 1; clearTimeout(b._t); clearTimeout(b._t2);
+    b._t = setTimeout(function () { b.style.opacity = 0; b._t2 = setTimeout(function () { b.style.display = 'none'; }, 300); }, ms || 3200);
   }
   /* cuaderno [N] */
   function nbUI() {
@@ -112,7 +131,7 @@
     var d = document.createElement('div'); d.id = 'smNb';
     d.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,92vw);max-height:76vh;overflow:auto;background:#e3dcc6;color:#26221a;border:3px solid #3a4a52;border-radius:6px;padding:16px 20px;font:15px/1.45 Georgia,serif;z-index:60;display:none;box-shadow:0 8px 40px #000c;-webkit-overflow-scrolling:touch;touch-action:pan-y';
     document.body.appendChild(d);
-    var b = document.createElement('button'); b.id = 'smNbBtn'; b.textContent = 'CUADERNO [N]';
+    var b = document.createElement('button'); b.id = 'smNbBtn'; b.textContent = (('ontouchstart' in window) || (navigator.maxTouchPoints | 0) > 0) ? 'CUADERNO' : 'CUADERNO [N]';
     b.style.cssText = 'position:fixed;left:8px;top:46%;z-index:55;background:#27384dcc;color:#e8eef2;border:1px solid #9ab0c0;border-radius:4px;padding:8px 10px;font:12px sans-serif;display:none';
     b.onclick = function (e) { e.stopPropagation(); toggleNb(); }; b.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
     document.body.appendChild(b);
@@ -1145,6 +1164,7 @@
     if (P.hp <= 0 && !S.dying) die();
   };
   M.skipPhase = function () { if (S.steps) { S.si = S.steps.length - 1; nextStep(); } else if (S.W) { S.W.done = true; S.sec_.fin = true; } else phaseDone(); };    /* QA */
+  M.qa = { addInt: addInt, banner: banner, alerta: alerta, use: useBtn, sub: sub, radio: radio, feed: feed_, obj: objetivo, boss: function () { bossBar2({}); }, S: S };    /* QA: dispara los elementos del HUD a mano (capturas y pruebas de superposición) */
   M._api = { addUnit: addUnit, aoe: aoe, hurt: hurtU, kill: killUnit, U: U, get S() { return S; }, groundY: groundY, later: later, alerta: alerta, feed: feed_, radio: radio, banner: banner, hitP: function (d) { try { hitP(d); } catch (e) { } }, tracer: tracer, sub: sub, objetivo: objetivo, PT: PT, live: liveUnits, los: los, addInt: addInt, DK: DK };
   M._S = function () { return S; }; M._U = function () { return U; }; M._PH = PH; M._hurt = hurtU; M._spawnDragon = spawnDragon; M._place = place;
 
@@ -1154,6 +1174,7 @@
   var RUN = 0, started = false;
   function freshStats() { return { bajas: 0, bajasJug: 0, cabezas: 0, aliadosMuertos: 0, disparos: 0, aciertos: 0, dragones: 0, muertes: 0, secundarios: 0, oleadas: 0, flota: 0 }; }
   M.start = function (cp, respawn) {
+    banQ.length = 0;
     cp = cp || 'muralla'; if (IDX[cp] === undefined) cp = 'muralla'; var idx = IDX[cp];
     addLines(); started = true;
     var prev = S; S = { runId: ++RUN, ints: [], boats: [], misc: prev && prev.misc || [], atk: 0 };

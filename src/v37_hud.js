@@ -8,7 +8,7 @@
    escala por vmin y opciones en OPCIONES → CONTROLES TÁCTILES.
    Solo envuelve/reubica: todos los botones originales siguen vivos.
    ============================================================ */
-const S37D={size:1,op:.85,sens:1,adsM:.6,acc:1,aa:1,adsMode:'toggle',f2:1,joy:'float',lefty:0,invY:0,off:{}};
+const S37D={size:1,op:.85,sens:1,adsM:.6,acc:1,aa:1,adsMode:'toggle',f2:1,joy:'float',lefty:0,invY:0,wp:1,off:{}};
 const S37=Object.assign({},S37D,(()=>{try{return JSON.parse(localStorage.getItem('nilo_touch37')||'{}')||{}}catch(e){return{}}})());
 if(!S37.off||typeof S37.off!=='object')S37.off={};
 function save37(){try{localStorage.setItem('nilo_touch37',JSON.stringify(S37))}catch(e){}}
@@ -73,6 +73,44 @@ document.head.insertAdjacentHTML('beforeend','<style id="css37">'+
 '</style>');
 document.body.insertAdjacentHTML('beforeend','<div id="sa37"></div>');
 document.body.classList.add('h37');
+
+/* ---------- ZONAS FIJAS DEL HUD (v37) ----------
+   ARRIBA-IZQ  minimapa + distancia + guarnición (+ ORD/MOR, cuaderno bajo el minimapa)
+   ARRIBA-CENTRO pila vertical: objetivo → brújula → cronómetro → barra de jefe → alerta → banner (stack37 la reordena cada 100 ms)
+   ARRIBA-DER  pausa · chip AETHRION · muertes · feed (máx. 4 líneas)
+   DERECHA     columna de contexto (#smUse…) justo encima de los botones de acción (--ctxb lo calcula lay37)
+   ABAJO-CENTRO salud/munición; encima, subtítulo → prompt → relato (stackB37)
+   ABAJO-IZQ   carga del equipo (carga50)
+   Los selectores llevan «html » delante para ganarle en especificidad a las capas posteriores (vGAI, v50). */
+document.head.insertAdjacentHTML('beforeend','<style id="css37z">'+
+'html body.h37 #obj{max-width:min(150vmin,max(44vw,calc(100vw - var(--u)*84 - var(--sl) - var(--sr))))!important}'+
+'html body.objf37 #cp27,html body.objf37 #arrow{margin-top:0!important}'+
+'html body.h37 #gar{top:calc(var(--st) + clamp(98px,calc(var(--u)*28.5),156px) + clamp(12px,calc(var(--u)*3),16px))!important}'+
+'html body.h37 #score,html body.h37 #combo,html body.h37 #style{left:calc(var(--sl) + var(--u)*39.5)!important}'+
+'html body.h37 #deaths37{top:calc(var(--st) + var(--u)*11)!important;right:calc(var(--sr) + var(--u)*2)!important;font-size:calc(var(--u)*3)!important}'+
+'html body.h37 #feed{top:calc(var(--st) + var(--u)*16)!important;right:calc(var(--sr) + var(--u)*2)!important;max-width:calc(var(--u)*46)!important;font-size:calc(var(--u)*2.6)!important;line-height:1.3}'+
+'html body.h37 #a40btn{right:calc(var(--sr) + var(--u)*23.5)!important}html body.h37.bvx37 #a40btn{right:calc(var(--sr) + var(--u)*12.5)!important}'+
+/* botones del cuaderno (nivel 23) y del códice (Koruna): bajo ORD, a la derecha del minimapa */
+'html body.h37 #smNbBtn,html body.h37 #kdNbBtn,html body.h37 #kdCodBtn{left:calc(var(--sl) + var(--u)*28.2)!important;top:calc(var(--st) + var(--u)*14)!important;font-size:calc(var(--u)*2.3)!important;padding:0 calc(var(--u)*1.1)!important;min-height:max(32px,calc(var(--u)*6.5));letter-spacing:0!important;z-index:6!important;white-space:nowrap}html body.h37 #kdCodBtn{top:calc(var(--st) + var(--u)*14 + max(32px,calc(var(--u)*6.5)) + 6px)!important}'+
+/* columna de contexto */
+'html body.h37 #smUse{left:auto!important;top:auto!important;right:calc(var(--sr) + var(--u)*2)!important;bottom:calc(var(--sb) + var(--ctxb,14px))!important;max-width:calc(var(--u)*29)!important;font-size:calc(var(--u)*2.7)!important;padding:calc(var(--u)*1.2) calc(var(--u)*1.6)!important;line-height:1.15;overflow:hidden;max-height:calc(var(--u)*9);z-index:7!important}'+
+'html body.h37.lefty37 #smUse{right:auto!important;left:calc(var(--sl) + var(--u)*2)!important}'+
+/* banners y alertas del nivel 23: tamaño por altura de pantalla, sin pasarse del ancho útil; el top lo pone stack37 */
+'html body.h37 #smBan{font-size:min(30px,calc(var(--u)*6.2))!important;max-width:calc(100vw - var(--u)*84 - var(--sl) - var(--sr))!important;line-height:1.1!important}html body.h37 #smBan div{font-size:min(16px,calc(var(--u)*3.4))!important;margin-top:calc(var(--u)*.6)!important}'+
+'html body.h37 #smAl{font-size:min(20px,calc(var(--u)*4))!important;max-width:calc(100vw - var(--u)*84 - var(--sl) - var(--sr))!important;padding:calc(var(--u)*.7) calc(var(--u)*2)!important}'+
+/* relato y subtítulo: mismo ancho útil (no pisan los botones de acción); el bottom de #pr y #story lo pone stackB37 */
+'html body.h37 #sub,html body.h37 #sub.d50{width:var(--subw,min(54vw,150vmin))!important;box-sizing:border-box!important}html body.h37 #kdsay{left:50%!important;width:var(--subw,min(54vw,150vmin))!important;box-sizing:border-box!important;font-size:min(15px,calc(var(--u)*3.4))!important}html body.h37 #story,html body.h37 #story.d50{font-size:min(19px,calc(var(--u)*4.2))!important;max-width:calc(100vw - var(--u)*84 - var(--sl) - var(--sr))!important}'+
+'html body.h37 #pr{max-width:var(--subw,min(54vw,150vmin))!important}'+
+/* carga del equipo: una línea sobre la barra de salud, bajo el subtítulo */
+'html body.h37 #carga50{left:calc(50% - var(--u)*30)!important;bottom:calc(var(--sb) + var(--u)*8.2)!important;transform:none!important;max-width:calc(var(--u)*26);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(var(--u)*1.9)!important;line-height:1.2;text-align:left}'+
+/* marcador de objetivo en pantalla */
+'#wp37{position:fixed;left:0;top:0;width:calc(var(--u)*8);height:calc(var(--u)*7);z-index:5;pointer-events:none;display:none;will-change:transform;opacity:.88}'+
+'#wp37 i{position:absolute;left:calc(var(--u)*2.7);top:calc(var(--u)*.5);width:calc(var(--u)*2.6);height:calc(var(--u)*2.6);border:calc(var(--u)*.45) solid #ffd27a;background:rgba(20,16,8,.45);transform:rotate(45deg);box-shadow:0 0 0 1px #000a,0 0 calc(var(--u)*1.2) rgba(255,210,122,.5)}'+
+'#wp37 s{position:absolute;left:calc(var(--u)*3);top:calc(var(--u)*.8);width:calc(var(--u)*2);height:calc(var(--u)*2);line-height:calc(var(--u)*2);font-size:calc(var(--u)*2);text-align:center;text-decoration:none;color:#ffd27a;text-shadow:0 1px 2px #000;display:none}'+
+'#wp37.pin37 s{display:block}'+
+'#wp37 b{position:absolute;left:0;right:0;top:calc(var(--u)*4.3);text-align:center;font:bold calc(var(--u)*2.3) Georgia,serif;color:#ffe0a0;text-shadow:0 1px 3px #000,0 0 4px #000;letter-spacing:.04em;white-space:nowrap}'+
+'</style>');
+
 /* ---------- iconos ---------- */
 const IC37={fire:'<path d="M10 3h4l1.5 4.5V21h-7V7.5z"/><path d="M8.5 16h7"/>',ads:'<circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',rec:'<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/>',jump:'<path d="M5 14l7-7 7 7"/><path d="M5 20h14"/>',
  crouch:'<path d="M5 8l7 7 7-7"/><path d="M5 20h14"/>',prone:'<path d="M5 5l7 6 7-6M5 12l7 6 7-6"/>',gren:'<circle cx="12" cy="14.5" r="6"/><path d="M10 8.5V5.5h4v3M14 5.5l3-2"/>',melee:'<path d="M5 19l4-4"/><path d="M8.5 15.5L19 5v4l-8.5 8.5z"/>',swap:'<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/>',
@@ -112,7 +150,7 @@ function dmgDir37(){if(typeof P==='undefined'||!P.g)return;const p=P.g.position;
 /* ---------- capa táctil ---------- */
 const BT37={bf:['fire','FUEGO'],br:['rec','REC'],bro:['roll','ROD'],bm:['melee','MELÉ'],bg:['gren','GRAN'],bw:['swap','ARMA'],bj:['jump','SALTO'],bv:['eye','1ª/3ª'],bi:['use','USAR'],bp:['pause',''],bk:['crouch','AGA'],bo:['ord','ORD'],btu:['prone','TUM'],bcv:['cover','CUB'],bmo17:['mor','MOR'],ff37:['fire','FUEGO'],ad37:['ads','MIRA']};
 function lay37(){const W=innerWidth,Hh=innerHeight;H37.W=W;H37.H=Hh;const cs=getComputedStyle($('sa37'));const sl=parseFloat(cs.paddingLeft)||0,sr=parseFloat(cs.paddingRight)||0,st=parseFloat(cs.paddingTop)||0,sb=parseFloat(cs.paddingBottom)||0;Object.assign(H37,{sl,sr,st,sb});
- const u=Math.min(Math.min(W,Hh)/100,6.4)*(+S37.size||1);H37.u=u;const rs=document.documentElement.style;rs.setProperty('--u',u.toFixed(2)+'px');rs.setProperty('--sl',sl+'px');rs.setProperty('--sr',sr+'px');rs.setProperty('--st',st+'px');rs.setProperty('--sb',sb+'px');rs.setProperty('--op',String(+S37.op||.85));
+ let u=Math.min(Math.min(W,Hh)/100,6.4)*(+S37.size||1);if(Hh<440)u=Math.min(u,(Hh-st-sb)/82.7);/* pantallas bajas: el tamaño elegido no puede sacar el arco de botones de la pantalla */H37.u=u;const rs=document.documentElement.style;rs.setProperty('--u',u.toFixed(2)+'px');rs.setProperty('--sl',sl+'px');rs.setProperty('--sr',sr+'px');rs.setProperty('--st',st+'px');rs.setProperty('--sb',sb+'px');rs.setProperty('--op',String(+S37.op||.85));
  const L={},F=[W-sr-14.5*u,Hh-sb-18.5*u];const add=(k,x,y,s)=>{const o=S37.off[k];if(o){x+=o[0]*u;y+=o[1]*u}L[k]={x,y,s:s*u}};
  const pol=(k,a,r,s)=>add(k,F[0]+Math.cos(a*Math.PI/180)*r*u,F[1]-Math.sin(a*Math.PI/180)*r*u,s);
  add('bf',F[0],F[1],19);pol('br',182,20.5,11.5);pol('ad37',143,20.5,11.5);pol('bj',106,20.5,11.5);pol('btu',70,20.5,11.5);
@@ -120,6 +158,24 @@ function lay37(){const W=innerWidth,Hh=innerHeight;H37.W=W;H37.H=Hh;const cs=get
  add('bp',W-sr-6*u,st+6*u,9);add('bv',W-sr-17*u,st+6*u,9);add('bo',sl+33*u,st+6.5*u,9.5);add('bmo17',sl+33*u,st+17.5*u,9.5);
  add('bk',sl+44*u,Hh-sb-8.5*u,11);add('ff37',sl+8.5*u,Hh-sb-58*u,13);add('joy',sl+21*u,Hh-sb-21*u,28);
  if(+S37.lefty)for(const k in L){if(k==='bp'||k==='bv'||k==='bo'||k==='bmo17')continue;L[k].x=W-L[k].x}
+ /* Koruna: CUL / EMP / BLQ y ESCU / SIL / FUE (clase .kdb, sin id) quedaban todos en la esquina (0,0) bajo la capa táctil. Filas de 3 justo encima del arco de acción */
+ if(H37.touch){const kb=[0,1,2,3,4,5,6,7].filter(i=>$('kdb'+i));if(kb.length){let tp=1e9;const rt=!+S37.lefty;for(const k of ['bf','br','ad37','bj','btu','bm','bg','bw','bro','bcv','bi']){const o=L[k];if(!o||(rt?o.x<W*.5:o.x>W*.5))continue;tp=Math.min(tp,o.y-o.s/2)}
+  if(tp>1e8)tp=Hh-sb-30*u;kb.forEach((i,j)=>{const c=j%3,r=(j/3)|0;add('kdb'+i,rt?W-sr-6.5*u-c*10.5*u:sl+6.5*u+c*10.5*u,tp-1.2*u-4.5*u-r*10*u,9)})}}
+ /* pantallas bajas (<440 px de alto): ningún botón pisa a otro ni se sale de la pantalla. Sólo se mueven los que NO tienen posición propia
+    en el editor (S37.off): lo que el jugador acomodó a mano no se toca. */
+ if(Hh<440){const ks=Object.keys(L).filter(k=>k!=='joy');
+  for(let it=0;it<10;it++){let mv=false;
+   for(let i=0;i<ks.length;i++)for(let j=i+1;j<ks.length;j++){const a=L[ks[i]],b=L[ks[j]],ca=!!S37.off[ks[i]],cb=!!S37.off[ks[j]];if(ca&&cb)continue;
+    const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01,need=(a.s+b.s)/2*.98;if(d>=need)continue;
+    const q=need-d,ux=dx/d,uy=dy/d;if(!ca&&!cb){a.x-=ux*q/2;a.y-=uy*q/2;b.x+=ux*q/2;b.y+=uy*q/2}else if(!ca){a.x-=ux*q;a.y-=uy*q}else{b.x+=ux*q;b.y+=uy*q}mv=true}
+   for(const k of ks){if(S37.off[k])continue;const o=L[k],h=o.s/2;o.x=clamp(o.x,sl+h,W-sr-h);o.y=clamp(o.y,st+h,Hh-sb-h)}
+   if(!mv)break}}
+ /* columna de contexto: queda justo encima del arco de botones de acción (del lado donde esté, según mano) */
+ {let top=1e9;const rt=!+S37.lefty;if(H37.touch)for(const k of ['bf','br','ad37','bj','btu','bm','bg','bw','bro','bcv','bi',...Object.keys(L).filter(k=>/^kdb/.test(k))]){const o=L[k];if(!o||(rt?o.x<W*.5:o.x>W*.5))continue;top=Math.min(top,o.y-o.s/2)}
+  rs.setProperty('--ctxb',(top>1e8?14*u:Math.max(0,Hh-top-sb+u*1.2)).toFixed(1)+'px');document.body.classList.toggle('lefty37',!!+S37.lefty)}
+ /* ancho del subtítulo/relato/prompt: el espacio libre entre el botón más cercano de cada lado (mitad inferior de la pantalla) */
+ {let lo=sl,hi=W-sr;if(H37.touch)for(const k in L){if(k==='joy'||k==='ff37')continue;const o=L[k];if(o.y<Hh*.45)continue;if(o.x<W/2)lo=Math.max(lo,o.x+o.s/2);else hi=Math.min(hi,o.x-o.s/2)}
+  const hw=Math.min(W/2-lo,hi-W/2)-u,w=H37.touch?Math.min(Math.max(2*hw,30*u),150*Math.min(W,Hh)/100):Math.min(.54*W,150*Math.min(W,Hh)/100);rs.setProperty('--subw',w.toFixed(1)+'px')}
  H37.L=L;H37.R=14*u;if(!H37.touch)return;
  for(const k in L){if(k==='joy')continue;const el=$(k);if(!el)continue;const o=L[k];css37(el,'width',o.s.toFixed(1)+'px');css37(el,'height',o.s.toFixed(1)+'px');css37(el,'transform','translate3d('+(o.x-o.s/2).toFixed(1)+'px,'+(o.y-o.s/2).toFixed(1)+'px,0)')}
  const R=H37.R,jb=$('jb37'),jk=$('jk37'),jl=$('jl37');jb.style.width=jb.style.height=2*R+'px';jk.style.width=jk.style.height=R*.9+'px';jl.style.width=10*u+'px';jl.style.height=7*u+'px';if(!H37.joy)joyIdle37()}
@@ -164,6 +220,60 @@ function tc37(){if(!H37.touch)return;const tc=$('tc');document.body.classList.ad
  addEventListener('blur',reset37);addEventListener('pagehide',reset37);document.addEventListener('visibilitychange',()=>{if(document.hidden)reset37()});
  let rT=0;const rl=()=>{clearTimeout(rT);rT=setTimeout(lay37,120)};addEventListener('resize',rl);addEventListener('orientationchange',rl)}
 tc37();lay37();
+/* ---------- zonas del HUD: pilas verticales sin superposición ---------- */
+/* Arriba-centro, de arriba hacia abajo. Cada elemento visible se apoya debajo del anterior (top inline !important); los ocultos no ocupan lugar. */
+const ZT37=['obj','cp27','arrow','t13','bb','smAl','smBan','story'];
+function shown37(e){if(!e)return 0;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<.04)return 0;
+ if(e.tagName==='DIV'&&!e.firstElementChild&&!e.textContent.trim())return 0;const h=e.offsetHeight;return h>1?h:0}
+function stack37(){const u=H37.u;let y=H37.st+u*1.1;
+ for(const id of ZT37){const e=$(id),h=shown37(e);if(!h)continue;const k=y.toFixed(1)+'px';if(e.dataset.z37!==k){e.dataset.z37=k;css37(e,'top',k)}y+=h+u*.7}H37.topB=y}
+/* Abajo-centro: el subtítulo (que es también la radio y el diálogo; el motor ya los encola de a uno) manda; el prompt y la radio de Koruna se apilan encima.
+   El relato (#story) va al final de la pila de arriba-centro. */
+function stackB37(){const u=H37.u;let b=H37.sb+u*11.5;const sb=$('sub');if(shown37(sb)){b=H37.H-sb.getBoundingClientRect().top+u*.6}
+ for(const id of ['pr','kdsay']){const e=$(id),h=shown37(e);if(!h)continue;const k=b.toFixed(1)+'px';if(e.dataset.zb37!==k){e.dataset.zb37=k;css37(e,'bottom',k);css37(e,'top','auto')}b+=h+u*.6}H37.subT=b}
+function zones37(){
+ if(!H37.dth){const h=$('hud');if(h)for(const e of h.children)if(!e.id&&/^☠/.test(e.textContent)){e.id='deaths37';H37.dth=1;break}}
+ if(H37.touch){const kb=document.querySelectorAll('#tc .kdb');if(kb.length&&H37.kdb!==kb.length){kb.forEach((e,i)=>{if(!e.id)e.id='kdb'+i});H37.kdb=kb.length;lay37()}}
+ const bvx=level>=13;if(bvx!==H37.bvx){H37.bvx=bvx;document.body.classList.toggle('bvx37',bvx)}
+ /* feed: máx. 4 líneas y sólo las que entran sobre la columna de contexto / los botones de acción */
+ const fd=$('feed');if(fd){const k=fd.children,n=k.length,u=H37.u,su=$('smUse');let lim=H37.H-H37.sb-(parseFloat(document.documentElement.style.getPropertyValue('--ctxb'))||14*u);
+  if(su&&shown37(su))lim=su.getBoundingClientRect().top;const ml=Math.max(1,Math.min(4,Math.floor((lim-u*1-(H37.st+u*16))/(u*2.6*1.3))));
+  for(let i=0;i<n;i++){const hide=i<n-ml;if(hide!==(k[i].style.display==='none'))k[i].style.display=hide?'none':''}}
+ stack37();stackB37()}
+/* ---------- marcadores en pantalla: área útil ---------- */
+/* Los marcadores (objetivo, etiquetas de nombre) se mantienen dentro del área útil y fuera de botones, textos del HUD y la mira. */
+const OB37={t:0,r:[]},WV37=new THREE.Vector3();
+function obst37(){const r=[],u=H37.u,pad=u*.5;OB37.t=performance.now();
+ const add=e=>{if(!e)return;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<.05)return;const b=e.getBoundingClientRect();if(b.width<2||b.height<2)return;r.push({x0:b.left-pad,y0:b.top-pad,x1:b.right+pad,y1:b.bottom+pad})};
+ for(const id of ['mm27','dist27','gar','obj','cp27','bb','t13','smAl','smBan','feed','sub','pr','story','smUse','smNbBtn','kdNbBtn','kdCodBtn','kdsay','a40btn','deaths37','am37','hl37','hpw','jl37'])add($(id));
+ if(H37.touch)for(const e of document.querySelectorAll('#tc .t'))add(e);
+ const cx=H37.W/2,cy=H37.H/2,m=u*5;r.push({x0:cx-m,y0:cy-m,x1:cx+m,y1:cy+m});OB37.r=r}
+function area37(w,h){const u=H37.u;return{x0:H37.sl+u*2+w/2,x1:H37.W-H37.sr-u*2-w/2,y0:H37.st+u*2+h/2,y1:H37.H-H37.sb-u*2-h/2}}
+function place37(x,y,w,h){if(performance.now()-OB37.t>150)obst37();const A=area37(w,h);x=clamp(x,A.x0,A.x1);y=clamp(y,A.y0,A.y1);
+ for(let it=0;it<4;it++){let mv=false;for(const r of OB37.r){if(x+w/2>r.x0&&x-w/2<r.x1&&y+h/2>r.y0&&y-h/2<r.y1){
+   const dl=x+w/2-r.x0,dr=r.x1-(x-w/2),du=y+h/2-r.y0,dd=r.y1-(y-h/2),m=Math.min(dl,dr,du,dd);
+   if(m===du)y-=du;else if(m===dd)y+=dd;else if(m===dl)x-=dl;else x+=dr;x=clamp(x,A.x0,A.x1);y=clamp(y,A.y0,A.y1);mv=true}}if(!mv)break}
+ return[x,y]}
+/* etiquetas de nombre (.nm) sobre oficiales y médicos: el juego les escribe left/top en cada cuadro; se corrigen antes de pintar */
+{const attach=e=>{if(e._n37)return;e._n37=1;const mo=new MutationObserver(()=>{if(e.style.display==='none')return;const l=parseFloat(e.style.left),t=parseFloat(e.style.top);if(isNaN(l)||isNaN(t))return;
+   const b=e.getBoundingClientRect(),q=place37(l,t-b.height/2,b.width,b.height),nl=q[0],nt=q[1]+b.height/2;
+   if(Math.abs(nl-l)>.5||Math.abs(nt-t)>.5){e.style.left=nl.toFixed(1)+'px';e.style.top=nt.toFixed(1)+'px'}mo.takeRecords()});mo.observe(e,{attributes:true,attributeFilter:['style']})};
+ const scan=()=>{const h=$('hud');if(h)for(const e of h.querySelectorAll('.nm'))attach(e)};scan();try{new MutationObserver(scan).observe($('hud'),{childList:true})}catch(e){}}
+/* marcador del objetivo vigente (L9.obj): rombo con distancia; si está detrás o fuera de pantalla se pega al borde del área útil con una flecha */
+document.body.insertAdjacentHTML('beforeend','<div id="wp37"><i></i><s>▲</s><b></b></div>');
+function wpLoop37(){requestAnimationFrame(wpLoop37);const el=$('wp37');if(!el)return;let on=false;
+ try{if(+S37.wp&&typeof playing!=='undefined'&&playing&&typeof L9!=='undefined'&&L9.obj&&!L9.cine&&H37.W){
+   const o=L9.obj,p=P.g.position,d=Math.hypot(o[0]-p.x,o[1]-p.z);
+   if(d>6){const u=H37.u,w=u*8,h=u*7,W=H37.W,Hh=H37.H;cam.updateMatrixWorld();WV37.set(o[0],p.y+1.7,o[1]).project(cam);
+    let nx=WV37.x,ny=WV37.y;const beh=WV37.z>1;if(beh){nx=-nx;ny=-ny}
+    let sx=(nx*.5+.5)*W,sy=(-ny*.5+.5)*Hh;const pin=beh||Math.abs(nx)>1||Math.abs(ny)>1,A=area37(w,h);let ang=0;
+    if(pin){const cx=W/2,cy=Hh/2,dx=sx-cx,dy=sy-cy;ang=Math.atan2(dy,dx);const tx=dx>0?(A.x1-cx)/dx:dx<0?(A.x0-cx)/dx:1e9,ty=dy>0?(A.y1-cy)/dy:dy<0?(A.y0-cy)/dy:1e9,t=Math.min(tx,ty);sx=cx+dx*t;sy=cy+dy*t}
+    const q=place37(sx,sy,w,h);el.style.transform='translate3d('+(q[0]-w/2).toFixed(1)+'px,'+(q[1]-h/2).toFixed(1)+'px,0)';
+    if(pin!==el._p){el._p=pin;el.classList.toggle('pin37',pin)}
+    if(pin){const s=el.children[1];s.style.transform='rotate('+(ang+Math.PI/2).toFixed(3)+'rad) translateY('+(-u*3.4).toFixed(1)+'px)'}
+    const t=Math.round(d)+' m';if(el._t!==t){el._t=t;el.children[2].textContent=t}on=true}}}catch(e){}
+ if(on!==el._on){el._on=on;el.style.display=on?'block':'none'}}
+requestAnimationFrame(wpLoop37);
 /* ---------- marcador a 10 Hz (sin escrituras si nada cambió) ---------- */
 const STN37={st:['DE PIE','<circle cx="12" cy="4" r="2.2"/><path d="M12 7v7M8 10l4-2 4 2M12 14l-3 7M12 14l3 7"/>'],cr:['AGACHADO','<circle cx="11" cy="7" r="2.2"/><path d="M11 10l1 5M8 12l4-1 4 2M12 15l-4 1 1 5M12 15l4 2v4"/>'],pr:['CUERPO A TIERRA','<circle cx="5" cy="15" r="2.2"/><path d="M7.5 16h12M10 16l3-2.5M16 16l3 2"/>'],veh:['VEHÍCULO','<rect x="3" y="10" width="18" height="7" rx="2"/><path d="M8 10V7h7v3M15 8h6"/>'],mg:['EMPLAZADO','<path d="M4 18l6-6M10 12h10M14 12v-3"/><circle cx="12" cy="4" r="2"/>']};
 const V37=new THREE.Vector3();
@@ -186,9 +296,10 @@ function tick37(){H37.n++;ddAll37();if(typeof P==='undefined')return;const tc=$(
   else{am.className='raw';am.innerHTML='<b>'+esc(at)+'</b>'+(gn?'<em>GRAN ×'+gn+'</em>':'')}}
  /* objetivo: completo (2 líneas) unos segundos cuando cambia, después compacto en 1 línea */
  const ob=$('obj');if(ob){const t=ob.textContent;if(t!==H37.obj){H37.obj=t;H37.objT=now;ob.classList.add('full37');document.body.classList.toggle('objf37',ob.scrollHeight>ob.clientHeight+2||ob.getClientRects().length&&ob.offsetHeight>H37.u*6)}else if(H37.objT&&now-H37.objT>4500){H37.objT=0;ob.classList.remove('full37');document.body.classList.remove('objf37')}}
+ zones37();
  if(!H37.touch)return;
  /* botones de contexto */
- const pr=(($('pr')||{}).textContent||''),otx=ob?ob.textContent:'';const use=/USAR|E \//.test(pr)||/USAR/.test(otx)||!!P.mg||!!P.gun9||!!P.veh,cub=/CUB/.test(pr)||!!P.cover;
+ const pr=(($('pr')||{}).textContent||''),otx=ob?ob.textContent:'';const use=/USAR|E \/|^\[E\]/.test(pr)||/USAR/.test(otx)||!!P.mg||!!P.gun9||!!P.veh,cub=/CUB/.test(pr)||!!P.cover;
  const cl=(id,c,v)=>{const e=$(id);if(e&&e.classList.contains(c)!==!!v)e.classList.toggle(c,!!v)};
  cl('bi','hot37',use);cl('bi','dim37',!use);cl('bcv','hot37',cub);cl('bv','x37',level>=13);cl('bo','x37',level<8);cl('ff37','x37',!+S37.f2);cl('bg','dim37',gn<=0);
  if(gn!==H37.gr){H37.gr=gn;const b=$('gn37');if(b)b.textContent=gn}}
@@ -196,7 +307,7 @@ setInterval(tick37,100);
 /* ---------- editor de disposición ---------- */
 function edit37(){if(!H37.touch){alert('El editor de botones es para pantallas táctiles.');return}let ed=$('ed37');if(!ed){document.body.insertAdjacentHTML('beforeend','<div id="ed37"></div>');ed=$('ed37')}
  lay37();const L=H37.L,u=H37.u,W=H37.W,mir=+S37.lefty;const off=JSON.parse(JSON.stringify(S37.off||{}));
- const nm=k=>k==='joy'?'MOVER':((BT37[k]||[])[1]||'II');let h='<div class="bar37"><p>Arrastrá los botones a tu gusto.</p><button id="eds37">Guardar</button><button id="edr37" style="background:#6a4a2a;color:#f3e6c4">Restablecer</button><button id="edc37" style="background:#3a3a30;color:#f3e6c4">Cancelar</button></div>';
+ const nm=k=>k==='joy'?'MOVER':((BT37[k]||[])[1]||(($(k)||{}).textContent||'').trim().slice(0,4)||'II');let h='<div class="bar37"><p>Arrastrá los botones a tu gusto.</p><button id="eds37">Guardar</button><button id="edr37" style="background:#6a4a2a;color:#f3e6c4">Restablecer</button><button id="edc37" style="background:#3a3a30;color:#f3e6c4">Cancelar</button></div>';
  for(const k in L){const o=L[k],s=k==='joy'?o.s*.6:o.s;h+='<div class="k37'+(k==='joy'?' g37':'')+'" data-k="'+k+'" style="width:'+s+'px;height:'+s+'px;transform:translate3d('+(o.x-s/2)+'px,'+(o.y-s/2)+'px,0)">'+nm(k)+'</div>'}
  ed.innerHTML=h;ed.style.display='block';
  for(const el of ed.querySelectorAll('.k37')){const k=el.dataset.k;let sx=0,sy=0,ox=0,oy=0,pid=null;const o=L[k],s=parseFloat(el.style.width);
@@ -220,10 +331,11 @@ function opt37(){const O=$('cpO');if(!O||$('opt37'))return;
   sel('o37adsMode','BOTÓN MIRA',[['toggle','Tocar para alternar'],['hold','Mantener']])+
   sel('o37f2','SEGUNDO BOTÓN DE FUEGO (IZQUIERDA)',[[1,'Visible'],[0,'Oculto']])+
   sel('o37joy','JOYSTICK',[['float','Flotante · aparece donde apoyás el pulgar'],['fixed','Fijo']],'Empujalo hasta arriba (▲ CORRER) para trabar la carrera.')+
+  sel('o37wp','MARCADOR DE OBJETIVO EN PANTALLA',[[1,'Visible · rombo con distancia'],[0,'Oculto']])+
   sel('o37lefty','DISPOSICIÓN',[[0,'Diestro · disparo a la derecha'],[1,'Zurdo · espejada']])+
   sel('o37invY','EJE VERTICAL',[[0,'Normal'],[1,'Invertido']])+
   '<label><button id="o37ed" style="margin:4px 6px 0 0;padding:8px 14px;font-size:13px">Personalizar botones</button><button id="o37rs" style="margin:4px 0 0;padding:8px 14px;font-size:13px;background:#6a4a2a;color:#f3e6c4">Restablecer controles</button></label></div>');
- const map={o37size:'size',o37op:'op',o37sens:'sens',o37adsM:'adsM',o37acc:'acc',o37aa:'aa',o37adsMode:'adsMode',o37f2:'f2',o37joy:'joy',o37lefty:'lefty',o37invY:'invY'};
+ const map={o37size:'size',o37op:'op',o37sens:'sens',o37adsM:'adsM',o37acc:'acc',o37aa:'aa',o37adsMode:'adsMode',o37f2:'f2',o37wp:'wp',o37joy:'joy',o37lefty:'lefty',o37invY:'invY'};
  const sync=()=>{for(const id in map){const s=$(id),v=S37[map[id]];if(typeof v==='string'){s.value=v;continue}let b=null,bd=1e9;for(const o of s.options){const d=Math.abs(+o.value-v);if(d<bd){bd=d;b=o.value}}s.value=b}};
  for(const id in map)$(id).onchange=()=>{const v=$(id).value;S37[map[id]]=isNaN(+v)?v:+v;save37();lay37();if(map[id]==='adsMode'&&H37.ads)ads37(false)};
  $('o37ed').onclick=e=>{e.preventDefault();edit37()};$('o37rs').onclick=e=>{e.preventDefault();Object.assign(S37,JSON.parse(JSON.stringify(S37D)));save37();lay37();sync()};sync()}
