@@ -1,5 +1,5 @@
 /* SM · «El Último Bastión de Sarmiento» (nivel 23) · DATOS Y CONTRATO
-   Teatro Austral de Limachiclayo · Península de Valdés · invierno de 1899 E. H. · Argentum contra Zheng-Hua («Zeng-Hua» en boca argentina).
+   Teatro Austral de Limachiclayo · Península de Valdés · costa Zarmentis (franja gélida austral) · invierno de 1899 E. H. · Argentum contra Zheng-Hua («Zeng-Hua» en boca argentina).
    Este archivo es la ÚNICA fuente de: bus de eventos, paleta, reparto, plano del mapa (puntos con nombre),
    fases, diálogos, documentos y puntos de control. Los demás módulos leen de acá y no inventan coordenadas.
 
@@ -147,7 +147,7 @@
     tipos: ['Sable de Aether (Argentum)', 'Katana de Aether (Zheng-Hua)', 'Aserrada de zapador'],
     metales: ['Veridio', 'Acero Blanco', 'Mithril de Orun']
   };
-  SM.LEMAS = { arg: '«Por Dios, por la Patria y por Aethrion» · «Honor, Fe y Victoria»', mision: '«Aquí, en el fin del mundo, se decide el destino de Aethrion.»' };
+  SM.LEMAS = { arg: '«La muralla permanece; el Testigo sostiene la piedra» · «Honor, Fe y Victoria»', mision: '«Aquí, en el fin del mundo, se decide el destino de Aethrion.»' };
 
   /* ---- diálogos: [quién, texto, segundos] ---- */
   var C = SM.CAST;

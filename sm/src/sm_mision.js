@@ -217,7 +217,7 @@
     return g;
   }
   var TRK = { arg: { infanteria: 'linea9', fusilero: 'linea9', asalto: 'alpino', caballeria: 'cab', explorador: 'exp', zapador: 'zap', artillero: 'art', antidraco: 'draco', capellan: 'santeros', mg: 'arg:ametrallador', oficial: 'alpino', quiroga: 'quiroga' },
-    zh: { infanteria: 'ej7', fusilero: 'reg32', marino: 'mar', elite: 'qipao', caz: 'caz', asalto: 'caz', guardia: 'guardia', monje: 'monjes', oficial: 'of', mg: 'reg32', volkov: 'volkov' } };
+    zh: { zapador: 'ej7', infanteria: 'ej7', fusilero: 'reg32', marino: 'mar', elite: 'qipao', caz: 'caz', asalto: 'caz', guardia: 'guardia', monje: 'monjes', oficial: 'of', mg: 'reg32', volkov: 'volkov' } };
   function trKey(fac, rol) { if (rol === 'capellan' && fac === 'arg') return 'isabel'; return (TRK[fac] && TRK[fac][rol]) || rol; }
   function bodyFor(fac, rol, o) {
     var g = null, key = rol;
@@ -281,7 +281,9 @@
     if (u.boss) { var bb = $s('bb'); if (bb) bb.style.display = 'none'; }
   }
   function hurtU(u, d, by, head) {
-    if (u.dead) return; u.hp -= d; u.hitT = 0.12; u.lastBy = by;
+    if (u.dead) return;
+    if (u.fac === 'arg' && u.fixY && by !== 'jugador' && SM.ZAR && SM.ZAR.on) d *= 0.45;   /* Zarmentis: el parapeto cubre al defensor del adarve */
+    u.hp -= d; u.hitT = 0.12; u.lastBy = by;
     if (u.fac === 'zh') { u.alert = 1; if (u.st === 'hold' && by === 'jugador') u.pause = 0; }
     if (u.boss) bossBar(u);
     if (u.hp <= 0) killUnit(u, by, head);
@@ -344,6 +346,7 @@
     u.yawT = Math.atan2(dx, dz); return st / Math.max(dt, 1e-4);
   }
   function unitThink(u, dt, far) {
+    if (u.frozen) return;
     var p = u.g.position, pl = pp();
     u.cd -= dt; u.t += dt; u.pause -= dt; if (u.swing > 0) u.swing -= dt; if (u.hitT > 0) u.hitT -= dt;
     u.tsel -= dt; if (u.tsel <= 0 && !u.noFire && (u.rng > 0)) { u.tsel = (far ? 1.4 : 0.45) + rnd() * 0.3; pickTarget(u); }
@@ -396,6 +399,7 @@
   }
   /* animación del cuerpo */
   function animUnit(u, dt, now) {
+    if (u.poseFn) { try { u.poseFn(u, dt); } catch (e) { u.poseFn = null; } return; }   /* dotación del flak, zapadores trabajando */
     var g = u.g, ud = g.userData, p = g.position;
     var dy = ((u.yawT - g.rotation.y + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI; g.rotation.y += dy * Math.min(1, dt * 9);
     if (!ud || !ud.l1) return; u.ph += dt * (3 + u.mv * 5.5); var sw = Math.sin(u.ph) * 0.75 * clamp(u.mv, 0, 1.3);
@@ -485,21 +489,23 @@
   function queueSpawns(wv, wid) {
     var w = S.W, i, k;
     (wv.spawns || []).forEach(function (sp) {
-      for (i = 0; i < sp.n; i++) { w.q.push({ sp: sp, delay: (sp.delay || 0) + i * (sp.gap !== undefined ? sp.gap : 0.55) + rnd() * 0.4, wid: wid }); }
+      var nn = sp.n === undefined ? (sp.veh ? 1 : 0) : sp.n;
+      for (i = 0; i < nn; i++) { w.q.push({ sp: sp, delay: (sp.delay || 0) + i * (sp.gap !== undefined ? sp.gap : 0.55) + rnd() * 0.4, wid: wid }); }
     });
     (wv.boats || []).forEach(function (b) { w.q.push({ boat: b, delay: b.delay || 0, wid: wid }); });
     w.q.sort(function (a, b) { return a.delay - b.delay; }); w.qt = 0;
   }
   function spawnFromQ(it, wid) {
-    if (it.boat) { mkBoat(it.boat, wid); return true; }
+    if (it.boat) { if (!(SM.ZAR && SM.ZAR.on && SM.ZAR.boat(it.boat, wid))) mkBoat(it.boat, wid); return true; }
+    if (it.sp.veh) { if (SM.ZAR && SM.ZAR.on) SM.ZAR.vehicle(it.sp.veh, it.sp.at[0] + (rnd() - 0.5) * 20, it.sp.at[1], it.sp.ry || PI, wid, it.sp.path ? it.sp.path.map(function (q) { return q.slice(); }) : null); return true; }
     var sp = it.sp, ps = spot(sp.at, sp.spread), z = ps[1];
     var goal = sp.goal ? [sp.goal[0] + (rnd() - 0.5) * (sp.gs || 14), sp.goal[1] + (rnd() - 0.5) * (sp.gs || 14), sp.goal[2] || 5] : null;
     if (!goal && sp.goalFn) goal = sp.goalFn(ps);
     var u = addUnit('zh', sp.rol, ps[0], ps[1], { wave: wid, goal: goal, goals: sp.goals ? sp.goals.map(function (g) { return g.slice(); }) : null, hunt: !!sp.hunt, flag: sp.flag, hpK: sp.hpK });
-    u.assault = !!sp.assault; u.hunt = !!sp.hunt; if (sp.goalHold) u.holdAfter = true; return true;
+    u.assault = !!sp.assault; u.hunt = !!sp.hunt; if (sp.goalHold) u.holdAfter = true; if (sp.rol === 'zapador' && SM.ZAR) SM.ZAR.sapper(u); return true;
   }
   function waveTick(dt) {
-    var w = S.W; if (!w || w.done) return; var cap = DK(16, 20, 24);
+    var w = S.W; if (!w || w.done) return; var cap = w.def.cap || DK(16, 20, 24);
     if (w.st === 'respiro') {
       w.t -= dt; S.hudW = 'RESPIRO · ' + Math.max(0, Math.ceil(w.t)) + ' s · próxima oleada ' + (w.i + 2) + '/' + w.total;
       if (w.t <= 0) beginWave();
@@ -508,13 +514,15 @@
       if (w.t <= 0) { w.st = 'activa'; queueSpawns(w.wv, w.i + 1); w.t0 = M.t; }
     } else if (w.st === 'activa') {
       w.qt += dt;
-      while (w.q.length && w.q[0].delay <= w.qt && liveUnits('zh') < cap) { var it = w.q.shift(); try { spawnFromQ(it, w.i + 1); } catch (e) { console.warn('[SM.M] spawn', e); } }
-      var al = waveAlive(w.i + 1) + S.boats.filter(function (b) { return !b.done && b.wid === w.i + 1; }).length; w.alive = al;
+      while (w.q.length && w.q[0].delay <= w.qt && (liveUnits('zh') < cap || w.q[0].boat || (w.q[0].sp && w.q[0].sp.veh))) { var it = w.q.shift(); try { spawnFromQ(it, w.i + 1); } catch (e) { console.warn('[SM.M] spawn', e); } }
+      var al = waveAlive(w.i + 1) + S.boats.filter(function (b) { return !b.done && b.wid === w.i + 1; }).length + (SM.ZAR ? SM.ZAR.alive(w.i + 1) : 0); w.alive = al;
       S.hudW = 'OLEADA ' + (w.i + 1) + '/' + w.total + ' · enemigos: ' + (al + w.q.length);
       /* los rezagados cargan si la ola se alarga */
-      if (M.t - w.t0 > 70 && !w.rush) { w.rush = true; for (var i = 0; i < U.length; i++) { var u = U[i]; if (!u.dead && u.fac === 'zh' && !u.melee && u.wave === w.i + 1 && !u.noRush) { u.assault = true; u.hunt = true; u.goal = null; u.goals = null; u.st = 'adv'; u.hold = null; } } }
+      /* cadencia fija (costa Zarmentis): la siguiente oleada llega a los def.every s aunque queden enemigos */
+      if (w.def.every && M.t - w.t0 >= w.def.every && w.i + 1 < w.total && !w.q.length) { if (w.wv.fin) { try { w.wv.fin(w.i); } catch (e) { } } beginWave(); return; }
+      if (M.t - w.t0 > (w.def.rushT || 70) && !w.rush) { w.rush = true; for (var i = 0; i < U.length; i++) { var u = U[i]; if (!u.dead && u.fac === 'zh' && !u.melee && u.wave === w.i + 1 && !u.noRush) { u.assault = true; u.hunt = true; u.goal = null; u.goals = null; u.st = 'adv'; u.hold = null; } } }
       /* salida de seguridad: rezagados trabados lejos del jugador (costa, otro sector) no bloquean la fase */
-      if (!w.q.length && M.t - w.t0 > 110 && al > 0) {
+      if (!w.q.length && M.t - w.t0 > (w.def.valveT || 110) && al > 0) {
         var P0 = pp(), cut = M.t - w.t0 > 170 ? 60 : 130, nk = 0;
         for (var j = 0; j < U.length; j++) { var v = U[j]; if (!v.dead && v.fac === 'zh' && v.wave === w.i + 1 && hyp(v.g.position.x - P0.x, v.g.position.z - P0.z) > cut) { killUnit(v, 'aliado'); nk++; } }
         S.boats.forEach(function (b) { if (!b.done && b.wid === w.i + 1) { b.done = true; b.landed = true; b.rm = 1; } });
@@ -701,6 +709,7 @@
     later(1800, function () { enterPhase(nx, { cont: true }); });
   }
   function cleanup() {
+    try { if (SM.ZAR) SM.ZAR.clear(); } catch (e) { }
     U.forEach(function (u) { scene.remove(u.g); }); U.length = 0; CORPSES.length = 0;
     (S.boats || []).forEach(function (b) { scene.remove(b.g); }); (S.ints || []).forEach(function (o) { if (o.mk) scene.remove(o.mk); });
     if (S.train) scene.remove(S.train.g); (S.misc || []).forEach(function (m) { if (m.parent) m.parent.remove(m); });
@@ -759,21 +768,35 @@
       var tb = PT('torre_barbara'); S.sec_.art = [];
       for (i = 0; i < 4; i++) { var a = addUnit('arg', 'artillero', tb[0] - 6 + i * 4, tb[1] + 12, { yaw: 0, flag: 'art', noRef: true }); a.st = 'pinned'; a.noFire = true; a.name = 'Artillero'; S.sec_.art.push(a); }
       S.sec_.barb = 'espera';
+      /* asalto anfibio de Zheng-Hua sobre la costa Zarmentis: una oleada cada 3 minutos, ~40-45 enemigos cada una
+         (infantería por la estepa, zapadores, lanchas con marinos y tanques, antitanques que avanzan y morteros) */
+      if (SM.ZAR) SM.ZAR.start();
+      var est = function (p) { return [clamp(p[0], -200, 200), wz - 38 - rnd() * 16, 8]; };
+      var lanchas = function (n, per, tanks, d0) { var b = [], zs = [-200, -120, -40, 40, 120, 190]; for (var k = 0; k < n; k++) { var z = zs[(k * 2 + (d0 | 0)) % zs.length] + (rnd() - 0.5) * 20; b.push({ from: [930, z + (rnd() - 0.5) * 60], to: [446, z], cargo: [{ rol: 'marino', n: per, goal: [404, z] }], tank: k < tanks, delay: (d0 || 0) + k * 9 }); } return b; };
       waveSys({
-        pre: 26, waves: [
-          { titulo: 'Infantería por la estepa', radio: 'Columnas de Zheng-Hua por la estepa, rumbo a la muralla. ¡Cinturón uno, a sus puestos!', spawns: [{ rol: 'infanteria', n: 6, at: 'estepa', goalFn: function (p) { return [clamp(p[0], -200, 200), wz - 38 - rnd() * 16, 8]; } }, { rol: 'mg', n: 1, at: 'estepa', goalFn: function (p) { return [clamp(p[0], -100, 100), wz - 48, 8]; } }, { rol: 'oficial', n: 1, at: 'estepa', goalFn: function (p) { return [clamp(p[0], -80, 80), wz - 52, 8]; } }], respiro: 14 },
-          { titulo: 'Botes en la playa', radio: SM.LINEAS.muralla_ola[0][1], on: function () { SM.LINEAS.barbara_pide && radio(SM.LINEAS.barbara_pide[0][1], 4.5); sacarAtacantesBarbara(); },
-            boats: [{ from: [720, -20], to: [440, -10], cargo: [{ rol: 'marino', n: 4, goal: [376, -24] }], delay: 0 }, { from: [720, 70], to: [444, 56], cargo: [{ rol: 'marino', n: 4, goal: [376, 20] }], delay: 3 }],
-            spawns: [{ rol: 'infanteria', n: 6, at: 'estepa', goalFn: function (p) { return [clamp(p[0], -200, 200), wz - 40 - rnd() * 14, 8]; } }], respiro: 16 },
-          { titulo: 'Cazadragones «Escama Roja»', radio: 'Cazadragones por el flanco oeste y más infantería por la estepa. Oficiales a la vista.', on: function () { if (S.sec_.barb === 'espera' || S.sec_.barb === 'ataca') { perderBarbara(); } },
-            spawns: [{ rol: 'caz', n: 4, at: 'estepaO', assault: true, goal: [-60, wz - 20, 12] }, { rol: 'infanteria', n: 8, at: 'estepa', goalFn: function (p) { return [clamp(p[0], -200, 200), wz - 38 - rnd() * 16, 8]; } }, { rol: 'oficial', n: 1, at: 'estepa', goal: [0, wz - 55, 8] }], boats: [{ from: [720, 30], to: [446, 20], cargo: [{ rol: 'marino', n: 5, goal: [376, 0] }], delay: 6 }], respiro: 18 },
-          { titulo: 'El asalto general', radio: 'Es el asalto general: élites, ametralladoras y asaltantes hacia la puerta norte. ¡No dejen pasar a nadie!', spawns: [{ rol: 'elite', n: 3, at: 'estepa', goalFn: function (p) { return [clamp(p[0], -140, 140), wz - 36, 8]; } }, { rol: 'infanteria', n: 8, at: 'estepa', goalFn: function (p) { return [clamp(p[0], -200, 200), wz - 38 - rnd() * 16, 8]; } }, { rol: 'asalto', n: 4, at: 'norte', assault: true, goal: [0, wz + 6, 6], goals: [[0, wz - 8, 4]] }, { rol: 'mg', n: 2, at: 'estepa', goalFn: function (p) { return [clamp(p[0], -100, 100), wz - 50, 8]; } }, { rol: 'oficial', n: 2, at: 'estepa', goal: [0, wz - 56, 8] }], boats: [{ from: [720, 0], to: [442, -4], cargo: [{ rol: 'marino', n: 6, goal: [376, -10] }], delay: 5 }], tol: 0 }
+        pre: 22, every: 180, cap: DK(34, 42, 45), valveT: 240, rushT: 120, waves: [
+          { titulo: 'Infiltración en la niebla', radio: 'Botes de Zheng-Hua frente a Zarmentis y columnas por la estepa. ¡Zapadores en la alambrada! ¡Cinturón uno, a sus puestos!',
+            spawns: [{ rol: 'zapador', n: 6, at: 'estepa', gap: 1.2 }, { rol: 'infanteria', n: 14, at: 'estepa', goalFn: est }, { rol: 'mg', n: 1, at: 'estepa', goalFn: function (p) { return [clamp(p[0], -100, 100), wz - 48, 8]; } }, { rol: 'oficial', n: 1, at: 'estepa', goalFn: function (p) { return [clamp(p[0], -80, 80), wz - 52, 8]; } }, { veh: 'mortar', at: [30, -560], delay: 8 }],
+            boats: lanchas(2, 9, 0, 4), respiro: 14 },
+          { titulo: 'Las lanchas en Zarmentis', radio: SM.LINEAS.muralla_ola[0][1], on: function () { SM.LINEAS.barbara_pide && radio(SM.LINEAS.barbara_pide[0][1], 4.5); sacarAtacantesBarbara(); },
+            spawns: [{ rol: 'zapador', n: 4, at: 'estepa', gap: 1.5 }, { rol: 'infanteria', n: 10, at: 'estepa', goalFn: est }, { rol: 'mg', n: 2, at: 'estepa', goalFn: function (p) { return [clamp(p[0], -100, 100), wz - 50, 8]; } },
+              { veh: 'at', at: [-70, -570], path: [[-70, -470], [-60, -420]], delay: 6 }, { veh: 'at', at: [120, -570], path: [[120, -470], [110, -425]], delay: 12 }, { veh: 'mortar', at: [-120, -560], delay: 14 }],
+            boats: lanchas(3, 8, 1, 2), respiro: 16 },
+          { titulo: 'Cazadragones «Escama Roja» y blindados', radio: 'Cazadragones por el flanco oeste y tanques bajando de las lanchas. ¡Flak, a las lanchas!', on: function () { if (S.sec_.barb === 'espera' || S.sec_.barb === 'ataca') { perderBarbara(); } },
+            spawns: [{ rol: 'caz', n: 4, at: 'estepaO', assault: true, goal: [-60, wz - 20, 12] }, { rol: 'zapador', n: 4, at: 'estepa', gap: 1.5 }, { rol: 'infanteria', n: 10, at: 'estepa', goalFn: est }, { rol: 'oficial', n: 1, at: 'estepa', goal: [0, wz - 55, 8] },
+              { veh: 'at', at: [470, -150], path: [[455, -150], [450, -120]], ry: -PI / 2, delay: 20 }, { veh: 'mortar', at: [480, 60], ry: -PI / 2, delay: 25 }],
+            boats: lanchas(3, 8, 2, 0), respiro: 18 },
+          { titulo: 'El asalto general', radio: 'Es el asalto general: élites, zapadores contra el portón y tanques en la playa. ¡No dejen pasar a nadie!',
+            spawns: [{ rol: 'elite', n: 3, at: 'estepa', goalFn: function (p) { return [clamp(p[0], -140, 140), wz - 36, 8]; } }, { rol: 'zapador', n: 4, at: 'norte', gap: 1.2 }, { rol: 'infanteria', n: 10, at: 'estepa', goalFn: est }, { rol: 'asalto', n: 4, at: 'norte', assault: true, goal: [0, wz + 6, 6], goals: [[0, wz - 8, 4]] },
+              { rol: 'mg', n: 2, at: 'estepa', goalFn: function (p) { return [clamp(p[0], -100, 100), wz - 50, 8]; } }, { rol: 'oficial', n: 2, at: 'estepa', goal: [0, wz - 56, 8] }, { veh: 'mortar', at: [-40, -560], delay: 6 }],
+            boats: lanchas(3, 6, 1, 3), tol: 0 }
         ], onDone: function () { S.sec_.fin = true; }
       });
       cine('intro', { look: PT('puerta_norte'), onEnd: function () { objetivo('Llegá a la torre San Miguel y montá la ametralladora (E). Resistí las cuatro oleadas.', PT('torre_miguel')); } });
     },
     tick: function (dt) {
       var s = S.sec_, wz = SM.MAPA.muralla.z;
+      if (SM.ZAR) SM.ZAR.tick(dt);
       waveTick(dt);
       refuerzos(dt, 8, function () { return [-30 + rnd() * 60, wz + 36]; }, [0, wz + 8]);
       /* artilleros */
@@ -1065,7 +1088,7 @@
     var d = document.createElement('div'); d.id = 'smEnd';
     d.style.cssText = 'position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#18222cf0,#06090cf8);color:#e8eef2;display:flex;flex-direction:column;align-items:center;justify-content:safe center;z-index:70;font:17px Georgia,serif;text-align:center;padding:20px;overflow:auto';
     var rows = [['Bajas enemigas', st.bajas + ' (' + st.bajasJug + ' del Teniente Ríos)'], ['Dragones abatidos', st.dragones], ['Precisión', prec + ' %  (' + st.aciertos + ' / ' + st.disparos + ')'], ['Tiempo', fmtT(M.t)], ['Aliados vivos', vivos + '  (caídos: ' + st.aliadosMuertos + ')'], ['Documentos', M.docs.length + ' / ' + Object.keys(SM.DOCS).length], ['Secundarios', (st.secundarios || 0) + ' · Santa Bárbara: ' + (M.apoyoBarbara ? 'a salvo' : 'perdida')], ['Buques hundidos', st.flota || 0], ['Reintentos', st.muertes || 0]];
-    d.innerHTML = '<div style="font-size:13px;letter-spacing:.3em;color:#9ab0c0">OPERACIÓN MURALLA DE SAN MIGUEL · 1899</div><div style="font-size:30px;color:#c8d8e4;margin:10px 0 4px">EL BASTIÓN RESISTE</div><div style="max-width:560px;font-style:italic;opacity:.85;margin-bottom:14px">' + SM.LEMAS.mision + '</div>' +
+    d.innerHTML = '<div style="font-size:13px;letter-spacing:.3em;color:#9ab0c0">OPERACIÓN MURALLA DE SAN MIGUEL · COSTA ZARMENTIS · 1899 E. H.</div><div style="font-size:30px;color:#c8d8e4;margin:10px 0 4px">EL BASTIÓN RESISTE</div><div style="max-width:560px;font-style:italic;opacity:.85;margin-bottom:14px">' + SM.LEMAS.mision + '</div>' +
       '<table style="border-collapse:collapse;min-width:min(420px,90vw);text-align:left;font-size:16px">' + rows.map(function (r) { return '<tr><td style="padding:4px 14px 4px 0;color:#9ab0c0">' + r[0] + '</td><td style="padding:4px 0;font-weight:bold">' + r[1] + '</td></tr>'; }).join('') + '</table>' +
       '<div style="margin-top:12px;max-width:560px;font-size:14px;opacity:.8">' + SM.LEMAS.arg + '</div><button id="smEndB" style="margin-top:20px;padding:12px 26px;font-size:17px;border:1px solid #9ab0c0;background:#27384d;color:#fff;border-radius:6px">Volver al menú</button>';
     d.querySelector('#smEndB').onclick = function () { try { if (window.AE && AE.exit) { AE.exit(); return; } } catch (e) { } location.reload(); };
@@ -1112,6 +1135,7 @@
     if (P.hp <= 0 && !S.dying) die();
   };
   M.skipPhase = function () { if (S.steps) { S.si = S.steps.length - 1; nextStep(); } else if (S.W) { S.W.done = true; S.sec_.fin = true; } else phaseDone(); };    /* QA */
+  M._api = { addUnit: addUnit, aoe: aoe, hurt: hurtU, kill: killUnit, U: U, get S() { return S; }, groundY: groundY, later: later, alerta: alerta, feed: feed_, radio: radio, banner: banner, hitP: function (d) { try { hitP(d); } catch (e) { } } };
   M._S = function () { return S; }; M._U = function () { return U; }; M._PH = PH; M._hurt = hurtU; M._spawnDragon = spawnDragon; M._place = place;
 
   /* ====================================================================================================
@@ -1141,7 +1165,7 @@
     S.dying = false; S.finished = false; S.fi = idx;
     enterPhase(idx, { cont: false }); SM.emit('start', { cp: cp });
   };
-  function cleanupUnits() { U.forEach(function (u) { scene.remove(u.g); }); U.length = 0; CORPSES.length = 0; try { if (SM.DR) SM.DR.clear(); if (SM.CN) SM.CN.reset(); } catch (e) { } dismountMG(); endCineSilent(); var bb = $s('bb'); if (bb) bb.style.display = 'none'; var en = $s('smEnd'); if (en) en.remove(); }
+  function cleanupUnits() { try { if (SM.ZAR) SM.ZAR.clear(); } catch (e) { } U.forEach(function (u) { scene.remove(u.g); }); U.length = 0; CORPSES.length = 0; try { if (SM.DR) SM.DR.clear(); if (SM.CN) SM.CN.reset(); } catch (e) { } dismountMG(); endCineSilent(); var bb = $s('bb'); if (bb) bb.style.display = 'none'; var en = $s('smEnd'); if (en) en.remove(); }
   function endCineSilent() { cineSt.on = false; cineSt.onEnd = null; var c = $s('smCine'); if (c) c.style.display = 'none'; }
 
   /* ====================================================================================================
@@ -1242,7 +1266,7 @@
   /* ---------- menú: opción de nivel 23 y botón de entrada ---------- */
   function installMenu() {
     var lvs = $s('lvsel'); if (!lvs || $s('opt_sm_23')) return !!lvs;
-    lvs.insertAdjacentHTML('beforeend', '<option id="opt_sm_23" value="23">XXIII · El Último Bastión de Sarmiento (1899)</option>');
+    lvs.insertAdjacentHTML('beforeend', '<option id="opt_sm_23" value="23">XXIII · El Último Bastión de Sarmiento (1899 E. H.)</option>');
     var lab = document.createElement('label'); lab.id = 'cp23l'; lab.style.display = 'none';
     lab.innerHTML = 'PUNTO DE CONTROL SARMIENTO <select id="cp23" style="background:#27384d;color:#e8eef2;padding:10px;border:1px solid #9ab0c0">' + SM.CPS.map(function (c, i) { return '<option value="' + c.id + '">' + c.n + (i ? '' : ' (misión completa)') + '</option>'; }).join('') + '</select>';
     var cm = $s('cmCP'); if (cm) cm.appendChild(lab); else lvs.parentElement.insertAdjacentElement('afterend', lab);
