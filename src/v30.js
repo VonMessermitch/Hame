@@ -169,8 +169,8 @@ function crewInit30(){if(C30.on||!ENV15||!ENV15.batts)return;C30.on=true;
   const sh=shell30();ld.u.ch.add(sh);sh.position.set(0,.22,.32);ld.sh30=sh;const c=b.c30={lay,ld,yp:null,kp:0,t:0};C30.b.push(b);
   /* apuntador: las dos manos en el volante de dirección (x −0,62 del afuste); la derecha gira la manivela */
   if(window.MRAE&&MRAE.hold){const vR=new T.Vector3(),vL=new T.Vector3(),yw=b.m88.userData.yaw;
-   MRAE.hold(lay.u,'R',()=>yw.localToWorld(vR.set(-.68,.7+Math.sin(c.t)*.1,.1+Math.cos(c.t)*.1)),()=>level!==15?'drop':lay.g.visible);
-   MRAE.hold(lay.u,'L',()=>yw.localToWorld(vL.set(-.68,.62,-.02)),()=>level!==15?'drop':lay.g.visible)}}}
+   MRAE.hold(lay.u,'R',()=>yw.localToWorld(vR.set(-.8,.7+Math.sin(c.t)*.08,.1+Math.cos(c.t)*.08)),()=>level!==15?'drop':lay.g.visible);
+   MRAE.hold(lay.u,'L',()=>yw.localToWorld(vL.set(-.56,.64,.06)),()=>level!==15?'drop':lay.g.visible)}}}
 function seat30(n,m,lx,ly,lz,wy){m.updateMatrixWorld(true);m.userData.yaw.localToWorld(C30.v.set(lx,ly,lz));n.g.position.copy(C30.v);n.g.rotation.y=wy;n.f=wy;n.vx=n.vz=0}
 function crewUpd30(dt){if(level!==15||!C30.on)return;
  for(const b of C30.b){const c=b.c30,m=b.m88,u=m.userData;if(!c)continue;const dead=b.dest&&b.dest.done;
@@ -178,7 +178,7 @@ function crewUpd30(dt){if(level!==15||!C30.on)return;
   const wy=b.G.rotation.y+m.rotation.y+u.yaw.rotation.y,yr=c.yp===null?0:Math.abs(AD30(c.yp,u.yaw.rotation.y))/Math.max(dt,1e-3);c.yp=u.yaw.rotation.y;
   /* apuntador: sentado a la izquierda de la culata, manivelas según la velocidad de giro */
   c.t+=dt*(2+Math.min(6,yr*9));const kick=u.kick||0;c.lay.cr30=Math.sin(c.t)*(.08+Math.min(.4,yr*.8));c.lay.kick30=kick;
-  seat30(c.lay,m,-.95,-.25,-.4,wy);
+  seat30(c.lay,m,-.68,-.25,-.22,wy);
   /* cargador: ciclo tras cada disparo (u.kick salta a 1 al disparar) */
   const ld=c.ld;if(kick>.9&&c.kp<=.9&&(ld.ls30||0)===0){ld.ls30=1;ld.lt30=0}c.kp=kick;
   if(ld.ls30){ld.lt30+=dt;const T_=[0,.9,.8,.7][ld.ls30];ld.lk30=Math.min(1,ld.lt30/T_);
