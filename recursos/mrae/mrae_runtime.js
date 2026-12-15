@@ -147,9 +147,46 @@
     dbg.geometry.setDrawRange(0, n * 2); dbg.geometry.attributes.position.needsUpdate = true; dbg.geometry.attributes.color.needsUpdate = true;
   }
   /* ---------------- bucle (antes del render) */
+  /* ---------------- IK de brazo (2 huesos) para el rig común: hombro aR/aL (orden YXZ) + codo eR/eL (flexión −x).
+     MRAE.reach(u,'R'|'L',puntoMundo,mezcla) apunta la mano (muñeca mR/mL + palma) al punto; MRAE.hold(u,lado,fn,ok)
+     lo registra para aplicarlo en cada cuadro justo antes de dibujar, DESPUÉS de todos los animadores
+     (empuñar una ametralladora fija, manivelas de una pieza, barandas…). fn() devuelve el punto (Vector3) o null. */
+  var IKT = new T.Vector3(), HOLD = [];
+  function reach(u, side, wp, w) {
+    var a = u['a' + side], e = u['e' + side], m = u['m' + side]; if (!a || !e || !m || !a.parent || !wp) return -1;
+    if (w === undefined) w = 1; a.parent.updateMatrixWorld(true);
+    IKT.copy(wp); a.parent.worldToLocal(IKT); IKT.sub(a.position);
+    var L1 = Math.abs(e.position.y) || .3, L2 = (Math.abs(m.position.y) || .3) + .05, d = IKT.length();
+    var dmin = Math.abs(L1 - L2) + .02, dmax = L1 + L2 - .005, miss = Math.max(0, d - dmax), dc = Math.min(dmax, Math.max(dmin, d));
+    var ce = (L1 * L1 + L2 * L2 - dc * dc) / (2 * L1 * L2); ce = ce > 1 ? 1 : ce < -1 ? -1 : ce;
+    var el = -(Math.PI - Math.acos(ce));                                   /* flexión del codo (negativa) */
+    var hy = -L1 - L2 * Math.cos(el), hz = -L2 * Math.sin(el), r = Math.hypot(hy, hz);
+    var ty = d > 1e-5 ? IKT.y / d * r : -r, cy = ty / r; cy = cy > 1 ? 1 : cy < -1 ? -1 : cy;
+    var th = Math.acos(cy) - Math.atan2(hz, hy), ps = Math.atan2(IKT.x, IKT.z);
+    if (a.rotation.order !== 'YXZ') a.rotation.order = 'YXZ';
+    var lr = function (x, y) { return x + (y - x) * w; }, wrap = function (x, ref) { while (x - ref > Math.PI) x -= 2 * Math.PI; while (x - ref < -Math.PI) x += 2 * Math.PI; return x; };
+    th = wrap(th, a.rotation.x); ps = wrap(ps, a.rotation.y);
+    a.rotation.x = lr(a.rotation.x, th); a.rotation.y = lr(a.rotation.y, ps); a.rotation.z = lr(a.rotation.z, 0); e.rotation.x = lr(e.rotation.x, el);
+    if (u._mrae) { var R = u._mrae, i = R.n.indexOf('a' + side), j = R.n.indexOf('e' + side); if (i >= 0) R.fixT[i] = now; if (j >= 0) R.fixT[j] = now; }
+    return miss;
+  }
+  M.reach = reach;
+  M.hold = function (u, side, fn, ok) { HOLD.push({ u: u, s: side, fn: fn, ok: ok || null, w: 0 }); return HOLD.length; };
+  M.unhold = function (u) { for (var i = HOLD.length - 1; i >= 0; i--) if (HOLD[i].u === u) HOLD.splice(i, 1); };
+  M.holds = function () { return HOLD; };
+  function runHolds(dt) {
+    for (var i = HOLD.length - 1; i >= 0; i--) {
+      var h = HOLD[i], live = true; try { live = h.ok ? h.ok() : true; } catch (e) { live = false; }
+      if (live === 'drop') { HOLD.splice(i, 1); continue; }
+      h.w = Math.max(0, Math.min(1, h.w + (live ? dt * 6 : -dt * 6))); if (h.w <= 0) continue;
+      var p = null; try { p = h.fn(); } catch (e) { p = null; } if (p) h.miss = reach(h.u, h.s, p, h.w);
+    }
+  }
+  var lastPre = 0;
   function pre(s, c) {
     if (!M.on) return; var t0 = performance.now(); now = t0 / 1000; scn = s; cam = c;
     try {
+      if (HOLD.length) runHolds(Math.min(.1, lastPre ? now - lastPre : .016)); lastPre = now;
       if (now - lastScan > 1.5) { lastScan = now; scan(); }
       if (now - lastSkin > 6) { lastSkin = now; scanSkins(); }
       var cx = c ? c.position.x : 0, cz = c ? c.position.z : 0, n = rigs.length;

@@ -62,6 +62,32 @@
     return { x: U.X + P0.x + Math.cos(a) * rr, z: P0.z + Math.sin(a) * rr, name: P0.name, u: c[1] };
   };
 
+  /* ---------------------------------------------------------------- modelo: el zepelín de la misión XI (Cielo de Acero)
+     Se oculta el casco del zep21 y se monta el de mkZep12 (casco segmentado, anillos, quilla, aletas, emblema, góndolas
+     de motor con hélices y luces) más una góndola de mando con su estilo; la plataforma de salto cuelga debajo como antes.
+     Si mkZep12 no existe en la página queda el zep21. */
+  function xiLook(zg) {
+    if (zg.userData.xi !== undefined) return zg.userData.xi;
+    zg.userData.xi = null;
+    if (typeof mkZep12 !== 'function' || typeof X12 === 'undefined') return null;
+    var r; try { r = mkZep12(); } catch (e) { return null; }
+    var Zx = r.Z; if (Zx.parent) Zx.parent.remove(Zx);
+    var OY = 8.6;                                                  /* centro del casco: la pasarela (y 5,9 del XI) queda sobre la góndola */
+    var box = new THREE.Group(); box.name = 'zepXI'; box.position.set(-X12, OY - (r.HY || 22), 0); box.add(Zx); zg.add(box);
+    for (var i = 0; i < zg.children.length; i++) { var c = zg.children[i]; if (c.name === 'zep21') c.visible = false; }
+    /* góndola de mando estilo XI (la del zep21 iba en el mismo mesh que su casco) */
+    var C = typeof ZC !== 'undefined' ? ZC : { gray: 0x5e6a72, iron: 0x4a5258, blue: 0x2e3e58, gar: 0x7a1a24, brass: 0xb08a30, dk: 0x1e2226 };
+    var q = PB(), y0 = -8.7;
+    pBox(q, 3.6, 2.4, 18, C.gray, 0, y0, 1.5); pBox(q, 3.8, 0.24, 18.4, C.iron, 0, y0 + 1.25, 1.5); pBox(q, 3.8, 0.2, 18.4, C.iron, 0, y0 - 1.25, 1.5);
+    pBox(q, 3.0, 1.6, 2.4, C.gray, 0, y0 - 0.1, 11.6, -0.35, 0, 0);                          /* proa acristalada */
+    for (var w = 0; w < 7; w++) for (var s = -1; s <= 1; s += 2) pBox(q, 0.06, 0.6, 1.1, 0xffe0a0, s * 1.81, y0 + 0.25, -5.5 + w * 2.3);
+    pBox(q, 0.1, 0.5, 3.6, C.gar, 1.82, y0 - 0.6, -1); pBox(q, 0.1, 0.5, 3.6, C.gar, -1.82, y0 - 0.6, -1);
+    var gm = pbMesh(q, box.parent === zg ? zg : zg, typeof VCV !== 'undefined' ? VCV : undefined); if (gm) gm.name = 'zepXIgond';
+    zg.userData.xi = { box: box, ENG: r.ENG || [] };
+    return zg.userData.xi;
+  }
+  function xiSpin(zg, dt) { var x = zg && zg.userData.xi; if (!x) return; for (var i = 0; i < x.ENG.length; i++) x.ENG[i].pr.rotation.z += dt * 30; }
+
   /* ---------------------------------------------------------------- plataforma de salto */
   function buildDeck(zg) {
     var g = new THREE.Group(), q = PB();
@@ -169,6 +195,7 @@
     if (!zg.parent) scene.add(zg);
     V.zepHold = true; zg.visible = true;
     Z.route = Z.plan(rnd); Z.s = 0; Z.t = 0; Z.on = true; Z.ps = 'board'; Z.jumped = 0; Z.bots = bots; Z.rnd = rnd; Z.dest = null;
+    try { xiLook(zg); } catch (e) { }
     Z.deck = buildDeck(zg);
     for (var i = 0; i < SLOTS.length; i++) SLOTS[i].bot = null;
     /* programar saltos */
@@ -211,6 +238,7 @@
     var V = U.map().V, g = V.zep.g, r = Z.route, p = routePos(Z.s), tt = Z.t;
     g.position.set(U.X + p[0], ALT + Math.sin(tt * 0.7) * 1.4, p[1]);
     g.rotation.set(0, r.heading, Math.sin(tt * 0.9) * 0.018);
+    xiSpin(g, dt || 0);
     g.updateMatrixWorld(true);
   }
   function deckWorld(lx, lz) {
@@ -451,7 +479,7 @@
   /* resurgimiento (Black Auferstehung): nueva pasada del zepelín sobre center (local) y el jugador vuelve a cubierta */
   Z.redeploy = function (rnd, center) {
     var V = U.map().V; if (!V.zep) { var MP = U.map(); MP.zep && MP.zep(); V = MP.V; }
-    var zg = V.zep.g; if (!zg.parent) scene.add(zg); zg.visible = true;
+    var zg = V.zep.g; if (!zg.parent) scene.add(zg); zg.visible = true; try { xiLook(zg); } catch (e) { }
     var r = Z.route;
     if (!(V.zepHold && r && Z.s > r.sB - 200 && Z.s < r.sE - 260)) { Z.route = Z.plan(rnd || Math.random, center); Z.s = Z.route.sB - 140; }
     V.zepHold = true; Z.on = true;

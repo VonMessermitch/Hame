@@ -94,3 +94,12 @@ Todo esto es trabajo para el agente MRAE Engineer, siguiendo el protocolo de `.c
 - **Dos animadores peleándose (campaña y Battlefield, soldados a 48–175 m):** el animador viejo (`animE`) corre antes que LOCO50. A distancia LOCO50 actualiza 1 de cada 2 o 4 cuadros, y en los saltados quedaba la pose vieja con el fusil donde lo dejó LOCO50: brazo que parpadea y mano izquierda a 36–53 cm del arma. **Arreglo:** `savePose`/`restorePose` en `v50/src/anim_v50.js` reaplican la última pose resuelta en los cuadros saltados (también en `legsOnly`). Medido en el nivel 18: de 1–3 soldados con la mano fuera del arma por muestra a 0 de 11.
 - **Cambio de arma (bots de Black Sky / Auferstehung):** `hold()` oculta el arma anterior y deja otra visible en la misma mano; LOCO50 seguía agarrando la oculta y la visible quedaba suelta. **Arreglo:** `findGun` ignora armas ocultas y el solver se vuelve a preparar cuando su arma se oculta, cambia de mano o aparece una nueva.
 - **Suomi / Sten (1.ª persona, `vGAI/src/smg_lmg_vgai.js`):** el cargador del GLB quedaba siempre oculto porque se leía la visibilidad del cargador procedural después de ocultarlo. Ahora se lee antes y solo durante la recarga. Sten verificado: cargador visible (`escala 1`, antes 0,0001).
+
+## 6. IK de brazo (2 huesos) y servidores de piezas fijas
+
+- `MRAE.reach(u, 'R'|'L', puntoMundo, peso)` — IK analítica hombro/codo sobre el rig común (`aR/eR/mR`, orden `YXZ`). Devuelve el error en metros.
+- `MRAE.hold(u, lado, fn, ok)` — registra un agarre persistente: `fn()` devuelve el punto en mundo; `ok()` truthy = activo, `false` = suelta con fundido, `'drop'` = se borra. `MRAE.unhold(u)` lo quita. Corre en `pre()` antes del render, después de todo el animador.
+- Fiordo (nivel 15):
+  - Nidos MG (`nest29`): el tirador estaba a 0,86 m del arma con su fusil en la mano (los «brazos abiertos» de la captura). Ahora está a 0,42 m, el fusil queda oculto y las dos manos van a las empuñaduras por IK (error de 6–8 cm).
+  - Baterías costeras 88: no tenían dotación. Ahora cada una tiene un apuntador sentado (con las manos en el volante de dirección, que gira según la velocidad de giro) y un cargador que, tras cada disparo, va al cajón, carga el proyectil y lo empuja a la recámara. La dotación se oculta si la batería cae.
+  - Lenz (flak del bote): ahora se sienta en el asiento y agarra la pieza por IK cuando está tripulada; se pone de pie cuando el jugador toma la estación.

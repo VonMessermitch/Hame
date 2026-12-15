@@ -146,3 +146,54 @@ function vanguardIn30(){const A=ENV15.anch;radio28('Falk','¡La Vanguardia de ch
 {const _b=build28;build28=function(){const was=L28.built;_b();if(was)return;const X=X15;scatter30(X,60,120,[['mud',22,3,7],['gravel',16,3,6],['scorch',6,3,6]]);scatter30(X+20,-6,30,[['oil',10,1.5,4]]);trackLine30(X,8,X,90);trackLine30(X-60,40,X+90,40)}}
 {const _b=build14;build14=function(){const was=L14.built;_b();if(was)return;const X=X14;for(let z=40;z>-700;z-=60)scatter30(X,z,40,[['crater',2,3,6],['scorch',3,3,7],['mud',2,3,6]]);trackLine30(X-1.5,40,X-1.5,-300);trackLine30(X+1.5,40,X+1.5,-300)}}
 {const _b=build13;build13=function(){const was=L13.built;_b();if(was)return;const X=X13;scatter30(X,-120,120,[['mud',20,2,5]]);scatter30(X,-290,60,[['mud',14,3,6],['tracks',0,4,5]]);trackLine30(X,-250,X,-560)}}
+/* =====================================================================
+   6b · SERVIDORES DE LAS PIEZAS: 88 de las baterías costeras y Flak de la lancha
+   Antes el arma giraba y disparaba sola (baterías sin dotación; Lenz quieto junto al Flak).
+   Apuntador sentado (manivelas al ritmo del giro, retroceso), cargador (toma el proyectil
+   del cajón, lo levanta y lo empuja en la recámara tras cada disparo) y Lenz siguiendo la torreta.
+   ===================================================================== */
+const ACT30={
+ flaklay:(t,n)=>({L1:-1.45,L2:-1.45,K1:1.5,K2:1.5,BY:.47,AR:-1.15+(n.cr30||0),AL:-1.15-(n.cr30||0),ER:-.5,EL:-.5,BX:-.14*(n.kick30||0),HX:-.3}),
+ flakload:(t,n)=>{const s=n.ls30||0,k=n.lk30||0;
+  if(s===1)return{L1:-.9*k,L2:-.9*k,K1:1.3*k,K2:1.3*k,BY:.8-.28*k,AR:-1.5*k,AL:-1.5*k,ER:-.2,EL:-.2,BX:.6*k,HX:.2};          /* se agacha al cajón */
+  if(s===2)return{AR:-1.35,AL:-1.35,ER:-.45,EL:-.45,BX:.1};                                                                    /* lleva el proyectil */
+  if(s===3)return{AR:-1.35-.25*k,AL:-1.35-.25*k,ER:-.45+.35*k,EL:-.45+.35*k,BX:.12+.12*Math.sin(k*Math.PI),L1:-.35*Math.sin(k*Math.PI)}; /* empuja en la recámara */
+  return{AR:-.3+Math.sin(t*1.3)*.04,AL:-.3,ER:-.35,EL:-.35,HX:-.1}},
+ flakop:(t,n)=>({AR:-1.25+(n.cr30||0),AL:-1.25-(n.cr30||0),ER:-.55,EL:-.55,BX:.1-.12*(n.kick30||0),HX:-.35+(n.hx30||0)})};
+Object.assign(ACT29,ACT30);
+const C30={on:false,b:[],v:new T.Vector3()};
+function shell30(){const m=new T.Mesh(new T.CylinderGeometry(.055,.055,.62,8),new T.MeshLambertMaterial({color:0xb08a3a}));m.rotation.x=Math.PI/2;m.visible=false;return m}
+function crewInit30(){if(C30.on||!ENV15||!ENV15.batts)return;C30.on=true;
+ for(const b of ENV15.batts){if(!b.m88)continue;const lay=sailor28(0,0,{name:'Artillero apuntador',cap:false}),ld=sailor28(0,0,{name:'Artillero cargador',cap:false});
+  for(const n of[lay,ld]){n.lock=true;n.on=false;n.tgt=null;n.path=null;n.keep30=1;for(const h of[n.u.mR,n.u.mL])for(const c of h.children)c.visible=false}lay.act='flaklay';ld.act='flakload';ld.ls30=0;ld.lk30=0;
+  const sh=shell30();ld.u.ch.add(sh);sh.position.set(0,.22,.32);ld.sh30=sh;const c=b.c30={lay,ld,yp:null,kp:0,t:0};C30.b.push(b);
+  /* apuntador: las dos manos en el volante de dirección (x −0,62 del afuste); la derecha gira la manivela */
+  if(window.MRAE&&MRAE.hold){const vR=new T.Vector3(),vL=new T.Vector3(),yw=b.m88.userData.yaw;
+   MRAE.hold(lay.u,'R',()=>yw.localToWorld(vR.set(-.68,.7+Math.sin(c.t)*.1,.1+Math.cos(c.t)*.1)),()=>level!==15?'drop':lay.g.visible);
+   MRAE.hold(lay.u,'L',()=>yw.localToWorld(vL.set(-.68,.62,-.02)),()=>level!==15?'drop':lay.g.visible)}}}
+function seat30(n,m,lx,ly,lz,wy){m.updateMatrixWorld(true);m.userData.yaw.localToWorld(C30.v.set(lx,ly,lz));n.g.position.copy(C30.v);n.g.rotation.y=wy;n.f=wy;n.vx=n.vz=0}
+function crewUpd30(dt){if(level!==15||!C30.on)return;
+ for(const b of C30.b){const c=b.c30,m=b.m88,u=m.userData;if(!c)continue;const dead=b.dest&&b.dest.done;
+  for(const n of[c.lay,c.ld]){n.g.visible=!dead;}if(dead)continue;
+  const wy=b.G.rotation.y+m.rotation.y+u.yaw.rotation.y,yr=c.yp===null?0:Math.abs(AD30(c.yp,u.yaw.rotation.y))/Math.max(dt,1e-3);c.yp=u.yaw.rotation.y;
+  /* apuntador: sentado a la izquierda de la culata, manivelas según la velocidad de giro */
+  c.t+=dt*(2+Math.min(6,yr*9));const kick=u.kick||0;c.lay.cr30=Math.sin(c.t)*(.08+Math.min(.4,yr*.8));c.lay.kick30=kick;
+  seat30(c.lay,m,-.95,-.25,-.4,wy);
+  /* cargador: ciclo tras cada disparo (u.kick salta a 1 al disparar) */
+  const ld=c.ld;if(kick>.9&&c.kp<=.9&&(ld.ls30||0)===0){ld.ls30=1;ld.lt30=0}c.kp=kick;
+  if(ld.ls30){ld.lt30+=dt;const T_=[0,.9,.8,.7][ld.ls30];ld.lk30=Math.min(1,ld.lt30/T_);
+   if(ld.lt30>=T_){ld.ls30=(ld.ls30+1)%4;ld.lt30=0;ld.lk30=0;if(ld.ls30===0&&typeof tn18==='function'&&Math.hypot(P.g.position.x-m.position.x,P.g.position.z-m.position.z)<60)tn18('square',240,150,.07,.03)}}
+  ld.sh30.visible=ld.ls30===2||ld.ls30===3||(ld.ls30===1&&ld.lk30>.8);
+  /* de pie detrás-derecha de la culata; al cargar se acerca a la recámara */
+  const lz=ld.ls30===3?-1.55+.35*ld.lk30:ld.ls30===1?-2.4:-2.1;seat30(ld,m,ld.ls30===1?1.5:.9,-.65,lz,wy)}}
+/* Lenz en el Flak de la lancha: sigue la torreta (en coordenadas del casco), manivelas y retroceso */
+function lenz30(dt){const n=typeof L29!=='undefined'&&L29.lenz,fl=B28&&B28.u&&B28.u.flak;if(!n||!fl||!fl.yaw||!n.g.visible)return;
+ const y=fl.yaw,yr=n.yp30===undefined?0:Math.abs(AD30(n.yp30,y.rotation.y))/Math.max(dt,1e-3);n.yp30=y.rotation.y;
+ const manned=L28.stn!=='flak'&&B28.comp&&B28.comp.flak>0;
+ n.c30=(n.c30||0)+dt*(2+Math.min(6,yr*8));n.cr30=Math.sin(n.c30)*(.06+Math.min(.35,yr*.7));n.kick30=Math.max(0,(n.kick30||0)-dt*5);
+ if(manned&&B28.flak!==n.fk30){if(n.fk30!==undefined&&B28.flak<n.fk30)n.kick30=1;n.fk30=B28.flak}n.hx30=fl.pitch?-fl.pitch.rotation.x*.3:0;
+ /* sentado en el asiento del Flak (afuste: 0, .55, −.7), mirando a la boca; manos en la cuna (IK de MRAE) */
+ const a=y.rotation.y,ox=0,oz=manned?-.72:-1.05;n.act=manned?'flaklay':'idle';n.lp=new T.Vector3(y.position.x+Math.cos(a)*ox+Math.sin(a)*oz,y.position.y+(manned?.12:0),y.position.z-Math.sin(a)*ox+Math.cos(a)*oz);n.lf=a;n.man30=manned;
+ if(!n.ik30&&window.MRAE&&MRAE.hold&&fl.pitch){n.ik30=1;const vR=new T.Vector3(),vL=new T.Vector3();MRAE.hold(n.u,'R',()=>fl.pitch.localToWorld(vR.set(.2,-.06,-.12)),()=>level!==15?'drop':n.man30&&n.g.visible);MRAE.hold(n.u,'L',()=>fl.pitch.localToWorld(vL.set(-.2,-.06,-.12)),()=>level!==15?'drop':n.man30&&n.g.visible)}}
+{const _cp=crewPose28;crewPose28=function(){try{lenz30(V16.dt||.016)}catch(e){}return _cp.apply(this,arguments)}}
+{const _u=update;update=function(dt){_u(dt);if(level===15){try{if(!C30.on&&L28.built)crewInit30();crewUpd30(dt)}catch(e){}}}}

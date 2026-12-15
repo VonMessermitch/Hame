@@ -49,7 +49,7 @@ const ACT29={
  lift:(t,n)=>{const k=n.lk===undefined?0:n.lk;return{L1:-1.3*(1-k),L2:-.4*(1-k),K1:1.6*(1-k),K2:1.7*(1-k),BY:.45+.35*k,AR:-.55,AL:-.55,ER:-.3,EL:-.3,BX:.5*(1-k)+.08}},
  carry:(t,n)=>{const mv=Math.hypot(n.vx||0,n.vz||0)>.3,ph=t*8;return{L1:mv?Math.sin(ph)*.5:0,L2:mv?-Math.sin(ph)*.5:0,K1:mv?Math.max(0,Math.sin(ph+1.4))*.7:0,K2:mv?Math.max(0,Math.sin(ph+4.5))*.7:0,AR:-.38,AL:-.38,ER:-.25,EL:-.25,BX:.06}},
  lie:()=>({AR:.1,AL:.1,ER:-.3,EL:-.3,HX:-.1}),
- mgfire:(t)=>Object.assign({},KN29,{AR:-1.42+Math.sin(t*40)*.02,ER:-.1,AL:-1.3,ALY:-.4,EL:-.25,BX:.15}),
+ mgfire:(t)=>Object.assign({},KN29,{AR:-1.5+Math.sin(t*40)*.02,ER:-.55,AL:-1.45,ALY:-.12,ARY:.08,EL:-.6,BX:.12}),
  mgload:(t)=>Object.assign({},KN29,{AR:-1.0+Math.sin(t*5)*.35,AL:-1.1-Math.sin(t*5)*.3,ER:-1.0,EL:-.9,BX:.25,HX:.25}),
  dogsit:()=>({})};
 {const _na=npcAnim11;npcAnim11=function(n,dt){const f=ACT29[n.act];if(!f)return _na(n,dt);const u=n.u,t=(n.t+=dt),k=Math.min(1,dt*7),bl=(x,y)=>x+(y-x)*k,P_=Object.assign({},PD27,f(t,n));
@@ -80,10 +80,14 @@ function mgProto29(){if(MGP29)return MGP29;const g=new T.Group();{const q=PB();f
  const bar=new T.Group();bar.name='bar';bar.position.y=1.25;g.add(bar);{const q=PB();pBox(q,.11,.13,.5,0x3a3d40,0,0,.04);pCyl(q,.046,.046,.78,0x4b4f52,0,.01,.66,1.5708,0,0,10);for(let i=0;i<8;i++)pBox(q,.02,.03,.04,0x111111,(i%2?.047:-.047),.01,.35+i*.08);for(let i=0;i<4;i++)pCyl(q,.05,.05,.02,0x1a1a1a,0,.01,.33+i*.19,1.5708,0,0,10);pa(q,gCone(.035,.1,8),0x111111,0,.01,1.1,1.5708);for(const s of[-1,1])pCyl(q,.11,.11,.08,0x4a4a3a,s*.1,.04,.12,0,0,1.5708,12);pBox(q,.22,.04,.06,0x3a3a30,0,.12,.12);pBox(q,.16,.1,.04,0x2a2c2e,0,-.02,-.24);for(const s of[-1,1])pBox(q,.03,.1,.03,0x3a2a1c,s*.07,-.06,-.28);pbMesh(q,bar,VCV)}
  const mz=new T.Object3D();mz.position.set(0,.01,1.15);bar.add(mz);MGP29=g;return g}
 function nest29(x,z,i){const g=mgProto29().clone();g.position.set(X15+x,0,z-.3);g.rotation.y=Math.PI;scene.add(g);const bar=g.getObjectByName('bar'),mz=bar.children.find(c=>!c.isMesh);
- const gun=infante29(x,z+.8,{name:'Ametrallador '+['Wendt','Brauer'][i],act:'mgfire',f:Math.PI}),ld=infante29(x+.95,z+.6,{name:'Cargador '+['Hock','Siebert'][i],act:'idle',f:Math.PI});for(const n of[gun,ld]){n.g.visible=true;n.hp=100;n.role29=n===gun?'tirador':'cargador'}
- const m={x,z,g,bar,mz,gun,ld,belt:60,st:'watch',t:0,cd:0,burst:0,i};L29.mg.push(m);return m}
+ const gun=infante29(x,z+.42,{name:'Ametrallador '+['Wendt','Brauer'][i],act:'mgfire',f:Math.PI}),ld=infante29(x+.95,z+.6,{name:'Cargador '+['Hock','Siebert'][i],act:'idle',f:Math.PI});for(const n of[gun,ld]){n.g.visible=true;n.hp=100;n.role29=n===gun?'tirador':'cargador'}
+ const m={x,z,g,bar,mz,gun,ld,belt:60,st:'watch',t:0,cd:0,burst:0,i};L29.mg.push(m);
+ /* manos en las empuñaduras (IK de MRAE, después de los animadores): tirador, o el cargador si lo reemplaza */
+ if(window.MRAE&&MRAE.hold)for(const n of[gun,ld])for(const sd of['R','L']){const v=new T.Vector3();MRAE.hold(n.u,sd,()=>bar.localToWorld(v.set(sd==='R'?.075:-.075,-.06,-.27)),()=>level!==15?'drop':n.act==='mgfire'&&n.g.visible&&!n.down29)}
+ return m}
 function mgUpd29(m,dt){const D=dif28(),alive=n=>n&&!n.down29&&n.g.visible;let gn=alive(m.gun)?m.gun:alive(m.ld)?m.ld:null,ld=gn===m.gun&&alive(m.ld)?m.ld:null;if(!gn){return}
- if(gn===m.ld&&!m.swap){m.swap=1;talk([[m.ld.name,'¡Cayó el tirador! ¡Tomo la ametralladora!',2]]);m.ld.g.position.set(X15+m.x,0,m.z+.8)}
+ /* el tirador suelta su fusil mientras maneja la ametralladora (antes la empuñaba con el fusil en la mano y los brazos estirados) */if(!gn.mgHid29&&gn.u&&gn.u.mR){gn.mgHid29=1;for(const c of gn.u.mR.children)c.visible=false}
+ if(gn===m.ld&&!m.swap){m.swap=1;talk([[m.ld.name,'¡Cayó el tirador! ¡Tomo la ametralladora!',2]]);m.ld.g.position.set(X15+m.x,0,m.z+.42)}
  gn.act='mgfire';gn.f=Math.PI;if(ld)ld.act=m.st==='reload'?'mgload':'idle';
  const foes=alive28('land');let tg=null,bd=95;for(const e of foes){const dx=e.g.position.x-(X15+m.x),dz=e.g.position.z-m.z,d=Math.hypot(dx,dz);if(d>bd)continue;bd=d;tg=e}
  if(m.st==='reload'){m.t-=dt;if(ld)ld.act='mgload';else gn.act='mgload';if(m.t<=0){m.st='watch';m.belt=60;if(ld&&R()<.5)talk([[ld.name,'¡Cinta puesta!',1.2]])}return}
