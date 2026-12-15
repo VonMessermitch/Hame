@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("b50", ROOT/"v50"/"tools"/"build_v50.py"); b50 = importlib.util.module_from_spec(spec); spec.loader.exec_module(b50)
 # recursos reutilizables (también sirven para otros modos) + módulos del nivel, en orden de carga
 RECURSOS = ["recursos/fortificaciones/fort_kit.js", "recursos/uniformes/uniformes_aethrion.js"]
-MODS = ["sm_datos.js", "sm_mundo.js", "sm_tropas.js", "sm_dragones.js", "sm_canon.js", "sm_mision.js", "sm_zarmentis.js"]
+MODS = ["sm_datos.js", "sm_mundo.js", "sm_tropas.js", "sm_dragones.js", "sm_canon.js", "sm_mision.js", "sm_zarmentis.js", "sm_asedio.js"]
 ALL = RECURSOS + ["sm/src/" + m for m in MODS]
 MENU = r"""
 (function(){'use strict';const $e=id=>document.getElementById(id);

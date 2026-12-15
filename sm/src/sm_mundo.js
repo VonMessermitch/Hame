@@ -129,16 +129,22 @@
   var BUILD = {};
   /* --- muralla: Gran Muralla, torres miguel y bárbara, puerta norte con portón, foso --- */
   BUILD.muralla = function (B) {
-    tramo(B, 'muro', -384, -260, 248 + 11.5, {}, 'x', [-360, -250, -190]); tramo(B, 'muro', -124.5, -260, 113.5, {}, 'x', [-60]); tramo(B, 'muro', 11, -260, 352.5, {}, 'x', [60, 250]); tramo(B, 'muro', 374.5, -260, 5.5, {}, 'x');
+    tramo(B, 'muro', -384, -260, 248 + 11.5, {}, 'x', [-360, -250, -190]); tramo(B, 'muro', -124.5, -260, 113.5, {}, 'x', [-60]); tramo(B, 'muro', 11, -260, 352.5, {}, 'x', [60, 250, 330]); tramo(B, 'muro', 374.5, -260, 8.5, { baranda: false }, 'x');
+    /* esquina noreste: el tramo norte llega hasta la cara exterior de la costera (x 383) y la costera arranca en z -257,
+       así sus barandas no cortan el paso entre la torre y el adarve costero; parapeto en la cara este y baranda al patio */
+    if (okp(380, -260)) { B.pared(382.7, -263, 382.7, -257, 9, 10.3, 0.6, 'conc', 0x8e8c86, [], { c: 1 }); B.baranda(374.5, -257.15, 377.15, -257.15, 9, 1.1, undefined, { c: 1 }); }
     /* San Miguel en el ángulo noreste (muralla norte + muralla costera): domina la estepa y la playa de Zarmentis.
        Un piso más que la muralla (azotea 12,6 m) para tirar por encima del parapeto costero. */
-    torre(B, 'torre_miguel', 'mg', 0, { niveles: [4.8, 4.4, 3.4] }); torre(B, 'torre_barbara', 'art', 0, { nombre: 'barbara' });
+    /* puertas: planta baja al patio (+z) y, al nivel del adarve (piso 2 = 9,2 m), una al adarve norte (-x) y otra al tramo que
+       empalma con la muralla costera (+x); el eje del muro (z -260) cae a +2 m del centro de la torre (z -262) */
+    torre(B, 'torre_miguel', 'mg', 0, { niveles: [4.8, 4.4, 3.4], mgs: false, puertas: [{ lado: '+z', a: 0, w: 2.4, h: 3.1, nivel: 0 }, { lado: '-x', a: 2, w: 2.2, h: 2.6, nivel: 2 }, { lado: '+x', a: 2, w: 2.2, h: 2.6, nivel: 2 }] }); torre(B, 'torre_barbara', 'art', 0, { nombre: 'barbara' });
     D$(B, 'portal', { x: 0, y: 0, z: -260, ry: PI, w: 8, h: 6.5, texto: 'SARMIENTO' });
     tramo(B, 'foso', -250, -282, 235, {}, 'x'); tramo(B, 'foso', 15, -282, 235, {}, 'x');
     D$(B, 'postesCadena', { x: -10, z: -275, L: 8, h: 2.6 }); D$(B, 'postesCadena', { x: 2, z: -275, L: 8, h: 2.6 });
-    for (var x = -330; x < 340; x += 130) { D$(B, 'sacos', { x: x, z: -246, L: 6, nido: true, ry: 0 }); D$(B, 'bandera', { x: x + 40, z: -250, h: 9, tipo: 'arg', w: 3.2 }); }
+    /* sin nidos de sacos ni trincheras detrás de la muralla (no tenían tiro por encima de 9 m de hormigón): las ametralladoras
+       y antiaéreos van sobre el adarve (sm_asedio.js); detrás quedan las banderas */
+    for (var x = -330; x < 340; x += 130) D$(B, 'bandera', { x: x + 40, z: -250, h: 9, tipo: 'arg', w: 3.2 });
     D$(B, 'bandera', { x: -20, z: -266, h: 12, tipo: 'arg', w: 4 });
-    tramo(B, 'trinchera', -330, -236, 190, {}, 'x'); tramo(B, 'trinchera', 40, -236, 300, {}, 'x');
   };
   /* --- estepa: trinchera norte, posiciones avanzadas, alambradas, anticarro, salinas --- */
   BUILD.estepa = function (B) {
@@ -189,7 +195,7 @@
   };
   /* --- costa: muro marítimo, playa, Puerto Valdés y botes de desembarco --- */
   BUILD.costa = function (B) {
-    tramo(B, 'muro', 380, -260, 480, { ry: -PI / 2 }, 'z', [-190, -40, 130]);
+    tramo(B, 'muro', 380, -257, 477, { ry: -PI / 2 }, 'z', [-190, -40, 130]);
     for (var z = -200; z < 200; z += 70) { D$(B, 'anticarro', { x: 396, z: z, n: 5, ry: PI / 2 }); wireField(B, 410, z + 20, 40, 2, PI / 2); }
     B.push(380, 0, 0, 0); B.pop();
     var pv = PT.puerto_valdes, i;
@@ -379,7 +385,7 @@
   if (SM.on) SM.on('fase', function (d) { if (d && d.id && W.ready) W.setFase(d.id); });
 
   /* ======================================================= daño visual */
-  var DSRC = { torre_miguel: [369, 17, -262], torre_barbara: [150, 14, -252], torre_santiago: [-60, 18, -170], torre_jorge: [230, 14, -130], torre_gabriel: [40, 14, 120], torre_rafael: [-60, 14, 290], mando_inmaculada: [-120, 16, 160], puerta_norte: [0, 12, -262], muralla: [-60, 10, -260] };
+  var DSRC = { torre_miguel: [369, 17, -262], torre_barbara: [150, 14, -247], torre_santiago: [-60, 18, -170], torre_jorge: [230, 14, -130], torre_gabriel: [40, 14, 120], torre_rafael: [-60, 14, 290], mando_inmaculada: [-120, 16, 160], puerta_norte: [0, 12, -262], muralla: [-60, 10, -260] };
   W.damage = function (id, n) {
     ensureFX(); if (!DSRC[id] && DSRC['torre_' + id]) id = 'torre_' + id; if (!DSRC[id] && id === 'inmaculada') id = 'mando_inmaculada'; var s = DSRC[id]; if (!s) return 0;
     var d = (W.dmg[id] = (W.dmg[id] || 0) + (n === undefined ? 25 : n)); FX.src = FX.src.filter(function (q) { return q.id !== id; });

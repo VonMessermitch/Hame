@@ -82,7 +82,7 @@
     muralla: { z: -260, x0: -420, x1: 380, costa: { x: 380, z0: -260, z1: 220 }, puerta: [0, -260] },
     pts: {
       /* Cinturón I · La Gran Muralla */
-      puerta_norte: [0, -260], torre_miguel: [369, -262], torre_barbara: [150, -252], bahia_desembarco: [560, 60],
+      puerta_norte: [0, -260], torre_miguel: [369, -262], torre_barbara: [150, -247], bahia_desembarco: [560, 60],
       muralla_este: [380, -20], trinchera_norte: [0, -330], estepa: [0, -560], salinas: [260, -620],
       /* Cinturón II · Los Fuertes de Acero */
       fuerte_n: [0, -140], fuerte_e: [170, -20], fuerte_o: [-170, -60], torre_santiago: [-60, -170], torre_jorge: [230, -130],

@@ -219,8 +219,36 @@
   var TRK = { arg: { infanteria: 'linea9', fusilero: 'linea9', asalto: 'alpino', caballeria: 'cab', explorador: 'exp', zapador: 'zap', artillero: 'art', antidraco: 'draco', capellan: 'santeros', mg: 'arg:ametrallador', oficial: 'alpino', quiroga: 'quiroga' },
     zh: { zapador: 'ej7', infanteria: 'ej7', fusilero: 'reg32', marino: 'mar', elite: 'qipao', caz: 'caz', asalto: 'caz', guardia: 'guardia', monje: 'monjes', oficial: 'of', mg: 'reg32', volkov: 'volkov' } };
   function trKey(fac, rol) { if (rol === 'capellan' && fac === 'arg') return 'isabel'; return (TRK[fac] && TRK[fac][rol]) || rol; }
+  /* Modelos del juego (pedido del creador): Zheng-Hua con la tropa del fiordo (human + prg13 + paleta ZH28, src/v28.js),
+     Argentum con el soldado de Veyrn (mkSoldier + veyrn32, src/v32_lib.js). La biblioteca nueva de uniformes (SM.TR /
+     recursos/uniformes) queda guardada: SM.MODELOS = 'uniformes' la vuelve a usar; los personajes con nombre la siguen usando. */
+  SM.MODELOS = SM.MODELOS || 'juego';
+  var PERSONAJES = { quiroga: 1, rios: 1, isabel: 1, sarmiento: 1, lenz: 1, keller: 1, gao: 1, capellan: 1 };
+  var VYK = { infanteria: 'rifle', fusilero: 'rifle', cabo: 'rifle', asalto: 'assault', mg: 'mg', oficial: 'officer', zapador: 'eng', explorador: 'scout', artillero: 'gren', antidraco: 'gren', caballeria: 'scout' };
+  function gameBody(fac, rol, o) {
+    var g = null;
+    if (fac === 'zh' && typeof human === 'function' && typeof prg13 === 'function' && typeof ZH28 !== 'undefined') {
+      var k = rol === 'mg' ? 'bar' : (rol === 'asalto' || rol === 'caz' || rol === 'elite' || rol === 'marino' || rol === 'guardia') ? 'stv' : 'mosin';
+      g = human(0xd8c9a0, 0x8a7a55, 0xb03030); var e = { g: g };
+      try { g.userData.mR.add(typeof wp8 === 'function' ? wp8(k) : mkRifle(0x3a2a1a)); } catch (er) { }
+      prg13(e, rol === 'oficial' || rol === 'volkov' ? 'off' : rol === 'mg' ? 'lmg' : rol === 'zapador' ? 'grn' : '');
+      var coat = ZH28.coat, pants = ZH28.pants;
+      if (rol === 'marino') { coat = 0x2e3a48; pants = 0x3a4450; } else if (rol === 'elite') { coat = 0x2c3028; } else if (rol === 'monje') { coat = 0x6a2026; pants = 0x2a2a2a; } else if (rol === 'caz') { coat = 0x4a5430; }
+      var M = {}; M[PRG.coat] = coat; M[PRG.pants] = pants; M[PRG.bad] = ZH28.bad; M[PRG.helm] = ZH28.helm;
+      g.traverse(function (m) { if (!m.isMesh || !m.material || !m.material.color) return; var h = m.material.color.getHex(); if (M[h] !== undefined) { m.material = m.material.clone(); m.material.color.setHex(M[h]); } });
+      try { box(0.22, 0.12, 0.2, 0xa82a1a, 0.33, 0.42, 0, g.userData.ch); } catch (er) { }
+      if (rol === 'volkov') g.scale.setScalar(1.12);
+    } else if (fac === 'arg' && typeof mkSoldier === 'function' && typeof veyrn32 === 'function') {
+      var kind = VYK[rol] || 'rifle', off = kind === 'officer';
+      g = mkSoldier({ officer: off, rank: o.rank || (off ? 4 : rol === 'cabo' ? 2 : 0) }); var t = { g: g };
+      try { g.userData.mR.add(kind === 'mg' ? wp8('bar') : kind === 'assault' || off ? wp8('stv') : mkRifle(0x5a3a22)); } catch (er) { }
+      veyrn32(t, kind, { rank: o.rank || (off ? 4 : rol === 'cabo' ? 2 : 0) });
+    }
+    return g;
+  }
   function bodyFor(fac, rol, o) {
     var g = null, key = rol;
+    if (SM.MODELOS === 'juego' && !PERSONAJES[rol]) { try { g = gameBody(fac, rol, o); } catch (e) { warn('gbody', 'modelo del juego falló (' + e.message + ')'); g = null; } if (g) return g; }
     if (SM.TR && typeof SM.TR.make === 'function') {
       try {
         var r = SM.TR.make(trKey(fac, rol), { fac: fac, nombre: o.name, escala: o.scale });
@@ -236,7 +264,7 @@
   var TRAC = [], TRI = 0;
   function tracerInit() {
     if (TRAC.length) return;
-    for (var i = 0; i < 28; i++) {
+    for (var i = 0; i < 64; i++) {
       var gm = new T3.BufferGeometry(); gm.setAttribute('position', new T3.Float32BufferAttribute(new Float32Array(6), 3));
       var l = new T3.Line(gm, new T3.LineBasicMaterial({ color: 0xffe0a0, transparent: true, opacity: 0.9 })); l.frustumCulled = false; l.visible = false; scene.add(l); TRAC.push({ l: l, t: 0 });
     }
@@ -410,7 +438,7 @@
     else { ud.aR.rotation.x += (-sw * 0.5 - ud.aR.rotation.x) * Math.min(1, dt * 8); ud.aL.rotation.x += (sw * 0.5 - ud.aL.rotation.x) * Math.min(1, dt * 8); if (ud.eR) ud.eR.rotation.x = -0.2; if (ud.eL) ud.eL.rotation.x = -0.2; }
   }
   function deadAnim(u, dt) {
-    u.dt += dt; var k = Math.min(1, u.dt / 0.55), g = u.g; g.rotation.x = -1.5 * k * (u.side > 0 ? 1 : 1); g.rotation.z = 0.25 * k * u.side; g.position.y += ((groundY(g.position.x, g.position.z) + 0.18) - g.position.y) * Math.min(1, dt * 6);
+    u.dt += dt; var k = Math.min(1, u.dt / 0.55), g = u.g; g.rotation.x = -1.5 * k * (u.side > 0 ? 1 : 1); g.rotation.z = 0.25 * k * u.side; g.position.y += (((u.fixY !== undefined && u.fixY !== null ? u.fixY : groundY(g.position.x, g.position.z)) + 0.18) - g.position.y) * Math.min(1, dt * 6);
   }
   M.unitStep = function (dt) {
     losBudget = 10; sndBudget = 6; var pl = pp(), now = performance.now(), i;
@@ -626,40 +654,17 @@
   /* ====================================================================================================
      ESTACIONES DEL JUGADOR: ametralladora de la torre San Miguel · ascensor del cañón · tren
      ==================================================================================================== */
+  /* La ametralladora de la azotea de San Miguel es la MG 08 Maxim del motor (mkMG08 + mg08_v50), creada en sm_asedio.
+     El jugador la monta con USAR (toggleMG/nearMG del motor); acá sólo se sigue el estado para la misión. */
   var mgGun = null;
-  function mgModel() {
-    var g = new T3.Group(), met = new T3.MeshLambertMaterial({ color: 0x2c3034 }), dk = new T3.MeshLambertMaterial({ color: 0x14161a });
-    function cy(r, l, m, x, y, z) { var q = new T3.Mesh(new T3.CylinderGeometry(r, r, l, 8), m); q.rotation.x = PI / 2; q.position.set(x, y, z); g.add(q); }
-    function bx(w, h, d, m, x, y, z) { var q = new T3.Mesh(new T3.BoxGeometry(w, h, d), m); q.position.set(x, y, z); g.add(q); }
-    cy(0.1, 1.0, met, 0, 0, -0.8); cy(0.035, 0.7, dk, 0, 0, -1.55); bx(0.22, 0.26, 0.55, met, 0, 0, -0.1); bx(1.15, 0.62, 0.05, met, 0, 0.12, -0.5); bx(0.06, 0.2, 0.06, dk, 0, 0.2, -0.3); bx(0.3, 0.05, 0.3, dk, 0, 0.18, 0.05);
-    bx(0.5, 0.3, 0.25, new T3.MeshLambertMaterial({ color: 0x5a4a28 }), 0.5, -0.25, 0.15);
-    return g;
-  }
-  function mountMG() {
-    if (S.mount || !S.mgPos) return; var st = S.mgPos; S.mount = 'mg'; S.mgPrev = [pp().x, pp().z]; S.heat = 0; S.mgLock = 0; S.mgT = 0;
-    P.g.position.set(st[0], st[1], st[2]); P.vy = 0; P.mvx = P.mvz = 0; try { fpv = true; } catch (e) { }
-    mgGun = mgModel(); scene.add(mgGun); useBtn('BAJAR'); sub('Ametralladora pesada: mantené FUEGO. [E] bajar', 4);
-    if (S.fase && S.fase.id === 'muralla' && !S.mgOk) { S.mgOk = true; feed_('✔ Ametralladora de San Miguel en posición'); objetivo('Resistí las cuatro oleadas desde la torre San Miguel', null); }
-  }
-  function dismountMG() { if (S.mount !== 'mg') return; S.mount = null; if (mgGun) { scene.remove(mgGun); mgGun = null; } S.heat = 0; var h = $s('smHeat'); if (h) h.style.display = 'none'; }
-  var _fw = new T3.Vector3();
-  function mgTick(dt) {
-    var st = S.mgPos; P.g.position.set(st[0], st[1], st[2]); P.vy = 0; P.mvx = P.mvz = 0;
-    /* límite de giro del montaje y depresión suficiente para batir el pie de la muralla y la playa */
-    if (S.mgYaw) { try { var yw = Math.atan2(Math.sin(yaw), Math.cos(yaw)), c0 = S.mgYaw[0], c1 = S.mgYaw[1]; if (yw < c0 || yw > c1) yaw = Math.abs(yw - c0) < Math.abs(yw - c1) ? c0 : c1; if (pitch < -0.75) pitch = -0.75; } catch (e) { } }
-    try { cam.getWorldDirection(_fw); } catch (e) { return; }
-    mgGun.position.copy(cam.position).addScaledVector(_fw, 1.3); mgGun.position.y -= 0.75; mgGun.quaternion.copy(cam.quaternion);
-    S.mgT -= dt; var down = false; try { down = !!firing; } catch (e) { }
-    if (S.mgLock > 0) { S.mgLock -= dt; if (S.mgLock <= 0) S.heat = 0.2; }
-    else if (down && S.mgT <= 0) {
-      S.mgT = 0.085; S.heat += 0.028; if (S.heat >= 1) { S.mgLock = 2.6; sub('¡Ametralladora recalentada!', 2); }
-      var o = cam.position.clone().addScaledVector(_fw, 1.6); o.y -= 0.35; var d = _fw.clone(); d.x += (rnd() - 0.5) * 0.02; d.y += (rnd() - 0.5) * 0.02; d.z += (rnd() - 0.5) * 0.02; d.normalize();
-      var m = new T3.Mesh(bG, bM); m.position.copy(o); m.lookAt(o.clone().add(d)); scene.add(m); bullets.push({ m: m, v: d.multiplyScalar(105), life: 1.5, dmg: 34 }); S.stats.disparos++;
-      try { mLight.position.copy(o); mLight.intensity = 3; shake = Math.max(shake, 0.25); burst(o.x, o.y, o.z, 0xffd080, 2, 0.1, 3); snd(130, 0.05, 'square', 0.04); } catch (e) { }
-      mgGun.position.addScaledVector(_fw, -0.08);
-    } else if (S.heat > 0) S.heat = Math.max(0, S.heat - dt * 0.22);
-    var h = $s('smHeat'); if (!h) { h = document.createElement('div'); h.id = 'smHeat'; h.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:21;width:200px;height:10px;background:#0008;border:1px solid #fff6;border-radius:5px;overflow:hidden;pointer-events:none'; h.innerHTML = '<i style="display:block;height:100%;width:0"></i>'; document.body.appendChild(h); }
-    h.style.display = 'block'; var bar = h.firstChild; bar.style.width = (100 * Math.min(1, S.heat)) + '%'; bar.style.background = S.mgLock > 0 ? '#e03020' : S.heat > 0.7 ? '#ffb030' : '#9ad8ff';
+  function dismountMG() { try { if (P.mg) { P.mg = false; curMG = null; } } catch (e) { } if (S.mount === 'mg') S.mount = null; var h = $s('smHeat'); if (h) h.style.display = 'none'; }
+  function mgState() {
+    var on = false; try { on = !!(P.mg && curMG); } catch (e) { }
+    if (on && !S.mount) S.mount = 'mg'; else if (!on && S.mount === 'mg') S.mount = null;
+    if (on && S.fase && S.fase.id === 'muralla' && !S.mgOk && SM.AS && SM.AS.usingTower()) {
+      S.mgOk = true; feed_('✔ MG 08 de San Miguel en posición'); objetivo(S.objMuralla || 'Resistí las cuatro oleadas desde la torre San Miguel', null);
+      if (S.W && S.W.st === 'respiro' && S.W.i < 0 && S.W.t > 10) S.W.t = 10;
+    }
   }
   /* ascensor del cañón: la plataforma sube con el jugador encima (no hay teletransporte) */
   function realLift() { return !!(SM.W && SM.W.ascensor && SM.W.ascender); }
@@ -709,7 +714,7 @@
     later(1800, function () { enterPhase(nx, { cont: true }); });
   }
   function cleanup() {
-    try { if (SM.ZAR) SM.ZAR.clear(); } catch (e) { }
+    try { if (SM.ZAR) SM.ZAR.clear(); } catch (e) { } try { if (SM.AS) SM.AS.clear(); } catch (e) { }
     U.forEach(function (u) { scene.remove(u.g); }); U.length = 0; CORPSES.length = 0;
     (S.boats || []).forEach(function (b) { scene.remove(b.g); }); (S.ints || []).forEach(function (o) { if (o.mk) scene.remove(o.mk); });
     if (S.train) scene.remove(S.train.g); (S.misc || []).forEach(function (m) { if (m.parent) m.parent.remove(m); });
@@ -719,6 +724,7 @@
   }
   function enterPhase(i, opt) {
     opt = opt || {}; var f = SM.FASES[i]; S.fi = i; S.fase = f; S.phDone = false; M.phase = f.id; S.W = null; S.DW = null; S.steps = null; S.st = null; S.mount = null; S.lift = null; S.hudW = ''; S.hudD = ''; S.hold = null; S.eLatch = false; S.sec_ = {};
+    try { if (SM.AS && SM.AS.on) { dismountMG(); var asU = U.filter(function (u) { return u.flag === 'mgc' || u.flag === 'aac' || u.flag === 'herido' || u.flag === 'sanitario' || u.flag === 'correo'; }); SM.AS.clear(); asU.forEach(function (u) { scene.remove(u.g); var k = U.indexOf(u); if (k >= 0) U.splice(k, 1); }); } } catch (e) { }
     S.boats = S.boats || []; S.misc = S.misc || []; S.dragKills = 0; S.atk = 0; S.refuerzos = 0; S.train = null; S.liftDone = 0;
     /* conserva aliados cercanos entre fases (continuidad); el resto se retira */
     if (opt.cont) { for (var k = U.length - 1; k >= 0; k--) { var u = U[k]; if (u.fac === 'zh' || u.dead || hyp(u.g.position.x - pp().x, u.g.position.z - pp().z) > 70 || u.vip) { scene.remove(u.g); U.splice(k, 1); } else { u.st = u.hold ? 'hold' : 'follow'; u.noRef = true; u.fdist = 7 + rnd() * 6; } } CORPSES.length = 0; (S.boats).forEach(function (b) { scene.remove(b.g); }); S.boats.length = 0; (S.ints || []).forEach(function (o) { if (o.mk) scene.remove(o.mk); }); if (SM.DR) SM.DR.clear(); if (SM.CN) SM.CN.reset(); }
@@ -734,7 +740,7 @@
     if (PH[f.id] && PH[f.id].enter) PH[f.id].enter(opt);
   }
   var PHS = [   /* punto de control de cada fase: [x, z, punto de mira (nombre)] */
-    [-20, -230, 'puerta_norte'], [-112, -234, 'torre_jorge'], [214, -118, 'fuerte_e'], [2, -126, 'portal_reino'], [-366, 146, 'ascensor_canon'], [-284, 100, 'corredor']
+    [360, -236, 'torre_miguel'], [-112, -234, 'torre_jorge'], [214, -118, 'fuerte_e'], [2, -126, 'portal_reino'], [-366, 146, 'ascensor_canon'], [-284, 100, 'corredor']
   ];
 
   /* ---------- I · LA GRAN MURALLA ---------- */
@@ -753,19 +759,14 @@
   PH.muralla = {
     enter: function () {
       var wz = SM.MAPA.muralla.z, mg = PT('torre_miguel'); S.refuerzos = 8; S.mgOk = false;
-      /* aliados en la muralla */
-      /* defensores SOBRE el adarve, pegados al parapeto (antes, con el mundo real, quedaban en el suelo detrás del muro sin línea de tiro) */
-      /* las colisiones se cargan por sectores cerca del jugador: la altura del adarve se fija (muro del kit = 9 m) */
-      var zz = wz - 1.6, CX = SM.MAPA.muralla.costa.x + 1.4, WALLY = 9, i, x;
-      for (i = 0; i < 9; i++) { x = -150 + i * 38; if (Math.abs(x) < 12) x += 26; addUnit('arg', i % 4 === 3 ? 'explorador' : 'infanteria', x, zz, { hold: [x, zz], yaw: PI, flag: 'def', y: WALLY }); }
-      for (i = 0; i < 6; i++) { var cz = -200 + i * 70; addUnit('arg', i % 3 === 2 ? 'explorador' : 'infanteria', CX, cz, { hold: [CX, cz], yaw: PI / 2, flag: 'def', y: WALLY }); }
-      addUnit('arg', 'mg', 200, zz, { hold: [200, zz], yaw: PI, flag: 'def', y: WALLY }); addUnit('arg', 'mg', CX, 10, { hold: [CX, 10], yaw: PI / 2, flag: 'def', y: WALLY });
-      /* ametralladora de San Miguel: rincón noreste de la azotea, con campo de tiro del norte (estepa) al este (playa) */
-      var mx = mg[0] + 4.3, mz = mg[1] - 4.3; S.mgPos = [mx, 12.6, mz]; S.mgYaw = [-3.1, 0.5];
-      addInt({ x: S.mgPos[0], z: S.mgPos[2], y: S.mgPos[1], r: 4.5, label: 'Montar la ametralladora pesada', col: 0xffd25a, once: false, fn: function () { mountMG(); } });
+      /* defensa bajo asedio (sm_asedio): MG 08 de la azotea para el jugador, MG 08 con dotación en los adarves,
+         flak doble de 2 cm de la torpedera Wolf, fusileros/cabos/oficiales en los adarves, incendios, socorro y artillería */
+      if (SM.AS) SM.AS.start();
+      else { var zz = wz - 1.6, i; for (i = 0; i < 9; i++) { var x = -150 + i * 38; if (Math.abs(x) < 12) x += 26; addUnit('arg', 'fusilero', x, zz, { hold: [x, zz], yaw: PI, flag: 'def', y: 9 }); } }
+      S.objMuralla = 'Resistí las cuatro oleadas desde la MG 08 de San Miguel';
       docPick('orden', -9, -226); docPick('zh_carta', 366, -30);
       /* secundario: artilleros de Santa Bárbara clavados en su torre */
-      var tb = PT('torre_barbara'); S.sec_.art = [];
+      var tb = PT('torre_barbara'), i; S.sec_.art = [];
       for (i = 0; i < 4; i++) { var a = addUnit('arg', 'artillero', tb[0] - 6 + i * 4, tb[1] + 12, { yaw: 0, flag: 'art', noRef: true }); a.st = 'pinned'; a.noFire = true; a.name = 'Artillero'; S.sec_.art.push(a); }
       S.sec_.barb = 'espera';
       /* asalto anfibio de Zheng-Hua sobre la costa Zarmentis: una oleada cada 3 minutos, ~40-45 enemigos cada una
@@ -774,35 +775,37 @@
       var est = function (p) { return [clamp(p[0], -200, 200), wz - 38 - rnd() * 16, 8]; };
       var lanchas = function (n, per, tanks, d0) { var b = [], zs = [-200, -120, -40, 40, 120, 190]; for (var k = 0; k < n; k++) { var z = zs[(k * 2 + (d0 | 0)) % zs.length] + (rnd() - 0.5) * 20; b.push({ from: [930, z + (rnd() - 0.5) * 60], to: [446, z], cargo: [{ rol: 'marino', n: per, goal: [404, z] }], tank: k < tanks, delay: (d0 || 0) + k * 9 }); } return b; };
       waveSys({
-        pre: 22, every: 180, cap: DK(34, 42, 45), valveT: 240, rushT: 120, waves: [
-          { titulo: 'Infiltración en la niebla', radio: 'Botes de Zheng-Hua frente a Zarmentis y columnas por la estepa. ¡Zapadores en la alambrada! ¡Cinturón uno, a sus puestos!',
+        pre: 50, every: 180, cap: DK(34, 42, 45), valveT: 240, rushT: 120, waves: [
+          { titulo: 'Infiltración en la niebla', on: function () { if (SM.AS) SM.AS.wave(0); }, radio: 'Botes de Zheng-Hua frente a Zarmentis y columnas por la estepa. ¡Zapadores en la alambrada! ¡Cinturón uno, a sus puestos!',
             spawns: [{ rol: 'zapador', n: 6, at: 'estepa', gap: 1.2 }, { rol: 'infanteria', n: 14, at: 'estepa', goalFn: est }, { rol: 'mg', n: 1, at: 'estepa', goalFn: function (p) { return [clamp(p[0], -100, 100), wz - 48, 8]; } }, { rol: 'oficial', n: 1, at: 'estepa', goalFn: function (p) { return [clamp(p[0], -80, 80), wz - 52, 8]; } }, { veh: 'mortar', at: [30, -560], delay: 8 }],
             boats: lanchas(2, 9, 0, 4), respiro: 14 },
-          { titulo: 'Las lanchas en Zarmentis', radio: SM.LINEAS.muralla_ola[0][1], on: function () { SM.LINEAS.barbara_pide && radio(SM.LINEAS.barbara_pide[0][1], 4.5); sacarAtacantesBarbara(); },
+          { titulo: 'Las lanchas en Zarmentis', radio: SM.LINEAS.muralla_ola[0][1], on: function () { if (SM.AS) SM.AS.wave(1); SM.LINEAS.barbara_pide && radio(SM.LINEAS.barbara_pide[0][1], 4.5); sacarAtacantesBarbara(); },
             spawns: [{ rol: 'zapador', n: 4, at: 'estepa', gap: 1.5 }, { rol: 'infanteria', n: 10, at: 'estepa', goalFn: est }, { rol: 'mg', n: 2, at: 'estepa', goalFn: function (p) { return [clamp(p[0], -100, 100), wz - 50, 8]; } },
               { veh: 'at', at: [-70, -570], path: [[-70, -470], [-60, -420]], delay: 6 }, { veh: 'at', at: [120, -570], path: [[120, -470], [110, -425]], delay: 12 }, { veh: 'mortar', at: [-120, -560], delay: 14 }],
             boats: lanchas(3, 8, 1, 2), respiro: 16 },
-          { titulo: 'Cazadragones «Escama Roja» y blindados', radio: 'Cazadragones por el flanco oeste y tanques bajando de las lanchas. ¡Flak, a las lanchas!', on: function () { if (S.sec_.barb === 'espera' || S.sec_.barb === 'ataca') { perderBarbara(); } },
+          { titulo: 'Cazadragones «Escama Roja» y blindados', radio: 'Cazadragones por el flanco oeste y tanques bajando de las lanchas. ¡Flak, a las lanchas!', on: function () { if (SM.AS) SM.AS.wave(2); if (S.sec_.barb === 'espera' || S.sec_.barb === 'ataca') { perderBarbara(); } dragonesMuralla(1); },
             spawns: [{ rol: 'caz', n: 4, at: 'estepaO', assault: true, goal: [-60, wz - 20, 12] }, { rol: 'zapador', n: 4, at: 'estepa', gap: 1.5 }, { rol: 'infanteria', n: 10, at: 'estepa', goalFn: est }, { rol: 'oficial', n: 1, at: 'estepa', goal: [0, wz - 55, 8] },
               { veh: 'at', at: [470, -150], path: [[455, -150], [450, -120]], ry: -PI / 2, delay: 20 }, { veh: 'mortar', at: [480, 60], ry: -PI / 2, delay: 25 }],
             boats: lanchas(3, 8, 2, 0), respiro: 18 },
-          { titulo: 'El asalto general', radio: 'Es el asalto general: élites, zapadores contra el portón y tanques en la playa. ¡No dejen pasar a nadie!',
+          { titulo: 'El asalto general', on: function () { if (SM.AS) SM.AS.wave(3); dragonesMuralla(2); }, radio: 'Es el asalto general: élites, zapadores contra el portón y tanques en la playa. ¡No dejen pasar a nadie!',
             spawns: [{ rol: 'elite', n: 3, at: 'estepa', goalFn: function (p) { return [clamp(p[0], -140, 140), wz - 36, 8]; } }, { rol: 'zapador', n: 4, at: 'norte', gap: 1.2 }, { rol: 'infanteria', n: 10, at: 'estepa', goalFn: est }, { rol: 'asalto', n: 4, at: 'norte', assault: true, goal: [0, wz + 6, 6], goals: [[0, wz - 8, 4]] },
               { rol: 'mg', n: 2, at: 'estepa', goalFn: function (p) { return [clamp(p[0], -100, 100), wz - 50, 8]; } }, { rol: 'oficial', n: 2, at: 'estepa', goal: [0, wz - 56, 8] }, { veh: 'mortar', at: [-40, -560], delay: 6 }],
             boats: lanchas(3, 6, 1, 3), tol: 0 }
         ], onDone: function () { S.sec_.fin = true; }
       });
-      cine('intro', { look: PT('puerta_norte'), onEnd: function () { objetivo('Llegá a la torre San Miguel y montá la ametralladora (E). Resistí las cuatro oleadas.', PT('torre_miguel')); } });
+      cine('intro', { look: PT('torre_miguel'), onEnd: function () { S.sec_.paso = 1; objetivo('Entrá a la torre San Miguel y subí por las escaleras a la azotea', [mg[0], mg[1] + 6.5]); sub('La puerta de la torre da al patio. Tres tramos de escalera hasta la azotea.', 4.5); } });
     },
     tick: function (dt) {
       var s = S.sec_, wz = SM.MAPA.muralla.z;
-      if (SM.ZAR) SM.ZAR.tick(dt);
+      if (SM.ZAR) SM.ZAR.tick(dt); if (SM.AS) SM.AS.tick(dt);
+      /* flujo: torre → azotea → MG 08 → oleadas */
+      if (s.paso === 1 && !S.mgOk) { var tq = PT('torre_miguel'), pq = pp(); if (pq.y > 11.5 && Math.abs(pq.x - tq[0]) < 7 && Math.abs(pq.z - tq[1]) < 7) { s.paso = 2; var tw = SM.AS && SM.AS.tower; objetivo('Montá la MG 08 de la azotea (USAR) y batí la estepa y la playa', tw ? [tw.x, tw.z] : tq); sub('Acercate a la MG 08 del rincón noreste y pulsá USAR. Mantené FUEGO; vigilá el calor de la camisa.', 5); } }
       waveTick(dt);
       refuerzos(dt, 8, function () { return [-30 + rnd() * 60, wz + 36]; }, [0, wz + 8]);
       /* artilleros */
       if (s.barb === 'ataca') {
         var tb = PT('torre_barbara'); var vivos = aliveFlag('barbAtk');
-        if (!vivos && s.art.some(function (a) { return !a.dead; })) { s.barb = 'libre'; addInt({ x: tb[0], z: tb[1] + 12, r: 4.5, hold: 2, label: 'Liberar a los artilleros de Santa Bárbara', fn: function () { s.barb = 'salvo'; S.sec_.apoyo = true; M.apoyoBarbara = true; s.art.forEach(function (a) { if (!a.dead) { a.st = 'hold'; a.noFire = false; a.hold = [a.g.position.x, a.g.position.z]; } }); say('barbara_ok'); feed_('★ Secundario: artilleros de Santa Bárbara a salvo · dará fuego de apoyo en la fase III'); S.stats.secundarios = (S.stats.secundarios || 0) + 1; } }); objetivo('Liberá a los artilleros de la torre Santa Bárbara (opcional)', PT('torre_barbara')); }
+        if (!vivos && s.art.some(function (a) { return !a.dead; })) { s.barb = 'libre'; addInt({ x: tb[0], z: tb[1] + 12, r: 4.5, hold: 2, label: 'Liberar a los artilleros de Santa Bárbara', fn: function () { s.barb = 'salvo'; S.sec_.apoyo = true; M.apoyoBarbara = true; s.art.forEach(function (a) { if (!a.dead) { a.st = 'hold'; a.noFire = false; a.hold = [a.g.position.x, a.g.position.z]; } }); say('barbara_ok'); feed_('★ Secundario: artilleros de Santa Bárbara a salvo · dará fuego de apoyo en la fase III'); S.stats.secundarios = (S.stats.secundarios || 0) + 1; } }); feed_('Opcional: liberá a los artilleros de Santa Bárbara (mantené USAR junto a ellos)'); sub('Santa Bárbara despejada: si liberás a los artilleros, apoyan con su cañón (opcional).', 4); }
       }
       if (s.barb === 'ataca' && s.art.every(function (a) { return a.dead; })) perderBarbara();
       /* brecha en el portón */
@@ -811,10 +814,16 @@
       if (s.fin && !s.fin2) { s.fin2 = true; S.hudW = ''; say('muralla_fin'); objetivo('Muralla sostenida. Escuchá la radio.', null); later(7500, function () { if (!S.phDone) phaseDone(); }); }
     }
   };
+  /* dragones Celestiales que avanzan sobre la muralla (la antiaérea de 2 cm y la MG 08 les tiran) */
+  function dragonesMuralla(n) {
+    var wz = SM.MAPA.muralla.z, F = [DRAG_SPOTS.norte, DRAG_SPOTS.noreste];
+    for (var i = 0; i < n; i++) spawnDragon('celestial', { from: F[i % 2], centro: [i ? 260 : 20, wz - 10], radio: 140, alt: 46, pasadas: 3, cd: 6 + i * 5 });
+    alerta(n > 1 ? '¡Dragones Celestiales sobre la muralla! ¡Antiaérea, a las alas!' : '¡Un Dragón Celestial avanza desde el norte! ¡Antiaérea, fuego!', 3600);
+  }
   function sacarAtacantesBarbara() {
     var s = S.sec_; if (s.barb !== 'espera') return; s.barb = 'ataca'; var tb = PT('torre_barbara');
     for (var i = 0; i < 5; i++) { var u = addUnit('zh', 'asalto', tb[0] - 14 + i * 7, tb[1] - 58 - rnd() * 8, { wave: 0, goal: [tb[0] + (i - 2) * 5, tb[1] - 18, 5], flag: 'barbAtk' }); u.noRush = true; }
-    objetivo('Santa Bárbara está clavada: despejá a los atacantes (opcional)', PT('torre_barbara'));
+    feed_('Opcional: Santa Bárbara está clavada · despejá a sus atacantes'); sub('Santa Bárbara pide ayuda: si podés, despejá a los atacantes de la torre (opcional).', 4);
   }
   function perderBarbara() { var s = S.sec_; if (s.barb === 'salvo' || s.barb === 'perdido') return; s.barb = 'perdido'; S.sec_.apoyo = false; M.apoyoBarbara = false; for (var i = 0; i < s.art.length; i++) if (!s.art[i].dead) { hurtU(s.art[i], 999, 'zh'); } for (var j = 0; j < U.length; j++) if (U[j].flag === 'barbAtk' && !U[j].dead) { U[j].goal = [0, SM.MAPA.muralla.z - 40, 8]; U[j].flag = null; } setTimeout(function () { say('barbara_no'); }, 100); feed_('✖ Santa Bárbara cayó: sin fuego de apoyo en la fase III'); }
 
@@ -1119,7 +1128,7 @@
     if (!S.dying) {
       S.atk = 0; for (var i = 0; i < U.length; i++) if (!U[i].dead && U[i].tgt === 'p') S.atk++;
       M.unitStep(dt); tracerTick(dt); boatTick(dt); lobTick(dt); intTick(dt);
-      if (S.mount === 'mg' && mgGun) mgTick(dt); if (S.lift) liftTick(dt);
+      mgState(); if (S.lift) liftTick(dt);
       var ph = PH[S.fase.id]; if (ph && ph.tick) { try { ph.tick(dt); } catch (e) { if (!S._e2) { S._e2 = 1; console.warn('[SM.M] fase ' + S.fase.id, e); } } }
       if (SM.DR) call(SM.DR, 'tick', dt); if (SM.CN) call(SM.CN, 'tick', dt);
       if (S.cristal) { S.cristal.rotation.y += dt; S.cristal.scale.setScalar(1 + Math.sin(M.t * 3) * 0.08); }
@@ -1127,7 +1136,7 @@
     /* HUD */
     try {
       var cn = SM.CN && SM.CN.mounted, w = P.weapons[P.cur], am = $s('ammo');
-      if (am) am.textContent = cn || S.mount ? (S.mount ? 'AMETRALLADORA PESADA' : 'CAÑÓN') : (w ? (w.n || P.cur) + (P.rel > 0 ? ' · RECARGANDO' : ' · ' + w.mag + ' / ' + w.reserve) : '');
+      if (am && !P.mg) am.textContent = cn || S.mount ? (S.mount ? 'AMETRALLADORA PESADA' : 'CAÑÓN') : (w ? (w.n || P.cur) + (P.rel > 0 ? ' · RECARGANDO' : ' · ' + w.mag + ' / ' + w.reserve) : '');
       var arg = 0, k; for (k = 0; k < U.length; k++) if (!U[k].dead && U[k].fac === 'arg' && !U[k].noCount) arg++;
       var gc = $s('gc'); if (gc) gc.textContent = 'GRANADAS · ' + (P.grenades | 0) + ' · ALIADOS · ' + arg + (S.refuerzos > 0 ? ' · REFUERZOS · ' + S.refuerzos : '');
       var o = $s('obj'); if (o && S.objTxt) { var tx = S.objTxt + (S.hudW ? '  ▸ ' + S.hudW : '') + (S.hudD && S.fase.id !== 'muralla' ? '  ▸ ' + S.hudD : ''); if (o.textContent !== tx) o.textContent = tx; }
@@ -1135,7 +1144,7 @@
     if (P.hp <= 0 && !S.dying) die();
   };
   M.skipPhase = function () { if (S.steps) { S.si = S.steps.length - 1; nextStep(); } else if (S.W) { S.W.done = true; S.sec_.fin = true; } else phaseDone(); };    /* QA */
-  M._api = { addUnit: addUnit, aoe: aoe, hurt: hurtU, kill: killUnit, U: U, get S() { return S; }, groundY: groundY, later: later, alerta: alerta, feed: feed_, radio: radio, banner: banner, hitP: function (d) { try { hitP(d); } catch (e) { } } };
+  M._api = { addUnit: addUnit, aoe: aoe, hurt: hurtU, kill: killUnit, U: U, get S() { return S; }, groundY: groundY, later: later, alerta: alerta, feed: feed_, radio: radio, banner: banner, hitP: function (d) { try { hitP(d); } catch (e) { } }, tracer: tracer, sub: sub, objetivo: objetivo, PT: PT, live: liveUnits, los: los, addInt: addInt, DK: DK };
   M._S = function () { return S; }; M._U = function () { return U; }; M._PH = PH; M._hurt = hurtU; M._spawnDragon = spawnDragon; M._place = place;
 
   /* ====================================================================================================
@@ -1165,7 +1174,7 @@
     S.dying = false; S.finished = false; S.fi = idx;
     enterPhase(idx, { cont: false }); SM.emit('start', { cp: cp });
   };
-  function cleanupUnits() { try { if (SM.ZAR) SM.ZAR.clear(); } catch (e) { } U.forEach(function (u) { scene.remove(u.g); }); U.length = 0; CORPSES.length = 0; try { if (SM.DR) SM.DR.clear(); if (SM.CN) SM.CN.reset(); } catch (e) { } dismountMG(); endCineSilent(); var bb = $s('bb'); if (bb) bb.style.display = 'none'; var en = $s('smEnd'); if (en) en.remove(); }
+  function cleanupUnits() { try { if (SM.ZAR) SM.ZAR.clear(); } catch (e) { } try { if (SM.AS) SM.AS.clear(); } catch (e) { } U.forEach(function (u) { scene.remove(u.g); }); U.length = 0; CORPSES.length = 0; try { if (SM.DR) SM.DR.clear(); if (SM.CN) SM.CN.reset(); } catch (e) { } dismountMG(); endCineSilent(); var bb = $s('bb'); if (bb) bb.style.display = 'none'; var en = $s('smEnd'); if (en) en.remove(); }
   function endCineSilent() { cineSt.on = false; cineSt.onEnd = null; var c = $s('smCine'); if (c) c.style.display = 'none'; }
 
   /* ====================================================================================================
@@ -1173,7 +1182,7 @@
      ==================================================================================================== */
   function onE() {
     if (SM.CN && SM.CN.mounted) { SM.CN.dismount(); return; }
-    if (S.mount === 'mg') { dismountMG(); return; }
+    try { if (P.mg || (typeof nearMG === 'function' && nearMG())) { toggleMG(); mgState(); return; } } catch (e) { }
     if (S.lift || cineSt.on && false) return;
     var c = S.ctx; if (!c) { sub('No hay nada para usar acá.', 1.2); return; }
     if (c.hold) { if ('ontouchstart' in window) S.eLatch = true; return; }
@@ -1204,7 +1213,8 @@
       _upd(dt);
       if (level === 23 && M.running && playing) {
         var d = Math.min(dt || 0.016, 0.05);
-        try { fpv = true; var y = P.g.position.y; if (y > 0.01 && !S.lift) cam.position.y += y; else if (S.lift) cam.position.y += y; } catch (e) { }
+        try { fpv = true; var y = P.g.position.y, mgAbs = P.mg && typeof curMG !== 'undefined' && curMG && curMG.mg50;   /* la MG 08 (mg08_v50) ya deja la cámara en coordenadas del mundo */
+          if (!mgAbs && (y > 0.01 || S.lift)) cam.position.y += y; } catch (e) { }
         try { M.tick(d); } catch (e) { console.warn('[SM.M] tick', e); } try { vm23(d); } catch (e2) { }
       }
     };
@@ -1221,7 +1231,14 @@
       if (level === 23 && M.running && playing) { if (S.mount || (SM.CN && SM.CN.mounted) || P.roll > 0) return; var AR = ['rifle', 'revolver']; P.cur = AR[(AR.indexOf(P.cur) + 1) % AR.length]; P.rel = 0; P.reloading = null; sub(P.weapons[P.cur].n + ' · cargador de ' + P.weapons[P.cur].max, 1.4); return; } return _sw.apply(this, arguments);
     };
     var _fire = window.fire; window.fire = function () {
-      if (level === 23 && M.running) { if (S.mount || (SM.CN && SM.CN.mounted) || S.lift) return; var w = P.weapons[P.cur], m0 = w ? w.mag : 0; var r = _fire.apply(this, arguments); if (w && w.mag < m0) S.stats.disparos++; return r; } return _fire.apply(this, arguments);
+      if (level === 23 && M.running) { if (P.mg) return _fire.apply(this, arguments); if (S.mount || (SM.CN && SM.CN.mounted) || S.lift) return; var w = P.weapons[P.cur], m0 = w ? w.mag : 0; var r = _fire.apply(this, arguments); if (w && w.mag < m0) S.stats.disparos++; return r; } return _fire.apply(this, arguments);
+    };
+    /* el «espectáculo del cielo» del menú (dragón perseguido por dos aviones, girando sobre el origen) quedaba volando sobre
+       la fortaleza durante la misión: en el nivel 23 se oculta y no se actualiza (los dragones y aviones de verdad son SM.DR y sm_asedio) */
+    var _sky = window.skyUpdate; if (typeof _sky === 'function') window.skyUpdate = function (dt) {
+      if (level === 23 && M.running) { try { if (typeof SHOW !== 'undefined') SHOW.forEach(function (o) { o.d.visible = false; o.ps.forEach(function (q) { q.visible = false; }); }); } catch (e) { } return; }
+      try { if (typeof SHOW !== 'undefined') SHOW.forEach(function (o) { o.ps.forEach(function (q) { q.visible = true; }); }); } catch (e) { }
+      return _sky.apply(this, arguments);
     };
     var _int = window.interact; window.interact = function () { if (level === 23 && M.running) { onE(); return; } return _int.apply(this, arguments); };
     var _bm = window.boom; if (_bm) window.boom = function (pos) { var r = _bm.apply(this, arguments); if (level === 23 && M.running && pos) { try { aoe(pos.x, pos.z, 7.5, 130, 'zh', 'jugador'); if (SM.DR) SM.DR.splash(pos.x, pos.y, pos.z, 9, 110, 'jugador'); } catch (e) { } } return r; };

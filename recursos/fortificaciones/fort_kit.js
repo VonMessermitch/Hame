@@ -520,7 +520,13 @@
       if (o.escalera !== false) {
         B.stairs(xc, zc, sw, len, F[j], F[j + 1], 'x', even ? 1 : -1, 'conc', 0x6e6c66, { hueco: j > 0, base: j > 0 ? F[j] : 0 });
         var hl = len + 0.3;   /* hueco de escalera en todo el tramo: el motor pide 2 m libres sobre la cabeza (si no, empuja al jugador afuera) */ holesSlab[j] = [even ? xEnd - hl : xEnd - 0.1, zc - sw / 2 - 0.05, even ? xEnd + 0.1 : xEnd + hl, zc + sw / 2 + 0.05];
-        B.baranda(xc - len / 2, zc + (even ? sw / 2 : -sw / 2), xc + len / 2, zc + (even ? sw / 2 : -sw / 2), 0, 1.0, undefined, { c: 0 });
+        B.baranda(xc - len / 2, zc + (even ? sw / 2 : -sw / 2), xc + len / 2, zc + (even ? sw / 2 : -sw / 2), F[j], 1.0, undefined, { c: 0 });   /* antes quedaba siempre a y=0 */
+        /* baranda alrededor del hueco en el piso de llegada (también la azotea): lado largo interior y extremo del pie de la escalera;
+           la salida (extremo alto, contra xEnd, y el último 1,8 m del lado largo) queda libre. Evita caerse por el hueco al cruzar el piso. */
+        if (!(j === n - 1 && o.cerrado)) {
+          var zi = zc + (even ? sw / 2 + 0.08 : -sw / 2 - 0.08), xa = even ? xEnd - hl : xEnd + hl, xb = even ? xEnd - 1.8 : xEnd + 1.8, zw = zc + (even ? -sw / 2 : sw / 2);
+          B.baranda(xa, zi, xb, zi, F[j + 1], 1.0, undefined, {}); B.baranda(xa, zw, xa, zi, F[j + 1], 1.0, undefined, {});
+        }
       }
     }
     /* forjados (losas con hueco de escalera) y techo */
@@ -596,11 +602,14 @@
   /* ---- torre blindada ---- */
   reg('torre', 'Torre blindada con interior caminable. o.variante: mg | obs | senal | mando | art | aa | ferro', function (B, o) {
     var v = o.variante || 'mg', d = B.D, w = o.w || (v === 'ferro' ? 12 : 11), dp = o.d || (v === 'ferro' ? 13 : 11), nm = o.nombre || 'torre', E;
-    E = edificio(B, { w: w, d: dp, niveles: o.niveles || [4.8, 4.4], vent: o.vent || 'mixto', col: o.col || C.conc, puertas: v === 'ferro' ? [{ lado: '+z', a: 3.6, w: 2.2, h: 3, nivel: 0 }] : undefined, pasaje: v === 'ferro' ? { eje: 'x', ancho: 6, alto: 5.2 } : null, parapeto: v === 'senal' || v === 'obs' ? 1.1 : 1.3 });
+    E = edificio(B, { w: w, d: dp, niveles: o.niveles || [4.8, 4.4], vent: o.vent || 'mixto', col: o.col || C.conc, puertas: o.puertas || (v === 'ferro' ? [{ lado: '+z', a: 3.6, w: 2.2, h: 3, nivel: 0 }] : undefined), pasaje: v === 'ferro' ? { eje: 'x', ancho: 6, alto: 5.2 } : null, parapeto: v === 'senal' || v === 'obs' ? 1.1 : 1.3 });
     var R = E.roof, hw = E.hw, hd = E.hd, i;
     escGato(B, -hw + 1.5, hd + 0.45, E.H, 0, 0);
     if (d > 0) { B.remaches(-hw, E.F[1] + 0.2, hd + 0.52, hw, E.F[1] + 0.2, hd + 0.52, Math.round(w * 1.3), 0.05); }
-    if (v === 'mg') {
+    if (v === 'mg' && o.mgs === false) {
+      /* azotea libre: las ametralladoras las pone la misión (MG 08 con servidores); sólo cajón y bandera */
+      dib('bandera', B, { x: -hw + 1.0, y: R, z: hd - 1.0, h: 6.5, tipo: 'arg', w: 2.6 });
+    } else if (v === 'mg') {
       /* las dos ametralladoras del frente miran a -z (al frente de la torre; en la Gran Muralla, la estepa) y la salida de la escalera
          queda libre: la escalera del último nivel llega a la azotea pegada a +z */
       for (i = -1; i <= 1; i += 2) { dib('ametralladora', B, { x: i * 2.6, y: R, z: -hd + 1.3, ry: PI }); sackLine(B, i * 2.6 - 1.0, -hd + 2.3, i * 2.6 + 1.0, -hd + 2.3, 2, { y: R, nieve: false }); dib('ametralladora', B, { x: hw - 1.3, y: R, z: i * 2.6, ry: PI / 2 }); }
@@ -633,7 +642,8 @@
       B.tube('steel', [[0, R + 3.3, 0], [0, R + 8, 0]], 0.05, 0x9a9ea2, { rad: 4 }); B.box('steel', 0, R + 7.2, 0, 2.2, 0.06, 0.06, 0x9a9ea2, { c: 0 });
     } else if (v === 'art') {
       cupulaP(B, { r: 3.1, y0: R, nombre: nm, canones: 1, calibre: 0.13, largo: 5.6, col: 0x68707a, aether: false });
-      B.box('wood', -hw + 1.8, R + 0.4, hd - 1.8, 1.0, 0.8, 1.0, C.madera, { tile: 1.5, piso: true }); B.box('steel', hw - 1.8, R + 0.45, hd - 1.8, 1.0, 0.9, 1.4, C.acero2, { tile: 1.5, piso: true });
+      /* el cajón iba en la salida de la escalera a la azotea (-x,+z) y trababa al jugador: va a la esquina -x,-z */
+      B.box('wood', -hw + 1.8, R + 0.4, -hd + 1.8, 1.0, 0.8, 1.0, C.madera, { tile: 1.5, piso: true }); B.box('steel', hw - 1.8, R + 0.45, hd - 1.8, 1.0, 0.9, 1.4, C.acero2, { tile: 1.5, piso: true });
     } else if (v === 'aa') {
       cupulaP(B, { r: 3.1, y0: R, nombre: nm, canones: 4, calibre: 0.075, largo: 3.9, sep: 0.34, col: 0x4c5156 });
       B.cyl('steel', hw - 1.6, R + 0.5, -hd + 1.6, 0.55, 1.0, C.acero2, { seg: 10, piso: true }); B.cyl('luz', hw - 1.6, R + 1.12, -hd + 1.6, 0.46, 0.2, 0xe8f0ff, { c: 0, ao: 0 });
@@ -697,7 +707,7 @@
     B.wedge('conc', L / 2, 1.2, -hz - 0.8, L, 2.4, 1.6, 0x7a7872, { ry: PI });
     var asp = []; for (i = 3; i < L - 2; i += 9) asp.push([i, i + 0.5, h + 0.5, h + 0.95]);
     B.pared(0, -hz + 0.3, L, -hz + 0.3, h, h + 1.3, 0.6, 'conc', 0x8e8c86, asp, { c: 1 });
-    B.baranda(0, hz - 0.15, L, hz - 0.15, h, 1.1, undefined, { c: 1 });
+    if (o.baranda !== false) B.baranda(0, hz - 0.15, L, hz - 0.15, h, 1.1, undefined, { c: 1 });   /* o.baranda:false para empalmes en esquina */
     for (i = 7; i < L - 3; i += 14) { B.box('conc', i, (h - 0.3) / 2, hz + 1.3, 1.8, h - 0.3, 2.6, 0x7e7c76, { tile: 4, pared: true }); B.wedge('conc', i, 2.0, hz + 3.3, 1.8, 4, 1.4, 0x7a7872, { ry: 0 }); B.box('steel', i, h - 0.2, hz + 1.3, 2.0, 0.2, 2.8, 0x46494e, { c: 0 }); }
     if (d > 0) { B.remaches(0, h + 0.1, -hz - 0.02, L, h + 0.1, -hz - 0.02, Math.round(L * 0.9), 0.05); B.remaches(0, 2.4, -hz - 1.6, L, 2.4, -hz - 1.6, Math.round(L * 0.5), 0.06); }
     B.nieve(L / 2, h, 0, L - 0.6, th - 1.2, { h: 0.16 }); B.nieve(L / 2, h + 1.3, -hz + 0.3, L, 0.8, {});
