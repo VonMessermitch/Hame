@@ -707,8 +707,13 @@
     B.wedge('conc', L / 2, 1.2, -hz - 0.8, L, 2.4, 1.6, 0x7a7872, { ry: PI });
     var asp = []; for (i = 3; i < L - 2; i += 9) asp.push([i, i + 0.5, h + 0.5, h + 0.95]);
     B.pared(0, -hz + 0.3, L, -hz + 0.3, h, h + 1.3, 0.6, 'conc', 0x8e8c86, asp, { c: 1 });
-    if (o.baranda !== false) B.baranda(0, hz - 0.15, L, hz - 0.15, h, 1.1, undefined, { c: 1 });   /* o.baranda:false para empalmes en esquina */
-    for (i = 7; i < L - 3; i += 14) { B.box('conc', i, (h - 0.3) / 2, hz + 1.3, 1.8, h - 0.3, 2.6, 0x7e7c76, { tile: 4, pared: true }); B.wedge('conc', i, 2.0, hz + 3.3, 1.8, 4, 1.4, 0x7a7872, { ry: 0 }); B.box('steel', i, h - 0.2, hz + 1.3, 2.0, 0.2, 2.8, 0x46494e, { c: 0 }); }
+    var sLen = Math.ceil(h / 0.45) * 0.8, gaps = (o.escaleras || []).map(function (xs) { return [xs + sLen / 2 - 4.6, xs + sLen / 2 + 0.7]; }).sort(function (a, b) { return a[0] - b[0]; });
+    /* baranda interior por tramos: queda abierta en la llegada de cada escalera (o.baranda:false para empalmes en esquina) */
+    if (o.baranda !== false) { var bx = 0; gaps.forEach(function (g) { if (g[0] > bx + 0.3) B.baranda(bx, hz - 0.15, g[0], hz - 0.15, h, 1.1, undefined, { c: 1 }); bx = Math.max(bx, g[1]); }); if (L > bx + 0.3) B.baranda(bx, hz - 0.15, L, hz - 0.15, h, 1.1, undefined, { c: 1 }); }
+    /* banqueta de tiro: escalón de 0.4 m al pie del parapeto para asomarse y disparar por encima (o.banqueta) */
+    if (o.banqueta) { B.box('conc', L / 2, h + 0.2, -hz + 1.0, L, 0.4, 0.8, 0x7c7a74, { tile: 3, step: true, piso: true }); if (B.D > 0) B.box('steel', L / 2, h + 0.41, -hz + 1.38, L, 0.03, 0.06, 0x46494e, { c: 0 }); }
+    var nearStair = function (x) { return (o.escaleras || []).some(function (xs) { return Math.abs(x - xs) < sLen / 2 + 1.4; }); };
+    for (i = 7; i < L - 3; i += 14) { if (nearStair(i)) continue; B.box('conc', i, (h - 0.3) / 2, hz + 1.3, 1.8, h - 0.3, 2.6, 0x7e7c76, { tile: 4, pared: true }); B.wedge('conc', i, 2.0, hz + 3.3, 1.8, 4, 1.4, 0x7a7872, { ry: 0 }); B.box('steel', i, h - 0.2, hz + 1.3, 2.0, 0.2, 2.8, 0x46494e, { c: 0 }); }
     if (d > 0) { B.remaches(0, h + 0.1, -hz - 0.02, L, h + 0.1, -hz - 0.02, Math.round(L * 0.9), 0.05); B.remaches(0, 2.4, -hz - 1.6, L, 2.4, -hz - 1.6, Math.round(L * 0.5), 0.06); }
     B.nieve(L / 2, h, 0, L - 0.6, th - 1.2, { h: 0.16 }); B.nieve(L / 2, h + 1.3, -hz + 0.3, L, 0.8, {});
     if (o.alambre !== false) dib('alambrada', B, { x: 0, y: h + 1.3, z: -hz - 0.1, L: L, filas: 1, c: 0, piquetes: false, alto: 0.9 });
@@ -814,10 +819,10 @@
     for (i = -1; i <= 1; i += 2) { B.put('luz', GEO.box(), i * (hw - 0.3), H - 0.4, 0, 0.3, 0.3, 0.3, 0, 0, 0, 0xffd890, { ao: 0 }); }
     B.put('steel', GEO.box(), 0, 0.03, 0, W, 0.06, P, 0, 0, 0, 0x36393d, { tile: 3, ao: 0, jit: 0.04 });
     /* portón: dos hojas con bisagras en los pilonos */
-    var pI = B.sub('puertaI', -hw, 0, P / 2 - 0.5, o.abierto ? 1.2 : 0), pD = B.sub('puertaD', hw, 0, P / 2 - 0.5, o.abierto ? -1.2 : 0);
+    var pre = o.pivote || 'puerta', pI = B.sub(pre + 'I', -hw, 0, P / 2 - 0.5, o.abierto ? 1.2 : 0), pD = B.sub(pre + 'D', hw, 0, P / 2 - 0.5, o.abierto ? -1.2 : 0);   /* o.pivote: prefijo para un segundo portón en el mismo mapa */
     [[pI, 1], [pD, -1]].forEach(function (p) { var s = p[0], k = p[1]; s.box('steel', k * hw / 2, H / 2, 0, hw - 0.05, H, 0.35, 0x4f5358, { c: 0, tile: 2 }); for (var j = 1; j < 4; j++) s.box('steel', k * hw / 2, H * j / 4, 0.2, hw - 0.2, 0.22, 0.1, 0x3a3e42, { c: 0 }); s.box('steel', k * hw * 0.95, H / 2, 0.2, 0.2, H, 0.12, 0x3a3e42, { c: 0 }); s.box('steel', k * hw * 0.5, H / 2, 0.2, 0.12, H, 0.1, 0x3a3e42, { c: 0 });
       if (d > 0) s.remaches(k * 0.2, H - 0.3, 0.27, k * hw * 0.95, H - 0.3, 0.27, 10, 0.05); });
-    if (!o.abierto) B.cb(0, P / 2 - 0.5, W, 0.4, H, 0, { pared: true, tag: 'porton' });
+    if (!o.abierto) B.cb(0, P / 2 - 0.5, W, 0.4, H, 0, { pared: true, tag: o.tag || 'porton' });
   }, { w: 8, h: 6.5 });
 
   /* ===================================================== piezas sueltas ===== */

@@ -115,10 +115,10 @@
   function tramo(B, n, x0, z0, L, o, eje, esc) { for (var a = 0; a < L; a += 60) { var l = min(60, L - a), oo = {}, kk; for (kk in o) oo[kk] = o[kk]; oo.L = l; oo.x = eje === 'z' ? x0 : x0 + a; oo.z = eje === 'z' ? z0 + a : z0;
       /* esc: posiciones ABSOLUTAS (x o z del mundo); antes se restaba solo el offset del tramo y las negativas se descartaban */ if (esc) oo.escaleras = esc.map(function (e) { return e - (eje === 'z' ? z0 : x0) - a; }).filter(function (e) { return e > 2 && e < l - 2; }); D$(B, n, oo); } }
   function torre(B, id, v, ry, extra) { var p = PT[id]; var o = { x: p[0], z: p[1], ry: ry || 0, variante: v, nombre: id.replace('torre_', '').replace('mando_', '') }; if (extra) for (var k in extra) o[k] = extra[k]; return D$(B, 'torre', o); }
-  function fuerte(B, p, ry, lado, id) {
+  function fuerte(B, p, ry, lado, id, extra) {
     if (!okp(p[0], p[1])) return;
     B.push(p[0], 0, p[1], ry || 0);
-    var E = FK.edificio(B, { w: 30, d: 20, th: 1.4, niveles: [4.4], vent: 'aspilleras', puertas: [{ lado: lado, a: 0, w: 4.4, h: 3.4, nivel: 0 }], col: 0x7a7872, parapeto: 1.2 });
+    var E = FK.edificio(B, { w: 30, d: 20, th: 1.4, niveles: [4.4], vent: 'aspilleras', puertas: [{ lado: lado, a: 0, w: 4.4, h: 3.4, nivel: 0 }].concat(extra || []), col: 0x7a7872, parapeto: 1.2 });
     var R = E.roof; for (var i = -1; i <= 1; i += 2) FK.cupulaP(B, { r: 3.0, y0: R, nombre: id + '_c' + (i < 0 ? 1 : 2), canones: i < 0 ? 2 : 1, calibre: 0.1, largo: 4.2, col: 0x6a7076 });
     D$(B, 'periscopio', { x: 0, y: R, z: 3, h: 1.6 }); D$(B, 'bandera', { x: -13, y: R, z: 8, h: 6, tipo: 'arg', w: 2.6 });
     B.pop(); return E;
@@ -126,10 +126,44 @@
   function galeria(B, x, z, th, L, o) { o = o || {}; o.L = L; D$(B, 'tunel', { x: x, z: z, ry: th, L: L, w: o.w || 5.4, gaps: o.gaps, riel: o.riel, h: o.h || 4.2 }); }
   function wireField(B, x, z, L, rows, ry) { for (var i = 0; i < rows; i++) D$(B, 'alambrada', { x: x, z: z + i * 3.5, L: L, ry: ry || 0, filas: 2 }); }
 
+  /* ---------------- relleno R3: material de guerra con primitivas del kit y flora del recurso FLORA (por sector) ---------------- */
+  function cajones(B, x, z, ry, n) {   /* cajones de munición apilados (tres por fila, en pisos) */
+    B.push(x, 0, z, ry || 0); n = n || 6;
+    for (var i = 0; i < n; i++) { var c = i % 3, f = (i / 3) | 0, cx = (c - 1) * 0.95, y = 0.23 + f * 0.47; B.box('wood', cx, y, 0, 0.9, 0.45, 0.55, i % 4 === 1 ? 0x4e5236 : 0x5a4a2a, { c: 0, tile: 1 }); if (B.D > 0) B.box('steel', cx, y, 0.28, 0.92, 0.05, 0.02, 0x2a2a28, { c: 0 }); }
+    B.cb(0, 0, 3.0, 0.7, 0.47 * Math.ceil(n / 3) + 0.02, 0, {}); B.pop();
+  }
+  function carpa(B, x, z, ry, col) {   /* carpa de campaña de dos aguas */
+    B.push(x, 0, z, ry || 0); col = col || 0x5e604a;
+    B.box('wood', 0, 0.06, 0, 3.4, 0.04, 4.2, 0x4a3a28, { c: 0 });
+    for (var k = -1; k <= 1; k += 2) B.box('wood', k * 0.85, 1.0, 0, 0.06, 2.2, 4.4, col, { c: 0, rz: k * 0.66 });
+    B.cyl('wood', 0, 1.0, 2.15, 0.04, 2.0, 0x3a2a1a, { c: 0, seg: 5 }); B.cyl('wood', 0, 1.0, -2.15, 0.04, 2.0, 0x3a2a1a, { c: 0, seg: 5 });
+    B.cb(0, 0, 3.2, 4.4, 1.9, 0, { pared: true }); B.pop();
+  }
+  function carro(B, x, z, ry) {   /* carro de abastecimiento de dos ruedas con varas */
+    B.push(x, 0, z, ry || 0);
+    B.box('wood', 0, 0.95, 0, 1.5, 0.12, 2.4, 0x5a4026, { c: 0 }); for (var k = -1; k <= 1; k += 2) { B.box('wood', k * 0.72, 1.2, 0, 0.06, 0.4, 2.4, 0x4a3420, { c: 0 }); B.cyl('wood', k * 0.85, 0.62, 0.1, 0.62, 0.1, 0x3a2a1a, { c: 0, rz: PI / 2, seg: 12 }); B.box('wood', k * 0.42, 0.85, 2.3, 0.07, 0.07, 2.4, 0x4a3420, { c: 0 }); }
+    cajones(B, 0, -0.4, 0, 3); B.box('wood', 0, 1.25, 0.7, 1.3, 0.5, 0.7, 0x6a6a52, { c: 0 });
+    B.cb(0, 0, 1.8, 2.6, 1.6, 0, {}); B.pop();
+  }
+  function barriles(B, x, z, n) { for (var i = 0; i < (n || 3); i++) { var a = i * 2.1, bx = x + Math.cos(a) * 0.7, bz = z + Math.sin(a) * 0.7; B.cyl('steel', bx, 0.45, bz, 0.3, 0.9, i % 2 ? 0x3a4a3a : 0x5a4a30, { c: 0, seg: 10 }); } B.cb(x, z, 2.0, 2.0, 0.95, 0, {}); }
+  /* flora: matas, arbustos y árboles del catálogo de Aethrion acordes a una estepa fría junto al mar */
+  function flora(spec) {
+    if (!window.FLORA || !FLORA.bosque || !SEC || !SEC.g) return 0;
+    var b = FLORA.bosque({ parcela: 120, D: Math.min(1, (function () { try { return +G.detail; } catch (e) { return 1; } })()) }), r = rng(spec.seed || 7), i, n = 0;
+    spec.items.forEach(function (it) {
+      for (i = 0; i < it.n; i++) { var x = it.x0 + r() * (it.x1 - it.x0), z = it.z0 + r() * (it.z1 - it.z0); if (!okp(x, z) || (spec.skip && spec.skip(x, z))) continue;
+        var id = it.ids[(r() * it.ids.length) | 0], y = 0; try { y = W.groundY(x, z) || 0; } catch (e) { }
+        b.add(id, x, y, z, (it.s || 1) * (0.75 + r() * 0.5), r() * 6.28, 0.85 + r() * 0.25); n++;
+        if (FLORA.SP[id] && FLORA.SP[id].tipo === 'arbol') SEC.col.push(cbTree(x, z, y)); }
+    });
+    try { b.build(SEC.g); } catch (e) { } return n;
+  }
+  function cbTree(x, z, y) { return { x: x, z: z, hw: 0.35, hd: 0.35, h: y + 5, y0: y, tag: 'arbol' }; }
   var BUILD = {};
   /* --- muralla: Gran Muralla, torres miguel y bárbara, puerta norte con portón, foso --- */
   BUILD.muralla = function (B) {
-    tramo(B, 'muro', -384, -260, 248 + 11.5, {}, 'x', [-360, -250, -190]); tramo(B, 'muro', -124.5, -260, 113.5, {}, 'x', [-60]); tramo(B, 'muro', 11, -260, 352.5, {}, 'x', [60, 250, 330]); tramo(B, 'muro', 374.5, -260, 8.5, { baranda: false }, 'x');
+    var BQ = { banqueta: true };   /* banqueta de tiro de 0,4 m al pie del parapeto */
+    tramo(B, 'muro', -384, -260, 248 + 11.5, BQ, 'x', [-360, -250, -190]); tramo(B, 'muro', -124.5, -260, 113.5, BQ, 'x', [-60]); tramo(B, 'muro', 11, -260, 352.5, BQ, 'x', [60, 250, 330]); tramo(B, 'muro', 374.5, -260, 8.5, { baranda: false, banqueta: true }, 'x');
     /* esquina noreste: el tramo norte llega hasta la cara exterior de la costera (x 383) y la costera arranca en z -257,
        así sus barandas no cortan el paso entre la torre y el adarve costero; parapeto en la cara este y baranda al patio */
     if (okp(380, -260)) { B.pared(382.7, -263, 382.7, -257, 9, 10.3, 0.6, 'conc', 0x8e8c86, [], { c: 1 }); B.baranda(374.5, -257.15, 377.15, -257.15, 9, 1.1, undefined, { c: 1 }); }
@@ -156,15 +190,27 @@
     D$(B, 'bandera', { x: pa[0] + 6, z: pa[1] + 6, h: 7, tipo: 'arg', w: 2.6 });
     D$(B, 'frisa', { x: 220, z: -380, n: 5 }); D$(B, 'anticarro', { x: 250, z: -350, n: 6 }); wireField(B, 200, -370, 130, 1);
     var cr = rng(31); for (var i = 0; i < 24; i++) { var x = -300 + cr() * 800, z = -650 + cr() * 280; if (okp(x, z)) B.box('rock', x, 0.5, z, 1.6 + cr() * 2, 1.0 + cr(), 1.6 + cr() * 2, 0x5a5a58, { tile: 3, ry: cr() * 3, jit: 0.2 }); }
+    /* relleno R3: depósitos de las posiciones avanzadas y flora de estepa (hierba de octubre, brezo, cardo, árboles calcinados por la artillería) */
+    outs.forEach(function (p, i) { if (!okp(p[0], p[1])) return; cajones(B, p[0] - 8, p[1] + 16, 0.1 * i, 6); if (i % 2) barriles(B, p[0] + 20, p[1] + 14, 3); });
+    flora({ seed: 51, skip: function (x, z) { return Math.abs(z + 330) < 4 || (z > -380 && z < -345); }, items: [
+      { ids: ['hierba', 'hierba', 'brezo', 'cardo'], n: 170, x0: -380, x1: 360, z0: -700, z1: -300 },
+      { ids: ['calcinado', 'tocon', 'tocon'], n: 26, x0: -360, x1: 340, z0: -700, z1: -390, s: 1.1 },
+      { ids: ['retama', 'espino'], n: 24, x0: -380, x1: 360, z0: -700, z1: -400 } ] });
   };
   /* --- fuertes de acero + túneles + torres santiago y jorge --- */
   BUILD.fuertes = function (B) {
-    fuerte(B, PT.fuerte_n, 0, '+z', 'fn'); fuerte(B, PT.fuerte_e, 0, '-x', 'fe'); fuerte(B, PT.fuerte_o, 0, '+x', 'fo');
+    fuerte(B, PT.fuerte_n, 0, '+z', 'fn', [{ lado: '-z', a: 0, w: 3.2, h: 3.0, nivel: 0 }, { lado: '-x', a: 0, w: 3.0, h: 3.0, nivel: 0 }, { lado: '+x', a: 0, w: 3.0, h: 3.0, nivel: 0 }]);   /* fuerte norte: se entra por los cuatro lados */ fuerte(B, PT.fuerte_e, 0, '-x', 'fe'); fuerte(B, PT.fuerte_o, 0, '+x', 'fo');
     B.push(0, 0, -25, 0); FK.edificio(B, { w: 18, d: 16, th: 1.2, niveles: [4.6], vent: 'ninguna', puertas: [{ lado: '-z', a: 0, w: 4.4, h: 3.4 }, { lado: '+x', a: 5, w: 4.4, h: 3.4 }], col: 0x74726c }); B.pop();
     galeria(B, 0, -129.5, -PI / 2, 96, { gaps: { r: [[66, 72]] } }); galeria(B, 154.5, -20, PI, 145.5, {}); galeria(B, -154.5, -60, 0, 150.8, {});
     torre(B, 'torre_santiago', 'obs', 0, { nombre: 'santiago' }); torre(B, 'torre_jorge', 'aa', 0, { nombre: 'jorge' });
     D$(B, 'sacos', { x: 215, z: -112, L: 6, nido: true }); D$(B, 'trinchera', { x: 190, z: -150, L: 60 }); wireField(B, 190, -165, 70, 2);
     D$(B, 'trinchera', { x: -90, z: -185, L: 70 }); D$(B, 'bandera', { x: 10, z: -110, h: 9, tipo: 'arg', w: 3.4 });
+    /* relleno R3: campamento de la guarnición entre los fuertes */
+    carpa(B, -40, -186, 0); carpa(B, -28, -186, 0); carpa(B, 40, -189, 0); carpa(B, 52, -189, 0); carpa(B, 100, -60, PI / 2); carpa(B, 100, -48, PI / 2);
+    cajones(B, -70, -150, 0.3, 9); cajones(B, 80, -120, 0, 6); cajones(B, 120, -60, 0.5, 6); carro(B, -30, -100, 0.7); carro(B, 60, -75, -0.6); barriles(B, -60, -120, 4); barriles(B, 140, -100, 3);
+    flora({ seed: 71, skip: function (x, z) { return Math.abs(x) < 4 || Math.abs(z + 20) < 4 || Math.abs(z + 60) < 4; }, items: [
+      { ids: ['hierba', 'hierba', 'brezo', 'cardo'], n: 110, x0: -255, x1: 295, z0: -198, z1: 38 },
+      { ids: ['serbal', 'roble'], n: 7, x0: -240, x1: 280, z0: -60, z1: 35, s: 0.9 } ] });
   };
   /* --- valle sur: torres gabriel e inmaculada, ferrocarril subterráneo hasta San Rafael --- */
   BUILD.valle = function (B) {
@@ -192,10 +238,21 @@
     D$(B, 'frisa', { x: -20, z: 440, n: 4 }); D$(B, 'anticarro', { x: -10, z: 470, n: 6 });
     var rc = PT.relevo_caballeria; D$(B, 'trinchera', { x: rc[0] - 20, z: rc[1], L: 40 }); D$(B, 'bandera', { x: rc[0], z: rc[1], h: 8, tipo: 'arg', w: 3 }); D$(B, 'sacos', { x: rc[0] + 20, z: rc[1] + 10, L: 6, nido: true });
     wireField(B, -200, 380, 100, 2);
+    /* relleno R3 del patio detrás de la muralla: depósito de la puerta norte, carpas, carros y cajones de munición al pie de los tramos */
+    cajones(B, -18, -238, 0, 9); cajones(B, 16, -240, 0.2, 9); carro(B, -26, -229, 0.4); carro(B, 24, -226, -0.3); barriles(B, -8, -230, 4);
+    D$(B, 'sacos', { x: -36, z: -245, L: 6 }); D$(B, 'sacos', { x: 30, z: -245, L: 6 });
+    carpa(B, -44, -220, 0); carpa(B, -56, -220, 0); carpa(B, 44, -221, 0);
+    cajones(B, -200, -248, 0, 6); cajones(B, -300, -246, 0, 6); carpa(B, -250, -222, 0); carpa(B, -150, -224, 0.1); carro(B, -100, -232, 1.2); barriles(B, -320, -232, 3);
+    cajones(B, 100, -246, 0, 6); cajones(B, 205, -246, 0, 6); carpa(B, 250, -224, 0); carpa(B, 118, -222, 0); carro(B, 290, -232, 1.1); cajones(B, 318, -247, 0, 6);
+    flora({ seed: 61, skip: function (x, z) { return z < -249 || Math.abs(x) < 70 && z < -215; }, items: [{ ids: ['hierba', 'hierba', 'brezo'], n: 70, x0: -380, x1: 370, z0: -248, z1: -195 }] });
   };
   /* --- costa: muro marítimo, playa, Puerto Valdés y botes de desembarco --- */
   BUILD.costa = function (B) {
-    tramo(B, 'muro', 380, -257, 477, { ry: -PI / 2 }, 'z', [-190, -40, 130]);
+    /* muro marítimo partido por el portón costero (mismo portal que la puerta norte, de cara a la playa) */
+    tramo(B, 'muro', 380, -257, 167.5, { ry: -PI / 2, banqueta: true }, 'z', [-190]); tramo(B, 'muro', 380, -70.5, 290.5, { ry: -PI / 2, banqueta: true }, 'z', [-40, 130]);
+    D$(B, 'portal', { x: 380, y: 0, z: -80, ry: PI / 2, w: 8, h: 6.5, texto: 'PUERTA DEL MAR', pivote: 'mar', tag: 'porton_mar' });
+    if (okp(368, -100)) { cajones(B, 368, -100, PI / 2, 6); carro(B, 366, -62, 0.2); barriles(B, 370, -110, 3); }
+    flora({ seed: 81, items: [{ ids: ['junco', 'junco', 'hierba'], n: 60, x0: 384, x1: 400, z0: -250, z1: 220 }] });
     for (var z = -200; z < 200; z += 70) { D$(B, 'anticarro', { x: 396, z: z, n: 5, ry: PI / 2 }); wireField(B, 410, z + 20, 40, 2, PI / 2); }
     B.push(380, 0, 0, 0); B.pop();
     var pv = PT.puerto_valdes, i;

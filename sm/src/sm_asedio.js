@@ -64,7 +64,9 @@
     AS.misc.push(o.g);
     var op = a.addUnit('arg', 'mg', x - fx * 1.2, z - fz * 1.2, { y: y, yaw: ry, noFire: true, flag: 'mgc', name: 'Ametrallador' });
     var ld = a.addUnit('arg', 'infanteria', x + rx * 0.95 - fx * 0.3, z + rz * 0.95 - fz * 0.3, { y: y, yaw: ry - PI / 2, noFire: true, flag: 'mgc', name: 'Cargador' });
-    var N = { o: o, x: x, z: z, y: y, ry: ry, arc: arc, op: op, ld: ld, tg: null, ts: rnd(), burst: 0, cd: 1 + rnd() * 3, sht: 0, rl: 0, yaw: ry, pit: 0, t: rnd() * 9 };
+    var N = { o: o, x: x, z: z, y: y, ry: ry, arc: arc, op: op, ld: ld, tg: null, ts: rnd(), burst: 0, cd: 1 + rnd() * 3, sht: 0, rl: 0, yaw: ry, pit: 0, t: rnd() * 9, thT: rnd(), hp0: 0, shot: 0 };
+    /* cabeza de la dotación: recurso reutilizable recursos/armas/mg08_dotacion.js (calor, cinta, ráfagas, factor humano) */
+    if (window.MG08D) N.S = MG08D.nuevo('mg08', { veterania: 0.25 + rnd() * 0.6 });
     [op, ld].forEach(function (u) {
       u.frozen = true; u.noRef = true; u.noRush = true; var ud = u.g.userData; if (ud && ud.mR) ud.mR.children.forEach(function (c) { c.visible = false; });
       u.poseFn = function (uu, dt) { poseCrew(N, uu, dt); };
@@ -73,8 +75,9 @@
       if (window.MRAE && MRAE.hold) {
         var alive = function (u) { return function () { return !AS.on ? 'drop' : !u.dead && !N.player; }; };
         MRAE.hold(op.g.userData, 'L', function () { return o.bar.localToWorld(v1.set(GL[0], GL[1], GL[2])); }, alive(op));
-        MRAE.hold(op.g.userData, 'R', function () { return o.bar.localToWorld(v2.set(GR[0], GR[1], GR[2])); }, alive(op));
-        MRAE.hold(ld.g.userData, 'L', function () { return o.bar.localToWorld(v1.set(0.16, -0.06, -0.12 + Math.sin(N.t * 9) * (N.burst > 0 ? 0.03 : 0))); }, alive(ld));
+        /* cambio de cinta: el apuntador abre la tapa (mano derecha arriba) y el proveedor mete la cinta nueva */
+        MRAE.hold(op.g.userData, 'R', function () { var c = N.S && (N.S.fase === 'cinta' || N.S.fase === 'interrupción'); return c ? o.bar.localToWorld(v2.set(-0.02, 0.2 + Math.sin(N.t * 3) * 0.04, -0.28)) : o.bar.localToWorld(v2.set(GR[0], GR[1], GR[2])); }, alive(op));
+        MRAE.hold(ld.g.userData, 'L', function () { var c = N.S && N.S.fase === 'cinta'; return o.bar.localToWorld(v1.set(0.16 + (c ? Math.sin(N.t * 2.2) * 0.12 : 0), -0.06 + (c ? 0.08 : 0), -0.12 + Math.sin(N.t * 9) * (N.burst > 0 ? 0.03 : 0))); }, alive(ld));
       }
     } catch (e) { }
     AS.mgs.push(N); return N;
@@ -88,51 +91,81 @@
       p.x = N.x - Math.sin(r) * 1.2 + Math.cos(r) * side; p.z = N.z - Math.cos(r) * 1.2 - Math.sin(r) * side; u.g.rotation.y = r;
     } else { p.x = N.x + Math.cos(r) * 0.95 - Math.sin(r) * 0.3; p.z = N.z - Math.sin(r) * 0.95 - Math.cos(r) * 0.3; u.g.rotation.y = r - PI / 2; }
     p.y = N.y;
-    ud.l1.position.y = ud.l2.position.y = 0.58; if (ud.b) ud.b.position.y += (0.58 - ud.b.position.y) * k;
+    var cub = N.S && N.S.fase === 'cubierto' && !N.player, by = cub ? 0.42 : 0.58;   /* bajo fuego: se agachan detrás del escudo */
+    ud.l1.position.y = ud.l2.position.y = 0.58; if (ud.b) ud.b.position.y += (by - ud.b.position.y) * k;
     L(ud.l1, 'x', 0.05); L(ud.k1, 'x', 1.55); L(ud.l2, 'x', -1.05); L(ud.k2, 'x', 1.05);
     L(ud.b || ud.ch, 'x', (op ? 0.2 : 0.32) + (fire && op ? 0.03 : 0));
     if (ud.ch) ud.ch.rotation.x = Math.sin(N.t * 1.8) * 0.012 + (fire && op ? (rnd() - 0.5) * 0.02 : 0);
-    if (ud.hd) { L(ud.hd, 'y', op ? 0 : -0.5 + Math.sin(N.t * 0.6) * 0.4); L(ud.hd, 'x', op ? 0.1 : 0.25); }
+    if (ud.hd) { L(ud.hd, 'y', op ? 0 : -0.5 + Math.sin(N.t * 0.6) * 0.4); L(ud.hd, 'x', cub ? 0.65 : op ? 0.1 : 0.25); }
     if (N.player || !op) { L(ud.aR, 'x', -0.4); L(ud.eR, 'x', -0.6); if (N.player) { L(ud.aL, 'x', -0.3); L(ud.eL, 'x', -0.5); } }
   }
   function pickGround(N) {
     var a = A(), best = null, bd = 330, U = a.U, north = Math.abs(N.ry - PI) < 0.5 || Math.abs(N.ry + PI) < 0.5;
     for (var i = 0; i < U.length; i++) {
       var u = U[i]; if (u.dead || u.fac !== 'zh') continue; var q = u.g.position;
-      if (north ? q.z > -265 : q.x < 385) continue;                        /* sólo lo que está delante del parapeto */
+      if (N.field ? q.z > N.z + 4 : north ? q.z > -265 : q.x < 385) continue;                        /* sólo lo que está delante del parapeto */
       var d = hyp(q.x - N.x, q.z - N.z); if (d > bd || d < 6) continue;
       var ang = Math.atan2(q.x - N.x, q.z - N.z); if (Math.abs(wrap(ang - N.ry)) > N.arc) continue;
       best = u; bd = d;
     }
     return best;
   }
+  /* sonido real del repo (samp34: muestras del usuario) con respaldo sintetizado */
+  function sfx(n, vol, rate, x, z, o) { try { if (typeof samp34 === 'function' && samp34(n, vol, rate, x, z, o)) return true; } catch (e) { } return false; }
+  function boom(x, z, k) { try { if (typeof snd12boom === 'function') { snd12boom(x, z, k); return; } } catch (e) { } try { snd(50, 0.6, 'sawtooth', 0.12 * k); } catch (e) { } }
+  /* amenaza sobre la dotación: enemigos cerca del frente y heridas propias (factor humano) */
+  function threat(N) {
+    var a = A(), U = a.U, best = 1e9;
+    for (var i = 0; i < U.length; i++) { var u = U[i]; if (u.dead || u.fac !== 'zh') continue; var q = u.g.position, d = hyp(q.x - N.x, q.z - N.z); if (d < best) best = d; }
+    var k = best < 45 ? 0.16 : best < 90 ? 0.07 : best < 150 ? 0.025 : 0;
+    var hp = (N.op.dead ? 0 : N.op.hp) + (N.ld.dead ? 0 : N.ld.hp); if (N.hp0 && hp < N.hp0 - 1) k += 0.45; N.hp0 = hp;
+    return k;
+  }
   function mgTick(N, dt) {
-    var a = A(), o = N.o, st = o.mg50; N.t += dt;
+    var a = A(), o = N.o, st = o.mg50, S = N.S; N.t += dt;
     N.player = typeof curMG !== 'undefined' && curMG === o && P.mg;
     if (N.player) { N.burst = 0; return; }
     if (N.op.dead) { if (!N.ld.dead) { var t = N.op; N.op = N.ld; N.ld = t; } else return; }   /* muere el apuntador: el cargador toma la MG */
-    N.ts -= dt; if (N.ts <= 0) { N.ts = 0.5 + rnd() * 0.3; if (!N.tg || N.tg.dead || rnd() < 0.25) N.tg = pickGround(N); }
+    var srv = (N.op.dead ? 0 : 1) + (N.ld.dead ? 0 : 1);
+    N.ts -= dt; var nuevo = false; if (N.ts <= 0) { N.ts = 0.5 + rnd() * 0.3; var ot = N.tg; if (!N.tg || N.tg.dead || rnd() < 0.2) N.tg = pickGround(N); nuevo = N.tg && N.tg !== ot; }
     var tg = N.tg && !N.tg.dead ? N.tg : null;
     var want = tg ? Math.atan2(tg.g.position.x - N.x, tg.g.position.z - N.z) : N.ry + Math.sin(N.t * 0.3) * 0.35;
-    N.yaw += clamp(wrap(want - N.yaw), -1.6 * dt, 1.6 * dt); o.g.rotation.y = N.yaw;
-    var pit = 0; if (tg) { var q = tg.g.position; pit = Math.atan2((q.y + 1.1) - (N.y + 1.15), hyp(q.x - N.x, q.z - N.z)); }
-    N.pit += (pit - N.pit) * Math.min(1, dt * 5); o.bar.rotation.x = -clamp(N.pit, -0.6, 0.5);
-    if (N.rl > 0) { N.rl -= dt; if (N.rl <= 0) { o.belt = 250; if (st) st.adv = 0; } return; }
-    N.cd -= dt;
-    if (N.burst <= 0) { if (tg && N.cd <= 0 && Math.abs(wrap(want - N.yaw)) < 0.06) { N.burst = 8 + (rnd() * 12 | 0); N.sht = 0; } return; }
-    N.sht -= dt; if (N.sht > 0) return; N.sht = 0.12;
-    N.burst--; if (N.burst <= 0) N.cd = 0.8 + rnd() * 1.8;
-    if (o.belt !== undefined) { o.belt--; if (o.belt <= 0) { N.rl = 6; N.burst = 0; return; } }
-    o.heat = Math.min(1, (o.heat || 0) + 0.012);
-    if (st) { st.k = 1; st.adv = (st.adv || 0) + 1; if (st.fl) { st.fl.visible = true; st.flashT = 0.04; } }
-    if (!tg) return;
-    o.bar.updateWorldMatrix(true, false); o.bar.localToWorld(v0.set(0, 0.09, 1.05));
-    var q2 = tg.g.position, d = hyp(q2.x - N.x, q2.z - N.z), sp = 0.6 + d * 0.012;
-    var hx = q2.x + (rnd() - 0.5) * sp * 2, hy = q2.y + 0.4 + rnd() * 1.3, hz = q2.z + (rnd() - 0.5) * sp * 2;
-    if (N.burst % 2 === 0) a.tracer(v0.x, v0.y, v0.z, hx, hy, hz, 'arg');
-    var ph = d < 90 ? 0.11 : d < 180 ? 0.065 : 0.035; if (rnd() < ph) a.hurt(tg, 30, 'arg');
-    if (near(N.x, 0, N.z, 120)) { try { if (N.burst % 3 === 0) burst(v0.x, v0.y, v0.z, 0xffd080, 2, 0.1, 3); if (near(N.x, 0, N.z, 70) && N.burst % 2 === 0) snd(140, 0.05, 'square', 0.025); } catch (e) { } }
-    else if (near(N.x, 0, N.z, 260) && N.burst % 4 === 0) try { snd(110, 0.04, 'square', 0.008); } catch (e) { }
+    var turn = (S && S.fase === 'cubierto') ? 0 : 1.6 * (srv > 1 ? 1 : 0.7);
+    N.yaw += clamp(wrap(want - N.yaw), -turn * dt, turn * dt);
+    var pit = 0, d = 100; if (tg) { var q = tg.g.position; d = hyp(q.x - N.x, q.z - N.z); pit = Math.atan2((q.y + 1.1) - (N.y + 1.15), d); }
+    N.pit += (pit - N.pit) * Math.min(1, dt * 5);
+    var rec = S ? S.rec : { y: 0, p: 0 };
+    o.g.rotation.y = N.yaw + rec.y; o.bar.rotation.x = -clamp(N.pit + rec.p, -0.6, 0.5);
+    var n;
+    if (S) {
+      N.thT -= dt; var am = 0; if (N.thT <= 0) { N.thT = 0.5; am = threat(N); }
+      n = MG08D.paso(S, dt, { blanco: !!tg, nuevo: nuevo, alineado: Math.abs(wrap(want - N.yaw)) < 0.05, dist: d, servidores: srv, amenaza: am });
+      o.belt = S.cinta; o.heat = S.calor; N.burst = S.fase === 'fuego' ? 1 : 0; N.rl = S.fase === 'cinta' ? 1 : 0;
+      /* vapor de la camisa de agua cuando hierve */
+      if (S.vapor && rnd() < dt * 3 && near(N.x, 0, N.z, 160)) try { o.bar.updateWorldMatrix(true, false); o.bar.localToWorld(v0.set(0, 0.12, 0.55)); smoke(v0.x, v0.y, v0.z, 1, 0.35, 0xe8eef0, 0.35, 1.2); } catch (e) { }
+      if (S.fase === 'cinta' && !N.cintaSnd) { N.cintaSnd = 1; if (near(N.x, 0, N.z, 60)) sfx('flak_reload', 0.5, 1.3, N.x, N.z, { reach: 10 }); } else if (S.fase !== 'cinta') N.cintaSnd = 0;
+      if (S.fase === 'interrupción' && !N.jamMsg) { N.jamMsg = 1; if (near(N.x, 0, N.z, 40)) try { a.sub('Ametrallador: «¡Interrupción! ¡Tirá de la palanca!»', 2); } catch (e) { } } else if (S.fase !== 'interrupción') N.jamMsg = 0;
+    } else {
+      /* respaldo sin recurso: ráfagas simples */
+      n = 0; if (N.rl > 0) { N.rl -= dt; if (N.rl <= 0) o.belt = 250; }
+      else { N.cd -= dt; if (N.burst <= 0) { if (tg && N.cd <= 0) { N.burst = 8 + (rnd() * 12 | 0); N.sht = 0; } } else { N.sht -= dt; if (N.sht <= 0) { N.sht = 0.133; N.burst--; n = 1; if (N.burst <= 0) N.cd = 1 + rnd() * 2; if (--o.belt <= 0) { N.rl = 9; N.burst = 0; } } } }
+    }
+    for (var k = 0; k < n; k++) {
+      N.shot++;
+      if (st) { st.k = 1; st.adv = (st.adv || 0) + 1; if (st.fl) { st.fl.visible = true; st.flashT = 0.04; } }
+      if (!tg) continue;
+      o.bar.updateWorldMatrix(true, false); o.bar.localToWorld(v0.set(0, 0.09, 1.05));
+      var q2 = tg.g.position, e = S ? MG08D.error(S, d) : { h: (rnd() - 0.5) * (0.6 + d * 0.012) * 2, v: 0 };
+      var fx = (q2.x - N.x) / (d || 1), fz = (q2.z - N.z) / (d || 1);
+      var hx = q2.x - fz * e.h + fx * (rnd() - 0.5) * 3, hy = q2.y + 0.9 + e.v, hz = q2.z + fx * e.h + fz * (rnd() - 0.5) * 3;
+      if (N.shot % 2 === 0) a.tracer(v0.x, v0.y, v0.z, hx, hy, hz, 'arg');
+      var ph = S ? MG08D.impacto(S, d, { mueve: tg.mv > 0.4, expuesto: tg.st === 'hold' ? 0.5 : 0.7 }) : (d < 90 ? 0.08 : d < 180 ? 0.04 : 0.02);
+      if (rnd() < ph) a.hurt(tg, 30, 'arg');
+      else if (N.shot % 5 === 0 && near(hx, 0, hz, 140)) try { burst(hx, a.groundY(hx, hz) + 0.1, hz, 0xd8d4c8, 2, 0.25, 2); } catch (e2) { }   /* pique en la nieve */
+      if (near(N.x, 0, N.z, 120) && N.shot % 3 === 0) try { burst(v0.x, v0.y, v0.z, 0xffd080, 2, 0.1, 3); } catch (e3) { }
+      /* MG 08 real: muestra «ametralladora» del repo, más grave (rate 0,82) y posicional; un tiro de cada dos para no saturar voces */
+      if (N.shot % 2 === 0 && near(N.x, 0, N.z, 320)) { if (!sfx('ametralladora', 0.55, 0.82, N.x, N.z, { reach: 26, max: 320 }) && near(N.x, 0, N.z, 70)) try { snd(140, 0.05, 'square', 0.025); } catch (e4) { } }
+    }
   }
 
   /* ------------------------------------------------ Flak doble de 2 cm de la torpedera Wolf */
@@ -204,7 +237,7 @@
       else if (tg.pl) planeDmg(tg.pl, 18, 'aa');
     }
     if (near(F.x, 0, F.z, 500)) {
-      try { if (F.mzI % 2 === 0) burst(v0.x, v0.y, v0.z, 0xffc070, 3, 0.15, 4); if (F.mzI % 3 === 0) burst(ex, ey, ez, 0x2a2a2a, 3, 0.6, 1.5); if (near(F.x, 0, F.z, 140)) snd(95, 0.07, 'square', 0.035); } catch (e) { }
+      try { if (F.mzI % 2 === 0) burst(v0.x, v0.y, v0.z, 0xffc070, 3, 0.15, 4); if (F.mzI % 3 === 0) burst(ex, ey, ez, 0x2a2a2a, 3, 0.6, 1.5); if (near(F.x, 0, F.z, 420) && !sfx('Flak_single', 0.5, 1.15 + rnd() * 0.1, F.x, F.z, { reach: 30, max: 420 }) && near(F.x, 0, F.z, 140)) snd(95, 0.07, 'square', 0.035); } catch (e) { }
     }
   }
 
@@ -249,7 +282,7 @@
       pl.smk -= dt; if (pl.smk <= 0) { pl.smk = 0.08; try { smoke(p.x, p.y, p.z, 1, 2.5, 0x2a2a2a, 0.8, 1.6); if (rnd() < 0.4) burst(p.x, p.y, p.z, 0xff7a20, 2, 0.3, 2); } catch (e) { } }
       var gy = p.x > 430 ? 0 : a.groundY(p.x, p.z);
       if (p.y < gy + 1) {
-        try { burst(p.x, gy + 1, p.z, 0xff8a20, 30, 1.2, 12); burst(p.x, gy + 1, p.z, p.x > 430 ? 0xd0dce4 : 0x333333, 20, 1.6, 8); snd(50, 0.7, 'sawtooth', 0.2); if (near(p.x, 0, p.z, 160)) shake = Math.max(shake, 0.6); } catch (e) { }
+        try { burst(p.x, gy + 1, p.z, 0xff8a20, 30, 1.2, 12); burst(p.x, gy + 1, p.z, p.x > 430 ? 0xd0dce4 : 0x333333, 20, 1.6, 8); boom(p.x, p.z, 1.2); if (near(p.x, 0, p.z, 160)) shake = Math.max(shake, 0.6); } catch (e) { }
         if (p.x < 430) a.aoe(p.x, p.z, 8, 120, 'arg', 'zh');
         pl.dead = true;
       }
@@ -269,13 +302,13 @@
           if (rnd() < 0.5) try { burst(tx, ty, tz, 0xbfb6a0, 2, 0.3, 3); } catch (e) { }
           var U = a.U; for (var i = 0; i < U.length; i++) { var w = U[i]; if (w.dead || w.fac !== 'arg') continue; var q = w.g.position; if (Math.abs(q.x - tx) < 2.5 && Math.abs(q.z - tz) < 2.5 && rnd() < 0.16) a.hurt(w, 28, 'zh'); }
           var pq = pp(); if (Math.abs(pq.x - tx) < 2.2 && Math.abs(pq.z - tz) < 2.2 && rnd() < 0.3) a.hitP(9);
-          if (near(p.x, 0, p.z, 200) && rnd() < 0.5) try { snd(160, 0.04, 'square', 0.03); } catch (e) { }
+          if (near(p.x, 0, p.z, 260) && rnd() < 0.5) try { if (!sfx('mg15', 0.6, 1.05, p.x, p.z, { reach: 30, max: 300 })) snd(160, 0.04, 'square', 0.03); } catch (e) { }
         }
         if (pl.bombs > 0 && dRem < dTot * (pl.bombs === 2 ? 0.7 : 0.35)) {
           pl.bombs--; var bx = p.x + Math.sin(pl.hd) * 18, bz = p.z + Math.cos(pl.hd) * 18;
           a.later(900, function () {
             var gy2 = a.groundY(bx, bz), y = Math.abs(bz + 260) < 3.5 || Math.abs(bx - 380) < 3.5 ? WY : gy2;
-            try { burst(bx, y + 1, bz, 0xff8a20, 22, 1, 10); burst(bx, y + 1, bz, 0x555555, 14, 1.4, 6); snd(55, 0.5, 'sawtooth', 0.16); if (near(bx, 0, bz, 40)) shake = Math.max(shake, 0.8); } catch (e) { }
+            try { burst(bx, y + 1, bz, 0xff8a20, 22, 1, 10); burst(bx, y + 1, bz, 0x555555, 14, 1.4, 6); boom(bx, bz, 1); if (near(bx, 0, bz, 40)) shake = Math.max(shake, 0.8); } catch (e) { }
             a.aoe(bx, bz, 6.5, 110, 'arg', 'zh'); var q = pp(); if (hyp(q.x - bx, q.z - bz) < 6) a.hitP(35);
           });
         }
@@ -343,18 +376,19 @@
   function artTick(dt) {
     var a = A(); AS.artT = (AS.artT || 5) - dt;
     if (AS.artT <= 0) {
-      AS.artT = 3.5 + rnd() * 4; var x = -260 + rnd() * 520, z = -330 - rnd() * 230, gy = a.groundY(x, z);
-      try { burst(x, gy + 1, z, 0xff9a30, 14, 0.9, 9); burst(x, gy + 1, z, 0x5a5650, 12, 1.5, 5); if (near(x, 0, z, 260)) snd(48, 0.4, 'sawtooth', 0.05); } catch (e) { }
-      a.aoe(x, z, 8, 120, 'zh', 'arg');
+      AS.artT = 7 + rnd() * 6; var x = -260 + rnd() * 520, z = -360 - rnd() * 200, gy = a.groundY(x, z);   /* fuego de hostigamiento: la batería no barre sola la estepa */
+      if (rnd() < 0.5) sfx('Flak88Fire1', 0.3, 0.62, 150, -236, { reach: 40, max: 700 });   /* disparo lejano de la batería de Santa Bárbara */
+      try { burst(x, gy + 1, z, 0xff9a30, 14, 0.9, 9); burst(x, gy + 1, z, 0x5a5650, 12, 1.5, 5); boom(x, z, 0.7); } catch (e) { }
+      a.aoe(x, z, 7, 75, 'zh', 'arg');
     }
     AS.shT = (AS.shT || 30) - dt;
     if (AS.shT <= 0) {
       AS.shT = 22 + rnd() * 18; var p = pp(), sx = clamp(p.x + (rnd() - 0.5) * 120, -280, 340), sz = -250 + rnd() * 60;
       if (hyp(sx - p.x, sz - p.z) < 14) sx += 22;
-      try { snd(900, 0.9, 'sine', 0.02); } catch (e) { }
+      try { if (typeof tn18 === 'function' && near(sx, 0, sz, 160)) { tn18('sine', 1900, 520, 1.05, 0.05); } else snd(900, 0.9, 'sine', 0.02); } catch (e) { }
       a.later(1100, function () {
-        var gy = a.groundY(sx, sz); try { burst(sx, gy + 1, sz, 0xff8a20, 22, 1.1, 11); burst(sx, gy + 1, sz, 0x4a4844, 16, 1.6, 6); snd(45, 0.6, 'sawtooth', 0.12); if (near(sx, 0, sz, 50)) shake = Math.max(shake, 0.7); } catch (e) { }
-        a.aoe(sx, sz, 6, 90, 'arg', 'zh'); var q = pp(); if (hyp(q.x - sx, q.z - sz) < 6 && q.y < 3) a.hitP(25);
+        var gy = a.groundY(sx, sz); try { burst(sx, gy + 1, sz, 0xff8a20, 22, 1.1, 11); burst(sx, gy + 1, sz, 0x4a4844, 16, 1.6, 6); boom(sx, sz, 1); if (near(sx, 0, sz, 50)) shake = Math.max(shake, 0.7); } catch (e) { }
+        a.aoe(sx, sz, 6, 90, 'arg', 'zh'); AS.mgs.forEach(function (N) { if (N.S && hyp(N.x - sx, N.z - sz) < 35) MG08D.susto(N.S, 0.55); }); var q = pp(); if (hyp(q.x - sx, q.z - sz) < 6 && q.y < 3) a.hitP(25);
       });
     }
   }
@@ -366,10 +400,58 @@
     for (i = 0; i < AS.aa.length; i++) if (hyp(AS.aa[i].x - x, AS.aa[i].z - z) < 4) return false;
     return true;
   }
+  /* poses de los soldados del nivel 18 (npcAnim11: 'crouch', 'aim', 'point') aplicadas a la tropa del adarve:
+     se cubre agachado detrás del parapeto 0,8–1,6 s, sube a la banqueta y se asoma a tirar 2–3,5 s (ciclo de MURALLA_IA);
+     el teniente alterna señalar al enemigo y arengar con tirar con la pistola */
+  var TEN = ['Ibarra', 'Quiroga', 'Saavedra', 'Ocampo', 'Arenales', 'Pringles', 'Necochea', 'Lamadrid', 'Olavarría'];
+  function bl(o, ax, v, k) { if (o) o.rotation[ax] += (v - o.rotation[ax]) * k; }
+  function wallPose(u, dt) {
+    var g = u.g, ud = g.userData, W = u.wl, p = g.position; if (!ud || !ud.l1) return;
+    g.rotation.y += wrap(u.yawT - g.rotation.y) * Math.min(1, dt * 6);
+    W.t -= dt; W.k += dt;
+    if (W.t <= 0) {
+      if (W.ph === 'duck') { W.ph = u.rol === 'oficial' && rnd() < 0.45 ? 'point' : 'peek'; W.t = W.ph === 'point' ? 2.4 + rnd() : 2 + rnd() * 1.5; if (W.ph === 'point' && near(p.x, 0, p.z, 30)) try { A().sub(u.name + ': «' + VOCES[(rnd() * VOCES.length) | 0] + '»', 2.2); } catch (e) { } }
+      else { W.ph = 'duck'; W.t = 0.8 + rnd() * 0.8 + (W.hadT ? 0 : 2 + rnd() * 3); }
+    }
+    var up = W.ph !== 'duck'; if (up && u.tgt) W.hadT = 1; else if (!up) W.hadT = 0;
+    u.noFire = W.ph !== 'peek';                     /* sólo tira asomado */
+    var k = Math.min(1, dt * 7), ty = W.y0 + (up ? W.dy : 0), off = up ? 0 : W.off;
+    p.y += (ty - p.y) * k; u.fixY = p.y;
+    p.x += (W.bx + W.ix * off - p.x) * k; p.z += (W.bz + W.iz * off - p.z) * k;
+    var L1 = 0, L2 = 0, K1 = 0, K2 = 0, AR = -0.15, AL = -0.15, ER = -0.2, EL = -0.2, ARY = 0, ALY = 0, BY = 0.8, BX = 0, HX = 0, HY = 0;
+    if (W.ph === 'duck') { L1 = -1.2; L2 = -0.35; K1 = 1.5; K2 = 1.7; BY = 0.45; AR = -0.7; AL = -0.85; ER = -1.0; EL = -1.1; HX = 0.3; }      /* 'crouch' */
+    else if (W.ph === 'point') { AR = -1.5; ARY = -0.2; ER = -0.05; AL = 0.25; EL = -0.6; HY = Math.sin(W.k * 2.2) * 0.25; }               /* 'point' del teniente */
+    else if (u.tgt || u.aim > 0) { AR = -1.42; ER = -0.15; AL = -1.35; ALY = -0.55; EL = -0.2; HY = -0.08; if (u.flash > 0) { BX = -0.06; u.flash -= dt; } }   /* 'aim' */
+    else { AR = -0.3; AL = -0.6; ER = -0.9; EL = -1.0; HY = Math.sin(W.k * 0.5) * 0.5; }                                                  /* vigía: escudriña la estepa */
+    bl(ud.l1, 'x', L1, k); bl(ud.l2, 'x', L2, k); bl(ud.k1, 'x', K1, k); bl(ud.k2, 'x', K2, k); bl(ud.aR, 'x', AR, k); bl(ud.aL, 'x', AL, k); bl(ud.aR, 'y', ARY, k); bl(ud.aL, 'y', ALY, k);
+    bl(ud.eR, 'x', ER, k); bl(ud.eL, 'x', EL, k); if (ud.b) { ud.b.position.y += (BY - ud.b.position.y) * k; bl(ud.b, 'x', BX, k); } bl(ud.hd, 'x', HX, k); bl(ud.hd, 'y', HY, k);
+  }
+  function wallMan(rol, x, z, yaw, ix, iz, o) {
+    o = o || {}; var y0 = o.y0 === undefined ? WY : o.y0, dy = o.dy === undefined ? 0.4 : o.dy;
+    var a = A(), u = a.addUnit('arg', rol, x, z, { hold: [x, z], yaw: yaw, flag: o.flag || 'def', y: y0 + dy }); if (!u) return null;
+    u.wl = { ph: 'duck', t: rnd() * 2, k: rnd() * 9, bx: x, bz: z, ix: ix, iz: iz, y0: y0, dy: dy, off: o.off === undefined ? 0.75 : o.off }; u.poseFn = wallPose; u.noRef = true;
+    if (rol === 'oficial') u.name = 'Teniente ' + TEN[(rnd() * TEN.length) | 0]; else if (rol === 'cabo') u.name = 'Cabo ' + TEN[(rnd() * TEN.length) | 0];
+    return u;
+  }
   function wallTroops() {
-    var a = A(), sp = [40, 28, 22][det()], n = 0, x, z, i = 0;
-    for (x = -320; x <= 345; x += sp) { var xx = x + (rnd() - 0.5) * 4; if (Math.abs(xx) < 12 || !freeSpot(xx, -261.6)) continue; a.addUnit('arg', ROLES[i++ % ROLES.length], xx, -261.6, { hold: [xx, -261.6], yaw: PI, flag: 'def', y: WY }); n++; }
-    for (z = -240; z <= 235; z += sp) { var zz = z + (rnd() - 0.5) * 4; if (!freeSpot(381.4, zz)) continue; a.addUnit('arg', ROLES[i++ % ROLES.length], 381.4, zz, { hold: [381.4, zz], yaw: PI / 2, flag: 'def', y: WY }); n++; }
+    var sp = [40, 28, 22][det()], n = 0, x, z, i = 0;
+    /* banqueta norte: z -262 (pie del parapeto); se cubre hacia el patio (+z). Costera: x 382, se cubre hacia -x */
+    for (x = -320; x <= 345; x += sp) { var xx = x + (rnd() - 0.5) * 4; if (Math.abs(xx) < 12 || !freeSpot(xx, -262)) continue; if (wallMan(ROLES[i++ % ROLES.length], xx, -262.0, PI, 0, 1)) n++; }
+    for (z = -240; z <= 235; z += sp) { var zz = z + (rnd() - 0.5) * 4; if (Math.abs(zz + 80) < 11 || !freeSpot(382, zz)) continue; if (wallMan(ROLES[i++ % ROLES.length], 382.0, zz, PI / 2, -1, 0)) n++; }
+    return n;
+  }
+  /* defensas de la estepa: trinchera principal (z -330) y posiciones avanzadas (casamatas con trinchera y nido de sacos).
+     Los fusileros tiran desde el escalón de la trinchera; en las casamatas pares hay una MG 08 con su dotación */
+  function steppeTroops() {
+    var a = A(), d = det(), n = 0, i, x; var R2 = ['fusilero', 'fusilero', 'cabo', 'fusilero', 'explorador', 'fusilero', 'fusilero', 'oficial'];
+    var st = d === 0 ? 50 : 26;
+    for (x = -100; x <= 100; x += st) { var gx = x + (rnd() - 0.5) * 3; if (wallMan(R2[n % R2.length], gx, -329.6, PI, 0, 0, { y0: a.groundY(gx, -329.6) + 0.34, dy: 0, off: 0, flag: 'est' })) n++; }
+    var pa = a.PT('posiciones_avanzadas') || [-120, -420], outs = [[pa[0], pa[1]], [60, -440], [-210, -405], [190, -425], [-30, -480], [330, -400]];
+    for (i = 0; i < outs.length; i++) {
+      var p = outs[i], per = d === 0 ? 1 : 3;
+      for (var k = 0; k < per; k++) { var tx = p[0] - 16 + k * 11 + (rnd() - 0.5) * 2, tz = p[1] + 10.45; if (wallMan(R2[(n + k) % R2.length], tx, tz, PI, 0, 0, { y0: a.groundY(tx, tz) + 0.34, dy: 0, off: 0, flag: 'est' })) n++; }
+      if (i % 2 === 0 && (d > 0 || i === 0)) { var gy = a.groundY(p[0] + 12, p[1] + 4); var N = nest(p[0] + 12, p[1] + 3.2, PI, gy, 1.3); if (N) { N.op.flag = N.ld.flag = 'est'; N.field = true; } }
+    }
     return n;
   }
 
@@ -387,7 +469,7 @@
     aaGun(-160, -259.8, PI); aaGun(175, -259.8, PI); aaGun(379.8, -160, PI / 2); if (d > 0) { aaGun(379.8, 40, PI / 2); aaGun(379.8, 150, PI / 2); }
     var nf = d === 0 ? 3 : FIRES.length; for (i = 0; i < nf; i++) fire(FIRES[i][0], FIRES[i][1], FIRES[i][2], 0.8 + rnd() * 0.6);
     aidPost(336, -224); runners();
-    AS.troops = wallTroops();
+    AS.troops = wallTroops(); try { AS.estepa = steppeTroops(); } catch (e) { console.warn('[AS] estepa', e); }
   };
   /* oleadas: el asedio aéreo crece con la batalla (lo llama la misión) */
   AS.wave = function (i) { AS.waveI = i; if (i >= 1) AS.planeT = Math.min(AS.planeT, 20); };
@@ -411,4 +493,64 @@
     AS.mgs = []; AS.aa = []; AS.planes = []; AS.fx = []; AS.misc = []; AS.amb = []; AS.tower = null; AS.flags = null;
   };
   AS.usingTower = function () { return !!(AS.tower && typeof curMG !== 'undefined' && curMG === AS.tower && P.mg); };
+
+  /* =====================================================================
+     CABALLADA · caballos ensillados junto al punto de partida (mkHorse9 del motor) para recorrer el mapa.
+     USAR al lado de un caballo: montar · USAR montado: desmontar. Al galope ~2,4× la marcha; no suben escaleras.
+     Dura toda la misión (no depende de la fase I) y se rearma si se reinicia el nivel.
+     ===================================================================== */
+  var CAB = SM.CAB = { built: false, list: [], riding: null, g: null, last: null, kmul: 2.4 };
+  var HP = [[345.5, -241.6], [349.2, -241.6], [352.9, -241.6], [356.6, -241.6]];
+  CAB.build = function () {
+    var mk = fn('mkHorse9'); if (!mk || CAB.built) return; CAB.built = true; CAB.list = [];
+    var g = CAB.g = new T3.Group(); g.name = 'sm_caballada'; scene.add(g);
+    /* palenque: postes y travesaño, bebedero */
+    box(g, 13.4, 0.12, 0.12, 0x4a3420, 351, 1.15, -243.4); for (var k = 0; k < 5; k++) box(g, 0.14, 1.25, 0.14, 0x3a2a18, 344.6 + k * 3.2, 0.62, -243.4);
+    box(g, 3.2, 0.55, 0.7, 0x5a4026, 351, 0.28, -245.0); box(g, 3.0, 0.05, 0.55, 0x6a8a9a, 351, 0.54, -245.0);
+    var COATS = [0x5a3a22, 0x3a2618, 0x6a5a4a, 0x2a2220];
+    HP.forEach(function (p, i) {
+      var H = mk(COATS[i % 4], 0x3a4450); H.g.position.set(p[0], 0, p[1]); H.g.rotation.y = PI; g.add(H.g);
+      CAB.list.push({ H: H, t: rnd() * 9, v: 0, int: null, i: i });
+    });
+  };
+  CAB.reset = function () { if (CAB.riding) CAB.dismount(true); if (CAB.g && CAB.g.parent) CAB.g.parent.remove(CAB.g); CAB.g = null; CAB.built = false; CAB.list = []; };
+  CAB.mount = function (h) {
+    if (CAB.riding || !h) return; try { if (P.mg) return; } catch (e) { }
+    var p = pp(), q = h.H.g.position; p.x = q.x; p.z = q.z; CAB.riding = h; CAB.last = { x: p.x, z: p.z };
+    try { A().sub('A caballo: movete como siempre; al galope recorrés el fuerte. USAR para desmontar.', 3.2); } catch (e) { }
+    try { if (typeof tn18 === 'function') { tn18('sawtooth', 420, 260, 0.35, 0.04); tn18('sawtooth', 380, 220, 0.3, 0.03, 0.18); } } catch (e) { }
+  };
+  CAB.dismount = function (quiet) {
+    var h = CAB.riding; if (!h) return; CAB.riding = null; var p = pp(), yw = 0; try { yw = yaw; } catch (e) { }
+    /* bajarse a la izquierda del caballo */
+    p.x += Math.cos(yw) * -1.1; p.z += -Math.sin(yw) * -1.1; try { resolve(p, 0.42, p.y); } catch (e) { }
+    h.v = 0; if (!quiet) try { A().sub('Desmontaste. El caballo queda acá.', 1.6); } catch (e) { }
+  };
+  CAB.tick = function (dt) {
+    var a = A(); if (!a) return; if (!CAB.built) CAB.build(); if (!CAB.built) return;
+    var S_ = SM.M && SM.M._S ? SM.M._S() : null, i;
+    for (i = 0; i < CAB.list.length; i++) {
+      var h = CAB.list[i], H = h.H, q = H.g.position;
+      if (S_ && S_.ints && (!h.int || S_.ints.indexOf(h.int) < 0)) (function (hh) { hh.int = a.addInt({ x: q.x, z: q.z, r: 2.6, label: 'Montar a caballo', mark: false, once: false, ok: function () { return !CAB.riding; }, fn: function () { CAB.mount(hh); } }); })(h);
+      if (h.int) { h.int.x = q.x; h.int.z = q.z; }
+      if (h !== CAB.riding) { h.t += dt; h.v *= 0.9; H.legs.forEach(function (l) { l[0].rotation.x *= 0.85; l[1].rotation.x *= 0.85; }); if (H.neck) H.neck.rotation.x = -0.55 + Math.sin(h.t * 0.7 + h.i) * 0.08 + (Math.sin(h.t * 0.13 + h.i * 2) > 0.6 ? 0.5 : 0); H.g.position.y = 0; }
+    }
+    var r = CAB.riding; if (!r) return;
+    var p = pp(), gy = 0; try { gy = a.groundY(p.x, p.z) || 0; } catch (e) { }
+    if (p.y > gy + 1.2 || (typeof P !== 'undefined' && P.mg)) { CAB.dismount(); return; }   /* escaleras, adarves o MG: a pie */
+    /* la marcha del motor ya movió al jugador: el caballo la multiplica */
+    var dx = p.x - CAB.last.x, dz = p.z - CAB.last.z, d = Math.hypot(dx, dz);
+    if (d > 0.0001 && d < 2) { p.x += dx * (CAB.kmul - 1); p.z += dz * (CAB.kmul - 1); try { resolve(p, 0.7, p.y); } catch (e) { } }
+    var sp = Math.hypot(p.x - CAB.last.x, p.z - CAB.last.z) / Math.max(dt, 1e-3); CAB.last.x = p.x; CAB.last.z = p.z;
+    r.v += (sp - r.v) * Math.min(1, dt * 5);
+    var yw = 0; try { yw = yaw; } catch (e) { }
+    var H2 = r.H; H2.g.position.set(p.x - Math.sin(yw) * 0.15, gy, p.z - Math.cos(yw) * 0.15); H2.g.rotation.y = yw + PI;
+    r.t += dt * (1.2 + r.v * 0.55); var ph = r.t * 2.4, gal = Math.min(1, r.v / 12), trot = r.v > 0.6 ? 1 : 0;
+    H2.legs.forEach(function (l, k) { var o = [0, 0.5, 1.6, 2.1][k]; l[0].rotation.x = trot * Math.sin(ph + o) * (0.35 + gal * 0.4); l[1].rotation.x = trot * Math.max(0, Math.sin(ph + o + 1.2)) * (0.6 + gal * 0.4); });
+    if (H2.body) H2.body.position.y = 1.5 + trot * Math.abs(Math.sin(ph)) * 0.08 * (0.5 + gal);
+    if (H2.neck) H2.neck.rotation.x = -0.55 - gal * 0.25 + Math.sin(ph * 2) * 0.05 * trot;
+    /* cascos: golpe sordo al galope */
+    r.hoof = (r.hoof || 0) - dt; if (trot && r.hoof <= 0) { r.hoof = 0.9 / (1.2 + r.v * 0.55); try { if (typeof nz18 === 'function') nz18(0.01, 0.06, 'lowpass', 300, 120, 0.05 + gal * 0.05); } catch (e) { } }
+  };
+  CAB.useE = function () { if (CAB.riding) { CAB.dismount(); return true; } return false; };
 })();

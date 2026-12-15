@@ -311,6 +311,7 @@
   function hurtU(u, d, by, head) {
     if (u.dead) return;
     if (u.fac === 'arg' && u.fixY && by !== 'jugador' && SM.ZAR && SM.ZAR.on) d *= 0.45;   /* Zarmentis: el parapeto cubre al defensor del adarve */
+    if (u.wl && by !== 'jugador' && by !== 'explosion') d *= u.wl.ph === 'duck' ? 0.25 : 0.6;   /* adarve de Sarmiento: el parapeto cubre al que está agachado */
     u.hp -= d; u.hitT = 0.12; u.lastBy = by;
     if (u.fac === 'zh') { u.alert = 1; if (u.st === 'hold' && by === 'jugador') u.pause = 0; }
     if (u.boss) bossBar(u);
@@ -361,7 +362,7 @@
     var hit = rnd() < acc, mx = p.x + Math.sin(u.yawT) * 0.7, my = p.y + 1.35, mz = p.z + Math.cos(u.yawT) * 0.7;
     var ex = _tp.x + (hit ? 0 : (rnd() - 0.5) * 4), ey = _tp.y + (hit ? 0 : (rnd() - 0.5) * 2), ez = _tp.z + (hit ? 0 : (rnd() - 0.5) * 4);
     tracer(mx, my, mz, ex, ey, ez, u.fac); u.flash = 0.06; u.aim = 0.6;
-    if (sndBudget > 0) { sndBudget--; var dd = hyp(p.x - pp().x, p.z - pp().z); if (dd < 150) { try { snd(150 + rnd() * 30, 0.08, 'sawtooth', 0.045 * (1 - dd / 160)); } catch (e) { } } }
+    if (sndBudget > 0) { sndBudget--; var dd = hyp(p.x - pp().x, p.z - pp().z); if (dd < 220) { var smp = false; try { if (typeof samp34 === 'function') smp = samp34(u.rol === 'mg' ? 'mg15' : u.rol === 'asalto' || u.rol === 'elite' ? 'pistola' : 'rifle', 0.7, 0.96 + rnd() * 0.08, p.x, p.z, { reach: 18, max: 220 }); } catch (e) { } if (!smp && dd < 150) { try { snd(150 + rnd() * 30, 0.08, 'sawtooth', 0.045 * (1 - dd / 160)); } catch (e) { } } } }   /* muestras reales del repo (samp34) */
     if (hit) { if (t === 'p') hitP(u.dmg * (u.boss ? 1 : 1)); else if (t === 't') { trainHit(u.dmg); } else hurtU(t, u.dmg * (u.fac === 'arg' ? 1.5 : 1.3), u.fac); }
     else if (t === 'p') { var dpl = hyp(ex - pp().x, ez - pp().z); if (dpl < 3) { try { snd(1900, 0.04, 'sine', 0.03); } catch (e) { } } }
   }
@@ -724,7 +725,7 @@
   }
   function enterPhase(i, opt) {
     opt = opt || {}; var f = SM.FASES[i]; S.fi = i; S.fase = f; S.phDone = false; M.phase = f.id; S.W = null; S.DW = null; S.steps = null; S.st = null; S.mount = null; S.lift = null; S.hudW = ''; S.hudD = ''; S.hold = null; S.eLatch = false; S.sec_ = {};
-    try { if (SM.AS && SM.AS.on) { dismountMG(); var asU = U.filter(function (u) { return u.flag === 'mgc' || u.flag === 'aac' || u.flag === 'herido' || u.flag === 'sanitario' || u.flag === 'correo'; }); SM.AS.clear(); asU.forEach(function (u) { scene.remove(u.g); var k = U.indexOf(u); if (k >= 0) U.splice(k, 1); }); } } catch (e) { }
+    try { if (SM.AS && SM.AS.on) { dismountMG(); var asU = U.filter(function (u) { return u.flag === 'mgc' || u.flag === 'aac' || u.flag === 'herido' || u.flag === 'sanitario' || u.flag === 'correo' || u.flag === 'est'; }); SM.AS.clear(); asU.forEach(function (u) { scene.remove(u.g); var k = U.indexOf(u); if (k >= 0) U.splice(k, 1); }); } } catch (e) { }
     S.boats = S.boats || []; S.misc = S.misc || []; S.dragKills = 0; S.atk = 0; S.refuerzos = 0; S.train = null; S.liftDone = 0;
     /* conserva aliados cercanos entre fases (continuidad); el resto se retira */
     if (opt.cont) { for (var k = U.length - 1; k >= 0; k--) { var u = U[k]; if (u.fac === 'zh' || u.dead || hyp(u.g.position.x - pp().x, u.g.position.z - pp().z) > 70 || u.vip) { scene.remove(u.g); U.splice(k, 1); } else { u.st = u.hold ? 'hold' : 'follow'; u.noRef = true; u.fdist = 7 + rnd() * 6; } } CORPSES.length = 0; (S.boats).forEach(function (b) { scene.remove(b.g); }); S.boats.length = 0; (S.ints || []).forEach(function (o) { if (o.mk) scene.remove(o.mk); }); if (SM.DR) SM.DR.clear(); if (SM.CN) SM.CN.reset(); }
@@ -775,22 +776,22 @@
       var est = function (p) { return [clamp(p[0], -200, 200), wz - 38 - rnd() * 16, 8]; };
       var lanchas = function (n, per, tanks, d0) { var b = [], zs = [-200, -120, -40, 40, 120, 190]; for (var k = 0; k < n; k++) { var z = zs[(k * 2 + (d0 | 0)) % zs.length] + (rnd() - 0.5) * 20; b.push({ from: [930, z + (rnd() - 0.5) * 60], to: [446, z], cargo: [{ rol: 'marino', n: per, goal: [404, z] }], tank: k < tanks, delay: (d0 || 0) + k * 9 }); } return b; };
       waveSys({
-        pre: 50, every: 180, cap: DK(34, 42, 45), valveT: 240, rushT: 120, waves: [
+        pre: 50, every: 180, cap: DK(38, 48, 54),   /* más desembarco en la costa (R3) */ valveT: 240, rushT: 120, waves: [
           { titulo: 'Infiltración en la niebla', on: function () { if (SM.AS) SM.AS.wave(0); }, radio: 'Botes de Zheng-Hua frente a Zarmentis y columnas por la estepa. ¡Zapadores en la alambrada! ¡Cinturón uno, a sus puestos!',
             spawns: [{ rol: 'zapador', n: 6, at: 'estepa', gap: 1.2 }, { rol: 'infanteria', n: 14, at: 'estepa', goalFn: est }, { rol: 'mg', n: 1, at: 'estepa', goalFn: function (p) { return [clamp(p[0], -100, 100), wz - 48, 8]; } }, { rol: 'oficial', n: 1, at: 'estepa', goalFn: function (p) { return [clamp(p[0], -80, 80), wz - 52, 8]; } }, { veh: 'mortar', at: [30, -560], delay: 8 }],
-            boats: lanchas(2, 9, 0, 4), respiro: 14 },
+            boats: lanchas(3, 9, 0, 4), respiro: 14 },
           { titulo: 'Las lanchas en Zarmentis', radio: SM.LINEAS.muralla_ola[0][1], on: function () { if (SM.AS) SM.AS.wave(1); SM.LINEAS.barbara_pide && radio(SM.LINEAS.barbara_pide[0][1], 4.5); sacarAtacantesBarbara(); },
             spawns: [{ rol: 'zapador', n: 4, at: 'estepa', gap: 1.5 }, { rol: 'infanteria', n: 10, at: 'estepa', goalFn: est }, { rol: 'mg', n: 2, at: 'estepa', goalFn: function (p) { return [clamp(p[0], -100, 100), wz - 50, 8]; } },
               { veh: 'at', at: [-70, -570], path: [[-70, -470], [-60, -420]], delay: 6 }, { veh: 'at', at: [120, -570], path: [[120, -470], [110, -425]], delay: 12 }, { veh: 'mortar', at: [-120, -560], delay: 14 }],
-            boats: lanchas(3, 8, 1, 2), respiro: 16 },
+            boats: lanchas(4, 9, 1, 2), respiro: 16 },
           { titulo: 'Cazadragones «Escama Roja» y blindados', radio: 'Cazadragones por el flanco oeste y tanques bajando de las lanchas. ¡Flak, a las lanchas!', on: function () { if (SM.AS) SM.AS.wave(2); if (S.sec_.barb === 'espera' || S.sec_.barb === 'ataca') { perderBarbara(); } dragonesMuralla(1); },
             spawns: [{ rol: 'caz', n: 4, at: 'estepaO', assault: true, goal: [-60, wz - 20, 12] }, { rol: 'zapador', n: 4, at: 'estepa', gap: 1.5 }, { rol: 'infanteria', n: 10, at: 'estepa', goalFn: est }, { rol: 'oficial', n: 1, at: 'estepa', goal: [0, wz - 55, 8] },
               { veh: 'at', at: [470, -150], path: [[455, -150], [450, -120]], ry: -PI / 2, delay: 20 }, { veh: 'mortar', at: [480, 60], ry: -PI / 2, delay: 25 }],
-            boats: lanchas(3, 8, 2, 0), respiro: 18 },
+            boats: lanchas(4, 9, 2, 0), respiro: 18 },
           { titulo: 'El asalto general', on: function () { if (SM.AS) SM.AS.wave(3); dragonesMuralla(2); }, radio: 'Es el asalto general: élites, zapadores contra el portón y tanques en la playa. ¡No dejen pasar a nadie!',
             spawns: [{ rol: 'elite', n: 3, at: 'estepa', goalFn: function (p) { return [clamp(p[0], -140, 140), wz - 36, 8]; } }, { rol: 'zapador', n: 4, at: 'norte', gap: 1.2 }, { rol: 'infanteria', n: 10, at: 'estepa', goalFn: est }, { rol: 'asalto', n: 4, at: 'norte', assault: true, goal: [0, wz + 6, 6], goals: [[0, wz - 8, 4]] },
               { rol: 'mg', n: 2, at: 'estepa', goalFn: function (p) { return [clamp(p[0], -100, 100), wz - 50, 8]; } }, { rol: 'oficial', n: 2, at: 'estepa', goal: [0, wz - 56, 8] }, { veh: 'mortar', at: [-40, -560], delay: 6 }],
-            boats: lanchas(3, 6, 1, 3), tol: 0 }
+            boats: lanchas(5, 8, 1, 3), tol: 0 }
         ], onDone: function () { S.sec_.fin = true; }
       });
       cine('intro', { look: PT('torre_miguel'), onEnd: function () { S.sec_.paso = 1; objetivo('Entrá a la torre San Miguel y subí por las escaleras a la azotea', [mg[0], mg[1] + 6.5]); sub('La puerta de la torre da al patio. Tres tramos de escalera hasta la azotea.', 4.5); } });
@@ -1128,7 +1129,7 @@
     if (!S.dying) {
       S.atk = 0; for (var i = 0; i < U.length; i++) if (!U[i].dead && U[i].tgt === 'p') S.atk++;
       M.unitStep(dt); tracerTick(dt); boatTick(dt); lobTick(dt); intTick(dt);
-      mgState(); if (S.lift) liftTick(dt);
+      mgState(); if (S.lift) liftTick(dt); try { if (SM.CAB) SM.CAB.tick(dt); } catch (e) { if (!S._ec) { S._ec = 1; console.warn('[SM.CAB]', e); } }
       var ph = PH[S.fase.id]; if (ph && ph.tick) { try { ph.tick(dt); } catch (e) { if (!S._e2) { S._e2 = 1; console.warn('[SM.M] fase ' + S.fase.id, e); } } }
       if (SM.DR) call(SM.DR, 'tick', dt); if (SM.CN) call(SM.CN, 'tick', dt);
       if (S.cristal) { S.cristal.rotation.y += dt; S.cristal.scale.setScalar(1 + Math.sin(M.t * 3) * 0.08); }
@@ -1174,7 +1175,7 @@
     S.dying = false; S.finished = false; S.fi = idx;
     enterPhase(idx, { cont: false }); SM.emit('start', { cp: cp });
   };
-  function cleanupUnits() { try { if (SM.ZAR) SM.ZAR.clear(); } catch (e) { } try { if (SM.AS) SM.AS.clear(); } catch (e) { } U.forEach(function (u) { scene.remove(u.g); }); U.length = 0; CORPSES.length = 0; try { if (SM.DR) SM.DR.clear(); if (SM.CN) SM.CN.reset(); } catch (e) { } dismountMG(); endCineSilent(); var bb = $s('bb'); if (bb) bb.style.display = 'none'; var en = $s('smEnd'); if (en) en.remove(); }
+  function cleanupUnits() { try { if (SM.CAB) SM.CAB.reset(); } catch (e) { } try { if (SM.ZAR) SM.ZAR.clear(); } catch (e) { } try { if (SM.AS) SM.AS.clear(); } catch (e) { } U.forEach(function (u) { scene.remove(u.g); }); U.length = 0; CORPSES.length = 0; try { if (SM.DR) SM.DR.clear(); if (SM.CN) SM.CN.reset(); } catch (e) { } dismountMG(); endCineSilent(); var bb = $s('bb'); if (bb) bb.style.display = 'none'; var en = $s('smEnd'); if (en) en.remove(); }
   function endCineSilent() { cineSt.on = false; cineSt.onEnd = null; var c = $s('smCine'); if (c) c.style.display = 'none'; }
 
   /* ====================================================================================================
@@ -1182,6 +1183,7 @@
      ==================================================================================================== */
   function onE() {
     if (SM.CN && SM.CN.mounted) { SM.CN.dismount(); return; }
+    try { if (SM.CAB && SM.CAB.useE()) return; } catch (e) { }
     try { if (P.mg || (typeof nearMG === 'function' && nearMG())) { toggleMG(); mgState(); return; } } catch (e) { }
     if (S.lift || cineSt.on && false) return;
     var c = S.ctx; if (!c) { sub('No hay nada para usar acá.', 1.2); return; }
@@ -1214,7 +1216,7 @@
       if (level === 23 && M.running && playing) {
         var d = Math.min(dt || 0.016, 0.05);
         try { fpv = true; var y = P.g.position.y, mgAbs = P.mg && typeof curMG !== 'undefined' && curMG && curMG.mg50;   /* la MG 08 (mg08_v50) ya deja la cámara en coordenadas del mundo */
-          if (!mgAbs && (y > 0.01 || S.lift)) cam.position.y += y; } catch (e) { }
+          if (!mgAbs && (y > 0.01 || S.lift)) cam.position.y += y; if (SM.CAB && SM.CAB.riding) cam.position.y += 1.15; } catch (e) { }
         try { M.tick(d); } catch (e) { console.warn('[SM.M] tick', e); } try { vm23(d); } catch (e2) { }
       }
     };
