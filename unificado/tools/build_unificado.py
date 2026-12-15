@@ -189,6 +189,9 @@ LOOP_NEW = "if(window.AE_HOLD){}else if(playing)update(dt);else if(intro)introUp
 def patch_engine(code):
     code = PITCH_RE.sub(r"\1,-1.2,1.1)", code)
     code = code.replace("pitch=clamp(pitch,-.4,1.25)", "pitch=clamp(pitch,-1.2,1.25)").replace("Math.min(-.25,pitch)", "Math.min(-1.2,pitch)")
+    # contador de FPS: la página unificada no trae #fpsc; sin esto, con FPS activado el motor aborta al cargar (AI33/WV17 sin definir)
+    code = code.replace("$('fpsc').textContent=Math.round(fN*1000/(n-fT))+' FPS'", "{const fe=$('fpsc');if(fe)fe.textContent=Math.round(fN*1000/(n-fT))+' FPS'}")
+    code = "(function(){if(document.getElementById('fpsc'))return;var d=document.createElement('div');d.id='fpsc';d.style.cssText='position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:60;font:12px monospace;color:#cfe;background:rgba(0,0,0,.45);padding:1px 6px;border-radius:3px;pointer-events:none;display:none';(document.body||document.documentElement).appendChild(d)})();\n" + code
     if code.count(LOOP_OLD) == 1:
         code = code.replace(LOOP_OLD, LOOP_NEW)
     return code

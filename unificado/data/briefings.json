@@ -678,7 +678,7 @@
       "acto": "E",
       "corto": "Sarmiento 1899",
       "fecha": "Invierno de 1899 E. H.",
-      "lugar": "Gran Muralla de Sarmiento · Península de Valdés · Teatro Austral de Limachiclayo",
+      "lugar": "Gran Muralla de Sarmiento · costa Zarmentis, franja gélida austral · Península de Valdés · Teatro Austral de Limachiclayo",
       "faccion": "Cuerpo Alpino de San Miguel · Argentum, contra la Operación Dragón del Mar Oriental de Zheng-Hua",
       "mapa": {
         "x": 300,
@@ -686,9 +686,10 @@
       },
       "voz": "informe",
       "texto": [
-        "MISIÓN ESPECIAL. Invierno de 1899. Zheng-Hua desembarca en la península de Valdés para tomar las galerías de las Cuatro Coronas que guarda la Gran Muralla de Sarmiento: piedra, acero y aether contra la marea oriental.",
-        "Seis fases: la muralla, la batería de San Jorge, los Fuertes de Acero, el Reino Subterráneo, el cañón San Martín y el último corredor.",
-        "Aquí, en el fin del mundo, se decide el destino de Aethrion. «Honor, Fe y Victoria.»"
+        "MISIÓN ESPECIAL. Invierno de 1899 E. H. Frente a la costa Zarmentis, cerca de los hielos australes, fondean el acorazado Tianlong y los destructores de Zheng-Hua. Sus lanchas traen marinos y tanques; por la estepa avanzan zapadores, cañones antitanque y morteros contra la Gran Muralla de Sarmiento.",
+        "Teniente Santiago Ríos: sostené el adarve con la ametralladora de la torre de San Miguel y la flak 88 de la costa. Cuatro oleadas, una cada tres minutos. Si los zapadores vuelan el portón norte, tapá la brecha.",
+        "Después: la batería de San Jorge, los Fuertes de Acero, el Reino Subterráneo, el cañón San Martín y el último corredor.",
+        "«La muralla permanece; el Testigo sostiene la piedra.» «Honor, Fe y Victoria.»"
       ]
     }
   },
