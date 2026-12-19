@@ -62,3 +62,10 @@ Convertido con `tools/personajes/convertir_fpsc.mjs` (centrado, escala, texturas
 ## Armas en tercera persona (`assets/models/weapons/3p/`)
 
 Versiones livianas (`tools/armas/convertir_armas_3p.mjs`) de los GLB de primera persona ya acreditados arriba (V98, C10/22, VMG19, Sturm V22k, sable de caballería); mismos autores y licencias. Se usan en los NPC con `recursos/armas/armas_3p.js`.
+
+## Referencias de modelado (no incluidas en el repositorio)
+
+- **«Russian soldier»** de **Chernov-Egor** (Sketchfab, CC-BY-4.0):
+  https://sketchfab.com/3d-models/russian-soldier-16037daadcfe4715a4ebce0f2fc6f675
+  Sólo se usó como referencia de proporciones, corte del uniforme y equipo para el soldado
+  procedural (`recursos/personajes/soldado_proc.js`). No se copió su malla ni sus texturas.

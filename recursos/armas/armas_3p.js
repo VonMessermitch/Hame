@@ -106,7 +106,7 @@
   function realista(mesh, k, holder) {
     mesh.onBeforeRender = function () {
       if (mesh.userData.rl3p) return; var h = holder || mesh, s = null;
-      for (var q = h.parent, i = 0; q && i < 8; q = q.parent, i++) if (q.userData && q.userData.fpsc) { s = q; break; }
+      for (var q = h.parent, i = 0; q && i < 24; q = q.parent, i++) if (q.userData && q.userData.fpsc) { s = q; break; }
       if (!h.parent) return;                                  // todavía suelta: se vuelve a mirar
       mesh.userData.rl3p = 1; if (s && REAL[k] && !h.userData.rlOk) { h.scale.multiplyScalar(REAL[k] / (s.userData.spEsc ? 1.2 : 1)); h.userData.rlOk = 1; }   // el soldado procedural v2 ya viene ×1,2
     };
