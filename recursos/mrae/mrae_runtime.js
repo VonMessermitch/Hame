@@ -98,6 +98,7 @@
   function clampJ(r, i, jo, ax, lo, hi, key) { var v = jo.rotation[ax]; if (v < lo || v > hi) { ST[key]++; if (M.fix) { jo.rotation[ax] = v < lo ? lo : hi; r.fixT[i] = now; } return 1; } return 0; }
   function checkRig(r) {
     var o = r.o; if (!o.visible) return;
+    if (r.u && r.u.mraeNo) { ST.ajenos = (ST.ajenos || 0) + 1; return; }   // esqueleto que maneja otro resolvedor con sus propios límites (ANIMSOLD)
     if (!finite3(o.position) || !finite3(o.rotation)) { ST.nan++; if (M.fix) { if (!finite3(o.position)) o.position.set(r.lx || 0, 0, r.lz || 0); if (!finite3(o.rotation)) o.rotation.set(0, 0, 0); } }
     var legMove = 0;
     for (var i = 0; i < r.j.length; i++) {

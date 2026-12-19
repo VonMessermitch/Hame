@@ -43,7 +43,8 @@
     ['re', 3], ['le', 3],
     ['f1', 3], ['f1r', 3], ['t1', 1], ['k1', 3],
     ['f2', 3], ['f2r', 3], ['t2', 1], ['k2', 3],
-    ['clip', 1], ['gw', 1], ['gpw', 1], ['rfw', 1], ['lfw', 1], ['rk', 1], ['lk', 1], ['rs', 1], ['ls', 1], ['bip', 1], ['mag', 1]];
+    ['clip', 1], ['gw', 1], ['gpw', 1], ['rfw', 1], ['lfw', 1], ['rk', 1], ['lk', 1], ['rs', 1], ['ls', 1], ['bip', 1], ['mag', 1],
+    ['bay', 1], ['bo', 1], ['bk', 1], ['rv', 1]];
   var O = {}, N = 0; SCH.forEach(function (s) { O[s[0]] = N; N += s[1]; });
   A.O = O; A.N = N;
   function pose(o, base) { var P = new Float32Array(N); if (base) P.set(base); for (var k in o) { var i = O[k]; if (i == null) continue; var v = o[k]; if (typeof v === 'number') P[i] = v; else for (var j = 0; j < v.length; j++) P[i + j] = v[j]; } return P; }
@@ -51,13 +52,13 @@
 
   /* puntos del fusil en coordenadas de su malla (V98 GLB de armas_3p, antes de escalar): empuñadura, guardamanos,
      cerrojo cerrado / levantado / atrás, recámara, cantonera, línea de mira (z) */
-  var RP = { grip: [0, 0, .015], fore: [0, -.5, .0], bolt: [-.125, -.215, .015], boltU: [-.085, -.215, .085], boltB: [-.085, -.095, .085], rec: [0, -.14, .095], butt: [0, .4, -.065], mira: .08 };
+  var RP = { grip: [0, 0, .015], fore: [0, -.5, .0], bolt: [-.125, -.215, .045], boltU: [-.085, -.215, .115], boltB: [-.085, -.095, .115], rec: [0, -.14, .095], butt: [0, .4, -.065], mira: .08 };
   A.RP = RP;
   /* perfiles por arma (coordenadas de la malla del arma de referencia; K = escala de armas_3p para esa clave):
      butt = centro de la cantonera, mira = altura de la línea de mira, boca = y de la boca, ancla/dz = cómo se
      llevan los puntos de las poses del fusil a esta arma cuando no hay una pose propia */
   var PF = {
-    fusil: { K: 1.5, grip: RP.grip, fore: RP.fore, butt: RP.butt, mira: RP.mira, boca: -1.56 },
+    fusil: { K: 1.5, grip: RP.grip, fore: RP.fore, butt: RP.butt, mira: RP.mira, boca: -1.56, bay: [0, -1.52, -.055] },
     smg: { K: 2.0, grip: [0, .015, .03], fore: [0, -.78, .05], butt: [0, .53, .07], mira: .245, boca: -1.36, mag: [0, -.535, -.08], magBox: [-.61, -.45, .04], carga: [-.05, -.33, .17],
       ancla: [.53, .015, -.78, -1.36], dz: [.135, .015, .05, .16] },
     mg: { K: 1.35, grip: [0, 0, 0], fore: [0, -.6, .005], butt: [0, .31, -.06], mira: .155, boca: -1.32, culata: [0, .15, -.115], mag: [0, -.375, -.14], magBox: [-.44, -.31, -.04], carga: [.045, -.5, .02],
@@ -103,7 +104,7 @@
   /* tumbado apuntando: sobre los codos, culata al hombro, piernas abiertas con los pies volcados hacia afuera */
   var TUMBA = ext(DEF, {
     gw: 1, gpw: 1, g: [-.12, .16, .62], gd: [.06, .03, 1], gu: [0, 1, 0],
-    pel: [0, .165, -.05], pelR: [1.5, -.1, .05], ch: [-.3, .08, 0], hd: [-.75, .1, .1], look: 1,
+    pel: [0, .178, -.05], pelR: [1.5, -.1, .05], ch: [-.3, .08, 0], hd: [-.75, .1, .1], look: 1,
     aim: 1, ap: .02, but: [-.09, .33, .1],
     rn: [1, -.2, .3], re: [-.5, -1, -.1], lp: [0, -.44, -.005], ln: [-.2, 0, 1], le: [.15, -1, .25],
     f1: [-.23, .14, -.79], f1r: [1.45, -.5, -.9], t1: -.6, k1: [-.8, -1, -.1],
@@ -199,6 +200,7 @@
     out[O.clip] = k1.P[O.clip] + (k2.P[O.clip] - k1.P[O.clip]) * (s > .5 ? 1 : 0);   // el peine aparece/desaparece, no se mezcla
     out[O.mag] = s > .5 ? k2.P[O.mag] : k1.P[O.mag];
     out[O.bip] = k1.P[O.bip] + (k2.P[O.bip] - k1.P[O.bip]) * s;
+    out[O.bay] = s > .5 ? k2.P[O.bay] : k1.P[O.bay];
   }
 
   /* ---------------- ruido y utilidades ---------------- */
@@ -224,13 +226,29 @@
     /* mirada: lenta, con alguna mirada de costado */
     P[O.hd + 1] += .38 * ruido(t, .21, sd[7] * 6) + .25 * sst((sin(t * .13 + sd[1] * 9) - .7) * 4);
     P[O.hd] += .06 * ruido(t, .17, sd[0] * 5) - .03;
-    /* acomodar el fusil: cada 9-14 s levanta el fusil, corre la mano izquierda y lo vuelve a asentar */
-    var Ta = 9 + sd[6] * 5, ta = (t + sd[2] * 7) % Ta, b = ta < 1.7 ? sin(ta / 1.7 * PI) : 0, b2 = ta < 1.7 ? sin(ta / 1.7 * PI * 2) : 0;
-    if (b > 0) {
-      add3(P, 'g', .01 * b, .06 * b, .03 * b); add3(P, 'gd', -.08 * b2, .0, .12 * b);
-      P[O.lp + 1] += .14 * max(0, b2); P[O.lw] -= .0; P[O.hd] += .2 * b; P[O.hd + 1] -= .3 * b; P[O.ch] += .04 * b;
-    }
+    tic(P, t, st);
   };
+  /* tics del idle: cada 8-13 s (según la semilla) uno de cinco gestos, elegido por un hash del ciclo:
+     0 acomodar el casco, 1 tocar la cartuchera, 2 rascarse la nuca, 3 mirar atrás y aflojar los hombros, 4 acomodar el fusil */
+  var TIC_D = [1.9, 1.6, 2.1, 2.4, 1.7];
+  function tic(P, t, st) {
+    var sd = st.sd, Tt = 8 + sd[5] * 5, x = t + sd[2] * 7, n = Math.floor(x / Tt), ta = x - n * Tt;
+    var k = Math.floor(hash(n * 1.7 + sd[3] * 31) * 5) % 5, d = TIC_D[k]; if (ta >= d) return;
+    var e = sst(ta / .45) * sst((d - ta) / .45), b = sin(ta / d * PI), b2 = sin(ta / d * PI * 2);
+    if (k === 4) {
+      add3(P, 'g', .01 * b, .06 * b, .03 * b); add3(P, 'gd', -.08 * b2, .0, .12 * b);
+      P[O.lp + 1] += .14 * max(0, b2); P[O.hd] += .2 * b; P[O.hd + 1] -= .3 * b; P[O.ch] += .04 * b; return;
+    }
+    if (k === 3) { P[O.hd + 1] += 1.05 * e * (sd[6] > .5 ? 1 : -1); P[O.ch + 1] += .2 * e * (sd[6] > .5 ? 1 : -1); P[O.ch] -= .05 * b2; P[O.pel + 1] += .006 * b; return; }
+    /* gestos con la mano derecha: el fusil queda en la izquierda (se arrima al cuerpo) */
+    var T0 = k === 0 ? TIC_CASCO : k === 1 ? TIC_CART : TIC_NUCA, w = e;
+    P[O.rw] = 1 - w; for (var j = 0; j < 3; j++) { P[O.rf + j] += (T0[j] - P[O.rf + j]) * w; P[O.rm + j] += (T0[3 + j] - P[O.rm + j]) * w; }
+    P[O.rk] += (T0[6] - P[O.rk]) * w; P[O.hd] += T0[7] * w; P[O.hd + 1] += T0[8] * w; add3(P, 'g', .02 * w, .03 * w, .0);
+    P[O.re] += (T0[9] - P[O.re]) * w; P[O.re + 1] += (T0[10] - P[O.re + 1]) * w; P[O.re + 2] += (T0[11] - P[O.re + 2]) * w;
+    if (k === 0) P[O.rf + 2] += .015 * b2;            // tira del ala hacia adelante
+  }
+  /* [rf (pecho) x3, palma x3, cierre, cabeza x, cabeza y, polo del codo x3] */
+  var TIC_CASCO = [-.07, .64, .13, 0, -.4, -1, .55, .12, .05, -1, -.1, .2], TIC_CART = [-.09, -.12, .17, .2, 0, -1, .7, .35, .1, -1, -.6, .1], TIC_NUCA = [-.05, .5, -.07, .5, 0, 1, .4, .3, -.1, -1, .4, -.3];
   EST.apuntar = function (P, t, st, o) {
     P.set(APUNTA); var sd = st.sd;
     respirar(P, t, st, .5);
@@ -279,14 +297,14 @@
       pie(P, 'f1', 'f1r', 't1', p1, MM, -w, sd, v); pie(P, 'f2', 'f2r', 't2', p2, MM, w, sd, v);
       P[O.f1r + 1] = -.1; P[O.f2r + 1] = .1; P[O.k1] = -.12; P[O.k2] = .12; P[O.k1 + 1] = P[O.k2 + 1] = 0; P[O.k1 + 2] = P[O.k2 + 2] = 1;
       var a = PI * 2 * (ph - M.beta * .5);       // 0 = medio apoyo del pie derecho
-      P[O.pel + 1] = M.py + M.bob * cos(2 * a) * (nom === 'trotar' ? -1 : 1); P[O.pel] = -.022 * cos(a);
-      P[O.pelR] = M.lean + .02 * cos(2 * a); P[O.pelR + 1] = -.1 * sin(a) * (nom === 'trotar' ? 1.3 : 1); P[O.pelR + 2] = -.035 * cos(a);
-      P[O.ch + 1] = .07 * sin(a); P[O.ch + 2] = .02 * cos(a); P[O.ch] += nom === 'trotar' ? .05 : 0;
+      P[O.pel + 1] = M.py + M.bob * cos(2 * a) * (M.kick ? -1 : 1); P[O.pel] = -.022 * cos(a);
+      P[O.pelR] = M.lean + .02 * cos(2 * a); P[O.pelR + 1] = -.1 * sin(a) * (M.kick ? 1.3 : 1); P[O.pelR + 2] = -.035 * cos(a);
+      P[O.ch + 1] = .07 * sin(a); P[O.ch + 2] = .02 * cos(a); P[O.ch] += M.kick ? .05 : 0;
       P[O.hd + 1] = -P[O.ch + 1] - P[O.pelR + 1] + .1 * ruido(t, .3, sd[3] * 6); P[O.hd] += -(M.lean * .7) + .02 * cos(2 * a);
       /* el fusil acompaña con un poco de retraso */
       P[O.g + 1] += M.bob * .5 * cos(2 * a - .8); P[O.g] += .008 * cos(a - .6);
       /* mano libre (arma al hombro): el brazo se balancea contra la pierna del mismo lado */
-      if (P[O.lw] < .5) { P[O.lf + 2] += .13 * cos(a) * (nom === 'trotar' ? 1.4 : 1); P[O.lf + 1] += .02 * abs(sin(a)); }
+      if (P[O.lw] < .5) { P[O.lf + 2] += .13 * cos(a) * (M.kick ? 1.4 : 1); P[O.lf + 1] += .02 * abs(sin(a)); }
       respirar(P, t, st, .6);
     };
   }
@@ -305,6 +323,18 @@
     P.set(TUMBA_Q); respirar(P, t, st, .7); var sd = st.sd;
     P[O.hd + 1] += .35 * ruido(t, .25, sd[7] * 6); P[O.hd] += .1 * ruido(t, .2, sd[3] * 6);
   };
+  /* suprimido: agachado, cabeza metida entre los hombros, fusil abrazado contra el pecho; respingos */
+  var SUPR = ext(AGACHA, { ch: [.48, -.05, 0], hd: [.15, .1, 0], g: [-.06, .1, .2], gd: [.35, .9, .35], gu: [.2, .1, -1], pel: [0, .47, -.04], re: [-.8, -.6, -.3], le: [.6, -.8, -.1], rn: [1, -.4, .35], ln: [-.15, 0, 1], lp: RP.fore });
+  EST.suprimido = function (P, t, st) {
+    P.set(SUPR); respirar(P, t * 1.8, st, 1.3); var sd = st.sd, r = max(0, ruido(t, 7, sd[1] * 9) - .55);
+    P[O.ch] += .1 * r; P[O.hd] += .12 * r; P[O.pel + 1] -= .02 * r; P[O.hd + 1] += .25 * ruido(t, .9, sd[7] * 6);
+  };
+  /* capa de supresión sobre cualquier estado (o.sup 0..1): se encoge, baja la cabeza, respinga */
+  function suprimir(P, t, st, k) {
+    if (k <= 0) return; var r = max(0, ruido(t, 6.5, st.sd[1] * 9) - .5);
+    if (P[O.pel + 1] > .6) P[O.pel + 1] -= .05 * k;
+    P[O.ch] += (.16 + .08 * r) * k; P[O.hd] += (.12 + .1 * r) * k; P[O.hd + 1] *= 1 - .5 * k; P[O.g + 1] -= .02 * k;
+  }
   /* base de un pie a partir de sus ejes (punta = +z del pie, empeine = +y del pie) -> Euler YXZ */
   function eul(zf, yf) {
     var z = new T.Vector3().fromArray(zf).normalize(), y = new T.Vector3().fromArray(yf), x = new T.Vector3();
@@ -341,7 +371,7 @@
     /* la cadera rota hacia la pierna recogida (ese lado sube) y el pecho contrarrota */
     var d = r1 - r2;
     P[O.pelR + 1] = .12 * d; P[O.pelR + 2] = -.16 * d; P[O.ch + 1] = -.1 * d; P[O.ch + 2] = .06 * d; P[O.hd + 1] = .08 * d;
-    P[O.pel] = -.035 * d; P[O.pel + 1] = .165 + .02 * abs(d); respirar(P, t, st, .5);
+    P[O.pel] = -.035 * d; P[O.pel + 1] = .18 + .02 * abs(d); respirar(P, t, st, .5);
   };
   /* apuntar de rodilla: rodilla derecha en el suelo sobre la punta del pie, codo izquierdo hacia la rodilla izquierda */
   var APK = ext(APUNTA, { pel: [0, .5, -.06], pelR: [.12, -.5, 0], ch: [.14, -.2, .02], hd: [.3, .66, .22],
@@ -415,7 +445,7 @@
   /* a la cadera: arma colgada al costado derecho, boca adelante (tiro en marcha) */
   var M_CADERA = ext(S_CADERA, M_GR); M_CADERA = ext(M_CADERA, { g: [-.15, -.02, .06], gd: [.05, .06, 1], gu: [0, 1, 0], pelR: [.06, -.3, 0], ch: [.04, -.05, 0], lp: [0, -.47, .005] });
   /* tumbado con bípode: culata al hombro, mano izquierda bajo la culata, patas abiertas en el piso */
-  var M_TUMBA = ext(TUMBA, M_GR); M_TUMBA = ext(M_TUMBA, { bip: 1, lp: PM.culata, ln: [0, 0, 1], lk: .85, le: [.3, -1, .1], lc: .045, ap: 0, pel: [0, .165, -.12] });
+  var M_TUMBA = ext(TUMBA, M_GR); M_TUMBA = ext(M_TUMBA, { bip: 1, lp: PM.culata, ln: [0, 0, 1], lk: .85, le: [.3, -1, .1], lc: .045, ap: 0, pel: [0, .18, -.12], g: [-.12, .18, .62] });
   var M_TUMBA_Q = ext(TUMBA_Q, M_GR); M_TUMBA_Q = ext(M_TUMBA_Q, { bip: 0, lp: PM.fore, g: [-.13, .17, .55] });
   var EST_MG = {
     idle: function (P, t, st, o) { EST.idle(P, t, st, o); copiar(P, M_REPOSO, ['g', 'gd', 'gu', 'rp', 'rn', 'rfl', 'rdv', 'rk', 'rc', 'lp', 'ln', 'lk', 'lfl', 're', 'le'], idleMov(t, st)); },
@@ -432,7 +462,7 @@
     [.35, { lp: [PM.bip[0] + .02, PM.bip[1] + .06, PM.bip[2] - .02], ln: [-.3, 0, 1], lk: .7, gd: [.12, .14, 1], g: [-.13, .2, .55], le: [.2, -1, .4] }],
     [.75, { bip: 1, lp: [PM.bip[0] + .02, PM.bip[1] + .03, PM.bip[2] - .12], gd: [.12, .1, 1] }],
     [.95, { gd: [.1, .02, 1] }],
-    [1.3, { lp: PM.culata, ln: [0, 0, 1], lk: .85, le: [.3, -1, .1], aim: 1, look: 1, ap: 0, lc: .045, pel: [0, .165, -.12] }],
+    [1.3, { lp: PM.culata, ln: [0, 0, 1], lk: .85, le: [.3, -1, .1], aim: 1, look: 1, ap: 0, lc: .045, pel: [0, .18, -.12] }],
     [1.6, sparse(M_TUMBA)]
   ], 'tumbado');
   /* cambio de cargador tumbado: el arma queda en el bípode y al hombro; la izquierda hace todo */
@@ -456,6 +486,97 @@
     [2.85, { lp: PM.culata, ln: [0, 0, 1], lk: .85, lc: .045, cant: 0, look: 1 }],
     [3.05, {}]
   ], 'tumbado');
+
+  /* ======================= bayoneta (fusil y carabina; subfusil y ametralladora: culatazo) =======================
+     Temporización tomada de BAY50 (desenvainar ,6 s, calar 1 s; estocada: armado 24 %, golpe 16 %, pausa 10 %,
+     recuperación 50 %), llevada a este esqueleto: la mano derecha saca la hoja de la vaina (cadera izquierda) con el
+     fusil apoyado en el suelo y sostenido por la izquierda, la calza en la boca y la empuja hasta que traba. */
+  var PB = PF.fusil.bay, BGY = .055;            // montaje en el arma; centro de la empuñadura respecto del anillo (espacio del soldado)
+  var BGP = .095;                               // el mismo largo en unidades del perfil del V98 (.055 / ,579)
+  var B_ENT = [PB[0], PB[1] - .22 + BGP, PB[2]], B_ASI = [PB[0], PB[1] + BGP, PB[2]];
+  /* en guardia: fusil cruzado bajo, boca a la altura de la garganta del rival, pie izquierdo adelante, rodillas flojas */
+  var GUARDIA = ext(DEF, {
+    g: [-.07, -.04, .24], gd: [.62, .42, .66], gu: [-.3, 1, -.1], rp: RP.grip, rn: [1, -.3, .4], rfl: .3, rdv: .2, re: [-1, -.5, -.2],
+    lp: [0, -.42, 0], ln: [-.2, 0, 1], le: [.6, -1, .2], lc: .05,
+    pel: [0, .74, 0], pelR: [.16, -.5, 0], ch: [.1, .02, 0], hd: [-.02, .48, .05],
+    f1: [-.14, .07, -.2], f1r: [0, -.75, 0], k1: [-.7, 0, .7], f2: [.13, .07, .24], f2r: [0, -.3, 0], k2: [-.15, 0, 1]
+  });
+  /* carga: el mismo agarre más alto y adelante, cabeza arriba (grito) */
+  var CARGA = ext(GUARDIA, { g: [-.07, .02, .26], gd: [.6, .48, .7], hd: [-.32, .45, .05], ch: [.14, .02, 0] });
+  /* calar: fusil al suelo delante del pie izquierdo, la izquierda arriba del cañón; la derecha a la vaina */
+  var CALAR_G = { rw: 0, rf: [-.17, -.22, .08], rm: [1, 0, .2], rk: .4, gw: 1, gpw: 1, g: [.1, .27, .3], gd: [-.04, 1, .08], gu: [0, 0, -1], lp: [0, -1.22, 0], ln: [-1, 0, -.2], lk: .95, lc: .045, le: [.7, -.6, -.4], aim: 0, look: 0 };
+  var C_CALAR = clip(PORTE, [
+    [0, {}],
+    [.4, CALAR_G],
+    [.6, { rw: 0, rfw: 1, rv: 1, rf: [.12, .96, -.01], rm: [.4, -1, 0], rk: .3, rfl: .1, rdv: 0, re: [-1, -.2, .4], ch: [.18, .3, 0], hd: [.5, .3, 0], pel: [0, .77, 0] }],
+    [.78, { rk: 1 }],
+    [.86, { bay: 1, bo: 0 }],
+    [1.1, { rv: 0, rf: [.13, 1.22, .02], rm: [.4, -1, 0], ch: [.1, .15, 0], hd: [.35, .2, 0] }],
+    [1.38, { rw: 1, rfw: 0, rp: B_ENT, rn: [.2, 0, 1], bo: 1, rk: .9, re: [-1, -.5, .2], ch: [.12, .05, 0], hd: [.3, .15, 0] }],
+    [1.48, { bay: 2, bk: 1 }],
+    [1.7, { bk: 0, rp: B_ASI }],
+    [1.78, { rp: [B_ASI[0], B_ASI[1] + .02, B_ASI[2]] }],
+    [1.9, { rp: B_ASI }],
+    [2.12, { rp: RP.grip, rn: DEF.subarray(O.rn, O.rn + 3), rk: .95, re: DEF.subarray(O.re, O.re + 3), hd: [0, 0, 0], ch: [.02, 0, 0] }],
+    [2.55, sparse(GUARDIA)]
+  ], 'guardia');
+  /* estocada larga: armado atrás (peso en la pierna de atrás), golpe con zancada del pie izquierdo, pausa en el
+     impacto, recuperación con paso atrás */
+  var EST_GOLPE = { g: [-.05, .05, .36], gd: [.5, .52, .8], pel: [0, .69, .2], pelR: [.34, -.38, 0], ch: [.2, .0, 0], hd: [-.2, .42, .05],
+    f2: [.13, .07, .56], f2r: [0, -.25, 0], k2: [-.1, 0, 1], f1: [-.14, .1, -.26], f1r: [.45, -.75, 0], t1: -.5, re: [-1, -.3, -.3], le: [.5, -1, .3] };
+  var C_ESTOCADA = clip(GUARDIA, [
+    [0, {}],
+    [.24, { g: [-.1, -.08, .1], gd: [.6, .45, .65], pel: [0, .72, -.07], pelR: [.1, -.62, 0], ch: [.06, .12, 0], f2: [.13, .07, .22] }],
+    [.4, EST_GOLPE],
+    [.5, { g: [-.05, .02, .34] }],
+    [.74, { f2: [.13, .13, .4], pel: [0, .73, .08], pelR: [.2, -.45, 0], g: [-.07, -.02, .26] }],
+    [1.0, sparse(GUARDIA)]
+  ], 'guardia');
+  var C_ESTOCADA_C = clip(GUARDIA, [
+    [0, {}],
+    [.13, { g: [-.09, -.06, .16], pel: [0, .73, -.03] }],
+    [.26, { g: [-.06, .0, .33], gd: [.55, .33, .76], pel: [0, .72, .07], pelR: [.24, -.42, 0], ch: [.15, .0, 0] }],
+    [.33, { g: [-.06, .0, .31] }],
+    [.6, sparse(GUARDIA)]
+  ], 'guardia');
+  /* culatazo: el cuerpo se carga a la derecha, el fusil gira y la cantonera sube al frente (a la cara), paso del pie derecho */
+  var C_CULATAZO = clip(GUARDIA, [
+    [0, {}],
+    [.2, { g: [-.13, -.02, .12], gd: [.7, .55, .45], ch: [.08, -.2, 0], pelR: [.12, -.7, 0], pel: [0, .73, -.04] }],
+    [.3, { gd: [1, .25, .15], g: [-.1, .08, .2], ch: [.1, .1, 0] }],
+    [.4, { g: [-.03, .3, .3], gd: [.25, -.7, -.65], gu: [-.2, -.3, 1], ch: [.15, .45, 0], pelR: [.25, -.1, 0], pel: [0, .72, .14], f1: [-.13, .07, .2], f1r: [0, -.2, 0], k1: [-.2, 0, 1], hd: [-.1, .1, 0] }],
+    [.5, { g: [-.03, .28, .29] }],
+    [.72, { g: [-.08, .06, .22], gd: [.9, .3, .3], gu: [-.3, 1, -.1], ch: [.1, .1, 0], f1: [-.14, .12, -.05] }],
+    [1.0, sparse(GUARDIA)]
+  ], 'guardia');
+  /* parada: la boca barre a la izquierda y arriba (desvía la hoja del rival) y vuelve */
+  var C_PARADA = clip(GUARDIA, [
+    [0, {}],
+    [.14, { gd: [.95, .75, .25], g: [-.04, .03, .25], ch: [.1, .15, 0], pelR: [.16, -.4, 0] }],
+    [.28, { gd: [.9, .7, .3] }],
+    [.7, sparse(GUARDIA)]
+  ], 'guardia');
+  /* sacar la hoja: pie adelante clavado, dos tirones (el segundo con giro del fusil) y vuelta a la guardia */
+  var C_SACAR = clip(ext(GUARDIA, EST_GOLPE), [
+    [0, {}],
+    [.15, { g: [-.05, .0, .34], ch: [.12, .0, 0], pelR: [.25, -.38, 0] }],
+    [.3, { g: [-.1, -.04, .2], pel: [0, .72, .06], pelR: [.05, -.42, 0], ch: [-.05, .05, 0] }],
+    [.4, { g: [-.07, -.02, .27] }],
+    [.56, { g: [-.12, -.05, .14], cant: .35, pel: [0, .73, -.02], pelR: [0, -.48, 0], ch: [-.1, .08, 0] }],
+    [.68, { cant: 0 }],
+    [.85, { f2: [.13, .13, .32] }],
+    [1.05, sparse(GUARDIA)]
+  ], 'guardia');
+  CLIPS.calar = C_CALAR; CLIPS.estocada = C_ESTOCADA; CLIPS.estocada_corta = C_ESTOCADA_C; CLIPS.culatazo = C_CULATAZO; CLIPS.parada = C_PARADA; CLIPS.sacar = C_SACAR;
+  EST.guardia = function (P, t, st) {
+    P.set(GUARDIA); respirar(P, t, st, 1); var sd = st.sd;
+    /* la boca busca al rival: pequeño vaivén, peso que se acomoda */
+    P[O.gd] += .04 * ruido(t, .9, sd[1] * 5); P[O.gd + 1] += .03 * ruido(t, .7, sd[2] * 5);
+    P[O.pel + 2] += .015 * ruido(t, .5, sd[3] * 5); P[O.hd + 1] += .1 * ruido(t, .35, sd[7] * 6);
+  };
+  MARCHAS.avance_guardia = { v: 1.0, S: 1.0, beta: .62, h: .07, base: GUARDIA, py: .75, bob: .01, lean: .16, sw: .12 };
+  MARCHAS.carga = { v: 3.2, S: 1.75, beta: .36, h: .18, base: CARGA, py: .77, bob: .026, lean: .3, sw: .09, kick: 1 };
+  EST.avance_guardia = marcha('avance_guardia'); EST.carga = marcha('carga');
   var MANOS = ['rp', 'rn', 'rfl', 'rdv', 'rk', 'rc', 'lp', 'ln', 'lk', 'lfl'], MANOS_C = MANOS.concat(['pel', 'pelR', 'ch', 'f2']);
   function copiar(P, Src, L, extra) { for (var i = 0; i < L.length; i++) { var k = L[i], j = O[k], n = SZ[k]; for (var q = 0; q < n; q++) P[j + q] = Src[j + q]; } if (extra) extra(P); }
   var SZ = {}; SCH.forEach(function (x) { SZ[x[0]] = x[1]; });
@@ -464,12 +585,16 @@
   var C_W = { smg: { recarga: C_SMG_REC }, mg: { recarga: C_MG_REC, bipode: C_MG_BIP } };
   var E_W = { smg: EST_SMG, mg: EST_MG };
   var MARCHA_W = { smg: { caminar: S_PORTE, trotar: S_TROTE, avance_agachado: null }, mg: { caminar: M_HOMBRO, caminar_cadera: M_CADERA, trotar: M_CADERA, avance_agachado: null } };
-  A.ESTADOS = ['idle', 'apuntar', 'apuntar_agachado', 'cerrojo', 'disparo', 'cadera', 'recarga', 'caminar', 'caminar_cadera', 'trotar', 'agachado', 'avance_agachado', 'cuerpo_a_tierra', 'tumbado', 'tumbado_quieto', 'disparo_tumbado', 'bipode', 'arrastre'];
+  A.ESTADOS = ['idle', 'apuntar', 'apuntar_agachado', 'cerrojo', 'disparo', 'cadera', 'recarga', 'caminar', 'caminar_cadera', 'trotar', 'agachado', 'avance_agachado', 'cuerpo_a_tierra', 'tumbado', 'tumbado_quieto', 'disparo_tumbado', 'bipode', 'arrastre',
+    'guardia', 'avance_guardia', 'carga', 'calar', 'estocada', 'estocada_corta', 'culatazo', 'parada', 'sacar', 'suprimido'];
   A.duracion = function (e, tipo) { var C = (C_W[tipo] && C_W[tipo][e]) || CLIPS[e]; return C ? C.dur : 0; };
 
   /* estado pedido -> versión propia del arma (subfusil, ametralladora) o la del fusil con las manos llevadas al arma */
+  var ALIAS_N = { estocada: 'culatazo', estocada_corta: 'culatazo', sacar: 'culatazo', calar: 'idle', guardia: 'cadera', avance_guardia: 'caminar', carga: 'trotar' };
   var ALIAS_F = { disparo: 'cerrojo', cadera: 'apuntar', disparo_tumbado: 'tumbado', bipode: 'tumbado' }, ALIAS_W = { cerrojo: 'disparo' };
   function evaluar(st, e, t, P, o) {
+    if (st.tipo !== 'fusil' && ALIAS_N[e]) e = ALIAS_N[e];
+    else if (e === 'calar' && st.calarNo) e = 'guardia';
     var k = st.tipo, C = C_W[k] && C_W[k][e], F = E_W[k] && E_W[k][e], rm = false;
     if (!C && !F) {
       if (k === 'fusil' ? ALIAS_F[e] : ALIAS_W[e] && (E_W[k] || {})[ALIAS_W[e]]) return evaluar(st, k === 'fusil' ? ALIAS_F[e] : ALIAS_W[e], t, P, o);
@@ -506,6 +631,31 @@
       L.m = 0;
       if (!A.bloqueo || !TRABA[viejo] || !TRABA[nuevo]) continue;
       if (st.P[f + 1] < .1 && abs(st.P[fr]) < .45) { L.m = 1; L.p.set(st.P[f], st.P[f + 1], st.P[f + 2]); L.r[0] = st.P[fr]; L.r[1] = st.P[fr + 1]; L.r[2] = st.P[fr + 2]; }
+    }
+  }
+  /* giro en el lugar: si el cuerpo gira parado (rotation.y del soldado), los pies quedan en el piso y giran al revés
+     en el espacio del soldado; pasado ~30° dan dos pasos cortos (primero el del lado del giro) hasta alinearse */
+  var GZ_MAX = .9, GZ_PASO = .5, GZ_T = .5;
+  function girar(st, P, dt, marcha) {
+    var y = st.sold.rotation.y; if (st.yaw0 == null) { st.yaw0 = y; return; }
+    var d = y - st.yaw0; st.yaw0 = y; d = Math.atan2(sin(d), cos(d));
+    var gz = st.gz;
+    if (marcha || P[O.pel + 1] < .4 || abs(d) > 1.2) { gz[0] = gz[1] = 0; st.gzT = -1; return; }   // marcha, tumbado o salto de giro (teletransporte)
+    gz[0] = max(-GZ_MAX, min(GZ_MAX, gz[0] - d)); gz[1] = max(-GZ_MAX, min(GZ_MAX, gz[1] - d));
+    if (st.gzT < 0 && (abs(gz[0]) > GZ_PASO || abs(gz[1]) > GZ_PASO)) { st.gzT = 0; st.gz0[0] = gz[0]; st.gz0[1] = gz[1]; st.gzP = gz[0] < 0 ? 1 : 0; }
+    if (st.gzT >= 0) {
+      st.gzT += dt / GZ_T; var a = st.gzP, b = 1 - a;
+      var k1 = sst(min(1, st.gzT * 2)), k2 = sst(max(0, st.gzT * 2 - 1));
+      gz[a] = st.gz0[a] * (1 - k1); gz[b] = st.gz0[b] * (1 - k2);
+      st.gzL = [st.gzT < .5 ? sin(PI * k1) : 0, st.gzT >= .5 ? sin(PI * k2) : 0]; st.gzA = a;
+      if (st.gzT >= 1) { st.gzT = -1; st.gzL = null; }
+    }
+    for (var i = 0; i < 2; i++) {
+      var q = gz[i]; if (abs(q) < 1e-4) continue;
+      var f = O[i ? 'f2' : 'f1'], fr = O[i ? 'f2r' : 'f1r'], kk = O[i ? 'k2' : 'k1'], c = cos(q), sn = sin(q), x = P[f], z = P[f + 2];
+      P[f] = x * c + z * sn; P[f + 2] = -x * sn + z * c; P[fr + 1] += q;
+      x = P[kk]; z = P[kk + 2]; P[kk] = x * c + z * sn; P[kk + 2] = -x * sn + z * c;
+      if (st.gzL) P[f + 1] += .045 * st.gzL[i === st.gzA ? 0 : 1];
     }
   }
   function trabar(st, P, dt, v) {
@@ -593,7 +743,9 @@
     /* punto de contacto: sobre el fusil (w = 1) o libre en el espacio del pecho (w = 0) */
     ptFusil(st, P[ip], P[ip + 1], P[ip + 2], vC);
     var fw = P[O[k + 'fw']];
-    vT.set(P[iff], P[iff + 1], P[iff + 2]); if (fw < 1) { vT2.copy(vT).applyMatrix4(MC); vT.lerp(vT2, 1 - fw); } vC.lerp(vT, 1 - w);
+    vT.set(P[iff], P[iff + 1], P[iff + 2]); if (fw < 1) { vT2.copy(vT).applyMatrix4(MC); vT.lerp(vT2, 1 - fw); }
+    if (R && P[O.rv] > 0) { vT2.copy(VAINA).applyMatrix4(ms(st, u.b)); vT.lerp(vT2, P[O.rv]); }   // empuñadura de la bayoneta en la vaina
+    vC.lerp(vT, 1 - w);
     vN.set(P[inn], P[inn + 1], P[inn + 2]).applyQuaternion(qR); vT.set(P[im], P[im + 1], P[im + 2]); if (fw < 1) { vT2.copy(vT).applyQuaternion(qC); vT.lerp(vT2, 1 - fw); } vN.lerp(vT, 1 - w).normalize();
     vH.set(P[ie], P[ie + 1], P[ie + 2]).applyQuaternion(qC);
     vO.set(lado * P[O[k + 's']], -P[O[k + 'c']], .006);
@@ -612,10 +764,12 @@
     setQ(st, m, qM);
     /* dedos: cierran hacia la palma (d1, d2 en z; pulgar en y) */
     var dd = R ? st.dR : st.dL;
-    if (dd) { var kc = P[O[k + 'k']]; dd[0].rotation.set(0, 0, lado * 1.5 * kc); dd[1].rotation.set(0, 0, lado * 1.3 * kc); dd[2].rotation.set(-.35 * kc, lado * .9 * kc, 0); }
+    /* el pulgar izquierdo se cierra más y hacia la palma (bajo el guardamanos quedaba parado) */
+    if (dd && st.lod < 2) { var kc = P[O[k + 'k']]; dd[0].rotation.set(0, 0, lado * 1.5 * kc); dd[1].rotation.set(0, 0, lado * 1.3 * kc); if (R) dd[2].rotation.set(-.35 * kc, .9 * kc, 0); else dd[2].rotation.set(-.75 * kc, -1.1 * kc, -.35 * kc); }
     if (!R) st.cL.copy(vC);
-    /* control: distancia real de la muñeca al objetivo */
+    /* control: distancia real de la muñeca al objetivo; contacto real de la mano derecha (bayoneta en la mano) */
     posDe(st, m, vT); st.err[R ? 0 : 1] = vT.distanceTo(vW);
+    if (R) st.cR.copy(vO).applyQuaternion(qM).add(vT);
   }
   function pierna(st, P, i, MB) {
     var u = st.u, l = i ? u.l2 : u.l1, k = i ? u.k2 : u.k1, an = i ? u.an2 : u.an1, to = i ? u.to2 : u.to1;
@@ -627,7 +781,8 @@
     var lo = 9;
     for (var q = 0; q < PIE.length; q += 3) { vT.set(PIE[q], PIE[q + 1], PIE[q + 2]).applyQuaternion(qP); if (vT.y < lo) lo = vT.y; }
     _e.set(P[O[tt]], 0, 0, 'XYZ'); qT.setFromEuler(_e); qT.premultiply(qP);
-    vT2.set(0, -.04, .125).applyQuaternion(qP); vT.set(0, -.029, .08).applyQuaternion(qT).add(vT2); if (vT.y < lo) lo = vT.y;
+    vT2.set(0, -.04, .125).applyQuaternion(qP);
+    for (q = -1; q <= 1; q++) { vT.set(q * .042, -.029, q ? .05 : .08).applyQuaternion(qT).add(vT2); if (vT.y < lo) lo = vT.y; }   // punta y cantos de la punta
     if (vW.y + lo < SUELO) vW.y = SUELO - lo;
     vH.set(P[O[kk]], P[O[kk] + 1], P[O[kk] + 2]);
     var bend = ik2(vS, vW, st.L[4], st.L[5], vH, vJ);
@@ -691,6 +846,7 @@
     if (st.peine) st.peine.visible = P[O.clip] > .5;
     if (st.bip) bipode(st, P[O.bip]);
     if (st.cg) cargador(st, P[O.mag]);
+    bayoneta(st, P);
     pierna(st, P, 0, MB); pierna(st, P, 1, MB);
     /* las rodillas y codos que el motor espera en rotation.x quedan coherentes (k*.x > 0, e*.x < 0) */
   }
@@ -719,7 +875,8 @@
       L: [0, 0, 0, 0, 0, .36],
       hip: [new T.Vector3(u.l1.position.x - u.b.position.x, u.l1.position.y - u.b.position.y, u.l1.position.z - u.b.position.z), new T.Vector3(u.l2.position.x - u.b.position.x, u.l2.position.y - u.b.position.y, u.l2.position.z - u.b.position.z)],
       chQ0: new T.Quaternion(), gun: null, gs: 1, gky: [1, 1], gun0: null, peine: null, fase: 0, usaFase: false,
-      tipo: 'fusil', pf: PF.fusil, pk: 1, bip: null, cg: null, cL: new T.Vector3(), dR: u.dR1 ? [u.dR1, u.dR2, u.pR] : null, dL: u.dL1 ? [u.dL1, u.dL2, u.pL] : null,
+      tipo: 'fusil', pf: PF.fusil, pk: 1, bip: null, cg: null, cL: new T.Vector3(), cR: new T.Vector3(), bm: null, bayFija: 0, calarNo: 0, lod: 0, k3: null,
+      gz: [0, 0], gz0: [0, 0], gzT: -1, yaw0: null, dR: u.dR1 ? [u.dR1, u.dR2, u.pR] : null, dL: u.dL1 ? [u.dL1, u.dL2, u.pL] : null,
       pie: [{ m: 0, p: new T.Vector3(), r: new Float32Array(3), a: new T.Vector3(), ar: new Float32Array(3), t: 0 }, { m: 0, p: new T.Vector3(), r: new Float32Array(3), a: new T.Vector3(), ar: new Float32Array(3), t: 0 }]
     };
     /* sin malla procedural (mkSoldier viejo) el ojo no está donde lo espera la cabeza: no se fuerza la mejilla */
@@ -732,11 +889,12 @@
   };
   function armar(st, arma, tipo) {
     var u = st.u, gn = arma || buscarArma(u);
-    if (gn === st.gun && !tipo) return;
+    if (gn === st.gun && !tipo && ((gn && gn.userData.arma3p) || null) === st.k3) return;
     if (st.bip && st.bip.parent) st.bip.parent.remove(st.bip);
+    if (st.cg) { st.cg.mesh.geometry = st.cg.full; if (st.cg.prop.parent) st.cg.prop.parent.remove(st.cg.prop); }
     st.gun = gn; st.gun0 = gn ? { p: gn.position.clone(), q: gn.quaternion.clone() } : null; st.gky[0] = st.gky[1] = 1;
-    var k3 = gn && gn.userData.arma3p;
-    st.tipo = tipo || (k3 && TIPO[k3]) || 'fusil'; st.pf = PF[st.tipo];
+    var k3 = gn && gn.userData.arma3p; st.k3 = k3 || null; if (tipo) st.tipoF = tipo;
+    st.tipo = tipo || st.tipoF || (k3 && TIPO[k3]) || 'fusil'; st.pf = PF[st.tipo];
     st.pk = k3 && KGLB[k3] ? KGLB[k3] / st.pf.K : 1;
     st.bip = null; st.cg = null;
     if (gn && gn.isMesh && gn.geometry && !k3) {
@@ -819,8 +977,44 @@
     var mm = ms(st, st.u.mL); _mb.copy(mm).invert();
     C.prop.position.copy(vT2).applyMatrix4(_mb); qmat(mm, qT).invert(); C.prop.quaternion.copy(qT).multiply(qR); C.prop.scale.setScalar(sg);
   }
+  /* bayoneta: hoja + guarda + empuñadura + pomo en una sola malla (colores por vértice); origen = anillo, hoja -y */
+  var VAINA = new T.Vector3(.13, .965 - .8, -.035), BAYG = null, BAYM = null, qBay = new T.Quaternion(), vBay = new T.Vector3();
+  function bayGeo() {
+    if (BAYG) return BAYG;
+    var C = [[0, 0, .012, .026, .045, .026, 0x3a3c3e], [0, -.03, 0, .014, .012, .05, 0x3a3c3e], [0, .05, -.004, .022, .1, .028, 0x2b2118], [0, .105, -.004, .026, .016, .032, 0x3a3c3e], [0, -.19, 0, .018, .32, .006, 0xb4b8bc]];
+    var pos = [], nor = [], col = [], c = new T.Color();
+    C.forEach(function (q, i) {
+      var b = new T.BoxGeometry(q[3], q[4], q[5]).toNonIndexed(); b.translate(q[0], q[1], q[2]); c.setHex(q[6]);
+      var pa = b.attributes.position.array, na = b.attributes.normal.array;
+      for (var j = 0; j < pa.length; j += 3) { var y = pa[j + 1]; pos.push(i === 4 && y < -.33 ? 0 : pa[j], y, pa[j + 2]); nor.push(na[j], na[j + 1], na[j + 2]); col.push(c.r, c.g, c.b); }
+    });
+    BAYG = new T.BufferGeometry(); BAYG.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); BAYG.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); BAYG.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+    BAYG.computeBoundingSphere(); BAYM = new T.MeshLambertMaterial({ vertexColors: true });
+    try { if (typeof WGC === 'object') WGC._as_bayoneta = BAYG; } catch (e) { }
+    return BAYG;
+  }
+  /* 0 en la vaina, 1 en la mano derecha (de la orientación de la vaina a la del arma según bo), 2 en el arma (bk: 0 trabada, 1 en la entrada) */
+  function bayoneta(st, P) {
+    var u = st.u, b = P[O.bay];
+    if (b >= 1.5) st.bayFija = 1;
+    if (st.bayFija && b < 1.5) b = 2;
+    if (st.tipo !== 'fusil') b = 0;
+    if (u.bayV) u.bayV.scale.setScalar(b > .5 ? 1e-4 : 1);
+    if (b < .5) { if (st.bm) st.bm.visible = false; return; }
+    if (!st.bm) { st.bm = new T.Mesh(bayGeo(), BAYM); st.bm.name = 'bayoneta'; st.bm.userData.animPeine = 1; st.bm.castShadow = true; }
+    var bm = st.bm; bm.visible = true; if (bm.parent !== u.mR) u.mR.add(bm);
+    if (b >= 1.5) { ptFusil(st, PB[0], PB[1] - P[O.bk] * .22, PB[2], vBay); qBay.copy(qR); }
+    else { qBay.copy(qB).slerp(qR, P[O.bo]); vBay.set(0, BGY, 0).applyQuaternion(qBay); vBay.subVectors(st.cR, vBay); }
+    var mm = ms(st, u.mR); _mb.copy(mm).invert(); bm.position.copy(vBay).applyMatrix4(_mb); qmat(mm, qT).invert(); bm.quaternion.copy(qT).multiply(qBay); bm.scale.setScalar(1);
+  }
+  /* calar o quitar la bayoneta sin animación (soldados que aparecen con ella puesta) */
+  A.bayoneta = function (sold, on) { var st = A.preparar(sold); if (!st) return false; st.bayFija = on === false ? 0 : 1; return !!st.bayFija; };
   A.soltar = function (sold) {
     var st = sold && sold.userData && sold.userData.animsold; if (!st) return;
+    /* la bayoneta calada pasa a ser hija del arma (queda en la boca aunque otro animador mueva el fusil) */
+    if (st.bm && st.bm.visible && st.bayFija && st.gun && st.bm.parent === st.u.mR) {
+      st.gun.updateMatrix(); st.bm.updateMatrix(); _m.copy(st.gun.matrix).invert().multiply(st.bm.matrix); st.gun.add(st.bm); _m.decompose(st.bm.position, st.bm.quaternion, st.bm.scale);
+    } else if (st.bm && !st.bayFija) { st.bm.visible = false; if (st.u.bayV) st.u.bayV.scale.setScalar(1); }
     if (st.gun && st.gun0) { st.gun.position.copy(st.gun0.p); st.gun.quaternion.copy(st.gun0.q); }
     if (st.peine) st.peine.visible = false;
     if (st.cg) cargador(st, 0);
@@ -832,23 +1026,27 @@
   A.poner = function (sold, e, t, o) {
     var st = A.preparar(sold); if (!st) return null; var t0 = (g.performance || Date).now();
     armar(st, o && o.arma, o && o.tipo); if (st.gun) st.gs = st.gun.scale.x;
-    st.usaFase = false; evaluar(st, e, t || 0, st.P, opciones(st, o));
+    st.usaFase = false; if (e === 'calar') { st.bayFija = 0; st.calarNo = 0; } evaluar(st, e, t || 0, st.P, opciones(st, o));
     aplicar(st, st.P); st.e = e; st.t = t || 0; st.mez = 1;
     A.stats.ms = (g.performance || Date).now() - t0; return st;
   };
   A.actualizar = function (sold, e, dt, o) {
     var st = A.preparar(sold); if (!st || !A.on) return null; var t0 = (g.performance || Date).now();
-    if (!st.gun || st.gun.parent !== st.u.mR) armar(st, o && o.arma); if (st.gun) st.gs = st.gun.scale.x;
-    if (e !== st.e) { if (st.e) { st.Pv.set(st.P); st.mez = 0; st.mezT = (o && o.mezcla) || A.MEZCLA; trabarInicio(st, st.e, e); } else st.mez = 1; st.e = e; st.t = 0; }
-    st.t += dt;
+    /* el arma puede cambiar de modelo después (armas_3p la pasa a GLB en el primer cuadro): se vuelve a medir */
+    if (!st.gun || st.gun.parent !== st.u.mR || (st.gun.userData.arma3p || null) !== st.k3) armar(st, o && o.arma, o && o.tipo || st.tipoF); if (st.gun) st.gs = st.gun.scale.x;
+    st.lod = (o && o.lod) || 0;
+    if (e !== st.e) { if (st.e) { st.Pv.set(st.P); st.mez = 0; st.mezT = (o && o.mezcla) || A.MEZCLA; if (st.lod < 2) trabarInicio(st, st.e, e); } else st.mez = 1; st.calarNo = e === 'calar' && st.bayFija ? 1 : 0; st.e = e; st.t = 0; }
+    if (o && o.reinicio) st.t = 0;
+    st.t += dt * ((o && o.ritmo) || 1);
     var oo = opciones(st, o);
     /* marcha: la fase avanza con la distancia recorrida (velocidad real del cuerpo) */
     var M = MARCHAS[e] && !(C_W[st.tipo] && C_W[st.tipo][e]) ? MARCHAS[e] : null;
     if (M) { var v = oo.vloc || M.v, S = M.S * (.95 + st.sd[0] * .1) * (v > M.v ? sqrt(v / M.v) : v / M.v * .5 + .5); st.fase = (st.fase + dt * v / S) % 1; st.usaFase = true; }
     else st.usaFase = false;
     evaluar(st, e, st.t, st.Pn, oo);
+    if (o && o.sup) suprimir(st.Pn, st.t, st, min(1, o.sup));
     if (st.mez < 1) { st.mez = min(1, st.mez + dt / st.mezT); lerpA(st.P, st.Pv, st.Pn, sst(st.mez)); } else st.P.set(st.Pn);
-    trabar(st, st.P, dt, oo.vloc || 0);
+    if (st.lod < 2) { trabar(st, st.P, dt, oo.vloc || 0); girar(st, st.P, dt, !!M); }
     aplicar(st, st.P);
     A.stats.ms = (g.performance || Date).now() - t0; return st;
   };

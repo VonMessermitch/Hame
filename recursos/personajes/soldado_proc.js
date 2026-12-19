@@ -20,9 +20,9 @@
   'use strict';
   var T = g.THREE; if (!T || g.SOLDPROC) return;
   var SP = g.SOLDPROC = { n: 0, cache: {}, ESC: 1.2 };
-  var BI = { b: 0, ch: 1, hd: 2, aR: 3, eR: 4, mR: 5, aL: 6, eL: 7, mL: 8, l1: 9, k1: 10, l2: 11, k2: 12, an1: 13, to1: 14, an2: 15, to2: 16, dR1: 17, dR2: 18, pR: 19, dL1: 20, dL2: 21, pL: 22 };
+  var BI = { b: 0, ch: 1, hd: 2, aR: 3, eR: 4, mR: 5, aL: 6, eL: 7, mL: 8, l1: 9, k1: 10, l2: 11, k2: 12, an1: 13, to1: 14, an2: 15, to2: 16, dR1: 17, dR2: 18, pR: 19, dL1: 20, dL2: 21, pL: 22, bayV: 23 };
   /* huesos de apoyo en orden de índice: [nombre, padre] */
-  var EXTRA = [['an1', 'k1'], ['to1', 'an1'], ['an2', 'k2'], ['to2', 'an2'], ['dR1', 'mR'], ['dR2', 'dR1'], ['pR', 'mR'], ['dL1', 'mL'], ['dL2', 'dL1'], ['pL', 'mL']];
+  var EXTRA = [['an1', 'k1'], ['to1', 'an1'], ['an2', 'k2'], ['to2', 'an2'], ['dR1', 'mR'], ['dR2', 'dR1'], ['pR', 'mR'], ['dL1', 'mL'], ['dL2', 'dL1'], ['pL', 'mL'], ['bayV', 'b']];
   /* huesos de apoyo del pie (misma convención que LOCO2: an* ← k*, to* ← an*): tobillo y punta, en coordenadas del soldado */
   var ANK = { y: .07, z: 0 }, TOE = { y: .03, z: .125 };
 
@@ -298,7 +298,7 @@
       
     }
     /* bayoneta en su vaina (cadera izquierda) */
-    if (K.bayo) { var ww3 = W('b', 'b', 0); M.caja(.128, .82, -.045, .018, .28, .03, 0x2a2420, ww3, -.12, .1); M.caja(.13, .965, -.035, .026, .05, .04, sombra(lea, .9), ww3, .1, .12); }
+    if (K.bayo) { var ww3 = W('b', 'b', 0); M.caja(.128, .82, -.045, .018, .28, .03, 0x2a2420, ww3, -.12, .1); M.caja(.13, .965, -.035, .026, .05, .04, sombra(lea, .9), W('bayV', 'bayV', 0), .1, .12); }   // la empuñadura va a su hueso: al calar se oculta (ANIMSOLD)
     /* pala de zapador (atrás a la izquierda, mango hacia abajo) */
     if (K.pala) { var ww4 = W('b', 'b', 0); M.caja(.085, .88, -.135, .11, .14, .012, 0x4a4e52, ww4, -.1, .1); M.caja(.085, .88, -.142, .115, .15, .008, sombra(lona, .8), ww4, -.1, .1); M.caja(.097, .755, -.128, .022, .15, .022, 0x6a4a2a, ww4, -.1, .1); M.caja(.1, .96, -.13, .03, .04, .03, lea, ww4); }
     /* granada de mango metida en el cinto (Veyrn) */
@@ -402,8 +402,10 @@
       a.position.set(0, -(.57 - .515), .006); b.position.set(0, -(.605 - .57), 0);
       var dx = Math.sin(ANG) * s * -.015 + -s * .006, dy = -Math.cos(ANG) * -.015, l = loc(dx, dy); p.position.set(l[0], l[1], .04);
     });
+    /* empuñadura de la bayoneta en la vaina: hueso propio hijo de la cadera (escala 0 = bayoneta fuera de la vaina) */
+    if (u.b) { var bh = u.bayV; if (!bh) { bh = new T.Group(); bh.name = 'bayV'; u.bayV = bh; } if (bh.parent !== u.b) u.b.add(bh); bh.position.set(.13, .965 - HIP, -.035); bh.rotation.set(0, 0, 0); bh.scale.setScalar(1); bh.userData.spMano = 1; }
   }
-  /* esqueleto de 17 huesos: los 13 de FPSC.B + an1, to1, an2, to2. En la pose de enlace el pie no tiene giro
+  /* esqueleto de 24 huesos: los 13 de FPSC.B + tobillo y punta (an1, to1, an2, to2), dedos (dR1, dR2, pR, dL1, dL2, pL) y la empuñadura de la bayoneta (bayV). En la pose de enlace el pie no tiene giro
      respecto de la rodilla, así que la inversa de cada hueso nuevo es la de su rodilla desplazada (sin recalcular
      nada del enlace de FPSC). */
   var _mI = new T.Matrix4();
@@ -417,7 +419,7 @@
       idx[nm] = bones.length; bones.push(b);
       inv.push(_mI.makeTranslation(-b.position.x, -b.position.y, -b.position.z).clone().multiply(inv[idx[pa]]));
     }
-    sk.bind(new T.Skeleton(bones, inv), sk.bindMatrix); u.spPies = 1; u.spDedos = 1;
+    sk.bind(new T.Skeleton(bones, inv), sk.bindMatrix); u.spPies = 1; u.spDedos = 1; u.spBay = 1;
   }
   /* casco GW a la medida de la cabeza procedural (ancho .162, coronilla a 1,617, hueso hd en 1,37):
      ancho del ala respecto de la cabeza y altura del punto más bajo (faldón del Stahlhelm, nuca del Adrian, ala del Brodie) */
