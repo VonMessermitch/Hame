@@ -20,6 +20,8 @@ también el archivo correspondiente de acá.
 | [`10-hud-android.md`](10-hud-android.md) | J · HUD y controles Android | Doble pulgar, arrastre, ajustes |
 | [`11-qa-limpieza.md`](11-qa-limpieza.md) | K · QA y limpieza | Congelados, flotantes, atascos, regresión |
 | [`aethrion-auce-black-sky.md`](aethrion-auce-black-sky.md) | AUCE · Black Sky Director | Modo Battle Royale PvPvE «Operation Black Sky» (fusión de G + F + lore); memoria en `docs/BLACK_SKY_BIBLIA.md` |
+| [`mrae-master-rigging-animation.md`](mrae-master-rigging-animation.md) | MRAE · Master Rigging & Animation Engineer | Esqueletos, rigging, manos, IK/FK, skinning, locomoción, 1ª persona, NPC, melee y diagnósticos; runtime en `v55/MRAE.md` y consola en `v55/CONSOLA.md` |
+| [`aethrion-3d-forge.md`](aethrion-3d-forge.md) | AETHRION 3D FORGE · Modelador 3D sénior (Medium Poly / PS2-era) | Producción procedural de soldados, enemigos, armas, vehículos, arquitectura y utilería; toolkit, presupuestos y control de calidad; capa v55.1 en `v55/FORGE.md` |
 
 ## Cómo usarlos
 

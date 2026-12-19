@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kits FORGE de Aethrion · galería</title>
+<style>
+  :root { --bg: #14161a; --tx: #e8e2d0; --mu: #9a9484; --ac: #d0a040; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--tx); font: 14px/1.4 Georgia, serif; overflow: hidden; }
+  #ui { position: absolute; left: 0; top: 0; right: 0; padding: 10px 14px; background: linear-gradient(#14161ae0, #14161a00); pointer-events: none; }
+  #ui h1 { margin: 0; font-size: 18px; color: var(--ac); letter-spacing: .04em; }
+  #ui p { margin: 2px 0 0; color: var(--mu); font-size: 12px; }
+  #ficha { position: absolute; left: 12px; bottom: 12px; max-width: 560px; padding: 10px 12px; background: #000a; border-left: 3px solid var(--ac); font-size: 13px; }
+  #ficha b { color: var(--ac); }
+  #bar { position: absolute; right: 12px; top: 12px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: 58%; }
+  #bar button { background: #2a2c30; color: var(--tx); border: 1px solid #444; padding: 4px 8px; font: inherit; font-size: 12px; cursor: pointer; }
+  #bar button.on { border-color: var(--ac); color: var(--ac); }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<div id="ui"><h1>Kits FORGE de Aethrion</h1><p>recursos/forge/forge_kit.js (window.FORGEKIT) · arrastrá para girar · rueda para acercar · botones: pieza</p></div>
+<div id="bar"></div>
+<div id="ficha"></div>
+<script src="../../vendor/three.r128.min.js"></script>
+<script src="forge_kit.js"></script>
+<script>
+(function () {
+  'use strict';
+  var T = THREE, FK = FORGEKIT, W = innerWidth, H = innerHeight;
+  var R = new T.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(2, devicePixelRatio)); R.setSize(W, H); document.body.appendChild(R.domElement);
+  var S = new T.Scene(); S.background = new T.Color(0x5a6068); S.fog = new T.Fog(0x5a6068, 60, 260);
+  var cam = new T.PerspectiveCamera(42, W / H, 0.05, 600);
+  S.add(new T.HemisphereLight(0xc8d4e0, 0x4a463c, 1.0));
+  var sun = new T.DirectionalLight(0xfff0d8, 0.85); sun.position.set(8, 14, 9); S.add(sun);
+  var gnd = new T.Mesh(new T.CircleGeometry(120, 40), new T.MeshLambertMaterial({ color: 0x76705c })); gnd.rotation.x = -Math.PI / 2; S.add(gnd);
+  var grid = new T.GridHelper(40, 40, 0x6a7480, 0x4a525c); grid.position.y = 0.006; S.add(grid);
+  var cur = null, yaw = 0.7, pitch = 0.32, dist = 7, target = new T.Vector3(0, 0.8, 0);
+  function show(key) {
+    if (cur) { S.remove(cur); FK.quitar(cur); cur = null; }
+    cur = FK.crear(key, 0, 0, { ry: 0, colision: 'demo', scene: S });
+    if (cur && cur.obs) { try { var i = obstB.indexOf(cur.obs); if (i >= 0) obstB.splice(i, 1); } catch (e) {} cur.obs = null; cur.ob = []; }
+    var d = FK.kits[key], b = FK.build(key); b.computeBoundingBox(); var bb = b.boundingBox;
+    var size = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z, (bb.max.y - bb.min.y) * 1.3);
+    dist = Math.max(2.2, size * 2.15); target.set((bb.min.x + bb.max.x) / 2, (bb.max.y) * 0.45, (bb.min.z + bb.max.z) / 2);
+    yaw = 0.7; pitch = 0.32;
+    var btns = document.querySelectorAll('#bar button'); for (var k = 0; k < btns.length; k++) btns[k].className = btns[k].getAttribute('data-k') === key ? 'on' : '';
+    document.getElementById('ficha').innerHTML = '<b>' + key + '</b> · ' + d.nombre + '<br>' + FK.tris(key) + ' tris · ' + (d.esqueleto ? 'kit de vehículo (se cuelga del grupo del camión)' : 'huella ' + (d.hw * 2).toFixed(2) + ' × ' + (d.hd * 2).toFixed(2) + ' m · alto ' + d.h) + ' · categoría ' + d.cat + '<br>' + d.nota;
+  }
+  var bar = document.getElementById('bar');
+  Object.keys(FK.kits).forEach(function (k) { var b = document.createElement('button'); b.textContent = k.replace('f17_', '').replace('veh_', ''); b.setAttribute('data-k', k); b.onclick = function () { show(k); }; bar.appendChild(b); });
+  var drag = false, px = 0, py = 0;
+  R.domElement.addEventListener('pointerdown', function (e) { drag = true; px = e.clientX; py = e.clientY; });
+  addEventListener('pointerup', function () { drag = false; });
+  addEventListener('pointermove', function (e) { if (!drag) return; yaw -= (e.clientX - px) * 0.008; pitch = Math.max(0.05, Math.min(1.35, pitch + (e.clientY - py) * 0.006)); px = e.clientX; py = e.clientY; });
+  R.domElement.addEventListener('wheel', function (e) { dist = Math.max(1.4, Math.min(60, dist * (1 + (e.deltaY > 0 ? 0.1 : -0.1)))); e.preventDefault(); }, { passive: false });
+  addEventListener('resize', function () { W = innerWidth; H = innerHeight; R.setSize(W, H); cam.aspect = W / H; cam.updateProjectionMatrix(); });
+  var st = FK.selfTest(); document.getElementById('ui').querySelector('p').textContent += ' · ' + st.total + ' kits, selfTest ' + (st.pass ? 'OK' : 'FALLA');
+  var kb = location.hash.slice(1); show(FK.kits[kb] ? kb : 'f17_puesto_mando');
+  (function loop() {
+    requestAnimationFrame(loop);
+    cam.position.set(target.x + Math.sin(yaw) * Math.cos(pitch) * dist, target.y + Math.sin(pitch) * dist, target.z + Math.cos(yaw) * Math.cos(pitch) * dist);
+    cam.lookAt(target); R.render(S, cam);
+  })();
+})();
+</script>
+</body>
+</html>

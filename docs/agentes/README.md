@@ -20,6 +20,7 @@ también el archivo correspondiente de acá.
 | [`10-hud-android.md`](10-hud-android.md) | J · HUD y controles Android | Doble pulgar, arrastre, ajustes |
 | [`11-qa-limpieza.md`](11-qa-limpieza.md) | K · QA y limpieza | Congelados, flotantes, atascos, regresión |
 | [`12-auce-black-sky.md`](12-auce-black-sky.md) | AUCE · Black Sky Director | Modo Battle Royale PvPvE «Operation Black Sky» (fusión de G + F + lore) |
+| [`aethrion-3d-forge.md`](aethrion-3d-forge.md) | AETHRION 3D FORGE · Modelador 3D sénior (Medium Poly / PS2-era) | Activos procedurales de todas las familias con toolkit BufferGeometry/Extrude/Lathe/Tube, presupuestos de triángulos y control de calidad; capa v55.1 en `v55/FORGE.md` |
 
 ## Cómo usarlos
 
