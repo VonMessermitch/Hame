@@ -103,3 +103,10 @@ Todo esto es trabajo para el agente MRAE Engineer, siguiendo el protocolo de `.c
   - Nidos MG (`nest29`): el tirador estaba a 0,86 m del arma con su fusil en la mano (los «brazos abiertos» de la captura). Ahora está a 0,42 m, el fusil queda oculto y las dos manos van a las empuñaduras por IK (error de 6–8 cm).
   - Baterías costeras 88: no tenían dotación. Ahora cada una tiene un apuntador sentado (con las manos en el volante de dirección, que gira según la velocidad de giro) y un cargador que, tras cada disparo, va al cajón, carga el proyectil y lo empuja a la recámara. La dotación se oculta si la batería cae.
   - Lenz (flak del bote): ahora se sienta en el asiento y agarra la pieza por IK cuando está tripulada; se pone de pie cuando el jugador toma la estación.
+
+## ANIMSOLD · animación procedural del soldado de fusil (borrador, sin conectar)
+- Archivo: `recursos/personajes/anim_soldado.js` (`window.ANIMSOLD`). Todavía no está en el build ni en los niveles.
+- Rig: el soldado procedural (`soldado_proc.js`) ahora tiene tobillo y punta (`an1/to1/an2/to2`, la misma convención que LOCO2: si LOCO2 ya los creó, se reusan). El esqueleto pasa a tener 17 huesos; las inversas nuevas salen de la inversa de la rodilla (no se toca `FPSC.enlazar`). Hallazgo: con el pie atado a la tibia, cualquier rodilla doblada levantaba la punta (agachado o tumbado imposibles).
+- Resolvedor: IK analítica de dos huesos (rodilla +x, codo −x), mano orientada por el antebrazo y la normal de la palma, fusil colocado por la pose (hijo de `mR`, se corrige su transformación local), ojo derecho llevado a la línea de mira y piso garantizado (talón, bola, cantos y punta ≥ 0). Los largos se miden en el espacio del soldado porque entre las articulaciones hay pivotes de MRAE/LOCO2.
+- Números (arnés, 2 facciones): mano derecha en la empuñadura con error 0,000; mano izquierda ≤ 2 cm; ojo-mira 6–11 mm; pies de pie a +0,001 del piso; tumbado ±1,4 cm. Costo: 0,018 ms por soldado y cuadro (escritorio).
+- Pendiente: los pies patinan durante la mezcla entre estados; no se adapta al terreno; las manos son mitones sin dedos; el arrastre es tímido.

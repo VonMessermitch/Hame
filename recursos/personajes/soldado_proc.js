@@ -20,7 +20,9 @@
   'use strict';
   var T = g.THREE; if (!T || g.SOLDPROC) return;
   var SP = g.SOLDPROC = { n: 0, cache: {}, ESC: 1.2 };
-  var BI = { b: 0, ch: 1, hd: 2, aR: 3, eR: 4, mR: 5, aL: 6, eL: 7, mL: 8, l1: 9, k1: 10, l2: 11, k2: 12 };
+  var BI = { b: 0, ch: 1, hd: 2, aR: 3, eR: 4, mR: 5, aL: 6, eL: 7, mL: 8, l1: 9, k1: 10, l2: 11, k2: 12, an1: 13, to1: 14, an2: 15, to2: 16 };
+  /* huesos de apoyo del pie (misma convención que LOCO2: an* ← k*, to* ← an*): tobillo y punta, en coordenadas del soldado */
+  var ANK = { y: .07, z: 0 }, TOE = { y: .03, z: .125 };
 
   SP.FAC = {
     volskaya: { coat: 0x5e6236, pants: 0x585c34, hat: 'adrian', hatC: 0x464c2c, trim: 0xb02a22, lona: 0x8a8462 },
@@ -173,12 +175,16 @@
       var L = [[.86, .092, .096, W('b', l, .45), 0], [.78, .1, .098, W(l, l, 0), 1], [.69, .102, .094, W(l, l, 0), 1], [.6, .085, .082, W(l, l, 0), 1], [.51, .066, .07, W(l, k, .1), 0], [.445, .058, .064, W(l, k, .5), 0], [.4, .057, .063, W(k, k, 0), 0], [.34, .054, .06, W(k, k, 0), 0]];
       M.loft(L.map(function (r) { return { p: [x, r[0], r[0] < .45 ? .006 : 0], rx: r[1], rz: r[2], sh: r[4] ? abre : null, col: sucio(dk(pants, .72, .88, r[0]), r[0]), w: r[3] }; }), 10, false, false);
       var cana = cano ? [[.355, .066, .072, 1.3], [.33, .064, .07, 1], [.25, .058, .064, 1], [.18, .052, .058, .9], [.135, .05, .057, 1.1], [.1, .046, .055, .9], [.075, .044, .054, 1], [.05, .043, .053, .85]] : [[.345, .059, .065, 1], [.29, .055, .061, .82], [.23, .05, .056, 1], [.17, .046, .052, .82], [.12, .043, .05, 1], [.08, .042, .05, .82]];
-      M.loft(cana.map(function (r) { return { p: [x, r[0], .008], rx: r[1], rz: r[2], col: sombra(cano ? boots : put, r[3] * (r[0] < .2 ? .92 : 1)), w: W(k, k, 0) }; }), 10, true, true);
-      /* pie: suela plana (y = ,02), empeine que baja hacia la puntera; la caña entra en el pie */
+      /* la caña pasa del gemelo (k) al tobillo (an) entre ,15 y ,06: el pie gira sin quebrar la bota */
+      var an = 'an' + q[0], to = 'to' + q[0], wAn = function (y) { return W(k, an, Math.min(1, Math.max(0, (.15 - y) / .09))); };
+      M.loft(cana.map(function (r) { return { p: [x, r[0], .008], rx: r[1], rz: r[2], col: sombra(cano ? boots : put, r[3] * (r[0] < .2 ? .92 : 1)), w: wAn(r[0]) }; }), 10, true, true);
+      /* pie: suela plana (y = ,02), empeine que baja hacia la puntera; la caña entra en el pie. Talón y empeine al
+         tobillo, la puntera a la punta (dobla al arrodillarse o al tumbarse) */
       var Pz = [[-.064, .04, .036], [-.05, .045, .046], [-.01, .045, .05], [.04, .047, .043], [.1, .046, .034], [.15, .041, .025], [.18, .032, .018], [.198, .016, .01]];
-      M.loft(Pz.map(function (r) { return { p: [x, .02 + r[2], r[0] + .01], a: [0, 0, 1], rx: r[1], rz: r[2], col: boots, w: W(k, k, 0) }; }), 10, true, true);
-      M.caja(x, .011, .068, .097, .02, .276, 0x0e0a08, W(k, k, 0));                          // suela
-      M.caja(x, .016, -.03, .088, .03, .072, 0x0e0a08, W(k, k, 0));                          // taco
+      M.loft(Pz.map(function (r) { return { p: [x, .02 + r[2], r[0] + .01], a: [0, 0, 1], rx: r[1], rz: r[2], col: boots, w: W(an, to, Math.min(1, Math.max(0, (r[0] + .01 - (TOE.z - .045)) / .08))) }; }), 10, true, true);
+      M.caja(x, .011, .025, .097, .02, .19, 0x0e0a08, W(an, an, 0));                        // suela (talón y planta)
+      M.caja(x, .011, .163, .095, .02, .086, 0x0e0a08, W(to, to, 0));                       // suela (puntera)
+      M.caja(x, .016, -.03, .088, .03, .072, 0x0e0a08, W(an, an, 0));                        // taco
     });
     return M.geo();
   }
@@ -357,12 +363,38 @@
     var key = JSON.stringify(o), R = SP.cache[key];
     if (!R) { R = SP.cache[key] = { geo: construir(o), J: marcas() }; try { if (typeof WGC === 'object') WGC['_sp_' + SP.n] = R.geo; } catch (e) { } }
     if (!sold.userData.spEsc) { sold.scale.multiplyScalar(SP.ESC); sold.userData.spEsc = 1; }
+    var u0 = sold.userData; pies(u0);
     var sk = F.enlazar(sold, R, SP.material(), {}, 'proc');
-    if (sk) { sk.name = 'soldado_proc'; SP.n++; }
+    if (sk) { sk.name = 'soldado_proc'; SP.n++; ampliar(sk, u0); }
     var u = sold.userData; (u.hd.children || []).slice().forEach(function (c) { if (c.userData && c.userData.cascoGW) u.hd.remove(c); });
     if (sk && gw) { var c = g.CASCOS_GW.poner(u.hd, GWF[o.fac], { semilla: o.seed || 1, sucio: o.sucio == null ? .5 : o.sucio }); if (c) SP.casco(c); }
     return sk;
   };
+  /* tobillo y punta: Groups hijos de la rodilla (si LOCO2 ya los creó se reusan y se llevan a la medida de este pie) */
+  function pies(u) {
+    ['1', '2'].forEach(function (i) {
+      var k = u['k' + i]; if (!k) return;
+      var an = u['an' + i], to = u['to' + i];
+      if (!an) { an = new T.Group(); an.name = 'an' + i; k.add(an); u['an' + i] = an; }
+      if (!to) { to = new T.Group(); to.name = 'to' + i; an.add(to); u['to' + i] = to; }
+      an.position.set(0, ANK.y - KNEE, ANK.z); to.position.set(0, TOE.y - ANK.y, TOE.z - ANK.z);
+      an.rotation.set(0, 0, 0); to.rotation.set(0, 0, 0); an.userData.spPie = to.userData.spPie = 1;
+    });
+  }
+  /* esqueleto de 17 huesos: los 13 de FPSC.B + an1, to1, an2, to2. En la pose de enlace el pie no tiene giro
+     respecto de la rodilla, así que la inversa de cada hueso nuevo es la de su rodilla desplazada (sin recalcular
+     nada del enlace de FPSC). */
+  var _mI = new T.Matrix4();
+  function ampliar(sk, u) {
+    var S0 = sk.skeleton; if (!S0 || S0.bones.length !== 13 || !u.an1 || !u.an2) return;
+    var bones = S0.bones.slice(), inv = S0.boneInverses.map(function (m) { return m.clone(); });
+    ['1', '2'].forEach(function (i) {
+      var iK = inv[BI['k' + i]], an = u['an' + i], to = u['to' + i];
+      bones.push(an); inv.push(_mI.makeTranslation(-an.position.x, -an.position.y, -an.position.z).clone().multiply(iK));
+      bones.push(to); inv.push(_mI.makeTranslation(-an.position.x - to.position.x, -an.position.y - to.position.y, -an.position.z - to.position.z).clone().multiply(iK));
+    });
+    sk.bind(new T.Skeleton(bones, inv), sk.bindMatrix); u.spPies = 1;
+  }
   /* casco GW a la medida de la cabeza procedural (ancho .162, coronilla a 1,617, hueso hd en 1,37):
      ancho del ala respecto de la cabeza y altura del punto más bajo (faldón del Stahlhelm, nuca del Adrian, ala del Brodie) */
   var GWF = { volskaya: 'volskaya', veyrn: 'veyrn', eisenmark: 'eisenmark', zhenghua: 'zhenghua' };
