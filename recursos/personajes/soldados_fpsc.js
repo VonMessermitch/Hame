@@ -174,7 +174,14 @@
   var _v = new T.Vector3();
   F.vestir = function (sold, nom, o) {
     o = o || {}; var u = sold && sold.userData; if (!F.listo || !u || !u.ch || !src[nom]) return null;
-    var R = preparar(nom), J = R.J, i;
+    return enlazar(sold, preparar(nom), material(nom, o), o, nom);
+  };
+  /* enlace genérico: cualquier malla preparada {geo (skinIndex/skinWeight en el orden B), J (marcas), sinGorra?}
+     se piela sobre un mkSoldier. Lo usa también el soldado procedural (recursos/personajes/soldado_proc.js). */
+  F.B = B;
+  F.enlazar = function (sold, R, mat, o, nom) { var u = sold && sold.userData; if (!u || !u.ch || !R) return null; return enlazar(sold, R, mat, o || {}, nom || 'proc'); };
+  function enlazar(sold, R, mat, o, nom) {
+    var u = sold.userData, J = R.J, i;
     /* 1. articulaciones a las marcas del modelo, en coordenadas del soldado (sirve con o sin los
           pivotes intermedios que agrega MRAE). Cadera (b, l1/l2 en y) no se mueve: la fijan los animadores. */
     if (u.fpscMesh && u.fpscMesh.parent) u.fpscMesh.parent.remove(u.fpscMesh);       // vestir dos veces: reemplaza
@@ -229,8 +236,8 @@
       u[k === 'R' ? 'l1' : 'l2'].rotation.z = Math.atan2(an[0] - hp[0], -(an[1] - hp[1]));
     });
     var geo = R.geo;
-    if (o.casco) { geo = R.geoC || (R.geoC = (function () { var q = R.geo.clone(); q.setIndex(R.sinGorra); q.boundingSphere = R.geo.boundingSphere.clone(); return compartir('c' + nom, q); })()); }
-    var sk = new T.SkinnedMesh(geo, material(nom, o)); sk.name = 'fpsc_' + nom; sk.castShadow = true;   // esfera de culling ampliada en preparar(): cubre cualquier pose
+    if (o.casco && R.sinGorra) { geo = R.geoC || (R.geoC = (function () { var q = R.geo.clone(); q.setIndex(R.sinGorra); q.boundingSphere = R.geo.boundingSphere.clone(); return compartir('c' + nom, q); })()); }
+    var sk = new T.SkinnedMesh(geo, mat); sk.name = 'fpsc_' + nom; sk.castShadow = true;   // esfera de culling ampliada en preparar(): cubre cualquier pose
     sold.add(sk); sold.updateMatrixWorld(true);
     var bones = B.map(function (k) { return u[k]; });
     sk.bind(new T.Skeleton(bones), sk.matrixWorld);
@@ -244,7 +251,7 @@
     } else cascos.forEach(function (c) { c.parent && c.parent.remove(c); });
     u.fpsc = nom; u.fpscMesh = sk; u.mg16 = 1; F.n++;
     return sk;
-  };
+  }
   /* casco a la medida de cada cabeza: ancho/fondo del cráneo medidos en preparar(); canto a la altura de la
      ceja (el Stahlhelm baja sobre las orejas, el Brodie queda alto y plano, el Adrian a media frente) */
   var CASCO_FIT = { Stahlhelm: { w: 1.42, canto: .43, dz: -.012 }, Brodie: { w: 1.68, canto: .56, dz: 0 }, Adrian: { w: 1.5, canto: .5, dz: -.008 } };
