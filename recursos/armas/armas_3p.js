@@ -96,22 +96,27 @@
   /* grupo procedural (mkRifle / wp8): se ocultan sus piezas opacas y se cuelga el GLB; lo transparente
      (fogonazo, humo) y lo que ya estaba oculto quedan como estaban */
   function grupo(grp, k) {
-    var R = A.geo[k]; if (!R || !grp || !A.on || grp.userData.arma3p) return false;
+    var R = A.geo[k]; if (!R || !grp || !A.on || grp.userData.arma3p === k) return false;
+    /* wp8() se arma sobre mkRifle(), que ya recibió el V98: se cambia por el arma que corresponde (V22K, VMG19) */
+    if (grp.userData.arma3p) { for (var i = grp.children.length - 1; i >= 0; i--) if (grp.children[i].name === 'arma3p') grp.remove(grp.children[i]); A.n--; }
     grp.traverse(function (c) { if (c.isMesh && c.visible && !(c.material && (c.material.transparent || c.material.blending > 1))) { c.visible = false; c.userData.oc3p = 1; } });
     var m = new T.Mesh(R.G, R.M); m.name = 'arma3p'; m.castShadow = true; grp.add(m); grp.userData.arma3p = k; realista(m, k, grp); A.n++; return true;
   }
   /* en manos de un soldado FPSC (proporciones realistas) el arma se lleva a tamaño real; el grupo entero
      se escala, así fogonazo y boca siguen juntos. Se resuelve en el primer cuadro en que el arma se dibuja. */
   var REAL = { rifle: .76, carb: .8, mg: .85, c96: 1, sable: 1, G_rifle: .62, G_bar: .64, G_stv: .6 };
+  /* soldado procedural v2 (mide 1,94 en el mundo = 1,78 m -> 1,09 unidades por metro): largo real de cada arma.
+     V98 1,25 m · carabina 1,09 m · VMG19 (tipo BAR) 1,21 m · V22K 0,90 m. Los FPSC siguen con REAL. */
+  var REALSP = { rifle: .695, carb: .7, mg: .805, G_rifle: .567, G_bar: .572, G_stv: .515 };
   function realista(mesh, k, holder) {
     mesh.onBeforeRender = function () {
       if (mesh.userData.rl3p) return; var h = holder || mesh, s = null;
       for (var q = h.parent, i = 0; q && i < 24; q = q.parent, i++) if (q.userData && q.userData.fpsc) { s = q; break; }
       if (!h.parent) return;                                  // todavía suelta: se vuelve a mirar
-      mesh.userData.rl3p = 1; if (s && REAL[k] && !h.userData.rlOk) { h.scale.multiplyScalar(REAL[k] / (s.userData.spEsc ? 1.2 : 1)); h.userData.rlOk = 1; }   // el soldado procedural v2 ya viene ×1,2
+      mesh.userData.rl3p = 1; if (s && REAL[k] && !h.userData.rlOk) { h.scale.multiplyScalar(s.userData.spEsc ? (REALSP[k] || REAL[k]) / 1.2 : REAL[k]); h.userData.rlOk = 1; }   // el soldado procedural v2 ya viene ×1,2
     };
   }
-  A.REAL = REAL;
+  A.REAL = REAL; A.REALSP = REALSP;
   A.crear = function (k) { var R = A.geo[k]; if (!R) return null; var m = new T.Mesh(R.G, R.M); m.userData.arma3p = k; m.castShadow = true; A.n++; return m; };
   A.desactivar = function () { A.on = false; };
 

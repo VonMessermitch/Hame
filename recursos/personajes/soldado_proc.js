@@ -20,7 +20,9 @@
   'use strict';
   var T = g.THREE; if (!T || g.SOLDPROC) return;
   var SP = g.SOLDPROC = { n: 0, cache: {}, ESC: 1.2 };
-  var BI = { b: 0, ch: 1, hd: 2, aR: 3, eR: 4, mR: 5, aL: 6, eL: 7, mL: 8, l1: 9, k1: 10, l2: 11, k2: 12, an1: 13, to1: 14, an2: 15, to2: 16 };
+  var BI = { b: 0, ch: 1, hd: 2, aR: 3, eR: 4, mR: 5, aL: 6, eL: 7, mL: 8, l1: 9, k1: 10, l2: 11, k2: 12, an1: 13, to1: 14, an2: 15, to2: 16, dR1: 17, dR2: 18, pR: 19, dL1: 20, dL2: 21, pL: 22 };
+  /* huesos de apoyo en orden de índice: [nombre, padre] */
+  var EXTRA = [['an1', 'k1'], ['to1', 'an1'], ['an2', 'k2'], ['to2', 'an2'], ['dR1', 'mR'], ['dR2', 'dR1'], ['pR', 'mR'], ['dL1', 'mL'], ['dL2', 'dL1'], ['pL', 'mL']];
   /* huesos de apoyo del pie (misma convención que LOCO2: an* ← k*, to* ← an*): tobillo y punta, en coordenadas del soldado */
   var ANK = { y: .07, z: 0 }, TOE = { y: .03, z: .125 };
 
@@ -164,9 +166,19 @@
       M.loft(A.map(function (r) { return { p: P(r[0]), a: d, rx: r[1], rz: r[2], col: dk(coat, -.05, .12, r[0]), w: r[3] }; }), 10, true, false);
       M.loft([{ p: P(.445), a: d, rx: .042, rz: .043, col: sombra(coat, .86), w: W(e, e, 0) }, { p: P(.485), a: d, rx: .041, rz: .042, col: sombra(coat, .8), w: W(e, m, .1) }], 10, false, false);
       M.caja(SHX * s + d[0] * .47 + s * .044, SHY + d[1] * .47, 0, .006, .01, .01, 0x8a7a50, W(e, e, 0));
-      var hand = [[.475, .03, .024, W(e, m, .4)], [.5, .034, .026, W(e, m, .7)], [.54, .04, .023, W(m, m, 0)], [.585, .038, .02, W(m, m, 0)], [.615, .03, .016, W(m, m, 0)], [.632, .014, .011, W(m, m, 0)]];
-      M.loft(hand.map(function (r) { return { p: P(r[0], .006), a: d, rx: r[1], rz: r[2], col: o.glove || skin, w: r[3] }; }), 8, false, true);
-      M.loft([{ p: [SHX * s + d[0] * .51 - s * .01, SHY + d[1] * .51, .028], a: [0, -.6, .8], rx: .011, rz: .011, col: o.glove || skin, w: W(m, m, 0) }, { p: [SHX * s + d[0] * .55 - s * .012, SHY + d[1] * .55, .05], a: [0, -.6, .8], rx: .009, rz: .009, col: o.glove || skin, w: W(m, m, 0) }], 6, false, true);
+      /* mano: palma fina en x (la palma mira al muslo) y ancha en z (del pulgar al meñique); dos grupos de dedos
+         (índice-medio, anular-meñique) de dos falanges pesadas a los huesos de dedo d*1/d*2, y pulgar al hueso p*.
+         Los dedos cierran alrededor de la empuñadura (ANIMSOLD gira d*1, d*2 y p*). */
+      var d1 = 'd' + k + '1', d2 = 'd' + k + '2', pk = 'p' + k, hc = o.glove || skin, ux = -s;      // ux: lado de la palma en x
+      var PL = function (t, dx, dz) { return [SHX * s + d[0] * t + ux * (dx || 0), SHY + d[1] * t, (dz || 0) + .006]; };
+      M.loft([[.472, .024, .03, W(e, m, .4)], [.5, .022, .037, W(e, m, .75)], [.53, .02, .041, W(m, m, 0)], [.556, .019, .042, W(m, m, 0)], [.57, .017, .04, W(m, d1, .6)]].map(function (r) { return { p: PL(r[0]), a: d, rx: r[1], rz: r[2], col: hc, w: r[3] }; }), 8, false, true);
+      [-1, 1].forEach(function (zz) {
+        var F = [[.556, .016, .019, W(m, d1, .3)], [.575, .016, .019, W(d1, d1, 0)], [.6, .015, .018, W(d1, d2, .5)], [.612, .014, .017, W(d2, d2, 0)], [.634, .012, .015, W(d2, d2, 0)], [.642, .007, .01, W(d2, d2, 0)]];
+        M.loft(F.map(function (r) { return { p: PL(r[0], .002, zz * .0195 - (zz < 0 ? .002 : 0)), a: d, rx: r[1], rz: r[2] * (zz < 0 ? .92 : 1), col: hc, w: r[3] }; }), 6, false, true);
+      });
+      var ta = [ux * .3, -.62, .72], tl = Math.hypot(ta[0], ta[1], ta[2]); ta = ta.map(function (q) { return q / tl; });
+      var t0 = PL(.5, .006, .034);
+      M.loft([[0, .014, W(m, pk, .5)], [.022, .013, W(pk, pk, 0)], [.042, .011, W(pk, pk, 0)], [.055, .006, W(pk, pk, 0)]].map(function (r) { return { p: [t0[0] + ta[0] * r[0], t0[1] + ta[1] * r[0], t0[2] + ta[2] * r[0]], a: ta, rx: r[1], rz: r[1], col: hc, w: r[2] }; }), 6, true, true);
     });
     /* piernas: pantalón de montar (se abre en el muslo), rodilla, bota alta o polainas; pie con puntera */
     [['1', -1], ['2', 1]].forEach(function (q) {
@@ -380,20 +392,32 @@
       an.position.set(0, ANK.y - KNEE, ANK.z); to.position.set(0, TOE.y - ANK.y, TOE.z - ANK.z);
       an.rotation.set(0, 0, 0); to.rotation.set(0, 0, 0); an.userData.spPie = to.userData.spPie = 1;
     });
+    /* dedos: nudillos en t = ,57 del brazo, falange distal en ,605, base del pulgar en ,5 (t medido desde el hombro).
+       En el enlace el brazo cuelga girado ±ANG en z: se pasa del espacio del soldado al de la muñeca. */
+    [['R', -1], ['L', 1]].forEach(function (q) {
+      var k = q[0], s = q[1], m = u['m' + k]; if (!m) return;
+      var mk = function (nm, par) { var b = u[nm]; if (!b) { b = new T.Group(); b.name = nm; u[nm] = b; } if (b.parent !== par) par.add(b); b.rotation.set(0, 0, 0); b.userData.spMano = 1; return b; };
+      var c = Math.cos(-s * ANG), sn = Math.sin(-s * ANG), loc = function (x, y) { return [x * c - y * sn, x * sn + y * c]; };
+      var a = mk('d' + k + '1', m), b = mk('d' + k + '2', a), p = mk('p' + k, m);
+      a.position.set(0, -(.57 - .515), .006); b.position.set(0, -(.605 - .57), 0);
+      var dx = Math.sin(ANG) * s * -.015 + -s * .006, dy = -Math.cos(ANG) * -.015, l = loc(dx, dy); p.position.set(l[0], l[1], .04);
+    });
   }
   /* esqueleto de 17 huesos: los 13 de FPSC.B + an1, to1, an2, to2. En la pose de enlace el pie no tiene giro
      respecto de la rodilla, así que la inversa de cada hueso nuevo es la de su rodilla desplazada (sin recalcular
      nada del enlace de FPSC). */
   var _mI = new T.Matrix4();
   function ampliar(sk, u) {
-    var S0 = sk.skeleton; if (!S0 || S0.bones.length !== 13 || !u.an1 || !u.an2) return;
-    var bones = S0.bones.slice(), inv = S0.boneInverses.map(function (m) { return m.clone(); });
-    ['1', '2'].forEach(function (i) {
-      var iK = inv[BI['k' + i]], an = u['an' + i], to = u['to' + i];
-      bones.push(an); inv.push(_mI.makeTranslation(-an.position.x, -an.position.y, -an.position.z).clone().multiply(iK));
-      bones.push(to); inv.push(_mI.makeTranslation(-an.position.x - to.position.x, -an.position.y - to.position.y, -an.position.z - to.position.z).clone().multiply(iK));
-    });
-    sk.bind(new T.Skeleton(bones, inv), sk.bindMatrix); u.spPies = 1;
+    var S0 = sk.skeleton; if (!S0 || S0.bones.length !== 13) return;
+    var bones = S0.bones.slice(), inv = S0.boneInverses.map(function (m) { return m.clone(); }), idx = {};
+    for (var q in BI) if (BI[q] < 13) idx[q] = BI[q];
+    for (var i = 0; i < EXTRA.length; i++) {
+      var nm = EXTRA[i][0], pa = EXTRA[i][1], b = u[nm];
+      if (!b || idx[pa] == null) return;                     // falta un hueso: queda el esqueleto de 13 (la malla igual se ve)
+      idx[nm] = bones.length; bones.push(b);
+      inv.push(_mI.makeTranslation(-b.position.x, -b.position.y, -b.position.z).clone().multiply(inv[idx[pa]]));
+    }
+    sk.bind(new T.Skeleton(bones, inv), sk.bindMatrix); u.spPies = 1; u.spDedos = 1;
   }
   /* casco GW a la medida de la cabeza procedural (ancho .162, coronilla a 1,617, hueso hd en 1,37):
      ancho del ala respecto de la cabeza y altura del punto más bajo (faldón del Stahlhelm, nuca del Adrian, ala del Brodie) */
