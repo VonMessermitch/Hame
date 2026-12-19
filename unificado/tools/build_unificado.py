@@ -51,7 +51,9 @@ FIORDO = ["v53/src/x_fiordo_v53.js", "v54/src/x_fiordo_v54.js"]
 POSTERS = ["recursos/posters/posters_data.js", "recursos/posters/posters.js"]   # carteles: mapa 21 (visten la mitad de los «¡Alistaos!») y Varnholt (nivel 18)
 FLAKPZ = ["recursos/vehiculos/flakpanzer_a7v.js", "recursos/vehiculos/flakpanzer_bf.js", "recursos/vehiculos/flak88_movil.js"]   # Flakpanzer A7V en VEH32 y Battlefield (va después de conquista_v50 en la base)
 FRENTE = ["recursos/sonido/frente_occidental.js"]   # ambientación con el Western Front Sound Sampler (todos los modos, va al final)
-PERSONAJES = ["recursos/armas/armas_3p.js", "recursos/personajes/soldados_fpsc.js", "recursos/personajes/prueba_fpsc_17.js"]   # armas GLB en NPC + soldados FPSC pielados + prueba en el nivel 17 (todos los modos, al final)
+PERSONAJES = ["recursos/armas/armas_3p.js", "recursos/personajes/soldados_fpsc.js", "recursos/personajes/prueba_fpsc_17.js"]
+# [visor] visor de personajes y animaciones (campana.html?visor=1): soldado procedural, ANIMSOLD y la herramienta; sólo en la página de campaña
+VISOR = ["recursos/personajes/soldado_proc.js", "recursos/personajes/anim_soldado.js", "recursos/visor/visor_personajes.js"]   # armas GLB en NPC + soldados FPSC pielados + prueba en el nivel 17 (todos los modos, al final)
 FLAK88 = ["recursos/artilleria/flak88_glb.js"]   # Flak 88 con GLB riggeado (envuelve flak88_30; todos los modos)
 BALAS = ["recursos/ia/balas_muros.js"]   # balas y línea de tiro que no atraviesan muros (todos los modos)
 MRAE = ["recursos/mrae/mrae_runtime.js"]   # MRAE Runtime: inspector/corrector de esqueletos y animación (todos los modos, va al final)
@@ -207,7 +209,7 @@ def build_mode(mid, spec, base, ae_scripts, stats):
     tail = base[pos:]
     # el </body> final cierra el documento: los módulos del modo van antes
     out = []; nblk = sum(1 for x in head if x[0] == "s" and not any(d in x[1] for d in ['data-vgai-module="%s"' % dm for dm in spec["drop_vgai"]]))
-    nblk += len(spec["voices"]) + len(v50_for(mid)) + len(spec["extra"]) + len(SABLE_CAB) + len(BRAZOS_FP) + len(CASCOS) + len(BALAS) + len(FLAK88) + len(FRENTE) + len(PERSONAJES) + len(MRAE) + (2 if spec.get("nagant", True) else 0)   # [brazos_fp_glb]
+    nblk += len(spec["voices"]) + len(v50_for(mid)) + len(spec["extra"]) + len(SABLE_CAB) + len(BRAZOS_FP) + len(CASCOS) + len(BALAS) + len(FLAK88) + len(FRENTE) + len(PERSONAJES) + (len(VISOR) if mid == "campana" else 0) + len(MRAE) + (2 if spec.get("nagant", True) else 0)   # [brazos_fp_glb]
     k = 0; module_list = []
     def emit(code, hint, kind):
         nonlocal k
@@ -256,6 +258,8 @@ def build_mode(mid, spec, base, ae_scripts, stats):
     for rel in MRAE: addmod(rel)   # [mrae_runtime]
     for rel in FRENTE: addmod(rel)   # [frente_occidental]
     for rel in PERSONAJES: addmod(rel)   # [soldados_fpsc]
+    if mid == "campana":
+        for rel in VISOR: addmod(rel)   # [visor]
     html = "".join(out) + tail
     i = html.rfind("</body>")
     if i < 0: raise SystemExit("sin </body> en la base")

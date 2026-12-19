@@ -140,9 +140,11 @@ function ops(){
    '<div class="row"><label>COMBATIENTES</label><select id="ban">'+opt([[4,'4'],[8,'8'],[16,'16'],[24,'24'],[30,'30']],ba.n)+'</select></div>'+
    '<div class="row"><label>DIFICULTAD</label><select id="bad">'+opt([['easy','Recluta'],['normal','Veterano'],['hard','Élite']],ba.diff)+'</select></div>'+
    '<button class="go" id="bago" type="button">RESURGIR</button></div>'+
-   '<div class="op"><h3>Iron Front · Demo de armas</h3><div class="d">'+esc(D.misiones['if'].lugar)+'</div><p style="font:clamp(11px,1.9vh,16px)/1.4 Courier New,monospace;color:#cfc095">Dos revólveres Nagant M1895 en la grieta de Tembara. Banco de pruebas: sin narrativa.</p><button class="go" id="ifgo" type="button">PROBAR</button></div></div>';
+   '<div class="op"><h3>Iron Front · Demo de armas</h3><div class="d">'+esc(D.misiones['if'].lugar)+'</div><p style="font:clamp(11px,1.9vh,16px)/1.4 Courier New,monospace;color:#cfc095">Dos revólveres Nagant M1895 en la grieta de Tembara. Banco de pruebas: sin narrativa.</p><button class="go" id="ifgo" type="button">PROBAR</button></div>'+
+   '<div class="op"><h3>Visor de personajes</h3><div class="d">Herramienta de revisión</div><p style="font:clamp(11px,1.9vh,16px)/1.4 Courier New,monospace;color:#cfc095">Soldados, armas y animaciones: giralos con el dedo, frená cuadro a cuadro y marcá lo que se vea mal.</p><button class="go" id="vsgo" type="button">ABRIR</button></div></div>';
   $('bfgo').onclick=function(){var c={map:+$('bfmap').value,faction:$('bffac').value,cls:$('bfcls').value,size:+$('bfsz').value};o.bf=c;S.save();MODES.launch('bf',c)};
   $('bsgo').onclick=function(){var c={n:+$('bsn').value,diff:$('bsd').value,map:+$('bsm').value};o.bs=c;S.save();MODES.launch('bs',c)};
+  $('vsgo').onclick=function(){location.href='campana.html?visor=1'};
   $('bago').onclick=function(){var c={n:+$('ban').value,diff:$('bad').value,map:+$('bam').value};o.ba=c;S.save();MODES.launch('ba',c)};
   $('ifgo').onclick=function(){MODES.launch('if')};
 }
