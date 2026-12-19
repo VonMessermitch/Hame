@@ -110,7 +110,7 @@
   var W = function (a, b, t) { return t <= 0 ? [[BI[a], 1]] : t >= 1 ? [[BI[b], 1]] : [[BI[a], 1 - t], [BI[b], t]]; };
 
   /* ---------------- marcas del esqueleto (coordenadas del soldado, H = 1,60) ---------------- */
-  var H = 1.6, HIP = .8, NECK = 1.37, SHY = 1.30, SHX = .15, LUP = .27, LFO = .245, HIPX = .09, KNEE = .43, ANG = .09;
+  var H = 1.6, HIP = .8, NECK = 1.37, SHY = 1.30, SHX = .15, LUP = .27, LFO = .245, HIPX = .09, KNEE = .43, ANG = .11;
   function marcas() {
     var J = { neck: [0, NECK], top: 1.62, cab: 1.62 - NECK, headW: .16, headD: .2, headZ: .005 };
     [['R', -1], ['L', 1]].forEach(function (q) {
@@ -262,8 +262,8 @@
       for (var k = 2; k < bp.length - 1; k++) { var q = bp[k], nn = nrm(q); M.caja(q[0] + nn[0] * .008, q[1], q[2] + nn[2] * .008, .012, .03, .01, 0xb89848, wT(q[1]), -.7); }
     }
     /* cartucheras: dobles de lona (Mosin) o triples de cuero (Gew 98) a cada lado de la hebilla */
-    if (K.cart === 'doble') [-1, 1].forEach(function (s) { bolsa(s * .07, .95, false, .075, .085, .045, K.y === 'lona' ? lona : sombra(lea, 1.1)); });
-    if (K.cart === 'triple') [-1, 1].forEach(function (s) { for (var i = 0; i < 3; i++) bolsa(s * (.048 + i * .038), .95, false, .038, .075, .04, sombra(lea, 1 - i * .05), s * -.06); });
+    if (K.cart === 'doble') [-1, 1].forEach(function (s) { bolsa(s * .072, .95, false, .092, .08, .04, K.y === 'lona' ? lona : sombra(lea, 1.1)); });
+    if (K.cart === 'triple') [-1, 1].forEach(function (s) { for (var i = 0; i < 3; i++) bolsa(s * (.046 + i * .041), .95, false, .043, .072, .036, sombra(lea, 1 - i * .05), s * -.06); });
     /* cantimplora con funda (cadera derecha, atrás) */
     if (K.cant) {
       var cx = -.13, cz = -.08, ww = W('b', 'b', 0);
@@ -273,29 +273,29 @@
     }
     /* bolso de pan: colgado de la bandolera (Volskaya, Zheng-Hua) o del cinto (Veyrn, Eisenmark, Argentum) */
     if (K.pan) {
-      var px = .155, pz = K.pan === 'bandolera' ? .02 : -.05, ww2 = W('b', 'b', 0);
-      M.caja(px, .86, pz, .07, .17, .17, sombra(lona, .97), ww2); M.caja(px + (px > 0 ? .003 : -.003), .925, pz, .074, .05, .174, sombra(lona, .82), ww2);
-      M.caja(px + (px > 0 ? .037 : -.037), .87, pz, .004, .018, .012, metal, ww2);
-      if (K.pan === 'bandolera') correa([[-.09, 1.3, true], [.12, 1.0, true], [.14, .95, true]], .028, sombra(lona, .78), .006); correa([[-.09, 1.3, true], [-.09, 1.3, false], [.12, 1.0, false], [.14, .95, false]], .028, sombra(lona, .78), .006);
+      var px = .138, pz = -.07, ww2 = W('b', 'b', 0);
+      M.caja(px, .87, pz, .06, .15, .15, sombra(lona, .97), ww2, 0, -.5); M.caja(px + .002, .925, pz, .064, .045, .154, sombra(lona, .82), ww2, 0, -.5);
+      M.caja(px + .022, .88, pz + .02, .004, .016, .012, metal, ww2, 0, -.5);
+      if (K.pan === 'bandolera') correa([[-.09, 1.3, true], [-.09, 1.3, false], [.12, 1.0, false], [.135, .95, false]], .026, sombra(lona, .78), .006);
       
     }
     /* bayoneta en su vaina (cadera izquierda) */
-    if (K.bayo) { var ww3 = W('b', 'b', 0); M.caja(.135, .82, .02, .018, .3, .03, 0x2a2420, ww3, .1, .12); M.caja(.138, .975, .03, .026, .05, .04, sombra(lea, .9), ww3, .1, .12); }
+    if (K.bayo) { var ww3 = W('b', 'b', 0); M.caja(.128, .82, -.045, .018, .28, .03, 0x2a2420, ww3, -.12, .1); M.caja(.13, .965, -.035, .026, .05, .04, sombra(lea, .9), ww3, .1, .12); }
     /* pala de zapador (atrás a la izquierda, mango hacia abajo) */
-    if (K.pala) { var ww4 = W('b', 'b', 0); M.caja(.1, .87, -.15, .13, .17, .012, 0x4a4e52, ww4, -.1, .15); M.caja(.1, .87, -.158, .135, .18, .008, sombra(lona, .8), ww4, -.1, .15); M.caja(.115, .73, -.14, .024, .17, .024, 0x6a4a2a, ww4, -.1, .15); M.caja(.1, .96, -.13, .03, .04, .03, lea, ww4); }
+    if (K.pala) { var ww4 = W('b', 'b', 0); M.caja(.085, .88, -.135, .11, .14, .012, 0x4a4e52, ww4, -.1, .1); M.caja(.085, .88, -.142, .115, .15, .008, sombra(lona, .8), ww4, -.1, .1); M.caja(.097, .755, -.128, .022, .15, .022, 0x6a4a2a, ww4, -.1, .1); M.caja(.1, .96, -.13, .03, .04, .03, lea, ww4); }
     /* granada de mango metida en el cinto (Veyrn) */
-    if (K.gran) { var ww5 = W('b', 'b', 0); M.cil([-.135, .9, .1], [.12, 1, .25], .021, .021, .075, 8, 0x5a6a48, ww5); M.cil([-.15, 1.0, .125], [.12, 1, .25], .009, .009, .14, 6, 0x8a6a3a, ww5); }
+    if (K.gran) { var ww5 = W('b', 'b', 0); M.cil([-.118, .86, .095], [.1, 1, .25], .031, .031, .085, 8, 0x5a6a48, ww5); M.cil([-.14, 1.0, .128], [.1, 1, .25], .011, .011, .2, 6, 0x8a6a3a, ww5); }
     /* manta enrollada en herradura sobre el hombro izquierdo (opcional) */
     if (K.manta) {
       M.loft([[.2, 1.0, .0], [.15, 1.33, .02], [.0, 1.25, .1], [-.13, 1.08, .12], [-.19, .97, .07]].map(function (r) { return { p: [r[0], r[1], r[2]], a: [1, -1.2, 0], rx: .045, rz: .045, col: sombra(X.coat, .72), w: wT(r[1]) }; }), 8, true, true);
     }
     /* oficial: correa Sam Browne, pistolera y portamapas */
     if (K.sam) { correa([[-.13, .99, false], [.095, 1.27, false], [.09, 1.3, false], [.09, 1.3, true], [-.11, .99, true]], .03, 0x2a1a0e, .007); hebilla(.06, 1.2, false, .022); }
-    if (K.pist) { var ww6 = W('b', 'b', 0); M.caja(-.15, .89, .05, .05, .13, .1, 0x2a1a0e, ww6, .06); M.caja(-.15, .95, .05, .054, .035, .104, 0x1a1008, ww6, .06); M.caja(-.15, .925, .104, .01, .012, .004, metal, ww6); }
+    if (K.pist) { var ww6 = W('b', 'b', 0); M.caja(-.14, .89, .03, .045, .13, .1, 0x2a1a0e, ww6, .06); M.caja(-.14, .95, .03, .049, .035, .104, 0x1a1008, ww6, .06); M.caja(-.14, .925, .084, .01, .012, .004, metal, ww6); }
     if (K.mapa) { var ww7 = W('b', 'b', 0); M.caja(.152, .85, 0, .035, .19, .15, 0x6a4a2a, ww7); M.caja(.154, .93, 0, .038, .045, .154, 0x4a3018, ww7); }
     /* macuto de lona a la espalda (no para oficiales) con dos correas que siguen el hombro */
     if (o.pack !== false && !o.officer) {
-      var sac = [[1.0, .09, .045], [1.05, .125, .068], [1.13, .132, .074], [1.19, .118, .066], [1.235, .1, .05], [1.255, .05, .03], [1.268, .035, .024]];
+      var sac = [[1.01, .082, .042], [1.055, .112, .062], [1.13, .12, .067], [1.19, .107, .06], [1.235, .1, .05], [1.255, .05, .03], [1.268, .035, .024]];
       M.loft(sac.map(function (r, i) { return { p: [0, r[0], -.152 - (i > 4 ? .008 : 0)], rx: r[1], rz: r[2], col: i > 4 ? sombra(lona, .8) : (i % 2 ? lona : sombra(lona, .94)), w: W('ch', 'ch', 0) }; }), 12, true, true);
       M.cil([0, 1.252, -.157], [1, 0, 0], .018, .02, .1, 6, sombra(lona, .7), W('ch', 'ch', 0));
       if (K.y !== 'lona' && K.y !== 'cuero') [-1, 1].forEach(function (s) { correa([[s * .08, 1.0, false], [s * .09, 1.2, false], [s * .092, 1.3, false], [s * .088, 1.3, true], [s * .07, 1.2, true]], .026, sombra(lona, .75)); });
