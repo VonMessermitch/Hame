@@ -782,7 +782,7 @@
     for (var q = 0; q < PIE.length; q += 3) { vT.set(PIE[q], PIE[q + 1], PIE[q + 2]).applyQuaternion(qP); if (vT.y < lo) lo = vT.y; }
     _e.set(P[O[tt]], 0, 0, 'XYZ'); qT.setFromEuler(_e); qT.premultiply(qP);
     vT2.set(0, -.04, .125).applyQuaternion(qP);
-    for (q = -1; q <= 1; q++) { vT.set(q * .042, -.029, q ? .05 : .08).applyQuaternion(qT).add(vT2); if (vT.y < lo) lo = vT.y; }   // punta y cantos de la punta
+    for (q = -1; q <= 1; q++) { vT.set(q * .045, -.029, q ? .06 : .08).applyQuaternion(qT).add(vT2); if (vT.y < lo) lo = vT.y; }   // punta y cantos de la punta
     if (vW.y + lo < SUELO) vW.y = SUELO - lo;
     vH.set(P[O[kk]], P[O[kk] + 1], P[O[kk] + 2]);
     var bend = ik2(vS, vW, st.L[4], st.L[5], vH, vJ);
@@ -799,7 +799,7 @@
   /* ojo derecho en la cabeza (coordenadas del hueso hd): cabeza procedural; en otras cabezas es aproximado */
   var OJO = new T.Vector3(-.031, .138, .088);
   function aplicar(st, P) {
-    var u = st.u; FR++;
+    var u = st.u; FR++; if (st.fj) sostener(st);
     /* cadera y pecho */
     _e.set(P[O.pelR], P[O.pelR + 1], P[O.pelR + 2], 'YXZ'); qB.setFromEuler(_e);
     vB.set(P[O.pel], P[O.pel + 1], P[O.pel + 2]);
@@ -882,11 +882,26 @@
     /* sin malla procedural (mkSoldier viejo) el ojo no está donde lo espera la cabeza: no se fuerza la mejilla */
     st.ojo = !!u.fpsc;
     /* largos medidos en el espacio del soldado: entre una articulación y la siguiente puede haber pivotes (MRAE, LOCO2) */
-    FR++; var d = function (a, b) { posDe(st, a, vT); posDe(st, b, vT2); return vT.distanceTo(vT2); };
-    st.L[0] = d(u.aR, u.eR); st.L[1] = d(u.eR, u.mR); st.L[2] = d(u.aL, u.eL); st.L[3] = d(u.eL, u.mL); st.L[4] = d(u.l1, u.k1); if (u.an1) st.L[5] = d(u.k1, u.an1);
+    medir(st);
+    fijar(st);
     u.animsold = st; armar(st, o.arma, o.tipo); A.stats.n++;
     return st;
   };
+  /* posiciones de enlace de las articulaciones que ANIMSOLD sólo gira: si otro código las corre (equipo del nivel,
+     animadores viejos) se devuelven en cada cuadro; si la figura se vuelve a vestir se toman de nuevo */
+  var FIJAS = ['ch', 'hd', 'aR', 'eR', 'mR', 'aL', 'eL', 'mL', 'k1', 'k2', 'an1', 'an2', 'to1', 'to2', 'dR1', 'dR2', 'pR', 'dL1', 'dL2', 'pL'];
+  function medir(st) {
+    var u = st.u; FR++; var d = function (a, b) { posDe(st, a, vT); posDe(st, b, vT2); return vT.distanceTo(vT2); };
+    st.L[0] = d(u.aR, u.eR); st.L[1] = d(u.eR, u.mR); st.L[2] = d(u.aL, u.eL); st.L[3] = d(u.eL, u.mL); st.L[4] = d(u.l1, u.k1); if (u.an1) st.L[5] = d(u.k1, u.an1);
+  }
+  function fijar(st) {
+    var u = st.u; st.malla = u.fpscMesh || null; st.fj = []; st.fp = [];
+    for (var i = 0; i < FIJAS.length; i++) { var n = u[FIJAS[i]]; if (n) { st.fj.push(n); st.fp.push(n.position.clone()); } }
+  }
+  function sostener(st) {
+    if ((st.u.fpscMesh || null) !== st.malla) { fijar(st); medir(st); return; }
+    for (var i = 0; i < st.fj.length; i++) { var n = st.fj[i]; if (!n.position.equals(st.fp[i])) { n.position.copy(st.fp[i]); A.stats.fijadas = (A.stats.fijadas || 0) + 1; } if (n.scale.x !== 1 || n.scale.y !== 1 || n.scale.z !== 1) n.scale.set(1, 1, 1); }
+  }
   function armar(st, arma, tipo) {
     var u = st.u, gn = arma || buscarArma(u);
     if (gn === st.gun && !tipo && ((gn && gn.userData.arma3p) || null) === st.k3) return;

@@ -118,3 +118,31 @@ Todo esto es trabajo para el agente MRAE Engineer, siguiendo el protocolo de `.c
 - Armas por perfil (`ANIMSOLD.PF`): `fusil` (V98), `smg` (V22K: empuñadura de pistola, cargador abajo, culata de alambre), `mg` (VMG19 tipo BAR: culata al hombro, cargador abajo, bípode procedural de dos patas que se despliega y se adapta al piso). Estados propios: `cadera`, `disparo`, `disparo_tumbado`, `bipode`, `caminar_cadera`; clips de cambio de cargador (el cargador se separa de la geometría del arma y viaja en la mano izquierda).
 - Hallazgo (juego): `wp8('stv'|'bar')` se arma sobre `mkRifle()`, que ya recibía el V98 de `armas_3p.js`; `grupo()` devolvía falso y el subfusil/ametralladora se veía como fusil. Arreglo en `grupo()`: si la etiqueta es otra, se cambia el modelo. Tamaños reales en el soldado procedural (`ARMAS3P.REALSP`, 1,09 u/m): V98 1,25 m, carabina 1,09, VMG19 1,21, V22K 0,90; los FPSC siguen con `REAL`.
 - Números: mano izquierda ≤ 4 cm en cadera de ametralladora (antes 15), ≤ 3 cm apuntando; ojo-mira ≤ 2,5 cm con la ametralladora.
+
+### ANIMSOLD · tercera tanda (bayoneta, revisión y conexión al nivel 17)
+**Bayoneta (fusil y carabina; subfusil y ametralladora usan culatazo).** El hueso nuevo `bayV` (24 huesos) lleva la empuñadura de la vaina del KIT. La hoja es una sola malla con color por vértice que pasa por tres estados: 0 en la vaina, 1 en la mano (slerp de la vaina hacia la mano, `bo`) y 2 en la boca del cañón (deslizamiento `bk`). Clips: `calar` (2,55 s: apoya el fusil, saca la hoja, la monta y vuelve a guardia), `guardia`, `avance_guardia`, `carga`, `estocada` (1,0 s: anticipación, impacto y recuperación), `estocada_corta` (0,6 s), `culatazo` (1,0 s), `parada` (0,7 s) y `sacar` (1,05 s, tirón). En armas sin bayoneta los alias (`ALIAS_N`) mandan las estocadas a `culatazo`. El error de IK en el arnés es menor a 1 mm y la mano izquierda queda a 8 cm o menos en el golpe. Hojas en `entregas/soldado_proc/anim_bay_*.png`.
+
+**Revisión.**
+- Pulgar izquierdo al apuntar: rotación (−0,75, −1,1, −0,35)·k.
+- Mano derecha en el cerrojo: puntos del cerrojo subidos 1,5 cm.
+- Penetración en el suelo: la guarda de la punta del pie ahora mira la punta y dos esquinas laterales. Arrastre pasa de −3,6 a −1,2 cm; tumbado y bípode quedan en −0,7 cm. El pie de pie no se levanta (+1 mm).
+- Tics de reposo por semilla: casco, cartuchera, nuca, mirar atrás y acomodar el fusil.
+- Capa de supresión (`o.sup`).
+- Giro en el lugar (`girar`): los pies contrarrotan y, pasados 0,5 rad, da dos pasos de 0,5 s empezando por el pie del lado del giro.
+
+**Conexión (`recursos/personajes/procsold_17.js`, solo en campaña, último del VISOR).**
+- Toma los enemigos de `sp17` en el nivel 17, los viste (veyrn) y les conecta ANIMSOLD. Mapeo de armas: mosin → fusil, stv → smg, bar → mg.
+- Mapeo de IA: tiro real (`shootSol`) → cerrojo o disparo; `a33.rel` → recarga, con ritmo igual a la duración del clip dividida por el tiempo de recarga de la IA; stun o pánico → suprimido; movimiento → avance / carga / caminar; `BAY50.fix/thrust` → calar / estocada / culatazo.
+- `kill` → `ANIMSOLD.soltar` antes del ragdoll.
+- LOD por distancia: menos de 22 m, cada cuadro; menos de 55 m, cada 2; menos de 110 m, cada 3; más lejos, cada 6. Con lod 2 o más no hay dedos, traba de pies ni giro.
+- Apagado: `?procsold=0`, `PROCSOLD_OFF=1` o `PROCSOLD.on=0`. Para otros niveles: `PROCSOLD_NIVELES=[...]`. Informe: `PROCSOLD.informe()`.
+
+**Hallazgos del nivel y su arreglo.**
+1. La cinemática del 17 congela el bucle de enemigos, así que las pruebas deben saltearla.
+2. `brain_v50` envuelve `animE` en DOMContentLoaded. El envoltorio se reinstala de forma robusta, con la bandera `__ps`, y además a los 30 ms y cada 2 s.
+3. El nivel volvía a equipar a los soldados ya vestidos (cajas de manga y un segundo modelo de arma). `limpiar()` oculta las mallas opacas que no tienen piel.
+4. LOCO50 dejaba el arma en escala 0,72, y el fusil medía 1,88 m. Ahora se fuerza `ARMAS3P.REALSP`: fusil 1,14–1,22 m, subfusil 0,9–1,04 m, ametralladora 1,18 m.
+5. En una corrida aparecieron esqueletos «explotados», con la cabeza a ±30 000 m. La causa sigue sin confirmar y no se reprodujo. Como mitigación, `sostener()` restaura cada cuadro la posición local y la escala de las articulaciones. En la corrida siguiente, las cabezas quedaron entre 1,27 y 1,68 m.
+6. MRAE ya no corrige los rigs marcados `u.mraeNo` (contador `ajenos`).
+
+**Números (Chromium headless con swiftshader, 22 NPC en el 17).** ANIMSOLD cuesta 1,76 ms por cuadro de media, con un pico de 11,4 ms, en 1550 llamadas y 111 cuadros (≈ 0,13 ms por soldado animado). MRAE marca 0 NaN, 0 patinadas y 0 en jerarquía.

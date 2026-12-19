@@ -130,12 +130,31 @@
     if (st.bayFija) return 'guardia';
     return 'idle';
   }
+  /* el nivel y otros módulos siguen equipando la figura después de vestirla (mangas y parches por articulación, un
+     segundo modelo de arma en la mano): todo lo opaco que no es de la malla procedural se oculta. Se conservan el
+     casco GW, la sombra, el arma GLB (arma3p), lo transparente (fogonazo) y los accesorios de ANIMSOLD. */
+  function limpiar(e) {
+    var s = e.g, u = s.userData, n = 0;
+    s.traverse(function (c) {
+      if (!c.isMesh || c.isSkinnedMesh || !c.visible) return;
+      if (c.parent === s && Math.abs(c.rotation.x + 1.5708) < .01) return;
+      if (c.name === 'arma3p' || c.name === 'casco_gw' || c.userData.cascoGW || c.userData.cgw) return;
+      var m = c.material; if (m && (m.transparent || m.blending > 1)) return;
+      for (var q = c; q && q !== s; q = q.parent) if (q.userData.animPeine) return;
+      c.visible = false; c.userData.psOc = 1; n++;
+    });
+    Z.ocultos = (Z.ocultos || 0) + n;
+    /* tamaño real del arma en la mano procedural (otros animadores la dejan en su escala propia, p. ej. LOCO50 ,72) */
+    var st = u.animsold, gn = st && st.gun, A3 = g.ARMAS3P, k = gn && gn.userData.arma3p;
+    if (k && A3 && A3.REALSP && A3.REALSP[k]) { var sc = A3.REALSP[k] / 1.2; if (Math.abs(gn.scale.x - sc) > 1e-3) { gn.scale.setScalar(sc); gn.userData.rlOk = 1; Z.escalas = (Z.escalas || 0) + 1; } }
+  }
   var _t0 = 0;
   function animar(e, dt, crouch) {
     var u = e.g.userData, st = u.animsold, ps = e.ps, A = g.ANIMSOLD;
     var c = typeof cam !== 'undefined' && cam ? cam.position : null, p = e.g.position;
     var d = c ? hypot(p.x - c.x, p.z - c.z) : 0, lod = d < 22 ? 0 : d < 55 ? 1 : d < 110 ? 2 : 3, cada = [1, 2, 3, 6][lod];
     ps.acc += dt; ps.fc++;
+    if (ps.fc < 4 || ps.fc % 45 === 0) limpiar(e);
     var v = hypot(e.vx || 0, e.vz || 0), mov = v > .45, cr = !!crouch || !!(e.a33 && e.a33.cr && !mov);
     var est = elegir(e, ps, st, mov, v, cr);
     var cambio = est !== ps.e || ps.nuevo;
