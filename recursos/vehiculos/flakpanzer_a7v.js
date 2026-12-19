@@ -14,6 +14,7 @@
         opts.detalle   0|1|2   (por defecto G.detail||0): segmentos, tamaño de texturas (256/512/1024)
         opts.bando     'volsk'|'veyrn'|'neutral'   (solo cambia las dos placas de identificación)
         opts.fundido   true (por defecto) fusiona las mallas estáticas por material (pocas draw calls)
+        opts.plataforma true: solo la plancha y el tren de rodaje, sin casamata ni torretas (base del Flak 88 móvil)
      inst.group              THREE.Group listo para scene.add()
      inst.tickear(dt, est)   anima orugas/ruedas/vibración y fogonazos. est = {vel (m/s, + hacia proa), giro (rad/s),
                              disparando (bool), t (s, opcional)}
@@ -127,7 +128,7 @@
   }
 
   /* ---------- construcción ---------- */
-  function build(D, bando, fundirOn) {
+  function build(D, bando, fundirOn, plat) {
     const M = mats(D), seg = n => D >= 2 ? n : D === 1 ? Math.max(8, n * .7 | 0) : Math.max(6, n * .5 | 0);
     const mesh = (geo, mat, x, y, z, par) => { const m = new T.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); if (par) par.add(m); return m; };
     const BX = (w, h, d) => new T.BoxGeometry(w, h, d), CY = (a, b, h, n) => new T.CylinderGeometry(a, b, h, seg(n));
@@ -145,7 +146,7 @@
     });
     const prow = mesh(BX(.95, .55, HW - .1), M.camo, -HL / 2 - .25, HY - .05, 0, hull); prow.rotation.z = .35;
     mesh(BX(.75, .65, HW - .05), M.camo, HL / 2 + .15, HY - .18, 0, hull);
-    const sup = new T.Group(); sup.position.set(0, HY + .39, 0); hull.add(sup);
+    const sup = new T.Group(); sup.position.set(0, HY + .39, 0); if (!plat) hull.add(sup);   /* opts.plataforma: solo la plancha (sin casamata ni torretas) */
     mesh(BX(2.1, .72, 1.85), M.brass, 0, .36, 0, sup);
     const etg = CY(.75, .75, 1.8, 16); etg.rotateX(PI / 2); mesh(etg, M.brass, -.15, .55, 0, sup);
     [-.95, .95].forEach(x => mesh(BX(.55, .92, 2.55), M.camo, x, .46, 0, sup));
@@ -227,7 +228,7 @@
       torretas.push({ yaw, pitch: pit, muz, flash: fl, base: yaw.rotation.y, p0z: 0 });
       if (fundirOn) { fundir(yaw); fundir(pit); }
     }
-    torreta(2.75, 0); torreta(-2.75, 1);       // 0 = popa (mira a +X original), 1 = proa
+    if (!plat) { torreta(2.75, 0); torreta(-2.75, 1); }       // 0 = popa (mira a +X original), 1 = proa
     if (fundirOn) fundir(body);
     return { root, body, hull, sprockets, trackMeshes, torretas };
   }
@@ -252,7 +253,7 @@
   function crear(opts) {
     opts = opts || {};
     const D = opts.detalle !== undefined ? opts.detalle : (typeof G !== 'undefined' && G && +G.detail) || 0;
-    const B = build(D, opts.bando || 'neutral', opts.fundido !== false);
+    const B = build(D, opts.bando || 'neutral', opts.fundido !== false, !!opts.plataforma);
     const rig = rigDe(B.root, true), tor = B.torretas, quemados = [];
     let tris = 0, meshes = 0; B.root.traverse(o => { if (o.isMesh) { meshes++; const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3 | 0; } });
     const inst = {

@@ -1065,13 +1065,13 @@
   }
 
   /* ------------------------------------------------------------------ vehículos */
-  function vehPlan() { return SIZES.indexOf(S.size) >= 2 ? ['tank', 'car', 'car'] : ['tank', 'car']; }
+  function vehPlan() { const fk = (typeof VEH32.flakpz32 === 'function' ? ['flak'] : []).concat(typeof VEH32.flak88m32 === 'function' ? ['flak88'] : []); return (SIZES.indexOf(S.size) >= 2 ? ['tank', 'car', 'car'] : ['tank', 'car']).concat(fk); }   // [flakpanzer_bf] Flakpanzer A7V por bando
   function nearIdx(R0, x, z) { let k = 0, bd = 1e9; for (let i = 0; i < R0.length; i++) { const d = hyp(S.X + R0[i][0] - x, R0[i][1] - z); if (d < bd) { bd = d; k = i; } } return k; }
   function spawnVeh(team, kind, slot) {
     const side = team ? 'veyrn' : 'volsk', R0 = S.vr, dep = S.M.vdep[team];
-    let v; try { v = kind === 'tank' ? VEH32.tank32(side) : kind === 'car' ? VEH32.armcar32(side) : VEH32.truck32(side); } catch (e) { console.warn('CQ veh', e); return null; }
+    let v; try { v = kind === 'flak88' && VEH32.flak88m32 ? VEH32.flak88m32(side) : kind === 'flak' && VEH32.flakpz32 ? VEH32.flakpz32(side) : kind === 'tank' ? VEH32.tank32(side) : kind === 'car' ? VEH32.armcar32(side) : VEH32.truck32(side); } catch (e) { console.warn('CQ veh', e); return null; }
     v.ally = team === S.pt; v.cq = 1; v.cqTeam = team;
-    const di = nearIdx(R0, S.X + dep[0], dep[1]), i0 = Math.min(R0.length - 2, di + 1 + slot * 2), rr = R0[i0], nx = R0[i0 + (team ? -1 : 1)];
+    const di = nearIdx(R0, S.X + dep[0], dep[1]), i0 = (di + 1 + slot * 2 <= R0.length - 2) ? di + 1 + slot * 2 : Math.max(1, di - 1 - slot * 2), rr = R0[i0]   /* [flakpanzer_bf] sin apilar vehículos en el extremo de la ruta */, nx = R0[i0 + (team ? -1 : 1)];
     const hd = Math.atan2(nx[0] - rr[0], nx[1] - rr[1]);
     vehSpawn32(v, rr[0], rr[1], hd);
     const rec = { v, team, kind, slot, ord: 0, deadT: -1 };

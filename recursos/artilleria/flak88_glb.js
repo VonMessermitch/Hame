@@ -57,7 +57,7 @@
     if (u.wheels) return;   // en transporte (con ruedas) se deja el modelo procedural
     var P = F.partes;
     ocultarProc(g); ocultarProc(u.yaw); ocultarProc(u.barrel);
-    poner(g, P.base); poner(u.yaw, P.yaw); poner(u.pitch, P.pitch); poner(u.barrel, P.barrel);
+    const bc = poner(g, P.base); if (u.baseRot) bc.rotation.y = u.baseRot; poner(u.yaw, P.yaw); poner(u.pitch, P.pitch); poner(u.barrel, P.barrel);
     u.yaw.position.y = 0.9; u.pitch.position.copy(PIV_PITCH);
     if (u.muzzles && u.muzzles[0]) u.muzzles[0].position.copy(MUZZLE);
     u.f88glb = true; F.n++;

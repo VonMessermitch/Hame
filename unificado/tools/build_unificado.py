@@ -49,6 +49,7 @@ BRAZOS_FP = ["src/armas/brazos_fp_glb.js"]
 FIORDO = ["v53/src/x_fiordo_v53.js", "v54/src/x_fiordo_v54.js"]
 # [cascos_gw] cascos de la Gran Guerra (GLB de Volmet, CC-BY-4.0) para Eisenmark, Veyrn, Volskaya M22, Zheng-Hua y Nilo; va al final de cada modo (envuelve mkSoldier, veyrn32, dressV38…)
 POSTERS = ["recursos/posters/posters_data.js", "recursos/posters/posters.js"]   # carteles: mapa 21 (visten la mitad de los «¡Alistaos!») y Varnholt (nivel 18)
+FLAKPZ = ["recursos/vehiculos/flakpanzer_a7v.js", "recursos/vehiculos/flakpanzer_bf.js", "recursos/vehiculos/flak88_movil.js"]   # Flakpanzer A7V en VEH32 y Battlefield (va después de conquista_v50 en la base)
 FLAK88 = ["recursos/artilleria/flak88_glb.js"]   # Flak 88 con GLB riggeado (envuelve flak88_30; todos los modos)
 BALAS = ["recursos/ia/balas_muros.js"]   # balas y línea de tiro que no atraviesan muros (todos los modos)
 MRAE = ["recursos/mrae/mrae_runtime.js"]   # MRAE Runtime: inspector/corrector de esqueletos y animación (todos los modos, va al final)
@@ -73,7 +74,7 @@ MODES = {
     "c211":        dict(title="Aethrion 1922 · Capítulo 21/1 · Varesk sitiada", drop_vgai=[], voices=["v52/data/voces_x21_v52.js"], extra=["v52/src/x21_ia_v52.js", "v52/src/x21_cielo_v52.js"] + ["c211/src/" + m for m in C211_MODS] + ARMAS_VEYRN + SAQUEO + POSTERS, nagant=True),
     "koruna":      dict(title="Aethrion 1922 · Koruna IV", drop_vgai=[XXI_MOD, FLV21], voices=[], extra=["kd/src/" + m for m in KD_MODS]),
     "sarmiento":   dict(title="Aethrion · El Último Bastión de Sarmiento (1899)", drop_vgai=[XXI_MOD, FLV21], voices=[], extra=list(SM_ALL)),
-    "battlefield": dict(title="Aethrion 1922 · Battlefield", drop_vgai=[XXI_MOD, FLV21], voices=["v50/data/voces_eis_v50.js", "v50/data/voces_eis_extra_v50.js"], extra=list(ARMAS_VEYRN) + GAI),
+    "battlefield": dict(title="Aethrion 1922 · Battlefield", drop_vgai=[XXI_MOD, FLV21], voices=["v50/data/voces_eis_v50.js", "v50/data/voces_eis_extra_v50.js"], extra=list(ARMAS_VEYRN) + GAI + FLAKPZ),
     "blacksky":    dict(title="Aethrion 1922 · Operation Black Sky", drop_vgai=[], voices=["v52/data/voces_x21_v52.js"], extra=["v52/src/x21_ia_v52.js", "v52/src/x21_cielo_v52.js"] + ["bs/src/" + m for m in BS_MODS] + ARMAS_VEYRN + GAI + SAQUEO + POSTERS),
 }
 ONLY = None
