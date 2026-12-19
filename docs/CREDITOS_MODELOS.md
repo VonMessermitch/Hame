@@ -50,3 +50,15 @@ Fuentes sin modificar en `assets/models/weapons/fuente/`: `veyrn_sturm_v22k_subf
 | `great_war_helmets.glb` | [Great War helmets](https://sketchfab.com/3d-models/great-war-helmets-bbb1f1743a144b9791ba8622485f59f1) (Brodie, Adrian, Stahlhelm) | Volmet | CC-BY-4.0 |
 
 Se usa a través de `recursos/cascos/cascos_gw.js`: las mallas se reorientan, se ajustan a la cabeza del motor y se pintan por vértice con la paleta de cada facción (la textura original, de un solo color, no se usa).
+
+## Soldados FPSC (`assets/models/soldiers/`)
+
+| Archivo | Modelo original | Autor | Licencia |
+|---|---|---|---|
+| `soldados_fpsc.glb` | [Character models from FPS Creator Classic](https://sketchfab.com/3d-models/character-models-from-fps-creator-classic-9d0fd232775a44ccaff45eee24439701) | [Blush Bunny Girl](https://sketchfab.com/Blush_Bunny_Girl) | CC-BY-4.0 |
+
+Convertido con `tools/personajes/convertir_fpsc.mjs` (centrado, escala, texturas 512 px; sin la calavera voladora). Se piela en tiempo de carga sobre el esqueleto de `mkSoldier` con `recursos/personajes/soldados_fpsc.js`.
+
+## Armas en tercera persona (`assets/models/weapons/3p/`)
+
+Versiones livianas (`tools/armas/convertir_armas_3p.mjs`) de los GLB de primera persona ya acreditados arriba (V98, C10/22, VMG19, Sturm V22k, sable de caballería); mismos autores y licencias. Se usan en los NPC con `recursos/armas/armas_3p.js`.

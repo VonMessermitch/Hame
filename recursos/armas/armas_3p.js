@@ -1,0 +1,156 @@
+/* ============================================================================
+   ARMAS 3P · armas de los NPC (tercera persona) con los mismos GLB de primera persona, en versión liviana
+   (assets/models/weapons/3p/*_3p.glb, generados con tools/armas/convertir_armas_3p.mjs: mallas unidas,
+   simplificadas, sólo color base a 256 px). Créditos de los modelos: docs/CREDITOS_MODELOS.md.
+
+   Engancha mkGun(kind) y mkSabre() del motor sin cambiar su contrato: siguen devolviendo un Mesh/Group
+   colgable de la mano (mR). Convención de la mano: boca hacia -y, miras hacia +z, agarre en el origen.
+     rifle -> Veyrn V98      carb -> V98 recortado (escala .88)      mg -> VMG19      c96 -> Eisenmark C10/22
+     sable -> sable de caballería
+   También mkRifle() y wp8(mosin|svt|bar|mg|stv|smg), que devuelven grupos: ver grupo().
+   Si el GLB no llegó todavía, sale el arma procedural y se reemplaza en el lugar (misma malla) al cargar.
+   Las geometrías y materiales se registran en las cachés compartidas del motor (WGC / mC) para que
+   disp16 no las libere al retirar un cadáver.
+
+   API window.ARMAS3P = { listo, fallo, n, cargar(), crear(kind) -> Mesh|null, desactivar() }
+   ============================================================================ */
+(function (g) {
+  'use strict';
+  var T = g.THREE; if (!T || g.ARMAS3P) return;
+  var BASE = 'assets/models/weapons/3p/';
+  var DEF = {
+    rifle: { f: 'veyrn_v98', k: 1.5 }, carb: { f: 'veyrn_v98', k: 1.3 }, mg: { f: 'veyrn_vmg19', k: 1.35 },
+    c96: { f: 'eisenmark_c10_22', k: 1.45 }, sable: { f: 'sable_caballeria', k: 1.2, sable: true },
+    /* grupos de v8/v25 (mkRifle, wp8): escala para que la boca caiga donde estaba la procedural (y = -1,91) y
+       el fogonazo propio de esos grupos siga en su lugar */
+    G_rifle: { f: 'veyrn_v98', k: 1.84 }, G_bar: { f: 'veyrn_vmg19', k: 1.9 }, G_stv: { f: 'veyrn_sturm_v22k', k: 2.0 }
+  };
+  var WP8 = { mosin: 'G_rifle', svt: 'G_rifle', rifle: 'G_rifle', bar: 'G_bar', mg: 'G_bar', stv: 'G_stv', smg: 'G_stv' };
+  var A = g.ARMAS3P = { listo: false, fallo: null, n: 0, geo: {}, on: true };
+  var pend = [];            // armas procedurales creadas antes de la carga: se cambian en el lugar
+  var _m = new T.Matrix4(), _b = new T.Matrix4();
+
+  function unir(scene, d) {
+    /* una sola BufferGeometry con grupos por material (un Mesh por arma, como el procedural) */
+    var partes = [], mats = [];
+    scene.updateMatrixWorld(true);
+    scene.traverse(function (o) { if (o.isMesh && !(d.sable && /vaina/i.test(o.name))) partes.push(o); });   // el sable va desenvainado
+    var nv = 0, ni = 0;
+    partes.forEach(function (o) { nv += o.geometry.attributes.position.count; ni += o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count; });
+    var pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), idx = new Uint32Array(ni), G = new T.BufferGeometry();
+    /* fuente: -Z adelante, +Y arriba  ->  mano: -Y adelante, +Z arriba (rotación pura, sin espejar) */
+    _b.makeBasis(new T.Vector3(-1, 0, 0), new T.Vector3(0, 0, 1), new T.Vector3(0, 1, 0)).scale(new T.Vector3(d.k, d.k, d.k));
+    if (d.sable) _b.identity().scale(new T.Vector3(d.k, d.k, d.k));
+    var vo = 0, io = 0, nm = new T.Matrix3(), v = new T.Vector3();
+    partes.forEach(function (o) {
+      var ge = o.geometry, P = ge.attributes.position, N = ge.attributes.normal, U = ge.attributes.uv;
+      _m.multiplyMatrices(_b, o.matrixWorld); nm.getNormalMatrix(_m);
+      for (var i = 0; i < P.count; i++) {
+        v.fromBufferAttribute(P, i).applyMatrix4(_m); pos.set([v.x, v.y, v.z], (vo + i) * 3);
+        if (N) { v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor.set([v.x, v.y, v.z], (vo + i) * 3); }
+        if (U) { uv[(vo + i) * 2] = U.getX(i); uv[(vo + i) * 2 + 1] = U.getY(i); }
+      }
+      var st = io;
+      if (ge.index) for (i = 0; i < ge.index.count; i++) idx[io++] = ge.index.getX(i) + vo; else for (i = 0; i < P.count; i++) idx[io++] = vo + i;
+      var sm = o.material, map = sm.map || null;
+      if (map) { map.encoding = T.LinearEncoding; map.needsUpdate = true; }          // el motor dibuja en lineal
+      var mt = new T.MeshLambertMaterial({ map: map, color: sm.color ? sm.color.clone() : 0xffffff });
+      G.addGroup(st, io - st, mats.length); mats.push(mt); vo += P.count;
+    });
+    G.setAttribute('position', new T.BufferAttribute(pos, 3)); G.setAttribute('normal', new T.BufferAttribute(nor, 3)); G.setAttribute('uv', new T.BufferAttribute(uv, 2));
+    G.setIndex(new T.BufferAttribute(idx, 1));
+    if (d.sable) {                         // sable: hoja hacia -y con la empuñadura en el origen (como mkSabre)
+      G.computeBoundingBox(); var bb = G.boundingBox, sz = bb.getSize(new T.Vector3()), ax = sz.x > sz.y ? (sz.x > sz.z ? 'x' : 'z') : (sz.y > sz.z ? 'y' : 'z');
+      if (ax === 'x') G.rotateZ(Math.PI / 2); else if (ax === 'z') G.rotateX(Math.PI / 2);
+      G.computeBoundingBox(); bb = G.boundingBox; G.translate(-(bb.min.x + bb.max.x) / 2, -bb.max.y + .2 * d.k, -(bb.min.z + bb.max.z) / 2);
+    }
+    G.computeBoundingSphere();
+    return { G: G, M: mats, refs: (scene.userData && scene.userData.refs) || {} };
+  }
+  function registrar(k, R) {
+    try { if (typeof WGC === 'object') WGC['_3p_' + k] = R.G; } catch (e) { }
+    try { if (typeof mC === 'object') R.M.forEach(function (m, i) { mC['_3p_' + k + i] = m; }); } catch (e) { }
+  }
+  var prom = null;
+  A.cargar = function () {
+    if (prom) return prom;
+    if (!T.GLTFLoader) { A.fallo = 'sin GLTFLoader'; return (prom = Promise.resolve(false)); }
+    var files = {}; Object.keys(DEF).forEach(function (k) { files[DEF[k].f] = 1; });
+    var L = new T.GLTFLoader(), raw = {};
+    prom = Promise.all(Object.keys(files).map(function (f) {
+      return new Promise(function (ok) { L.load(BASE + f + '_3p.glb', function (gl) { raw[f] = gl.scene; ok(); }, null, function (e) { A.fallo = f + ': ' + ((e && e.message) || 'carga'); ok(); }); });
+    })).then(function () {
+      Object.keys(DEF).forEach(function (k) { var s = raw[DEF[k].f]; if (!s) return; try { A.geo[k] = unir(s, DEF[k]); registrar(k, A.geo[k]); } catch (e) { A.fallo = k + ': ' + e.message; } });
+      A.listo = Object.keys(A.geo).length > 0;
+      pend.forEach(function (p) { if (p.g) grupo(p.g, p.k); else cambiar(p.m, p.k); }); pend.length = 0;
+      return A.listo;
+    });
+    return prom;
+  };
+  function cambiar(mesh, k) {
+    var R = A.geo[k]; if (!R || !mesh || !A.on) return false;
+    mesh.geometry = R.G; mesh.material = R.M; mesh.userData.arma3p = k; realista(mesh, k, null); A.n++;
+    var grp = mesh.userData.grp3p; if (grp) grp.traverse(function (c) { if (c.isMesh && c !== mesh) c.visible = false; });
+    return true;
+  }
+  /* grupo procedural (mkRifle / wp8): se ocultan sus piezas opacas y se cuelga el GLB; lo transparente
+     (fogonazo, humo) y lo que ya estaba oculto quedan como estaban */
+  function grupo(grp, k) {
+    var R = A.geo[k]; if (!R || !grp || !A.on || grp.userData.arma3p) return false;
+    grp.traverse(function (c) { if (c.isMesh && c.visible && !(c.material && (c.material.transparent || c.material.blending > 1))) { c.visible = false; c.userData.oc3p = 1; } });
+    var m = new T.Mesh(R.G, R.M); m.name = 'arma3p'; m.castShadow = true; grp.add(m); grp.userData.arma3p = k; realista(m, k, grp); A.n++; return true;
+  }
+  /* en manos de un soldado FPSC (proporciones realistas) el arma se lleva a tamaño real; el grupo entero
+     se escala, así fogonazo y boca siguen juntos. Se resuelve en el primer cuadro en que el arma se dibuja. */
+  var REAL = { rifle: .76, carb: .8, mg: .85, c96: 1, sable: 1, G_rifle: .62, G_bar: .64, G_stv: .6 };
+  function realista(mesh, k, holder) {
+    mesh.onBeforeRender = function () {
+      if (mesh.userData.rl3p) return; var h = holder || mesh, s = null;
+      for (var q = h.parent, i = 0; q && i < 8; q = q.parent, i++) if (q.userData && q.userData.fpsc) { s = q; break; }
+      if (!h.parent) return;                                  // todavía suelta: se vuelve a mirar
+      mesh.userData.rl3p = 1; if (s && REAL[k] && !h.userData.rlOk) { h.scale.multiplyScalar(REAL[k]); h.userData.rlOk = 1; }
+    };
+  }
+  A.REAL = REAL;
+  A.crear = function (k) { var R = A.geo[k]; if (!R) return null; var m = new T.Mesh(R.G, R.M); m.userData.arma3p = k; m.castShadow = true; A.n++; return m; };
+  A.desactivar = function () { A.on = false; };
+
+  /* ---- enganche en el motor ---- */
+  if (typeof g.mkGun === 'function') {
+    var g0 = g.mkGun;
+    g.mkGun = function (kind) {
+      var m = g0.apply(this, arguments), k = kind || 'rifle';
+      if (!A.on || !DEF[k] || !m || !m.isMesh) return m;
+      if (A.geo[k]) cambiar(m, k); else if (!A.listo && pend.length < 400) pend.push({ m: m, k: k });
+      return m;
+    };
+  }
+  function envGrupo(nombre, kdeArg) {
+    if (typeof g[nombre] !== 'function') return;
+    var f0 = g[nombre];
+    var w = function () {
+      var r = f0.apply(this, arguments), k = kdeArg(arguments);
+      if (!A.on || !k || !r || !r.isObject3D || r.isMesh) return r;
+      if (A.geo[k]) grupo(r, k); else if (!A.listo && pend.length < 400) pend.push({ g: r, k: k });
+      return r;
+    };
+    for (var q in f0) if (Object.prototype.hasOwnProperty.call(f0, q)) w[q] = f0[q];   // banderas tipo wp8.ma
+    g[nombre] = w;
+  }
+  envGrupo('mkRifle', function () { return 'G_rifle'; });
+  envGrupo('wp8', function (a) { return WP8[a[0]] || null; });
+  if (typeof g.mkSabre === 'function') {
+    var s0 = g.mkSabre;
+    g.mkSabre = function () {
+      var r = s0.apply(this, arguments);
+      if (!A.on) return r;
+      var hoja = r && (r.isMesh ? r : null);
+      if (!hoja && r && r.children) r.traverse(function (c) { if (!hoja && c.isMesh) hoja = c; });
+      if (!hoja) return r;
+      hoja.userData.grp3p = r !== hoja ? r : null;
+      if (A.geo.sable) cambiar(hoja, 'sable'); else if (!A.listo && pend.length < 400) pend.push({ m: hoja, k: 'sable' });
+      return r;
+    };
+  }
+  A.cargar();
+})(typeof window !== 'undefined' ? window : globalThis);
