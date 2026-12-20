@@ -238,3 +238,52 @@ Mano: cuatro dedos (índice propio; medio, anular y meñique al grupo) y pulgar 
 | bf | 14 | 1,9 ms | 1,15–1,69 m | 0 NaN |
 
 Variantes vistas en el juego: codo alto y bajo, adelante, atrás, rodilla y cobertura.
+
+### SOLDPROC · tanda 5 (variedad: opciones de mkSoldier, caras, recetas por familia, anti-clones)
+- **Opciones de mkSoldier en `SOLDPROC.vestir`.** Se respetan:
+  - coat, pants, hatC, trim;
+  - hat: `helm` es el casco de la facción; también `cap`, `kepi`, `fez` (nuevo, torno rojo con borla) y `none`;
+  - tab: color de los parches del cuello;
+  - rank: 1..3 son uves en la manga izquierda; 4 o más, galón dorado en la bocamanga;
+  - pack, puttee, glove, leather, cuff (bocamanga);
+  - roll: un número es el color de la manta, como en mkSoldier; `true` arremanga la manga;
+  - scale, face, hair, skin, officer.
+  - Todo se pinta sobre la malla (color por vértice, anillos y cajas finas); no hay modelos aparte.
+- **Orden de resolución.** `SOLDPROC.resolver(o)` arma las opciones así: facción → receta → variación por semilla (sólo lo que nadie fijó) → opciones explícitas.
+- **Caras.** `SOLDPROC.CARAS` tiene cinco tipos: lampiño, bigote, barba de días, bigote y perilla, bigote káiser. Mismo sentido que `face` en mkSoldier.
+  - La semilla cambia: nariz (largo, punta, ancho), mandíbula, pómulos, cejas (grosor e inclinación), orejas (tamaño y despegue), separación de ojos, línea del pelo, rapado y barba de días.
+  - Piel de la lista `SK` de v16; pelo de la lista `HAIR`.
+  - Calavera para la receta del esqueleto.
+- **Recetas.** `SOLDPROC.RECETAS` es una tabla editable con las mismas familias que FPSC:
+  | Receta | Qué la distingue |
+  |---|---|
+  | tropa | fusilero base |
+  | asalto | sin mochila; cartucheras de pecho, 3 granadas, saco de granadas con correa, pala y bayoneta |
+  | casco | muy sucio y gastado; casco GW con funda (lona) o tela (arpillera) |
+  | oficial | la del oficial que ya existía |
+  | guardia | gorra o kepi, limpio, tirante blanco cruzado y cordón dorado |
+  | tommy | cinto de 6 bolsas de cargadores y morral en bandolera |
+  | ametrallador | cuero oscuro, pistolera y dos cajones de cargadores |
+  | matón | sólo visor: corpulencia 1,14, sin equipo, mangas arremangadas |
+  | esqueleto | sólo visor |
+- **Anti-clones por semilla.**
+  - Barro (de abajo hacia arriba: botas, polainas, pantalón, faldón y mangas) y desgaste (moteado).
+  - Venda (brazo, o cabeza si no hay casco), 13 % bufanda, 14 % guantes, 12 % manga arremangada (30 % en asalto), 10 % manta.
+  - Escala ±4 % y corpulencia ±5 %. La corpulencia ensancha sólo el tronco en `geo()`, sin mover huesos.
+- **Escala.**
+  - `vestir` fija la escala: 1,2 × la base (`scale` del nivel, o 1) × la variación de la semilla. `userData.spVarEsc` guarda la variación.
+  - Si el motor reescribe su escala propia (dentro de ±6 %), PROCSOLD la cambia por la base del soldado y conserva la variación. Una escala especial se respeta.
+  - El arma en la mano queda a `REALSP / escala del soldado`: mide lo mismo en todos los soldados.
+  - El bloqueo de pies no cambia (ANIMSOLD divide la velocidad por la escala).
+- **Reparto en PROCSOLD** (sigue sólo en el nivel 17 y en Battlefield). Cada soldado recibe una receta según rol y arma:
+  - oficial → oficial; MG → ametrallador; subfusil → tommy;
+  - asalto, granadero o naval → asalto; explorador o tirador → casco;
+  - el fusilero sale de `PROCSOLD.MEZCLA` por bando: Volskaya tropa .58, casco .27, asalto .15; Veyrn tropa .5, casco .2, asalto .26, guardia .04.
+  - Se envuelve `mkSoldier` para guardar las opciones con que el nivel creó a cada soldado (`userData.mkOpts`). Pasan rank, face, hair, skin, scale, glove, tab, cuff y roll; los colores los pone la facción.
+  - `PROCSOLD.informe().recetas` cuenta el reparto.
+- **Visor.** Selectores RECETA y CARA en la fila MODELO. La línea de estado muestra receta y cara.
+- **Números.**
+  - Triángulos, sin casco GW: antes, tropa 4294 (Veyrn) y 4166 (Volskaya), oficial 3848. Ahora, tropa sin extras 4294 (igual), asalto 4524–4700, tommy 4374–4406, ametrallador 4134–4166, guardia 3932–4100, oficial 3872, matón 3260. Una cara suma de 0 a 60.
+  - Nivel 17: 16 soldados; reparto tropa 7, asalto 3, tommy 3, ametrallador 2, casco 1. 1,5–2,0 ms por cuadro; cabezas a 1,20–1,76 m; escala máxima 1,247; MRAE con 0 NaN y 0 correcciones de escala.
+  - Battlefield (con choque forzado): 25 soldados; reparto tropa 10, ametrallador 6, tommy 4, oficial 3, asalto 1, casco 1. 1,4–2,3 ms por cuadro; MRAE con 0 NaN y 1 corrección de rodilla.
+  - Regresión 17, bf y 2: OK.

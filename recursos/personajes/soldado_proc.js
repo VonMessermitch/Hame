@@ -13,6 +13,17 @@
      SOLDPROC.vestir(sold, o)      viste un mkSoldier. o: {coat, pants, skin, hair, leather, boots, puttee,
                                     hat:'stahl'|'adrian'|'brodie'|'cap'|'kepi'|'none', hatC, trim,
                                     officer, pack, bigote, seed}
+                                    Opciones de mkSoldier respetadas: coat, pants, hat ('helm' = casco de la facción,
+                                    'cap', 'kepi', 'fez', 'none'), hatC, trim, tab (parches de cuello), rank (1..3 uves en
+                                    la manga izquierda, 4+ galón dorado en la bocamanga), pack, puttee (polainas), glove,
+                                    leather, cuff, roll (número: color de la manta; true: manga arremangada), scale, face
+                                    (0..4, SP.CARAS), hair, skin, officer.
+                                    Propias: receta (SP.RECETAS), sucio, desg, corp, arremangado, vendaje ('brazo'|'cabeza'),
+                                    bufanda (color), funda ('funda'|'tela'), gala, calavera, kit, equipo:false.
+                                    Sin receta ni opciones, la semilla elige piel, pelo, cara, rasgos, barro, desgaste,
+                                    venda, bufanda, guantes, manga, escala (±4 %) y corpulencia (±5 %).
+     SOLDPROC.resolver(o)          opciones finales (facción -> receta -> semilla -> explícitas)
+     SOLDPROC.RECETAS / CARAS      tablas editables de familias y caras
      SOLDPROC.crear(o)             mkSoldier + vestir
      SOLDPROC.FAC                  paletas por facción: volskaya, veyrn, eisenmark, zhenghua, argentum
    ============================================================================ */
@@ -32,6 +43,7 @@
      falanges (pR/pR2). */
   /* huesos de apoyo del pie (misma convención que LOCO2: an* ← k*, to* ← an*): tobillo y punta, en coordenadas del soldado */
   var ANK = { y: .07, z: 0 }, TOE = { y: .03, z: .125 };
+  var MUD = 0x4a3e2c, GALA = 0xe4e0d2, VENDA = 0xddd6c4, RANGO = 0xe0d0a0;
 
   SP.FAC = {
     volskaya: { coat: 0x5e6236, pants: 0x585c34, hat: 'adrian', hatC: 0x464c2c, trim: 0xb02a22, lona: 0x8a8462 },
@@ -109,6 +121,18 @@
     return this;
   };
   Malla.prototype.geo = function () {
+    /* corpulencia: ensancha el tronco (todo lo que pesa sobre todo a cadera/pecho/columna/mochila) entre la cadera y el
+       hombro, sin mover huesos ni tocar brazos, piernas y cabeza (el ensanche se apaga en el cuello y en la ingle) */
+    if (this.corp && Math.abs(this.corp - 1) > 1e-3) {
+      var kx = this.corp, kz = 1 + (kx - 1) * .7, P = this.p, si = this.si, sw = this.sw, TB = {};
+      [BI.b, BI.ch, BI.sp1, BI.sp2, BI.moch, BI.bayV, BI.clR, BI.clL, BI.cu].forEach(function (q) { TB[q] = 1; });
+      for (var i = 0, nv = P.length / 3; i < nv; i++) {
+        var tw = 0; for (var j = 0; j < 4; j++) if (TB[si[i * 4 + j]]) tw += sw[i * 4 + j];
+        if (tw < .5) continue;
+        var y = P[i * 3 + 1], f = sst01((y - .74) / .12) * (1 - sst01((y - 1.27) / .08)); if (f <= 0) continue;
+        P[i * 3] *= 1 + (kx - 1) * f; P[i * 3 + 2] *= 1 + (kz - 1) * f;
+      }
+    }
     var G = new T.BufferGeometry();
     G.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); G.setAttribute('color', new T.Float32BufferAttribute(this.c, 3));
     G.setAttribute('skinIndex', new T.Uint16BufferAttribute(this.si, 4)); G.setAttribute('skinWeight', new T.Float32BufferAttribute(this.sw, 4));
@@ -119,6 +143,10 @@
   };
 
   var sombra = function (hex, k) { _c.setHex(hex); _c.multiplyScalar(k); return _c.getHex(); };
+  var _c2 = new T.Color();
+  var mez = function (a, b, t) { if (t <= 0) return a; _c.setHex(a); _c2.setHex(b); _c.lerp(_c2, Math.min(1, t)); return _c.getHex(); };
+  /* azar determinista por semilla y canal (anti-clones: el mismo soldado sale igual cada vez) */
+  var hh = function (seed, k) { var x = Math.sin(seed * 12.9898 + k * 78.233 + 1.7) * 43758.5453; return x - Math.floor(x); };
   var W = function (a, b, t) { return t <= 0 ? [[BI[a], 1]] : t >= 1 ? [[BI[b], 1]] : [[BI[a], 1 - t], [BI[b], t]]; };
 
   /* ---------------- marcas del esqueleto (coordenadas del soldado, H = 1,60) ---------------- */
@@ -182,13 +210,16 @@
   function construir(o) {
     var M = new Malla(), coat = o.coat, pants = o.pants || sombra(coat, .92), skin = o.skin || 0xc8a080, hair = o.hair == null ? 0x3a2a1c : o.hair;
     var lea = o.leather || 0x3e2a1a, boots = o.boots || 0x1a1612, trim = o.trim || 0xb02a22, put = o.puttee, lona = o.lona || sombra(coat, 1.18);
-    M.mott = .09; M.seed = (o.seed || 1) * 7.13; M.wfn = o.rig13 ? null : repesar;
+    var desg = o.desg == null ? .4 : o.desg, sk = o.sucio == null ? .45 : o.sucio, tab = o.tab || trim;
+    M.mott = .05 + .1 * desg; M.seed = (o.seed || 1) * 7.13; M.wfn = o.rig13 ? null : repesar; M.corp = o.corp || 1;
     var dk = function (h, y0, y1, y) { return sombra(h, .7 + .3 * Math.min(1, Math.max(0, (y - y0) / (y1 - y0)))); };
-    var sucio = function (h, y) { return sombra(h, y < .5 ? .78 + y * .44 : 1); };          // barro abajo
+    /* barro: oscurece y tiñe de tierra de abajo hacia arriba; cuanto más sucio, más alto llega (0 = limpio de gala) */
+    var ym = .3 + .45 * sk, kd = Math.min(1, sk / .45);
+    var sucio = function (h, y) { if (sk <= 0) return h; var c = sombra(h, y < .5 ? 1 - (.5 - y) * .44 * kd : 1); return y < ym ? mez(c, MUD, (1 - y / ym) * (.15 + .55 * sk)) : c; };
     /* guerrera: del faldón (medio muslo) al cuello; pecho más lleno, espalda plana, cintura apenas marcada */
     var pecho = function (t, ct, st) { return [1, st > 0 ? 1.05 : .95]; };
     var tor = [[.765, .164, .124, 0], [.81, .156, .118, 0], [.88, .146, .11, .1], [.95, .14, .104, .35], [1.0, .141, .104, .6], [1.06, .148, .108, .9], [1.13, .16, .114, 1], [1.2, .165, .113, 1], [1.255, .165, .107, 1], [1.295, .158, .096, 1], [1.322, .128, .085, 1], [1.338, .082, .072, 1]];
-    M.loft(tor.map(function (r) { return { p: [0, r[0], 0], rx: r[1], rz: r[2], sh: pecho, col: dk(coat, .76, 1.0, r[0]), w: W('b', 'ch', r[3]) }; }), 16, true, false);
+    M.loft(tor.map(function (r) { return { p: [0, r[0], 0], rx: r[1], rz: r[2], sh: pecho, col: sucio(dk(coat, .76, 1.0, r[0]), r[0] - .3), w: W('b', 'ch', r[3]) }; }), 16, true, false);
     /* faldón abierto: tapa la ingle y acompaña a las piernas */
     M.loft([{ p: [0, .81, 0], rx: .158, rz: .12, sh: pecho, col: coat, w: W('b', 'b', 0) }, { p: [0, .75, .004], rx: .164, rz: .126, sh: pecho, col: sombra(coat, .74), w: [[BI.b, .6], [BI.l1, .2], [BI.l2, .2]] }], 16, false, false);
     /* tapeta con tres botones, cuello alto con vivo, hombreras */
@@ -196,25 +227,60 @@
     for (var bt = 0; bt < 3; bt++) M.caja(0, 1.21 + bt * .036, .118, .012, .012, .007, 0x8a7a50, W('ch', 'ch', 0));
     M.loft([{ p: [0, 1.32, .006], rx: .068, rz: .068, col: coat, w: W('ch', 'ch', 0) }, { p: [0, 1.372, .008], rx: .061, rz: .062, col: coat, w: W('ch', 'hd', .3) }, { p: [0, 1.378, .008], rx: .061, rz: .062, col: trim, w: W('ch', 'hd', .3) }], 12, false, false);
     [-1, 1].forEach(function (s) {
-      M.caja(s * .045, 1.35, .062, .026, .02, .006, trim, W('ch', 'ch', 0), s * .1);                       // parches del cuello
+      M.caja(s * .045, 1.35, .062, .026, .02, .006, tab, W('ch', 'ch', 0), s * .1);                        // parches del cuello (tab)
       M.caja(s * .118, 1.302, 0, .085, .01, .05, o.officer ? (o.trim || 0xd8b850) : sombra(coat, .78), W('ch', 'ch', 0), s * -.3);   // hombrera
     });
     /* cinturón alto con hebilla */
-    M.loft([{ p: [0, .955, 0], rx: .144, rz: .107, sh: pecho, col: lea, w: W('b', 'ch', .4) }, { p: [0, .99, 0], rx: .144, rz: .107, sh: pecho, col: lea, w: W('b', 'ch', .6) }], 16, false, false);
-    M.caja(0, .972, .114, .046, .036, .01, 0x9a8a5a, W('b', 'ch', .5));
+    var cinto = o.gala ? GALA : lea;
+    M.loft([{ p: [0, .955, 0], rx: .144, rz: .107, sh: pecho, col: cinto, w: W('b', 'ch', .4) }, { p: [0, .99, 0], rx: .144, rz: .107, sh: pecho, col: cinto, w: W('b', 'ch', .6) }], 16, false, false);
+    M.caja(0, .972, .114, .046, .036, .01, o.gala ? 0xd8c070 : 0x9a8a5a, W('b', 'ch', .5));
     equipo(M, o, { tor: tor, lea: lea, lona: lona, coat: coat });
     /* cuello (piel) */
     M.loft([{ p: [0, 1.33, .008], rx: .048, rz: .05, col: sombra(skin, .8), w: W('ch', 'ch', 0) }, { p: [0, 1.40, .012], rx: .047, rz: .05, col: skin, w: W('ch', 'hd', .7) }], 10, false, false);
+    /* bufanda: dos vueltas sobre el cuello alto y una punta que cae sobre el pecho */
+    if (o.bufanda) {
+      var bf = o.bufanda;
+      M.loft([{ p: [0, 1.318, .004], rx: .082, rz: .08, col: sombra(bf, .85), w: W('ch', 'ch', 0) }, { p: [0, 1.345, .008], rx: .079, rz: .078, col: bf, w: W('ch', 'ch', 0) }, { p: [0, 1.372, .01], rx: .072, rz: .072, col: sombra(bf, .92), w: W('ch', 'hd', .3) }, { p: [0, 1.39, .012], rx: .062, rz: .064, col: sombra(bf, .8), w: W('ch', 'hd', .4) }], 12, false, false);
+      M.caja(.035, 1.25, .1, .045, .12, .012, sombra(bf, .95), W('ch', 'ch', 0), -.12, -.18);
+      M.caja(.037, 1.19, .107, .046, .012, .013, sombra(bf, .7), W('ch', 'ch', 0), -.12, -.18);
+    }
     cabeza(M, o, skin, hair);
-    gorro(M, o, o.hat || 'none', o.hatC || sombra(coat, .9), trim);
+    if (o.vendaje === 'cabeza' && /^(none|cap|fez)$/.test(o.hat || 'none')) {          // venda en la frente (sin casco)
+      M.loft([{ p: [0, 1.525, -.004], rx: .084, rz: .104, sh: function (t, ct, st) { return [1, st > 0 ? .93 : 1.02]; }, col: VENDA, w: W('hd', 'hd', 0) }, { p: [0, 1.555, -.004], rx: .084, rz: .104, sh: function (t, ct, st) { return [1, st > 0 ? .93 : 1.02]; }, col: sombra(VENDA, .93), w: W('hd', 'hd', 0) }], 14, false, false);
+      M.caja(-.04, 1.54, .094, .02, .018, .006, 0x7a1a14, W('hd', 'hd', 0));
+    }
+    gorro(M, o, o.hat || 'none', o.hatC != null && !(o.hat === 'fez' && o.hatC === (SP.FAC[o.fac] || {}).hatC) ? o.hatC : o.hat === 'fez' ? 0x8a1a1a : sombra(coat, .9), trim);
     /* brazos: manga amplia, puño con botón, mano con pulgar */
     [['R', -1], ['L', 1]].forEach(function (q) {
       var k = q[0], s = q[1], a = 'a' + k, e = 'e' + k, m = 'm' + k, d = [Math.sin(ANG) * s, -Math.cos(ANG), 0];
       var P = function (t, dz) { return [SHX * s + d[0] * t, SHY + d[1] * t, dz || 0]; };
       var A = [[-.05, .016, .026, W('ch', a, .4)], [-.036, .04, .045, W('ch', a, .5)], [-.012, .052, .054, W('ch', a, .75)], [.04, .053, .055, W(a, a, 0)], [.1, .052, .054, W(a, a, 0)], [.2, .044, .047, W(a, e, .12)], [.255, .041, .045, W(a, e, .5)], [.3, .046, .049, W(e, e, 0)], [.36, .045, .046, W(e, e, 0)], [.42, .038, .039, W(e, e, 0)], [.46, .037, .038, W(e, m, .1)]];
-      M.loft(A.map(function (r) { return { p: P(r[0]), a: d, rx: r[1], rz: r[2], col: dk(coat, -.05, .12, r[0]), w: r[3] }; }), 10, true, false);
-      M.loft([{ p: P(.445), a: d, rx: .042, rz: .043, col: sombra(coat, .86), w: W(e, e, 0) }, { p: P(.485), a: d, rx: .041, rz: .042, col: sombra(coat, .8), w: W(e, m, .1) }], 10, false, false);
-      M.caja(SHX * s + d[0] * .47 + s * .044, SHY + d[1] * .47, 0, .006, .01, .01, 0x8a7a50, W(e, e, 0));
+      /* manga arremangada: del codo para abajo se ve el antebrazo (piel, más fino) y el doblez de la manga hace un rodete */
+      if (o.arremangado) {
+        A = A.filter(function (r) { return r[0] < .255; }).concat([[.268, .05, .053, W(e, e, 0), sombra(coat, .9)], [.292, .05, .053, W(e, e, 0), sombra(coat, .78)], [.3, .036, .038, W(e, e, 0), sombra(skin, .9)], [.36, .036, .037, W(e, e, 0), skin], [.42, .031, .032, W(e, e, 0), skin], [.46, .03, .031, W(e, m, .1), skin], [.485, .03, .031, W(e, m, .1), skin]]);
+      }
+      M.loft(A.map(function (r) { return { p: P(r[0]), a: d, rx: r[1], rz: r[2], col: r[4] != null ? r[4] : sucio(dk(coat, -.05, .12, r[0]), .55 - r[0] * .2), w: r[3] }; }), 10, true, false);
+      if (!o.arremangado) {
+        M.loft([{ p: P(.445), a: d, rx: .042, rz: .043, col: o.cuff || sombra(coat, .86), w: W(e, e, 0) }, { p: P(.485), a: d, rx: .041, rz: .042, col: o.cuff ? sombra(o.cuff, .9) : sombra(coat, .8), w: W(e, m, .1) }], 10, false, false);
+        M.caja(SHX * s + d[0] * .47 + s * .044, SHY + d[1] * .47, 0, .006, .01, .01, 0x8a7a50, W(e, e, 0));
+        /* oficial (rank >= 4): galón dorado en la bocamanga */
+        if ((o.rank || 0) >= 4) M.loft([{ p: P(.452), a: d, rx: .0445, rz: .0455, col: 0xd8b850, w: W(e, e, 0) }, { p: P(.462), a: d, rx: .0445, rz: .0455, col: 0xb89838, w: W(e, e, 0) }], 10, false, false);
+      }
+      /* galones de clase (rank 1..3): uves en la manga izquierda, sobre el lado de afuera del brazo */
+      var rk = Math.min(3, o.rank || 0);
+      if (k === 'L' && rk > 0 && rk < 4) {
+        var ox = Math.cos(ANG) * s, oy = Math.sin(ANG);
+        for (var cv = 0; cv < rk; cv++) {
+          var tt = .15 + cv * .022, rr = .0505 - cv * .0012, cx = SHX * s + d[0] * tt + ox * rr, cy = SHY + d[1] * tt + oy * rr;
+          M.caja(cx, cy + .006, .011, .004, .006, .027, RANGO, W(a, a, 0), 0, -.55);
+          M.caja(cx, cy + .006, -.011, .004, .006, .027, RANGO, W(a, a, 0), 0, .55);
+        }
+      }
+      /* venda en el brazo derecho */
+      if (o.vendaje === 'brazo' && k === 'R') {
+        M.loft([{ p: P(.165), a: d, rx: .051, rz: .053, col: VENDA, w: W(a, a, 0) }, { p: P(.215), a: d, rx: .048, rz: .05, col: sombra(VENDA, .9), w: W(a, e, .12) }], 10, false, false);
+        M.caja(SHX * s + d[0] * .19 - Math.cos(ANG) * .05, SHY + d[1] * .19, .012, .004, .016, .014, 0x7a1a14, W(a, a, 0));
+      }
       /* mano: palma fina en x (la palma mira al muslo) y ancha en z (del pulgar al meñique); dos grupos de dedos
          (índice-medio, anular-meñique) de dos falanges pesadas a los huesos de dedo d*1/d*2, y pulgar al hueso p*.
          Los dedos cierran alrededor de la empuñadura (ANIMSOLD gira d*1, d*2 y p*). */
@@ -241,7 +307,7 @@
       var cana = cano ? [[.355, .066, .072, 1.3], [.33, .064, .07, 1], [.25, .058, .064, 1], [.18, .052, .058, .9], [.135, .05, .057, 1.1], [.1, .046, .055, .9], [.075, .044, .054, 1], [.05, .043, .053, .85]] : [[.345, .059, .065, 1], [.29, .055, .061, .82], [.23, .05, .056, 1], [.17, .046, .052, .82], [.12, .043, .05, 1], [.08, .042, .05, .82]];
       /* la caña pasa del gemelo (k) al tobillo (an) entre ,15 y ,06: el pie gira sin quebrar la bota */
       var an = 'an' + q[0], to = 'to' + q[0], wAn = function (y) { return W(k, an, Math.min(1, Math.max(0, (.15 - y) / .09))); };
-      M.loft(cana.map(function (r) { return { p: [x, r[0], .008], rx: r[1], rz: r[2], col: sombra(cano ? boots : put, r[3] * (r[0] < .2 ? .92 : 1)), w: wAn(r[0]) }; }), 10, true, true);
+      M.loft(cana.map(function (r) { return { p: [x, r[0], .008], rx: r[1], rz: r[2], col: sucio(sombra(cano ? boots : put, r[3] * (r[0] < .2 ? .92 : 1)), r[0] * (cano ? 1.6 : 1)), w: wAn(r[0]) }; }), 10, true, true);
       /* pie: suela plana (y = ,02), empeine que baja hacia la puntera; la caña entra en el pie. Talón y empeine al
          tobillo, la puntera a la punta (dobla al arrodillarse o al tumbarse) */
       var Pz = [[-.064, .04, .036], [-.05, .045, .046], [-.01, .045, .05], [.04, .047, .043], [.1, .046, .034], [.15, .041, .025], [.18, .032, .018], [.198, .016, .01]];
@@ -334,6 +400,12 @@
     /* cartucheras: dobles de lona (Mosin) o triples de cuero (Gew 98) a cada lado de la hebilla */
     if (K.cart === 'doble') [-1, 1].forEach(function (s) { bolsa(s * .072, .95, false, .092, .08, .04, K.y === 'lona' ? lona : sombra(lea, 1.1)); });
     if (K.cart === 'triple') [-1, 1].forEach(function (s) { for (var i = 0; i < 3; i++) bolsa(s * (.046 + i * .041), .95, false, .043, .072, .036, sombra(lea, 1 - i * .05), s * -.06); });
+    /* cinto de cargadores de subfusil: tres bolsas altas y finas a cada lado (tommy) */
+    if (K.cart === 'smg') [-1, 1].forEach(function (s) { for (var i = 0; i < 3; i++) bolsa(s * (.05 + i * .036), .925, false, .032, .112, .03, i % 2 ? lona : sombra(lona, .9), s * -.05); });
+    /* bolsas de cargadores de ametralladora: dos cajones de cuero en la cadera (ametrallador) */
+    if (K.cart === 'mg') [-1, 1].forEach(function (s) { bolsa(s * .098, .915, false, .086, .1, .056, sombra(lea, 1.05)); });
+    /* cartucheras de pecho sobre los tirantes (asalto) */
+    if (K.pecho) [-1, 1].forEach(function (s) { var x = s * (K.y === 'cruz' ? .062 : .086); bolsa(x, 1.135, false, .042, .05, .028, K.y === 'lona' ? sombra(lona, .92) : sombra(lea, 1.08)); });
     /* cantimplora con funda (cadera derecha, atrás) */
     if (K.cant) {
       var cx = -.13, cz = -.08, ww = W('b', 'b', 0);
@@ -354,10 +426,31 @@
     /* pala de zapador (atrás a la izquierda, mango hacia abajo) */
     if (K.pala) { var ww4 = W('b', 'b', 0); M.caja(.085, .88, -.135, .11, .14, .012, 0x4a4e52, ww4, -.1, .1); M.caja(.085, .88, -.142, .115, .15, .008, sombra(lona, .8), ww4, -.1, .1); M.caja(.097, .755, -.128, .022, .15, .022, 0x6a4a2a, ww4, -.1, .1); M.caja(.1, .96, -.13, .03, .04, .03, lea, ww4); }
     /* granada de mango metida en el cinto (Veyrn) */
-    if (K.gran) { var ww5 = W('b', 'b', 0); M.cil([-.118, .86, .095], [.1, 1, .25], .031, .031, .085, 8, 0x5a6a48, ww5); M.cil([-.14, 1.0, .128], [.1, 1, .25], .011, .011, .2, 6, 0x8a6a3a, ww5); }
+    if (K.gran) {                                    // 1..3 granadas de mango metidas en el cinto
+      var ww5 = W('b', 'b', 0), GP = [[-.118, .095, .1, .25], [.118, .095, -.1, .25], [-.158, .02, .05, .08]];
+      for (var gi = 0; gi < Math.min(3, K.gran | 0 || 1); gi++) { var gp = GP[gi], ax = [gp[2], 1, gp[3]], al = Math.hypot(ax[0], 1, ax[2]); M.cil([gp[0], .86, gp[1]], ax, .031, .031, .085, 8, 0x5a6a48, ww5); M.cil([gp[0] + ax[0] / al * .14, .86 + .14 / al, gp[1] + ax[2] / al * .14], ax, .011, .011, .2, 6, 0x8a6a3a, ww5); }
+    }
+    /* saco de granadas de lona colgado al costado izquierdo, con su correa al hombro derecho (asalto) */
+    if (K.saco) {
+      var ww8 = W('b', 'b', 0); M.caja(.15, .86, .05, .055, .13, .12, sombra(lona, .88), ww8, .05); M.caja(.152, .925, .05, .058, .03, .124, sombra(lona, .7), ww8, .05);
+      correa([[-.09, 1.3, true], [-.09, 1.3, false], [.12, 1.02, false], [.14, .96, false]], .024, sombra(lona, .72), .009);
+    }
+    /* morral grande a la cadera izquierda, colgado en bandolera (tommy) */
+    if (K.morral) {
+      var ww9 = W('b', 'b', 0); M.caja(.142, .855, -.05, .07, .18, .17, sombra(lona, .95), ww9, 0, -.4); M.caja(.144, .925, -.05, .074, .05, .174, sombra(lona, .78), ww9, 0, -.4);
+      M.caja(.18, .87, -.03, .004, .02, .014, metal, ww9, 0, -.4);
+      correa([[-.095, 1.3, true], [-.095, 1.3, false], [.12, 1.0, false], [.14, .95, false]], .032, sombra(lona, .75), .008);
+    }
+    /* correaje de gala (guardia): tirante blanco cruzado y cordón trenzado del hombro derecho al pecho */
+    if (K.gala) {
+      correa([[.13, .99, false], [-.095, 1.27, false], [-.09, 1.3, false], [-.09, 1.3, true], [.11, .99, true]], .036, GALA, .008); hebilla(0, 1.13, false, .026);
+      correa([[-.125, 1.29, false], [-.08, 1.18, false], [-.02, 1.22, false]], .008, 0xd8b850, .014);
+      correa([[-.13, 1.28, false], [-.09, 1.14, false], [-.03, 1.19, false]], .007, 0xc8a840, .016);
+    }
     /* manta enrollada en herradura sobre el hombro izquierdo (opcional) */
     if (K.manta) {
-      M.loft([[.2, 1.0, .0], [.15, 1.33, .02], [.0, 1.25, .1], [-.13, 1.08, .12], [-.19, .97, .07]].map(function (r) { return { p: [r[0], r[1], r[2]], a: [1, -1.2, 0], rx: .045, rz: .045, col: sombra(X.coat, .72), w: wT(r[1]) }; }), 8, true, true);
+      var mc = typeof o.roll === 'number' ? o.roll : sombra(X.coat, .72);
+      M.loft([[.2, 1.0, .0], [.15, 1.33, .02], [.0, 1.25, .1], [-.13, 1.08, .12], [-.19, .97, .07]].map(function (r) { return { p: [r[0], r[1], r[2]], a: [1, -1.2, 0], rx: .045, rz: .045, col: mc, w: wT(r[1]) }; }), 8, true, true);
     }
     /* oficial: correa Sam Browne, pistolera y portamapas */
     if (K.sam) { correa([[-.13, .99, false], [.095, 1.27, false], [.09, 1.3, false], [.09, 1.3, true], [-.11, .99, true]], .03, 0x2a1a0e, .007); hebilla(.06, 1.2, false, .022); }
@@ -367,28 +460,57 @@
     if (o.pack !== false && !o.officer) {
       var sac = [[1.01, .082, .042], [1.055, .112, .062], [1.13, .12, .067], [1.19, .107, .06], [1.235, .1, .05], [1.255, .05, .03], [1.268, .035, .024]];
       M.loft(sac.map(function (r, i) { return { p: [0, r[0], -.152 - (i > 4 ? .008 : 0)], rx: r[1], rz: r[2], col: i > 4 ? sombra(lona, .8) : (i % 2 ? lona : sombra(lona, .94)), w: W('moch', 'moch', 0) }; }), 12, true, true);
-      M.cil([0, 1.252, -.157], [1, 0, 0], .018, .02, .1, 6, sombra(lona, .7), W('moch', 'moch', 0));
+      M.cil([0, 1.252, -.157], [1, 0, 0], .018, .02, .1, 6, typeof o.roll === 'number' ? o.roll : sombra(lona, .7), W('moch', 'moch', 0));
       if (K.y !== 'lona' && K.y !== 'cuero') [-1, 1].forEach(function (s) { correa([[s * .08, 1.0, false], [s * .09, 1.2, false], [s * .092, 1.3, false], [s * .088, 1.3, true], [s * .07, 1.2, true]], .026, sombra(lona, .75)); });
     }
   }
 
+  /* caras: el tipo (o.face, mismo sentido que en mkSoldier: 0 lampiño, 1 bigote, 2 barba, 3 bigote y perilla,
+     4 bigote káiser) elige el vello; la semilla cambia nariz, mandíbula, cejas, orejas, pómulos y la línea del pelo */
+  SP.CARAS = ['lampiño', 'bigote', 'barba de días', 'bigote y perilla', 'bigote káiser'];
+  function rasgos(o) {
+    var sd = (o.seed || 1) + 101, r = function (k, a, b) { return a + (b - a) * hh(sd, k); };
+    return { nz: r(1, .8, 1.3), nl: r(2, .85, 1.2), nw: r(3, .8, 1.25), jw: r(4, .9, 1.12), jy: r(5, -.006, .006), ce: r(6, .75, 1.5), ca: r(7, -.12, .3), oy: r(8, .8, 1.25), ox: r(9, .9, 1.5), pm: r(10, .97, 1.06), pl: r(11, -.012, .02), ra: hh(sd, 12) < .14, dia: hh(sd, 13) < .3, oj: r(14, .9, 1.12) };
+  }
   function cabeza(M, o, skin, hair) {
-    /* anillos de mentón a coronilla; la cara (adelante) más plana, mandíbula marcada */
+    var F = rasgos(o), fa = o.face == null ? (o.bigote ? 1 : 0) : ((o.face | 0) % 5 + 5) % 5, cal = !!o.calavera;
+    if (o.rapado) F.ra = true;
+    /* anillos de mentón a coronilla; la cara (adelante) más plana, mandíbula marcada (ancho de mandíbula por semilla) */
     var cara = function (t, ct, st) { return [1, st > 0 ? .92 : 1.02]; };
     var R = [[1.395, .043, .048, .03], [1.415, .064, .078, .014], [1.44, .072, .088, .006], [1.475, .078, .096, .002], [1.51, .08, .1, 0], [1.54, .081, .101, -.002], [1.565, .078, .097, -.004], [1.59, .066, .084, -.006], [1.61, .038, .05, -.006], [1.617, .008, .01, -.006]];
-    var pelo = function (y) { return function (t, ct, st) { if (y < 1.53) return (y > 1.47 && st < -.2) ? hair : skin; if (st > .55 && y < 1.565) return skin; return hair; }; };
+    R = R.map(function (r) { var j = r[0] < 1.47 ? F.jw : r[0] < 1.53 ? F.pm : 1; return [r[0] + (r[0] < 1.42 ? F.jy : 0), r[1] * (cal && r[0] < 1.47 ? .86 : j), r[2], r[3]]; });
+    /* vello: barba de días (piel teñida del color del pelo en mentón, mejillas y bozo), barba, pelo rapado */
+    var hy = 1.53 + F.pl, pelado = F.ra ? mez(skin, hair, .45) : hair, barbaD = fa === 2 || F.dia, rb = fa === 2 ? .55 : .3, cerda = mez(sombra(hair, .5), 0x1a1410, .4);
+    var pelo = function (y) {
+      return function (t, ct, st) {
+        if (cal) return y > 1.57 ? sombra(skin, .9) : skin;
+        if (y < hy) { if (y > 1.47 && st < -.2) return pelado; if (barbaD && y < 1.46 && st > -.35) return mez(skin, cerda, rb * (y < 1.43 ? 1 : .7)); return skin; }
+        if (st > .55 && y < hy + .035) return skin; return pelado;
+      };
+    };
     M.loft(R.map(function (r) { return { p: [0, r[0], r[3]], rx: r[1], rz: r[2], sh: cara, col: pelo(r[0]), w: W('hd', 'hd', 0) }; }), 14, true, true);
     var hw = W('hd', 'hd', 0), zf = .088;
-    /* nariz, ojos, cejas, boca, orejas, bigote */
-    var a = M.v(-.012, 1.505, zf + .002, skin, hw), b = M.v(.012, 1.505, zf + .002, skin, hw), c = M.v(0, 1.468, zf + .026, sombra(skin, .95), hw), d = M.v(-.015, 1.462, zf + .006, sombra(skin, .85), hw), e = M.v(.015, 1.462, zf + .006, sombra(skin, .85), hw);
+    /* nariz (largo, punta y ancho por semilla) */
+    var ny = 1.505 - .037 * F.nl, nzp = zf + .026 * F.nz, nwd = .015 * F.nw, nc = cal ? 0x1a1410 : sombra(skin, .95), nd = cal ? 0x0e0a08 : sombra(skin, .85);
+    var a = M.v(-.012, 1.505, zf + .002, cal ? 0x2a2418 : skin, hw), b = M.v(.012, 1.505, zf + .002, cal ? 0x2a2418 : skin, hw), c = M.v(0, ny, cal ? zf + .004 : nzp, nc, hw), d = M.v(-nwd, ny - .006, zf + .006, nd, hw), e = M.v(nwd, ny - .006, zf + .006, nd, hw);
     M.tri(a, c, b); M.tri(a, d, c); M.tri(b, c, e); M.tri(d, e, c);
     [-1, 1].forEach(function (s) {
-      M.caja(s * .031, 1.508, zf + .003, .022, .009, .004, 0x1a1410, hw);                 // ojo
-      M.caja(s * .032, 1.524, zf + .006, .028, .007, .006, hair, hw, s * .12);            // ceja
-      M.caja(s * .079, 1.495, -.004, .014, .04, .028, sombra(skin, .9), hw);              // oreja
+      if (cal) M.caja(s * .031, 1.506, zf + .001, .03, .024, .004, 0x0a0806, hw);                     // cuencas
+      else M.caja(s * .031 * F.oj, 1.508, zf + .003, .022, .009, .004, 0x1a1410, hw);                // ojo
+      if (!cal) M.caja(s * .032 * F.oj, 1.524 + (F.ce - 1) * .002, zf + .006, .028, .007 * F.ce, .006, hair, hw, s * F.ca);   // ceja
+      M.caja(s * (.079 + (F.ox - 1) * .006), 1.495, -.004, .014 * F.ox, .04 * F.oy, .028 * F.oy, sombra(skin, .9), hw, s * (F.ox - 1) * .5);   // oreja
     });
-    M.caja(0, 1.438, zf - .002, .03, .005, .004, sombra(skin, .68), hw);                   // boca
-    if (o.bigote) M.caja(0, 1.452, zf + .006, .05, .011, .008, hair, hw);
+    if (cal) {                                                                                      // dientes
+      M.caja(0, 1.44, zf - .004, .05, .016, .006, 0xe8e0c8, hw);
+      for (var q = -2; q <= 2; q++) M.caja(q * .01, 1.44, zf - .0005, .0015, .017, .002, 0x2a2418, hw);
+      return;
+    }
+    M.caja(0, 1.438, zf - .002, .03, .005, .004, sombra(skin, .68), hw);                           // boca
+    /* bigotes y barbas: cajas finas apoyadas en la cara */
+    if (fa === 1 || fa === 3) M.caja(0, 1.452, zf + .006, .05, .011, .008, hair, hw);
+    if (fa === 3) M.caja(0, 1.416, zf - .004, .022, .028, .012, hair, hw);                         // perilla
+    if (fa === 4) { M.caja(0, 1.453, zf + .007, .03, .011, .008, hair, hw); [-1, 1].forEach(function (s) { M.caja(s * .028, 1.458, zf + .004, .03, .008, .008, hair, hw, s * .55); M.caja(s * .043, 1.47, zf + .0, .01, .012, .006, hair, hw, s * .9); }); }
+    if (fa === 2 && hh((o.seed || 1) + 7, 3) < .5) { M.caja(0, 1.452, zf + .005, .046, .009, .006, mez(hair, skin, .25), hw); M.caja(0, 1.41, zf - .012, .07, .03, .03, mez(hair, skin, .2), hw); }   // barba corta
   }
 
   function gorro(M, o, kind, col, trim) {
@@ -406,6 +528,9 @@
       M.caja(0, 1.585, .11, .03, .03, .006, trim, hw);                                     // escarapela
     } else if (kind === 'brodie') {
       torno([[.158, 1.555, 1.06, sombra(col, .8)], [.155, 1.562, 1.06], [.092, 1.568, 1.1], [.088, 1.595, 1.1], [.074, 1.618, 1.08], [.04, 1.632, 1.05], [.004, 1.636, 1]]);
+    } else if (kind === 'fez') {
+      torno([[.083, 1.53, 1.12], [.082, 1.58, 1.1], [.074, 1.64, 1.08], [.073, 1.647, 1.08, sombra(col, .85)], [.002, 1.648, 1]]);
+      M.caja(.03, 1.6, -.07, .006, .06, .006, 0x1a1410, hw, .2);                                    // borla
     } else if (kind === 'cap' || kind === 'kepi') {
       var kp = kind === 'kepi';
       torno(kp ? [[.085, 1.53, 1.15, trim], [.086, 1.56, 1.15], [.088, 1.62, 1.12], [.087, 1.63, 1.12], [.002, 1.632, 1]] : [[.086, 1.535, 1.15, sombra(col, .6)], [.087, 1.565, 1.15, trim], [.094, 1.575, 1.15], [.108, 1.605, 1.12], [.106, 1.617, 1.1], [.004, 1.62, 1]]);
@@ -417,21 +542,85 @@
   /* ---------------- vestir ---------------- */
   var MAT = null;
   SP.material = function () { return MAT || (MAT = new T.MeshLambertMaterial({ vertexColors: true, skinning: true })); };
+  /* ---------------- recetas por familia (las mismas familias que FPSC) ----------------
+     Tabla editable. Cada receta pisa la paleta de la facción y la variación por semilla, y las opciones explícitas
+     de vestir() pisan la receta. Campos: kit (se suma al KIT de la facción), pack, hat (texto o lista: elige la semilla),
+     sucio y desg (0..1), arrem (probabilidad de manga arremangada), funda (casco con funda: 'funda' | 'tela' | 'auto'),
+     manta (probabilidad), corp (corpulencia fija), gala, officer, equipo, y cualquier opción de mkSoldier.
+     visor: 1 = sólo en el visor (fuera del reparto del juego). */
+  SP.RECETAS = {
+    tropa: { nombre: 'Tropa', sucio: .45 },
+    asalto: { nombre: 'Asalto', pack: false, sucio: .55, arrem: .3, kit: { pecho: 1, gran: 3, saco: 1, pala: 1, bayo: 1, pan: 0, cant: 1 } },
+    casco: { nombre: 'Casco de trinchera', sucio: .9, desg: .85, funda: 'auto', manta: .5 },
+    oficial: { nombre: 'Oficial', officer: true, hat: 'cap', sucio: .2, desg: .25, arrem: 0 },
+    guardia: { nombre: 'Guardia', hat: ['kepi', 'cap'], pack: false, sucio: 0, desg: .08, gala: 1, arrem: 0, sinVar: 1, kit: { y: 0, gala: 1, pan: 0, pala: 0, gran: 0, manta: 0 } },
+    tommy: { nombre: 'Tommy (subfusil)', pack: false, sucio: .5, kit: { cart: 'smg', morral: 1, pan: 0, pala: 0, bayo: 0, gran: 0 } },
+    ametrallador: { nombre: 'Ametrallador', pack: false, sucio: .55, leather: 0x1e140c, kit: { cart: 'mg', pist: 1, pan: 0, pala: 0, bayo: 0, gran: 0 } },
+    'maton': { nombre: 'Matón', visor: 1, pack: false, equipo: false, corp: 1.14, hat: ['cap', 'none'], arrem: 1, face: 2, sucio: .6, coat: 0x3a3630, pants: 0x2c2a28, gw: false },
+    esqueleto: { nombre: 'Esqueleto', visor: 1, pack: false, calavera: 1, sucio: 1, desg: 1, skin: 0xd6ceb2, hair: 0xd6ceb2, face: 0, kit: { cant: 0, pan: 0, pala: 0, bayo: 0, gran: 0 } }
+  };
+  var ALIAS_R = { 'matón': 'maton', officer: 'oficial', soldado: 'tropa', fusilero: 'tropa', mg: 'ametrallador', smg: 'tommy', subfusil: 'tommy' };
+  SP.receta = function (k) { return SP.RECETAS[k] || SP.RECETAS[ALIAS_R[k]] || null; };
+  var SKL = [0xd2a679, 0xc8986a, 0xb88a5e, 0xdcb48a, 0xa87850], HAIRL = [0x2a1c12, 0x4a3420, 0x1a1410, 0x6a5030, 0x8a7a6a];
+  var BUF = [0x6a5a44, 0x4a4e44, 0x7a2a22, 0x5a5448, 0x3a3a40], GUA = [0x4a3a2a, 0x3a3a30, 0x5a4a38, 0x2a2420];
+  var FUNDA = { funda: [0x9a8c66, 0x6e6448], tela: [0x6e5a3a, 0x4a3c26] };
+  /* opciones finales: facción -> receta -> variación por semilla (sólo lo que nadie fijó) -> opciones explícitas */
+  SP.resolver = function (o0) {
+    o0 = o0 || {}; var Rc = o0.receta ? SP.receta(o0.receta) : null, seed = o0.seed || 1, h = function (k) { return hh(seed, k); };
+    var r = Object.assign({}, o0.fac ? SP.FAC[o0.fac] : null), q;
+    if (o0.hat === 'helm') o0 = Object.assign({}, o0, { hat: undefined });               // 'helm' de mkSoldier = el casco de la facción
+    var lst = function (L, k) { return L[Math.floor(h(k) * L.length) % L.length]; };
+    if (Rc) for (q in Rc) if (!/^(nombre|visor|kit|arrem|funda|manta|sinVar|sucio|desg)$/.test(q)) r[q] = Array.isArray(Rc[q]) ? lst(Rc[q], 1) : Rc[q];
+    r.kit = Object.assign({}, Rc && Rc.kit || {});
+    var V = {};                                                                           // anti-clones
+    if (typeof SK !== 'undefined' && SK && SK.length) SKL = SK;                           // la misma lista de piel que mkSoldier
+    V.skin = lst(SKL, 2); V.hair = lst(HAIRL, 3); V.face = Math.floor(h(4) * 5);
+    var s0 = Rc && Rc.sucio != null ? Rc.sucio : .45, d0 = Rc && Rc.desg != null ? Rc.desg : .45;
+    V.sucio = s0 <= 0 ? 0 : Math.max(0, Math.min(1, s0 + (h(5) - .5) * .3)); V.desg = Math.max(0, Math.min(1, d0 + (h(6) - .5) * .4));
+    V.varEsc = 1 + (h(12) - .5) * .08; V.corp = 1 + (h(13) - .5) * .1;
+    if (!(Rc && Rc.sinVar)) {
+      if (h(7) < .08) V.vendaje = h(8) < .6 ? 'brazo' : 'cabeza';
+      if (h(9) < .13) V.bufanda = lst(BUF, 10);
+      if (h(11) < .14) V.glove = lst(GUA, 14);
+      var pa = Rc && Rc.arrem != null ? Rc.arrem : .12; if (h(15) < pa) V.arremangado = true;
+      var pm = Rc && Rc.manta != null ? Rc.manta : .1; if (h(16) < pm && r.pack !== false) r.kit.manta = 1;
+    }
+    if (Rc && Rc.funda) V.funda = Rc.funda === 'auto' ? (h(17) < .55 ? 'funda' : 'tela') : Rc.funda;
+    for (q in V) if (r[q] === undefined) r[q] = V[q];
+    for (q in o0) if (o0[q] !== undefined && q !== 'kit') r[q] = o0[q];
+    if (o0.kit) Object.assign(r.kit, o0.kit);
+    if (o0.roll === true || o0.roll === 'manga') { r.arremangado = true; delete r.roll; }  // roll de mkSoldier = color de la manta; true = manga arremangada
+    if (o0.face != null) r.face = o0.face;
+    if (r.calavera) r.face = 0;
+    if (r.officer && !o0.hat && !(Rc && Rc.hat)) r.hat = 'cap';
+    if (r.officer) { r.arremangado = false; r.vendaje = r.vendaje === 'cabeza' ? 0 : r.vendaje; }
+    if (r.funda && FUNDA[r.funda]) r.hatC = FUNDA[r.funda][0];
+    if (!Object.keys(r.kit).length) delete r.kit;
+    return r;
+  };
   SP.vestir = function (sold, o) {
     var F = g.FPSC; if (!F || !F.enlazar || !sold || !sold.userData || !sold.userData.ch) return null;
-    o = Object.assign({}, o && o.fac ? SP.FAC[o.fac] : null, o || {});
+    o = SP.resolver(o);
     if (o.coat == null) o.coat = 0x5c6648;
     /* casco ya modelado (CASCOS_GW): la malla procedural se arma sin gorro y el casco va al hueso de la cabeza */
-    var gw = o.gw !== false && GWF[o.fac] && !/^(cap|kepi)$/.test(o.hat || '') && g.CASCOS_GW && g.CASCOS_GW.listo;
-    if (gw) o.hat = 'none';
-    var key = JSON.stringify(o), R = SP.cache[key];
-    if (!R) { R = SP.cache[key] = { geo: construir(o), J: marcas() }; try { if (typeof WGC === 'object') WGC['_sp_' + SP.n] = R.geo; } catch (e) { } }
-    if (!sold.userData.spEsc) { sold.scale.multiplyScalar(SP.ESC); sold.userData.spEsc = 1; }
+    var gw = o.gw !== false && GWF[o.fac] && !/^(cap|kepi|fez|none)$/.test(o.hat || '') && g.CASCOS_GW && g.CASCOS_GW.listo;
+    if (gw) { o.hat = 'none'; if (o.vendaje === 'cabeza') o.vendaje = 'brazo'; }
+    var esc = (o.scale || 1) * (o.varEsc || 1), oc = Object.assign({}, o); delete oc.scale; delete oc.varEsc; delete oc.receta;
+    var key = JSON.stringify(oc), R = SP.cache[key];
+    if (!R) { R = SP.cache[key] = { geo: construir(oc), J: marcas() }; try { if (typeof WGC === 'object') WGC['_sp_' + SP.n] = R.geo; } catch (e) { } }
+    /* escala: base (opción scale de mkSoldier, 1 si no la hay) por la variación de la semilla (±4 %), y ×1,2 del
+       soldado procedural. Se fija una sola vez; PROCSOLD conserva la variación si otro reescribe la escala. */
+    if (!sold.userData.spEsc) { sold.scale.setScalar(SP.ESC * esc); sold.userData.spEsc = 1; sold.userData.spVarEsc = o.varEsc || 1; }
     var u0 = sold.userData; pies(u0);
     var sk = F.enlazar(sold, R, SP.material(), {}, 'proc');
     if (sk) { sk.name = 'soldado_proc'; SP.n++; ampliar(sk, u0); }
     var u = sold.userData; (u.hd.children || []).slice().forEach(function (c) { if (c.userData && c.userData.cascoGW) u.hd.remove(c); });
-    if (sk && gw) { var c = g.CASCOS_GW.poner(u.hd, GWF[o.fac], { semilla: o.seed || 1, sucio: o.sucio == null ? .5 : o.sucio }); if (c) SP.casco(c); }
+    if (sk && gw) {
+      var fc = GWF[o.fac], P0 = g.CASCOS_GW.PALETAS && g.CASCOS_GW.PALETAS[fc];
+      if (o.funda && FUNDA[o.funda] && P0) fc = Object.assign({}, P0, { base: FUNDA[o.funda][0], borde: FUNDA[o.funda][1], insignia: false });
+      var c = g.CASCOS_GW.poner(u.hd, fc, { semilla: o.seed || 1, sucio: o.sucio == null ? .5 : Math.min(1, o.sucio * 1.1) }); if (c) SP.casco(c);
+    }
+    u.spOpc = o; u.spReceta = o.receta ? (SP.RECETAS[o.receta] ? o.receta : ALIAS_R[o.receta] || o.receta) : 'tropa';
     return sk;
   };
   /* tobillo y punta: Groups hijos de la rodilla (si LOCO2 ya los creó se reusan y se llevan a la medida de este pie) */
@@ -534,5 +723,5 @@
     c.userData.spFit = tp; return c;
   };
   SP.crear = function (o) { if (typeof g.mkSoldier !== 'function') return null; var s = g.mkSoldier({ hat: 'none' }); SP.vestir(s, o); return s; };
-  SP.stats = function (o) { var G = construir(Object.assign({ coat: 0x5c6648 }, o || {})); return { tris: G.index.count / 3, verts: G.attributes.position.count }; };
+  SP.stats = function (o) { var r = SP.resolver(o || {}); if (r.coat == null) r.coat = 0x5c6648; var G = construir(r); return { tris: G.index.count / 3, verts: G.attributes.position.count }; };
 })(typeof window !== 'undefined' ? window : globalThis);

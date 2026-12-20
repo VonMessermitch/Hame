@@ -37,7 +37,7 @@
 
   /* ---------------- estado de la escena ---------------- */
   var R, S, C, sold = null, arma = null, esq = null, piso, sol, hemi, reloj = { t: 0, ult: 0 }, fps = { n: 0, t: 0, v: 0 };
-  var cfg = { modelo: 'proc', fac: 'volskaya', oficial: false, fpsc: 'Soldier14', arma: 'fusil', estado: 'idle', vel: 1, juega: true, avanzar: false, rapidez: 1.4, luz: 'dia', alambre: false, huesos: false, semilla: 1 };
+  var cfg = { modelo: 'proc', fac: 'volskaya', oficial: false, fpsc: 'Soldier14', arma: 'fusil', estado: 'idle', vel: 1, juega: true, avanzar: false, rapidez: 1.4, luz: 'dia', alambre: false, huesos: false, semilla: 1, receta: '', cara: '' };
   try { var gu = JSON.parse(localStorage.getItem('visorCfg') || 'null'); if (gu) for (var k in gu) if (k in cfg) cfg[k] = gu[k]; } catch (e) { }
   function guardarCfg() { try { localStorage.setItem('visorCfg', JSON.stringify(cfg)); } catch (e) { } }
   var cam = { yaw: .7, pitch: .12, dist: 5.2, ty: 1.05, x: 0, z: 0 };
@@ -77,7 +77,7 @@
     var s = g.mkSoldier({ hat: cfg.modelo === 'viejo' ? undefined : 'none' }), u = s.userData;
     S.add(s); s.position.set(cam.x, 0, cam.z);
     try {
-      if (cfg.modelo === 'proc') g.SOLDPROC.vestir(s, { fac: cfg.fac, officer: !!cfg.oficial, hat: cfg.oficial ? 'cap' : undefined, seed: cfg.semilla });
+      if (cfg.modelo === 'proc') g.SOLDPROC.vestir(s, { fac: cfg.fac, receta: cfg.oficial ? 'oficial' : (cfg.receta || undefined), face: cfg.cara === '' ? undefined : +cfg.cara, seed: cfg.semilla });
       else if (cfg.modelo === 'fpsc' && g.FPSC && g.FPSC.listo) g.FPSC.vestir(s, cfg.fpsc, {});
     } catch (e) { nota('No se pudo vestir: ' + e.message); }
     arma = null;
@@ -127,7 +127,7 @@
   function medir() {
     var el = $('vsInfo'); if (!el || !R) return;
     var st = sold && sold.userData.animsold, nb = 0; if (sold) sold.traverse(function (c) { if (c.isSkinnedMesh && c.skeleton) nb = c.skeleton.bones.length; });
-    el.textContent = Math.round(fps.v) + ' cps · ' + R.info.render.triangles + ' tri · ' + nb + ' huesos · anim ' + ((g.ANIMSOLD.stats && g.ANIMSOLD.stats.ms) || 0).toFixed(2) + ' ms' + (st ? ' · ' + st.tipo : '') + ' · t ' + reloj.t.toFixed(2) + ' s';
+    el.textContent = Math.round(fps.v) + ' cps · ' + R.info.render.triangles + ' tri · ' + nb + ' huesos · anim ' + ((g.ANIMSOLD.stats && g.ANIMSOLD.stats.ms) || 0).toFixed(2) + ' ms' + (st ? ' · ' + st.tipo : '') + (sold && sold.userData.spOpc ? ' · ' + sold.userData.spReceta + ' · cara ' + ((g.SOLDPROC.CARAS || [])[sold.userData.spOpc.face] || '-') : '') + ' · t ' + reloj.t.toFixed(2) + ' s';
     var tt = $('vsTt'); if (tt) tt.textContent = reloj.t.toFixed(2) + ' s';
   }
   function tam() {
@@ -180,7 +180,9 @@
       '<div class="vsMas">' +
       '<div class="f"><label>MODELO</label><select id="vsMod">' + op([['proc', 'Procedural'], ['fpsc', 'FPSC'], ['viejo', 'Motor viejo']], cfg.modelo) + '</select>' +
       '<select id="vsFac">' + op(FACS, cfg.fac) + '</select><button id="vsOf" type="button">Oficial</button>' +
-      (fp.length ? '<select id="vsFp">' + op(fp, cfg.fpsc) + '</select>' : '') + '<label>SEMILLA</label><input id="vsSem" type="number" min="1" max="999" value="' + cfg.semilla + '" style="width:64px"></div>' +
+      (fp.length ? '<select id="vsFp">' + op(fp, cfg.fpsc) + '</select>' : '') +
+      (g.SOLDPROC.RECETAS ? '<label>RECETA</label><select id="vsRec">' + op([['', 'Por semilla (tropa)']].concat(Object.keys(g.SOLDPROC.RECETAS).map(function (k) { var r = g.SOLDPROC.RECETAS[k]; return [k, r.nombre + (r.visor ? ' (sólo visor)' : '')]; })), cfg.receta) + '</select>' : '') +
+      (g.SOLDPROC.CARAS ? '<label>CARA</label><select id="vsCara">' + op([['', 'Por semilla']].concat(g.SOLDPROC.CARAS.map(function (n, i) { return [String(i), n]; })), cfg.cara) + '</select>' : '') + '<label>SEMILLA</label><input id="vsSem" type="number" min="1" max="999" value="' + cfg.semilla + '" style="width:64px"></div>' +
       '<div class="f"><label>ARMA</label><select id="vsArma">' + op(Object.keys(ARMAS).map(function (k) { return [k, ARMAS[k][0]]; }), cfg.arma) + '</select>' +
       '<button id="vsAv" type="button">Avanzar</button><label>RAPIDEZ</label><input id="vsRap" type="range" min="0.3" max="5" step="0.1" value="' + cfg.rapidez + '" style="min-width:90px;flex:0 1 120px"></div>' +
       '<div class="f"><label>VISTA</label><button data-v="frente" type="button">Frente</button><button data-v="lado" type="button">Lado</button><button data-v="tres" type="button">3/4</button><button data-v="atras" type="button">Atrás</button><button data-v="arriba" type="button">Arriba</button></div>' +
@@ -199,6 +201,8 @@
     $('vsMod').onchange = function () { cfg.modelo = this.value; guardarCfg(); armar(); };
     $('vsFac').onchange = function () { cfg.fac = this.value; guardarCfg(); armar(); };
     if ($('vsFp')) $('vsFp').onchange = function () { cfg.fpsc = this.value; cfg.modelo = 'fpsc'; $('vsMod').value = 'fpsc'; guardarCfg(); armar(); };
+    if ($('vsRec')) $('vsRec').onchange = function () { cfg.receta = this.value; cfg.modelo = 'proc'; $('vsMod').value = 'proc'; if (cfg.oficial && this.value) { cfg.oficial = false; botones(); } guardarCfg(); armar(); };
+    if ($('vsCara')) $('vsCara').onchange = function () { cfg.cara = this.value; cfg.modelo = 'proc'; $('vsMod').value = 'proc'; guardarCfg(); armar(); };
     $('vsSem').onchange = function () { cfg.semilla = Math.max(1, +this.value | 0); guardarCfg(); armar(); };
     $('vsOf').onclick = function () { cfg.oficial = !cfg.oficial; guardarCfg(); botones(); armar(); };
     $('vsArma').onchange = function () { cfg.arma = this.value; guardarCfg(); armar(); };

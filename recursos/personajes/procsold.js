@@ -38,7 +38,7 @@
   var CON_MODELO = { volskaya: 1, veyrn: 1, eisenmark: 1, zhenghua: 1 };
   var off = false; try { off = /[?&]procsold=0/.test(location.search) || !!g.PROCSOLD_OFF; } catch (e) { }
   var modo = 'campana'; try { var mm = /([a-z0-9]+)\.html/i.exec(location.pathname); if (mm) modo = mm[1].toLowerCase(); } catch (e) { }
-  var Z = g.PROCSOLD = g.PROCSOLD_17 = { on: !off, modo: modo, ALCANCE: ALCANCE, NEGRA: NEGRA, FAC_NIVEL: FAC_NIVEL, FAC_BANDO: FAC_BANDO, n: 0, err: null, cola: [], lista: [], ms: 0, msMax: 0, cuadros: 0, llamadas: 0, est: {}, reloj: 0, rech: {}, vestidos: [], aliados: 0, enemigos: 0, retomados: 0, escalaFix: 0, bfLod1: 260 };
+  var Z = g.PROCSOLD = g.PROCSOLD_17 = { on: !off, modo: modo, ALCANCE: ALCANCE, NEGRA: NEGRA, FAC_NIVEL: FAC_NIVEL, FAC_BANDO: FAC_BANDO, n: 0, err: null, cola: [], lista: [], ms: 0, msMax: 0, cuadros: 0, llamadas: 0, est: {}, reloj: 0, rech: {}, vestidos: [], aliados: 0, enemigos: 0, retomados: 0, escalaFix: 0, bfLod1: 260, recetas: {} };
   if (off || typeof g.THREE === 'undefined') return;
   var lv = function () { try { return typeof level !== 'undefined' ? level : 0; } catch (e) { return 0; } };
   var activo = function () {
@@ -124,13 +124,38 @@
     if (supIA(e) > .4) return 'apuntar_cobertura';
     return AP_PIE[Math.floor(ps.h * AP_PIE.length) % AP_PIE.length];
   }
+  /* ---- reparto de recetas (SOLDPROC.RECETAS) ----
+     el rol manda (oficial, ametrallador, subfusil); el fusilero sale de la mezcla de su bando (editable en MEZCLA)
+     y el tipo del nivel corrige (asalto/granadero -> asalto, explorador/tirador -> casco). Matón y esqueleto nunca. */
+  var MEZCLA = Z.MEZCLA = {
+    volskaya: [['tropa', .58], ['casco', .27], ['asalto', .15]],
+    veyrn: [['tropa', .5], ['casco', .2], ['asalto', .26], ['guardia', .04]],
+    _: [['tropa', .6], ['casco', .25], ['asalto', .15]]
+  };
+  /* opciones de mkSoldier del nivel que se respetan sobre la receta (los colores los pone la facción) */
+  var OPC_MK = ['rank', 'face', 'hair', 'skin', 'scale', 'glove', 'tab', 'cuff', 'roll'];
+  function receta(e, u, fac, of, seed) {
+    var t = arma(u), k = (e.kind17 || (e.cqb && e.cqb.kind) || e.k8 || '') + '';
+    if (of) return 'oficial';
+    if (t === 'mg') return 'ametrallador';
+    if (t === 'smg') return 'tommy';
+    if (/assault|gren|naval|asalto|storm/.test(k)) return 'asalto';
+    if (/scout|marksman|snip/.test(k) || e.snip) return 'casco';
+    var L = MEZCLA[fac] || MEZCLA._, x = azar(seed * 1.37 + 5), acc = 0;
+    for (var i = 0; i < L.length; i++) { acc += L[i][1]; if (x < acc) return L[i][0]; }
+    return L[0][0];
+  }
   function vestir(e) {
     var s = e.g, u = s.userData, forma = u.psForma; u.psCola = 0;
     if (!s.parent || u.psOn || motivo(e, forma)) return;
-    var fac = faccion(e, forma), of = e.kind17 === 'officer' || !!e.officer || (e.cqb && e.cqb.kind === 'officer');
-    var o = { fac: fac, seed: 3 + Z.n * 7 }; if (of) { o.officer = true; o.hat = 'cap'; }
+    var fac = faccion(e, forma), mk = u.mkOpts || {}, of = e.kind17 === 'officer' || !!e.officer || (e.cqb && e.cqb.kind === 'officer') || !!mk.officer;
+    var seed = 3 + Z.n * 7, o = { fac: fac, seed: seed };
+    OPC_MK.forEach(function (k) { if (mk[k] != null) o[k] = mk[k]; });
+    o.receta = receta(e, u, fac, of, seed); Z.recetas[o.receta] = (Z.recetas[o.receta] || 0) + 1;
+    if (of) o.officer = true;
     var sk = g.SOLDPROC.vestir(s, o); if (!sk) { u.psNo = 'no se pudo vestir'; u.psNoT = Z.reloj; return; }
     var st = g.ANIMSOLD.preparar(s, { semilla: 11 + Z.n * 13, tipo: arma(u) }); if (!st) return;
+    u.psBase = o.scale || 1;
     u.psOn = 1; u.psVest = 1; u.mraeNo = 1; u.psCh = u.ch; u.psSc = s.scale.x; e.ps = nuevoPs(e); Z.vestidos.push(s);
     Z.lista.push(e); Z.n++; if (forma === 'E') Z.enemigos++; else Z.aliados++;
   }
@@ -268,7 +293,7 @@
     Z.ocultos = (Z.ocultos || 0) + n;
     /* tamaño real del arma en la mano procedural (otros animadores la dejan en su escala propia, p. ej. LOCO50 ,72) */
     var A3 = g.ARMAS3P, k = gun && gun.userData.arma3p;
-    if (k && A3 && A3.REALSP && A3.REALSP[k]) { var sc = A3.REALSP[k] / 1.2; if (Math.abs(gun.scale.x - sc) > 1e-3) { gun.scale.setScalar(sc); gun.userData.rlOk = 1; Z.escalas = (Z.escalas || 0) + 1; } }
+    if (k && A3 && A3.REALSP && A3.REALSP[k]) { var sc = A3.REALSP[k] / (1.2 * (u.spVarEsc || 1) * (u.psBase || 1)); if (Math.abs(gun.scale.x - sc) > 1e-3) { gun.scale.setScalar(sc); gun.userData.rlOk = 1; Z.escalas = (Z.escalas || 0) + 1; } }
   }
   function animar(e, dt, crouch, forma) {
     var u = e.g.userData, st = u.animsold, ps = e.ps, A = g.ANIMSOLD;
@@ -342,8 +367,11 @@
   function escala(e) {
     var s = e.g, u = s.userData, x = s.scale.x;
     if (u.psSc != null && Math.abs(x - u.psSc) < 1e-6) return;
-    var base = x, nx = base * 1.2;
-    if (nx > 3 || nx < .3) { nx = (e.s || 1) * 1.2; Z.escalaFix++; }
+    /* el motor reescribe a veces su escala propia (mkSoldier sortea ,95..1,05): ésa se cambia por la base del soldado,
+       así la altura sólo varía lo que fija la semilla (±4 %); una escala especial (fuera de ±6 %) se respeta */
+    var base = Math.abs(x - 1) <= .06 ? (u.psBase || 1) : x, nx = base * 1.2 * (u.spVarEsc || 1);
+    if (nx > 3 || nx < .3) { nx = (e.s || 1) * 1.2 * (u.spVarEsc || 1); Z.escalaFix++; }
+    u.psBase = nx / (1.2 * (u.spVarEsc || 1));
     s.scale.setScalar(nx); u.psSc = nx;
   }
   function ponerUpdate() {
@@ -363,13 +391,21 @@
     };
     g.update.__ps = 1;
   }
-  function instalar() { ponerAnimE(); ponerNpc(); ponerUpdate(); }
+  function instalar() { ponerAnimE(); ponerNpc(); ponerUpdate(); ponerMk(); }
+  /* las opciones con que el nivel pidió cada mkSoldier (rango, cara, escala...) quedan en userData.mkOpts para que
+     el soldado procedural las respete (se envuelve una sola vez; no cambia lo que devuelve mkSoldier) */
+  function ponerMk() {
+    var m0 = g.mkSoldier; if (typeof m0 !== 'function' || m0.psMk) return;
+    var w = function (o) { var s = m0.apply(this, arguments); try { if (s && s.userData && !s.userData.mkOpts) s.userData.mkOpts = o || {}; } catch (e) { } return s; };
+    w.psMk = 1; g.mkSoldier = w;
+  }
+  ponerMk();
   instalar();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(instalar, 30); }); else setTimeout(instalar, 30);
   setInterval(instalar, 2000);
   Z.activo = activo;
   Z.informe = function () {
     var vivos = 0, al = 0; Z.lista.forEach(function (e) { if (e.g && e.g.userData.psOn) { vivos++; if (e.g.userData.psForma === 'A') al++; } });
-    return { modo: modo, nivel: lv(), activo: activo(), soldados: Z.n, enemigos: Z.enemigos, aliados: Z.aliados, vivos: vivos, vivosAliados: al, retomados: Z.retomados, cuadros: Z.cuadros, msCuadro: +(Z.ms / Math.max(1, Z.cuadros)).toFixed(3), msMax: +Z.msMax.toFixed(2), llamadas: Z.llamadas, estados: Z.est, rechazos: Z.rech, escalaFix: Z.escalaFix, err: Z.err };
+    return { modo: modo, nivel: lv(), activo: activo(), soldados: Z.n, enemigos: Z.enemigos, aliados: Z.aliados, vivos: vivos, vivosAliados: al, retomados: Z.retomados, cuadros: Z.cuadros, msCuadro: +(Z.ms / Math.max(1, Z.cuadros)).toFixed(3), msMax: +Z.msMax.toFixed(2), llamadas: Z.llamadas, estados: Z.est, rechazos: Z.rech, escalaFix: Z.escalaFix, recetas: Z.recetas, err: Z.err };
   };
 })(typeof window !== 'undefined' ? window : globalThis);
