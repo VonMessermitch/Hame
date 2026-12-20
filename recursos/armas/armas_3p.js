@@ -104,16 +104,34 @@
   }
   /* en manos de un soldado FPSC (proporciones realistas) el arma se lleva a tamaño real; el grupo entero
      se escala, así fogonazo y boca siguen juntos. Se resuelve en el primer cuadro en que el arma se dibuja. */
-  var REAL = { rifle: .76, carb: .8, mg: .85, c96: 1, sable: 1, G_rifle: .62, G_bar: .64, G_stv: .6 };
-  /* soldado procedural v2 (mide 1,94 en el mundo = 1,78 m -> 1,09 unidades por metro): largo real de cada arma.
-     V98 1,25 m · carabina 1,09 m · VMG19 (tipo BAR) 1,21 m · V22K 0,90 m. Los FPSC siguen con REAL. */
-  var REALSP = { rifle: .695, carb: .7, mg: .805, G_rifle: .567, G_bar: .572, G_stv: .515 };
+  /* largos reales (medidos en el juego con Box3, tanda 6): V98 1,25 m · carabina 1,09 m · VMG19 (tipo BAR) 1,21 m ·
+     V22K 0,90 m · C96 0,29 m · sable ~1,0 m. FPSC: la figura mide 2,00 u = 1,78 m (1,1236 u/m). */
+  var REAL = { rifle: .7166, carb: .721, mg: .8295, c96: .721, sable: .92, G_rifle: .584, G_bar: .589, G_stv: .5306 };
+  /* soldado procedural v2 (mide 1,92 en el mundo = 1,78 m -> 1,0787 unidades por metro); procsold lo vuelve a fijar cada cuadro */
+  var REALSP = { rifle: .688, carb: .692, mg: .7963, c96: .692, sable: .88, G_rifle: .5607, G_bar: .5658, G_stv: .5094 };
+  var LARGO = { rifle: 1.25, carb: 1.09, mg: 1.21, c96: .29, sable: 1.0, G_rifle: 1.25, G_bar: 1.21, G_stv: .9 }, _ws = new T.Vector3(), _wr = new T.Vector3();
   function realista(mesh, k, holder) {
+    var t0 = (g.performance || Date).now();   // desde que se creó el arma
     mesh.onBeforeRender = function () {
       if (mesh.userData.rl3p) return; var h = holder || mesh, s = null;
       for (var q = h.parent, i = 0; q && i < 24; q = q.parent, i++) if (q.userData && q.userData.fpsc) { s = q; break; }
       if (!h.parent) return;                                  // todavía suelta: se vuelve a mirar
-      mesh.userData.rl3p = 1; if (s && REAL[k] && !h.userData.rlOk) { h.scale.multiplyScalar(s.userData.spEsc ? (REALSP[k] || REAL[k]) / 1.2 : REAL[k]); h.userData.rlOk = 1; }   // el soldado procedural v2 ya viene ×1,2
+      /* sin FPSC arriba todavía (la figura se viste después): se sigue mirando 3 s; antes se daba por resuelta y el
+         arma de un soldado vestido más tarde quedaba a escala 1 (medido en Battlefield: G_rifle 2,23 m en manos FPSC) */
+      if (!s && (g.performance || Date).now() - t0 < 3000) return;
+      mesh.userData.rl3p = 1;
+      if (!s && LARGO[k] && !h.userData.rlOk) {
+        /* soldado viejo (mkSoldier sin vestir: 2,04 u = 1,78 m): el arma se lleva a su largo real respecto de la figura */
+        var r = null; for (q = h.parent, i = 0; q && i < 24; q = q.parent, i++) if (q.userData && q.userData.mR && q.userData.l1 && !q.userData.spEsc) { r = q; break; }
+        if (r) {
+          var G = mesh.geometry; if (!G.boundingBox) G.computeBoundingBox(); mesh.getWorldScale(_ws); r.getWorldScale(_wr);
+          var cur = (G.boundingBox.max.y - G.boundingBox.min.y) * _ws.y, want = LARGO[k] * 1.146 * _wr.y;
+          if (cur > 1e-4 && Math.abs(want / cur - 1) > .04) { h.scale.multiplyScalar(want / cur); A.viejos = (A.viejos || 0) + 1; }
+          h.userData.rlOk = 1;
+        }
+        return;
+      }
+      if (s && REAL[k] && !h.userData.rlOk) { h.scale.multiplyScalar(s.userData.spEsc ? (REALSP[k] || REAL[k]) / 1.2 : REAL[k]); h.userData.rlOk = 1; }   // el soldado procedural v2 ya viene ×1,2
     };
   }
   A.REAL = REAL; A.REALSP = REALSP;

@@ -58,6 +58,7 @@ PERSONAJES = ["recursos/armas/armas_3p.js", "recursos/personajes/soldados_fpsc.j
 #   Tanda 4: rig de 38 huesos (columna, cuello, clavículas, giro de antebrazo, índice y pulgar en dos falanges, mochila),
 #   variantes de bayoneta, apuntado y recarga, y agarre por sección real de cada arma.
 #   Tanda 5: variedad (opciones de mkSoldier, 5 caras, SOLDPROC.RECETAS por familia, anti-clones por semilla y reparto por rol).
+#   Tanda 6: pistola de oficial (C96), cobertura (oculto, asomar, a ciegas, MG apoyada) y largo real de las armas (armas_3p REAL/REALSP).
 PROCSOLD = ["recursos/personajes/soldado_proc.js", "recursos/personajes/anim_soldado.js", "recursos/personajes/procsold.js"]
 PROCSOLD_MODOS = ("campana", "battlefield")
 VISOR = ["recursos/visor/visor_personajes.js"]   # visor de personajes y animaciones (sólo campaña, después de PROCSOLD)

@@ -287,3 +287,49 @@ Variantes vistas en el juego: codo alto y bajo, adelante, atrás, rodilla y cobe
   - Nivel 17: 16 soldados; reparto tropa 7, asalto 3, tommy 3, ametrallador 2, casco 1. 1,5–2,0 ms por cuadro; cabezas a 1,20–1,76 m; escala máxima 1,247; MRAE con 0 NaN y 0 correcciones de escala.
   - Battlefield (con choque forzado): 25 soldados; reparto tropa 10, ametrallador 6, tommy 4, oficial 3, asalto 1, casco 1. 1,4–2,3 ms por cuadro; MRAE con 0 NaN y 1 corrección de rodilla.
   - Regresión 17, bf y 2: OK.
+
+### Tanda 6 · pistola de oficial, tamaño de las armas y cobertura (2026-12-20)
+- **Tamaño de las armas (medido con Box3 en el juego, metros reales; soldado procedural 1,0787 u/m, FPSC 1,1236 u/m).**
+  - Antes, en Battlefield: armas en manos FPSC a escala 1 (G_rifle 2,23 m, G_bar 2,14 m, G_stv 1,77 m). Causa: `realista()` de `armas_3p.js` daba el arma por resuelta en el primer cuadro aunque la figura todavía no estuviera vestida. Algunas armas procedurales también quedaban ×2,16 después de una reaparición (la escala se fijaba sólo cada 45 cuadros).
+  - Arreglo: `realista()` sigue mirando 3 s si no hay FPSC arriba (después, si el arma está en un mkSoldier viejo, la lleva a su largo real respecto de la figura, 2,04 u = 1,78 m); PROCSOLD fija la escala del arma en cada cuadro (`escArma`). `REAL` y `REALSP` recalculados (con C96 y sable).
+  - Ahora (17 y bf): V98 1,250 · VMG19 1,210 · V22K 0,900 · C96 0,290. Son exactos y no dependen de la escala de cada soldado.
+- **Escala 1,38 y cabeza a 1,8 m.** El nivel 17 escribe e.s ×1,1 = 1,144 a sus enemigos, y la regla vieja lo tomaba como «escala especial» y lo multiplicaba. Ahora todo valor en (,8..1,3) usa la base del soldado. Escala máxima medida: 1,247 en 17 y 1,248 en bf (antes 1,383/1,396). `PROCSOLD.escRaras` registra los valores reescritos.
+- **Pistola (`PF.pistola`, C96 de armas_3p, tipo `pistola`).**
+  - Al apuntar, el alza va delante del ojo (`bw`, nuevo parámetro): no hay culata, y el cuerpo, la deriva y el pitch funcionan igual que con el fusil.
+  - Estados nuevos:
+    - `idle`: enfundada, con tres variantes de oficial (brazos sueltos, manos a la espalda, mano en la funda).
+    - `alerta`: baja a una o dos manos.
+    - `desenfundar` y `enfundar`: clips que van a la funda del KIT.
+    - `apuntar` (una o dos manos según la semilla), `apuntar_una` y `apuntar_dos`.
+    - `disparo`: la muñeca levanta la boca; usa `o.tiro`.
+    - `recarga`: peine de la C96 con la izquierda (cerrojo, peine a las guías, dos empujes, saca el peine). Otras pistolas usan un clip de cargador.
+    - Marchas: `paseo` (enfundada, los dos brazos sueltos), `caminar` (baja), `trotar` (alta) y `caminar_cadera` (apuntando).
+    - `ordenar` y `senalar` con la mano libre.
+    - También agachado, de rodilla, tumbado, suprimido y cobertura.
+  - PROCSOLD toma a los soldados con pistola (ya no se rechazan por «sin arma larga»): la C96 GLB de Battlefield o, en el 17, una C96 nueva en la mano (la Lugy del nivel queda oculta).
+  - Desenfunda ante una amenaza y enfunda tras 8 s sin ella. El oficial da una orden cada 9–15 s.
+- **Cobertura (todas las armas).**
+  - Estados:
+    - `cubierto_bajo`: de rodilla con el hombro al parapeto, o sentado de espaldas.
+    - `cubierto_alto`: de costado mirando el borde, o de espaldas a la pared.
+    - `asomar_arriba`: de rodilla o de pie según la altura del parapeto.
+    - `asomar_lado`: se inclina al costado libre.
+    - `disparo_arriba` y `disparo_lado`: con el fusil, el cerrojo entre disparos.
+    - `ciego_arriba` y `ciego_lado`: el arma afuera y la cabeza abajo.
+    - `recarga_cubierto`.
+    - Ametralladora apoyada: `mg_apoyo`, `mg_apoyo_disparo` y `mg_apoyo_recarga`. El bípode toca el borde del parapeto (`st.apoyoY`) y la izquierda va sobre la culata.
+  - Respiración agitada con supresión; vistazos cada 3–6 s; variantes por semilla.
+  - Entradas: `o.alto`, `o.dist` y `o.lado`, en unidades del soldado.
+  - PROCSOLD las lee de la IA:
+    - Battlefield: `b.cv` (hide/peek, caja y px/pz del punto).
+    - Campaña: `a33.cov` con `e.st` hide/peek.
+    - Aliados: `e.cov`.
+  - La geometría sale de la caja del punto o del obstB más cercano. Si no hay caja: 3 rayos cortos adelante y 2 a los costados cada 0,5 s.
+  - Elección de estado: oculto → bajo/alto (a ciegas si la IA dispara oculta); asomado → arriba/costado (MG baja → apoyo); la recarga en cobertura se cambia por `recarga_cubierto` o `mg_apoyo_recarga`.
+- **Números.**
+  - Nivel 17: 19 soldados (3 oficiales con pistola); 2,0–2,4 ms por cuadro; cabezas a 0,86–1,69 m (0,86 = agachado tras el parapeto); escala máxima 1,247; MRAE con 0 NaN y 0 correcciones.
+  - Battlefield (con choque forzado): 32 soldados (3 con pistola); 2,4–2,8 ms por cuadro.
+  - Soldados viejos (mkSoldier, nivel 2): el V98 medía 2,10 m respecto de la figura; ahora 1,25 m.
+  - Regresión 17, bf, 1, 2, 11, 21, 22 y bs: OK (`armas_3p.js` cambió, por eso se probaron más niveles).
+  - Hojas: `entregas/soldado_proc/anim_t6_pistola.png`, `anim_t6_cobertura.png`, `anim_t6_tamanos.png` (regla de 1 m); en el juego, `anim_t6_n17.png` y `anim_t6_bf.png`.
+  - Puntos flojos: el bípode apoyado no mide el espesor del parapeto (puede quedar delante del borde); el fusil vertical asoma la boca sobre un parapeto bajo; `ciego_lado` no sabe dónde termina la pared; el sanitario con pistola del 17 sale con receta de oficial; sin sable todavía.

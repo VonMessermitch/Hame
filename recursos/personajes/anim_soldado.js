@@ -45,7 +45,7 @@
     ['f1', 3], ['f1r', 3], ['t1', 1], ['k1', 3],
     ['f2', 3], ['f2r', 3], ['t2', 1], ['k2', 3],
     ['clip', 1], ['gw', 1], ['gpw', 1], ['rfw', 1], ['lfw', 1], ['rk', 1], ['lk', 1], ['rs', 1], ['ls', 1], ['bip', 1], ['mag', 1],
-    ['bay', 1], ['bo', 1], ['bk', 1], ['rv', 1], ['ri', 1]];
+    ['bay', 1], ['bo', 1], ['bk', 1], ['rv', 1], ['ri', 1], ['pv', 1], ['clipL', 1], ['apo', 1], ['bw', 1]];
   var O = {}, N = 0; SCH.forEach(function (s) { O[s[0]] = N; N += s[1]; });
   A.O = O; A.N = N;
   function pose(o, base) { var P = new Float32Array(N); if (base) P.set(base); for (var k in o) { var i = O[k]; if (i == null) continue; var v = o[k]; if (typeof v === 'number') P[i] = v; else for (var j = 0; j < v.length; j++) P[i + j] = v[j]; } return P; }
@@ -79,7 +79,7 @@
     re: [-.8, -.6, -.3], le: [.6, -.8, -.1],
     f1: [-.1, .07, -.01], f1r: [0, -.08, 0], t1: 0, k1: [-.1, 0, 1],
     f2: [.1, .07, .02], f2r: [0, .08, 0], t2: 0, k2: [.1, 0, 1], clip: 0,
-    rk: .95, lk: .7, rs: .03, ls: .03, bip: 0, mag: 0, ri: 1
+    rk: .95, lk: .7, rs: .03, ls: .03, bip: 0, mag: 0, ri: 1, pv: 1, clipL: 0, apo: 0, bw: 0
   });
   /* port arms: fusil cruzado delante del cuerpo, boca arriba a la izquierda, mano derecha en la garganta de la culata */
   var PORTE = DEF;
@@ -202,6 +202,7 @@
     out[O.mag] = s > .5 ? k2.P[O.mag] : k1.P[O.mag];
     out[O.bip] = k1.P[O.bip] + (k2.P[O.bip] - k1.P[O.bip]) * s;
     out[O.bay] = s > .5 ? k2.P[O.bay] : k1.P[O.bay];
+    out[O.pv] = s > .5 ? k2.P[O.pv] : k1.P[O.pv]; out[O.clipL] = s > .5 ? k2.P[O.clipL] : k1.P[O.clipL];   // pistola en la mano / peine en la izquierda: aparecen, no se mezclan
   }
 
   /* ---------------- ruido y utilidades ---------------- */
@@ -306,6 +307,7 @@
       P[O.g + 1] += M.bob * .5 * cos(2 * a - .8); P[O.g] += .008 * cos(a - .6);
       /* mano libre (arma al hombro): el brazo se balancea contra la pierna del mismo lado */
       if (P[O.lw] < .5) { P[O.lf + 2] += .13 * cos(a) * (M.kick ? 1.4 : 1); P[O.lf + 1] += .02 * abs(sin(a)); }
+      if (P[O.rw] < .5) { P[O.rf + 2] -= .13 * cos(a) * (M.kick ? 1.4 : 1); P[O.rf + 1] += .02 * abs(sin(a)); }   // pistola enfundada: los dos brazos sueltos
       respirar(P, t, st, .6);
     };
   }
@@ -726,7 +728,7 @@
     var V = VAR[e]; if (V.tipos && !V.tipos[st.tipo]) return evaluar(st, V.base, t, P, o);
     var ts = t * st.vel, D = durVar(st, e), tb = tiempoVar(st, V, min(ts, D));
     evaluar(st, V.base, tb / st.vel, P, o);
-    if (V.mod) V.mod(P, min(ts, D), st, D);
+    if (V.mod) V.mod(P, min(ts, D), st, D, o);
     if (V.alta) {
       /* el arma queda casi al hombro: se mezcla la posición del arma con la del apuntado (las manos siguen al arma) */
       var B = st.tipo === 'smg' ? S_APUNTA : APUNTA, w = .62 * ventana(ts, 0, D, .35), F = ['g', 'gd', 'gu', 'but'];
@@ -747,13 +749,343 @@
     'estocada_cara', 'estocada_vientre', 'estocada_arriba', 'estocada_larga', 'culatazo_h', 'culatazo_v', 'finta', 'combo'].concat(Object.keys(AP_V), Object.keys(VAR));
   A.duracion = function (e, tipo) { if (VAR[e]) { var V = VAR[e]; return V.tipos && !V.tipos[tipo || 'fusil'] ? A.duracion(V.base, tipo) : durVar({ tipo: tipo || 'fusil' }, e); } var C = (C_W[tipo] && C_W[tipo][e]) || CLIPS[e]; return C ? C.dur : 0; };
 
+  /* ======================= pistola (oficiales: C96 / Eisenmark C10/22 de armas_3p) =======================
+     Perfil = coordenadas de la malla GLB (k 1,45): boca -y, alza +z, origen en la parte baja de la empuñadura.
+     Sin culata: al apuntar (aim 1, bw 1) el alza va delante del ojo a but[2] por la línea de tiro; el cuerpo, la
+     cabeza y la puntería (ap, ayw, pitch) la llevan igual que al fusil. Una mano (de perfil, a la antigua) o dos. */
+  PF.pistola = { K: 1.45, grip: [0, 0, .035], fore: [.034, -.004, .0], butt: [0, .03, .16], mira: .16, boca: -.41, peine: [0, -.085, .175], cerr: [0, -.012, .16], gm: null };
+  KGLB.c96 = 1.45; TIPO.c96 = 'pistola'; REP.pistola = [1.4, 1.66];
+  var PP = PF.pistola;
+  var FUNDA = [-.155, .95, .0];                 // funda del KIT (cadera derecha), espacio del soldado
+  var P_GR = { rp: PP.grip, rn: [1, 0, .1], rfl: .25, rdv: .1, rk: .88, rc: .036, lp: PP.fore, ln: [-.85, -.15, .5], lk: .85, lc: .04, lfl: .15, ldv: 0,
+    bw: 1, but: [0, 0, .4], bay: 0, clip: 0, mag: 0, bip: 0, re: [-.5, -.9, -.2], le: [.5, -.9, -.2] };
+  var P0 = ext(DEF, P_GR);
+  /* dos manos: de frente, codos flojos, la izquierda envuelve los dedos de la derecha */
+  var P_AP2 = ext(P0, { aim: 1, look: 1, ri: 0, but: [0, 0, .34], pel: [0, .78, 0], pelR: [.04, -.22, 0], ch: [.1, -.06, 0], hd: [.06, .28, 0],
+    f1: [-.13, .07, -.07], f1r: [0, -.45, 0], k1: [-.35, 0, 1], f2: [.12, .07, .11], f2r: [0, -.12, 0], k2: [0, 0, 1] });
+  /* una mano, de perfil: hombro derecho al blanco, brazo estirado, la izquierda en la cadera */
+  var P_AP1 = ext(P0, { aim: 1, look: 1, ri: 0, but: [0, 0, .47], lw: 0, lf: [.19, -.17, -.02], lm: [-1, 0, .3], lk: .45, le: [1, -.2, -.6],
+    pel: [0, .785, 0], pelR: [.02, 1.05, 0], ch: [.06, .22, -.04], hd: [.05, -1.22, .04], re: [-.4, -1, 0], rfl: .1,
+    f1: [-.05, .07, .13], f1r: [0, .25, 0], k1: [.25, 0, 1], f2: [.06, .07, -.13], f2r: [0, 1.25, 0], k2: [.95, 0, .3] });
+  /* alta: boca arriba delante del hombro (cobertura, entrar en un cuarto) */
+  var P_ALTA = ext(P0, { g: [-.06, .36, .2], gd: [.08, 1, .25], gu: [0, -.2, -1], re: [-.5, -1, -.1], le: [.5, -1, -.1], hd: [.05, 0, 0] });
+  /* baja a dos manos (lista) y baja a una mano (marcha, la izquierda suelta) */
+  var P_BAJA2 = ext(P0, { g: [-.05, .08, .3], gd: [0, -.55, .85], gu: [0, .85, .55] });
+  var P_BAJA = ext(P0, { g: [-.17, -.17, .17], gd: [.05, -.75, .65], gu: [0, .65, .75], lw: 0, lf: [.21, -.27, .04], lm: [-1, 0, 0], lk: .35, le: [.2, 0, -1], re: [-.3, 0, -1] });
+  var P_TROTE = ext(P_ALTA, { lw: 0, lf: [.2, -.15, .12], lm: [-1, 0, 0], lk: .5, le: [.5, -.3, -1], g: [-.14, .3, .15] });
+  /* enfundada: manos libres; variantes de oficial (colgando, a la espalda, mano en la funda y pulgar en el cinto) */
+  var P_ENF = ext(P0, { pv: 0, rw: 0, lw: 0, gw: 1, gpw: 1, g: FUNDA, gd: [0, -1, .05], gu: [0, 0, 1], rf: [-.21, -.26, .03], rm: [1, 0, 0], rk: .35, lf: [.21, -.26, .03], lm: [-1, 0, 0], lk: .35, re: [-.2, 0, -1], le: [.2, 0, -1] });
+  var P_ENF_V = [P_ENF,
+    ext(P_ENF, { rf: [-.03, -.24, -.16], rm: [.6, 0, -.8], rk: .6, lf: [.04, -.25, -.15], lm: [-.6, 0, -.8], lk: .55, re: [-.6, 0, -1], le: [.6, 0, -1] }),
+    ext(P_ENF, { rf: [-.17, -.03, .05], rm: [1, 0, .2], rk: .5, lf: [.12, -.16, .13], lm: [-.4, 0, -1], lk: .4, le: [.7, -.4, -.6] })];
+  var LOW = ['pel', 'pelR', 'f1', 'f1r', 't1', 'k1', 'f2', 'f2r', 't2', 'k2'];
+  var P_APK = ext(P_AP2, {}); copiar(P_APK, APK, LOW.concat(['ch'])); P_APK[O.pelR + 1] = -.28; P_APK[O.ch + 1] = -.04; P_APK[O.hd] = .1; P_APK[O.hd + 1] = .32; P_APK[O.hd + 2] = 0;
+  var P_AGA = ext(P_BAJA2, {}); copiar(P_AGA, AGACHA, LOW.concat(['ch', 'hd']));
+  var P_TUMBA = ext(P_AP2, { but: [0, 0, .34] }); copiar(P_TUMBA, TUMBA, LOW.concat(['ch', 'hd']));
+  var P_CP = ['g', 'gd', 'gu', 'gw', 'gpw', 'aim', 'look', 'bw', 'but', 'rw', 'lw', 'rp', 'rn', 'rf', 'rm', 'rfw', 'rc', 'rfl', 'rdv', 'rk', 'ri', 'lp', 'ln', 'lf', 'lm', 'lfw', 'lc', 'lfl', 'ldv', 'lk', 're', 'le', 'pv', 'clipL'];
+  /* desenfundar: la mano a la funda, toma, saca hacia arriba, gira la boca adelante y la izquierda se suma */
+  var C_P_DESENF = clip(P_ENF, [
+    [0, {}],
+    [.22, { rf: [-.16, -.04, .04], rm: [.9, 0, .4], rk: .3, re: [-.6, -.2, -1], hd: [.2, -.15, 0], ch: [.04, -.06, 0] }],
+    [.38, { rw: 1, pv: 1, rk: .88 }],
+    [.56, { g: [FUNDA[0] - .01, FUNDA[1] + .17, FUNDA[2] + .02], gd: [0, -1, .3] }],
+    [.8, { gw: 0, gpw: 0, g: [-.1, .1, .25], gd: [0, -.35, 1], gu: [0, 1, .35], lw: 1, re: [-.5, -1, -.2], le: [.5, -1, -.2], hd: [.06, .1, 0], ch: [.02, 0, 0] }],
+    [1.02, sparse(P_BAJA2)]
+  ], 'alerta');
+  var C_P_ENF = clip(P_BAJA2, [
+    [0, {}],
+    [.25, { g: [-.12, .06, .22], gd: [0, -.6, .8], gu: [0, .8, .6], lw: 0, lf: [.2, -.2, .1], lm: [-1, 0, 0], lk: .4, hd: [.2, -.1, 0] }],
+    [.5, { gw: 1, gpw: 1, g: [FUNDA[0] - .01, FUNDA[1] + .17, FUNDA[2] + .02], gd: [0, -1, .3], gu: [0, 0, 1], le: [.2, 0, -1] }],
+    [.68, { g: FUNDA, gd: [0, -1, .05] }],
+    [.8, { rw: 0, pv: 0, rf: [-.16, -.04, .04], rm: [.9, 0, .4], rk: .3 }],
+    [1.05, sparse(P_ENF)]
+  ], 'idle');
+  /* recarga de la C96: arma al pecho con la boca arriba, la izquierda abre el cerrojo, peine de la cartuchera a las guías,
+     el pulgar empuja los diez cartuchos (dos empujes), saca el peine (el cerrojo cierra) y vuelve a apuntar */
+  var P_REC_G = { aim: 0, look: 0, g: [-.04, .2, .3], gd: [.25, .55, .8], gu: [-.25, .75, -.55], hd: [.5, .1, 0], ch: [.14, -.08, 0], re: [-.6, -1, -.2], le: [.6, -1, .2], ri: 1 };
+  var POUCH_P = [.1, -.02, .17];
+  var C_P_REC = clip(P_AP2, [
+    [0, {}],
+    [.3, P_REC_G],
+    [.42, { lp: [PP.cerr[0] + .03, PP.cerr[1], PP.cerr[2] + .02], ln: [-.3, 0, -1], lk: .6, lc: .03 }],
+    [.55, { lp: [PP.cerr[0] + .02, PP.cerr[1] + .07, PP.cerr[2] + .02] }],
+    [.68, { lw: 0, lf: [.14, .08, .3], lm: [-.5, 0, -1], lk: .4 }],
+    [.92, { lf: [POUCH_P[0], POUCH_P[1] + .03, POUCH_P[2] + .02], lm: [0, -.3, -1], hd: [.55, -.15, 0] }],
+    [1.02, { lf: POUCH_P, lk: 1 }],
+    [1.1, { clipL: 1, lf: [POUCH_P[0], POUCH_P[1] + .04, POUCH_P[2] + .03] }],
+    [1.35, { lw: 1, lp: [PP.peine[0], PP.peine[1], PP.peine[2] + .13], ln: [-.2, 0, -1], lk: .9, lc: .035, hd: [.55, .1, 0] }],
+    [1.45, { lp: [PP.peine[0], PP.peine[1], PP.peine[2] + .07] }],
+    [1.58, { lp: [PP.peine[0], PP.peine[1], PP.peine[2] + .02] }],
+    [1.68, { lp: [PP.peine[0], PP.peine[1], PP.peine[2] + .06] }],
+    [1.8, { lp: [PP.peine[0], PP.peine[1], PP.peine[2]] }],
+    [1.92, { lp: [PP.peine[0] + .03, PP.peine[1], PP.peine[2] + .14] }],
+    [2.02, { clipL: 0, lw: 0, lf: [.25, .12, .32], lm: [-1, 0, .3], lk: .4 }],
+    [2.28, { lw: 1, lp: PP.fore, ln: P_AP2.subarray(O.ln, O.ln + 3), lk: .85, lc: .04 }],
+    [2.62, sparse(P_AP2)],
+    [2.8, {}]
+  ], 'apuntar');
+  /* pistola de cargador (no C96): suelta el cargador, uno nuevo de la cartuchera a la empuñadura, palmada */
+  var C_P_RECM = clip(P_AP2, [
+    [0, {}],
+    [.28, { aim: 0, look: 0, g: [-.05, .14, .3], gd: [.1, -.25, 1], gu: [-.6, .8, .1], hd: [.45, .1, 0], ch: [.12, -.06, 0], ri: 1 }],
+    [.4, { lw: 0, lf: [.06, .0, .3], lm: [0, .3, 1], lk: .5 }],
+    [.7, { lf: [POUCH_P[0], POUCH_P[1] + .03, POUCH_P[2] + .02], lm: [0, -.3, -1] }],
+    [.82, { lf: POUCH_P, lk: 1 }],
+    [1.12, { lw: 1, lp: [0, .045, -.1], ln: [0, 0, 1], lk: .9 }],
+    [1.22, { lp: [0, .035, -.05] }],
+    [1.3, { lp: [0, .04, -.08], lk: .7 }],
+    [1.5, { lp: PP.fore, ln: P_AP2.subarray(O.ln, O.ln + 3), lk: .85 }],
+    [1.8, sparse(P_AP2)],
+    [1.95, {}]
+  ], 'apuntar');
+  /* órdenes con la mano libre: «¡adelante!» (brazo arriba, mira a la tropa, baja hacia el frente, dos veces) y señalar */
+  var C_P_ORD = clip(P_BAJA, [
+    [0, {}],
+    [.3, { lf: [.16, .32, .3], lm: [0, -.4, 1], lk: .1, le: [.8, -.5, -.2], hd: [0, .55, 0], ch: [.05, .25, 0] }],
+    [.55, { lf: [.18, .5, .32], lm: [0, .2, 1] }],
+    [.85, { lf: [.14, .18, .5], lm: [0, -1, .3], hd: [0, -.1, 0], ch: [.1, -.1, 0] }],
+    [1.1, { lf: [.18, .45, .35], lm: [0, .2, 1], hd: [0, .3, 0] }],
+    [1.4, { lf: [.14, .16, .52], lm: [0, -1, .3], hd: [0, 0, 0] }],
+    [1.8, sparse(P_BAJA)]
+  ], 'alerta');
+  var C_P_SEN = clip(P_BAJA, [
+    [0, {}],
+    [.35, { lf: [.24, .3, .4], lm: [.2, -1, .3], lk: .75, le: [1, -.3, -.2], hd: [-.05, -.25, 0], ch: [.04, .15, 0] }],
+    [.6, { lf: [.26, .31, .44] }],
+    [1.2, { lf: [.25, .3, .42], hd: [-.05, -.2, 0] }],
+    [1.6, sparse(P_BAJA)]
+  ], 'alerta');
+  /* retroceso de la pistola: la muñeca levanta la boca y vuelve; o.tiro = segundos desde el disparo (si no, cadencia fija) */
+  function pRetro(P, t, st, o, k) {
+    var x = o && o.tiro != null ? o.tiro : ((t + st.sd[3]) * 1.4) % 1 / 1.4;
+    if (x < 0 || x > .4) return; var e = 1 - x / .4; e = e * e * e; k = k || 1;
+    P[O.ap] += .17 * e * k; P[O.ayw] += .02 * e * (st.sd[2] - .5) * k; P[O.but + 2] -= .03 * e * k; P[O.rfl] += .35 * e * k; P[O.hd] -= .025 * e; P[O.ch] -= .02 * e * k;
+  }
+  function unaMano(st) { return st.sd[5] > .62; }
+  function pAp(P, t, st, o, B) {
+    P.set(B); respirar(P, t, st, .5); fatiga(P, t, st, o);
+    P[O.ap] += .007 * ruido(t, 1.3, st.sd[1] * 5) + (o && o.pitch || 0); P[O.ayw] += .007 * ruido(t, 1.1, st.sd[2] * 5) + (o && o.yaw || 0);
+  }
+  var EST_P = {
+    idle: function (P, t, st, o) {
+      EST.idle(P, t, st, o); var V = P_ENF_V[Math.floor(st.sd[6] * 3) % 3]; copiar(P, V, P_CP);
+      var b = sin(t * .9 + st.sd[2] * 6); P[O.rf + 2] += .01 * b; P[O.lf + 2] -= .01 * b;
+    },
+    alerta: function (P, t, st, o) {
+      P.set(st.sd[2] > .5 ? P_BAJA2 : P_BAJA); respirar(P, t, st, .8);
+      P[O.hd + 1] += .45 * ruido(t, .25, st.sd[7] * 6); P[O.hd] += .05 * ruido(t, .2, st.sd[0] * 5);
+      P[O.pel] += .015 * ruido(t, .3, st.sd[3] * 6); P[O.g + 1] += .01 * ruido(t, .5, st.sd[4] * 5);
+    },
+    apuntar: function (P, t, st, o) { pAp(P, t, st, o, unaMano(st) ? P_AP1 : P_AP2); },
+    apuntar_una: function (P, t, st, o) { pAp(P, t, st, o, P_AP1); },
+    apuntar_dos: function (P, t, st, o) { pAp(P, t, st, o, P_AP2); },
+    disparo: function (P, t, st, o) { var u1 = unaMano(st); pAp(P, t, st, o, u1 ? P_AP1 : P_AP2); pRetro(P, t, st, o, u1 ? 1.4 : 1); },
+    agachado: function (P, t, st, o) { P.set(P_AGA); respirar(P, t, st, 1); P[O.hd + 1] += .3 * ruido(t, .3, st.sd[7] * 6); },
+    apuntar_agachado: function (P, t, st, o) { pAp(P, t, st, o, P_APK); },
+    tumbado: function (P, t, st, o) { pAp(P, t, st, o, P_TUMBA); P[O.ap] -= (o && o.pitch || 0) * .4; },
+    tumbado_quieto: function (P, t, st, o) { pAp(P, t, st, o, P_TUMBA); P[O.ap] -= .22; P[O.look] = .4; P[O.hd + 1] += .3 * ruido(t, .25, st.sd[7] * 6); },
+    disparo_tumbado: function (P, t, st, o) { pAp(P, t, st, o, P_TUMBA); pRetro(P, t, st, o, .8); },
+    suprimido: function (P, t, st, o) { EST.suprimido(P, t, st, o); copiar(P, P_ALTA, P_CP); },
+    caminar: EST.caminar, trotar: EST.trotar, avance_agachado: EST.avance_agachado, caminar_cadera: EST.caminar_cadera, arrastre: EST.arrastre
+  };
+  MARCHAS.paseo = MARCHAS.caminar; EST.paseo = marcha('paseo'); EST_P.paseo = EST.paseo;
+  C_W.pistola = { recarga: C_P_REC, desenfundar: C_P_DESENF, enfundar: C_P_ENF, ordenar: C_P_ORD, senalar: C_P_SEN };
+  E_W.pistola = EST_P;
+  MARCHA_W.pistola = { caminar: P_BAJA, paseo: P_ENF, trotar: P_TROTE, avance_agachado: P_AGA, caminar_cadera: P_AP2 };
+  MARCHA_W.smg.paseo = S_PORTE; MARCHA_W.mg.paseo = M_HOMBRO;
+  var ALIAS_P = { cerrojo: 'disparo', cadera: 'disparo', guardia: 'apuntar', avance_guardia: 'caminar_cadera', carga: 'trotar', calar: 'alerta', parada: 'apuntar', sacar: 'disparo',
+    cuerpo_a_tierra: 'tumbado', bipode: 'tumbado', apuntar_rodilla: 'apuntar_agachado', apuntar_sentado: 'apuntar_agachado' };
+  A.MELEE.forEach(function (k) { ALIAS_P[k] = 'disparo'; });
+  Object.keys(AP_V).forEach(function (k) { if (!ALIAS_P[k]) ALIAS_P[k] = 'apuntar'; });
+  /* estados propios de la pistola pedidos con otra arma */
+  var ALIAS_G = { alerta: 'idle', apuntar_una: 'apuntar', apuntar_dos: 'apuntar', desenfundar: 'idle', enfundar: 'idle', ordenar: 'idle', senalar: 'idle' };
+  function evaluarP(st, e, t, P, o) {
+    e = ALIAS_P[e] || e;
+    var C = e === 'recarga' && st.k3 && st.k3 !== 'c96' ? C_P_RECM : C_W.pistola[e];
+    st.mbase = MARCHA_W.pistola[e] || null;
+    if (C) {
+      var ts = t * st.vel;
+      if (ts < C.dur) { evalClip(C, ts, P); respirar(P, t, st, .4 * sst(min(1, ts / .25)) * sst(min(1, (C.dur - ts) / .25))); return; }
+      return evaluar(st, C.sig, t - C.dur / st.vel, P, o);
+    }
+    (EST_P[e] || EST_P.alerta)(P, t, st, o);
+  }
+
+  /* ======================= cobertura =======================
+     o.alto: altura del parapeto, o.dist: distancia hasta su cara (unidades del soldado; el soldado mira al parapeto),
+     o.lado: costado libre (+1 izquierda, -1 derecha), o.sup: supresión (respiración agitada, se encoge).
+     Variantes por semilla: bajo = de rodilla con el hombro al parapeto o sentado de espaldas; alto = de costado mirando
+     el borde o de espaldas a la pared. Asomar arriba elige de rodilla o de pie por la altura; al costado se inclina y da
+     medio paso. Tiro a ciegas: el arma por encima o por el costado, la cabeza queda abajo. */
+  var COB = {}, _tmp = new Float32Array(N);
+  var H_GK = ['g', 'gd', 'gu', 'gw', 'gpw', 'aim', 'look', 'bw', 'but', 'rw', 'lw', 'rp', 'rn', 'rfl', 'rdv', 'rk', 'rc', 'lp', 'ln', 'lk', 'lc', 'lfl', 're', 'le', 'ri', 'pv', 'rfw', 'lfw', 'rf', 'lf', 'rm', 'lm'];
+  var HOLD = {
+    fusil: ext(SUPR, {}),
+    smg: ext(ext(DEF, S_GR), { g: [-.08, .06, .22], gd: [.2, .85, .45], gu: [.2, .1, -1], re: [-.8, -.6, -.3], le: [.6, -.8, -.1] }),
+    mg: ext(ext(DEF, M_GR), { g: [-.1, -.02, .2], gd: [.25, .9, .3], gu: [.2, .1, -1], re: [-.8, -.6, -.3], le: [.6, -.8, -.1], lp: [0, -.45, .005] }),
+    pistola: P_ALTA
+  };
+  function apDe(st, rod) {
+    var k = st.tipo; if (k === 'pistola') return rod ? 'apuntar_agachado' : 'apuntar';
+    return rod ? 'apuntar_agachado' : 'apuntar';
+  }
+  function altoDe(o, d) { return o && o.alto > 0 ? o.alto : d; }
+  function ladoDe(st, o) { return o && o.lado ? (o.lado > 0 ? 1 : -1) : (st.sd[4] > .7 ? 1 : -1); }
+  function lim(x, a, b) { return x < a ? a : x > b ? b : x; }
+  function rotY(P, a) {
+    var c = cos(a), s = sin(a);
+    var r = function (k) { var j = O[k], x = P[j], z = P[j + 2]; P[j] = x * c + z * s; P[j + 2] = -x * s + z * c; };
+    r('pel'); r('f1'); r('f2'); r('k1'); r('k2'); P[O.pelR + 1] += a; P[O.f1r + 1] += a; P[O.f2r + 1] += a;
+    if (P[O.gpw] > .5) r('g'); if (P[O.gw] > .5) { r('gd'); r('gu'); }
+    if (P[O.rfw] > .5) { r('rf'); r('rm'); } if (P[O.lfw] > .5) { r('lf'); r('lm'); }
+    P[O.ayw] += a;
+  }
+  function correrZ(P, dz, dx) {
+    dx = dx || 0; P[O.pel] += dx; P[O.f1] += dx; P[O.f2] += dx; P[O.pel + 2] += dz; P[O.f1 + 2] += dz; P[O.f2 + 2] += dz;
+    if (P[O.gpw] > .5) { P[O.g] += dx; P[O.g + 2] += dz; } if (P[O.rfw] > .5) { P[O.rf] += dx; P[O.rf + 2] += dz; } if (P[O.lfw] > .5) { P[O.lf] += dx; P[O.lf + 2] += dz; }
+  }
+  function agitado(P, t, st, o, k) { var s = o && o.sup ? min(1, o.sup) : 0; respirar(P, t * (1 + .9 * s), st, k * (1 + 1.3 * s)); }
+  /* mirada desde la cobertura: cada 3-6 s un vistazo corto por encima (bajo) o hacia el borde (alto) */
+  function vistazo(t, st) { var T0 = 3 + st.sd[5] * 3, x = (t + st.sd[2] * 5) % T0; return ventana(x, T0 - 1.1, T0 - .2, .25); }
+  function bajoCuerpo(P, t, st, o, h, vB) {
+    if (!vB) {
+      P.set(APK); copiar(P, HOLD[st.tipo] || HOLD.fusil, H_GK);
+      var py = lim(h - .64, .3, .5); P[O.pel + 1] = py; P[O.f1 + 2] -= (.5 - py) * .5;
+      P[O.ch] = .38; P[O.ch + 1] = -.08; P[O.pelR] = .3; P[O.pelR + 1] = -.3; P[O.hd] = .05; P[O.hd + 1] = .35;
+      if (st.tipo !== 'pistola') { P[O.gd] = .3; P[O.gd + 1] = 1; P[O.gd + 2] = -.12; }   // el arma vertical y un poco atrás: con el pecho inclinado no atraviesa el parapeto
+      var dz = o && o.dist != null ? lim(o.dist - .4, -.3, .25) : 0; correrZ(P, dz);
+    } else {
+      P.set(AP_V.apuntar_sentado); copiar(P, HOLD[st.tipo] || HOLD.fusil, H_GK);
+      P[O.aim] = 0; P[O.look] = 0; P[O.ch] = .2; P[O.ch + 1] = 0; P[O.pelR + 1] = 0; P[O.hd] = -.05;
+      rotY(P, PI);
+      var dz2 = o && o.dist != null ? lim(o.dist - .2, -.3, .45) : .15; correrZ(P, dz2);
+    }
+  }
+  COB.cubierto_bajo = function (P, t, st, o) {
+    var h = altoDe(o, .95), vB = o && o.vr != null ? o.vr > .5 : st.sd[6] > .55, L = ladoDe(st, o);
+    bajoCuerpo(P, t, st, o, h, vB); agitado(P, t, st, o, 1.1);
+    var w = vistazo(t, st);
+    if (!vB) { P[O.hd + 1] += .3 * L * w + .2 * ruido(t, .3, st.sd[7] * 6); P[O.hd] -= .25 * w; P[O.pel + 1] += .04 * w; P[O.ch] -= .08 * w; }
+    else { P[O.hd + 1] = -L * (.75 + .35 * w) + .15 * ruido(t, .3, st.sd[7] * 6); P[O.hd] = -.1 - .1 * w; }
+  };
+  COB.cubierto_alto = function (P, t, st, o) {
+    var vB = o && o.vr != null ? o.vr > .5 : st.sd[7] > .5, L = ladoDe(st, o), w = vistazo(t, st);
+    P.set(DEF); copiar(P, HOLD[st.tipo] || HOLD.fusil, H_GK); agitado(P, t, st, o, 1);
+    P[O.pel + 1] = .765; P[O.k1] = -.2; P[O.k2] = .2;
+    if (!vB) {
+      /* de costado: el hombro del lado cerrado contra la pared, mirando el borde */
+      rotY(P, L * .75); P[O.hd + 1] = L * (.25 + .35 * w); P[O.ch] += .06; P[O.ch + 2] -= L * .05 * w;
+      var dz = o && o.dist != null ? lim(o.dist - .3, -.3, .3) : 0; correrZ(P, dz);
+    } else {
+      /* de espaldas a la pared, el arma vertical, la cabeza por encima del hombro hacia el borde */
+      rotY(P, PI); P[O.hd + 1] = -L * (.85 + .4 * w); P[O.hd] = -.08; P[O.ch] -= .04; P[O.pel + 1] = .77;
+      var dz2 = o && o.dist != null ? lim(o.dist - .17, -.3, .45) : .15; correrZ(P, dz2);
+    }
+  };
+  /* asomarse por arriba: altura del ojo = parapeto + ,14; de rodilla hasta ojo 1,25, si no de pie (con las rodillas flojas) */
+  COB.asomar_arriba = function (P, t, st, o) {
+    var h = altoDe(o, .95), E = h + .14, rod = E <= 1.25;
+    evaluar(st, apDe(st, rod), t, P, o);
+    P[O.pel + 1] = rod ? lim(E - .64, .36, .62) : lim(E - .665, .6, .79); P[O.ch] += .04;
+    var dz = o && o.dist != null ? lim(o.dist - .3, -.3, .2) : 0; correrZ(P, dz);
+    agitado(P, t, st, o, .5);
+  };
+  /* asomarse al costado: se inclina hacia el lado libre y saca medio paso; la cabeza acompaña un poco */
+  COB.asomar_lado = function (P, t, st, o) {
+    var h = altoDe(o, 1.7), L = ladoDe(st, o), rod = h < 1.3;
+    evaluar(st, apDe(st, rod), t, P, o);
+    P[O.pel] += L * .09; P[O.ch + 2] -= L * .2; P[O.pelR + 2] -= L * .05; P[O.hd + 2] += L * .1;
+    if (L > 0) P[O.f2] += .1; else P[O.f1] -= .1;
+    var dz = o && o.dist != null ? lim(o.dist - .25, -.3, .15) : 0; correrZ(P, dz);
+    agitado(P, t, st, o, .5);
+  };
+  /* tiro asomado: retroceso de cada arma; con el fusil, el cerrojo entre disparos (mano derecha del clip de cerrojo) */
+  var CR_K = ['rp', 'rn', 'rc', 're', 'rk', 'rfl', 'rdv', 'ri'];
+  function tiroCob(P, t, st, o) {
+    var k = st.tipo;
+    if (k === 'fusil') {
+      var x = o && o.tiro != null ? o.tiro : (t + st.sd[1]) % 2.1;
+      if (x >= 0 && x < C_CERROJO.dur) {
+        evalClip(C_CERROJO, x * st.vel, _tmp); copiar(P, _tmp, CR_K);
+        P[O.ap] += _tmp[O.ap] - AP[O.ap]; P[O.cant] += _tmp[O.cant]; for (var q = 0; q < 3; q++) P[O.but + q] += _tmp[O.but + q] - AP[O.but + q];
+      }
+    } else if (k === 'smg') retro(P, t, 9, .03, st); else if (k === 'mg') retro(P, t, 8, .04, st); else pRetro(P, t, st, o, unaMano(st) ? 1.4 : 1);
+  }
+  COB.disparo_arriba = function (P, t, st, o) { COB.asomar_arriba(P, t, st, o); tiroCob(P, t, st, o); };
+  COB.disparo_lado = function (P, t, st, o) { COB.asomar_lado(P, t, st, o); tiroCob(P, t, st, o); };
+  /* a ciegas: el arma (espacio del soldado) por encima del parapeto o por el costado; retroceso sin control */
+  function ciego(P, t, st, o, x, y, z, dx) {
+    var k = st.tipo, B = k === 'smg' ? S_APUNTA : k === 'mg' ? M_APUNTA : k === 'pistola' ? P_AP2 : APUNTA;
+    copiar(P, B, ['rp', 'rn', 'rfl', 'rdv', 'rk', 'rc', 'lp', 'ln', 'lk', 'lfl', 'lc']);
+    P[O.aim] = 0; P[O.look] = 0; P[O.gpw] = 1; P[O.gw] = 1; P[O.rw] = 1; P[O.lw] = 1; P[O.pv] = 1; P[O.ri] = 0; P[O.rfw] = 0; P[O.lfw] = 0;
+    P[O.g] = x; P[O.g + 1] = y; P[O.g + 2] = z; P[O.gd] = dx; P[O.gd + 1] = -.12; P[O.gd + 2] = 1; P[O.gu] = 0; P[O.gu + 1] = 1; P[O.gu + 2] = .12;
+    P[O.re] = -.6; P[O.re + 1] = -.9; P[O.re + 2] = -.3; P[O.le] = .6; P[O.le + 1] = -.9; P[O.le + 2] = -.3;
+    var rate = k === 'smg' ? 9 : k === 'mg' ? 8 : k === 'pistola' ? 2 : .5, xx = t * rate, n = Math.floor(xx), ph = xx - n, e = (1 - ph) * (1 - ph) * (1 - ph), hh = hash(n * 3.1 + st.sd[2] * 9) - .5;
+    var a = k === 'fusil' ? .3 : k === 'pistola' ? .25 : .12;
+    P[O.gd + 1] += a * e; P[O.gd] += a * .8 * hh * e; P[O.g + 2] -= .03 * e; P[O.g + 1] += .01 * e;
+    P[O.gd] += .1 * ruido(t, .7, st.sd[3] * 5); P[O.gd + 1] += .05 * ruido(t, .9, st.sd[4] * 5);
+  }
+  COB.ciego_arriba = function (P, t, st, o) {
+    var h = altoDe(o, .95); bajoCuerpo(P, t, st, o, h, false); agitado(P, t, st, o, 1);
+    P[O.ch] = .42; P[O.hd] = .35; P[O.hd + 1] = .1; P[O.pelR + 1] = -.1;
+    var z = o && o.dist != null ? lim(o.dist + .05, .25, .55) : .42;
+    ciego(P, t, st, o, -.06, h + .13, z, 0);
+  };
+  COB.ciego_lado = function (P, t, st, o) {
+    var L = ladoDe(st, o); P.set(DEF); P[O.pel + 1] = .76; agitado(P, t, st, o, 1);
+    P[O.pel] += L * .05; P[O.pelR + 1] = L * .35; P[O.ch + 1] = L * .15; P[O.ch] = .12; P[O.hd + 1] = -L * .35; P[O.hd] = .15; P[O.ch + 2] = L * .06;
+    if (L > 0) P[O.f2] += .08; else P[O.f1] -= .08;
+    ciego(P, t, st, o, L > 0 ? .3 : -.42, 1.18, .3, L * .3);
+  };
+  /* recarga a cubierto: la recarga de cada arma con el cuerpo agachado detrás del parapeto */
+  VAR.recarga_cubierto = { base: 'recarga', mod: function (P, ts, st, D, o) {
+    var h = altoDe(o, .95); if (h >= 1.3) { P[O.pel + 1] = min(P[O.pel + 1], .76); P[O.hd] += .1; return; }
+    var py = lim(h - .58, .3, .5);
+    for (var i = 0; i < LOW.length; i++) { var j = O[LOW[i]], n = SZ[LOW[i]]; for (var q = 0; q < n; q++) P[j + q] = APK[j + q]; }
+    P[O.pel + 1] = py; P[O.f1 + 2] -= (.5 - py) * .5; P[O.pelR] = .25; P[O.pelR + 1] = -.25; P[O.ch] += .12; P[O.hd] += .08;
+    var dz = o && o.dist != null ? lim(o.dist - .4, -.3, .25) : 0; correrZ(P, dz);
+  } };
+  /* ametralladora apoyada: bípode sobre el borde del parapeto (st.apoyoY), culata al hombro, la izquierda sobre la culata;
+     la altura de la cadera sale del parapeto (el hombro queda ,26 por encima del borde) */
+  function mgApoyo(P, t, st, o) {
+    var h = altoDe(o, 1.0), rod = h < .85;
+    evaluar(st, rod ? 'apuntar_agachado' : 'apuntar', t, P, o);
+    P[O.pel + 1] = rod ? lim(h - .255, .36, .62) : lim(h - .265, .6, .79);
+    P[O.bip] = 1; P[O.apo] = 1; st.apoyoY = h;
+    P[O.lp] = PM.culata[0]; P[O.lp + 1] = PM.culata[1]; P[O.lp + 2] = PM.culata[2]; P[O.ln] = 0; P[O.ln + 1] = 0; P[O.ln + 2] = 1; P[O.lk] = .85; P[O.lc] = .045; P[O.le] = .3; P[O.le + 1] = -1; P[O.le + 2] = .1;
+    P[O.ap] = lim(P[O.ap], -.12, .12);
+    var dz = o && o.dist != null ? lim(o.dist + .25 - .9, -.45, .2) : 0; correrZ(P, dz);
+    agitado(P, t, st, o, .4);
+  }
+  COB.mg_apoyo = function (P, t, st, o) { if (st.tipo !== 'mg') return COB.asomar_arriba(P, t, st, o); mgApoyo(P, t, st, o); };
+  COB.mg_apoyo_disparo = function (P, t, st, o) { if (st.tipo !== 'mg') return COB.disparo_arriba(P, t, st, o); mgApoyo(P, t, st, o); retro(P, t, 8, .018, st); };
+  var MR_K = ['lp', 'ln', 'lk', 'lc', 'lfl', 'lw', 'mag', 'cant'];
+  COB.mg_apoyo_recarga = function (P, t, st, o) {
+    if (st.tipo !== 'mg') return evaluar(st, 'recarga_cubierto', t, P, o);
+    mgApoyo(P, t, st, o); var ts = t * st.vel; if (ts >= C_MG_REC.dur) return;
+    evalClip(C_MG_REC, ts, _tmp); copiar(P, _tmp, MR_K);
+    /* la cartuchera: en el pecho (de pie), no en el piso */
+    P[O.lfw] = 0; P[O.lf] = POUCH_L[0] + .02; P[O.lf + 1] = POUCH_L[1] + .03 * sin(ts * 3); P[O.lf + 2] = POUCH_L[2] + .04; P[O.lm] = 0; P[O.lm + 1] = -.3; P[O.lm + 2] = -1;
+    P[O.hd] += .2 * ventana(ts, .2, 2.6, .3); P[O.look] = 1 - .6 * ventana(ts, .2, 2.7, .3);
+  };
+  var DUR_X = { mg_apoyo_recarga: function (k) { return k === 'mg' ? C_MG_REC.dur : A.duracion('recarga_cubierto', k); } };
+  A.COBERTURA = Object.keys(COB).concat(['recarga_cubierto']);
+  A.PISTOLA = ['idle', 'alerta', 'desenfundar', 'enfundar', 'apuntar', 'apuntar_una', 'apuntar_dos', 'disparo', 'recarga', 'caminar', 'paseo', 'trotar', 'ordenar', 'senalar', 'agachado', 'apuntar_agachado', 'avance_agachado', 'tumbado', 'disparo_tumbado', 'suprimido'];
+  ['alerta', 'apuntar_una', 'apuntar_dos', 'desenfundar', 'enfundar', 'ordenar', 'senalar', 'paseo'].concat(Object.keys(COB), ['recarga_cubierto']).forEach(function (k) { if (A.ESTADOS.indexOf(k) < 0) A.ESTADOS.push(k); });
+  var A_DUR0 = A.duracion;
+  A.duracion = function (e, tipo) { if (DUR_X[e]) return DUR_X[e](tipo || 'fusil'); if (tipo === 'pistola') { var e2 = ALIAS_P[e] || e; if (C_W.pistola[e2]) return C_W.pistola[e2].dur; } return A_DUR0(e, tipo); };
+
   /* estado pedido -> versión propia del arma (subfusil, ametralladora) o la del fusil con las manos llevadas al arma */
   var ALIAS_N = { estocada: 'culatazo', estocada_corta: 'culatazo', sacar: 'culatazo', calar: 'idle', guardia: 'cadera', avance_guardia: 'caminar', carga: 'trotar',
     estocada_cara: 'culatazo', estocada_vientre: 'culatazo_h', estocada_arriba: 'culatazo', estocada_larga: 'culatazo_h', finta: 'culatazo_h', combo: 'culatazo_v',
     apuntar_codo_alto: 'apuntar', apuntar_codo_bajo: 'apuntar', apuntar_adelante: 'apuntar', apuntar_atras: 'apuntar', apuntar_cobertura: 'apuntar', apuntar_rodilla: 'apuntar_agachado', apuntar_sentado: 'apuntar_agachado' };
   var ALIAS_F = { disparo: 'cerrojo', cadera: 'apuntar', disparo_tumbado: 'tumbado', bipode: 'tumbado' }, ALIAS_W = { cerrojo: 'disparo' };
   function evaluar(st, e, t, P, o) {
+    if (e === 'recarga_cubierto' && st.tipo === 'mg') e = 'mg_apoyo_recarga';
     if (VAR[e]) return evaluarVar(st, e, t, P, o);
+    if (COB[e]) { st.mbase = null; COB[e](P, t, st, o); return; }
+    if (st.tipo === 'pistola') return evaluarP(st, e, t, P, o);
+    if (ALIAS_G[e]) e = ALIAS_G[e];
     if (st.tipo !== 'fusil' && ALIAS_N[e]) e = ALIAS_N[e];
     else if (e === 'calar' && st.calarNo) e = 'guardia';
     var k = st.tipo, C = C_W[k] && C_W[k][e], F = E_W[k] && E_W[k][e], rm = false;
@@ -785,6 +1117,7 @@
   }
   /* bloqueo de pies en las mezclas: el pie apoyado queda clavado en el mundo y se suelta con un paso corto */
   var TRABA = { idle: 1, apuntar: 1, cerrojo: 1, recarga: 1, disparo: 1, cadera: 1, agachado: 1, apuntar_agachado: 1, caminar: 1, trotar: 1, avance_agachado: 1, caminar_cadera: 1 };
+  ['alerta', 'apuntar_una', 'apuntar_dos', 'desenfundar', 'enfundar', 'ordenar', 'senalar', 'paseo', 'cubierto_bajo', 'cubierto_alto', 'asomar_arriba', 'asomar_lado', 'disparo_arriba', 'disparo_lado', 'ciego_arriba', 'ciego_lado', 'recarga_cubierto', 'mg_apoyo', 'mg_apoyo_disparo', 'mg_apoyo_recarga'].forEach(function (k) { TRABA[k] = 1; });
   A.bloqueo = true; A.PASO = .26;
   function trabarInicio(st, viejo, nuevo) {
     for (var i = 0; i < 2; i++) {
@@ -1003,6 +1336,12 @@
       /* al hombro: la boca hacia donde apunta el soldado, la cantonera en el hueco del hombro */
       _e.set(-P[O.ap] - PI / 2, P[O.ayw], 0, 'YXZ'); qR2.setFromEuler(_e); if (P[O.cant]) { qT.setFromAxisAngle(AY, P[O.cant]); qR2.multiply(qT); }
       vT.set(P[O.but], P[O.but + 1], P[O.but + 2]).applyMatrix4(MC);
+      var bwk = P[O.bw];
+      if (bwk > .001) {
+        /* pistola: no hay culata; el alza va delante del ojo, a but[2] por la línea de tiro (but[0], but[1]: corrimiento) */
+        posDe(st, u.hd, vH); vE.copy(OJO).applyQuaternion(qH).add(vH); vF.set(0, -1, 0).applyQuaternion(qR2);
+        vT2.copy(vE).addScaledVector(vF, P[O.but + 2]); vT2.x += P[O.but]; vT2.y += P[O.but + 1]; vT.lerp(vT2, bwk);
+      }
       var bu = st.pf.butt, sg = st.gs * st.pk; vT2.set(bu[0] * sg, bu[1] * sg * st.gky[0], bu[2] * sg).applyQuaternion(qR2); vT.sub(vT2);
       if (aw >= .999) { qR.copy(qR2); vR.copy(vT); } else { qR.slerp(qR2, aw); vR.lerp(vT, aw); }
     }
@@ -1029,7 +1368,9 @@
       qmat(mm, qT).invert(); gn.quaternion.copy(qT).multiply(qR);
     }
     if (st.peine) st.peine.visible = P[O.clip] > .5;
-    if (st.bip) bipode(st, P[O.bip]);
+    if (st.peineL) st.peineL.visible = P[O.clipL] > .5;
+    if (gn && st.tipo === 'pistola') gn.visible = P[O.pv] > .5;      // enfundada: el arma de la mano no se ve (la funda es del KIT)
+    if (st.bip) bipode(st, P[O.bip], P[O.apo]);
     if (st.cg) cargador(st, P[O.mag]);
     bayoneta(st, P);
     pierna(st, P, 0, MB); pierna(st, P, 1, MB);
@@ -1144,6 +1485,12 @@
       var pn = new T.Mesh(PEINE_G, PEINE_M); pn.position.set(.012, -.06, .03); pn.rotation.set(0, 0, .3); pn.visible = false; pn.userData.animPeine = 1; pn.name = 'peine';
       u.mR.add(pn); st.peine = pn;
     }
+    if (!st.peineL && u.mL && st.tipo === 'pistola') {
+      /* peine de la C96 (10 cartuchos): se carga con la izquierda, el arma queda en la derecha */
+      if (!PEINE_G) { PEINE_G = new T.BoxGeometry(.055, .07, .014); PEINE_G.translate(0, -.03, 0); PEINE_M = new T.MeshLambertMaterial({ color: 0xb89848 }); }
+      var pl = new T.Mesh(PEINE_G, PEINE_M); pl.position.set(-.012, -.06, .03); pl.rotation.set(0, 0, -.3); pl.scale.set(.85, .8, .9); pl.visible = false; pl.userData.animPeine = 1; pl.name = 'peine_izq';
+      u.mL.add(pl); st.peineL = pl;
+    }
     if (!gn) return;
     /* ametralladora: bípode plegable (el modelo no lo trae); dos patas que apoyan en el piso */
     if (st.tipo === 'mg' && st.pf.bip) {
@@ -1188,11 +1535,11 @@
     return (PARTES[k] = { sin: mk(A0, gA), mag: mk(B0, gB), c: c.multiplyScalar(1 / nc) });
   }
   /* bípode: b = 0 plegado contra el cañón, 1 abierto; abierto, cada pata se alarga o acorta en ángulo hasta tocar el piso */
-  function bipode(st, b) {
+  function bipode(st, b, apo) {
     var bp = st.bip, gn = st.gun; if (!bp || !gn) return;
     var L = st.pf.pierna * st.pk * st.gs;                   // largo en el espacio del soldado
     var hy = -9;
-    if (b > .5) { ptFusil(st, st.pf.bip[0], st.pf.bip[1], st.pf.bip[2], vT); hy = vT.y; }
+    if (b > .5) { ptFusil(st, st.pf.bip[0], st.pf.bip[1], st.pf.bip[2], vT); hy = vT.y - (apo > .5 && st.apoyoY ? st.apoyoY : 0); }   // apoyado: el piso es el borde del parapeto
     for (var i = 0; i < 2; i++) {
       /* rx: -1,5 = pata acostada hacia la boca, -,15 = abierta casi vertical; si el piso está más cerca, la pata se
          inclina adelante (acos de altura / largo) para que el pie apoye */
@@ -1254,12 +1601,18 @@
     } else if (st.bm && !st.bayFija) { st.bm.visible = false; if (st.u.bayV) st.u.bayV.scale.setScalar(1); }
     if (st.gun && st.gun0) { st.gun.position.copy(st.gun0.p); st.gun.quaternion.copy(st.gun0.q); }
     if (st.peine) st.peine.visible = false;
+    if (st.peineL) st.peineL.visible = false;
     if (st.cg) cargador(st, 0);
     st.e = null;
   };
   function velLoc(st, o) { if (!o || o.vel == null) return null; var s = st.sold.scale.x || 1; return o.vel / s; }
-  var _o = { vloc: null, pitch: 0, yaw: 0 };
-  function opciones(st, o) { _o.vloc = velLoc(st, o); _o.pitch = (o && o.pitch) || 0; _o.yaw = (o && o.yaw) || 0; return _o; }
+  var _o = { vloc: null, pitch: 0, yaw: 0, alto: 0, lado: 0, dist: null, tiro: null, sup: 0, vr: null };
+  /* alto, dist: parapeto (unidades del soldado); lado: costado libre (+1 izquierda, -1 derecha); tiro: segundos desde el último disparo */
+  function opciones(st, o) {
+    _o.vloc = velLoc(st, o); _o.pitch = (o && o.pitch) || 0; _o.yaw = (o && o.yaw) || 0;
+    _o.alto = (o && o.alto) || 0; _o.lado = (o && o.lado) || 0; _o.dist = o && o.dist != null ? o.dist : null; _o.tiro = o && o.tiro != null ? o.tiro : null; _o.sup = (o && o.sup) || 0; _o.vr = o && o.vr != null ? o.vr : null;
+    return _o;
+  }
   A.poner = function (sold, e, t, o) {
     var st = A.preparar(sold); if (!st) return null; var t0 = (g.performance || Date).now();
     armar(st, o && o.arma, o && o.tipo); if (st.gun) st.gs = st.gun.scale.x;
@@ -1298,5 +1651,5 @@
     return { der: +dR.toFixed(4), izq: +dL.toFixed(4), izqAncla: +dLa.toFixed(4), manoD: P[O.rw], manoI: P[O.lw], esc: st.sold.scale.x };
   };
   A.anclas = function (tipo) { var pf = PF[tipo || 'fusil']; return pf ? { grip: pf.grip.slice(), fore: pf.fore.slice(), K: pf.K } : null; };
-  A.terminado = function (sold) { var st = sold && sold.userData && sold.userData.animsold; if (!st) return false; if (VAR[st.e]) return st.t * st.vel >= A.duracion(st.e, st.tipo); var C = (C_W[st.tipo] && C_W[st.tipo][st.e]) || CLIPS[st.e]; return !!(C && st.t * st.vel >= C.dur); };
+  A.terminado = function (sold) { var st = sold && sold.userData && sold.userData.animsold; if (!st || !st.e) return false; var d = A.duracion(st.e, st.tipo); return d > 0 && st.t * st.vel >= d; };
 })(typeof window !== 'undefined' ? window : globalThis);
