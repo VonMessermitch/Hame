@@ -52,20 +52,63 @@
   const VEH_RESP = 90;        // s
   const SIZES = [8, 12, 20, 32];
 
-  /* clases del menú → armas REALES del juego (P.weapons: rifle, smg, revolver, atrifle) */
+  /* ------------------------------------------------------------------ clases (v50.12: todas las armas, por rol y por bando)
+     Ids estables (assault, support, medic, recon, at, zapador, cabo, teniente, fusilero): los guardados y el menú viejo siguen valiendo.
+     Cada clase tiene variantes de cargamento por bando (CLS[id].f[bando].v[i]); el bando se lee de S.pt (0 Volskaya, 1 Veyrn).
+     Ranuras del jugador: rifle, smg, lmg (nueva, V-MG 19 / ametralladora ligera Volsk), revolver, atrifle (AT-18), sword (sable), gewehr (G-88, sólo Veyrn). */
+  const WNB = [
+    { rifle: 'FUSIL VOLSK M11 · 7,62', smg: 'SUBFUSIL SORVIN M21', lmg: 'AMETRALLADORA LIGERA VOLSK LM-21', revolver: 'REVÓLVER KARSK M95', atrifle: 'FUSIL AT-18 · 13,2', sword: 'SABLE DE OFICIAL' },
+    { rifle: 'FUSIL VEYRN V98 · 9×56 R', smg: 'SUBFUSIL STURM V22K «VARNHOLT»', lmg: 'V-MG 19 «KARSK»', revolver: 'PISTOLA V-08', atrifle: 'FUSIL AT-18 · 13,2', sword: 'SABLE DE OFICIAL', gewehr: 'FUSIL VEYRN G-88 · 7,92' }
+  ];
+  const WN = WNB[0];                                    // compat: nombres de Volskaya
+  /* nombres cortos para la descripción */
+  const SN = [
+    { rifle: 'Fusil Volsk M11 · 7,62', smg: 'Subfusil Sorvin M21', lmg: 'Ametralladora ligera Volsk LM-21', revolver: 'Revólver Karsk M95', atrifle: 'Fusil antitanque AT-18 · 13,2', sword: 'Sable de caballería' },
+    { rifle: 'Fusil Veyrn V98 · 9×56 R', smg: 'Subfusil Sturm V22K «Varnholt»', lmg: 'V-MG 19 «Karsk»', revolver: 'Pistola V-08', atrifle: 'Fusil antitanque AT-18 · 13,2', sword: 'Sable de caballería', gewehr: 'Fusil Veyrn G-88 · 7,92' }
+  ];
+  const V = (n, arm, gren, ex) => Object.assign({ n, arm, gren }, ex || {});
   const CLS = {
-    assault: { n: 'Asalto', arm: ['smg', 'revolver'], gren: 4, desc: 'Subfusil SORVIN M21 · Revólver · 4 granadas' },
-    support: { n: 'Soporte', arm: ['smg', 'revolver'], gren: 2, smgRes: 450, desc: 'Subfusil con reserva ampliada (no hay MG portátil; usá las MG fijas con USAR)' },
-    medic: { n: 'Médico', arm: ['revolver', 'smg'], gren: 2, heal: 1, desc: 'Revólver · Subfusil · cura aliados cercanos y a vos, de a poco' },
-    recon: { n: 'Reconocimiento', arm: ['rifle', 'revolver'], gren: 1, desc: 'Fusil de cerrojo M11 (zoom) · Revólver' },
-    at: { n: 'Especialista AT', arm: ['atrifle', 'revolver'], gren: 2, desc: 'Fusil antitanque AT-18 · Revólver (si falta el AT-18: fusil)' },
-    zapador: { n: 'Zapador', arm: ['smg', 'revolver'], gren: 4, desc: 'Pala de zapador: sacos terreros, trinchera y nido de MG con suministros limitados (se reponen en base y banderas propias) · Subfusil · 4 granadas' },
-    cabo: { n: 'Cabo', arm: ['rifle', 'smg'], gren: 3, desc: 'Fusil M11 · Subfusil · 3 granadas' },
-    teniente: { n: 'Teniente', arm: ['revolver', 'rifle'], gren: 2, desc: 'Revólver de oficial · Fusil (sin ordenanza en el motor)' },
-    fusilero: { n: 'Fusilero', arm: ['rifle', 'revolver'], gren: 3, desc: 'Fusil M11 con bayoneta · Revólver' }
+    assault: { n: 'Asalto', role: 'asalto', f: [
+      { txt: 'Infantería de asalto de la República: subfusil y granadas para entrar en las posiciones.', v: [V('Subfusil', ['smg', 'revolver'], 4), V('Granadero de asalto', ['smg', 'revolver'], 6)] },
+      { txt: 'Tropa de asalto del Imperio: Sturm V22K de culata plegable y granadas.', v: [V('Subfusil', ['smg', 'revolver'], 4), V('Granadero de asalto', ['smg', 'revolver'], 6)] }] },
+    support: { n: 'Ametrallador', role: 'apoyo', f: [
+      { txt: 'Apoyo de fuego del pelotón: ametralladora ligera de cargador, con reserva grande.', v: [V('Ametralladora ligera', ['lmg', 'revolver'], 2, { lmgRes: 210 }), V('Apoyo con subfusil', ['smg', 'revolver'], 2, { smgRes: 450 })] },
+      { txt: 'Apoyo de fuego del pelotón: V-MG 19 «Karsk», fusil ametrallador de cargador de 26.', v: [V('V-MG 19', ['lmg', 'revolver'], 2, { lmgRes: 156 }), V('Apoyo con subfusil', ['smg', 'revolver'], 2, { smgRes: 450 })] }] },
+    medic: { n: 'Médico', role: 'sanidad', heal: 1, f: [
+      { txt: 'Sanitario de la República: cura a los aliados cercanos y a vos, de a poco.', v: [V('Subfusil', ['revolver', 'smg'], 2), V('Fusil', ['revolver', 'rifle'], 2)] },
+      { txt: 'Sanitario del Imperio: cura a los aliados cercanos y a vos, de a poco.', v: [V('Subfusil', ['revolver', 'smg'], 2), V('Fusil', ['revolver', 'rifle'], 2)] }] },
+    recon: { n: 'Tirador', role: 'tirador', f: [
+      { txt: 'Fusil de cerrojo con zoom para tirar de lejos; pocas granadas.', v: [V('Fusil de cerrojo', ['rifle', 'revolver'], 1)] },
+      { txt: 'Fusil V98 con zoom para tirar de lejos; pocas granadas.', v: [V('Fusil de cerrojo', ['rifle', 'revolver'], 1), V('Tirador con G-88', ['gewehr', 'revolver'], 1)] }] },
+    at: { n: 'Antitanque', role: 'antitanque', f: [
+      { txt: 'Cazacarros: fusil antitanque AT-18 de 13,2 mm contra blindados y vehículos.', v: [V('AT-18 y revólver', ['atrifle', 'revolver'], 2), V('AT-18 y fusil', ['atrifle', 'rifle'], 1)] },
+      { txt: 'Cazacarros: fusil antitanque AT-18 de 13,2 mm contra blindados y vehículos.', v: [V('AT-18 y pistola', ['atrifle', 'revolver'], 2), V('AT-18 y fusil', ['atrifle', 'rifle'], 1)] }] },
+    zapador: { n: 'Zapador', role: 'zapa', f: [
+      { txt: 'Pala de zapador: sacos terreros, trinchera y nido de MG con suministros limitados (se reponen en base y banderas propias).', v: [V('Carabina y pala', ['rifle', 'revolver'], 6, { wn: { rifle: 'CARABINA MA. 1909' }, sn: { rifle: 'Carabina Ma. 1909' } }), V('Subfusil y pala', ['smg', 'revolver'], 4)] },
+      { txt: 'Pionero del Imperio: pala de zapador, sacos terreros, trinchera y nido de MG (se reponen en base y banderas propias).', v: [V('Carabina y pala', ['rifle', 'revolver'], 6, { wn: { rifle: 'CARABINA MA. 1909' }, sn: { rifle: 'Carabina Ma. 1909' } }), V('Subfusil y pala', ['smg', 'revolver'], 4)] }] },
+    cabo: { n: 'Cabo', role: 'cabo', f: [
+      { txt: 'Jefe de grupo: fusil y subfusil, 3 granadas.', v: [V('Fusil y subfusil', ['rifle', 'smg'], 3), V('Subfusil y revólver', ['smg', 'revolver'], 3)] },
+      { txt: 'Jefe de grupo: fusil V98 y Sturm V22K, 3 granadas.', v: [V('Fusil y subfusil', ['rifle', 'smg'], 3), V('Subfusil y pistola', ['smg', 'revolver'], 3)] }] },
+    teniente: { n: 'Oficial', role: 'oficial', f: [
+      { txt: 'Oficial de la República: revólver y sable de caballería; el sable se saca en el asalto.', v: [V('Revólver y sable', ['revolver', 'sword'], 2), V('Oficial con subfusil', ['smg', 'revolver', 'sword'], 2)] },
+      { txt: 'Oficial del Imperio: pistola V-08 y sable de caballería; el sable se saca en el asalto.', v: [V('Pistola y sable', ['revolver', 'sword'], 2), V('Oficial con subfusil', ['smg', 'revolver', 'sword'], 2)] }] },
+    fusilero: { n: 'Fusilero', role: 'fusil', f: [
+      { txt: 'Infantería de línea: fusil con bayoneta calada y revólver.', v: [V('Fusil con bayoneta', ['rifle', 'revolver'], 3)] },
+      { txt: 'Infantería de línea: fusil V98 con bayoneta; la reserva usa el G-88 viejo.', v: [V('Fusil V98 con bayoneta', ['rifle', 'revolver'], 3), V('Reservista con G-88', ['gewehr', 'revolver'], 3)] }] }
   };
-  const WN = { rifle: 'FUSIL M11 · 7,62', revolver: 'REVÓLVER KARSK M95', smg: 'SUBFUSIL SORVIN M21', atrifle: 'FUSIL AT-18 · 13,2' };
-
+  /* ids nuevos (o escritos a mano) → ids de siempre */
+  const CLS_ALIAS = { asalto: 'assault', ametrallador: 'support', apoyo: 'support', sanitario: 'medic', medico: 'medic', 'médico': 'medic', tirador: 'recon', reconocimiento: 'recon', antitanque: 'at', zapa: 'zapador', oficial: 'teniente', fusil: 'fusilero' };
+  const clsId = k => CLS[k] ? k : (CLS_ALIAS[String(k || '').toLowerCase()] || null);
+  /* clase resuelta para un bando (0/1) y un cargamento */
+  function clsFor(id, team, lo) {
+    id = clsId(id) || 'fusilero'; const C = CLS[id], t = team ? 1 : 0, F = C.f[t], vs = F.v, vi = Math.max(0, Math.min(vs.length - 1, lo | 0)), v = vs[vi], sn = SN[t];
+    const wn = {}, sx = Object.assign({}, sn, v.sn); for (const k of v.arm) wn[k] = (v.wn && v.wn[k]) || WNB[t][k] || k;
+    const armTxt = v.arm.map(k => sx[k] || k).join(' · ');
+    return { id, n: C.n, role: C.role, heal: C.heal, arm: v.arm.slice(), gren: v.gren, smgRes: v.smgRes, lmgRes: v.lmgRes, vi, vn: vs.map(q => q.n), v, team: t, wn, sn: sx,
+      desc: armTxt + ' · ' + v.gren + (v.gren === 1 ? ' granada · ' : ' granadas · ') + F.txt, txt: F.txt };
+  }
+  /* compat: CLS[id].arm / .gren / .desc (variante 0 de Volskaya) para los módulos viejos */
+  for (const k in CLS) { const r = clsFor(k, 0, 0); CLS[k].arm = r.arm; CLS[k].gren = r.gren; CLS[k].desc = r.desc; if (r.smgRes) CLS[k].smgRes = r.smgRes; }
   /* armas de los bots: cadencia, ráfaga, daño, alcance, puntería, cargador, recarga */
   const BW = {
     rifle: { cd: 1.15, burst: 1, dmg: 30, pd: 13, rng: 85, acc: .62, mag: 5, rel: 2.8, snd: 'rifle', mv: 4.4 },
@@ -73,6 +116,14 @@
     mg: { cd: .11, burst: 8, dmg: 13, pd: 6, rng: 80, acc: .36, mag: 48, rel: 3.6, snd: 'mg15', mv: 3.8 },
     officer: { cd: .95, burst: 1, dmg: 22, pd: 9, rng: 45, acc: .5, mag: 8, rel: 2.2, snd: 'pistola', mv: 4.5 }
   };
+
+  /* ajuste por rol de los bots (se superpone a BW[kind]): el cazacarros pega fuerte y lento; el tirador llega más lejos y apunta mejor */
+  const ROLE_BW = {
+    at: { cd: 2.1, dmg: 52, rng: 95, acc: .5, mag: 5, rel: 3.4 },
+    recon: { rng: 110, acc: .72, cd: 1.35 },
+    medic: { dmg: 11, acc: .42 }
+  };
+  const bw = b => b.W || bw(b);
 
   /* ------------------------------------------------------------------ estado */
   let S = null;                 // estado de partida (null fuera de conquista)
@@ -234,37 +285,56 @@
   };
   const NAMES = [['Lask', 'Varo', 'Dren', 'Moss', 'Ketil', 'Brask', 'Pell', 'Rusk'], ['Hoth', 'Krael', 'Vorn', 'Dagr', 'Sive', 'Ulrik', 'Maren', 'Ost']];
   let uid = 0;
-  function dress(ent, team, kind) {
-    const kk = KIT[S.map][team][kind] || 'rifle';
+  /* kit de modelo por rol (volsk32/veyrn32): sanitario de Volskaya. El zapador no usa 'sapper'/'eng': esos kits le cuelgan la Ma. 1909 procedural (sin animación del soldado procedural) */
+  const KIT_ROL = [{ medic: 'medic' }, {}];
+  function dress(ent, team, kind, role) {
+    const kk = (KIT_ROL[team] && KIT_ROL[team][role]) || KIT[S.map][team][kind] || 'rifle';
     try { if (team === 0) { if (typeof volsk32 === 'function') volsk32(ent, kk); } else if (typeof veyrn32 === 'function') veyrn32(ent, kk); } catch (e) { try { (team === 0 ? volsk32 : veyrn32)(ent, 'rifle'); } catch (e2) { } }
   }
-  function mkBot(team, kind, x, z) {
-    const ally = team === S.pt, b = { id: ++uid, team, kind, ally, dead: false, hp: 100, sq: null, ci: 0, gi: 0, off: (rnd() - .5) * 5, mode: 'move', tgt: null, tgtT: 0, los: false, cd: 1 + rnd() * 1.5, mag: BW[kind].mag, rel: 0, thk: rnd() * .3, acc: 0, respAt: 0, inv: 0, stk: 0, sx: 0, sz: 0, sT: 0, wx: 0, wz: 0, wT: 0, yaw: 0, lod: 0, vx: 0, vz: 0, lastHit: -9, sup: 0, br: null, retT: 0, retGi: undefined, res: 0, noAmmo: 0, rsrc: null, cv: null, cvT: 0, gn: 0, grCd: 0, fleeT: 0, thr: null, thrT: -9, grp: 0, fT: 0, arrived: false, strT: 0, strD: 1, push: 0, kills: 0, spd: 1 + (rnd() - .5) * .2 };
-    const w = BW[kind];
+  /* arma de 3.ª persona según el rol. El modelo sale de armas_3p (G_rifle = V98, G_stv = V22K, G_bar = VMG19, c96 = C10/22 + sable
+     con PROCSOLD) y PROCSOLD fija su largo real. El AT-18 es la VMG19 estirada ×1,3 a lo largo (igual que el visor de clases). */
+  function roleGun(b) {
+    const u = b.g.userData, mR = u && u.mR, ent = b.ent; if (!mR) return;
+    const cur = () => ent.rif && ent.rif.parent === mR ? ent.rif : mR.children[0];
+    const put = m => { const old = cur(); if (old) mR.remove(old); mR.add(m); if (b.form === 'A') ent.rif = m; };
+    try {
+      if (b.role === 'at') { const gun = cur(); if (gun) { gun.scale.y = (gun.scale.x || 1) * 1.3; gun.userData.psKy = 1.3; } b.gun = 'at18'; }   // psKy: PROCSOLD.escArma conserva el estiramiento (en los aliados lo perdía al vestir)
+      else if (b.role === 'zapador' && typeof mkGun === 'function') { put(mkGun('carb')); b.gun = 'carabina'; }          // carabina (V98 al 85 %), como la Ma. 1909 del jugador
+      else if (b.kind === 'officer' && b.form === 'E' && typeof mkGun === 'function') { put(mkGun('c96')); ent.wpn = 'p'; b.gun = 'pistola+sable'; }   // los oficiales enemigos (sp13 da fusil) llevan la pistola como los aliados
+      else b.gun = b.kind === 'mg' ? 'lmg' : b.kind === 'assault' ? 'smg' : b.kind === 'officer' ? 'pistola+sable' : 'fusil';
+    } catch (e) { console.warn('CQ roleGun', e); }
+  }
+  function mkBot(team, kind, x, z, role) {
+    role = role || (kind === 'officer' ? 'teniente' : kind === 'mg' ? 'support' : kind === 'assault' ? 'assault' : 'fusilero');
+    const W0 = Object.assign({}, BW[kind], ROLE_BW[role] || {});
+    const ally = team === S.pt, b = { id: ++uid, team, kind, role, W: W0, ally, dead: false, hp: 100, sq: null, ci: 0, gi: 0, off: (rnd() - .5) * 5, mode: 'move', tgt: null, tgtT: 0, los: false, cd: 1 + rnd() * 1.5, mag: W0.mag, rel: 0, thk: rnd() * .3, acc: 0, respAt: 0, inv: 0, stk: 0, sx: 0, sz: 0, sT: 0, wx: 0, wz: 0, wT: 0, yaw: 0, lod: 0, vx: 0, vz: 0, lastHit: -9, sup: 0, br: null, retT: 0, retGi: undefined, res: 0, noAmmo: 0, rsrc: null, cv: null, cvT: 0, gn: 0, grCd: 0, fleeT: 0, thr: null, thrT: -9, grp: 0, fT: 0, arrived: false, strT: 0, strD: 1, push: 0, kills: 0, spd: 1 + (rnd() - .5) * .2 };
     if (ally) {
       const n = npc11(x, z, { name: NAMES[team][b.id % 8], coat: team ? 0x3a3f4a : 0x56604a, hat: 'helm', hatC: team ? 0x2a2c2e : 0x56604c, officer: kind === 'officer', f: team ? Math.PI : 0 });
-      n.lv = -9; arm13(n, kind === 'mg' ? 'lmg' : kind === 'assault' ? 'smg' : kind === 'officer' ? 'p' : 'r'); n.hp = n.max = 100; n.on = true; n.g.visible = true; n.sp = 3.6; n.act = 'idle'; n.cqb = b; n.kind17 = kind;
-      dress(n, team, kind); b.ent = n; b.g = n.g; b.form = 'A';
+      n.lv = -9; arm13(n, kind === 'mg' || role === 'at' ? 'lmg' : kind === 'assault' ? 'smg' : kind === 'officer' ? 'p' : 'r'); n.hp = n.max = 100; n.on = true; n.g.visible = true; n.sp = 3.6; n.act = 'idle'; n.cqb = b; n.kind17 = kind;
+      dress(n, team, kind, role); b.ent = n; b.g = n.g; b.form = 'A';
     } else {
-      const e = sp13(kind === 'mg' ? 'bar' : kind === 'assault' ? 'stv' : 'mosin', x - X13, z, { role: kind === 'officer' ? 'off' : undefined });
+      const e = sp13(kind === 'mg' || role === 'at' ? 'bar' : kind === 'assault' ? 'stv' : 'mosin', x - X13, z, { role: kind === 'officer' ? 'off' : undefined });
       e.t13 = 'cq'; e.cq = 1; e.cqb = b; e.kind17 = kind; e.hp = e.max = 100; e.alert = 99; e.unaware = false; e.active = true; e.sp = 3.6;
-      dress(e, team, kind); b.ent = e; b.g = e.g; b.form = 'E';
+      dress(e, team, kind, role); b.ent = e; b.g = e.g; b.form = 'E';
     }
-    try { if (kind !== 'mg' && typeof BAY50 !== 'undefined' && BAY50.mark) BAY50.mark(b.ent, true); } catch (e) { }
+    roleGun(b);
+    try { if (kind !== 'mg' && role !== 'at' && typeof BAY50 !== 'undefined' && BAY50.mark) BAY50.mark(b.ent, true); } catch (e) { }
     b.g.userData.cqb = b; try { brainInit(b); } catch (e) { console.warn('CQ brain', e); }
     return b;
   }
 
   function createArmies() {
     S.bots = []; S.sq = [[], []]; S.eb = [];
-    const N = S.size, nSq = Math.ceil(N / 6);
+    const N = S.size, nSq = Math.ceil(N / 6), rc = [{ a: 0, r: 0 }, { a: 0, r: 0 }];
     for (let team = 0; team < 2; team++) {
       for (let s = 0; s < nSq; s++) S.sq[team].push({ id: s, team, m: [], goal: -1, gT: rnd() * 4, ldr: null, contact: -99, grCd: 0, offT: -99 });
       for (let i = 0; i < N; i++) {
         const s = S.sq[team][i % nSq], pos = i < nSq ? 'officer' : (i % 5 === 1 ? 'assault' : i % 5 === 3 ? 'mg' : 'rifle');
         const kind = pos;
+        /* rol dentro del tipo: los de subfusil alternan asalto / zapador / sanitario; los de fusil, fusilero / tirador / antitanque */
+        const role = pos === 'officer' ? 'teniente' : pos === 'mg' ? 'support' : pos === 'assault' ? ['assault', 'medic', 'assault', 'assault'][(rc[team].a++ + team) % 4] : ['fusilero', 'recon', 'zapador', 'at', 'fusilero', 'recon', 'fusilero'][(rc[team].r++ + team * 2) % 7];
         const c = S.M.chain[S.M.marks[team ? 6 : 0]];
-        const b = mkBot(team, kind, S.X + c[0], c[1]);
+        const b = mkBot(team, kind, S.X + c[0], c[1], role);
         b.sq = s; s.m.push(b); if (kind === 'officer') s.ldr = b;
         S.bots.push(b);
         if (b.form === 'E') S.eb.push(b);
@@ -311,7 +381,7 @@
     g.visible = true; g.rotation.set(0, 0, 0); g.scale.setScalar(b.form === 'E' ? (e.s || 1) : 1);
     const u = g.userData; for (const k of ['aR', 'aL', 'eR', 'eL', 'l1', 'l2', 'k1', 'k2', 'hd']) if (u[k]) u[k].rotation.set(0, 0, 0);
     g.position.set(x, lvFloor(x - S.X, z), z);
-    e.hp = e.max = 100; b.hp = 100; b.dead = false; b.tgt = null; b.mode = 'move'; b.mag = BW[b.kind].mag; b.rel = 0; b.inv = 2.5; b.arrived = false; b.stk = 0; b.vx = b.vz = 0;
+    e.hp = e.max = 100; b.hp = 100; b.dead = false; b.tgt = null; b.mode = 'move'; b.mag = bw(b).mag; b.rel = 0; b.inv = 2.5; b.arrived = false; b.stk = 0; b.vx = b.vz = 0;
     b.off = (rnd() - .5) * 6; b.ci = b.pn = b.tn = ci; b.thk = rnd() * .3;
     cvRelease(b); b.sup = 0; b.fleeT = 0; b.retT = 0; b.retGi = undefined; if (b.br) { b.br.fear = 0; b.br.mor = 1; b.br.shock = 0; } ammoInit(b); b.gn = { officer: 1, assault: 2, rifle: 1, mg: 0 }[b.kind] | 0; b.grCd = 15 + rnd() * 20; b.grp = b.id & 1;
     if (b.form === 'E') { e.flash = 0; e.stun = 0; e.alert = 99; e.lastBy = null; e.vx = e.vz = 0; e.aim = 0; if (enemies.indexOf(e) < 0) enemies.push(e); } else { e.act = 'idle'; e.vx = e.vz = 0; }
@@ -396,7 +466,7 @@
      Cargador y reserva por arma (cerrojo: peine de 5 y 45–75 de reserva según RIF50.cfg/diff), recarga, y reabastecimiento en banderas propias,
      base o cajas (RIF50.crates / N17.crates) cuando se quedan sin balas. */
   function ammoInit(b) {
-    const W = BW[b.kind]; let res = { rifle: 60, assault: 150, mg: 240, officer: 32 }[b.kind];
+    const W = bw(b); let res = { rifle: 60, assault: 150, mg: 240, officer: 32 }[b.kind];
     try { if (b.kind === 'rifle' && window.RIF50 && RIF50.cfg) { const d = (RIF50.diff && RIF50.diff[difficulty]) || { resE: 60, resA: 62 }; res = Math.round((RIF50.cfg.resMin + RIF50.cfg.resMax) / 2 * ((b.ally ? d.resA : d.resE) / 60)); } } catch (e) { }
     b.mag = W.mag; b.res = res; b.res0 = res; b.noAmmo = 0; b.rsrc = null;
   }
@@ -479,7 +549,7 @@
   /* mejor cobertura frente a una amenaza en (tx,tz). adv: busca avanzar (más cerca del enemigo) */
   function findCover(b, tx, tz, adv) {
     if (!S.cov) return null;
-    const p0 = b.g.position, W = BW[b.kind], R = adv ? 24 : 17, c0 = Math.floor((p0.x - S.X - R) / CELL), c1 = Math.floor((p0.x - S.X + R) / CELL), r0 = Math.floor((p0.z - R) / CELL), r1 = Math.floor((p0.z + R) / CELL);
+    const p0 = b.g.position, W = bw(b), R = adv ? 24 : 17, c0 = Math.floor((p0.x - S.X - R) / CELL), c1 = Math.floor((p0.x - S.X + R) / CELL), r0 = Math.floor((p0.z - R) / CELL), r1 = Math.floor((p0.z + R) / CELL);
     const dT0 = hyp(tx - p0.x, tz - p0.z);
     let best = null, bs = -9;
     for (let i = c0; i <= c1; i++) for (let j = r0; j <= r1; j++) {
@@ -505,7 +575,7 @@
   }
   function cvThink(b) {
     if (b.lod === 2 && ((S.fr + b.id) & 1)) return;
-    const W = BW[b.kind], cv = b.cv;
+    const W = bw(b), cv = b.cv;
     if (cv) {
       // soltar: sin enemigos hace rato, o el enemigo ya está encima
       if (!b.tgt) { cv.idle = (cv.idle || 0) + .25; if (cv.idle > 7) { cvRelease(b); b.cvT = 2; return; } } else cv.idle = 0;
@@ -658,7 +728,7 @@
     sq.gT = 12 + rnd() * 9;
   }
   function think(b, dt) {
-    const p = b.g.position, W = BW[b.kind], opp = S.bots;
+    const p = b.g.position, W = bw(b), opp = S.bots;
     if (b.br) brainThink(b, dt);
     if (b.tgt && (b.tgt === 'P' ? S.dead || S.pt === b.team : b.tgt.dead)) b.tgt = null;
     // los 3 candidatos más cercanos dentro del alcance
@@ -694,7 +764,7 @@
   }
 
   function botShoot(b, t) {
-    const W = BW[b.kind], p = b.g.position, tp = t === 'P' ? P.g.position : t.g.position;
+    const W = bw(b), p = b.g.position, tp = t === 'P' ? P.g.position : t.g.position;
     const d = hyp(tp.x - p.x, tp.z - p.z);
     b.mag--; b.cd = W.cd * (.85 + rnd() * .35) * (b.br && b.br.on ? 1 + b.br.fear * .4 : 1);
     if (b.mag <= 0) { if (b.res > 0) { const k = Math.min(W.mag, b.res); b.res -= k; b.mag = k; b.rel = W.rel; S.st.reloads++; } else { b.noAmmo = 1; b.mag = 0; S.st.noAmmo++; } }
@@ -760,7 +830,7 @@
   }
   function moveBot(b, dt) {
     if (b.sapT > 0) { b.sapT -= dt; b.vx = b.vz = 0; return false; }   // v52: zapador cavando
-    const p = b.g.position, M = S.M, W = BW[b.kind], sp = W.mv * b.spd * S.spdK;
+    const p = b.g.position, M = S.M, W = bw(b), sp = W.mv * b.spd * S.spdK;
     let tx = 0, tz = 0, moving = false;
     if (b.fleeT > 0) {
       b.fleeT -= dt; const fl = hyp(b.fx, b.fz) || 1; stepTo(b, p.x + b.fx / fl * 4, p.z + b.fz / fl * 4, sp * 1.2, dt); b.face = Math.atan2(b.fx, b.fz); b.fleeing = 1; moving = true;
@@ -771,7 +841,7 @@
       b.face = Math.atan2(q.x - p.x, q.z - p.z);
     } else if (b.mode === 'resup' && b.noAmmo) {
       b.push = 0; if (!b.rsrc) b.rsrc = supplyPoint(b);
-      const sp0 = b.rsrc; if (sp0) { const d = stepTo(b, sp0[0], sp0[1], sp * 1.05, dt); b.face = Math.atan2(sp0[0] - p.x, sp0[1] - p.z); moving = true; if (d < 3) { const c = sp0[2], k = b.res0; if (c) { const g = Math.min(c.cq, k); c.cq -= g; b.res = g; } else b.res = k; b.noAmmo = 0; b.mag = BW[b.kind].mag; b.rel = 1.5; b.rsrc = null; S.st.resup++; } } else { b.noAmmo = 0; b.res = 10; }
+      const sp0 = b.rsrc; if (sp0) { const d = stepTo(b, sp0[0], sp0[1], sp * 1.05, dt); b.face = Math.atan2(sp0[0] - p.x, sp0[1] - p.z); moving = true; if (d < 3) { const c = sp0[2], k = b.res0; if (c) { const g = Math.min(c.cq, k); c.cq -= g; b.res = g; } else b.res = k; b.noAmmo = 0; b.mag = bw(b).mag; b.rel = 1.5; b.rsrc = null; S.st.resup++; } } else { b.noAmmo = 0; b.res = 10; }
     } else if (b.mode === 'cover' && b.cv) {
       b.fleeing = 0; b.push = 0; moving = cvMove(b, dt, sp);
     } else if (b.mode === 'fight') {
@@ -1023,20 +1093,24 @@
     if (!b.tgt && b.mode === 'fight') b.mode = b.arrived ? 'cap' : 'move';
     const moving = moveBot(b, ddt);
     if (b.tgt && b.tgt !== 'P' && b.tgt.dead) { b.tgt = null; b.los = false; }
-    if (b.lod < 2 && b.kind !== 'mg' && b.tgt && b.td < 18 && (b.bayT = (b.bayT || 0) - ddt) <= 0) { b.bayT = 4; try { if (typeof BAY50 !== 'undefined' && BAY50.state(b.ent) === 'sheathed') BAY50.fix(b.ent); } catch (e) { } }
+    if (b.role === 'medic' && (b.medT = (b.medT || 0) - ddt) <= 0) {   // el sanitario cura a un compañero herido a menos de 7 m cada 1,5 s
+      b.medT = 1.5; const q = b.g.position;
+      for (const o of S.bots) { if (o === b || o.dead || o.team !== b.team || o.ent.hp >= 100) continue; const r = o.g.position; if (hyp(r.x - q.x, r.z - q.z) < 7) { o.ent.hp = Math.min(100, o.ent.hp + 14); o.hp = o.ent.hp; S.st.medHeal = (S.st.medHeal || 0) + 1; break; } }
+    }
+    if (b.lod < 2 && b.kind !== 'mg' && b.role !== 'at' && b.tgt && b.td < 18 && (b.bayT = (b.bayT || 0) - ddt) <= 0) { b.bayT = 4; try { if (typeof BAY50 !== 'undefined' && BAY50.state(b.ent) === 'sheathed') BAY50.fix(b.ent); } catch (e) { } }
     // v53: decide cargar a la bayoneta: enemigo cerca y visible, sin munición, recargando o por arrojo (oficiales/asalto más)
-    if (b.kind !== 'mg' && b.mode !== 'resup' && b.tgt && b.los && !b.fleeing && b.td < 11 && b.td > 2.3 && !(b.chgT > 0) && (b.chgCd = (b.chgCd || 0) - ddt) <= 0) {
+    if (b.kind !== 'mg' && b.role !== 'at' && b.mode !== 'resup' && b.tgt && b.los && !b.fleeing && b.td < 11 && b.td > 2.3 && !(b.chgT > 0) && (b.chgCd = (b.chgCd || 0) - ddt) <= 0) {
       b.chgCd = 1.2 + rnd() * 1.2;
       const bay = (() => { try { if (typeof BAY50 === 'undefined') return true; const st = BAY50.state(b.ent); return st !== 'fixing' && st !== 'drawing' && st !== 'unfixing' && st !== 'returning'; } catch (e) { return true; } })();
       const pr = (b.noAmmo || b.rel > 0 || b.mag <= 0 ? .7 : .25) + (b.kind === 'assault' || b.kind === 'officer' ? .1 : 0) + (b.td < 7 ? .3 : 0) - Math.min(1, b.sup || 0) * .15;
       if (bay && rnd() < pr) { b.chgT = 4.5; S.st.charges = (S.st.charges || 0) + 1; }
     }
     // v53: la estocada no depende de tener munición, de no estar recargando ni de la cobertura
-    if (b.tgt && b.los && b.kind !== 'mg' && b.td < 3.2 && !b.fleeing && (b.mcd = (b.mcd || 0) - ddt) <= 0) { // bayoneta
+    if (b.tgt && b.los && b.kind !== 'mg' && b.role !== 'at' && b.td < 3.2 && !b.fleeing && (b.mcd = (b.mcd || 0) - ddt) <= 0) { // bayoneta
       let hit = false; try { if (typeof BAY50 !== 'undefined' && BAY50.thrust) hit = BAY50.thrust(b.ent, b.tgt === 'P' ? { g: P.g } : b.tgt); } catch (e) { hit = rnd() < .5; }
       b.mcd = 1.15 + rnd() * .4; b.cd = Math.max(b.cd, .6); b.chgT = 0; S.st.thrusts = (S.st.thrusts || 0) + 1;
       if (hit || rnd() < .4) { if (b.tgt === 'P') { if (P.inv <= 0 && !S.dead) hitP(26); } else if (b.tgt.inv <= 0) dmgBot(b.tgt, 55, b); }
-    } else if (b.tgt && b.los && b.cd <= 0 && b.rel <= 0 && b.td < BW[b.kind].rng && !b.fleeing && !b.noAmmo && !(b.chgT > 0 && b.td < 7) && !(b.retT > 0 && b.td > 8) && !(b.cv && b.cv.st !== 'peek')) {
+    } else if (b.tgt && b.los && b.cd <= 0 && b.rel <= 0 && b.td < bw(b).rng && !b.fleeing && !b.noAmmo && !(b.chgT > 0 && b.td < 7) && !(b.retT > 0 && b.td > 8) && !(b.cv && b.cv.st !== 'peek')) {
       botShoot(b, b.tgt);
     }
     b.g.rotation.y = b.yaw;
@@ -1044,7 +1118,7 @@
     if (b.lod < 2 && b.g.visible) {
       const e = b.ent; e.vx = b.vx; e.vz = b.vz;
       const hid = (b.cv && b.cv.st === 'hide') || b.sapT > 0, aiming = b.tgt && b.los && b.mode !== 'move' && !hid;
-      if (b.form === 'E') { e.aim = aiming || b.cd > BW[b.kind].cd * .7 ? .3 : 0; S.anim = 1; try { animE(e, moving ? 1 : 0, 0, ddt, !!hid && !moving); } catch (er) { } S.anim = 0; }
+      if (b.form === 'E') { e.aim = aiming || b.cd > bw(b).cd * .7 ? .3 : 0; S.anim = 1; try { animE(e, moving ? 1 : 0, 0, ddt, !!hid && !moving); } catch (er) { } S.anim = 0; }
       else { e.act = hid && !moving ? 'crouch' : aiming ? 'aim' : moving ? (b.mode === 'move' ? 'run' : 'walk') : 'idle'; try { npcAnim11(e, ddt); } catch (er) { } }
     }
   }
@@ -1123,24 +1197,33 @@
   }
 
   /* ------------------------------------------------------------------ jugador */
-  function loadout(cls) {
-    const C = CLS[cls] || CLS.fusilero, W = P.weapons;
-    refill(C.gren);
-    P.grenades = C.gren;
+  /* ranura 'lmg' del jugador (el motor sólo trae rifle, smg y revólver): V-MG 19 en Veyrn, ametralladora ligera LM-21 en Volskaya */
+  function ensureLmg(team) {
+    const W = P.weapons, st = team ? { mag: 26, max: 26, reserve: 156, cd: .13, dmg: 24, reload: 3.4, fov: 2 } : { mag: 30, max: 30, reserve: 210, cd: .1, dmg: 20, reload: 3.6, fov: 2 };
+    if (!W.lmg) W.lmg = Object.assign({}, st); else Object.assign(W.lmg, st);
+  }
+  function loadout(cls, lo) {
+    const team = S.pt, R = clsFor(cls, team, lo === undefined ? S.lo : lo), W = P.weapons;
+    refill(R.gren);
+    P.grenades = R.gren;
     W.rifle.reserve = 40; W.smg.reserve = 150; W.revolver.reserve = 28;
     for (const k in W) { W[k].mag = W[k].max; }
-    let arm = C.arm.slice();
+    let arm = R.arm.slice();
+    if (arm.indexOf('lmg') >= 0) { ensureLmg(team); W.lmg.reserve = R.lmgRes || W.lmg.reserve; }
     if (arm.indexOf('atrifle') >= 0) {
       try { if (!W.atrifle && window.WEAPONS_VGAI && WEAPONS_VGAI.giveAtRifle) WEAPONS_VGAI.giveAtRifle(); } catch (e) { }
-      if (!W.atrifle) arm = ['rifle', 'revolver'];
+      if (!W.atrifle) arm = arm.filter(k => k !== 'atrifle').concat(arm.indexOf('rifle') < 0 ? ['rifle'] : []);
       else { W.atrifle.mag = W.atrifle.max; W.atrifle.reserve = Math.max(W.atrifle.reserve, 12); }
     }
-    if (C.smgRes) { W.smg.reserve = C.smgRes; W.smg.mag = W.smg.max; }
+    if (arm.indexOf('gewehr') >= 0 && !W.gewehr) arm = arm.map(k => k === 'gewehr' ? 'rifle' : k);   // sin el módulo del G-88: el fusil de siempre
+    if (W.gewehr) { W.gewehr.mag = W.gewehr.max; W.gewehr.reserve = Math.max(W.gewehr.reserve || 0, 40); }
+    if (R.smgRes) { W.smg.reserve = R.smgRes; W.smg.mag = W.smg.max; }
     P.cur = arm[0]; P.mg = false; P.rel = 0; P.reloading = null;
-    S.arm = arm;
+    S.arm = arm; S.R = R; S.lo = R.vi;
+    try { for (const k in WNB[team]) { if (typeof WN17 === 'object') WN17[k] = WNB[team][k]; if (typeof WN18 === 'object') WN18[k] = WNB[team][k]; } } catch (e) { }
     if (typeof N17 !== 'undefined') N17.arm = arm.slice();
     if (typeof N18 !== 'undefined') N18.arm = arm.slice();
-    S.cls = cls;
+    S.cls = R.id;
   }
   function spawnPlayer(id) {
     const M = S.M, pt = S.pt;
@@ -1165,7 +1248,7 @@
   function showDead() {
     const ov = document.getElementById('cq_dead'); if (!ov) return;
     ov.style.display = 'flex'; S.pick = 'base';
-    const sel = document.getElementById('cq_dcls'); if (sel) sel.value = S.cls;
+    const sel = document.getElementById('cq_dcls'); if (sel) { sel.value = S.cls; fillLo(document.getElementById('cq_dlo'), S.cls, S.pt, S.lo); }
     deadUI();
   }
   function deadUI() {
@@ -1188,19 +1271,20 @@
     const go = document.getElementById('cq_dgo'); if (go) { go.disabled = wait > 0; go.style.opacity = wait > 0 ? .4 : 1; }
     const nm = document.getElementById('cq_dnm'); if (nm) { const f = S.pick === 'base' ? null : S.flags.find(q => q.id === S.pick); nm.textContent = f ? 'Bandera ' + f.id + ' · ' + f.name : S.M.bases[S.pt]; }
   }
-  function deploy(id, cls) {
+  function deploy(id, cls, lo) {
     if (!S.dead) return false;
     if (S.t - S.deadAt < 5) return false;
     const pick = id || S.pick || 'base';
     const f = pick === 'base' ? null : S.flags.find(q => q.id === pick);
     const spawnId = !f || f.own !== S.pt || (f.n0 && f.n1) ? 'base' : pick;
     spawnPlayer(spawnId);
-    loadout(cls || (document.getElementById('cq_dcls') || {}).value || S.cls);
+    const dl = document.getElementById('cq_dlo'), c2 = cls || (document.getElementById('cq_dcls') || {}).value || S.cls;
+    loadout(c2, lo !== undefined ? lo : dl && !cls && dl.dataset.cls === c2 ? +dl.value : (c2 === S.cls ? S.lo : 0));
     return true;
   }
 
   function medicTick(dt) {
-    const C = CLS[S.cls]; if (!C || !C.heal || S.dead) return;
+    const C = S.R || CLS[S.cls]; if (!C || !C.heal || S.dead) return;
     const pp = P.g.position; let healed = 0;
     for (const b of S.bots) {
       if (b.dead || b.team !== S.pt || b.ent.hp >= 100) continue;
@@ -1259,10 +1343,13 @@
     document.body.appendChild(h);
     const fl = h.querySelector('#cq_fl');
     for (const id of LET) { const d = document.createElement('div'); d.className = 'cq-fc'; d.id = 'cqf_' + id; d.innerHTML = '<b>' + id + '</b><i><u></u></i>'; fl.appendChild(d); }
-    let opts = ''; for (const k in CLS) opts += '<option value="' + k + '">' + CLS[k].n + ' — ' + CLS[k].desc + '</option>';
+    let opts = ''; for (const k in CLS) opts += '<option value="' + k + '">' + CLS[k].n + ' — ' + clsFor(k, S.pt, 0).desc + '</option>';
     const dd = document.createElement('div'); dd.id = 'cq_dead';
-    dd.innerHTML = '<div class="cqc"><h2 style="color:#ff8a6a">ABATIDO</h2><div class="cqs" id="cq_dt"></div><div id="cq_dsp"></div><div class="cqs" id="cq_dnm"></div><select id="cq_dcls">' + opts + '</select><button id="cq_dgo" class="cqb big" type="button">DESPLEGAR</button></div>';
+    dd.innerHTML = '<div class="cqc"><h2 style="color:#ff8a6a">ABATIDO</h2><div class="cqs" id="cq_dt"></div><div id="cq_dsp"></div><div class="cqs" id="cq_dnm"></div><select id="cq_dcls">' + opts + '</select><select id="cq_dlo"></select><button id="cq_dgo" class="cqb big" type="button">DESPLEGAR</button></div>';
     document.body.appendChild(dd);
+    const dcs = dd.querySelector('#cq_dcls'), dlo = dd.querySelector('#cq_dlo');
+    dlo.style.cssText = 'background:#302417;color:#f3e6c4;border:1px solid #a77b35;border-radius:5px;padding:9px;font:14px Georgia;width:100%;margin:4px 0';
+    dcs.value = S.cls; fillLo(dlo, S.cls, S.pt, S.lo); dcs.addEventListener('change', () => fillLo(dlo, dcs.value, S.pt, 0));
     const go = () => deploy();
     dd.querySelector('#cq_dgo').addEventListener('click', go);
     dd.querySelector('#cq_dgo').addEventListener('touchend', e => { e.preventDefault(); go(); }, { passive: false });
@@ -1282,7 +1369,7 @@
   function hudTxt() {
     const bf = S.bf; $('obj').style.display = 'none';
     const o = $('obj'); if (o) o.textContent = 'CONQUISTA · ' + (bf ? (bf.own === -1 ? 'Capturá' : bf.own === S.pt ? 'Defendé' : 'Tomá') + ' ' + bf.id + ' · ' + bf.name : 'Mantené las banderas');
-    const am = $('ammo'); if (am) { const w = P.weapons[P.cur]; am.textContent = (CLS[S.cls] ? CLS[S.cls].n + ' · ' : '') + (WN[P.cur] || P.cur) + (w ? (P.rel > 0 ? ' · RECARGANDO' : ' · ' + w.mag + ' / ' + w.reserve) : '') + ' · GRANADAS ' + P.grenades; }
+    const am = $('ammo'); if (am) { const w = P.weapons[P.cur]; am.textContent = (CLS[S.cls] ? CLS[S.cls].n + ' · ' : '') + ((S.R && S.R.wn[P.cur]) || WNB[S.pt][P.cur] || P.cur) + (w ? (P.rel > 0 ? ' · RECARGANDO' : ' · ' + w.mag + ' / ' + w.reserve) : '') + ' · GRANADAS ' + P.grenades; }
   }
   function hudUpd() {
     for (const f of S.flags) {
@@ -1347,7 +1434,7 @@
     const cfg = CQ.pend; CQ.pend = null; if (!cfg) return;
     const M = MAPS[cfg.map];
     S = CQ.S = {
-      map: cfg.map, M, X: M.X, cfg, pt: cfg.faction === 'veyrn' ? 1 : 0, size: cl(+cfg.size || 12, 4, 40), cls: cfg.cls in CLS ? cfg.cls : 'fusilero',
+      map: cfg.map, M, X: M.X, cfg, pt: cfg.faction === 'veyrn' ? 1 : 0, size: cl(+cfg.size || 12, 4, 40), cls: clsId(cfg.cls) || 'fusilero', lo: Math.max(0, +cfg.lo | 0),
       t: 0, fr: 0, tf: [TK0, TK0], c0: 2, c1: 2, over: false, dead: false, capK: +cfg.capK || 1, spdK: 1, log: [], here: null,
       st: { kills: 0, pdeaths: 0, caps: 0, botKills: [0, 0], bvb: 0, deaths: [0, 0], respawns: [0, 0], vehLost: [0, 0], vehRespawn: 0, hitsOnP: 0, fbSpawn: 0, visSpawn: 0, cvTaken: 0, cvArr: 0, cvBounds: 0, cvSearch: 0, cvFail: 0, cvSup: 0, cvStuck: 0, peeks: 0, gren: 0, grKills: 0, grHurt: 0, grHitP: 0, grWarn: 0, stuck: 0, stuckSnap: 0, grD: 0, grW: 0, grC: 0, grF: 0, hes: 0, panic: 0, retreats: 0, regroups: 0, refuse: 0, prio: 0, reloads: 0, noAmmo: 0, resup: 0, firstCap: -1, capEv: 0 }, gr: [], grPool: [], cvOn: true, cvN: 0, cvMax: 3,
       veh: [], vq: [], allyEnts: [], allyDirty: 1, losN: 0, losMax: 8, trc: 0, snd: 0, capT: 0, hudT: 0, medT: 0, respT: 0, vehT: 0, lodT: 0,
@@ -1365,7 +1452,7 @@
     createArmies();
     // jugador
     spawnPlayer(cfg.spawn && cfg.spawn !== 'base' ? cfg.spawn : 'base');
-    loadout(S.cls);
+    loadout(S.cls, S.lo);
     S.dead = false;
     // goals iniciales
     for (const t of [0, 1]) for (const s of S.sq[t]) pickGoal(s);
@@ -1459,6 +1546,9 @@
   { const _f = fire; fire = function () { if (CQ.on && S && S.dead) return; return _f.apply(this, arguments); }; }
   { const _f = throwG; throwG = function () { if (CQ.on && S && S.dead) return; return _f.apply(this, arguments); }; }
   { const _f = swap; swap = function () { if (CQ.on && S && S.dead) return; return _f.apply(this, arguments); }; }
+  /* el sable de la clase Oficial: pasados los niveles de la campaña (> 12) el motor sólo dibuja la pistola en primera persona; con el sable
+     en la mano (o mientras dura el tajo) se muestra el sable de caballería (VM32.R.sb) */
+  try { const _k = vmKey32; vmKey32 = function () { if (CQ.on && S && !P.mg && P.cur === 'sword' && VM32.R && VM32.R.sb) return 'sb'; return _k.apply(this, arguments); }; } catch (e) { console.warn('CQ vmKey32', e); }
   { const _f = interact; interact = function () { if (CQ.on && S && S.dead) return; return _f.apply(this, arguments); }; }
   function hookMM() {   // después de que V.GAI instale su brújula unificada (DOMContentLoaded)
     if (typeof mm27 !== 'function' || mm27._cq) return;
@@ -1479,15 +1569,35 @@
   function cfgFromDOM() {
     const g = id => (document.getElementById(id) || {}).value;
     let sp = g('bf_mod_spawn') || 'base'; if (/^flag[A-E]$/.test(sp)) sp = sp.slice(4);
-    return { map: +g('bf_mod_map') || 17, faction: g('bf_mod_faction') || 'volkskaya', cls: g('bf_mod_class') || 'fusilero', spawn: sp, size: +g('bf_mod_size') || defaultSize() };
+    return { map: +g('bf_mod_map') || 17, faction: g('bf_mod_faction') || 'volkskaya', cls: g('bf_mod_class') || 'fusilero', lo: +g('bf_mod_lo') || 0, spawn: sp, size: +g('bf_mod_size') || defaultSize() };
   }
+  /* selects de clase y de cargamento según el bando (0/1): el texto sale de clsFor, así coincide con las armas reales */
+  function fillCls(sel, team, cur) {
+    if (!sel) return; let h = ''; for (const k in CLS) h += '<option value="' + k + '">' + CLS[k].n + ' — ' + clsFor(k, team, 0).desc + '</option>';
+    sel.innerHTML = h; sel.value = clsId(cur) || 'fusilero';
+  }
+  function fillLo(sel, cls, team, cur) {
+    if (!sel) return; const R = clsFor(cls, team, 0); sel.dataset.cls = R.id;
+    sel.innerHTML = R.vn.map((n, i) => { const q = clsFor(R.id, team, i); return '<option value="' + i + '">' + n + ' — ' + q.arm.map(k => q.sn[k] || k).join(' + ') + ' · ' + q.gren + ' gran.</option>'; }).join('');
+    sel.value = String(Math.min(cur | 0, R.vn.length - 1)); sel.parentNode && (sel.style.display = R.vn.length > 1 ? '' : 'none');
+  }
+  const facTeam = v => (v === 'veyrn' ? 1 : 0);
   function hookMenu() {
     const modal = document.getElementById('bf_modal'); if (!modal || modal._cq) return !!(modal && modal._cq);
     modal._cq = 1;
     const lab = (id, txt) => { const s = document.getElementById(id); if (s && s.parentNode) { const l = s.parentNode.querySelector('.bf-lbl'); if (l) l.textContent = txt; } };
     lab('bf_mod_faction', 'TU BANDO (el otro lo juegan los bots)'); lab('bf_mod_spawn', 'PUNTO DE DESPLIEGUE INICIAL');
     const fs = document.getElementById('bf_mod_faction'); if (fs) fs.innerHTML = '<option value="volkskaya" selected>República de Volkskaya</option><option value="veyrn">Imperio Veyrn</option>';
-    const cs = document.getElementById('bf_mod_class'); if (cs) { let h = ''; for (const k in CLS) h += '<option value="' + k + '"' + (k === 'assault' ? ' selected' : '') + '>' + CLS[k].n + ' — ' + CLS[k].desc + '</option>'; cs.innerHTML = h; }
+    const cs = document.getElementById('bf_mod_class');
+    if (cs) {
+      fillCls(cs, facTeam(fs && fs.value), 'assault');
+      let lo = document.getElementById('bf_mod_lo');
+      if (!lo) { lo = document.createElement('select'); lo.id = 'bf_mod_lo'; lo.className = cs.className; lo.style.marginTop = '6px'; cs.parentNode.appendChild(lo); }
+      fillLo(lo, cs.value, facTeam(fs && fs.value), 0);
+      const re = () => { const t = facTeam(fs && fs.value), cur = cs.value; fillCls(cs, t, cur); fillLo(lo, cs.value, t, 0); };
+      cs.addEventListener('change', () => fillLo(lo, cs.value, facTeam(fs && fs.value), 0));
+      if (fs) fs.addEventListener('change', re);
+    }
     const ms = document.getElementById('bf_mod_map'); if (ms) ms.addEventListener('change', () => fillSpawn(+ms.value));
     fillSpawn(ms ? +ms.value : 17);
     const row = document.getElementById('bf_mod_go'); const dd = defaultSize();
@@ -1522,14 +1632,14 @@
     return 'go';
   };
   CQ.S = null;
-  CQ.maps = MAPS; CQ.classes = CLS; CQ.update = tick;
+  CQ.maps = MAPS; CQ.classes = CLS; CQ.update = tick; CQ.clsFor = clsFor; CQ.clsId = clsId; CQ.alias = CLS_ALIAS; CQ.wn = WNB; CQ.sn = SN;
   CQ.dbg = function () {
     if (!S) return null;
     const alive = [0, 0], av = [0, 0]; for (const b of S.bots) if (!b.dead) alive[b.team]++;
     for (const r of S.veh) if (r.v.alive) av[r.team]++;
     return {
       t: +S.t.toFixed(1), tickets: [Math.ceil(S.tf[0]), Math.ceil(S.tf[1])], flags: S.flags.map(f => f.id + ':' + f.own + ':' + f.cap.toFixed(2) + (f.disp ? 'D' : '') + ' ' + f.n0 + '/' + f.n1), alive, vehAlive: av, vehs: S.veh.length, vq: (S.vq || []).length,
-      st: S.st, dead: S.dead, over: S.over, winner: S.winner, size: S.size, pt: S.pt, cls: S.cls, enemies: enemies.length, corpses: corpses.length, picks: picks.length, logN: S.log.length
+      st: S.st, dead: S.dead, over: S.over, winner: S.winner, size: S.size, pt: S.pt, cls: S.cls, lo: S.lo, arm: S.arm, enemies: enemies.length, corpses: corpses.length, picks: picks.length, logN: S.log.length
     };
   };
   CQ.perf = function () { const r = { frames: PERF.n, msAvg: +(PERF.ms / Math.max(1, PERF.n)).toFixed(3), msMax: +PERF.max.toFixed(2) }; PERF.n = 0; PERF.ms = 0; PERF.max = 0; return r; };

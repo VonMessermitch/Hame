@@ -21,16 +21,18 @@
     return;
   }
 
+  /* El menú de conquista (v50/src/conquista_v50.js) reescribe estas opciones con el texto real de cada clase y bando (CQ50.clsFor):
+     esto es sólo el respaldo si CQ50 no cargó. Mismos ids. */
   var CLASSES = [
-    { id: 'assault', name: 'Asalto', desc: 'Fusil AT-18 & 5 Granadas AT' },
-    { id: 'support', name: 'Soporte', desc: 'Ametralladora MG08/MG15 & Cinta de munición' },
-    { id: 'medic', name: 'Médico', desc: 'Revólver Lugy & Botiquín de campaña' },
-    { id: 'recon', name: 'Reconocimiento', desc: 'Fusil de cerrojo con mira & Prismáticos' },
-    { id: 'at', name: 'Especialista AT', desc: 'Fusil Antitanque pesado & Cargas de demolición' },
-    { id: 'zapador', name: 'Zapador', desc: 'Minas antitanque, alicates & MP38' },
-    { id: 'cabo', name: 'Cabo', desc: 'Subfusil MP38 & Bengalas' },
-    { id: 'teniente', name: 'Teniente', desc: 'Pistola de oficial & Ordenanza' },
-    { id: 'fusilero', name: 'Fusilero', desc: 'Fusil estándar con bayoneta' }
+    { id: 'assault', name: 'Asalto', desc: 'Subfusil · 4 granadas' },
+    { id: 'support', name: 'Ametrallador', desc: 'Ametralladora ligera · revólver' },
+    { id: 'medic', name: 'Médico', desc: 'Revólver y subfusil · cura aliados' },
+    { id: 'recon', name: 'Tirador', desc: 'Fusil de cerrojo con zoom' },
+    { id: 'at', name: 'Antitanque', desc: 'Fusil antitanque AT-18' },
+    { id: 'zapador', name: 'Zapador', desc: 'Pala de zapador · subfusil' },
+    { id: 'cabo', name: 'Cabo', desc: 'Fusil y subfusil' },
+    { id: 'teniente', name: 'Oficial', desc: 'Revólver y sable de caballería' },
+    { id: 'fusilero', name: 'Fusilero', desc: 'Fusil con bayoneta' }
   ];
 
   function injectBattlefieldTabAndModal() {

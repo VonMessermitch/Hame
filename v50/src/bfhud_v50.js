@@ -13,7 +13,7 @@
   const $ = id => document.getElementById(id);
   const COL = ['#62b873', '#d4523f', '#a6a6a0'];
   const FNAME = ['Volkskaya', 'Veyrn'];
-  const WN = { rifle: 'Fusil M11 · 7,62', revolver: 'Revólver Karsk M95', smg: 'Subfusil Sorvin M21', atrifle: 'Fusil AT-18 · 13,2' };
+  /* nombres de las armas por bando: salen de CQ50 (conquista_v50.js), así el visor y la partida dicen lo mismo */
   /* clase del menú → tipo de soldado de los bots → kit de modelo real (volsk32/veyrn32) */
   const KINDOF = { assault: 'assault', support: 'mg', medic: 'rifle', recon: 'rifle', at: 'rifle', zapador: 'assault', cabo: 'rifle', teniente: 'officer', fusilero: 'rifle' };
   const KIT = {
@@ -23,13 +23,13 @@
   const GEARO = { medic: { medbag: true, armband: true }, zapador: { tools: true }, teniente: { mapcase: true, monocle: true }, cabo: { armband: true }, support: { tools: false } };
   const EQUIP = {
     assault: 'Cartucheras y bolsa de granadas',
-    support: 'Reserva de munición ampliada (450 tiros)',
+    support: 'Ametralladora ligera de cargador · reserva grande',
     medic: 'Bolso sanitario · cura a aliados cercanos',
-    recon: 'Fusil de cerrojo con zoom',
+    recon: 'Fusil de cerrojo con zoom · pocas granadas',
     at: 'Fusil antitanque de 13,2 mm',
     zapador: 'Herramientas de zapa · carga extra de granadas',
     cabo: 'Galones de cabo · fusil y subfusil',
-    teniente: 'Portamapas · revólver de oficial',
+    teniente: 'Portamapas · revólver de oficial · sable de caballería',
     fusilero: 'Bayoneta calada · cinturón de cartuchos'
   };
 
@@ -54,6 +54,7 @@
       '.bf50-cls{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}',
       '.bf50-chip{margin:0!important;min-height:36px;min-width:0;padding:2px 4px;background:#3a2c1a;color:#f3e6c4;border:2px solid #a77b35;border-radius:6px;font:bold 12px Georgia;cursor:pointer;touch-action:manipulation;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:0!important}',
       '.bf50-chip.on{background:#7a5518;border-color:#ffd24a;color:#fff}',
+      '.bf50-lo{flex:0 0 auto;display:none;gap:4px}.bf50-lo .bf50-chip{flex:1 1 0;min-height:30px;font-size:11px}',
       '.bf50-map{min-width:0;min-height:0;display:flex;flex-direction:column;gap:4px}',
       '.bf50-cap{flex:0 0 auto;font:bold 12px Georgia;color:#ffd98a;min-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bf50-cap.warn{color:#ff9a7a}',
       '.bf50-mw{position:relative;flex:1 1 auto;min-height:0;border:1px solid rgba(220,190,110,.5);border-radius:6px;overflow:hidden;background:#17130c}',
@@ -66,7 +67,7 @@
       '#cq_dead.bf50h .cqc>h2{margin:0;font-size:20px;letter-spacing:2px}',
       '#cq_dead.bf50h .bf50-top{flex:0 0 auto;display:flex;align-items:baseline;gap:12px;justify-content:center;flex-wrap:wrap}',
       '#cq_dead.bf50h .bf50-top .cqs{margin:0}',
-      '#cq_dead.bf50h #cq_dsp,#cq_dead.bf50h #cq_dnm,#cq_dead.bf50h #cq_dcls{display:none!important}',
+      '#cq_dead.bf50h #cq_dsp,#cq_dead.bf50h #cq_dnm,#cq_dead.bf50h #cq_dcls,#cq_dead.bf50h #cq_dlo{display:none!important}',
       '#cq_dead.bf50h #cq_dgo{flex:0 0 auto;margin:0;min-height:44px;width:100%}',
       /* host: menú Battlefield */
       '#bf_modal.bf50h{padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))!important;align-items:stretch!important}',
@@ -94,10 +95,10 @@
   function selVal(id) { const e = $(id); return e ? e.value : ''; }
   function ctx() {
     const CQ = window.CQ50, S = CQ && CQ.state && CQ.state();
-    if (H.mode === 'dead' && S) return { map: S.map, team: S.pt, cls: selVal('cq_dcls') || S.cls, pick: S.pick || 'base', S };
+    if (H.mode === 'dead' && S) return { map: S.map, team: S.pt, cls: selVal('cq_dcls') || S.cls, lo: +selVal('cq_dlo') || 0, pick: S.pick || 'base', S };
     const map = +selVal('bf_mod_map') || 17, team = selVal('bf_mod_faction') === 'veyrn' ? 1 : 0;
     let sp = selVal('bf_mod_spawn') || 'base'; if (/^flag[A-E]$/.test(sp)) sp = sp.slice(4);
-    return { map, team, cls: selVal('bf_mod_class') || 'assault', pick: sp, S: null };
+    return { map, team, cls: selVal('bf_mod_class') || 'assault', lo: +selVal('bf_mod_lo') || 0, pick: sp, S: null };
   }
   function mkRenderer(cv) {
     const r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'low-power' });
@@ -157,7 +158,17 @@
   function svMove(e) { const sv = H.sv; if (!sv || !H.drag || H.drag.id !== e.pointerId) return; sv.ang = H.drag.a + (e.clientX - H.drag.x) * .012; sv.idle = 2.5; }
   function svUp(e) { if (H.drag && (!e || e.pointerId === undefined || H.drag.id === e.pointerId)) { try { H.sv && H.sv.cv.releasePointerCapture(H.drag.id); } catch (_) { } H.drag = null; } }
 
-  function buildSoldier(team, cls, map) {
+  /* sable de caballería envainado (sable + vaina + correas del GLB, ARMAS3P.sablePartes, en metros): el puño en el cinturón, la vaina cayendo hacia atrás */
+  function sabreBelt() {
+    const A3 = window.ARMAS3P, Q = A3 && A3.sablePartes; if (!Q) return null;
+    const g = new T.Group(); g.name = 'bf_sable_envainado';
+    for (const k of ['sable', 'vaina', 'correas']) if (Q[k]) { const m = new T.Mesh(Q[k].G, Q[k].M); m.name = 'bf_' + k; g.add(m); }
+    g.scale.setScalar(1.146 * .995);                  // 1,146 u/m del soldado de mkSoldier; el GLB mide 1,02 m y queda en 0,995 m
+    g.position.set(SABRE_POS[0], SABRE_POS[1], SABRE_POS[2]); g.rotation.set(SABRE_ROT[0], SABRE_ROT[1], SABRE_ROT[2]);
+    return g;
+  }
+  const SABRE_POS = [.27, .12, -.1], SABRE_ROT = [.5, 0, Math.PI];
+  function buildSoldier(team, cls, map, lo) {
     const kind = KINDOF[cls] || 'rifle', kit = (KIT[map] || KIT[17])[team][kind] || 'rifle';
     const camp = typeof CAMP !== 'undefined' ? CAMP : { pants: 0x4a4a3a };
     const off = kind === 'officer';
@@ -165,17 +176,18 @@
     const ent = { g: g0 };
     try { if (team === 0) volsk32(ent, kit); else veyrn32(ent, kit); } catch (e) { console.warn('BFHUD50 dress', e); }
     const g = ent.g, u = g.userData; g.scale.setScalar(1);
-    const C = (window.CQ50 && CQ50.classes && CQ50.classes[cls]) || { arm: ['rifle', 'revolver'] };
+    const C = (window.CQ50 && CQ50.clsFor && CQ50.clsFor(cls, team, lo)) || { arm: ['rifle', 'revolver'] };
     try { gear20(g, Object.assign({ web: !window.GEAR50, pipe: undefined }, GEARO[cls] || {})); } catch (e) { }
     /* armas: principal en las manos, secundaria al cinto o a la espalda */
-    const gun = k => { try { return k === 'revolver' ? mkGun('c96') : k === 'smg' ? wp8('stv') : k === 'atrifle' ? (() => { const w = wp8('bar'); w.scale.y = 1.3; return w; })() : wp8('mosin'); } catch (e) { return null; } };
+    const gun = k => { try { return k === 'revolver' ? mkGun('c96') : k === 'smg' ? wp8('stv') : k === 'lmg' ? wp8('bar') : k === 'atrifle' ? (() => { const w = wp8('bar'); w.scale.y = 1.3; return w; })() : wp8('mosin'); } catch (e) { return null; } };
     if (u.mR) { for (const c of u.mR.children.slice()) u.mR.remove(c); const w = gun(C.arm[0]); if (w) u.mR.add(w); }
-    const sec = C.arm[1], sw = gun(sec);
+    const sec = C.arm.find((k, i) => i > 0 && k !== 'sword'), sw = sec ? gun(sec) : null, sab = C.arm.indexOf('sword') >= 0;
+    if (sab && u.b) { const sg = sabreBelt(); if (sg) { u.b.add(sg); u.bfSable = sg; } }   // u.bfSable: soldados_fpsc.enlazar conserva el equipo que cuelga de userData con nombre   // el sable envainado, con sus correas, del cinturón a la izquierda (la pistola va a la derecha)
     if (sw && u.b && u.ch) {
       if (sec === 'revolver') { sw.position.set(-.32, .02, .1); sw.rotation.set(0, 0, 0); sw.scale.setScalar(.9); u.b.add(sw); }
       else { sw.position.set(.1, .3, -.3); sw.rotation.set(.1, 0, .35); u.ch.add(sw); }
     }
-    const long = C.arm[0] !== 'revolver';
+    const long = C.arm[0] !== 'revolver' && C.arm[0] !== 'sword';
     try {
       if (long) { u.aR.rotation.x = -1.42; u.eR.rotation.x = -.15; u.aL.rotation.x = -1.35; u.aL.rotation.y = -.55; u.eL.rotation.x = -.2; }
       else { u.aR.rotation.x = -1.3; u.eR.rotation.x = -.2; u.aL.rotation.x = -.15; u.eL.rotation.x = -.2; }
@@ -193,19 +205,27 @@
     return { g, gx };
   }
   function svSet(c) {
-    const sv = H.sv; if (!sv) return; H.skey = c.team + '|' + c.cls + '|' + c.map;
+    const sv = H.sv; if (!sv) return; H.skey = c.team + '|' + c.cls + '|' + c.map + '|' + (c.lo | 0);
     if (sv.r) {
       if (sv.g) { sv.sc.remove(sv.g); sv.g = null; }
-      try { const b = buildSoldier(c.team, c.cls, c.map); sv.g = b.g; sv.gx = b.gx; sv.sc.add(b.g); H.stats.soldiers++; svFit(); }
+      try { const b = buildSoldier(c.team, c.cls, c.map, c.lo); sv.g = b.g; sv.gx = b.gx; sv.sc.add(b.g); H.stats.soldiers++; svFit(); }
       catch (e) { console.warn('BFHUD50 soldado', e); }
     }
     info(c); const f = H.panel.querySelector('.bf50-fac'); if (f) { f.textContent = (c.team ? 'IMPERIO ' : 'REPÚBLICA ') + FNAME[c.team].toUpperCase(); f.style.color = COL[c.team]; }
   }
   function info(c) {
-    const CQ = window.CQ50, C = CQ && CQ.classes && CQ.classes[c.cls]; const el = H.panel.querySelector('.bf50-info'); if (!el || !C) return;
+    const CQ = window.CQ50, C = CQ && CQ.clsFor && CQ.clsFor(c.cls, c.team, c.lo); const el = H.panel.querySelector('.bf50-info'); if (!el || !C) return;
     const sv = H.sv, gx = sv && sv.gx ? ' · ' + sv.gx : '';
-    el.innerHTML = '<h3>' + C.n + '</h3><dl><dt>ARMA PRINCIPAL</dt><dd>' + (WN[C.arm[0]] || C.arm[0]) + '</dd><dt>SECUNDARIA</dt><dd>' + (WN[C.arm[1]] || C.arm[1]) +
-      '</dd><dt>GRANADAS</dt><dd>' + C.gren + '</dd><dt>EQUIPO</dt><dd>' + (EQUIP[c.cls] || '') + gx + '</dd></dl>';
+    const ar = C.arm.filter(k => k !== 'sword'), sw = C.arm.indexOf('sword') >= 0;
+    el.innerHTML = '<h3>' + C.n + '</h3><dl><dt>BANDO</dt><dd>' + (c.team ? 'Imperio Veyrn' : 'República de Volskaya') + '</dd><dt>ARMA PRINCIPAL</dt><dd>' + (C.sn[ar[0]] || ar[0]) + '</dd><dt>SECUNDARIA</dt><dd>' + (ar[1] ? (C.sn[ar[1]] || ar[1]) : '—') +
+      '</dd>' + (sw ? '<dt>CUERPO A CUERPO</dt><dd>Sable de caballería</dd>' : '') + '<dt>GRANADAS</dt><dd>' + C.gren + '</dd><dt>ROL</dt><dd>' + C.txt + '</dd><dt>EQUIPO</dt><dd>' + (EQUIP[C.id] || '') + gx + '</dd></dl>';
+    /* cargamentos de la clase (sólo si hay más de uno) */
+    const lo = H.panel.querySelector('.bf50-lo'); if (lo) {
+      const k = C.id + '|' + c.team + '|' + C.vi; if (lo._k !== k) {
+        lo._k = k; lo.innerHTML = ''; lo.style.display = C.vn.length > 1 ? 'flex' : 'none';
+        C.vn.forEach((n, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'bf50-chip bf50-vc' + (i === C.vi ? ' on' : ''); b.textContent = n; b.dataset.i = i; b.addEventListener('click', () => setLo(i)); lo.appendChild(b); });
+      }
+    }
   }
 
   /* ---------------------------------------------------------------- minimapa */
@@ -369,7 +389,7 @@
   /* ---------------------------------------------------------------- panel */
   function buildPanel() {
     const p = document.createElement('div'); p.className = 'bf50';
-    p.innerHTML = '<div class="bf50-l"><div class="bf50-sol"><div class="bf50-cv"><span class="bf50-fac"></span></div><div class="bf50-info"></div></div><div class="bf50-cls"></div></div>' +
+    p.innerHTML = '<div class="bf50-l"><div class="bf50-sol"><div class="bf50-cv"><span class="bf50-fac"></span></div><div class="bf50-info"></div></div><div class="bf50-cls"></div><div class="bf50-lo"></div></div>' +
       '<div class="bf50-map"><div class="bf50-cap"></div><div class="bf50-mw"><canvas class="bf50-mc"></canvas></div>' +
       '<div class="bf50-leg"><i style="background:' + COL[0] + '"></i>Volkskaya<i style="background:' + COL[1] + '"></i>Veyrn<i style="background:' + COL[2] + '"></i>neutral<i style="background:#ffd24a"></i>en disputa (parpadea)<i style="background:#fff"></i>vos</div></div>';
     const box = p.querySelector('.bf50-cls'), CQ = window.CQ50;
@@ -379,6 +399,10 @@
     }
     mapPtr(p.querySelector('.bf50-mc'));
     return p;
+  }
+  function setLo(i) {
+    const id = H.mode === 'dead' ? 'cq_dlo' : 'bf_mod_lo', s = $(id); if (!s) return;
+    s.value = String(i); try { s.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) { }
   }
   function setClass(k) {
     const id = H.mode === 'dead' ? 'cq_dcls' : 'bf_mod_class', s = $(id); if (!s) return;
@@ -414,7 +438,7 @@
   /* ---------------------------------------------------------------- bucle */
   function sync(now) {
     const c = ctx(), CQ = window.CQ50; if (!CQ || !CQ.classes[c.cls]) return;
-    const sk = c.team + '|' + c.cls + '|' + c.map;
+    const sk = c.team + '|' + c.cls + '|' + c.map + '|' + (c.lo | 0);
     if (H.sv && H.skey !== sk) { svSet(c); H.stat = null; }
     for (const b of H.panel.querySelectorAll('.bf50-chip')) b.classList.toggle('on', b.dataset.k === c.cls);
     const mm = mapModel(c);
@@ -465,6 +489,7 @@
   css();
   setInterval(watch, 150);
   window.BFHUD50 = {
+    soldier: () => (H.sv && H.sv.g) || null,   // para pruebas: el soldado del visor
     ver: 'v50.1', state: () => ({ mode: H.mode, hits: H.hits.map(q => ({ id: q.id, x: Math.round(q.x), y: Math.round(q.y), ok: q.ok !== false && !q.disp })), sv: !!H.sv, renderer: !!(H.sv && H.sv.r), stats: H.stats, cls: H.panel ? ctx().cls : null }),
     pick: setPick, setClass, tap: mapTap, stop, watch
   };
