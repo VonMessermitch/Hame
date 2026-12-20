@@ -49,7 +49,7 @@ BRAZOS_FP = ["src/armas/brazos_fp_glb.js"]
 FIORDO = ["v53/src/x_fiordo_v53.js", "v54/src/x_fiordo_v54.js"]
 # [cascos_gw] cascos de la Gran Guerra (GLB de Volmet, CC-BY-4.0) para Eisenmark, Veyrn, Volskaya M22, Zheng-Hua y Nilo; va al final de cada modo (envuelve mkSoldier, veyrn32, dressV38…)
 POSTERS = ["recursos/posters/posters_data.js", "recursos/posters/posters.js"]   # carteles: mapa 21 (visten la mitad de los «¡Alistaos!») y Varnholt (nivel 18)
-FLAKPZ = ["recursos/vehiculos/flakpanzer_a7v.js", "recursos/vehiculos/flakpanzer_bf.js", "recursos/vehiculos/flak88_movil.js"]   # Flakpanzer A7V en VEH32 y Battlefield (va después de conquista_v50 en la base)
+FLAKPZ = ["recursos/vehiculos/flakpanzer_a7v.js", "recursos/vehiculos/flakpanzer_bf.js", "recursos/vehiculos/flak88_plataforma.js", "recursos/vehiculos/flak88_movil.js"]   # Flakpanzer A7V en VEH32 y Battlefield (va después de conquista_v50 en la base)
 FRENTE = ["recursos/sonido/frente_occidental.js"]   # ambientación con el Western Front Sound Sampler (todos los modos, va al final)
 PERSONAJES = ["recursos/armas/armas_3p.js", "recursos/personajes/soldados_fpsc.js", "recursos/personajes/prueba_fpsc_17.js"]
 # [visor] visor de personajes y animaciones (campana.html?visor=1): soldado procedural, ANIMSOLD y la herramienta; sólo en la página de campaña

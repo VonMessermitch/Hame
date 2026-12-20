@@ -14,7 +14,7 @@
         opts.detalle   0|1|2   (por defecto G.detail||0): segmentos, tamaño de texturas (256/512/1024)
         opts.bando     'volsk'|'veyrn'|'neutral'   (solo cambia las dos placas de identificación)
         opts.fundido   true (por defecto) fusiona las mallas estáticas por material (pocas draw calls)
-        opts.plataforma true: solo la plancha y el tren de rodaje, sin casamata ni torretas (base del Flak 88 móvil)
+        opts.plataforma true: solo la plancha y el tren de rodaje, sin casamata ni torretas; 'tren': solo el tren de rodaje
      inst.group              THREE.Group listo para scene.add()
      inst.tickear(dt, est)   anima orugas/ruedas/vibración y fogonazos. est = {vel (m/s, + hacia proa), giro (rad/s),
                              disparando (bool), t (s, opcional)}
@@ -137,15 +137,16 @@
     const hull = new T.Group(); body.add(hull);
     const HL = 8.4, HW = 3.1, HY = 1.48;
 
-    const deck = mesh(BX(HL, .78, HW), M.camo, 0, HY, 0, hull);
-    [-1, 1].forEach(s => {
+    const tren = plat === 'tren';       /* plataforma:'tren' = solo tren de rodaje (sin plancha ni barandillas): la plancha la arma flak88_plataforma.js */
+    const deck = tren ? null : mesh(BX(HL, .78, HW), M.camo, 0, HY, 0, hull);
+    if (!tren) [-1, 1].forEach(s => {
       mesh(BX(HL + .15, .62, .12), M.camo, 0, HY - .05, s * (HW / 2 + .04), hull);
       for (let x = -3.8; x <= 3.81; x += .95) mesh(BX(.08, .66, .16), M.dark, x, HY - .05, s * (HW / 2 + .05), hull);
       const col = bando === 'volsk' ? 0xb02a2a : bando === 'veyrn' ? 0x2f5c9a : 0x777766;   // placa de identificación
       mesh(BX(.55, .28, .02), new T.MeshLambertMaterial({ color: col }), 1.9, HY + .02, s * (HW / 2 + .115), hull);
     });
-    const prow = mesh(BX(.95, .55, HW - .1), M.camo, -HL / 2 - .25, HY - .05, 0, hull); prow.rotation.z = .35;
-    mesh(BX(.75, .65, HW - .05), M.camo, HL / 2 + .15, HY - .18, 0, hull);
+    if (!tren) { const prow = mesh(BX(.95, .55, HW - .1), M.camo, -HL / 2 - .25, HY - .05, 0, hull); prow.rotation.z = .35;
+      mesh(BX(.75, .65, HW - .05), M.camo, HL / 2 + .15, HY - .18, 0, hull); }
     const sup = new T.Group(); sup.position.set(0, HY + .39, 0); if (!plat) hull.add(sup);   /* opts.plataforma: solo la plancha (sin casamata ni torretas) */
     mesh(BX(2.1, .72, 1.85), M.brass, 0, .36, 0, sup);
     const etg = CY(.75, .75, 1.8, 16); etg.rotateX(PI / 2); mesh(etg, M.brass, -.15, .55, 0, sup);
@@ -171,7 +172,7 @@
       return g;
     }
     const deckTop = HY + .39;
-    [-1.42, 1.42].forEach(z => {
+    if (!tren) [-1.42, 1.42].forEach(z => {
       const a = barandilla(-3.95, -1.35, z); a.position.y = deckTop; hull.add(a);
       const b = barandilla(1.35, 3.95, z); b.position.y = deckTop; hull.add(b);
     });
@@ -253,7 +254,7 @@
   function crear(opts) {
     opts = opts || {};
     const D = opts.detalle !== undefined ? opts.detalle : (typeof G !== 'undefined' && G && +G.detail) || 0;
-    const B = build(D, opts.bando || 'neutral', opts.fundido !== false, !!opts.plataforma);
+    const B = build(D, opts.bando || 'neutral', opts.fundido !== false, opts.plataforma === 'tren' ? 'tren' : !!opts.plataforma);
     const rig = rigDe(B.root, true), tor = B.torretas, quemados = [];
     let tris = 0, meshes = 0; B.root.traverse(o => { if (o.isMesh) { meshes++; const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3 | 0; } });
     const inst = {
@@ -280,5 +281,5 @@
     return inst;
   }
 
-  window.FLAKPANZER_A7V = { crear, rigDe, animar, DIM, version: 1 };
+  window.FLAKPANZER_A7V = { crear, rigDe, animar, DIM, mats, fundir, version: 1 };   // mats(D) y fundir(root): materiales compartidos y fusión por material (los usa flak88_plataforma.js)
 })();
