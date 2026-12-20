@@ -1,7 +1,8 @@
 /* ============================================================================================
    SABLE_CAB · sable de caballería (GLB «sable_caballeria.glb», ver docs/CREDITOS_MODELOS.md) en todo el juego.
 
-   Un solo GLB con dos mallas: «sable» (hoja + guarnición + puño) y «vaina» (vaina + abrazaderas + correas).
+   Un solo GLB con tres mallas: «sable» (hoja + guarnición + puño), «vaina» y «correas» (tiros y presillas de la fuente;
+   van siempre con la vaina, nunca con el sable de primera persona).
    Ejes del GLB: origen en el centro del puño, hoja hacia +Y, guardamano/filo hacia -Z; con el mismo transform
    la vaina contiene al sable (envainado).
 
@@ -33,10 +34,11 @@
           g.scene.traverse((o) => {
             if (!o.isMesh) return;
             const m0 = o.material, sable = o.name === 'sable' || (o.parent && o.parent.name === 'sable');
+            const correas = o.name === 'correas' || (o.parent && o.parent.name === 'correas');
             const m = new T.MeshPhongMaterial({ map: m0.map || null, normalMap: m0.normalMap || null, color: 0xffffff,
               specular: sable ? 0x9a9a9a : 0x2a2622, shininess: sable ? 70 : 16 });
             if (m.map) m.map.encoding = T.LinearEncoding;
-            S.geo[sable ? 'sable' : 'vaina'] = o.geometry; S.mat[sable ? 'sable' : 'vaina'] = m;
+            const k = sable ? 'sable' : correas ? 'correas' : 'vaina'; S.geo[k] = o.geometry; S.mat[k] = m;
             if (sable && o.geometry) { o.geometry.computeBoundingBox(); }
           });
           const nd = g.parser && g.parser.json && g.parser.json.nodes;
@@ -54,7 +56,7 @@
   function malla(k) { const m = new T.Mesh(S.geo[k], S.mat[k]); m.name = 'cab_' + k; m.castShadow = false; return m; }
   /* sable en convención del motor (hoja hacia -Y) con el puño en (0,y0,0) */
   function sableNPC(y0) { const g = new T.Group(); const m = malla('sable'); m.rotation.x = NPC_ROT; g.add(m); g.position.y = y0 || 0; g.name = 'sable_cab'; return g; }
-  function vainaNPC(conSable, y0) { const g = new T.Group(); g.name = 'vaina_cab'; const v = malla('vaina'); v.rotation.x = NPC_ROT; v.position.y = y0 || 0; g.add(v); if (conSable) { const s = malla('sable'); s.rotation.x = NPC_ROT; s.position.y = y0 || 0; g.add(s); g.userData.hoja = s; } return g; }
+  function vainaNPC(conSable, y0) { const g = new T.Group(); g.name = 'vaina_cab'; const v = malla('vaina'); v.rotation.x = NPC_ROT; v.position.y = y0 || 0; g.add(v); if (S.geo.correas) { const c = malla('correas'); c.rotation.x = NPC_ROT; c.position.y = y0 || 0; g.add(c); } if (conSable) { const s = malla('sable'); s.rotation.x = NPC_ROT; s.position.y = y0 || 0; g.add(s); g.userData.hoja = s; } return g; }
 
   /* ---------------------------------------------------------------- 1) primera persona */
   function vestirFP() {

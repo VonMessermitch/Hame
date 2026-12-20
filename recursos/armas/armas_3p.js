@@ -34,7 +34,7 @@
     /* una sola BufferGeometry con grupos por material (un Mesh por arma, como el procedural) */
     var partes = [], mats = [];
     scene.updateMatrixWorld(true);
-    scene.traverse(function (o) { if (o.isMesh && !(d.sable && /vaina/i.test(o.name))) partes.push(o); });   // el sable va desenvainado
+    scene.traverse(function (o) { if (o.isMesh && !(d.sable && /vaina|correas/i.test(o.name))) partes.push(o); });   // el sable va desenvainado
     var nv = 0, ni = 0;
     partes.forEach(function (o) { nv += o.geometry.attributes.position.count; ni += o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count; });
     var pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), idx = new Uint32Array(ni), G = new T.BufferGeometry();
@@ -67,6 +67,20 @@
     G.computeBoundingSphere();
     return { G: G, M: mats, refs: (scene.userData && scene.userData.refs) || {} };
   }
+  /* sable de oficial (ANIMSOLD): «sable» y «vaina» por separado, en las coordenadas del GLB (metros, origen en el centro
+     del puño, hoja hacia +y): con el mismo transform, el sable queda envainado. «correas» (tiros de cuero y presillas de la fuente) cuelgan la vaina
+     del cinturón: comparten transform con la vaina y se tiñen aparte. */
+  function partesSable(scene) {
+    scene.updateMatrixWorld(true); var R = {};
+    ['sable', 'vaina', 'correas'].forEach(function (nm) {
+      var o = scene.getObjectByName(nm); if (!o) return; var m = null; o.traverse(function (c) { if (!m && c.isMesh) m = c; }); if (!m) return;
+      var G = m.geometry.clone(); G.applyMatrix4(m.matrixWorld); G.computeBoundingBox(); G.computeBoundingSphere();
+      var sm = m.material, map = sm.map || null; if (map) { map.encoding = T.LinearEncoding; map.needsUpdate = true; }
+      R[nm] = { G: G, M: new T.MeshLambertMaterial({ map: map, color: sm.color ? sm.color.clone() : 0xffffff }) };
+      try { if (typeof WGC === 'object') WGC['_3p_of_' + nm] = G; if (typeof mC === 'object') mC['_3p_of_' + nm] = R[nm].M; } catch (e) { }
+    });
+    return R.sable && R.vaina ? R : null;
+  }
   function registrar(k, R) {
     try { if (typeof WGC === 'object') WGC['_3p_' + k] = R.G; } catch (e) { }
     try { if (typeof mC === 'object') R.M.forEach(function (m, i) { mC['_3p_' + k + i] = m; }); } catch (e) { }
@@ -81,6 +95,7 @@
       return new Promise(function (ok) { L.load(BASE + f + '_3p.glb', function (gl) { raw[f] = gl.scene; ok(); }, null, function (e) { A.fallo = f + ': ' + ((e && e.message) || 'carga'); ok(); }); });
     })).then(function () {
       Object.keys(DEF).forEach(function (k) { var s = raw[DEF[k].f]; if (!s) return; try { A.geo[k] = unir(s, DEF[k]); registrar(k, A.geo[k]); } catch (e) { A.fallo = k + ': ' + e.message; } });
+      if (raw.sable_caballeria) try { A.sablePartes = partesSable(raw.sable_caballeria); } catch (e) { A.fallo = 'sable partes: ' + e.message; }
       A.listo = Object.keys(A.geo).length > 0;
       pend.forEach(function (p) { if (p.g) grupo(p.g, p.k); else cambiar(p.m, p.k); }); pend.length = 0;
       return A.listo;

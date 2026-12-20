@@ -333,3 +333,71 @@ Variantes vistas en el juego: codo alto y bajo, adelante, atrás, rodilla y cobe
   - Regresión 17, bf, 1, 2, 11, 21, 22 y bs: OK (`armas_3p.js` cambió, por eso se probaron más niveles).
   - Hojas: `entregas/soldado_proc/anim_t6_pistola.png`, `anim_t6_cobertura.png`, `anim_t6_tamanos.png` (regla de 1 m); en el juego, `anim_t6_n17.png` y `anim_t6_bf.png`.
   - Puntos flojos: el bípode apoyado no mide el espesor del parapeto (puede quedar delante del borde); el fusil vertical asoma la boca sobre un parapeto bajo; `ciego_lado` no sabe dónde termina la pared; el sanitario con pistola del 17 sale con receta de oficial; sin sable todavía.
+
+### Tanda 7 · bípode sobre el parapeto, sable de oficial (GLB) y armas por facción (2026-12-20)
+- **Bípode.**
+  - Hallazgo (hoja t6): con la MG apoyada a 1 m, de pie, el bípode quedaba en el aire o delante del borde. Causa: `mgApoyo` ponía la cadera con una fórmula fija (h − ,265) y no sabía el espesor del parapeto; `bipode()` tomaba el borde como piso aunque la pata cayera fuera.
+  - Arreglo, en el animador (`anim_soldado.js`):
+    - `mgApoyo` elige postura por la altura: cuerpo a tierra (< ,52 u), de rodilla (< ,92 u) o de pie.
+    - Cada cuadro se mide el pivote del bípode respecto de la cadera (`st.bipOffs`, por postura y suavizado). Con eso, la cadera y la distancia a la pared dejan el pivote a ,86 del largo de pata sobre la cara de arriba, y el pie de la pata a media cara (como mucho ,18 del frente).
+    - Cuerpo a tierra: se levanta sobre los codos (`st.tumA`) hasta que el bípode apoya.
+    - `bipode()` usa el borde como piso sólo si el pie cae entre `apoyoZ0` y `apoyoZ1` (cara de arriba); si no, el suelo.
+    - Las patas se abren y se pliegan con el parámetro `bip`, que se mezcla al entrar y salir del apoyo.
+  - PROCSOLD (`geoCob`) pasa `o.esp` (espesor por la línea de mira: salida − entrada del rayo contra la caja) y `o.borde` (distancia lateral a la esquina libre).
+  - Números (hoja, unidades del soldado): pivote sobre la cara de arriba ,224 en todas las alturas de rodilla y de pie, igual al objetivo. Pie de la pata sobre la cara: 12 de 12 casos. Parapetos finos (0,23 m) y gruesos (0,93 m) apoyan.
+  - Fusil a cubierto bajo: si la boca asoma sobre el borde (medido en el cuadro anterior, `st.bocaY`), se inclina hacia atrás sobre el hombro hasta quedar debajo del borde o detrás de la espalda.
+  - `ciego_lado`: con `o.borde`, el cuerpo se corre hasta quedar ,27 adentro de la esquina y el arma sale por fuera.
+  - No choca con las MG pesadas: los sirvientes (`mgCrew`, `gunner`, ANIM54) siguen fuera de PROCSOLD (`MONTADO`).
+- **Sable de oficial.** Se usa el GLB del repo, no un modelo nuevo.
+  - Geometría:
+    - `tools/armas/convertir_sable_caballeria.py` separa tres nodos: `sable`, `vaina` y `correas`. Las correas son los Straps y Clips de la fuente, con la misma transformación que la vaina.
+    - El paso `3p` separa las correas en el GLB liviano. Cada triángulo va a la pieza de la fuente más cercana; quedan 658 triángulos de vaina y 636 de correas, en 150 KB.
+  - `armas_3p.js` expone `ARMAS3P.sablePartes` (sable, vaina y correas en metros).
+  - `src/armas/sable_caballeria.js`:
+    - Lee `correas` aparte, así que la vaina ya no se pisa con la malla de las correas.
+    - La vaina de los NPC viejos lleva las correas.
+    - La primera persona sigue usando sólo `sable`.
+  - `ANIMSOLD.sable(sold, {tinte, tinteC})` cuelga la vaina del cinturón, a la izquierda:
+    - El extremo del tiro (vértice de las correas más alejado) queda en el enganche del cinturón (`FROG`).
+    - La vaina cae hacia atrás (35°) siguiendo la cadera y la pierna.
+    - Si pasa a menos de ,1 del muslo, se corre afuera.
+    - La contera nunca entra al piso: de rodilla o cuerpo a tierra se acuesta.
+    - Escala real: el GLB mide 1,02 m y queda en 0,995 m (hoja de unos 0,84 m), con la regla de 1 m en la hoja.
+    - Tinte del cuero del oficial en la vaina y las correas, sin tocar la geometría.
+    - La funda de la pistola sigue a la derecha.
+  - Estados:
+    - `sable_desenvainar` y `sable_envainar`: la hoja sale y entra por el eje de la misma vaina (puño y eje medidos con `A.medirVaina`).
+    - `sable_guardia`, `sable_alzado`, `sable_senalar` y `sable_ordenar` (lo alza para ordenar el asalto).
+    - `sable_tajo`, `sable_estocada` y `sable_parada`.
+    - Marchas: `sable_carga` (corre con el sable alzado) y `sable_avance`.
+    - Parámetro nuevo `sb`: con `sb` = 1, el marco del arma es el del sable (perfil `PF.sable`).
+    - Si la muñeca no llega, el sable sigue a la mano real (`st.wR`), no al objetivo.
+  - IA (PROCSOLD `elegirS`):
+    - Con un blanco a menos de 4,5 m, o en asalto (`cqb.chgT`, `a33.s === 'ASSAULT'`), enfunda la pistola y desenvaina.
+    - Al empezar el asalto alza el sable y arenga una vez.
+    - Cerca del blanco (< 2,3 m) tira tajo, estocada o parada.
+    - Después de 6 s sin necesidad envaina y vuelve la pistola.
+  - Números (hoja): muslo-vaina ≥ 0,125 en todos los estados (0,18–0,19 de pie).
+  - En el juego, con el asalto forzado: 3 de 3 oficiales con sable en 17 y en bf, `sable_carga` con el sable en la mano. MRAE: 0 NaN, 0 correcciones.
+- **Armas por facción (17 y Battlefield; las otras facciones no se convirtieron todavía).**
+
+| Facción | Arma (nombre en el juego) | Modelo 3p | Tipo ANIMSOLD | Empuñe | Miras | Largo real | Recarga | Cobertura |
+|---|---|---|---|---|---|---|---|---|
+| Volskaya / Veyrn | Fusil M11 · Veyrn V98 (`mosin`, `rifle`, mkRifle) | veyrn_v98 (G_rifle) | fusil | sí (PF.fusil) | sí | 1,25 m | cerrojo + peine | sí |
+| Volskaya / Veyrn | Subfusil Sorvin M21 · Sturm V22K (`stv`, `smg`) | veyrn_sturm_v22k (G_stv) | smg | sí (PF.smg) | sí | 0,90 m | cargador | sí |
+| Volskaya / Veyrn | Ametralladora ligera (`bar`, `lmg`) | veyrn_vmg19 (G_bar) | mg | sí (PF.mg) | sí | 1,21 m | cargador; bípode apoyado | sí, apoyada |
+| Volskaya / Veyrn | Revólver Karsk M95 · Pistola V-08 · Lugy (oficiales) | eisenmark_c10_22 (`c96`) | pistola | sí (PF.pistola) | sí (`bw`) | 0,29 m | peine C96 | sí |
+| Oficiales | Sable de caballería | sable_caballeria (3 nodos) | sable (con pistola) | sí (PF.sable) | no aplica | 0,995 m | no aplica | se envaina |
+| Battlefield (clase AT) | Fusil AT-18 | VMG19 ×1,3 a lo largo | mg | sí: el perfil se estira con `gky` y `escArma` conserva el ×1,3 | sí | 1,57 m | cargador | sí |
+| Campaña (otras) | Carabina (`carb`) | veyrn_v98 k 1,3 | fusil | sí | sí | 1,09 m (perfil del fusil) | cerrojo + peine | sí |
+| Volskaya / Veyrn | MG 08 Maxim (pesada, trípode) | weapon_mg08_maxim | fuera de ANIMSOLD (servidores ANIM54) | — | — | — | cinta | — |
+
+  - El AT-18 sólo lo lleva el jugador en Battlefield: ningún bot usa esa clase. El perfil queda listo por si aparece.
+- **Verificación.** `node --check` de todo lo tocado; build; regresión 17, bf, 1, 2, 11, 21, 22 y bs. Hojas en `entregas/soldado_proc/` (`anim_t7_bipode.png`, `anim_t7_sable.png`, `anim_t7_armas.png`) y capturas en el juego (`t7_juego_17.png`, `t7_juego_bf.png`).
+- **Puntos flojos.**
+  - Al terminar de sacar la hoja (t ≈ ,8) la muñeca no llega por 0,19 m; el sable sigue a la mano y la punta se aparta unos cm del eje justo al salir.
+  - La vaina no pivota sobre los tiros al desenvainar: queda quieta.
+  - Cuando PROCSOLD suelta a un oficial (acción ajena), la vaina queda donde estaba respecto de la cadera.
+  - `asomar_lado` todavía no usa `o.borde`.
+  - Con los rayos (sin caja) no hay espesor: se asume 0,45 m.
+  - La carabina usa el mismo V98 en la hoja.
