@@ -180,8 +180,21 @@
      se piela sobre un mkSoldier. Lo usa también el soldado procedural (recursos/personajes/soldado_proc.js). */
   F.B = B;
   F.enlazar = function (sold, R, mat, o, nom) { var u = sold && sold.userData; if (!u || !u.ch || !R) return null; return enlazar(sold, R, mat, o || {}, nom || 'proc'); };
-  function enlazar(sold, R, mat, o, nom) {
-    var u = sold.userData, J = R.J, i;
+  /* raíz real del soldado: el grupo que contiene la cadera. Algunos niveles (dotaciones de piezas, MG08, figuras
+     armadas sobre mkSoldier y vueltas a montar) pasan las partes a otro grupo y dejan el original vacío en el
+     origen; enlazar contra ese grupo vacío dejaba las articulaciones en coordenadas del mundo (cabeza y manos a
+     cientos de km) y la malla pielada estirada hasta el horizonte. */
+  function raizDe(sold) {
+    var u = sold.userData, b = u && u.b; if (!b || !b.parent) return sold;
+    for (var q = b.parent; q; q = q.parent) if (q === sold) return sold;   // la cadera está dentro: todo normal
+    return b.parent;
+  }
+  F.raizDe = raizDe;
+  function enlazar(sold0, R, mat, o, nom) {
+    var sold = raizDe(sold0), u = sold0.userData, J = R.J, i;
+    if (sold !== sold0) {                                                   // las marcas también en la raíz real
+      var ru = sold.userData; if (ru && ru !== u) { if (ru.fpsc) return ru.fpscMesh || null; F.raices = (F.raices || 0) + 1; }
+    }
     /* 1. articulaciones a las marcas del modelo, en coordenadas del soldado (sirve con o sin los
           pivotes intermedios que agrega MRAE). Cadera (b, l1/l2 en y) no se mueve: la fijan los animadores. */
     if (u.fpscMesh && u.fpscMesh.parent) u.fpscMesh.parent.remove(u.fpscMesh);       // vestir dos veces: reemplaza
@@ -250,6 +263,7 @@
       cascos.forEach(function (c) { ajustarCasco(c, J); });
     } else cascos.forEach(function (c) { c.parent && c.parent.remove(c); });
     u.fpsc = nom; u.fpscMesh = sk; u.mg16 = 1; F.n++;
+    if (sold !== sold0 && sold.userData && sold.userData !== u) { var ru2 = sold.userData; for (var kk in u) if (ru2[kk] === undefined || /^(fpsc|fpscMesh|mg16|fp17|sp|ps)/.test(kk)) ru2[kk] = u[kk]; }
     return sk;
   }
   /* casco a la medida de cada cabeza: ancho/fondo del cráneo medidos en preparar(); canto a la altura de la
