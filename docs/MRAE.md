@@ -177,3 +177,64 @@ Todo esto es trabajo para el agente MRAE Engineer, siguiendo el protocolo de `.c
 | bf con choque forzado | 14 (8 + 6) | 1,6–1,8 ms | 1,15–1,69 m | 0 NaN, 0 patinadas |
 
 En bf aparecieron cerrojo, disparo, apuntar, recarga y avance agachado.
+
+### ANIMSOLD · tanda 4, fase 2 (rig de 38 huesos, variantes y agarres)
+**Rig: de 24 a 38 huesos.** La jerarquía de mkSoldier no cambia: motor, MRAE, FPSC.enlazar y el ragdoll (kill/mkRag) siguen igual. Los huesos nuevos son de deformación y se enganchan a los existentes:
+- columna lumbar `sp1` y dorsal `sp2`;
+- cuello `cu`;
+- clavículas `clR`/`clL`;
+- giro de antebrazo `rR`/`rL`;
+- índice suelto `iR1`/`iR2` e `iL1`/`iL2`;
+- segunda falange del pulgar `pR2`/`pL2`;
+- mochila `moch`.
+
+`SOLDPROC.aux(sold)` los mueve cada cuadro con una fracción del giro real, medido contra las matrices de enlace:
+- columna: 1/3 y 2/3 del pecho respecto de la cadera;
+- cuello: 1/2 de la cabeza;
+- clavícula: 1/5 del brazo;
+- antebrazo: 1/2 del giro de la muñeca sobre su eje (sin efecto caramelo);
+- mochila: resorte.
+
+ANIMSOLD llama a `SOLDPROC.aux` al final de cada pose; PROCSOLD lo llama para las figuras vestidas que mueve otro (ragdoll, cinemática).
+
+**Repesado.** `repesar()` se aplica a cada vértice al construir la malla:
+- tronco, correaje y cinto: cadera → lumbar → dorsal → pecho;
+- cuello: pecho → cuello → cabeza;
+- hombro: parte del pecho pasa a la clavícula;
+- antebrazo: codo → giro → muñeca.
+
+Mano: cuatro dedos (índice propio; medio, anular y meñique al grupo) y pulgar en dos falanges. Para volver a la malla vieja: `o.rig13`.
+
+**Variantes.** La IA las elige en procsold.js según la semilla del soldado, el estrés y la supresión, y cada uso varía amplitud (`o.amp`) y ritmo.
+- **Bayoneta:** `estocada_cara`, `estocada_vientre`, `estocada_arriba`, `estocada_larga` (paso largo), `culatazo_h` (barrido), `culatazo_v` (hacia abajo), `finta` y `combo` (estocada + culatazo). Subfusil y ametralladora usan alias a los culatazos.
+- **Apuntado:** `apuntar_codo_alto`/`_bajo`, `apuntar_adelante`/`_atras` (peso), `apuntar_cobertura` (asomado), `apuntar_rodilla` y `apuntar_sentado`. Tumbado sobre los codos ya existía. Todas tienen respiración y deriva por cansancio (`fatiga`, crece en 14 s).
+- **Recarga** (variantes sobre el clip de cada arma, con tiempo deformado y capas aditivas):
+
+| Variante | Qué hace | Armas |
+|---|---|---|
+| `recarga_rapida` | tiempo ×0,78 | todas |
+| `recarga_cuidadosa` | tiempo ×1,22, mira más el arma | todas |
+| `recarga_tanteo` | el peine o el cargador no entra y repite el tramo | todas |
+| `recarga_alta` | sin bajar el arma | fusil, subfusil |
+| `recarga_golpe` | palmada al cargador | subfusil, ametralladora |
+| `recarga_revision` | mira el cargador y la recámara | subfusil, ametralladora |
+
+**Agarres.**
+- *Hallazgo:* la palma izquierda quedaba debajo del guardamanos, sin tocarlo: 3,2 cm en el V98 y 7,5 cm en el V22K. El ancla del perfil estaba en el eje del cañón, no en la madera.
+- *Arreglo:* `secciones()` muestrea la malla real del arma (puntos por las aristas de los triángulos, cada 0,02 del perfil). En la zona del guardamanos (`PF.*.gm`), la palma va al borde de abajo de la sección real: V98 0,7 cm, V22K 0,7 cm, VMG19 0,4 cm.
+- *Mano izquierda sin alcance:* si no llega al punto, se desliza por el eje del arma hacia la culata y queda sobre el arma. Antes quedaba a 17–31 cm del arma en reposo con subfusil y ametralladora; ahora el error de IK es de 1 cm o menos.
+- *Ajustes:*
+  - Índice derecho: en el gatillo al apuntar (`ri` 0) y estirado sobre el guardamonte en el resto (`ri` 1).
+  - Cierre de las empuñaduras de pistola en 0,82.
+  - Cierre de la izquierda en reposo en 0,7.
+- *Medición* (`entregas/soldado_proc/anim_t4_agarre_medidas.txt`):
+  - Fusil: contacto de 0 a 0,5 cm y dedos sin atravesar.
+  - Penetración residual de 0,2 a 1 cm en guardia y en las empuñaduras de pistola, medida contra una elipse de la sección (aproximación conservadora).
+
+**Juego** (swiftshader, el número relevante es el comparativo):
+| Prueba | Soldados | ANIMSOLD por cuadro | Cabeza | MRAE |
+|---|---|---|---|---|
+| Nivel 17 | 16 | 2,2 ms | 1,18–1,70 m | 0 NaN |
+| bf | 14 | 1,9 ms | 1,15–1,69 m | 0 NaN |
+
+Variantes vistas en el juego: codo alto y bajo, adelante, atrás, rodilla y cobertura.

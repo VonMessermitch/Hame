@@ -55,6 +55,8 @@ PERSONAJES = ["recursos/armas/armas_3p.js", "recursos/personajes/soldados_fpsc.j
 # [visor] visor de personajes y animaciones (campana.html?visor=1): soldado procedural, ANIMSOLD y la herramienta; sólo en la página de campaña
 # [procsold] soldado procedural + ANIMSOLD + conexión a los soldados del juego (procsold.js; antes procsold_17.js).
 #   Activo en el nivel 17 de campaña y en Battlefield (ver ALCANCE en procsold.js); en los otros modos no se carga.
+#   Tanda 4: rig de 38 huesos (columna, cuello, clavículas, giro de antebrazo, índice y pulgar en dos falanges, mochila),
+#   variantes de bayoneta, apuntado y recarga, y agarre por sección real de cada arma.
 PROCSOLD = ["recursos/personajes/soldado_proc.js", "recursos/personajes/anim_soldado.js", "recursos/personajes/procsold.js"]
 PROCSOLD_MODOS = ("campana", "battlefield")
 VISOR = ["recursos/visor/visor_personajes.js"]   # visor de personajes y animaciones (sólo campaña, después de PROCSOLD)
