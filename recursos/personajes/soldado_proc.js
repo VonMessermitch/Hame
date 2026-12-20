@@ -586,6 +586,9 @@
       var pm = Rc && Rc.manta != null ? Rc.manta : .1; if (h(16) < pm && r.pack !== false) r.kit.manta = 1;
     }
     if (Rc && Rc.funda) V.funda = Rc.funda === 'auto' ? (h(17) < .55 ? 'funda' : 'tela') : Rc.funda;
+    /* tocado viejo de mkSoldier (v32/v38) para la variedad: sólo si nadie fijó el gorro */
+    var rk = o0.receta ? (SP.RECETAS[o0.receta] ? o0.receta : ALIAS_R[o0.receta]) : 'tropa', LV = SP.VIEJOS_FAC[o0.fac] && SP.VIEJOS_FAC[o0.fac][rk];
+    if (o0.hatV === undefined && !o0.hat && LV && h(18) < (SP.PVIEJO[rk] || 0)) { var kv = lst(LV, 19); if (SP.viejoOk(kv)) V.hatV = kv; }
     for (q in V) if (r[q] === undefined) r[q] = V[q];
     for (q in o0) if (o0[q] !== undefined && q !== 'kit') r[q] = o0[q];
     if (o0.kit) Object.assign(r.kit, o0.kit);
@@ -593,6 +596,7 @@
     if (o0.face != null) r.face = o0.face;
     if (r.calavera) r.face = 0;
     if (r.officer && !o0.hat && !(Rc && Rc.hat)) r.hat = 'cap';
+    if (r.hatV) { r.hat = 'none'; r.gw = false; if (r.vendaje === 'cabeza') r.vendaje = 'brazo'; delete r.funda; }
     if (r.officer) { r.arremangado = false; r.vendaje = r.vendaje === 'cabeza' ? 0 : r.vendaje; }
     if (r.funda && FUNDA[r.funda]) r.hatC = FUNDA[r.funda][0];
     if (!Object.keys(r.kit).length) delete r.kit;
@@ -614,7 +618,8 @@
     var u0 = sold.userData; pies(u0);
     var sk = F.enlazar(sold, R, SP.material(), {}, 'proc');
     if (sk) { sk.name = 'soldado_proc'; SP.n++; ampliar(sk, u0); }
-    var u = sold.userData; (u.hd.children || []).slice().forEach(function (c) { if (c.userData && c.userData.cascoGW) u.hd.remove(c); });
+    var u = sold.userData; (u.hd.children || []).slice().forEach(function (c) { if (c.userData && (c.userData.cascoGW || c.userData.spViejo)) u.hd.remove(c); });
+    if (sk && o.hatV) SP.viejo(u.hd, o.hatV, o.coat);
     if (sk && gw) {
       var fc = GWF[o.fac], P0 = g.CASCOS_GW.PALETAS && g.CASCOS_GW.PALETAS[fc];
       if (o.funda && FUNDA[o.funda] && P0) fc = Object.assign({}, P0, { base: FUNDA[o.funda][0], borde: FUNDA[o.funda][1], insignia: false });
@@ -721,6 +726,50 @@
     var bb = c.geometry.boundingBox, sc = .162 * f.w / Math.max(1e-3, bb.max.x - bb.min.x);
     c.scale.setScalar(sc); c.position.set(-(bb.min.x + bb.max.x) / 2 * sc, f.y - NECK - bb.min.y * sc, -(bb.min.z + bb.max.z) / 2 * sc + f.dz);
     c.userData.spFit = tp; return c;
+  };
+  /* ---------------- tocados viejos de mkSoldier (v32 / v38) ----------------
+     Las piezas procedurales de cabeza de los soldados viejos (hg*32 de v32_lib, hg*38 de v38_lib) se hornean con su
+     propio código (pqL32) y se cuelgan del hueso de la cabeza, llevadas a la cabeza del soldado procedural: la cabeza
+     vieja mide el doble (centro (0,,175,,012), radio ,2) que la nueva (centro (0,,135,,006), radio ,088; medido en el
+     espacio de hd). Geometría del repo, sin modelos nuevos. SP.VIEJOS: tipo -> función; SP.VIEJOS_FAC: por facción y
+     familia, la lista entre la que elige la semilla (anti-clones) con probabilidad SP.PVIEJO. */
+  var VJ_D = 2, VJ_C = [0, .175, .012], VJ_N = [0, .135, .006], VJ_S = [.45, .5, .45];
+  /* ajuste fino por tipo [dy, escala] (medido en la hoja t8: gorras y papaja quedaban altas o grandes) */
+  var VJ_AJ = { pilotka: [-.022, 1], plato_v: [-.03, 1], plato_e: [-.03, 1], cuadrada: [-.035, 1], gorra_e: [-.022, 1], papaja: [-.045, .86], tanquista: [-.01, 1] };
+  SP.VIEJOS = {
+    casco_v: function (q) { hgHelmV32(q, VJ_D); },
+    casco_e: function (q) { hgHelmE32(q, VJ_D); },
+    casco_e_asalto: function (q) { hgHelmE32(q, VJ_D, undefined, true); },
+    pilotka: function (q, c) { hgSide32(q, c, 1, VJ_D); },
+    plato_v: function (q, c) { hgPeak32(q, c, VOLSK32.blue, 'v', VJ_D); },
+    plato_e: function (q) { hgPeak32(q, 0x3a3e46, VEYRN32.band, 'e', VJ_D); },
+    papaja: function (q) { hgPapakha32(q, VJ_D); },
+    tanquista: function (q) { hgCrew32(q, VJ_D); },
+    gorra_e: function (q, c) { hgSoft32(q, c, VJ_D); },
+    m22: function (q) { hgM22(q, VJ_D); },
+    cuadrada: function (q, c) { hgSquare38(q, c, VJ_D); }
+  };
+  SP.VIEJOS_FAC = {
+    volskaya: { tropa: ['casco_v', 'pilotka', 'm22'], asalto: ['casco_v', 'm22'], casco: ['casco_v', 'm22'], tommy: ['pilotka', 'casco_v'], ametrallador: ['casco_v'], oficial: ['plato_v', 'papaja'] },
+    veyrn: { tropa: ['casco_e', 'gorra_e'], asalto: ['casco_e_asalto', 'casco_e'], casco: ['casco_e'], tommy: ['gorra_e', 'casco_e'], ametrallador: ['casco_e'], oficial: ['plato_e'] }
+  };
+  SP.PVIEJO = { tropa: .35, asalto: .35, casco: .3, tommy: .4, ametrallador: .3, oficial: .5 };
+  SP.viejoOk = function (k) {
+    try {
+      if (typeof pqL32 !== 'function') return false;
+      var f = { casco_v: typeof hgHelmV32, casco_e: typeof hgHelmE32, casco_e_asalto: typeof hgHelmE32, pilotka: typeof hgSide32, plato_v: typeof hgPeak32, plato_e: typeof hgPeak32, papaja: typeof hgPapakha32, tanquista: typeof hgCrew32, gorra_e: typeof hgSoft32, m22: typeof hgM22, cuadrada: typeof hgSquare38 }[k];
+      return f === 'function' && (k !== 'plato_v' || typeof VOLSK32 !== 'undefined') && (k !== 'plato_e' || typeof VEYRN32 !== 'undefined');
+    } catch (e) { return false; }
+  };
+  SP.viejo = function (hd, k, col) {
+    if (!hd || !SP.VIEJOS[k] || !SP.viejoOk(k)) return null;
+    var geo = pqL32('spV|' + k + '|' + (col >>> 0), function (q) { SP.VIEJOS[k](q, col); }); if (!geo) return null;
+    var m = new T.Mesh(geo, typeof VCM !== 'undefined' ? VCM : new T.MeshLambertMaterial({ vertexColors: true }));
+    m.name = 'tocado_viejo'; m.userData.animPeine = 1; m.userData.spViejo = k; m.castShadow = true;
+    var aj = VJ_AJ[k] || [0, 1], e = aj[1];
+    m.scale.set(VJ_S[0] * e, VJ_S[1] * e, VJ_S[2] * e);
+    m.position.set(VJ_N[0] - VJ_C[0] * VJ_S[0] * e, VJ_N[1] - VJ_C[1] * VJ_S[1] * e + aj[0], VJ_N[2] - VJ_C[2] * VJ_S[2] * e);
+    hd.add(m); return m;
   };
   SP.crear = function (o) { if (typeof g.mkSoldier !== 'function') return null; var s = g.mkSoldier({ hat: 'none' }); SP.vestir(s, o); return s; };
   SP.stats = function (o) { var r = SP.resolver(o || {}); if (r.coat == null) r.coat = 0x5c6648; var G = construir(r); return { tris: G.index.count / 3, verts: G.attributes.position.count }; };

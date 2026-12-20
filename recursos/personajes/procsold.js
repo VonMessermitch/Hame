@@ -38,7 +38,7 @@
   var CON_MODELO = { volskaya: 1, veyrn: 1, eisenmark: 1, zhenghua: 1 };
   var off = false; try { off = /[?&]procsold=0/.test(location.search) || !!g.PROCSOLD_OFF; } catch (e) { }
   var modo = 'campana'; try { var mm = /([a-z0-9]+)\.html/i.exec(location.pathname); if (mm) modo = mm[1].toLowerCase(); } catch (e) { }
-  var Z = g.PROCSOLD = g.PROCSOLD_17 = { on: !off, modo: modo, ALCANCE: ALCANCE, NEGRA: NEGRA, FAC_NIVEL: FAC_NIVEL, FAC_BANDO: FAC_BANDO, n: 0, err: null, cola: [], lista: [], ms: 0, msMax: 0, cuadros: 0, llamadas: 0, est: {}, reloj: 0, rech: {}, vestidos: [], aliados: 0, enemigos: 0, retomados: 0, escalaFix: 0, bfLod1: 260, recetas: {}, cob: {}, pistolas: 0, sable: true, sables: 0 };
+  var Z = g.PROCSOLD = g.PROCSOLD_17 = { on: !off, modo: modo, ALCANCE: ALCANCE, NEGRA: NEGRA, FAC_NIVEL: FAC_NIVEL, FAC_BANDO: FAC_BANDO, n: 0, err: null, cola: [], lista: [], ms: 0, msMax: 0, cuadros: 0, llamadas: 0, est: {}, reloj: 0, rech: {}, vestidos: [], aliados: 0, enemigos: 0, retomados: 0, escalaFix: 0, bfLod1: 260, recetas: {}, cob: {}, pistolas: 0, sable: true, sables: 0, lodLejos: 200, rebote: .3, suaviza: true };
   if (off || typeof g.THREE === 'undefined') return;
   var lv = function () { try { return typeof level !== 'undefined' ? level : 0; } catch (e) { return 0; } };
   var activo = function () {
@@ -108,6 +108,8 @@
   var AP_PIE = ['apuntar', 'apuntar', 'apuntar_codo_alto', 'apuntar_codo_bajo', 'apuntar_adelante', 'apuntar_atras'];
   var EST_F = ['estocada', 'estocada', 'estocada_corta', 'estocada_cara', 'estocada_vientre', 'estocada_arriba', 'estocada_larga', 'finta', 'combo'];
   var CUL = ['culatazo', 'culatazo_h', 'culatazo_v'];
+  var CONT = {}; ['idle', 'alerta', 'paseo', 'caminar', 'trotar', 'caminar_cadera', 'agachado', 'avance_agachado', 'guardia', 'avance_guardia', 'carga', 'apuntar', 'apuntar_agachado', 'apuntar_una', 'apuntar_dos',
+    'apuntar_adelante', 'apuntar_atras', 'apuntar_codo_alto', 'apuntar_codo_bajo', 'cubierto_bajo', 'cubierto_alto', 'asomar_arriba', 'asomar_lado', 'mg_apoyo', 'sable_guardia', 'sable_carga', 'sable_avance', 'sable_alzado', 'sable_senalar'].forEach(function (k) { CONT[k] = 1; });
   var MELEE = { calar: 1 }; ['estocada', 'estocada_corta', 'estocada_cara', 'estocada_vientre', 'estocada_arriba', 'estocada_larga', 'finta', 'combo', 'culatazo', 'culatazo_h', 'culatazo_v', 'sacar'].forEach(function (k) { MELEE[k] = 1; });
   var esRec = function (c) { return !!c && c.indexOf('recarga') >= 0; };
   function estres(e) { return min(1, supIA(e) + (e.stun > 0 ? .5 : 0) + (e.a33 && e.a33.s === 'PANIC' ? .6 : 0) + (e.cqb && e.cqb.fleeing ? .5 : 0)); }
@@ -492,7 +494,9 @@
     var u = e.g.userData, st = u.animsold, ps = e.ps, A = g.ANIMSOLD;
     var c = typeof cam !== 'undefined' && cam ? cam.position : null, p = e.g.position;
     /* PC: dedos y bloqueo de pies siempre (lod 0); de 90 m en adelante se actualiza cada 2 cuadros, de 180 cada 3 */
-    var d = c ? hypot(p.x - c.x, p.z - c.z) : 0, cada = d < 90 ? 1 : d < 180 ? 2 : 3;
+    /* PC: cada cuadro hasta Z.lodLejos (antes 90 m; de 90 a 180 m cada 2 cuadros y más lejos cada 3, y entre medio la raíz
+       seguía moviéndose con los huesos quietos: los pies se corrían y volvían, el soldado «vibraba») */
+    var d = c ? hypot(p.x - c.x, p.z - c.z) : 0, cada = d < Z.lodLejos ? 1 : 2;
     ps.acc += dt; ps.fc++;
     if (ps.fc < 4 || ps.fc % 45 === 0) limpiar(e);
     var vx = e.vx || 0, vz = e.vz || 0; if (forma === 'A' && e.cqb && !vx && !vz) { vx = e.cqb.vx || 0; vz = e.cqb.vz || 0; }
@@ -508,6 +512,13 @@
       var crA = forma === 'A' ? /crouch|kneel/.test(e.act || '') : cr, aimP = forma === 'A' ? /aim|fire/.test(e.act || '') : e.aim > 0 || e.st === 'peek' || !!(e.a33 && e.a33.ph === 'peek');
       est = (st.sab && elegirS(e, ps, st, mov, v, crA, forma)) || (ps.sDraw ? null : comunes(e, ps, st, mov, crA)) || elegirP(e, ps, st, mov, v, crA, forma, aimP, u.spReceta === 'oficial');
     } else est = forma === 'A' ? elegirA(e, ps, st, mov, v) : elegir(e, ps, st, mov, v, cr);
+    /* anti-rebote: dos estados continuos (marcha, apuntar, cobertura) que se alternan en menos de Z.rebote s reinician la
+       mezcla una y otra vez (temblor); el nuevo tiene que sostenerse ese tiempo. Clips y eventos (ps.nuevo) pasan siempre */
+    if (est !== ps.e && !ps.nuevo && Z.rebote > 0 && CONT[est] && CONT[ps.e]) {
+      if (ps.cand !== est) { ps.cand = est; ps.candT = R; }
+      if (R - ps.candT < Z.rebote && R - (ps.eT || 0) < 1.5) { est = ps.e; Z.rebotes = (Z.rebotes || 0) + 1; }
+    }
+    if (est !== ps.e) { ps.eT = R; Z.cambios = (Z.cambios || 0) + 1; }
     var cambio = est !== ps.e || ps.nuevo;
     if (!cambio && cada > 1 && (ps.fc % cada) !== 0) return;
     var o = { vel: mov ? v : null, lod: 0, sup: supIA(e), reinicio: ps.nuevo && est === ps.e ? 1 : 0, ritmo: 1, pitch: 0, amp: 1, tiro: R - ps.tiro };
@@ -519,6 +530,8 @@
         var tg = null; if (forma === 'E') tg = typeof TGP !== 'undefined' ? TGP : null; else { var b = e.cqb, t = b && b.tgt; tg = t === 'P' ? P.g.position : t && t.g ? t.g.position : e.tgt && e.tgt.g ? e.tgt.g.position : null; }
         if (forma === 'E' && e.cqb && e.cqb.tgt && e.cqb.tgt !== 'P' && e.cqb.tgt.g) tg = e.cqb.tgt.g.position;
         if (tg) { var dh = hypot(tg.x - p.x, tg.z - p.z); if (dh > 1) o.pitch = max(-.5, min(.5, Math.atan2((tg.y || 0) + 1.2 - (p.y + 1.45), dh))); }
+        /* el pitch al blanco se suaviza (el blanco sube y baja con su marcha: el fusil cabeceaba con él) */
+        if (Z.suaviza) { var kp = min(1, (ps.acc || .016) * 7); ps.pit = ps.pit == null ? o.pitch : ps.pit + (o.pitch - ps.pit) * kp; o.pitch = ps.pit; }
       } catch (er) { }
     }
     ps.nuevo = 0; ps.e = est; Z.est[est] = (Z.est[est] || 0) + 1;
@@ -613,6 +626,6 @@
   Z.activo = activo;
   Z.informe = function () {
     var vivos = 0, al = 0; Z.lista.forEach(function (e) { if (e.g && e.g.userData.psOn) { vivos++; if (e.g.userData.psForma === 'A') al++; } });
-    return { modo: modo, nivel: lv(), activo: activo(), soldados: Z.n, enemigos: Z.enemigos, aliados: Z.aliados, vivos: vivos, vivosAliados: al, retomados: Z.retomados, cuadros: Z.cuadros, msCuadro: +(Z.ms / Math.max(1, Z.cuadros)).toFixed(3), msMax: +Z.msMax.toFixed(2), llamadas: Z.llamadas, estados: Z.est, rechazos: Z.rech, escalaFix: Z.escalaFix, recetas: Z.recetas, cobertura: Z.cob, pistolas: Z.pistolas, sables: Z.sables || 0, sableUso: Z.sableUso || 0, sableGolpes: Z.sableGolpes || 0, rayos: Z.rayos || 0, err: Z.err };
+    return { modo: modo, nivel: lv(), activo: activo(), soldados: Z.n, enemigos: Z.enemigos, aliados: Z.aliados, vivos: vivos, vivosAliados: al, retomados: Z.retomados, cuadros: Z.cuadros, msCuadro: +(Z.ms / Math.max(1, Z.cuadros)).toFixed(3), msMax: +Z.msMax.toFixed(2), llamadas: Z.llamadas, estados: Z.est, rechazos: Z.rech, escalaFix: Z.escalaFix, recetas: Z.recetas, cobertura: Z.cob, pistolas: Z.pistolas, cambios: Z.cambios || 0, rebotes: Z.rebotes || 0, escalas: Z.escalas || 0, sables: Z.sables || 0, sableUso: Z.sableUso || 0, sableGolpes: Z.sableGolpes || 0, rayos: Z.rayos || 0, err: Z.err };
   };
 })(typeof window !== 'undefined' ? window : globalThis);

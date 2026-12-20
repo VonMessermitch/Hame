@@ -401,3 +401,70 @@ Variantes vistas en el juego: codo alto y bajo, adelante, atrás, rodilla y cobe
   - `asomar_lado` todavía no usa `o.borde`.
   - Con los rayos (sin caja) no hay espesor: se asume 0,45 m.
   - La carabina usa el mismo V98 en la hoja.
+
+### Tanda 8 · sable y vaina, vibración, tocados viejos de mkSoldier y dotación del Flak 88 móvil (2026-12-20)
+- **Sable y vaina** (`recursos/personajes/anim_soldado.js`).
+  - Hallazgo: en t7 la muñeca no llegaba a la empuñadura al final del desenvaine (0,19 m), la hoja no salía por el eje de la vaina y la vaina quedaba rígida.
+  - Arreglo: dos canales nuevos en la pose, `sw` (peso del sable sobre el eje vivo de la vaina) y `sx` (largo extraído). Mientras `sw` vale 1 el sable se coloca en `vainaO − vainaDir·sx` con la orientación de la vaina, y la mano lo sigue. `sableColocar` corrige la muñeca sólo con `sw < ,5`.
+  - La vaina es un péndulo amortiguado (ω0 4,7, ζ ,35) colgado del gancho (`FROG`), excitado por la aceleración del gancho en el mundo. Al desenvainar se tira hacia el hombro derecho (`st.sbPull`). Se conservan la distancia al muslo y el tope en el suelo.
+  - `A.soltar` devuelve la vaina a su colgado de reposo (`st.vainaR`, calculado en `A.sable`) y reinicia el péndulo. Así queda en la cadera cuando PROCSOLD suelta al oficial.
+  - Números:
+
+    | Medida | Antes | Ahora |
+    |---|---|---|
+    | Error de la muñeca al final del desenvaine | 0,19 | 0,05 |
+    | Error con la punta en la boca al envainar | — | 0,082 |
+    | Distancia al muslo | — | ≥ 0,18 |
+    | Ángulo de la vaina en reposo | — | −34° |
+    | Ángulo al arrancar a trotar | — | −48° (asienta en ~0,8 s) |
+    | Ángulo al frenar | — | −14° (vuelve en ~1 s) |
+    | Ángulo con el tirón del desenvaine | — | −24° |
+
+  - Disparo natural del sable, en bf con 24 contra 24 a 14 m y sin forzar nada: 4 oficiales desenvainaron solos y dieron 6 golpes (tajo 20, estocada 53, parada 35 cuadros); `err` null.
+- **Vibración** (`recursos/personajes/procsold.js`).
+  - Causa: la IA alternaba estados continuos en menos de 0,3 s y cada salto reiniciaba la mezcla. Además, el LOD de animación saltaba cada 2–3 cuadros a 90–180 m y el cabeceo seguía al blanco sin suavizar.
+  - Arreglos:
+    - Antirrebote `Z.rebote` de 0,3 s sólo entre estados continuos (tabla `CONT`); los clips y las muertes pasan sin demora.
+    - `Z.lodLejos` a 200 m: cada cuadro por debajo, cada 2 por encima.
+    - Cabeceo suavizado.
+    - Contadores `cambios`, `rebotes` y `escalas` en `informe()`.
+  - Números en bf (choque de 24 soldados, 8,6 s):
+
+    | Medida | Antes | Ahora |
+    |---|---|---|
+    | Cambios de estado por soldado y segundo | 2,74 | 0,50 (−82 %) |
+    | Rebotes evitados | — | 345 |
+    | Ping-pong de `escArma` (escalas por cuadro) | 0 | 0 |
+    | msCuadro | 3,1–3,5 | 3,1–3,5 |
+
+  - Descartados: pies anclados, `escArma` y la piel FPSC.
+- **Tocados viejos de mkSoldier** (`recursos/personajes/soldado_proc.js`).
+  - `SP.VIEJOS` reutiliza las geometrías del repo (`hgHelmV32`, `hgHelmE32`, `hgSide32`, `hgPeak32`, `hgPapakha32`, `hgCrew32`, `hgSoft32`, `hgM22`, `hgSquare38`) horneadas con `pqL32`. Se reubican de la cabeza vieja (centro y ,175, r ,2) a la procedural (y ,135, r ,088), con ajuste fino por tipo (`VJ_AJ`).
+  - `SP.VIEJOS_FAC` los asigna por facción y receta. La probabilidad `SP.PVIEJO` va de ,3 a ,5 y la elección usa la semilla, así que entra en el anti-clones.
+  - Con tocado viejo se apagan la gorra GLB y la funda, y la venda pasa al brazo. Todo tiene guardas `typeof`: si falta la función, vuelve al tocado GLB.
+- **Dotación del Flak 88 móvil** (`recursos/vehiculos/flak88_movil.js`, sección de dotación; la plancha es del agente de vehículos).
+  - Puestos:
+    - Comandante con prismáticos y señal durante `m.tele`.
+    - Dos apuntadores con manivelas que giran con la torre.
+    - Cargador que recibe, gira a la culata y empuja a la recámara.
+    - Dos municioneros: se agachan al cajón, llevan el proyectil real en la mano y lo pasan.
+  - En cada disparo, vaina expulsada que rebota en la plancha (hasta 4) y la dotación se tapa los oídos.
+  - Los que caminan quedan limitados al polígono de la plancha (`DIM`).
+  - Cada tripulante tiene su caja en HIT9 (r ,34, 1,9 de alto), antes que la del vehículo, con 100 de vida y caída al morir.
+  - Relevo: un municionero pasa a cargador. Con menos dotación sube la recarga (×1,8 / ×2,5) y baja el giro (×,7 / ×,35). Sin nadie que cargue, `v.fire = false`.
+  - Prueba en bf:
+    - 6 tripulantes con 6 cajas.
+    - Dos balas reales mataron al cargador y lo relevó municion2.
+    - Muertos todos, `fire` quedó en false.
+    - Con la torre a +80° los tripulantes siguen sobre la plancha.
+    - Sin errores.
+- **Verificación.**
+  - `node --check` de los 4 archivos, build y regresión 17, bf, 1 y 2 en OK.
+  - Hojas en `entregas/soldado_proc/`: `anim_t8_sable.png`, `anim_t8_cascos.png`, `anim_t8_flak.png` (capturas en el juego, bf) y `t8_vibracion.txt`.
+- **Puntos flojos.**
+  - El temblor milimétrico por cuadro no se pudo medir: el navegador sin pantalla corre a 2–6 fps.
+  - El giro de la raíz lo da la IA y no se tocó.
+  - La caída de la dotación es una animación, no un ragdoll.
+  - A la dotación sólo la dañan las balas que pasan por HIT9 (las del jugador); las explosiones no.
+  - El péndulo de la vaina es aproximado: un solo eje y sin choque con la pierna en movimiento.
+  - Los tocados viejos no tienen LOD propio.
