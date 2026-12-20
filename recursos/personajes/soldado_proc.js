@@ -20,9 +20,16 @@
   'use strict';
   var T = g.THREE; if (!T || g.SOLDPROC) return;
   var SP = g.SOLDPROC = { n: 0, cache: {}, ESC: 1.2 };
-  var BI = { b: 0, ch: 1, hd: 2, aR: 3, eR: 4, mR: 5, aL: 6, eL: 7, mL: 8, l1: 9, k1: 10, l2: 11, k2: 12, an1: 13, to1: 14, an2: 15, to2: 16, dR1: 17, dR2: 18, pR: 19, dL1: 20, dL2: 21, pL: 22, bayV: 23 };
+  var BI = { b: 0, ch: 1, hd: 2, aR: 3, eR: 4, mR: 5, aL: 6, eL: 7, mL: 8, l1: 9, k1: 10, l2: 11, k2: 12, an1: 13, to1: 14, an2: 15, to2: 16, dR1: 17, dR2: 18, pR: 19, dL1: 20, dL2: 21, pL: 22, bayV: 23,
+    sp1: 24, sp2: 25, cu: 26, clR: 27, clL: 28, rR: 29, rL: 30, iR1: 31, iR2: 32, iL1: 33, iL2: 34, pR2: 35, pL2: 36, moch: 37 };
   /* huesos de apoyo en orden de índice: [nombre, padre] */
-  var EXTRA = [['an1', 'k1'], ['to1', 'an1'], ['an2', 'k2'], ['to2', 'an2'], ['dR1', 'mR'], ['dR2', 'dR1'], ['pR', 'mR'], ['dL1', 'mL'], ['dL2', 'dL1'], ['pL', 'mL'], ['bayV', 'b']];
+  var EXTRA = [['an1', 'k1'], ['to1', 'an1'], ['an2', 'k2'], ['to2', 'an2'], ['dR1', 'mR'], ['dR2', 'dR1'], ['pR', 'mR'], ['dL1', 'mL'], ['dL2', 'dL1'], ['pL', 'mL'], ['bayV', 'b'],
+    ['sp1', 'b'], ['sp2', 'sp1'], ['cu', 'ch'], ['clR', 'ch'], ['clL', 'ch'], ['rR', 'eR'], ['rL', 'eL'], ['iR1', 'mR'], ['iR2', 'iR1'], ['iL1', 'mL'], ['iL2', 'iL1'], ['pR2', 'pR'], ['pL2', 'pL'], ['moch', 'ch']];
+  /* huesos de deformación (rig 38): no cambian la jerarquía de mkSoldier (motor, MRAE, ragdoll siguen igual); SP.aux los
+     gira cada cuadro con una fracción del giro real: columna lumbar y dorsal (1/3 y 2/3 del pecho respecto de la cadera),
+     cuello (1/2 de la cabeza), clavículas (1/5 del brazo), giro del antebrazo (1/2 del giro de la muñeca sobre su eje)
+     y la mochila con un resorte (inercia). Dedos: índice suelto (iR1/iR2), medio-anular-meñique (dR1/dR2), pulgar en dos
+     falanges (pR/pR2). */
   /* huesos de apoyo del pie (misma convención que LOCO2: an* ← k*, to* ← an*): tobillo y punta, en coordenadas del soldado */
   var ANK = { y: .07, z: 0 }, TOE = { y: .03, z: .125 };
 
@@ -38,6 +45,7 @@
   function Malla() { this.p = []; this.c = []; this.si = []; this.sw = []; this.ix = []; }
   var _c = new T.Color();
   Malla.prototype.v = function (x, y, z, col, w) {
+    if (this.wfn) w = this.wfn(x, y, z, w);
     this.p.push(x, y, z); _c.setHex(col);
     if (this.mott) { var hsh = Math.sin(x * 127.1 + y * 311.7 + z * 74.7 + this.seed) * 43758.5453; var f = 1 + ((hsh - Math.floor(hsh)) - .5) * this.mott; _c.multiplyScalar(f); }   // moteado de tela gastada
     this.c.push(_c.r, _c.g, _c.b);
@@ -130,10 +138,51 @@
      y corte, no se usa su malla): guerrera larga hasta medio muslo, cinturón alto, pantalón de montar que se
      abre en el muslo y entra en botas altas, correaje en Y con dos cartucheras, bandolera cruzada con bolso
      a la cadera izquierda y macuto de lona a la espalda. Escala: 1 m de la referencia = .885 del soldado. */
+  /* ---------------- repesado para el rig de 38 huesos ----------------
+     se aplica a cada vértice al construir: toma los pesos de 2 huesos con que se modeló y los reparte en los huesos de
+     deformación según la posición (coordenadas del soldado en la pose de enlace) */
+  var DA = [Math.sin(ANG), -Math.cos(ANG)];
+  function cl01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function sst01(x) { x = cl01(x); return x * x * (3 - 2 * x); }
+  /* columna: [y, b, sp1, sp2, ch] */
+  var COL = [[.86, 1, 0, 0, 0], [.92, .62, .38, 0, 0], [.98, .2, .8, 0, 0], [1.04, 0, .55, .45, 0], [1.1, 0, .12, .78, .1], [1.16, 0, 0, .55, .45], [1.22, 0, 0, .16, .84], [1.26, 0, 0, 0, 1]];
+  function wCol(y) {
+    if (y <= COL[0][0]) return [[BI.b, 1]]; var n = COL.length; if (y >= COL[n - 1][0]) return [[BI.ch, 1]];
+    for (var i = 0; i < n - 1; i++) if (y <= COL[i + 1][0]) {
+      var a = COL[i], b = COL[i + 1], k = (y - a[0]) / (b[0] - a[0]), out = [], ids = [BI.b, BI.sp1, BI.sp2, BI.ch];
+      for (var j = 0; j < 4; j++) { var v = a[j + 1] + (b[j + 1] - a[j + 1]) * k; if (v > .001) out.push([ids[j], v]); }
+      return out;
+    }
+    return [[BI.ch, 1]];
+  }
+  function repesar(x, y, z, w) {
+    var has = {}, n = 0, i; for (i = 0; i < w.length; i++) { has[w[i][0]] = (has[w[i][0]] || 0) + w[i][1]; n++; }
+    var only = function (L) { for (var q in has) if (L.indexOf(+q) < 0) return false; return true; };
+    /* 1. tronco (guerrera, correaje, cinto, cartucheras): de la cadera al pecho por las dos vértebras */
+    if (only([BI.b, BI.ch]) && y > .86 && y < 1.26) { w = wCol(y); has = {}; for (i = 0; i < w.length; i++) has[w[i][0]] = w[i][1]; }
+    /* 2. cuello: pecho -> cuello -> cabeza */
+    if (has[BI.ch] && only([BI.ch, BI.hd]) && Math.abs(x) < .085 && y > 1.32 && y < 1.43 && (has[BI.hd] || y > 1.33)) {
+      var s = cl01((y - 1.33) / .08); w = []; has = {};
+      var wc = Math.max(0, 1 - 2 * s), wu = 1 - Math.abs(2 * s - 1), wh = Math.max(0, 2 * s - 1);
+      if (wc > .001) { w.push([BI.ch, wc]); has[BI.ch] = wc; } if (wu > .001) { w.push([BI.cu, wu]); has[BI.cu] = wu; } if (wh > .001) { w.push([BI.hd, wh]); has[BI.hd] = wh; }
+    }
+    /* 3. clavícula: lo que va al pecho por encima de 1,2 y hacia el hombro sigue en parte a la clavícula */
+    if (has[BI.ch] && y > 1.2 && Math.abs(x) > .05) {
+      var f = .7 * sst01((Math.abs(x) - .05) / .07) * sst01((y - 1.2) / .08), cl = x < 0 ? BI.clR : BI.clL;
+      if (f > .001) { var tot = 0; w = w.map(function (q) { if (q[0] === BI.ch) { tot = q[1] * f; return [q[0], q[1] - tot]; } return q; }); w.push([cl, tot]); }
+    }
+    /* 4. antebrazo: el giro de la muñeca se reparte a lo largo del antebrazo (sin «caramelo») */
+    var sd = x < 0 ? -1 : 1, e = sd < 0 ? BI.eR : BI.eL, m = sd < 0 ? BI.mR : BI.mL, r = sd < 0 ? BI.rR : BI.rL;
+    if (has[e] && only([e, m])) {
+      var t = (x - SHX * sd) * DA[0] * sd + (y - SHY) * DA[1], rr = sst01((t - .3) / .17);
+      if (rr > .001) { var we = has[e], wm = has[m] || 0; w = [[e, we * (1 - rr)], [r, we * rr]]; if (wm) w.push([m, wm]); }
+    }
+    return w;
+  }
   function construir(o) {
     var M = new Malla(), coat = o.coat, pants = o.pants || sombra(coat, .92), skin = o.skin || 0xc8a080, hair = o.hair == null ? 0x3a2a1c : o.hair;
     var lea = o.leather || 0x3e2a1a, boots = o.boots || 0x1a1612, trim = o.trim || 0xb02a22, put = o.puttee, lona = o.lona || sombra(coat, 1.18);
-    M.mott = .09; M.seed = (o.seed || 1) * 7.13;
+    M.mott = .09; M.seed = (o.seed || 1) * 7.13; M.wfn = o.rig13 ? null : repesar;
     var dk = function (h, y0, y1, y) { return sombra(h, .7 + .3 * Math.min(1, Math.max(0, (y - y0) / (y1 - y0)))); };
     var sucio = function (h, y) { return sombra(h, y < .5 ? .78 + y * .44 : 1); };          // barro abajo
     /* guerrera: del faldón (medio muslo) al cuello; pecho más lleno, espalda plana, cintura apenas marcada */
@@ -172,13 +221,16 @@
       var d1 = 'd' + k + '1', d2 = 'd' + k + '2', pk = 'p' + k, hc = o.glove || skin, ux = -s;      // ux: lado de la palma en x
       var PL = function (t, dx, dz) { return [SHX * s + d[0] * t + ux * (dx || 0), SHY + d[1] * t, (dz || 0) + .006]; };
       M.loft([[.472, .024, .03, W(e, m, .4)], [.5, .022, .037, W(e, m, .75)], [.53, .02, .041, W(m, m, 0)], [.556, .019, .042, W(m, m, 0)], [.57, .017, .04, W(m, d1, .6)]].map(function (r) { return { p: PL(r[0]), a: d, rx: r[1], rz: r[2], col: hc, w: r[3] }; }), 8, false, true);
-      [-1, 1].forEach(function (zz) {
-        var F = [[.556, .016, .019, W(m, d1, .3)], [.575, .016, .019, W(d1, d1, 0)], [.6, .015, .018, W(d1, d2, .5)], [.612, .014, .017, W(d2, d2, 0)], [.634, .012, .015, W(d2, d2, 0)], [.642, .007, .01, W(d2, d2, 0)]];
-        M.loft(F.map(function (r) { return { p: PL(r[0], .002, zz * .0195 - (zz < 0 ? .002 : 0)), a: d, rx: r[1], rz: r[2] * (zz < 0 ? .92 : 1), col: hc, w: r[3] }; }), 6, false, true);
+      /* cuatro dedos: el índice va a sus huesos (gatillo, fuera del guardamonte); medio, anular y meñique cierran juntos */
+      var i1 = 'i' + k + '1', i2 = 'i' + k + '2';
+      [[.027, 0, .0098, i1, i2], [.009, .006, .0102, d1, d2], [-.009, 0, .0098, d1, d2], [-.026, -.013, .0088, d1, d2]].forEach(function (fd) {
+        var z0 = fd[0], dl = fd[1], rz = fd[2], b1 = fd[3], b2 = fd[4];
+        var F = [[.556, .016, W(m, b1, .3)], [.575, .016, W(b1, b1, 0)], [.6 + dl * .4, .015, W(b1, b2, .5)], [.612 + dl * .5, .014, W(b2, b2, 0)], [.634 + dl, .012, W(b2, b2, 0)], [.642 + dl, .007, W(b2, b2, 0)]];
+        M.loft(F.map(function (r, i) { return { p: PL(r[0], .002, z0), a: d, rx: r[1], rz: i === 5 ? rz * .6 : rz, col: hc, w: r[2] }; }), 6, false, true);
       });
       var ta = [ux * .3, -.62, .72], tl = Math.hypot(ta[0], ta[1], ta[2]); ta = ta.map(function (q) { return q / tl; });
       var t0 = PL(.5, .006, .034);
-      M.loft([[0, .014, W(m, pk, .5)], [.022, .013, W(pk, pk, 0)], [.042, .011, W(pk, pk, 0)], [.055, .006, W(pk, pk, 0)]].map(function (r) { return { p: [t0[0] + ta[0] * r[0], t0[1] + ta[1] * r[0], t0[2] + ta[2] * r[0]], a: ta, rx: r[1], rz: r[1], col: hc, w: r[2] }; }), 6, true, true);
+      var pk2 = pk + '2'; M.loft([[0, .014, W(m, pk, .5)], [.02, .013, W(pk, pk, 0)], [.032, .012, W(pk, pk2, .5)], [.045, .011, W(pk2, pk2, 0)], [.056, .006, W(pk2, pk2, 0)]].map(function (r) { return { p: [t0[0] + ta[0] * r[0], t0[1] + ta[1] * r[0], t0[2] + ta[2] * r[0]], a: ta, rx: r[1], rz: r[1], col: hc, w: r[2] }; }), 6, true, true);
     });
     /* piernas: pantalón de montar (se abre en el muslo), rodilla, bota alta o polainas; pie con puntera */
     [['1', -1], ['2', 1]].forEach(function (q) {
@@ -314,8 +366,8 @@
     /* macuto de lona a la espalda (no para oficiales) con dos correas que siguen el hombro */
     if (o.pack !== false && !o.officer) {
       var sac = [[1.01, .082, .042], [1.055, .112, .062], [1.13, .12, .067], [1.19, .107, .06], [1.235, .1, .05], [1.255, .05, .03], [1.268, .035, .024]];
-      M.loft(sac.map(function (r, i) { return { p: [0, r[0], -.152 - (i > 4 ? .008 : 0)], rx: r[1], rz: r[2], col: i > 4 ? sombra(lona, .8) : (i % 2 ? lona : sombra(lona, .94)), w: W('ch', 'ch', 0) }; }), 12, true, true);
-      M.cil([0, 1.252, -.157], [1, 0, 0], .018, .02, .1, 6, sombra(lona, .7), W('ch', 'ch', 0));
+      M.loft(sac.map(function (r, i) { return { p: [0, r[0], -.152 - (i > 4 ? .008 : 0)], rx: r[1], rz: r[2], col: i > 4 ? sombra(lona, .8) : (i % 2 ? lona : sombra(lona, .94)), w: W('moch', 'moch', 0) }; }), 12, true, true);
+      M.cil([0, 1.252, -.157], [1, 0, 0], .018, .02, .1, 6, sombra(lona, .7), W('moch', 'moch', 0));
       if (K.y !== 'lona' && K.y !== 'cuero') [-1, 1].forEach(function (s) { correa([[s * .08, 1.0, false], [s * .09, 1.2, false], [s * .092, 1.3, false], [s * .088, 1.3, true], [s * .07, 1.2, true]], .026, sombra(lona, .75)); });
     }
   }
@@ -402,6 +454,21 @@
       a.position.set(0, -(.57 - .515), .006); b.position.set(0, -(.605 - .57), 0);
       var dx = Math.sin(ANG) * s * -.015 + -s * .006, dy = -Math.cos(ANG) * -.015, l = loc(dx, dy); p.position.set(l[0], l[1], .04);
     });
+    /* rig 38: huesos de deformación (sin giro en el enlace; posición local respecto del padre en la pose de enlace) */
+    var mk2 = function (nm, par, x, y, z) { if (!par) return null; var b = u[nm]; if (!b) { b = new T.Group(); b.name = nm; u[nm] = b; } if (b.parent !== par) par.add(b); b.position.set(x, y, z); b.rotation.set(0, 0, 0); b.scale.set(1, 1, 1); b.userData.spMano = 1; b.userData.spAux = 1; return b; };
+    var cw = new T.Vector3(0, HIP, 0); for (var q = u.ch; q && q !== u.b && q.parent; q = q.parent) cw.add(q.position);   // pecho en la pose de enlace
+    var s1 = mk2('sp1', u.b, 0, .95 - HIP, 0); mk2('sp2', s1, 0, .15, 0);
+    mk2('cu', u.ch, 0, 1.335 - cw.y, .006 - cw.z);
+    mk2('clR', u.ch, -.035, 1.305 - cw.y, .01 - cw.z); mk2('clL', u.ch, .035, 1.305 - cw.y, .01 - cw.z);
+    mk2('moch', u.ch, 0, 1.24 - cw.y, -.13 - cw.z);
+    [['R', -1], ['L', 1]].forEach(function (q2) {
+      var k = q2[0], s = q2[1], e = u['e' + k], m = u['m' + k], p = u['p' + k];
+      mk2('r' + k, e, 0, -(.40 - LUP), 0);                                    // mitad del antebrazo (el brazo va por -y local)
+      var i1 = mk2('i' + k + '1', m, 0, -(.57 - .515), .033); mk2('i' + k + '2', i1, 0, -(.605 - .57), 0);
+      /* segunda falange del pulgar: a ,03 sobre su eje, desde la base del pulgar (espacio de la muñeca) */
+      if (p) { var ux = -s, ta = [ux * .3, -.62, .72], tl = Math.hypot(ta[0], ta[1], ta[2]), c = Math.cos(-s * ANG), sn = Math.sin(-s * ANG);
+        var dx = ta[0] / tl * .03, dy = ta[1] / tl * .03; mk2('p' + k + '2', p, dx * c - dy * sn, dx * sn + dy * c, ta[2] / tl * .03); }
+    });
     /* empuñadura de la bayoneta en la vaina: hueso propio hijo de la cadera (escala 0 = bayoneta fuera de la vaina) */
     if (u.b) { var bh = u.bayV; if (!bh) { bh = new T.Group(); bh.name = 'bayV'; u.bayV = bh; } if (bh.parent !== u.b) u.b.add(bh); bh.position.set(.13, .965 - HIP, -.035); bh.rotation.set(0, 0, 0); bh.scale.setScalar(1); bh.userData.spMano = 1; }
   }
@@ -419,8 +486,42 @@
       idx[nm] = bones.length; bones.push(b);
       inv.push(_mI.makeTranslation(-b.position.x, -b.position.y, -b.position.z).clone().multiply(inv[idx[pa]]));
     }
-    sk.bind(new T.Skeleton(bones, inv), sk.bindMatrix); u.spPies = 1; u.spDedos = 1; u.spBay = 1;
+    sk.bind(new T.Skeleton(bones, inv), sk.bindMatrix); u.spPies = 1; u.spDedos = 1; u.spBay = 1; u.spRig = bones.length;
+    /* giro relativo de enlace padre -> hijo (de las matrices de enlace) para los huesos de deformación */
+    var Bw = function (n) { var j = bones.indexOf(n); return j < 0 ? null : new T.Matrix4().copy(inv[j]).invert(); };
+    var AUX = [['sp1', 'b', 'ch', 1 / 3], ['sp2', 'b', 'ch', 1 / 3], ['cu', 'ch', 'hd', .5], ['clR', 'ch', 'aR', .2], ['clL', 'ch', 'aL', .2], ['rR', 'eR', 'mR', .5, 1], ['rL', 'eL', 'mL', .5, 1]];
+    u.spAux = [];
+    AUX.forEach(function (a) {
+      var h = u[a[0]], P = u[a[1]], X = u[a[2]]; if (!h || !P || !X) return;
+      var mp = Bw(P), mx = Bw(X); if (!mp || !mx) return;
+      var rel = new T.Matrix4().copy(mp).invert().multiply(mx), qb = new T.Quaternion(), pp = new T.Vector3(), sc = new T.Vector3(); rel.decompose(pp, qb, sc);
+      u.spAux.push({ h: h, P: P, X: X, f: a[3], tw: !!a[4], qbi: qb.clone().invert(), ax: pp.clone().normalize() });
+    });
+    if (u.moch) u.spMoch = { a: 0, v: 0, p: null };
   }
+  /* huesos de deformación: cada cuadro, después del animador (ANIMSOLD lo llama solo; para las figuras que anima otro,
+     el ragdoll o el motor, lo llama PROCSOLD). Sin asignaciones. */
+  var _q = new T.Quaternion(), _q2 = new T.Quaternion(), _qi = new T.Quaternion(), _v3 = new T.Vector3(), _v4 = new T.Vector3();
+  function cadena(P, X, out) { out.copy(X.quaternion); for (var n = X.parent; n && n !== P; n = n.parent) out.premultiply(n.quaternion); return !!n; }
+  SP.aux = function (sold) {
+    var u = sold && sold.userData, L = u && u.spAux; if (!L) return false;
+    for (var i = 0; i < L.length; i++) {
+      var a = L[i]; if (!cadena(a.P, a.X, _q)) continue;
+      _q.multiply(a.qbi);                                             // giro del hijo respecto del enlace, en el marco del padre
+      if (a.tw) { _v3.set(_q.x, _q.y, _q.z); var d = _v3.dot(a.ax); _q.set(a.ax.x * d, a.ax.y * d, a.ax.z * d, _q.w); var l = Math.hypot(_q.x, _q.y, _q.z, _q.w); if (l < 1e-6) _q.identity(); else { _q.x /= l; _q.y /= l; _q.z /= l; _q.w /= l; } }
+      a.h.quaternion.copy(_qi.identity()).slerp(_q, a.f);
+    }
+    /* mochila: resorte sobre la aceleración del pecho (cabeceo hacia atrás al arrancar, adelante al frenar) */
+    var M = u.spMoch, ch = u.ch;
+    if (M && u.moch && ch) {
+      ch.getWorldPosition(_v4);
+      if (M.p) { var vz = _v4.distanceTo(M.p) * 60; var tgt = Math.max(-.22, Math.min(.22, (vz - (M.vz || 0)) * -.02)); M.vz = vz; M.v += ((tgt - M.a) * 90 - M.v * 11) / 60; M.a += M.v / 60; M.a = Math.max(-.25, Math.min(.25, M.a)); }
+      else M.p = new T.Vector3();
+      M.p.copy(_v4); u.moch.rotation.set(M.a + Math.sin(M.a * 7) * .01, 0, 0);
+    }
+    return true;
+  };
+  SP.HUESOS = function () { return Object.keys(BI); };
   /* casco GW a la medida de la cabeza procedural (ancho .162, coronilla a 1,617, hueso hd en 1,37):
      ancho del ala respecto de la cabeza y altura del punto más bajo (faldón del Stahlhelm, nuca del Adrian, ala del Brodie) */
   var GWF = { volskaya: 'volskaya', veyrn: 'veyrn', eisenmark: 'eisenmark', zhenghua: 'zhenghua' };
