@@ -1,0 +1,340 @@
+/* ============================================================================
+   PROCSOLD · conexión del soldado procedural (SOLDPROC) y de su animación (ANIMSOLD) a los soldados del juego.
+   (Antes se llamaba procsold_17.js y sólo tomaba los enemigos de sp17. window.PROCSOLD_17 queda como alias.)
+
+   Punto de enganche común: los dos animadores por cuadro del motor.
+     animE(e, ...)      enemigos (forma «E»: campaña, sp13/sp17, Battlefield)
+     npcAnim11(n, dt)   aliados y NPC (forma «A»: npc11, ally17, aliados de Battlefield)
+   La primera vez que el motor anima a un soldado apto se lo encola; un tic después (cuando el nivel ya lo equipó:
+   volsk32/veyrn32, arm13, FPSC17) se lo viste con SOLDPROC y desde ese momento ANIMSOLD es el dueño de la pose.
+   Así no depende de ningún spawner concreto (sp17, sp13, mkBot, ally17, npc11...).
+
+   ALCANCE (editar acá para extenderlo; las facciones sin modelo procedural quedan como están)
+     ALCANCE[modo] = lista de niveles (o '*')       modo = página: campana, battlefield, xxi, c211, koruna, ...
+     NEGRA         = niveles o 'modo:nivel' excluidos (si alguno se rompe, se agrega acá)
+     FAC_NIVEL     = facción de enemigos y aliados por nivel (la que ya pone cada nivel)
+     FAC_BANDO     = Battlefield: bando 0 / 1 -> facción (volsk32 / veyrn32)
+   Interruptores: ?procsold=0 o window.PROCSOLD_OFF lo apagan todo; PROCSOLD.on = false en caliente;
+   window.PROCSOLD_ALCANCE / PROCSOLD_NEGRA reemplazan las listas antes de cargar.
+
+   Quién NO se toma (queda con su animador y su malla): criaturas y tipos que no son 'sol', soldados dentro de
+   vehículos, torretas o trenes (padre distinto de la escena), jinetes y sirvientes de pieza, figuras sin fusil,
+   subfusil ni ametralladora (oficiales con pistola), cualquier figura durante una cinemática, y las acciones de
+   NPC que ANIMSOLD no tiene (sentarse, saludar, cargar, caído...): en esos cuadros vuelve el animador original.
+
+   Estados de la IA -> ANIMSOLD: ver elegir() (enemigos) y elegirA() (aliados).
+   Muerte: mkRag (lo llaman kill y Battlefield) suelta ANIMSOLD antes del ragdoll; al reaparecer (Battlefield
+   reusa la figura) se vuelve a tomar sin vestir de nuevo.
+   PC: sin tope de soldados; dedos y bloqueo de pies siempre; LOD suave (cada cuadro hasta 90 m).
+   Estadística: PROCSOLD.informe().
+   ============================================================================ */
+(function (g) {
+  'use strict';
+  if (g.PROCSOLD) return;
+  var ALCANCE = g.PROCSOLD_ALCANCE || { campana: [17], battlefield: '*' };
+  var NEGRA = (g.PROCSOLD_NEGRA || []).slice();
+  var FAC_NIVEL = { 17: { enemigo: 'veyrn', aliado: 'volskaya' } };
+  var FAC_BANDO = ['volskaya', 'veyrn'];
+  var CON_MODELO = { volskaya: 1, veyrn: 1, eisenmark: 1, zhenghua: 1 };
+  var off = false; try { off = /[?&]procsold=0/.test(location.search) || !!g.PROCSOLD_OFF; } catch (e) { }
+  var modo = 'campana'; try { var mm = /([a-z0-9]+)\.html/i.exec(location.pathname); if (mm) modo = mm[1].toLowerCase(); } catch (e) { }
+  var Z = g.PROCSOLD = g.PROCSOLD_17 = { on: !off, modo: modo, ALCANCE: ALCANCE, NEGRA: NEGRA, FAC_NIVEL: FAC_NIVEL, FAC_BANDO: FAC_BANDO, n: 0, err: null, cola: [], lista: [], ms: 0, msMax: 0, cuadros: 0, llamadas: 0, est: {}, reloj: 0, rech: {}, aliados: 0, enemigos: 0, retomados: 0, escalaFix: 0, bfLod1: 260 };
+  if (off || typeof g.THREE === 'undefined') return;
+  var lv = function () { try { return typeof level !== 'undefined' ? level : 0; } catch (e) { return 0; } };
+  var activo = function () {
+    if (!Z.on) return false;
+    var L = ALCANCE[modo], n = lv(); if (!L) return false;
+    if (NEGRA.indexOf(n) >= 0 || NEGRA.indexOf(modo + ':' + n) >= 0 || NEGRA.indexOf(modo) >= 0) return false;
+    return L === '*' || L.indexOf(n) >= 0;
+  };
+  var enCine = function () { try { if (typeof L9 !== 'undefined' && L9 && L9.cine) return true; } catch (e) { } return !!g.AE_HOLD; };
+  var dueno = function (e) { var u = e && e.g && e.g.userData; return !!(u && u.psOn && u.animsold && e.ps); };
+  var hypot = Math.hypot, min = Math.min, max = Math.max;
+  var JUNTAS = ['b', 'ch', 'hd', 'aR', 'eR', 'mR', 'aL', 'eL', 'mL', 'l1', 'k1', 'l2', 'k2'];
+  var MONTADO = /horse|mount|rider|cab17|crew|seat|train|gunner|onVeh|inVeh|veh$/i;
+  var ARMAS_OK = { G_rifle: 'fusil', G_stv: 'smg', G_bar: 'mg', rifle: 'fusil', carb: 'fusil', mg: 'mg' };
+  var bf = function () { return modo === 'battlefield' || !!(g.CQ50 && g.CQ50.on); };
+
+  /* ---- aptitud de una figura (devuelve null si se toma, o el motivo del rechazo) ---- */
+  function arma(u) {
+    var m = u.mR; if (!m) return null;
+    for (var i = 0; i < m.children.length; i++) { var c = m.children[i], d = c.userData || {}; if (d.arma3p && ARMAS_OK[d.arma3p] && c.visible !== false) return ARMAS_OK[d.arma3p]; }
+    for (i = 0; i < m.children.length; i++) { c = m.children[i]; if (/rif|mosin|v98|gewehr/i.test(c.name || '')) return 'fusil'; }
+    return null;
+  }
+  function motivo(e, forma) {
+    var s = e.g, u = s && s.userData; if (!u) return 'sin figura';
+    for (var i = 0; i < JUNTAS.length; i++) if (!u[JUNTAS[i]]) return 'sin esqueleto';
+    if (s.parent !== g.scene && typeof scene !== 'undefined' && s.parent !== scene) return 'en vehículo';
+    if (forma === 'E' && e.type && e.type !== 'sol') return 'no es soldado';
+    for (var k in e) if (MONTADO.test(k) && e[k] && typeof e[k] !== 'function') return 'montado:' + k;
+    if (u.rider || u.crew || u.seated) return 'montado';
+    if (!arma(u)) return 'sin arma larga';
+    if (!faccion(e, forma)) return 'facción sin modelo';
+    return null;
+  }
+  function faccion(e, forma) {
+    var u = e.g.userData, b = e.cqb || u.cqb, f = null;
+    if (bf() && b && (b.team === 0 || b.team === 1)) f = FAC_BANDO[b.team];
+    else { var F = FAC_NIVEL[lv()]; if (F) f = forma === 'E' ? F.enemigo : F.aliado; }
+    return f && CON_MODELO[f] ? f : null;
+  }
+  var tR = 0;
+  function candidato(e, forma) {
+    var u = e.g.userData;
+    if (u.psOn || u.psCola) return;
+    if (u.psVest && u.animsold) {                          // ya vestido: reaparición (Battlefield reusa la figura)
+      if (u.ch !== u.psCh) { u.psNo = 'esqueleto rehecho'; u.psVest = 0; return; }
+      if (!(e.hp > 0) || motivo(e, forma)) return;
+      u.psOn = 1; u.mraeNo = 1; e.ps = nuevoPs(e); Z.lista.push(e); Z.retomados++; return;
+    }
+    if (u.psNo && Z.reloj - (u.psNoT || 0) < 3) return;   // rechazado hace poco: se revisa cada 3 s
+    var m = motivo(e, forma);
+    if (m) { if (u.psNo !== m) Z.rech[m] = (Z.rech[m] || 0) + 1; u.psNo = m; u.psNoT = Z.reloj; return; }
+    u.psNo = 0; u.psCola = 1; u.psForma = forma; u.fp17no = 1; Z.cola.push(e);
+  }
+  function nuevoPs(e) { return { e: 'idle', clip: null, tiro: -9, rel: 0, acc: 0, fc: Z.n, calarT: -9, calarNo: -9, cb: null }; }
+  function vestir(e) {
+    var s = e.g, u = s.userData, forma = u.psForma; u.psCola = 0;
+    if (!s.parent || u.psOn || motivo(e, forma)) return;
+    var fac = faccion(e, forma), of = e.kind17 === 'officer' || !!e.officer || (e.cqb && e.cqb.kind === 'officer');
+    var o = { fac: fac, seed: 3 + Z.n * 7 }; if (of) { o.officer = true; o.hat = 'cap'; }
+    var sk = g.SOLDPROC.vestir(s, o); if (!sk) { u.psNo = 'no se pudo vestir'; u.psNoT = Z.reloj; return; }
+    var st = g.ANIMSOLD.preparar(s, { semilla: 11 + Z.n * 13, tipo: arma(u) }); if (!st) return;
+    u.psOn = 1; u.psVest = 1; u.mraeNo = 1; u.psCh = u.ch; u.psSc = s.scale.x; e.ps = nuevoPs(e);
+    Z.lista.push(e); Z.n++; if (forma === 'E') Z.enemigos++; else Z.aliados++;
+  }
+  setInterval(function () {
+    if (Z.cola.length && g.FPSC && g.FPSC.enlazar && g.SOLDPROC && g.ANIMSOLD) {
+      var c = Z.cola.splice(0);
+      c.forEach(function (e) { try { if (e.hp > 0 && activo()) vestir(e); else e.g.userData.psCola = 0; } catch (er) { Z.err = String(er && er.message || er); e.g.userData.psCola = 0; } });
+    }
+    for (var i = Z.lista.length - 1; i >= 0; i--) { var q = Z.lista[i]; if (!q.g || !q.g.userData.psOn) Z.lista.splice(i, 1); }
+    /* Battlefield (PC): los bots se animan hasta 260 m (el original cortaba la animación a 150 m) */
+    try { if (bf() && g.CQ50 && g.CQ50.S && g.CQ50.S.lod1 < Z.bfLod1) g.CQ50.S.lod1 = Z.bfLod1; } catch (er) { }
+  }, 120);
+  function liberar(e) {
+    var u = e && e.g && e.g.userData; if (!u || !u.psOn) return;
+    try { g.ANIMSOLD.soltar(e.g); } catch (er) { Z.err = String(er && er.message || er); }
+    u.psOn = 0; u.mraeNo = 0;
+  }
+
+  /* ---- eventos reales: disparo, muerte, bayoneta ---- */
+  function tiroReal(e) { var ps = e.ps; ps.tiro = Z.reloj; ps.nTiro = (ps.nTiro || 0) + 1; if (ps.clip === 'calar' && Z.reloj - ps.calarT < 1) { ps.clip = null; ps.calarNo = Z.reloj; } }
+  if (typeof g.shootSol === 'function') {
+    var s0 = g.shootSol;
+    g.shootSol = function (e, p) {
+      var n0 = typeof ebul !== 'undefined' ? ebul.length : -1, r = s0.apply(this, arguments);
+      try { if (dueno(e) && (n0 < 0 || ebul.length > n0)) tiroReal(e); } catch (er) { }
+      return r;
+    };
+  }
+  /* Battlefield (enemigos y aliados) avisa cada disparo a LOCO50.fired */
+  if (g.LOCO50 && typeof g.LOCO50.fired === 'function') {
+    var fr0 = g.LOCO50.fired;
+    g.LOCO50.fired = function (e) { try { if (dueno(e) && bf()) tiroReal(e); } catch (er) { } return fr0.apply(this, arguments); };
+  }
+  if (typeof g.kill === 'function') {
+    var k0 = g.kill;
+    g.kill = function (e) { try { liberar(e); } catch (er) { } return k0.apply(this, arguments); };
+  }
+  if (typeof g.mkRag === 'function') {
+    var r0 = g.mkRag;
+    g.mkRag = function (e) { try { liberar(e); } catch (er) { } return r0.apply(this, arguments); };
+  }
+  var B = g.BAY50;
+  if (B && typeof B.fix === 'function') {
+    var fx0 = B.fix, th0 = B.thrust, sta0 = B.state, hb0 = B.hasBayonet;
+    B.fix = function (e, cb) {
+      if (!dueno(e)) return fx0.apply(this, arguments);
+      var st = e.g.userData.animsold, ps = e.ps;
+      if (st.tipo !== 'fusil' || st.bayFija) { if (cb) try { cb(e); } catch (er) { } return st.tipo === 'fusil'; }
+      if (ps.clip !== 'calar' && Z.reloj - ps.calarNo > 6) { ps.clip = 'calar'; ps.calarT = Z.reloj; ps.nuevo = 1; }
+      ps.cb = cb || null; return true;
+    };
+    if (sta0) B.state = function (e) { if (!dueno(e)) return sta0.apply(this, arguments); var st = e.g.userData.animsold; return st.bayFija ? 'fixed' : e.ps.clip === 'calar' ? 'fixing' : 'sheathed'; };
+    if (hb0) B.hasBayonet = function (e) { if (!dueno(e)) return hb0.apply(this, arguments); return e.g.userData.animsold.tipo === 'fusil'; };
+    if (th0) B.thrust = function (e, target) {
+      if (!dueno(e)) return th0.apply(this, arguments);
+      var ps = e.ps, st = e.g.userData.animsold; if (ps.clip === 'calar' || ps.clip === 'estocada' || ps.clip === 'culatazo' || ps.clip === 'estocada_corta') return false;
+      var tp = target && (target.g ? target.g.position : target.position || target), hit = false;
+      if (tp && tp.x != null) { var p = e.g.position, d = hypot(tp.x - p.x, tp.z - p.z); hit = d <= 3.3; e.g.rotation.y = Math.atan2(tp.x - p.x, tp.z - p.z); }
+      ps.clip = st.tipo === 'fusil' && st.bayFija ? (ps.nTh = (ps.nTh || 0) + 1) % 3 ? 'estocada' : 'estocada_corta' : 'culatazo'; ps.nuevo = 1;
+      return hit;
+    };
+  }
+
+  /* ---- estado de cada cuadro ---- */
+  function recargaIA(e) { var a = e.a33, b = e.cqb; return (a && a.rel) || (b && b.rel) || 0; }
+  function supIA(e) { var a = e.a33, b = e.cqb; if (a && a.sup > 1) return min(1, (a.sup - 1) / 1.5); if (b && b.sup > .5) return min(1, (b.sup - .5) / .7); return 0; }
+  function clipEnCurso(e, ps) {
+    if (!ps.clip) return null;
+    if (ps.clip === ps.e && !ps.nuevo && g.ANIMSOLD.terminado(e.g)) { if (ps.clip === 'calar' && ps.cb) { try { ps.cb(e); } catch (er) { } ps.cb = null; } ps.clip = null; return null; }
+    return ps.clip;
+  }
+  function comunes(e, ps, st, mov, crouch) {
+    var tipo = st.tipo, nuevoTiro = (ps.nTiro || 0) !== (ps.nVisto || 0);
+    ps.nVisto = ps.nTiro || 0;
+    /* disparo de fusil: ciclo de cerrojo (corta la recarga; otro disparo durante el cerrojo lo reinicia) */
+    if (nuevoTiro && tipo === 'fusil' && !mov && !crouch && (!ps.clip || ps.clip === 'cerrojo' || ps.clip === 'recarga')) { ps.clip = 'cerrojo'; ps.nuevo = 1; return 'cerrojo'; }
+    if (nuevoTiro && ps.clip === 'recarga') ps.clip = null;
+    var c = clipEnCurso(e, ps); if (c) return c;
+    /* recarga real de la IA, al ritmo de la IA */
+    var rel = recargaIA(e);
+    if (rel > 0 && ps.rel <= 0 && !mov) { ps.rel = rel; ps.relDur = rel; if (tipo !== 'mg' && !crouch) { ps.clip = 'recarga'; ps.nuevo = 1; return 'recarga'; } }
+    ps.rel = rel;
+    return null;
+  }
+  function elegir(e, ps, st, mov, v, crouch) {
+    var a = e.a33, R = Z.reloj, tipo = st.tipo;
+    var c = comunes(e, ps, st, mov, crouch); if (c) return c;
+    if (e.stun > 0 || (a && a.s === 'PANIC') || (e.cqb && e.cqb.fleeing)) return 'suprimido';
+    var aim = e.aim > 0 || e.st === 'peek' || (a && a.ph === 'peek'), tiro = R - ps.tiro;
+    if (mov) {
+      if (crouch) return 'avance_agachado';
+      if (st.bayFija) return v > 3.4 || (e.cqb && e.cqb.chgT > 0) ? 'carga' : 'avance_guardia';
+      if (tipo !== 'fusil' && (aim || tiro < .5)) return tipo === 'mg' ? 'caminar_cadera' : 'caminar';
+      return v > 2.6 ? 'trotar' : 'caminar';
+    }
+    if (crouch) return aim || tiro < .6 ? 'apuntar_agachado' : 'agachado';
+    if (tipo !== 'fusil' && tiro < .35) return 'disparo';
+    if (aim || tiro < 1.2) return 'apuntar';
+    if (st.bayFija) return 'guardia';
+    return 'idle';
+  }
+  /* aliados (npcAnim11): la acción que pide la IA del nivel; las que ANIMSOLD no tiene vuelven al animador original */
+  var ACT_A = { idle: 1, walk: 1, run: 1, aim: 1, crouch: 1, crouchaim: 1, kneel: 1, fire: 1 };
+  function elegirA(n, ps, st, mov, v) {
+    var act = n.act || 'idle', tipo = st.tipo, R = Z.reloj, b = n.cqb;
+    var crouch = act === 'crouch' || act === 'crouchaim' || act === 'kneel';
+    var c = comunes(n, ps, st, mov, crouch && !mov); if (c) return c;
+    if (b && b.fleeing) return mov ? 'trotar' : 'suprimido';
+    var tiro = R - ps.tiro, aim = act === 'aim' || act === 'crouchaim' || act === 'fire' || tiro < 1.2;
+    if (mov) {
+      if (crouch) return 'avance_agachado';
+      if (st.bayFija) return v > 3.4 || (b && b.chgT > 0) ? 'carga' : 'avance_guardia';
+      if (tipo !== 'fusil' && aim) return tipo === 'mg' ? 'caminar_cadera' : 'caminar';
+      return act === 'run' || v > 2.6 ? 'trotar' : 'caminar';
+    }
+    if (crouch) return aim ? 'apuntar_agachado' : 'agachado';
+    if (tipo !== 'fusil' && tiro < .35) return 'disparo';
+    if (aim) return 'apuntar';
+    if (st.bayFija) return 'guardia';
+    return 'idle';
+  }
+  /* el nivel y otros módulos siguen equipando la figura después de vestirla (mangas y parches por articulación, un
+     segundo modelo de arma en la mano): todo lo opaco que no es de la malla procedural se oculta. Se conservan el
+     casco GW, la sombra, el arma de ANIMSOLD (GLB o procedural), lo transparente (fogonazo) y los accesorios. */
+  function limpiar(e) {
+    var s = e.g, u = s.userData, n = 0, st = u.animsold, gun = st && st.gun;
+    s.traverse(function (c) {
+      if (!c.isMesh || c.isSkinnedMesh || !c.visible) return;
+      if (c.parent === s && Math.abs(c.rotation.x + 1.5708) < .01) return;
+      if (c.name === 'arma3p' || c.name === 'casco_gw' || c.userData.cascoGW || c.userData.cgw) return;
+      var m = c.material; if (m && (m.transparent || m.blending > 1)) return;
+      for (var q = c; q && q !== s; q = q.parent) if (q.userData.animPeine || q === gun) return;
+      c.visible = false; c.userData.psOc = 1; n++;
+    });
+    Z.ocultos = (Z.ocultos || 0) + n;
+    /* tamaño real del arma en la mano procedural (otros animadores la dejan en su escala propia, p. ej. LOCO50 ,72) */
+    var A3 = g.ARMAS3P, k = gun && gun.userData.arma3p;
+    if (k && A3 && A3.REALSP && A3.REALSP[k]) { var sc = A3.REALSP[k] / 1.2; if (Math.abs(gun.scale.x - sc) > 1e-3) { gun.scale.setScalar(sc); gun.userData.rlOk = 1; Z.escalas = (Z.escalas || 0) + 1; } }
+  }
+  function animar(e, dt, crouch, forma) {
+    var u = e.g.userData, st = u.animsold, ps = e.ps, A = g.ANIMSOLD;
+    var c = typeof cam !== 'undefined' && cam ? cam.position : null, p = e.g.position;
+    /* PC: dedos y bloqueo de pies siempre (lod 0); de 90 m en adelante se actualiza cada 2 cuadros, de 180 cada 3 */
+    var d = c ? hypot(p.x - c.x, p.z - c.z) : 0, cada = d < 90 ? 1 : d < 180 ? 2 : 3;
+    ps.acc += dt; ps.fc++;
+    if (ps.fc < 4 || ps.fc % 45 === 0) limpiar(e);
+    var vx = e.vx || 0, vz = e.vz || 0; if (forma === 'A' && e.cqb && !vx && !vz) { vx = e.cqb.vx || 0; vz = e.cqb.vz || 0; }
+    var v = hypot(vx, vz), mov = v > .45, cr = !!crouch || !!(e.a33 && e.a33.cr && !mov);
+    var est = forma === 'A' ? elegirA(e, ps, st, mov, v) : elegir(e, ps, st, mov, v, cr);
+    var cambio = est !== ps.e || ps.nuevo;
+    if (!cambio && cada > 1 && (ps.fc % cada) !== 0) return;
+    var o = { vel: mov ? v : null, lod: 0, sup: supIA(e), reinicio: ps.nuevo && est === ps.e ? 1 : 0, ritmo: 1, pitch: 0 };
+    if (est === 'recarga' && ps.relDur > .5) o.ritmo = max(.8, min(2.2, A.duracion('recarga', st.tipo) / (ps.relDur * .98)));
+    if (est === 'apuntar' || est === 'disparo' || est === 'apuntar_agachado' || est === 'cerrojo') {
+      try {
+        var tg = null; if (forma === 'E') tg = typeof TGP !== 'undefined' ? TGP : null; else { var b = e.cqb, t = b && b.tgt; tg = t === 'P' ? P.g.position : t && t.g ? t.g.position : e.tgt && e.tgt.g ? e.tgt.g.position : null; }
+        if (forma === 'E' && e.cqb && e.cqb.tgt && e.cqb.tgt !== 'P' && e.cqb.tgt.g) tg = e.cqb.tgt.g.position;
+        if (tg) { var dh = hypot(tg.x - p.x, tg.z - p.z); if (dh > 1) o.pitch = max(-.5, min(.5, Math.atan2((tg.y || 0) + 1.2 - (p.y + 1.45), dh))); }
+      } catch (er) { }
+    }
+    ps.nuevo = 0; ps.e = est; Z.est[est] = (Z.est[est] || 0) + 1;
+    A.actualizar(e.g, est, min(ps.acc, .2), o); ps.acc = 0; Z.llamadas++;
+  }
+  /* ¿este cuadro lo anima ANIMSOLD? (si la figura subió a un vehículo, está en cinemática o en una acción que
+     ANIMSOLD no tiene, se suelta y vuelve el animador original) */
+  function tomar(e, forma) {
+    if (!activo()) { if (dueno(e)) liberar(e); return false; }
+    var u = e.g && e.g.userData; if (!u) return false;
+    if (!u.psOn) { if (!enCine() && e.hp > 0) candidato(e, forma); return false; }
+    if (!e.ps || !(e.hp > 0) || !e.g.visible) return false;
+    if (u.ch !== u.psCh) { liberar(e); u.psVest = 0; u.psNo = 'esqueleto rehecho'; return false; }
+    var cine = enCine(), fuera = e.g.parent !== (typeof scene !== 'undefined' ? scene : null), act = forma === 'A' && e.act && !ACT_A[e.act];
+    if (cine || fuera || act || e.down17 || e.dead17) { if (!e.ps.pausa) { e.ps.pausa = 1; try { g.ANIMSOLD.soltar(e.g); } catch (er) { } } return false; }
+    if (e.ps.pausa) { e.ps.pausa = 0; e.ps.nuevo = 1; }
+    return true;
+  }
+  function correr(e, dt, crouch, forma, orig, self, args) {
+    var t0 = performance.now();
+    try { animar(e, dt, crouch, forma); }
+    catch (er) { Z.err = String(er && er.stack || er).slice(0, 300); liberar(e); e.g.userData.psNo = 'error'; e.g.userData.psVest = 0; return orig.apply(self, args); }
+    var dm = performance.now() - t0; Z.ms += dm; Z.msCuadro = (Z.msCuadro || 0) + dm;
+  }
+  /* otros módulos envuelven animE / npcAnim11 al cargar la página (DOMContentLoaded) con referencias tomadas antes:
+     se instala ahora, se reinstala después de ellos y se vigila que el envoltorio de afuera siga siendo este */
+  function ponerAnimE() {
+    if (typeof g.animE !== 'function' || g.animE.__ps) return;
+    var a0 = g.animE;
+    g.animE = function (e, ax, az, dt, crouch) {
+      if (!e || !e.g || !tomar(e, 'E')) return a0.apply(this, arguments);
+      return correr(e, dt, crouch, 'E', a0, this, arguments);
+    };
+    g.animE.__ps = 1; Z.instal = (Z.instal || 0) + 1;
+  }
+  function ponerNpc() {
+    if (typeof g.npcAnim11 !== 'function' || g.npcAnim11.__ps) return;
+    var n0 = g.npcAnim11;
+    g.npcAnim11 = function (n, dt) {
+      if (!n || !n.g || !tomar(n, 'A')) return n0.apply(this, arguments);
+      n.t = (n.t || 0) + (dt || 0);
+      return correr(n, dt, false, 'A', n0, this, arguments);
+    };
+    g.npcAnim11.__ps = 1; Z.instalA = (Z.instalA || 0) + 1;
+  }
+  /* el motor deja la escala del soldado en e.s (×destello) después de animE; el soldado procedural va ×1,2.
+     Se multiplica SÓLO un valor recién escrito por otro (u.psSc guarda el último que puso PROCSOLD): así no se
+     acumula nunca. (La versión anterior multiplicaba cuando la escala no era la esperada; si nadie la volvía a
+     escribir crecía ×1,2 por cuadro: ésa era la causa de los esqueletos «explotados», cabeza a 30 000 m.) */
+  function escala(e) {
+    var s = e.g, u = s.userData, x = s.scale.x;
+    if (u.psSc != null && Math.abs(x - u.psSc) < 1e-6) return;
+    var base = x, nx = base * 1.2;
+    if (nx > 3 || nx < .3) { nx = (e.s || 1) * 1.2; Z.escalaFix++; }
+    s.scale.setScalar(nx); u.psSc = nx;
+  }
+  function ponerUpdate() {
+    if (typeof g.update !== 'function' || g.update.__ps) return;
+    var u0 = g.update;
+    g.update = function (dt) {
+      Z.dep = (Z.dep || 0) + 1; var r; try { r = u0.apply(this, arguments); } finally { Z.dep--; }
+      if (Z.dep > 0) return r;                       // envoltorio repetido (otro módulo envolvió encima): el trabajo lo hace el de afuera
+      Z.reloj += dt || 0;
+      var L = Z.lista; for (var i = 0; i < L.length; i++) { var q = L[i]; if (q.g && q.g.userData.psOn && q.g.userData.spEsc) escala(q); }
+      var m = Z.msCuadro || 0; Z.msCuadro = 0; Z.cuadros++; if (m > Z.msMax) Z.msMax = m;
+      return r;
+    };
+    g.update.__ps = 1;
+  }
+  function instalar() { ponerAnimE(); ponerNpc(); ponerUpdate(); }
+  instalar();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(instalar, 30); }); else setTimeout(instalar, 30);
+  setInterval(instalar, 2000);
+  Z.activo = activo;
+  Z.informe = function () {
+    var vivos = 0, al = 0; Z.lista.forEach(function (e) { if (e.g && e.g.userData.psOn) { vivos++; if (e.g.userData.psForma === 'A') al++; } });
+    return { modo: modo, nivel: lv(), activo: activo(), soldados: Z.n, enemigos: Z.enemigos, aliados: Z.aliados, vivos: vivos, vivosAliados: al, retomados: Z.retomados, cuadros: Z.cuadros, msCuadro: +(Z.ms / Math.max(1, Z.cuadros)).toFixed(3), msMax: +Z.msMax.toFixed(2), llamadas: Z.llamadas, estados: Z.est, rechazos: Z.rech, escalaFix: Z.escalaFix, err: Z.err };
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

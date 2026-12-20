@@ -53,7 +53,11 @@ FLAKPZ = ["recursos/vehiculos/flakpanzer_a7v.js", "recursos/vehiculos/flakpanzer
 FRENTE = ["recursos/sonido/frente_occidental.js"]   # ambientación con el Western Front Sound Sampler (todos los modos, va al final)
 PERSONAJES = ["recursos/armas/armas_3p.js", "recursos/personajes/soldados_fpsc.js", "recursos/personajes/prueba_fpsc_17.js"]
 # [visor] visor de personajes y animaciones (campana.html?visor=1): soldado procedural, ANIMSOLD y la herramienta; sólo en la página de campaña
-VISOR = ["recursos/personajes/soldado_proc.js", "recursos/personajes/anim_soldado.js", "recursos/visor/visor_personajes.js", "recursos/personajes/procsold_17.js"]   # armas GLB en NPC + soldados FPSC pielados + prueba en el nivel 17 (todos los modos, al final)
+# [procsold] soldado procedural + ANIMSOLD + conexión a los soldados del juego (procsold.js; antes procsold_17.js).
+#   Activo en el nivel 17 de campaña y en Battlefield (ver ALCANCE en procsold.js); en los otros modos no se carga.
+PROCSOLD = ["recursos/personajes/soldado_proc.js", "recursos/personajes/anim_soldado.js", "recursos/personajes/procsold.js"]
+PROCSOLD_MODOS = ("campana", "battlefield")
+VISOR = ["recursos/visor/visor_personajes.js"]   # visor de personajes y animaciones (sólo campaña, después de PROCSOLD)
 FLAK88 = ["recursos/artilleria/flak88_glb.js"]   # Flak 88 con GLB riggeado (envuelve flak88_30; todos los modos)
 BALAS = ["recursos/ia/balas_muros.js"]   # balas y línea de tiro que no atraviesan muros (todos los modos)
 MRAE = ["recursos/mrae/mrae_runtime.js"]   # MRAE Runtime: inspector/corrector de esqueletos y animación (todos los modos, va al final)
@@ -209,7 +213,7 @@ def build_mode(mid, spec, base, ae_scripts, stats):
     tail = base[pos:]
     # el </body> final cierra el documento: los módulos del modo van antes
     out = []; nblk = sum(1 for x in head if x[0] == "s" and not any(d in x[1] for d in ['data-vgai-module="%s"' % dm for dm in spec["drop_vgai"]]))
-    nblk += len(spec["voices"]) + len(v50_for(mid)) + len(spec["extra"]) + len(SABLE_CAB) + len(BRAZOS_FP) + len(CASCOS) + len(BALAS) + len(FLAK88) + len(FRENTE) + len(PERSONAJES) + (len(VISOR) if mid == "campana" else 0) + len(MRAE) + (2 if spec.get("nagant", True) else 0)   # [brazos_fp_glb]
+    nblk += len(spec["voices"]) + len(v50_for(mid)) + len(spec["extra"]) + len(SABLE_CAB) + len(BRAZOS_FP) + len(CASCOS) + len(BALAS) + len(FLAK88) + len(FRENTE) + len(PERSONAJES) + (len(PROCSOLD) if mid in PROCSOLD_MODOS else 0) + (len(VISOR) if mid == "campana" else 0) + len(MRAE) + (2 if spec.get("nagant", True) else 0)   # [brazos_fp_glb]
     k = 0; module_list = []
     def emit(code, hint, kind):
         nonlocal k
@@ -258,6 +262,8 @@ def build_mode(mid, spec, base, ae_scripts, stats):
     for rel in MRAE: addmod(rel)   # [mrae_runtime]
     for rel in FRENTE: addmod(rel)   # [frente_occidental]
     for rel in PERSONAJES: addmod(rel)   # [soldados_fpsc]
+    if mid in PROCSOLD_MODOS:
+        for rel in PROCSOLD: addmod(rel)   # [procsold]
     if mid == "campana":
         for rel in VISOR: addmod(rel)   # [visor]
     html = "".join(out) + tail

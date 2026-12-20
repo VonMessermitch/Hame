@@ -130,7 +130,7 @@ Todo esto es trabajo para el agente MRAE Engineer, siguiendo el protocolo de `.c
 - Capa de supresión (`o.sup`).
 - Giro en el lugar (`girar`): los pies contrarrotan y, pasados 0,5 rad, da dos pasos de 0,5 s empezando por el pie del lado del giro.
 
-**Conexión (`recursos/personajes/procsold_17.js`, solo en campaña, último del VISOR).**
+**Conexión (`recursos/personajes/procsold_17.js`, hoy `procsold.js`; solo en campaña, último del VISOR).**
 - Toma los enemigos de `sp17` en el nivel 17, los viste (veyrn) y les conecta ANIMSOLD. Mapeo de armas: mosin → fusil, stv → smg, bar → mg.
 - Mapeo de IA: tiro real (`shootSol`) → cerrojo o disparo; `a33.rel` → recarga, con ritmo igual a la duración del clip dividida por el tiempo de recarga de la IA; stun o pánico → suprimido; movimiento → avance / carga / caminar; `BAY50.fix/thrust` → calar / estocada / culatazo.
 - `kill` → `ANIMSOLD.soltar` antes del ragdoll.
@@ -146,3 +146,34 @@ Todo esto es trabajo para el agente MRAE Engineer, siguiendo el protocolo de `.c
 6. MRAE ya no corrige los rigs marcados `u.mraeNo` (contador `ajenos`).
 
 **Números (Chromium headless con swiftshader, 22 NPC en el 17).** ANIMSOLD cuesta 1,76 ms por cuadro de media, con un pico de 11,4 ms, en 1550 llamadas y 111 cuadros (≈ 0,13 ms por soldado animado). MRAE marca 0 NaN, 0 patinadas y 0 en jerarquía.
+
+### ANIMSOLD · tanda 4, fase 1 (nivel 17 y Battlefield, enemigos y aliados)
+**Enganche común.** `recursos/personajes/procsold.js` (antes `procsold_17.js`; queda el alias `window.PROCSOLD_17`) ya no depende de `sp17`: se engancha a los dos animadores por cuadro del motor. `animE` cubre a los enemigos (sp13/sp17 y los bots de Battlefield de forma E) y `npcAnim11` a los aliados (npc11, ally17 y los bots de Battlefield de forma A). La primera vez que el motor anima a un soldado apto, lo encola; un tic después lo viste SOLDPROC y desde ahí lo anima ANIMSOLD.
+
+**Alcance** (tablas al principio del archivo):
+- `ALCANCE = { campana: [17], battlefield: '*' }`.
+- Lista negra `NEGRA`.
+- `FAC_NIVEL[17] = { enemigo: 'veyrn', aliado: 'volskaya' }`.
+- Battlefield, por bando: `FAC_BANDO = ['volskaya', 'veyrn']`, igual que `volsk32`/`veyrn32` de conquista.
+- `?procsold=0` lo apaga todo.
+- Build: el paquete `PROCSOLD` (soldado_proc, anim_soldado, procsold) entra en campaña y en battlefield; el visor queda solo en campaña.
+
+**Quién queda como estaba** (con su motivo en `PROCSOLD.informe().rechazos`): tipos distintos de 'sol', figuras que no están en la escena (torretas, flakpanzer, vehículos), montados, oficiales con pistola (sin arma larga) y facciones sin modelo. Mientras dura una cinemática, o si la acción de NPC no está en ANIMSOLD (sentarse, saludar, caído...), en ese cuadro vuelve el animador original.
+
+**Eventos.**
+- `shootSol` (campaña) y `LOCO50.fired` (Battlefield) llevan a cerrojo o disparo.
+- `a33.rel` / `cqb.rel` llevan a recarga al ritmo de la IA; `a33.sup` / `cqb.sup` a supresión.
+- `BAY50` lleva a calar, estocada y culatazo; en Battlefield la carga se ve con `cqb.chgT`.
+- `mkRag` (lo llaman kill y Battlefield) suelta ANIMSOLD; al reaparecer, Battlefield reusa la figura y se vuelve a tomar sin vestirla de nuevo.
+
+**PC.** Sin tope de soldados; dedos y traba de pies siempre (lod 0). Se actualiza cada cuadro hasta 90 m, cada 2 hasta 180 m y cada 3 más lejos. En Battlefield los bots se animan hasta 260 m (`CQ50.S.lod1`; antes 150 m).
+
+**Esqueletos «explotados» (causa por análisis del código).** El envoltorio de `update` multiplicaba la escala ×1,2 cada vez que no era `e.s·1,2`. Si nadie la reescribía en ese cuadro (enemigo congelado justo con el destello de impacto, o un aliado al que el motor no le toca la escala), crecía ×1,2 por cuadro: en 50 cuadros, ×9000, y la cabeza quedaba a unos 30 000 m. Arreglo: solo se multiplica un valor recién escrito por otro, guardando en `u.psSc` el último que puso PROCSOLD, así que no puede acumularse; además hay un tope de 0,3 a 3. Con eso, en 17 y bf la escala máxima medida es 1,248 y `escalaFix` vale 0.
+
+**Números (Chromium con swiftshader).**
+| Prueba | Soldados | Costo ANIMSOLD por cuadro | Cabeza | MRAE |
+|---|---|---|---|---|
+| Nivel 17 | 16 (12 enemigos, 4 aliados) | 3,4 ms de media | 1,19–1,70 m | 0 NaN, 0 patinadas |
+| bf con choque forzado | 14 (8 + 6) | 1,6–1,8 ms | 1,15–1,69 m | 0 NaN, 0 patinadas |
+
+En bf aparecieron cerrojo, disparo, apuntar, recarga y avance agachado.
