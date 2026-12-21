@@ -607,6 +607,12 @@ Las facciones no son países reales con otro nombre. Cada una mantiene la identi
 
 - **Canon:** asociada de la Alianza, verde oliva, montañeses de las Coronas, guerra con Veyrn, cazas V-19 y FRUST.
 - **Propuesta:** potencia territorial enorme con masas de infantería, artillería, unidades ferroviarias y reservas regionales. Tiene una frontera caliente con **Ghar-Mor** [canon: relación −0,4] y con confederaciones de la estepa.
+- **Doctrina** [propuesta aprobada, 2026-12-21]: **Imperio de Volskaya** («el trono es del Emperador; el acero, del pueblo»).
+  - Instrucción a cargo del **Departamento Imperial de Instrucción de la Línea** («el Ostrog»).
+  - Levas de cuatro regiones: Coronas, Taiga de Orm, Llano de Ostrog y Marcas de la Estepa.
+  - Rangos: leva, lineal, curtido, pentarca, decarca, teniente y kentarca.
+  - Doctrinas propias: Juramento de la Línea, Paso de Corona y la Yunta.
+  - Detalle en `docs/VOLSKAYA_DOCTRINA.md`.
 
 ### 13.6 Argentum [canon + propuesta]
 
