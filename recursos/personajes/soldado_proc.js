@@ -761,10 +761,31 @@
       return f === 'function' && (k !== 'plato_v' || typeof VOLSK32 !== 'undefined') && (k !== 'plato_e' || typeof VEYRN32 !== 'undefined');
     } catch (e) { return false; }
   };
+  SP.viejoLOD = [45, 240];
+  var VJ_LO = {};
+  function viejoBajo(key, geo) {
+    if (VJ_LO[key] !== undefined) return VJ_LO[key];
+    try {
+      geo.computeBoundingBox(); var bb = geo.boundingBox, sx = bb.max.x - bb.min.x, sy = bb.max.y - bb.min.y, sz = bb.max.z - bb.min.z;
+      var G = new T.SphereGeometry(.5, 10, 4, 0, Math.PI * 2, 0, Math.PI * .55);
+      var ky = sy / (.5 - .5 * Math.cos(Math.PI * .55));
+      G.scale(sx, ky, sz); G.translate((bb.min.x + bb.max.x) / 2, bb.min.y - .5 * Math.cos(Math.PI * .55) * ky, (bb.min.z + bb.max.z) / 2);
+      var C = geo.attributes.color, r = 0, gg = 0, b = 0, n = C ? C.count : 0; for (var i = 0; i < n; i++) { r += C.getX(i); gg += C.getY(i); b += C.getZ(i); }
+      if (n) { r /= n; gg /= n; b /= n; } else { r = gg = b = .4; }
+      var cc = new Float32Array(G.attributes.position.count * 3); for (i = 0; i < cc.length; i += 3) { cc[i] = r; cc[i + 1] = gg; cc[i + 2] = b; }
+      G.setAttribute('color', new T.BufferAttribute(cc, 3)); G.computeBoundingSphere();
+      try { if (typeof WGC === 'object') WGC['_spV_lo_' + key] = G; } catch (e) { }
+      return (VJ_LO[key] = G);
+    } catch (e) { return (VJ_LO[key] = null); }
+  }
   SP.viejo = function (hd, k, col) {
     if (!hd || !SP.VIEJOS[k] || !SP.viejoOk(k)) return null;
     var geo = pqL32('spV|' + k + '|' + (col >>> 0), function (q) { SP.VIEJOS[k](q, col); }); if (!geo) return null;
-    var m = new T.Mesh(geo, typeof VCM !== 'undefined' ? VCM : new T.MeshLambertMaterial({ vertexColors: true }));
+    var mat = typeof VCM !== 'undefined' ? VCM : new T.MeshLambertMaterial({ vertexColors: true }), m0 = new T.Mesh(geo, mat); m0.castShadow = true;
+    /* tanda 9: LOD propio (el tocado viejo tiene cientos de triángulos): a 45 m un casquete de 80 triángulos con su color medio,
+       a 240 m nada (la cabeza ya es un punto) */
+    var m = m0;
+    if (SP.viejoLOD && T.LOD) { var lo = viejoBajo(k + '|' + (col >>> 0), geo); if (lo) { m = new T.LOD(); m.addLevel(m0, 0); var ml = new T.Mesh(lo, mat); ml.castShadow = true; m.addLevel(ml, SP.viejoLOD[0]); m.addLevel(new T.Object3D(), SP.viejoLOD[1]); } }
     m.name = 'tocado_viejo'; m.userData.animPeine = 1; m.userData.spViejo = k; m.castShadow = true;
     var aj = VJ_AJ[k] || [0, 1], e = aj[1];
     m.scale.set(VJ_S[0] * e, VJ_S[1] * e, VJ_S[2] * e);

@@ -468,3 +468,70 @@ Variantes vistas en el juego: codo alto y bajo, adelante, atrás, rodilla y cobe
   - A la dotación sólo la dañan las balas que pasan por HIT9 (las del jugador); las explosiones no.
   - El péndulo de la vaina es aproximado: un solo eje y sin choque con la pierna en movimiento.
   - Los tocados viejos no tienen LOD propio.
+
+### Tanda 9 · idle sin manos cruzadas, cápsulas del cuerpo, armas 3P por bando y pendientes de la tanda 8 (2026-12-21)
+- **Idle de todas las armas** (`recursos/personajes/anim_soldado.js`).
+  - Hallazgo: en el idle la izquierda cruzaba la línea media. Con el subfusil quedaba en x −0,11 y con la ametralladora en x −0,12, ambos del lado derecho. El fusil iba cruzado delante del pecho.
+  - Arreglo: dos maneras por arma, elegidas por la semilla (`idleBase`, `IDLE_V`, en espacio del soldado):
+    - Fusil y carabina: «descanso» (culata en el piso junto al pie derecho) o «en la mano».
+    - Subfusil: «colgado» o «listo bajo».
+    - Ametralladora y AT-18: «descanso» o «lista baja».
+  - En esas maneras los gestos (tics) los hace la izquierda, en espejo, porque la derecha no suelta el arma. `A.idleViejo = true` vuelve al idle anterior.
+  - Números: la izquierda queda en x +0,23…+0,29 si va libre y en −0,01…+0,01 si está en el guardamanos. Ya no cruza.
+- **Cápsulas del cuerpo** (`cuerpo`, `penEsf`, `empujeSuave`, `colArma`).
+  - El torso, la cadera y los muslos son cápsulas.
+  - El arma se muestrea en 9 puntos de su eje y su marco se empuja afuera antes del IK. Con el arma al hombro no cuentan las muestras de la culata.
+  - La mano libre se empuja con un contacto suave C1, sumado sobre todas las cápsulas.
+  - Medidas: `st.pen0a`/`st.pena` (arma, en bruto y corregida) y `st.pen0m`/`st.penm` (manos). `A.colision = false` lo apaga.
+  - Números:
+    - Arma en idle: hasta 1,4 cm en bruto, 0 corregida.
+    - Cobertura baja: 9,7–14,5 cm en bruto (el arma atravesaba los muslos al estar sentado).
+- **Armas 3P por bando** (`recursos/armas/armas_3p.js`, `procsold.js`).
+  - Volskaya lleva la Sten Mk5 y la Type 99, de los GLB de `assets/models/gai`. Se cargan al pedirlas (`ARMAS3P.extra`) y se llevan a las unidades de la clave de referencia (G_stv / mg), con la empuñadura en el origen y su largo real.
+  - Veyrn sigue con la V22K y la VMG19.
+  - `procsold.bandoK`/`armaBando`: el arma del nivel queda apagada (sus mallas opacas) y su marco copia el del arma nueva, así el fogonazo sale donde corresponde. Si el modelo no estaba cargado al vestir, se cambia después con `ANIMSOLD.rearmar`.
+  - PROCSOLD reconoce `vgai_smg_lmg_slot` (vgai_3p_sten/type99/suomi), así los ametralladores y tiradores de subfusil de Volskaya ya no se rechazan.
+  - Perfiles por mapa (`mapP`, `rmDe`): las poses del tipo se llevan al modelo real.
+    - Anclas a lo largo del eje y puntos propios (manija de carga, bípode).
+    - El cargador gira su eje: lateral izquierdo en la Sten, arriba en la Type 99.
+    - La malla se parte por el cargador con caja por eje (`'x+'`, `'z+'`) y caché por geometría.
+  - Largos medidos con Box3: Sten 0,762 m, Type 99 1,180 m.
+  - En bf (24 contra 24): sten 4, t99 4, sin rechazos ni errores.
+  - Dónde estaba «la Type 99 reemplazada por la MG08»: `vGAI/src/smg_lmg_vgai.js` (sección 7, `skinMountedMgVolskaya`) cambia las MG08 montadas de los niveles 17 y 18 por una Type 99 sobre trípode. Ese archivo no es mío y no lo toqué.
+- **Ma. 1909 de los zapadores.**
+  - PROCSOLD la acepta (`userData.ma1909` → fusil).
+  - Tiene perfil propio (`MA09`): empuñadura en (0, ,3, −,06), cerrojo y recámara reubicados.
+  - Escala a 1,086 m con `ARMAS3P.escala`.
+- **AT-18.** El ×1,3 se hornea en la geometría (`ARMAS3P.estirar`, caché por geometría) y la escala queda pareja. Ya no depende de `psKy` ni de que otro módulo conserve `scale.y`; el fogonazo se corre igual. En bf se hornearon 4.
+- **Dotación del Flak 88** (`flak88_movil.js`, sección de dotación).
+  - Muerte con física simple:
+    - Empujón desde el tirador o la explosión.
+    - Vuelo con gravedad.
+    - Cae sobre la plancha o, si sale del polígono, al piso.
+    - Se vuelca como péndulo invertido y los brazos se aflojan.
+  - Daño por explosiones: se engancha `bx12`, la explosión visible de blast17, AT y tanques. El radio es 1 + 2,4·k y el daño 170 en el centro; la boca del propio cañón no cuenta.
+  - Conductor sentado en `FLAK88M.DIM.CONDUCTOR`, con los ojos al visor. Está dentro del casco y muere con el vehículo.
+  - Prueba en bf:
+    - Una explosión real tocó a 3 y mató al municionero. Subió a y 3,59, cayó en la plancha (2,95) y se volcó.
+    - Una bala del jugador abatió al comandante.
+    - Hubo relevo. `err` 0.
+- **Vaina.**
+  - El péndulo ya tenía dos ejes.
+  - Ahora esquiva el muslo y la canilla de la pierna izquierda con un empuje según la normal de la pierna, y el péndulo pierde velocidad en el choque, así no vuelve a entrar.
+- **Tocados viejos.** Tienen LOD propio (`SP.viejoLOD` [45, 240]): a 45 m un casquete de ~80 triángulos con su color medio, a 240 m nada.
+- **Vibración.**
+  - Medida por cuadro dibujado (`informe().yaw`): la IA alterna el rumbo menos de 1° de un cuadro al otro.
+  - Filtro de juego muerto de 2° sólo al dibujar (`yawRaiz`, `yawDevolver`): el rumbo de la IA se devuelve antes de su próximo cuadro. Filtrar `rotation.y` de verdad la hacía pelear contra el filtro.
+  - Inversiones visibles: de 5,0 % a 2,7 %.
+  - A dt fijo (60 Hz, update a mano): la animación queda bajo 1 mm de segunda diferencia caminando.
+  - El pico que había (mano libre de la ametralladora caminando, 8,3 mm con 13 picos) se arregló de raíz: la mano va más afuera y el contacto es suave. Quedó en 1,5 mm sin picos.
+- **Verificación.**
+  - `node --check` de los 5 archivos, build y regresión 17, bf, 1, 2, 11, 21, 22 y bs en OK.
+  - Hojas en `entregas/soldado_proc/`: `anim_t9_idle.png`, `anim_t9_armas_faccion.png`, `anim_t9_flak.png`, `t9_juego_bf.png`, `t9_juego_17.png` y `t9_vibracion.txt`.
+- **Puntos flojos.**
+  - La Type 99 conserva su bípode plegado del modelo además del procedural cuando se abre.
+  - La Sten se toma con la palma hacia arriba en la empuñadura delantera vertical, porque la pose es la del guardamanos.
+  - En el 17 no hay tiradores de subfusil ni ametralladores cerca del inicio: la Sten y la Type 99 se vieron en bf.
+  - El conductor no se ve desde afuera (queda dentro del casco).
+  - La caída de la dotación no es un ragdoll articulado.
+  - El filtro de rumbo no toca los saltos grandes de la IA (cambios de blanco).

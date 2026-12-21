@@ -38,7 +38,7 @@
   var CON_MODELO = { volskaya: 1, veyrn: 1, eisenmark: 1, zhenghua: 1 };
   var off = false; try { off = /[?&]procsold=0/.test(location.search) || !!g.PROCSOLD_OFF; } catch (e) { }
   var modo = 'campana'; try { var mm = /([a-z0-9]+)\.html/i.exec(location.pathname); if (mm) modo = mm[1].toLowerCase(); } catch (e) { }
-  var Z = g.PROCSOLD = g.PROCSOLD_17 = { on: !off, modo: modo, ALCANCE: ALCANCE, NEGRA: NEGRA, FAC_NIVEL: FAC_NIVEL, FAC_BANDO: FAC_BANDO, n: 0, err: null, cola: [], lista: [], ms: 0, msMax: 0, cuadros: 0, llamadas: 0, est: {}, reloj: 0, rech: {}, vestidos: [], aliados: 0, enemigos: 0, retomados: 0, escalaFix: 0, bfLod1: 260, recetas: {}, cob: {}, pistolas: 0, sable: true, sables: 0, lodLejos: 200, rebote: .3, suaviza: true };
+  var Z = g.PROCSOLD = g.PROCSOLD_17 = { on: !off, modo: modo, ALCANCE: ALCANCE, NEGRA: NEGRA, FAC_NIVEL: FAC_NIVEL, FAC_BANDO: FAC_BANDO, n: 0, err: null, cola: [], lista: [], ms: 0, msMax: 0, cuadros: 0, llamadas: 0, est: {}, reloj: 0, rech: {}, vestidos: [], aliados: 0, enemigos: 0, retomados: 0, escalaFix: 0, bfLod1: 260, recetas: {}, cob: {}, pistolas: 0, sable: true, sables: 0, lodLejos: 200, rebote: .3, suaviza: true, yawSuave: true, yawBanda: .035 };
   if (off || typeof g.THREE === 'undefined') return;
   var lv = function () { try { return typeof level !== 'undefined' ? level : 0; } catch (e) { return 0; } };
   var activo = function () {
@@ -52,13 +52,26 @@
   var hypot = Math.hypot, min = Math.min, max = Math.max;
   var JUNTAS = ['b', 'ch', 'hd', 'aR', 'eR', 'mR', 'aL', 'eL', 'mL', 'l1', 'k1', 'l2', 'k2'];
   var MONTADO = /horse|mount|rider|cab17|crew|seat|train|gunner|onVeh|inVeh|veh$/i;
-  var ARMAS_OK = { G_rifle: 'fusil', G_stv: 'smg', G_bar: 'mg', rifle: 'fusil', carb: 'fusil', mg: 'mg' };
+  var ARMAS_OK = { G_rifle: 'fusil', G_stv: 'smg', G_bar: 'mg', rifle: 'fusil', carb: 'fusil', mg: 'mg', sten: 'smg', t99: 'mg' };
+  /* armas por bando en tercera persona (tanda 9): Volskaya, Sten y Type 99; Veyrn, V22K y VMG19 (las de armas_3p). Z.armasBando = false lo apaga */
+  var BANDO_ARMA = Z.BANDO_ARMA = { volskaya: { smg: 'sten', mg: 't99' } };
+  Z.armasBando = true;
   var bf = function () { return modo === 'battlefield' || !!(g.CQ50 && g.CQ50.on); };
 
   /* ---- aptitud de una figura (devuelve null si se toma, o el motivo del rechazo) ---- */
   function arma(u, e) {
     var m = u.mR; if (!m) return null;
     for (var i = 0; i < m.children.length; i++) { var c = m.children[i], d = c.userData || {}; if (d.arma3p && ARMAS_OK[d.arma3p] && c.visible !== false) return ARMAS_OK[d.arma3p]; }
+    /* tanda 9: el subfusil o la ametralladora que vGAI mete en su contenedor (Sten, Type 99, Suomi), y la carabina Ma. 1909 */
+    for (i = 0; i < m.children.length; i++) {
+      c = m.children[i]; d = c.userData || {};
+      if (d.ma1909) return 'fusil';
+      if (c.name === 'vgai_smg_lmg_slot') for (var j = 0; j < c.children.length; j++) {
+        var q = c.children[j], n = q.name || '', dq = q.userData || {};
+        if (n.indexOf('vgai_3p_') === 0) return n.indexOf('type99') > 0 ? 'mg' : 'smg';
+        if (dq.arma3p && ARMAS_OK[dq.arma3p]) return ARMAS_OK[dq.arma3p];
+      }
+    }
     for (i = 0; i < m.children.length; i++) { c = m.children[i]; if (/rif|mosin|v98|gewehr/i.test(c.name || '')) return 'fusil'; }
     /* pistola (oficiales): la C96 de armas_3p en la mano (Battlefield) o la pistola del nivel 17 (n.pis, w:'p'), aunque esté guardada */
     for (i = 0; i < m.children.length; i++) { c = m.children[i]; if ((c.userData || {}).arma3p === 'c96') return 'pistola'; }
@@ -156,6 +169,40 @@
     for (var i = 0; i < L.length; i++) { acc += L[i][1]; if (x < acc) return L[i][0]; }
     return L[0][0];
   }
+  /* el arma del bando: la clave de armas_3p que corresponde (o null si el arma ya es la del bando o no aplica, p. ej. el AT-18) */
+  function bandoK(e, u, fac, tp) {
+    var B = Z.armasBando && BANDO_ARMA[fac], k = B && B[tp], A3 = g.ARMAS3P; if (!k || !A3 || !A3.extra || !A3.EXTRA || !A3.EXTRA[k]) return null;
+    var m = u.mR; for (var i = 0; i < m.children.length; i++) {
+      var c = m.children[i], d = c.userData || {}; if (d.arma3p === k) return null;
+      if (d.psKy > 1.05 || d.kyGeo > 1.05 || (c.scale.x > 0 && c.scale.y / c.scale.x > 1.1)) return null;      // AT-18 (VMG19 estirada): no es una ametralladora
+    }
+    if (e.cqb && /at18|at/.test(e.cqb.gun || '')) return null;
+    return k;
+  }
+  /* cuelga el arma del bando en la mano derecha y apaga la del nivel (sus mallas opacas; fogonazo y contenedores siguen, y su
+     marco copia el del arma nueva cada cuadro, así el fogonazo sale de la boca) */
+  function armaBando(e, u, k) {
+    var A3 = g.ARMAS3P, m = A3.crear(k); if (!m) return null;
+    m.name = 'arma3p'; m.userData.psFac = k; m.userData.rl3p = 1; m.userData.rlOk = 1;
+    var V = [], mr = u.mR;
+    for (var i = 0; i < mr.children.length; i++) {
+      var c = mr.children[i], d = c.userData || {};
+      if (d.animPeine || d.spMano || d.spPie || c === u.dR1 || c === u.pR || d.psPis || (d.arma3p === 'c96')) continue;
+      if (d.arma3p || c.name === 'vgai_smg_lmg_slot' || c === e.rif || c === e.gun50 || c === e.gun || d.ma1909 || /rif|gun|smg|stv|bar|mg|lmg|wp/i.test(c.name || '')) V.push(c);
+    }
+    mr.add(m); var ch = mr.children; ch.splice(ch.indexOf(m), 1); ch.unshift(m);          // primera: ANIMSOLD la encuentra antes que la vieja
+    u.psViejas = V; u.psFacK = 0; Z.armasB = (Z.armasB || {}); Z.armasB[k] = (Z.armasB[k] || 0) + 1;
+    apagarViejas(u, m);
+    return m;
+  }
+  function apagarViejas(u, gun) {
+    var V = u.psViejas; if (!V) return;
+    for (var i = 0; i < V.length; i++) {
+      var c = V[i]; if (c.parent !== u.mR) continue;
+      if (gun) { c.position.copy(gun.position); c.quaternion.copy(gun.quaternion); }
+      c.traverse(function (q) { if (q.isMesh && q.visible && !(q.material && (q.material.transparent || q.material.blending > 1))) { q.visible = false; q.userData.psFacOc = 1; } });
+    }
+  }
   function vestir(e) {
     var s = e.g, u = s.userData, forma = u.psForma; u.psCola = 0;
     if (!s.parent || u.psOn || motivo(e, forma)) return;
@@ -167,7 +214,9 @@
     var sk = g.SOLDPROC.vestir(s, o); if (!sk) { u.psNo = 'no se pudo vestir'; u.psNoT = Z.reloj; return; }
     var tp = arma(u, e), pis = tp === 'pistola' ? pistola(u) : null;
     if (tp === 'pistola' && !pis) { u.psNo = 'sin pistola GLB'; u.psNoT = Z.reloj; return; }
-    var st = g.ANIMSOLD.preparar(s, { semilla: 11 + Z.n * 13, tipo: tp, arma: pis || undefined }); if (!st) return;
+    var fk = bandoK(e, u, fac, tp), fg = null;
+    if (fk) { if (g.ARMAS3P.geo[fk]) fg = armaBando(e, u, fk); else { u.psFacK = fk; g.ARMAS3P.extra(fk); } }
+    var st = g.ANIMSOLD.preparar(s, { semilla: 11 + Z.n * 13, tipo: tp, arma: pis || fg || undefined }); if (!st) return;
     if (pis) Z.pistolas = (Z.pistolas || 0) + 1;
     /* oficial: sable y vaina del GLB (con sus correas) colgados del cinturón a la izquierda; la funda de la pistola queda a la derecha */
     if (pis && o.receta === 'oficial' && Z.sable && g.ANIMSOLD.sable) { try { if (g.ANIMSOLD.sable(s, { tinte: 0x9a8070, tinteC: 0x8a6448 })) Z.sables = (Z.sables || 0) + 1; } catch (er) { Z.err = String(er && er.message || er); } }
@@ -478,18 +527,76 @@
       c.visible = false; c.userData.psOc = 1; n++;
     });
     Z.ocultos = (Z.ocultos || 0) + n;
+    /* arma del bando que no estaba cargada al vestir: se cambia ahora */
+    if (u.psFacK && g.ARMAS3P && g.ARMAS3P.geo[u.psFacK] && st && g.ANIMSOLD.rearmar) { var fg = armaBando(e, u, u.psFacK); if (fg) g.ANIMSOLD.rearmar(s, fg); }
     /* tamaño real del arma en la mano procedural (otros animadores la dejan en su escala propia, p. ej. LOCO50 ,72) */
     escArma(u);
   }
   /* cada cuadro (barato): un arma nueva (reaparición) o reescalada por otro módulo vuelve a su largo real */
   function escArma(u) {
     var st = u.animsold, gun = st && st.gun, A3 = g.ARMAS3P, k = gun && gun.userData.arma3p;
+    if (u.psViejas) apagarViejas(u, gun);
     if (k && A3 && A3.REALSP && A3.REALSP[k]) {
-      /* armas estiradas a lo largo (el AT-18 de Battlefield es la VMG19 con scale.y 1,3): se conserva el estiramiento */
-      var ky = gun.userData.psKy; if (ky == null) ky = gun.userData.psKy = gun.scale.x > 0 && gun.scale.y / gun.scale.x > 1.1 ? gun.scale.y / gun.scale.x : 1;
-      var sc = A3.REALSP[k] / (1.2 * (u.spVarEsc || 1) * (u.psBase || 1)); if (Math.abs(gun.scale.x - sc) > 1e-3 || Math.abs(gun.scale.y - sc * ky) > 1e-3) { gun.scale.set(sc, sc * ky, sc); gun.userData.rlOk = 1; Z.escalas = (Z.escalas || 0) + 1; }
+      /* armas estiradas a lo largo (el AT-18 de Battlefield es la VMG19 ×1,3): el estiramiento se hornea una vez en la geometría
+         (A3.estirar) y la escala queda pareja; ya no depende de que otro módulo conserve scale.y ni de psKy */
+      var ud = gun.userData;
+      if (!ud.kyGeo) {
+        var r = gun.scale.x > 0 ? gun.scale.y / gun.scale.x : 1, ky = r > 1.1 ? r : (ud.psKy > 1.05 ? ud.psKy : 0);
+        if (ky && A3.estirar) {
+          if (st.cg) { st.cg.mesh.geometry = st.cg.full; if (st.cg.prop.parent) st.cg.prop.parent.remove(st.cg.prop); st.cg = null; }
+          if (A3.estirar(gun, ky)) { ud.kyGeo = ky; Z.estiradas = (Z.estiradas || 0) + 1; gun.scale.y = gun.scale.x; if (g.ANIMSOLD.rearmar) g.ANIMSOLD.rearmar(st.sold, gun); }
+        }
+        else if (ky) ud.kyGeo = 0;
+      }
+      var sc = A3.REALSP[k] / (1.2 * (u.spVarEsc || 1) * (u.psBase || 1)), ky2 = ud.kyGeo ? 1 : (ud.psKy > 1.05 ? ud.psKy : 1);
+      if (Math.abs(gun.scale.x - sc) > 1e-3 || Math.abs(gun.scale.y - sc * ky2) > 1e-3) { gun.scale.set(sc, sc * ky2, sc); ud.rlOk = 1; Z.escalas = (Z.escalas || 0) + 1; }
+    } else if (gun && gun.userData.ma1909 && A3 && A3.escala) {
+      /* carabina Ma. 1909 (procedural de v50): a su largo real, 1,086 m */
+      var e9 = A3.escala(1.796, 1.086), s9 = e9 && e9 / (1.2 * (u.spVarEsc || 1) * (u.psBase || 1));
+      if (s9 && Math.abs(gun.scale.x - s9) > 1e-3) { gun.scale.setScalar(s9); Z.escalas = (Z.escalas || 0) + 1; }
     }
   }
+  /* giro de la raíz (tanda 9). Medido cuadro a cuadro en Battlefield: la IA corrige el rumbo con saltos chicos que cambian de
+     signo de un cuadro al siguiente (el cuerpo entero «tiembla» de costado). Filtro de juego muerto: el rumbo visible sigue al
+     de la IA sólo cuando se aparta más de Z.yawBanda (2°) y adentro converge despacio; sin retraso en los giros de verdad
+     (a lo sumo 2°). Contadores de inversiones de giro, en bruto y visibles, en informe().yaw */
+  var wrapA = function (a) { return a - Math.round(a / (2 * Math.PI)) * 2 * Math.PI; };
+  function yawRaiz(e, ps, dt) {
+    var r = e.g.rotation.y;
+    if (ps.yR == null) { ps.yR = ps.yV = r; return; }
+    ps.yR = r;
+    var yv = ps.yV;
+    if (Z.yawSuave) { var dv = wrapA(r - yv), B = Z.yawBanda; if (abs(dv) > 1.0) yv = r; else if (abs(dv) > B) yv = r - (dv > 0 ? B : -B); else yv += dv * min(1, dt * 1.5); }
+    else yv = r;
+    ps.yV = yv;
+    /* el rumbo filtrado sólo se dibuja: antes del próximo cuadro de la IA se devuelve el suyo (si la IA parte de rotation.y
+       para girar, filtrarlo de verdad la hacía pelear contra el filtro: medido, 61 % de cuadros con inversión) */
+    if (Z.yawSuave && yv !== r) { e.g.rotation.y = yv; ps.yVis = yv; YAWL.push(e); }
+  }
+  var YAWL = [];
+  /* medida por cuadro dibujado (no por llamada: animE puede correr varias veces en un cuadro): inversiones del giro y
+     segunda diferencia media, del rumbo de la IA (bruto) y del dibujado (visible) */
+  function yawMedir() {
+    var Y = Z.yawM || (Z.yawM = { n: 0, raw: 0, vis: 0, sRaw: 0, sVis: 0 }), L = Z.lista;
+    for (var i = 0; i < L.length; i++) {
+      var e = L[i], ps = e.ps; if (!ps || ps.yR == null || !(e.hp > 0)) continue;
+      var vis = e.g.rotation.y, raw = Z.yawSuave && vis === ps.yVis ? ps.yR : vis;
+      if (ps.mR0 != null) {
+        var dr = wrapA(raw - ps.mR0), dv = wrapA(vis - ps.mV0);
+        if (ps.mDR != null) { Y.n++; if (abs(dr) > .002 && abs(ps.mDR) > .002 && dr * ps.mDR < 0) Y.raw++; if (abs(dv) > .002 && abs(ps.mDV) > .002 && dv * ps.mDV < 0) Y.vis++; Y.sRaw += abs(dr - ps.mDR); Y.sVis += abs(dv - ps.mDV); }
+        ps.mDR = dr; ps.mDV = dv;
+      }
+      ps.mR0 = raw; ps.mV0 = vis;
+    }
+  }
+  function yawDevolver() {
+    try { yawMedir(); } catch (er) { }
+    for (var i = 0; i < YAWL.length; i++) { var e = YAWL[i], ps = e.ps; if (ps && e.g && e.g.rotation.y === ps.yVis) e.g.rotation.y = ps.yR; }
+    YAWL.length = 0;
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(yawDevolver);
+  }
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(yawDevolver);
+  var abs = Math.abs;
   function animar(e, dt, crouch, forma) {
     var u = e.g.userData, st = u.animsold, ps = e.ps, A = g.ANIMSOLD;
     var c = typeof cam !== 'undefined' && cam ? cam.position : null, p = e.g.position;
@@ -498,6 +605,7 @@
        seguía moviéndose con los huesos quietos: los pies se corrían y volvían, el soldado «vibraba») */
     var d = c ? hypot(p.x - c.x, p.z - c.z) : 0, cada = d < Z.lodLejos ? 1 : 2;
     ps.acc += dt; ps.fc++;
+    yawRaiz(e, ps, dt);
     if (ps.fc < 4 || ps.fc % 45 === 0) limpiar(e);
     var vx = e.vx || 0, vz = e.vz || 0; if (forma === 'A' && e.cqb && !vx && !vz) { vx = e.cqb.vx || 0; vz = e.cqb.vz || 0; }
     var v = hypot(vx, vz), mov = v > .45, cr = !!crouch || !!(e.a33 && e.a33.cr && !mov);
@@ -626,6 +734,6 @@
   Z.activo = activo;
   Z.informe = function () {
     var vivos = 0, al = 0; Z.lista.forEach(function (e) { if (e.g && e.g.userData.psOn) { vivos++; if (e.g.userData.psForma === 'A') al++; } });
-    return { modo: modo, nivel: lv(), activo: activo(), soldados: Z.n, enemigos: Z.enemigos, aliados: Z.aliados, vivos: vivos, vivosAliados: al, retomados: Z.retomados, cuadros: Z.cuadros, msCuadro: +(Z.ms / Math.max(1, Z.cuadros)).toFixed(3), msMax: +Z.msMax.toFixed(2), llamadas: Z.llamadas, estados: Z.est, rechazos: Z.rech, escalaFix: Z.escalaFix, recetas: Z.recetas, cobertura: Z.cob, pistolas: Z.pistolas, cambios: Z.cambios || 0, rebotes: Z.rebotes || 0, escalas: Z.escalas || 0, sables: Z.sables || 0, sableUso: Z.sableUso || 0, sableGolpes: Z.sableGolpes || 0, rayos: Z.rayos || 0, err: Z.err };
+    return { modo: modo, nivel: lv(), activo: activo(), soldados: Z.n, enemigos: Z.enemigos, aliados: Z.aliados, vivos: vivos, vivosAliados: al, retomados: Z.retomados, cuadros: Z.cuadros, msCuadro: +(Z.ms / Math.max(1, Z.cuadros)).toFixed(3), msMax: +Z.msMax.toFixed(2), llamadas: Z.llamadas, estados: Z.est, rechazos: Z.rech, escalaFix: Z.escalaFix, recetas: Z.recetas, cobertura: Z.cob, pistolas: Z.pistolas, cambios: Z.cambios || 0, rebotes: Z.rebotes || 0, escalas: Z.escalas || 0, sables: Z.sables || 0, sableUso: Z.sableUso || 0, sableGolpes: Z.sableGolpes || 0, rayos: Z.rayos || 0, yaw: Z.yawM ? { cuadros: Z.yawM.n, invBruto: Z.yawM.raw, invVisible: Z.yawM.vis, jerkBruto: +(Z.yawM.sRaw / Math.max(1, Z.yawM.n) * 57.3).toFixed(3), jerkVisible: +(Z.yawM.sVis / Math.max(1, Z.yawM.n) * 57.3).toFixed(3) } : null, armasBando: Z.armasB || {}, estiradas: Z.estiradas || 0, err: Z.err };
   };
 })(typeof window !== 'undefined' ? window : globalThis);

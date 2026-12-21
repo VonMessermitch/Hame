@@ -149,7 +149,78 @@
       if (s && REAL[k] && !h.userData.rlOk) { h.scale.multiplyScalar(s.userData.spEsc ? (REALSP[k] || REAL[k]) / 1.2 : REAL[k]); h.userData.rlOk = 1; }   // el soldado procedural v2 ya viene ×1,2
     };
   }
-  A.REAL = REAL; A.REALSP = REALSP;
+  A.REAL = REAL; A.REALSP = REALSP; A.LARGO = LARGO;
+
+  /* ---- tanda 9: armas por bando en tercera persona. Volskaya lleva la Sten Mk5 (subfusil) y la Nambu Type 99 (ametralladora
+     ligera), de los GLB completos de assets/models/gai (los mismos de la primera persona de vGAI); Veyrn sigue con la V22K y la
+     VMG19. Se cargan cuando alguien las pide (A.extra) y se llevan a las unidades de la clave de referencia (G_stv / mg), con la
+     empuñadura en el origen y el largo real (Sten 0,76 m, Type 99 1,18 m): REALSP/REAL son los de la referencia.
+     Puntos en coordenadas del GLB (x derecha, y arriba, -z boca), medidos en vistas ortográficas. ---- */
+  var EXTRA = {
+    sten: { u: 'assets/models/gai/sten_mk5.glb', ref: 'G_stv', largo: .76, grip: [0, -.104, .207],
+      pts: { butt: [0, -.09, .514], fore: [0, -.12, -.15], mira: .03, boca: [0, 0, -.297], magO: [-.2, -.03, -.06], magD: [-1, 0, 0], carga: [.03, 0, .08],
+        magBox: [-.091, -.029, -.035, 'x+'] } },
+    t99: { u: 'assets/models/gai/nambu_type_99_machine_gun.glb', ref: 'mg', largo: 1.18, grip: [0, -.55, 1.44],
+      pts: { butt: [0, -.27, 2.94], fore: [0, -.05, -.6], mira: .4, boca: [0, .13, -3.41], magO: [0, .95, .37], magD: [0, 1, 0], carga: [.2, -.1, .7],
+        bip: [0, .09, -1.91], pierna: 1.93, culata: [0, -.45, 2.5], magBox: [.2, .65, .55, 'z+'] } }
+  };
+  A.EXTRA = EXTRA;
+  var extraP = {};
+  /* punto del GLB -> coordenadas de la malla (mano: -y boca, +z miras, x a la izquierda del tirador) */
+  function aMano(d, p) { var k = d.kk, gr = d.grip; return [-(p[0] - gr[0]) * k, (p[2] - gr[2]) * k, (p[1] - gr[1]) * k]; }
+  A.extra = function (k) {
+    var d = EXTRA[k]; if (!d) return Promise.resolve(false); if (A.geo[k]) return Promise.resolve(true); if (extraP[k]) return extraP[k];
+    if (!T.GLTFLoader) return Promise.resolve(false);
+    extraP[k] = A.cargar().then(function () {
+      return new Promise(function (ok) {
+        new T.GLTFLoader().load(d.u, function (gl) {
+          try {
+            var R0 = A.geo[d.ref]; if (!R0) { A.fallo = k + ': sin referencia'; ok(false); return; }
+            if (!R0.G.boundingBox) R0.G.computeBoundingBox(); var rb = R0.G.boundingBox, uRef = (rb.max.y - rb.min.y) / LARGO[d.ref];
+            var sc = gl.scene; sc.updateMatrixWorld(true); var bb = new T.Box3().setFromObject(sc), sz = bb.getSize(new T.Vector3());
+            d.kk = d.largo * uRef / sz.z;
+            var R = unir(sc, { k: d.kk });
+            R.G.translate(d.grip[0] * d.kk, -d.grip[2] * d.kk, -d.grip[1] * d.kk);   // empuñadura al origen
+            R.G.computeBoundingBox(); R.G.computeBoundingSphere();
+            A.geo[k] = R; registrar(k, R); REAL[k] = REAL[d.ref]; REALSP[k] = REALSP[d.ref]; LARGO[k] = d.largo;
+            ok(true);
+          } catch (e) { A.fallo = k + ': ' + e.message; ok(false); }
+        }, null, function (e) { A.fallo = k + ': ' + ((e && e.message) || 'carga'); ok(false); });
+      });
+    });
+    return extraP[k];
+  };
+  /* puntos del modelo para ANIMSOLD (coordenadas de la malla, empuñadura en el origen) */
+  A.perfil = function (k) {
+    var d = EXTRA[k]; if (!d || !d.kk) return null; if (d.L) return d.L; var p = d.pts, kk = d.kk, M = function (q) { return aMano(d, q); };
+    var b = M(p.boca), mz = (p.mira - d.grip[1]) * kk, mo = M(p.magO), mb = p.magBox;
+    var L = { grip: [0, 0, 0], butt: M(p.butt), fore: M(p.fore), boca: b[1], mira: mz, mag: { o: mo, d: [-p.magD[0], p.magD[2], p.magD[1]], w: .12 }, carga: M(p.carga) };
+    if (p.bip) { L.bip = M(p.bip); L.pierna = p.pierna * kk; }
+    if (p.culata) L.pts = [[[0, .15, -.115], M(p.culata), .1]];
+    /* caja del cargador (para partir la malla): eje y de la mano y el límite en x (de costado) o en z (arriba) */
+    if (mb) { var y0 = (mb[0] - d.grip[2]) * kk, y1 = (mb[1] - d.grip[2]) * kk; L.magBox = [min(y0, y1), max(y0, y1), mb[3] === 'x+' ? -mb[2] * kk : (mb[2] - d.grip[1]) * kk, mb[3]]; }
+    return (d.L = L);
+  };
+  var min = Math.min, max = Math.max;
+  /* arma estirada a lo largo (AT-18 = VMG19 ×1,3 en y): el estiramiento pasa a la geometría (caché por geometría y factor) y la
+     escala del arma queda pareja; lo que cuelga del grupo (fogonazo, boca) se corre igual */
+  var ESTIR = {};
+  A.estirar = function (gun, ky) {
+    if (!gun || !(ky > 1.01)) return false; var mesh = gun.isMesh ? gun : null;
+    if (!mesh) gun.traverse(function (c) { if (!mesh && c.isMesh && c.name === 'arma3p') mesh = c; });
+    if (!mesh || !mesh.geometry || mesh.userData.kyGeo) return false;
+    var G0 = mesh.geometry, key = G0.uuid + ':' + ky.toFixed(3), G = ESTIR[key];
+    if (!G) { G = G0.clone(); G.scale(1, ky, 1); G.computeBoundingBox(); G.computeBoundingSphere(); ESTIR[key] = G; try { if (typeof WGC === 'object') WGC['_3p_est_' + key] = G; } catch (e) { } }
+    mesh.geometry = G; mesh.userData.kyGeo = ky;
+    if (mesh !== gun) gun.children.forEach(function (c) { if (c !== mesh) c.position.y *= ky; });
+    return true;
+  };
+  /* escala (como REALSP) para un arma ajena a armas_3p de largo lenMalla (unidades de su malla) y largo real en metros
+     (la carabina Ma. 1909 de los zapadores: 1,796 -> 1,086 m), tomada del V98 */
+  A.escala = function (lenMalla, largo) {
+    var R = A.geo.rifle; if (!R || !(lenMalla > 0)) return null; if (!R.G.boundingBox) R.G.computeBoundingBox();
+    return REALSP.rifle * (largo / LARGO.rifle) * ((R.G.boundingBox.max.y - R.G.boundingBox.min.y) / lenMalla);
+  };
   A.crear = function (k) { var R = A.geo[k]; if (!R) return null; var m = new T.Mesh(R.G, R.M); m.userData.arma3p = k; m.castShadow = true; A.n++; return m; };
   A.desactivar = function () { A.on = false; };
 

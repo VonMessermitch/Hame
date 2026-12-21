@@ -96,8 +96,12 @@
     C.push(soldado(side, yw, .55, yY + .05, -2.75, 0, 'cargador'));
     C.push(soldado(side, g, PUE.municion.x, DECK, PUE.municion.z, PUE.municion.ry != null ? PUE.municion.ry : PI, 'municion'));
     C.push(soldado(side, g, PUE.municion2.x, DECK, PUE.municion2.z, PUE.municion2.ry != null ? PUE.municion2.ry : PI * .8, 'municion2'));
-    v.f88crew = C; v.f88 = f; v.f88yw = yw; v.f88vainas = [];
-    for (const c of C) { c.g.updateMatrixWorld(true); c.g.getWorldPosition(c.wp); c.hit = hitDe(v, c); if (typeof HIT9 !== 'undefined') HIT9.unshift(c.hit); }
+    /* conductor: sentado bajo la plancha, en el ancla del agente de vehículos (DIM.CONDUCTOR), con las manos en las palancas.
+       Está dentro del casco: las balas no le llegan; muere con el vehículo */
+    const CD = DIM && DIM.CONDUCTOR;
+    if (CD) { const cd = soldado(side, g, CD.x, CD.visor ? CD.visor.y - 1.15 : CD.y - .5, CD.z, CD.ry || 0, 'conductor'); cd.cond = 1; C.push(cd); }
+    v.f88crew = C; v.f88 = f; v.f88yw = yw; v.f88vainas = []; if (F88V.indexOf(v) < 0) F88V.push(v);
+    for (const c of C) { c.g.updateMatrixWorld(true); c.g.getWorldPosition(c.wp); if (c.cond) continue; c.hit = hitDe(v, c); if (typeof HIT9 !== 'undefined') HIT9.unshift(c.hit); }
     const M = v.mounts && v.mounts[0]; if (M) { M.f88cd = M.cd0; M.f88yr = M.yr; }
   }
   const bl = (o, ax, t, k) => { if (o) o.rotation[ax] += (t - o.rotation[ax]) * k; };
@@ -124,8 +128,22 @@
     return d;
   }
   function vivos(v, rol) { return v.f88crew.filter(c => c.vivo && c.rol === rol); }
-  function morir(v, c, k) {
+  /* tanda 9: muerte con física simple. El cuerpo pasa al marco del vehículo, recibe el empujón (de la bala: desde el jugador;
+     de la explosión: desde el centro, más fuerte y hacia arriba), vuela con gravedad, cae sobre la plancha o fuera de ella (al
+     piso) y se vuelca sobre los pies como un péndulo invertido hasta quedar tendido; los brazos se aflojan. */
+  const _q = new T3.Quaternion(), _qy = new T3.Quaternion(), _ax = new T3.Vector3(), _src = new T3.Vector3();
+  function morir(v, c, k, src, imp) {
     c.vivo = false; c.hp = 0; c.mt = 0; c.caeX = Math.random() < .5 ? -1 : 1; c.sh.visible = false; if (c.bino) c.bino.visible = false;
+    try {
+      const g = v.g; c.g.updateMatrixWorld(true); c.g.getWorldPosition(_w);
+      if (c.g.parent !== g) { g.worldToLocal(_w); const ry = c.g.getWorldQuaternion(_q); _qy.copy(g.getWorldQuaternion(new T3.Quaternion())).invert().multiply(ry); g.add(c.g); c.g.position.copy(_w); c.g.quaternion.copy(_qy); }
+      const e = new T3.Euler().setFromQuaternion(c.g.quaternion, 'YXZ'); c.ryF = e.y;
+      if (!src && typeof P !== 'undefined' && P && P.g) src = P.g.position;
+      let dx = c.caeX, dz = 0;
+      if (src) { _src.copy(src); g.worldToLocal(_src); dx = c.g.position.x - _src.x; dz = c.g.position.z - _src.z; }
+      const dl = Math.hypot(dx, dz) || 1, I = imp || (k === 'x' ? 3.5 : 1.3);
+      c.fis = { vx: dx / dl * I, vy: k === 'x' ? 1.2 + I * .5 : .4, vz: dz / dl * I, dx: dx / dl, dz: dz / dl, th: .08, w: I * .9, suelo: 0, quieto: 0 };
+    } catch (er) { c.fis = null; }
     const i = typeof HIT9 !== 'undefined' ? HIT9.indexOf(c.hit) : -1; if (i >= 0) HIT9.splice(i, 1);
     v.f88bajas = (v.f88bajas || 0) + 1;
     try { if (typeof burst === 'function') burst(c.wp.x, c.wp.y + 1.2, c.wp.z, 0x8a1010, 6, .25, 4); } catch (e) { }
@@ -142,7 +160,7 @@
       }
     }
     if (!vivos(v, 'municion').length && vivos(v, 'municion2').length) { const m = vivos(v, 'municion2')[0]; m.rol = 'municion'; }
-    const nMu = vivos(v, 'municion').length + vivos(v, 'municion2').length, nAp = vivos(v, 'apuntadorD').length + vivos(v, 'apuntadorE').length, nVivo = C.filter(c => c.vivo).length;
+    const nMu = vivos(v, 'municion').length + vivos(v, 'municion2').length, nAp = vivos(v, 'apuntadorD').length + vivos(v, 'apuntadorE').length, nVivo = C.filter(c => c.vivo && !c.cond).length;
     if (M) { M.cd0 = (M.f88cd || M.cd0) * (nMu ? 1 : 1.8) * (vivos(v, 'cargador').length ? 1 : 2.5); M.yr = (M.f88yr || M.yr || .45) * (nAp ? (nAp > 1 ? 1 : .7) : .35); }
     if (!nVivo || !vivos(v, 'cargador').length && !nMu) v.fire = false;
   }
@@ -164,9 +182,45 @@
     }
   }
   function caidaUpd(c, dt) {
-    c.mt += dt; const a = Math.min(1, c.mt / .65), e = a * a * (3 - 2 * a);
-    c.g.rotation.x = -1.5 * e * (c.caeX > 0 ? 1 : -1); c.g.position.y = c.y0 + .1 * e;
-    pose(c, { AR: -.4 - e * .6, AL: -.3 - e * 1.2, ER: -.2, EL: -.5, L1: -.15 * e, K1: .3 * e, CX: .1, HX: .3 * e }, Math.min(1, dt * 6));
+    c.mt += dt * .25; const F = c.fis;
+    if (!F) { const a = Math.min(1, c.mt * 4 / .65), e = a * a * (3 - 2 * a); c.g.rotation.x = -1.5 * e * (c.caeX > 0 ? 1 : -1); return; }
+    if (F.quieto > 1.5) { c.mt = 1; return; }
+    dt = Math.min(dt, .05);
+    const p = c.g.position, hw = medioAncho(p.z) + .05, sobre = Math.abs(p.x) < hw && p.z > ZPOPA - .1 && p.z < ZPROA + .1, piso = sobre ? DECK : 0;
+    if (p.y > piso + .005 || F.vy > 0) { F.vy -= 9.8 * dt; p.x += F.vx * dt; p.y += F.vy * dt; p.z += F.vz * dt; F.th += F.w * dt; }
+    if (p.y <= piso) {
+      if (F.vy < -1.5) { F.vy = -F.vy * .2; F.w *= .6; } else F.vy = 0;
+      p.y = piso; const fr = Math.exp(-7 * dt); F.vx *= fr; F.vz *= fr; p.x += F.vx * dt; p.z += F.vz * dt;
+      /* se vuelca: el peso tira la cabeza hacia el lado de la caída hasta tenderse (con un rebote chico) */
+      F.w += 10.9 * Math.sin(F.th) * dt; F.w *= Math.exp(-1.2 * dt); F.th += F.w * dt;
+    }
+    const TT = 1.5; if (F.th > TT) { F.th = TT; F.w = Math.abs(F.w) > .6 ? -F.w * .22 : 0; }
+    if (F.th < 0) { F.th = 0; F.w = Math.abs(F.w); }
+    if (F.th >= TT - .01 && Math.abs(F.vx) + Math.abs(F.vz) < .05 && F.vy === 0) F.quieto += dt; else F.quieto = 0;
+    _ax.set(F.dz, 0, -F.dx); _q.setFromAxisAngle(_ax, F.th); _qy.setFromAxisAngle(AY3, c.ryF || 0); c.g.quaternion.copy(_q).multiply(_qy);
+    const a = Math.min(1, F.th / TT);
+    pose(c, { AR: -.4 - a * 1.8 + Math.sin(c.k * 3) * .05 * (1 - a), AL: -.3 - a * 1.4, ARZ: -.5 * a, ALZ: .6 * a, ER: -.15, EL: -.45, L1: -.25 * a, L2: .1 * a, K1: .35 * a, K2: .1, CX: -.15 * a, HX: .35 * a, BY: .8 }, Math.min(1, dt * 7));
+  }
+  const AY3 = new T3.Vector3(0, 1, 0);
+  /* daño por explosiones (granadas, artillería, proyectiles): bx12 es la explosión visible de todos (blast17, blast18, AT, tanques).
+     Radio 1 + 2,4·k m, daño 170 en el centro; la del propio cañón (a menos de 1,5 m de su boca) no cuenta */
+  const F88V = [];
+  function explosion(x, y, z, k) {
+    const R = 1 + 2.4 * (k || 1);
+    for (const v of F88V) {
+      if (!v.f88crew || !v.alive) continue;
+      const gp = v.g.position; if (Math.abs(gp.x - x) > R + 8 || Math.abs(gp.z - z) > R + 8) continue;
+      try { const pm = v.f88 && v.f88.userData.pitch; if (pm) { pm.updateMatrixWorld(true); _w2.set(0, 0, -6.2).applyMatrix4(pm.matrixWorld); if (_w2.distanceTo(_src.set(x, y, z)) < 1.5) continue; } } catch (e) { }
+      for (const c of v.f88crew) {
+        if (!c.vivo || c.rol === 'conductor') continue;
+        const d = Math.hypot(c.wp.x - x, (c.wp.y + 1) - y, c.wp.z - z); if (d > R) continue;
+        const dm = 170 * (1 - d / R); c.hp -= dm; v.f88exp = (v.f88exp || 0) + 1;
+        if (c.hp <= 0) morir(v, c, 'x', _src.set(x, y, z).clone(), 2 + 5 * (1 - d / R));
+      }
+    }
+  }
+  if (typeof window.bx12 === 'function' && !window.bx12._f88) {
+    const b0 = window.bx12; window.bx12 = function (x, y, z, k) { try { explosion(x, y, z, k); } catch (e) { } return b0.apply(this, arguments); }; window.bx12._f88 = 1;
   }
   function crewUpd(v, dt) {
     const M = v.mounts[0]; if (!M || !v.f88crew) return;
@@ -186,6 +240,10 @@
       if (!c.vivo) { caidaUpd(c, dt); continue; }
       const oidos = (tele && M.tele < .45) || t < .5;          // justo antes y durante el disparo
       switch (c.rol) {
+        case 'conductor': {                                                                              // palancas: tira de una u otra según gire
+          const sp = Math.min(1, Math.hypot(v.vx || 0, v.vz || 0) / 4), tr = Math.sin(c.k * .7) * .15 * sp;
+          P = Object.assign({}, SIT, { AR: -1.05 - tr, AL: -1.05 + tr, ER: -.75, EL: -.75, CX: .18, HX: -.1, HY: Math.sin(c.k * .3) * .15 });
+          break; }
         case 'comandante':
           if (tele) P = { AR: -2.7, ER: -.1, AL: -.25, HY: .05, CX: -.05 };                       // brazo en alto: señal de fuego
           else if (t < 1.2) P = { AR: -1.6, ER: -.05, AL: -.2, HY: .1 };                        // baja el brazo hacia el blanco
@@ -235,13 +293,13 @@
     for (const c of v.f88crew) c.g.getWorldPosition(c.wp);
   }
   function caer(v) {
-    for (const c of v.f88crew || []) if (c.vivo) morir(v, c, 'x');
+    for (const c of v.f88crew || []) if (c.vivo) { if (c.cond) { c.vivo = false; c.fis = null; c.mt = 1; pose(c, Object.assign({}, SIT, { CX: .7, HX: .5, AR: -.4, AL: -.3 }), 1); continue; } morir(v, c, 'x', v.g.position, 3); }
     v.fire = false;
     const memo = new Map();
     v.g.traverse(o => { if (!o.isMesh || !o.material || o.material.isMeshBasicMaterial) return; let m = memo.get(o.material); if (!m) { m = o.material.clone(); if (m.color) m.color.multiplyScalar(.3); memo.set(o.material, m); } o.material = m; });
   }
   /* la dotación muerta cae aunque el vehículo esté destruido (se sigue animando la caída) */
-  function crewCaida(v, dt) { for (const c of v.f88crew || []) if (!c.vivo && c.mt < 1) caidaUpd(c, dt); }
+  function crewCaida(v, dt) { for (const c of v.f88crew || []) if (!c.vivo && c.mt < 1 && !c.cond) caidaUpd(c, dt); }
 
   function aplicarGLB(v) {
     const F = window.FLAK88GLB, f = v.f88; if (!F || !F.listo || !f || f.userData.f88glb) { v.f88Pend = !!(F && !F.fallo && f && !f.userData.f88glb); return; }
