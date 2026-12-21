@@ -237,6 +237,15 @@
 
   /* ======================================================================== voces y avisos */
   var QUIEN_LAST = -99, LINEA_LAST = -99;
+  /* señales para la animación (docs/MRAE.md, tanda 10): e.gesto = {k, n}, e.aviso = {dir, compa, n} */
+  var GN = 0, GESTOS = { mantener: 'alto', defender: 'alto', esperar_refuerzos: 'alto', reagrupar: 'ami', seguir_oficial: 'conmigo', patrullar: 'adelante', reconocer: 'adelante', carga: 'adelante', replegarse: 'abajo', proteger_heridos: 'abajo', pedir_apoyo: 'silbato', acudir: 'adelante' };
+  var AVISOS = { contacto: 1, sonido: 1, movimiento: 1, movRoca: 1, falsaAlarma: 0, baja: 1, herido: 1, aislado: 0, informeMando: 1, pedirApoyo: 1 };
+  D.gesto = function (du, k) { if (!du || !du.ent || !k) return; du.ent.gesto = { k: k, n: ++GN }; D.stats.gestos = (D.stats.gestos || 0) + 1; };
+  D.gestoOrden = function (de, id, canal) { D.gesto(de, canal === 'silbato' ? 'silbato' : GESTOS[id]); };
+  D.aviso = function (du, clave) {
+    if (!du || !du.ent || !AVISOS[clave]) return; var dir = du.enX !== undefined && du.dEn < 900 ? { x: du.enX, z: du.enZ } : null, p = du.sq && du.sq.pent && du.sq.pent !== du ? du.sq.pent.ent : null;
+    du.ent.aviso = { dir: dir, compa: p, n: ++GN }; D.stats.avisos = (D.stats.avisos || 0) + 1;
+  };
   D.decir = function (du, clave, o) {
     o = o || {}; var fr = V.voces[clave]; if (!D.on || !fr || !du) return false;
     var t = D.t, pr = fr.p, rank = { crit: 0, high: 1, normal: 2, low: 3 }[pr];
@@ -258,7 +267,7 @@
       else if (typeof say === 'function') { say(who + ': «' + txt + '»', 2.4); ok = true; }
       else if (typeof feed === 'function') { feed(who + ': «' + txt + '»'); ok = true; }
     } catch (e) { }
-    D.stats.voces[clave] = (D.stats.voces[clave] || 0) + 1;
+    D.stats.voces[clave] = (D.stats.voces[clave] || 0) + 1; D.aviso(du, clave);
     D.log.push([+t.toFixed(1), who, txt, clave, radio ? 1 : 0]); if (D.log.length > 120) D.log.shift();
     du.fic.memoria.ultimo = clave;
     return ok;

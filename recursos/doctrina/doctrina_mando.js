@@ -21,7 +21,7 @@
   D.alta = function (ent, o) {
     if (!ent) return null; if (ent.dc) return ent.dc; o = o || {};
     var br = ent.__aethBinding && ent.__aethBinding.brain;
-    var fic = o.fic || D.crearFicha({ nombre: o.nombre || (ent.name && String(ent.name).replace(/^(Sargento|Teniente|Cabo|Soldado|Ametrallador|Sanitario|Radiotelegrafista|Capitán|Pentarca|Decarca|Curtido|Lineal|Leva)\s+/i, '')) || undefined, region: o.region, rango: o.rango, curtido: o.curtido, nivel: o.nivel, semilla: o.semilla, brain: br });
+    var fic = o.fic || D.crearFicha({ nombre: o.nombre || (!o.sinNombre && ent.name && String(ent.name).replace(/^(Sargento|Teniente|Cabo|Soldado|Ametrallador|Sanitario|Radiotelegrafista|Capitán|Pentarca|Decarca|Curtido|Lineal|Leva)\s+/i, '')) || undefined, region: o.region, rango: o.rango, curtido: o.curtido, nivel: o.nivel, semilla: o.semilla, brain: br });
     var du = { id: ++uid, ent: ent, eng: o.eng || 'ai33', fac: 'volskaya', fic: fic, arma: o.arma || 'rifle', x: 0, z: 0, y: 0, ex: o.extra || null, sq: null, cargo: null, rolEsc: 'lineal', jerarquia: o.jerarquia || null,
       vivo: true, mor: .6, miedo: 0, fat: 0, sup: 0, hpR: 1, vis: false, amenaza: 0, moving: 0, cover: false, dEn: 999, enX: 0, enZ: 0, mag: 0, res: 0, magMax: 0, res0: 0, mun: null,
       cont: [], mev: [], mBase: 0, tFuego: 0, nAmigos: 0, nCurtidos: 0, aislado: 0, aisladoT: 0, est: 'sereno', mov: 'marcha', ter: 'abierto', ammoSt: 'normal', usaSec: 0, tieneSec: !!o.sec,
@@ -88,11 +88,11 @@
     var G = D.motor && D.motor.grupos ? D.motor.grupos() : [], i, j, s;
     for (i = D.sqs.length - 1; i >= 0; i--) { s = D.sqs[i]; for (j = s.m.length - 1; j >= 0; j--) if (!s.m[j].vivo) s.m.splice(j, 1); if (!s.m.length) D.sqs.splice(i, 1); }
     for (i = 0; i < G.length; i++) {
-      var gr = G[i];
+      var gr = G[i], cap = cfg.tamEsc + (gr.m.length > cfg.tamEsc && gr.m.length % cfg.tamEsc === 1 ? 1 : 0);
       for (j = 0; j < gr.m.length; j++) {
         var du = gr.m[j]; if (!du.vivo || du.sq) continue;
         var tgt = null;
-        for (var q = 0; q < D.sqs.length; q++) { s = D.sqs[q]; if (s.k === gr.k && s.m.length < cfg.tamEsc) { tgt = s; break; } }
+        for (var q = 0; q < D.sqs.length; q++) { s = D.sqs[q]; if (s.k === gr.k && s.m.length < cap) { tgt = s; break; } }
         if (!tgt) { tgt = newSq(gr.k); D.sqs.push(tgt); }
         tgt.m.push(du); du.sq = tgt; tgt.rolesDirty = 1; tgt.n0 = max(tgt.n0, tgt.m.length);
         if (tgt.m.length > 1 && D.t - tgt.relevoT > 10 && tgt.reforzado !== du.id) { tgt.reforzado = du.id; if (tgt.tick > 0) { for (var u = 0; u < tgt.m.length; u++) if (tgt.m[u] !== du) evMor(tgt.m[u], .08, 18); } }
@@ -180,7 +180,7 @@
     return { canal: canal, demora: demora, ok: ok, d: d };
   };
   D.enviar = function (a, b, msg) {
-    var c = D.canal(a, b, msg.tipo === 'orden'), st = D.stats; st.msg[c.canal]++;
+    var c = D.canal(a, b, msg.tipo === 'orden'), st = D.stats; st.msg[c.canal]++; D.canalUsado = c.canal;
     if (c.canal === 'silbato' && g.VOZ40 && g.VOZ40.files && g.VOZ40.files.eis_whistle && D.rnd() < .5) { try { g.VOZ40.decir('eis_whistle'); } catch (e) { } }
     if (!c.ok) { if (msg.tipo === 'orden') st.ordenesPerdidas++; msg.perdido = (msg.perdido || 0) + 1; return c; }
     D.cola.push({ t: D.t + c.demora, a: a, b: b, msg: msg, canal: c.canal }); return c;
@@ -215,6 +215,7 @@
     }
     var vc = { mantener: 'mantener', defender: 'defender', reagrupar: 'reagrupar', replegarse: 'replegarse', patrullar: 'patrulla', reconocer: 'reconoce', pedir_apoyo: 'pedirApoyo', esperar_refuerzos: 'refuerzos', reabastecer: 'reabastece', proteger_heridos: 'herido', carga: 'carga', acudir: 'acudeApoyo' }[id];
     if (vc) D.decir(de, vc);
+    D.gestoOrden(de, id, D.canalUsado);
     return ord;
   };
   function pendTick(sq) {

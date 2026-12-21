@@ -26,7 +26,7 @@
   function altaAI(e) {
     if (e.dc || !esVolskEnemigo(e)) return e.dc || null; var a = e.a33; if (!a) return null;
     var arma = WC[a.wc] || 'rifle', k = e.kind17 || e.kind21 || '';
-    var du = D.alta(e, { eng: 'ai33', arma: arma, nivel: typeof level !== 'undefined' ? level : 0, extra: a, sec: arma === 'rifle' || arma === 'smg', rango: k === 'officer' ? 'pentarca' : undefined, jerarquia: k === 'officer' ? 'decarca' : null });
+    var du = D.alta(e, { eng: 'ai33', sinNombre: 1, arma: arma, nivel: typeof level !== 'undefined' ? level : 0, extra: a, sec: arma === 'rifle' || arma === 'smg', rango: k === 'officer' ? 'pentarca' : undefined, jerarquia: k === 'officer' ? 'decarca' : null });
     du.magMax = a.W.mag; du.res0 = reservaInicial(arma, a.W.mag, du.fic.curtido); du.res = du.res0; du.mag = a.mag;
     du.tmp.pf0 = Object.assign({}, a.pf);
     /* sin omnisciencia al nacer: el dato inicial del mando es «informado» y borroso, no la posición exacta del jugador */
