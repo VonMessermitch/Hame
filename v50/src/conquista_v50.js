@@ -14,6 +14,8 @@
   if (typeof window === 'undefined' || window.CQ50 || typeof T === 'undefined') return;
   const CQ = { ver: 'v50.9', on: false, over: false, pend: null, cfg: null };
   window.CQ50 = CQ;
+  /* ganchos de la doctrina por facción (recursos/doctrina/doctrina_cq.js). Sin doctrina registrada no hacen nada: Veyrn conserva la IA de siempre. */
+  const HK = CQ.hook = {};
 
   /* ------------------------------------------------------------------ datos de mapa
      chain = carril caminable (A* sobre la cuadrícula real de obstB/obst, 2,5 m, margen 0,8 m)
@@ -320,19 +322,22 @@
     roleGun(b);
     try { if (kind !== 'mg' && role !== 'at' && typeof BAY50 !== 'undefined' && BAY50.mark) BAY50.mark(b.ent, true); } catch (e) { }
     b.g.userData.cqb = b; try { brainInit(b); } catch (e) { console.warn('CQ brain', e); }
+    try { if (HK.alta) HK.alta(b); } catch (e) { console.warn('CQ doctrina', e); }
     return b;
   }
 
   function createArmies() {
     S.bots = []; S.sq = [[], []]; S.eb = [];
-    const N = S.size, nSq = Math.ceil(N / 6), rc = [{ a: 0, r: 0 }, { a: 0, r: 0 }];
+    const N = S.size, rc = [{ a: 0, r: 0 }, { a: 0, r: 0 }];
     for (let team = 0; team < 2; team++) {
+      const nSq = Math.ceil(N / ((team === 0 && HK.tamEsc) || 6));
       for (let s = 0; s < nSq; s++) S.sq[team].push({ id: s, team, m: [], goal: -1, gT: rnd() * 4, ldr: null, contact: -99, grCd: 0, offT: -99 });
       for (let i = 0; i < N; i++) {
-        const s = S.sq[team][i % nSq], pos = i < nSq ? 'officer' : (i % 5 === 1 ? 'assault' : i % 5 === 3 ? 'mg' : 'rifle');
+        const s = S.sq[team][i % nSq], rk = Math.floor(i / nSq), cmp = HK.compone ? HK.compone(team, rk, i) : null;
+        const pos = cmp ? cmp.kind : i < nSq ? 'officer' : (i % 5 === 1 ? 'assault' : i % 5 === 3 ? 'mg' : 'rifle');
         const kind = pos;
         /* rol dentro del tipo: los de subfusil alternan asalto / zapador / sanitario; los de fusil, fusilero / tirador / antitanque */
-        const role = pos === 'officer' ? 'teniente' : pos === 'mg' ? 'support' : pos === 'assault' ? ['assault', 'medic', 'assault', 'assault'][(rc[team].a++ + team) % 4] : ['fusilero', 'recon', 'zapador', 'at', 'fusilero', 'recon', 'fusilero'][(rc[team].r++ + team * 2) % 7];
+        const role = cmp && cmp.role ? cmp.role : pos === 'officer' ? 'teniente' : pos === 'mg' ? 'support' : pos === 'assault' ? ['assault', 'medic', 'assault', 'assault'][(rc[team].a++ + team) % 4] : ['fusilero', 'recon', 'zapador', 'at', 'fusilero', 'recon', 'fusilero'][(rc[team].r++ + team * 2) % 7];
         const c = S.M.chain[S.M.marks[team ? 6 : 0]];
         const b = mkBot(team, kind, S.X + c[0], c[1], role);
         b.sq = s; s.m.push(b); if (kind === 'officer') s.ldr = b;
@@ -386,6 +391,7 @@
     cvRelease(b); b.sup = 0; b.fleeT = 0; b.retT = 0; b.retGi = undefined; if (b.br) { b.br.fear = 0; b.br.mor = 1; b.br.shock = 0; } ammoInit(b); b.gn = { officer: 1, assault: 2, rifle: 1, mg: 0 }[b.kind] | 0; b.grCd = 15 + rnd() * 20; b.grp = b.id & 1;
     if (b.form === 'E') { e.flash = 0; e.stun = 0; e.alert = 99; e.lastBy = null; e.vx = e.vz = 0; e.aim = 0; if (enemies.indexOf(e) < 0) enemies.push(e); } else { e.act = 'idle'; e.vx = e.vz = 0; }
     b.yaw = b.team ? Math.PI : 0; g.rotation.y = b.yaw;
+    try { if (HK.respawn) HK.respawn(b); } catch (e) { }
     b.gi = b.sq.goal >= 0 ? S.M.marks[b.sq.goal + 1] : ci; b.ri = undefined; b.rOff = 0; b.rStk = 0; b.holdX = undefined;
     S.allyDirty = 1;
   }
@@ -562,6 +568,7 @@
         const d = hyp(p.x - p0.x, p.z - p0.z); if (d > R || (adv && d < 5)) continue;
         let sc = 2.2 * sh - d * .1 + (p.hi ? .3 : .6);
         if (adv) { sc += (dT0 - dT) * .18; if (dT0 - dT < 3) continue; }
+        if (HK.pref) sc += HK.pref(b, p);
         sc += rnd() * .35;
         if (sc > bs) { bs = sc; best = p; }
       }
@@ -746,6 +753,7 @@
       const q = c === 'P' ? P.g.position : c.g.position;
       if (S.losN >= S.losMax) break;
       S.losN++; if (los(p.x, p.z, q.x, q.z)) {
+        if (HK.ver && !HK.ver(b, c, dt)) continue;
         if (!got) got = c;
         // con cerebro: prioridad de supresión — MG y quien nos dispara a nosotros o a la escuadra
         if (bon && c !== got && (c.kind === 'mg' || c.tgt === b) && got.kind !== 'mg' && got.tgt !== b) { got = c; S.st.prio++; }
@@ -759,15 +767,17 @@
     if (b.retT > 0) { b.mode = 'move'; }
     if (b.tgt && b.los) b.sq.contact = S.t;
     if (S.cvOn && !(b.retT > 0)) { cvThink(b); if (b.cv) b.mode = 'cover'; }
-    if (b.noAmmo && !b.cv) { b.mode = 'resup'; }
+    if (b.noAmmo && !b.cv && !b.dcMan) { b.mode = 'resup'; }
     if (b.tgt && b.gn > 0) tryGrenade(b);
   }
 
   function botShoot(b, t) {
     const W = bw(b), p = b.g.position, tp = t === 'P' ? P.g.position : t.g.position;
     const d = hyp(tp.x - p.x, tp.z - p.z);
-    b.mag--; b.cd = W.cd * (.85 + rnd() * .35) * (b.br && b.br.on ? 1 + b.br.fear * .4 : 1);
-    if (b.mag <= 0) { if (b.res > 0) { const k = Math.min(W.mag, b.res); b.res -= k; b.mag = k; b.rel = W.rel; S.st.reloads++; } else { b.noAmmo = 1; b.mag = 0; S.st.noAmmo++; } }
+    b.mag--; b.cd = W.cd * (.85 + rnd() * .35) * (b.br && b.br.on ? 1 + b.br.fear * .4 : 1) * (b.dcFireK || 1);
+    if (HK.tiro) HK.tiro(b, t);
+    if (b.mag <= 0 && HK.recarga && HK.recarga(b)) { b.rel = 0; }
+    else if (b.mag <= 0) { if (b.res > 0) { const k = Math.min(W.mag, b.res); b.res -= k; b.mag = k; b.rel = W.rel; S.st.reloads++; } else { b.noAmmo = 1; b.mag = 0; S.st.noAmmo++; } }
     else if (b.kind !== 'rifle' && b.kind !== 'officer') { b.bs = (b.bs || 0) + 1; if (b.bs >= W.burst) { b.bs = 0; b.cd = W.cd * W.burst * .35 + .5 + rnd() * .8; } }
     try { if (typeof LOCO50 !== 'undefined') LOCO50.fired(b.ent); } catch (e) { }
     if (b.form === 'E') b.ent.aim = .3;
@@ -829,6 +839,7 @@
   function botDown(b) {
     if (b.dead) return;
     b.dead = true; b.respAt = S.t + 6 + rnd() * 4; b.tgt = null; cvRelease(b); try { brainShock(b); } catch (e) { }
+    try { if (HK.baja) HK.baja(b); } catch (e) { }
     S.tf[b.team] = Math.max(0, S.tf[b.team] - 1); S.st.deaths[b.team]++;
     S.allyDirty = 1; refreshTickets();
   }
@@ -846,10 +857,18 @@
   }
   function moveBot(b, dt) {
     if (b.sapT > 0) { b.sapT -= dt; b.vx = b.vz = 0; return false; }   // v52: zapador cavando
-    const p = b.g.position, M = S.M, W = bw(b), sp = W.mv * b.spd * S.spdK;
+    const p = b.g.position, M = S.M, W = bw(b), sp = W.mv * b.spd * S.spdK * (b.dcK === undefined ? 1 : b.dcK);
     let tx = 0, tz = 0, moving = false;
     if (b.fleeT > 0) {
       b.fleeT -= dt; const fl = hyp(b.fx, b.fz) || 1; stepTo(b, p.x + b.fx / fl * 4, p.z + b.fz / fl * 4, sp * 1.2, dt); b.face = Math.atan2(b.fx, b.fz); b.fleeing = 1; moving = true;
+    } else if (b.dcGo && S.t < b.dcGo.t) {
+      // doctrina: destino que pide el mando (orden, munición, Yunta, repliegue); el cerebro y las coberturas siguen mandando si no hay pedido
+      const dg = b.dcGo, dd = stepTo(b, dg.x, dg.z, sp * (dg.k || 1), dt); b.fleeing = 0; moving = true;
+      b.face = dg.atras && b.tgt ? Math.atan2((b.tgt === 'P' ? P.g.position.x : b.tgt.g.position.x) - p.x, (b.tgt === 'P' ? P.g.position.z : b.tgt.g.position.z) - p.z) : Math.atan2(dg.x - p.x, dg.z - p.z);
+      if (dd < 1.2) { b.dcGo = null; b.vx = b.vz = 0; moving = false; }
+    } else if (b.dcHold && S.t < b.dcHold.t && b.mode !== 'cover' && b.mode !== 'fight' && b.mode !== 'resup' && !(b.chgT > 0)) {
+      // doctrina: «mantener posición» (quieto en su puesto, pero vigilando; la postura y la cabeza las cambia el mando)
+      b.vx = b.vz = 0; b.fleeing = 0; if (b.dcHold.fx !== undefined && !b.tgt) b.face = Math.atan2(b.dcHold.fx - p.x, b.dcHold.fz - p.z);
     } else if (b.chgT > 0 && b.tgt) {
       // v53: carga a la bayoneta (decidida en botFrame): corre recto hasta la estocada
       b.chgT -= dt; b.fleeing = 0; const q = b.tgt === 'P' ? P.g.position : b.tgt.g.position;
@@ -1120,23 +1139,24 @@
       b.chgCd = 1.2 + rnd() * 1.2;
       const bay = (() => { try { if (typeof BAY50 === 'undefined') return true; const st = BAY50.state(b.ent); return st !== 'fixing' && st !== 'drawing' && st !== 'unfixing' && st !== 'returning'; } catch (e) { return true; } })();
       const pr = (b.noAmmo || b.rel > 0 || b.mag <= 0 ? .7 : .25) + (b.kind === 'assault' || b.kind === 'officer' ? .1 : 0) + (b.td < 7 ? .3 : 0) - Math.min(1, b.sup || 0) * .15;
-      if (bay && rnd() < pr) { b.chgT = 4.5; S.st.charges = (S.st.charges || 0) + 1; }
+      /* doctrina: la carga es excepcional (moral, cohesión y orden del mando); sin doctrina, la probabilidad de siempre */
+      if (bay && (HK.carga && b.ent && b.ent.dc ? HK.carga(b) : rnd() < pr)) { b.chgT = 4.5; S.st.charges = (S.st.charges || 0) + 1; }
     }
     // v53: la estocada no depende de tener munición, de no estar recargando ni de la cobertura
     if (b.tgt && b.los && b.kind !== 'mg' && b.role !== 'at' && b.td < 3.2 && !b.fleeing && (b.mcd = (b.mcd || 0) - ddt) <= 0) { // bayoneta
       let hit = false; try { if (typeof BAY50 !== 'undefined' && BAY50.thrust) hit = BAY50.thrust(b.ent, b.tgt === 'P' ? { g: P.g } : b.tgt); } catch (e) { hit = rnd() < .5; }
       b.mcd = 1.15 + rnd() * .4; b.cd = Math.max(b.cd, .6); b.chgT = 0; S.st.thrusts = (S.st.thrusts || 0) + 1;
       if (hit || rnd() < .4) { if (b.tgt === 'P') { if (P.inv <= 0 && !S.dead) hitP(26); } else if (b.tgt.inv <= 0) dmgBot(b.tgt, 55, b); }
-    } else if (b.tgt && b.los && b.cd <= 0 && b.rel <= 0 && b.td < bw(b).rng && !b.fleeing && !b.noAmmo && !(b.chgT > 0 && b.td < 7) && !(b.retT > 0 && b.td > 8) && !(b.cv && b.cv.st !== 'peek')) {
+    } else if (b.tgt && b.los && b.cd <= 0 && b.rel <= 0 && b.td < bw(b).rng && !b.fleeing && !b.noAmmo && b.dcFire !== 0 && !(b.chgT > 0 && b.td < 7) && !(b.retT > 0 && b.td > 8) && !(b.cv && b.cv.st !== 'peek')) {
       botShoot(b, b.tgt);
     }
     b.g.rotation.y = b.yaw;
     // animación (LOCO50 se engancha en animE / npcAnim11)
     if (b.lod < 2 && b.g.visible) {
       const e = b.ent; e.vx = b.vx; e.vz = b.vz;
-      const hid = (b.cv && b.cv.st === 'hide') || b.sapT > 0, aiming = b.tgt && b.los && b.mode !== 'move' && !hid;
-      if (b.form === 'E') { e.aim = aiming || b.cd > bw(b).cd * .7 ? .3 : 0; S.anim = 1; try { animE(e, moving ? 1 : 0, 0, ddt, !!hid && !moving); } catch (er) { } S.anim = 0; }
-      else { e.act = hid && !moving ? 'crouch' : aiming ? 'aim' : moving ? (b.mode === 'move' ? 'run' : 'walk') : 'idle'; try { npcAnim11(e, ddt); } catch (er) { } }
+      const hid = (b.cv && b.cv.st === 'hide') || b.sapT > 0, aiming = b.tgt && b.los && b.mode !== 'move' && !hid, dcc = b.dcCrouch > 0 && !hid;
+      if (b.form === 'E') { e.aim = aiming || b.cd > bw(b).cd * .7 ? .3 : 0; S.anim = 1; try { animE(e, moving ? 1 : 0, 0, ddt, (!!hid && !moving) || dcc); } catch (er) { } S.anim = 0; }
+      else { e.act = (hid && !moving) || dcc ? 'crouch' : aiming ? 'aim' : moving ? (b.mode === 'move' ? 'run' : 'walk') : 'idle'; try { npcAnim11(e, ddt); } catch (er) { } }
     }
   }
 
@@ -1649,6 +1669,7 @@
     return 'go';
   };
   CQ.S = null;
+  CQ.api = { S: () => S, bw, BW, supplyPoint, cvRelease, stepTo, los, brainOn, lvFloor };
   CQ.maps = MAPS; CQ.classes = CLS; CQ.update = tick; CQ.clsFor = clsFor; CQ.clsId = clsId; CQ.atVsVeh = atVsVeh; CQ.alias = CLS_ALIAS; CQ.wn = WNB; CQ.sn = SN;
   CQ.dbg = function () {
     if (!S) return null;

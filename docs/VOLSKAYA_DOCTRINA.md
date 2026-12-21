@@ -79,3 +79,28 @@ El curtido gana un apodo por algo que vivió, por ejemplo «Kovan el de Orvek» 
 7. **Tecnología de 1922.** Voz, silbato, enlace a pie y teléfono de campaña; nada moderno.
 
 Fases del plan: I (infantería viva) y II (mando y escuadras) en curso; III (simulación humana) y IV (guerra dinámica), pendientes.
+
+## Sección técnica · Fases I y II (implementación)
+
+Módulo por facción: `window.DOCTRINA` (`recursos/doctrina/doctrina.js`, `doctrina_mando.js`) con los datos de Volskaya en `DOCTRINA.facciones.volskaya`; la doctrina de Veyrn entrará como `DOCTRINA.facciones.veyrn` sin tocar el núcleo. Adaptadores: `doctrina_campana.js` (AI33 enemigos de Volskaya y aliados A33) y `doctrina_cq.js` (bots de Battlefield, equipo 0). No hay segunda máquina de estados: el núcleo calcula una orden local `du.cmd` por soldado y los adaptadores la aplican sobre la IA táctica existente.
+
+### Contrato de la Yunta (para MRAE)
+Cada soldado de la Yunta expone `e.yunta`:
+
+```
+e.yunta = { rol: 'ametrallador'|'cargador', par: <entidad del compañero>,
+            st: 'fuego'|'cinta'|'canon'|'busca'|'espera',
+            calor: 0..12, cinta, reserva, juntos: bool }
+```
+- `fuego`: el ametrallador dispara. `cinta`: cambio de cinta (2,8 s; el ametrallador no dispara, agachado; el cargador la pone). `canon`: cambio de cañón al llegar `calor >= 10` (4 s; 1,8 veces más lento si el par no está a menos de 4,5 m). `busca`: el cargador va al depósito por cintas y vuelve. `espera`: pareja lista.
+- Referencia de animación: `mgCrewUpd54` / `mgIdle54` en `v54/src/x_fiordo_v54.js` (solo lógica, no se copió código).
+- Otros campos que se escriben cada decisión: `e.dc` (unidad de doctrina: ficha, rol, moral, orden, contactos), `e.dcMov` (`marcha`, `carrera`, `cauteloso`, `agachado`, `tendido`, `arrastre`, `retroceso`, `reorg`, `descanso`).
+
+### Pedidos a MRAE (animación/estados)
+No existen clips propios para `tendido`, `arrastre`, `retroceso` (caminar de espaldas mirando al frente), `descanso` (respiro en cuclillas/apoyado), cambio de cinta con el cargador, cambio de cañón y cargador acarreando cintas. Hoy la doctrina usa `agachado`, `avance_agachado`, `cuerpo_a_tierra`, `caminar`, `trotar`, `idle`, `ordenar`; PROCSOLD puede leer `e.dcMov` y `e.yunta.st` cuando estén los clips.
+
+### Frases nuevas sin grabación
+Salen como texto de radio con nombre y rango (`DOCTRINA.faltanAudio()` devuelve la lista completa, 77 frases): Yunta, munición, percepción, heridos, reagrupar, repliegue, mantener, apoyo, carga a la bayoneta, relevo (Juramento de la Línea), agotamiento y pérdida de enlace.
+
+### LOD y presupuesto
+Cada unidad se decide por intervalos (LOD0 cerca 0,22 s, LOD1 visible 0,6 s, LOD2 lejos 1,8 s; la escuadra decide cada 0,8/1,7/3,4 s), máximo 14 unidades por cuadro y 3,2 ms.

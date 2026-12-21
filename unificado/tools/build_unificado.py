@@ -62,6 +62,10 @@ PERSONAJES = ["recursos/armas/armas_3p.js", "recursos/personajes/soldados_fpsc.j
 #   Tanda 7: sable de oficial (GLB con vaina y correas, desenvainar/envainar, guardia, tajo, estocada, parada, carga), bípode sobre el parapeto y perfiles por facción.
 PROCSOLD = ["recursos/personajes/soldado_proc.js", "recursos/personajes/anim_soldado.js", "recursos/personajes/procsold.js"]
 PROCSOLD_MODOS = ("campana", "battlefield")
+# [doctrina] doctrina del combatiente por facción (hoy sólo Volskaya, fases I y II): datos, mando y escuadras, adaptador de campaña (AI33/A33) y de Battlefield (CQ50).
+#   Va después de v50 (BRAIN50, CQ50) y de PROCSOLD; se instala sola tras DOMContentLoaded. Donde no hay infantería de Volskaya (koruna, sarmiento, blacksky) no se carga.
+DOCTRINA = ["recursos/doctrina/doctrina.js", "recursos/doctrina/doctrina_mando.js", "recursos/doctrina/doctrina_campana.js", "recursos/doctrina/doctrina_cq.js"]
+DOCTRINA_MODOS = ("campana", "battlefield", "xxi", "c211")
 VISOR = ["recursos/visor/visor_personajes.js"]   # visor de personajes y animaciones (sólo campaña, después de PROCSOLD)
 FLAK88 = ["recursos/artilleria/flak88_glb.js"]   # Flak 88 con GLB riggeado (envuelve flak88_30; todos los modos)
 BALAS = ["recursos/ia/balas_muros.js"]   # balas y línea de tiro que no atraviesan muros (todos los modos)
@@ -218,7 +222,7 @@ def build_mode(mid, spec, base, ae_scripts, stats):
     tail = base[pos:]
     # el </body> final cierra el documento: los módulos del modo van antes
     out = []; nblk = sum(1 for x in head if x[0] == "s" and not any(d in x[1] for d in ['data-vgai-module="%s"' % dm for dm in spec["drop_vgai"]]))
-    nblk += len(spec["voices"]) + len(v50_for(mid)) + len(spec["extra"]) + len(SABLE_CAB) + len(BRAZOS_FP) + len(CASCOS) + len(BALAS) + len(FLAK88) + len(FRENTE) + len(PERSONAJES) + (len(PROCSOLD) if mid in PROCSOLD_MODOS else 0) + (len(VISOR) if mid == "campana" else 0) + len(MRAE) + (2 if spec.get("nagant", True) else 0)   # [brazos_fp_glb]
+    nblk += len(spec["voices"]) + len(v50_for(mid)) + len(spec["extra"]) + len(SABLE_CAB) + len(BRAZOS_FP) + len(CASCOS) + len(BALAS) + len(FLAK88) + len(FRENTE) + len(PERSONAJES) + (len(PROCSOLD) if mid in PROCSOLD_MODOS else 0) + (len(DOCTRINA) if mid in DOCTRINA_MODOS else 0) + (len(VISOR) if mid == "campana" else 0) + len(MRAE) + (2 if spec.get("nagant", True) else 0)   # [brazos_fp_glb]
     k = 0; module_list = []
     def emit(code, hint, kind):
         nonlocal k
@@ -269,6 +273,8 @@ def build_mode(mid, spec, base, ae_scripts, stats):
     for rel in PERSONAJES: addmod(rel)   # [soldados_fpsc]
     if mid in PROCSOLD_MODOS:
         for rel in PROCSOLD: addmod(rel)   # [procsold]
+    if mid in DOCTRINA_MODOS:
+        for rel in DOCTRINA: addmod(rel)   # [doctrina]
     if mid == "campana":
         for rel in VISOR: addmod(rel)   # [visor]
     html = "".join(out) + tail
