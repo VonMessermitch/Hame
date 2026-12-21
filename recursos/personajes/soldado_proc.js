@@ -326,7 +326,7 @@
      y cada pieza cuelga del cinturón a la altura y profundidad reales del torso. */
   var KIT = {
     volskaya: { y: 'lona', cart: 'doble', cant: 1, pan: 'bandolera', pala: 1, manta: 0 },
-    veyrn: { y: 'cuero', cart: 'triple', cant: 1, pan: 'cinto', pala: 1, bayo: 1, gran: 1 },
+    veyrn: { y: 'cuero', cart: 'triple', cant: 1, pan: 'cinto', pala: 1, bayo: 1, gran: 1, gas: 1 },
     eisenmark: { y: 'cuero', cart: 'triple', cant: 1, pan: 'cinto', pala: 1, bayo: 1 },
     zhenghua: { y: 'cruz', cart: 'doble', cant: 1, pan: 'bandolera', bando: 1, bayo: 1 },
     argentum: { y: 'cruz', cart: 'doble', cant: 1, pan: 'cinto', bayo: 1 }
@@ -335,6 +335,7 @@
     var tor = X.tor, lea = X.lea, lona = X.lona, K = Object.assign({}, KIT[o.fac] || KIT.volskaya, o.kit || {});
     if (o.equipo === false) K = {};
     if (o.officer) K = { sam: 1, pist: 1, mapa: 1, cant: K.cant };
+    try { o.kitF = K; } catch (e) { }   // el equipo que quedó (ANIMSOLD: bayoneta del modelo en la vaina, portacareta de Veyrn)
     var correaC = K.y === 'lona' ? sombra(lona, .8) : lea, metal = o.officer ? 0xc8a850 : 0x8a7a50;
     /* torso: radios a la altura y, z de la superficie, normal hacia afuera */
     var rad = function (y) { for (var i = 0; i < tor.length - 1; i++) if (y <= tor[i + 1][0]) { var k = Math.max(0, (y - tor[i][0]) / (tor[i + 1][0] - tor[i][0])); return [tor[i][1] + (tor[i + 1][1] - tor[i][1]) * k, tor[i][2] + (tor[i + 1][2] - tor[i][2]) * k]; } var l = tor[tor.length - 1]; return [l[1], l[2]]; };
@@ -611,7 +612,8 @@
     if (gw) { o.hat = 'none'; if (o.vendaje === 'cabeza') o.vendaje = 'brazo'; }
     var esc = (o.scale || 1) * (o.varEsc || 1), oc = Object.assign({}, o); delete oc.scale; delete oc.varEsc; delete oc.receta;
     var key = JSON.stringify(oc), R = SP.cache[key];
-    if (!R) { R = SP.cache[key] = { geo: construir(oc), J: marcas() }; try { if (typeof WGC === 'object') WGC['_sp_' + SP.n] = R.geo; } catch (e) { } }
+    if (!R) { R = SP.cache[key] = { geo: construir(oc), J: marcas(), kit: oc.kitF || null }; try { if (typeof WGC === 'object') WGC['_sp_' + SP.n] = R.geo; } catch (e) { } }
+    o.kitF = R.kit;   // el equipo que quedó en la malla (la construcción usa una copia de las opciones y va a la caché)
     /* escala: base (opción scale de mkSoldier, 1 si no la hay) por la variación de la semilla (±4 %), y ×1,2 del
        soldado procedural. Se fija una sola vez; PROCSOLD conserva la variación si otro reescribe la escala. */
     if (!sold.userData.spEsc) { sold.scale.setScalar(SP.ESC * esc); sold.userData.spEsc = 1; sold.userData.spVarEsc = o.varEsc || 1; }

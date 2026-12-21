@@ -588,3 +588,59 @@ Variantes vistas en el juego: codo alto y bajo, adelante, atrás, rodilla y cobe
   - El fusil del cargador en el suelo es pose, no objeto.
   - La dotación muerta no es un ragdoll.
   - La yunta automática sólo corre sin módulo de doctrina.
+
+## Tanda 11 · Temblor, salto de obstáculos y tres modelos nuevos
+
+**Temblor.** Lo medí con dt fijo de 60 fps, registrando cuadro a cuadro la cadera, la cabeza y las dos manos.
+- **Causa raíz.** La supresión entraba a saltos (`o.sup` escalonado) en la postura `suprimir`, que tenía ruido de 6,5 rad/s y un umbral duro de pelvis.
+- **Arreglo.**
+  - `o.sup` pasa por un filtro paso bajo (`st.supS`, sube a 7/s y baja a 1,8/s).
+  - El ruido baja a 1,8 rad/s y la condición de pelvis es suave.
+  - Suavicé los condicionales de asustado y heroico.
+  - En `brazo()` el borde de la sección de palma se mezcla, y el deslizamiento entra con un fundido.
+
+Sacudida máxima, en mm/cuadro², antes → después:
+
+| Caso | Cadera | Cabeza | Mano izquierda | Mano derecha |
+|---|---|---|---|---|
+| Trotar con supresión | 42 → 5 | 93 → 9 | 114 → 22 | 92 → 9 |
+| Apuntar con supresión | 40 → 5 | 86 → 9 | — | 94 → 10 |
+| Agachado con supresión | — | 66 → 8 | 96 → 61 | 101 → 66 |
+| Asustado agachado | — | — | 17 → 26 | 19 → 30 |
+
+Las manos de asustado agachado empeoraron un poco (pendiente).
+- **Raíz en bf.** `stepTo` ahora suaviza la aceleración (`b.vS`).
+- **Movimiento en PROCSOLD.** El umbral de movimiento tiene histéresis (0,55 para arrancar y 0,3 para seguir).
+
+**Salto de obstáculos (PROCSOLD, `obstaculos()`).**
+- **Detección.** Rayos cortos contra `obstB`, de 0,3 m hasta el alcance cada 0,15 m.
+  - Altura saltable de 0,25 a 1,15 m y profundidad de hasta 2,1 m.
+  - El aterrizaje tiene que estar libre.
+  - Clips nuevos:
+
+    | Clip | Uso | Duración |
+    |---|---|---|
+    | `salto_valla` | hasta 0,62 m | 0,8 s |
+    | `salto_apoyo` | hasta 1,15 m, con la mano izquierda apoyada en el borde | 1,25 s |
+    | `bajar` | caída de más de 0,4 m | 0,6 s |
+
+  - La raíz recorre el arco de verdad (`saltoArco`), sin teletransporte.
+- **Integración con la IA.** En bf, `moveBot` cede el control mientras dura el salto. En campaña se usa `e.cqb.psSalto`.
+- **Soldado trabado.** Si intenta avanzar 1,5 s con menos del 25 % de progreso, salta o rodea. Lo cuenta `Z.salto`.
+- **Números.**
+  - bf, 34 s con 28 bots: 1 traba. No hubo saltos espontáneos porque los bots rodean.
+  - Nivel 17: de 11 a 9–10 trabas. Casi todas son contra un muro de 1,6 m, fuera de rango.
+  - Los saltos puestos a mano en bf funcionan: valla de 0,55 m y apoyo de 0,95 m. Uno de 0,75 m falló una vez.
+
+**Modelos nuevos.** Se convierten con `tools/armas/convertir_t11.py`; los créditos están en `docs/CREDITOS_MODELOS.md`.
+- **Bayoneta general.** Reemplaza la malla procedural en 3P. El modelo no trae vaina, así que se usa la procedural y el modelo va como empuñadura enfundada.
+- **AT-18.** Usa el T-Gewehr de 1,69 m en 3P y en FP, con perfil propio:
+  - cerrojo con ciclo `C_AT_CERR` de 2,75 s;
+  - tiro único;
+  - bípode procedural, porque el modelo no trae.
+- **Portacareta de Veyrn.** Va en la cadera derecha trasera o en la espalda según la receta, con tinte opcional.
+
+**Pendiente.**
+- Bayoneta en FPSC y en FP.
+- Cerrojo animado del AT-18 en FP; además, el alza se ve grande.
+- Manos de asustado agachado.

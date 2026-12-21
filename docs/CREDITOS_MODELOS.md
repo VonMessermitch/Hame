@@ -63,6 +63,20 @@ Convertido con `tools/personajes/convertir_fpsc.mjs` (centrado, escala, texturas
 
 Versiones livianas (`tools/armas/convertir_armas_3p.mjs`) de los GLB de primera persona ya acreditados arriba (V98, C10/22, VMG19, Sturm V22k, sable de caballería); mismos autores y licencias. Se usan en los NPC con `recursos/armas/armas_3p.js`.
 
+## Bayoneta, fusil antitanque y portacareta (tanda 11)
+
+| Archivo | Modelo | Autor | Licencia |
+|---|---|---|---|
+| `bayoneta_cuchillo.glb` (+ `3p/bayoneta_cuchillo_3p.glb`) | «Knife Bayonet for Mosin-Nagant Rifle 1927» (Sketchfab) | J_W (https://sketchfab.com/Jack_W) | SKETCHFAB Standard |
+| `t_gewehr.glb` (+ `3p/t_gewehr_3p.glb`) | «Low-Poly T-Gewehr» (Sketchfab) | TastyTony | CC-BY-4.0 |
+| `canister_gas.glb` (+ `3p/canister_gas_3p.glb`) | «German Gasmask canister (ww2)» (Sketchfab) | Janovich | CC-BY-4.0 |
+
+Fuentes sin tocar en `assets/models/weapons/fuente/` (`bayoneta_cuchillo_fuente.glb`, `t_gewehr_fuente.glb`, `canister_gas_fuente.glb`).
+Convertidos con `tools/armas/convertir_t11.py` (más `tools/armas/simplificar.mjs` para la versión liviana). Cambios:
+- **Bayoneta.** Reorientada (origen en la guarda, hoja hacia -Y) y llevada a 0,40 m de largo, con la hoja de ~0,30 m. Texturas a 512 px; la versión 3p tiene 800 triángulos (de 1778) y sólo el color a 256 px. Es la bayoneta general de los fusiles en tercera persona (`recursos/personajes/anim_soldado.js`).
+- **T-Gewehr.** Pasa a ser el modelo del fusil antitanque AT-18. Reorientado a los ejes de las armas del juego (-Z boca, +Y arriba, origen en la empuñadura) y llevado a 1,69 m. Sin cambios de geometría (2474 triángulos, sin texturas). En el juego se convierten los colores a sRGB. Se usa en los bots antitanque (`recursos/armas/armas_3p.js` 'at18', `v50/src/conquista_v50.js`) y en la primera persona del AT-18 (VM32.R.AT).
+- **Portacareta.** Reorientado (eje largo +Y, tapa arriba) y llevado a 0,26 m. La versión 3p tiene 1374 triángulos (de 7874) y la textura de color a 256 px. En el soldado de Veyrn se tiñe levemente con tres tonos de su paleta, sin cambiar la geometría.
+
 ## Referencias de modelado (no incluidas en el repositorio)
 
 - **«Russian soldier»** de **Chernov-Egor** (Sketchfab, CC-BY-4.0):

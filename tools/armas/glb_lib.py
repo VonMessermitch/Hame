@@ -77,7 +77,7 @@ def mallas_mundo(j, b):
             pos = accesor(j, b, at['POSITION']).astype(np.float64)
             nor = accesor(j, b, at['NORMAL']).astype(np.float64)
             tan = accesor(j, b, at['TANGENT']).astype(np.float64) if 'TANGENT' in at else None
-            uv = accesor(j, b, at['TEXCOORD_0']).astype(np.float64)
+            uv = accesor(j, b, at['TEXCOORD_0']).astype(np.float64) if 'TEXCOORD_0' in at else None
             idx = accesor(j, b, pr['indices']).reshape(-1).astype(np.uint32)
             R = W[:3, :3]
             posw = pos @ R.T + W[:3, 3]
@@ -90,7 +90,7 @@ def mallas_mundo(j, b):
                 tanw = np.concatenate([tw, tan[:, 3:4]], axis=1)
             if np.linalg.det(R) < 0:
                 idx = idx.reshape(-1, 3)[:, ::-1].reshape(-1).copy()
-            res.append(dict(nombre=nombre_padre, pos=posw, nor=norw, tan=tanw, uv=uv, idx=idx, mesh=n['mesh']))
+            res.append(dict(nombre=nombre_padre, pos=posw, nor=norw, tan=tanw, uv=uv, idx=idx, mesh=n['mesh'], mat=pr.get('material'), nodo=n.get('name')))
         for c in n.get('children', []):
             rec(c, W, n.get('name') if 'mesh' not in n and n.get('name', '').isdigit() else nombre_padre)
 

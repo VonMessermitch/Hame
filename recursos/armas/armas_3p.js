@@ -162,7 +162,12 @@
         magBox: [-.091, -.029, -.035, 'x+'] } },
     t99: { u: 'assets/models/gai/nambu_type_99_machine_gun.glb', ref: 'mg', largo: 1.18, grip: [0, -.55, 1.44],
       pts: { butt: [0, -.27, 2.94], fore: [0, -.05, -.6], mira: .4, boca: [0, .13, -3.41], magO: [0, .95, .37], magD: [0, 1, 0], carga: [.2, -.1, .7],
-        bip: [0, .09, -1.91], pierna: 1.93, culata: [0, -.45, 2.5], magBox: [.2, .65, .55, 'z+'] } }
+        bip: [0, .09, -1.91], pierna: 1.93, culata: [0, -.45, 2.5], magBox: [.2, .65, .55, 'z+'] } },
+    /* tanda 11: fusil antitanque AT-18 (modelo «Low-Poly T-Gewehr», tools/armas/convertir_t11.py): metros, empuñadura en el
+       origen, largo real 1,69 m. Tiro a tiro: sin cargador (magO es la recámara, por donde entra el cartucho); bípode del juego. */
+    at18: { u: 'assets/models/weapons/3p/t_gewehr_3p.glb', ref: 'mg', largo: 1.69, grip: [0, 0, 0], srgb: 1,
+      pts: { butt: [0, .062, .3], fore: [0, .06, -.5], mira: .15, boca: [0, .035, -1.385], magO: [.03, .12, -.09], magD: [1, 0, 0], carga: [.075, .146, -.083],
+        bip: [0, .03, -.86], pierna: .45, culata: [0, .0, .2] } }
   };
   A.EXTRA = EXTRA;
   var extraP = {};
@@ -180,6 +185,7 @@
             var sc = gl.scene; sc.updateMatrixWorld(true); var bb = new T.Box3().setFromObject(sc), sz = bb.getSize(new T.Vector3());
             d.kk = d.largo * uRef / sz.z;
             var R = unir(sc, { k: d.kk });
+            if (d.srgb) R.M.forEach(function (m) { if (m.color && !m.map) m.color.convertLinearToSRGB(); });   // colores lisos (sin textura): el motor dibuja en lineal
             R.G.translate(d.grip[0] * d.kk, -d.grip[2] * d.kk, -d.grip[1] * d.kk);   // empuñadura al origen
             R.G.computeBoundingBox(); R.G.computeBoundingSphere();
             A.geo[k] = R; registrar(k, R); REAL[k] = REAL[d.ref]; REALSP[k] = REALSP[d.ref]; LARGO[k] = d.largo;
@@ -221,6 +227,32 @@
     var R = A.geo.rifle; if (!R || !(lenMalla > 0)) return null; if (!R.G.boundingBox) R.G.computeBoundingBox();
     return REALSP.rifle * (largo / LARGO.rifle) * ((R.G.boundingBox.max.y - R.G.boundingBox.min.y) / lenMalla);
   };
+  /* tanda 11: primera persona del AT-18 (VM32.R.AT de vGAI, que se arma con primitivas): cuando existe, se le cuelga el modelo
+     T-Gewehr (assets/models/weapons/t_gewehr.glb, metros, -Z boca, empuñadura en el origen) en la empuñadura de esas primitivas
+     (0, -0,07, 0,08) y se esconden las cajas; el resto (posición en pantalla, retroceso, cerrojo) sigue siendo el de vGAI.
+     ARMAS3P.atFP = false lo deja como estaba. */
+  A.atFP = true;
+  (function () {
+    var hecho = 0, pide = 0, n = 0;
+    function mirar() {
+      if (hecho || !A.atFP || n++ > 3600) return;
+      var V = typeof VM32 !== 'undefined' ? VM32 : g.VM32, R = V && V.R && V.R.AT;   // VM32 es const global (no está en window)
+      if (R && R.piv && !pide && T.GLTFLoader) {
+        pide = 1;
+        new T.GLTFLoader().load('assets/models/weapons/t_gewehr.glb', function (gl) {
+          try {
+            var sc = gl.scene, grp = new T.Group(); grp.name = 'at18_glb';
+            sc.traverse(function (o) { if (o.isMesh) { var c = o.material && o.material.color ? o.material.color.clone() : new T.Color(0x444444); if (!(o.material && o.material.map)) c.convertLinearToSRGB(); var m = new T.Mesh(o.geometry, new T.MeshLambertMaterial({ color: c })); o.updateMatrixWorld(true); m.applyMatrix4(o.matrixWorld); grp.add(m); } });
+            grp.position.set(0, -.07, .08);
+            R.piv.children.forEach(function (c) { if (c.isMesh) c.visible = false; });
+            R.piv.add(grp); R.glb = grp; hecho = 1; A.atFPok = 1;
+          } catch (e) { A.fallo = 'at18 fp: ' + e.message; }
+        }, null, function (e) { A.fallo = 'at18 fp: ' + ((e && e.message) || 'carga'); });
+      }
+      if (!hecho) setTimeout(mirar, 1000);
+    }
+    setTimeout(mirar, 1500);
+  })();
   A.crear = function (k) { var R = A.geo[k]; if (!R) return null; var m = new T.Mesh(R.G, R.M); m.userData.arma3p = k; m.castShadow = true; A.n++; return m; };
   A.desactivar = function () { A.on = false; };
 

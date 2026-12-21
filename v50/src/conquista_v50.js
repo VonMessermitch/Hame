@@ -300,7 +300,15 @@
     const cur = () => ent.rif && ent.rif.parent === mR ? ent.rif : mR.children[0];
     const put = m => { const old = cur(); if (old) mR.remove(old); mR.add(m); if (b.form === 'A') ent.rif = m; };
     try {
-      if (b.role === 'at') { const gun = cur(); if (gun) { gun.scale.y = (gun.scale.x || 1) * 1.3; gun.userData.psKy = 1.3; } b.gun = 'at18'; }   // psKy: PROCSOLD.escArma conserva el estiramiento (en los aliados lo perdía al vestir)
+      if (b.role === 'at') {
+        /* tanda 11: el AT-18 es su propio modelo (T-Gewehr, armas_3p 'at18'); mientras carga, y si falla, la VMG19 estirada ×1,3 */
+        const A3 = window.ARMAS3P, estirar = () => { const gun = cur(); if (gun && !(gun.userData && gun.userData.arma3p === 'at18')) { gun.scale.y = (gun.scale.x || 1) * 1.3; gun.userData.psKy = 1.3; } };
+        b.gun = 'at18';
+        if (A3 && A3.extra && A3.crear) {
+          const poner = () => { if (b.dead || !b.g || !b.g.userData.mR) return false; const m = A3.crear('at18'); if (!m) return false; const sc = cur(); if (sc) m.scale.copy(sc.scale).setY(sc.scale.x); put(m); if (window.ANIMSOLD && ANIMSOLD.rearmar && b.g.userData.animsold) ANIMSOLD.rearmar(b.g, m); return true; };
+          if (!(A3.geo && A3.geo.at18 && poner())) { estirar(); A3.extra('at18').then(ok => { if (ok) poner(); }); }
+        } else estirar();
+      }   // psKy: PROCSOLD.escArma conserva el estiramiento (en los aliados lo perdía al vestir)
       else if (b.role === 'zapador' && typeof mkGun === 'function') { put(mkGun('carb')); b.gun = 'carabina'; }          // carabina (V98 al 85 %), como la Ma. 1909 del jugador
       else if (b.kind === 'officer' && b.form === 'E' && typeof mkGun === 'function') { put(mkGun('c96')); ent.wpn = 'p'; b.gun = 'pistola+sable'; }   // los oficiales enemigos (sp13 da fusil) llevan la pistola como los aliados
       else b.gun = b.kind === 'mg' ? 'lmg' : b.kind === 'assault' ? 'smg' : b.kind === 'officer' ? 'pistola+sable' : 'fusil';
@@ -848,14 +856,19 @@
   function stepTo(b, tx, tz, spd, dt) {
     const p = b.g.position, dx = tx - p.x, dz = tz - p.z, d = hyp(dx, dz);
     if (d < .05) return d;
-    const ux = dx / d, uz = dz / d, s = Math.min(spd * dt, d + 1);
+    /* tanda 11: aceleración (antes la velocidad pasaba de 0 a 4,7 m/s o de 4,7 a 2,9 m/s en un cuadro: el cuerpo daba tirones y
+       la animación saltaba de un paso a otro); arranca al 35 % y llega en ~0,3 s, frena el doble de rápido */
+    if (!(S.t - (b.vT === undefined ? -9 : b.vT) < .25)) b.vS = spd * .35; b.vT = S.t;
+    b.vS += Math.max(-12 * dt, Math.min(6 * dt, spd - (b.vS || 0))); const sp1 = b.vS > 0 ? b.vS : spd;
+    const ux = dx / d, uz = dz / d, s = Math.min(sp1 * dt, d + 1);
     /* v50.10: subpasos de ≤0,4 m; con dt grandes (LOD lejano) un paso de 1 m saltaba muros finos (N18 (89,-677)) */
     const ns = Math.max(1, Math.ceil(s / .4)), sd = s / ns;
     for (let i = 0; i < ns; i++) { p.x += ux * sd; p.z += uz * sd; resolve(p, .5, .55); }   /* v50.10: py=.55 → los bordillos/terraplenes de ≤0,7 m (p. ej. N18 (3,-167), 188 trabas por partida) se pisan; el carril A* ya los ignoraba */
-    b.vx = ux * spd; b.vz = uz * spd;
+    b.vx = ux * sp1; b.vz = uz * sp1;
     return d;
   }
   function moveBot(b, dt) {
+    if (b.psSalto && b.psSalto.t < b.psSalto.dur + .5) return true;   // tanda 11: saltando o trepando un obstáculo (PROCSOLD lleva la raíz por encima)
     if (b.sapT > 0) { b.sapT -= dt; b.vx = b.vz = 0; return false; }   // v52: zapador cavando
     const p = b.g.position, M = S.M, W = bw(b), sp = W.mv * b.spd * S.spdK * (b.dcK === undefined ? 1 : b.dcK);
     let tx = 0, tz = 0, moving = false;
