@@ -34,8 +34,8 @@
     ARMERO: [{ x0: -2.4, x1: -1.2, z: -5.85 }, { x0: 1.2, x1: 2.4, z: -5.85 }],
     CONDUCTOR: { x: 0, y: 1.25, z: 3.35, ry: 0, visor: { y: 1.6, z: 4.62 } },
     MOTOR: { x: 0, y: 1.3, z: -3.1 },
-    ESCAPES: [{ x: -1.4, y: 1.85, z: -6.25 }, { x: 1.4, y: 1.85, z: -6.25 }],
-    ESCALERA: { x: 0, zTope: -6.1, zBase: -6.6 }, ESTRIBOS: { z: -3.8, x: HW }
+    ESCAPES: [{ x: -1.4, y: 1.85, z: -6.19 }, { x: 1.4, y: 1.85, z: -6.19 }],
+    ESCALERA: { x: 0, zTope: -6.1, zBase: -6.15 }, ESTRIBOS: { z: -3.8, x: HW }
   };
   const FL = window.FLAK88M = { DIM };
 
@@ -167,8 +167,9 @@
     const falda = (s, z0, z1, y0, y1) => box(.08, y1 - y0, z1 - z0, M.camo, s * SKX, (y0 + y1) / 2, (z0 + z1) / 2);
     for (const s of [-1, 1]) {
       falda(s, -4.75, -4.3, Y0, Y1); falda(s, -1.9, 4.9, Y0, Y1);
-      falda(s, -4.3, -1.9, 2.37, Y1); falda(s, -4.3, -1.9, Y0, 1.57);                      // sobre y bajo las rejillas del motor
-      for (let k = 0; k < 7; k++) box(.14, .035, 2.38, M.dark, s * (SKX + .01), 1.66 + k * .105, -3.1, 0, 0, -s * .62);   // lamas de ventilación
+      falda(s, -4.3, -1.9, 2.5, Y1); falda(s, -4.3, -1.9, Y0, 1.55);                      // sobre y bajo las rejillas del motor
+      for (let k = 0; k < 4; k++) box(.1, .022, 2.38, X.acero, s * (SKX + .01), 1.68 + k * .22, -3.1, 0, 0, -s * .5);   // lamas finas y claras: dejan ver el motor
+      for (const z of [-4.3, -3.1, -1.9]) box(.06, .95, .06, M.gun, s * (SKX + .02), 2.02, z);
       box(.06, .12, .035, M.gun, s * SKX, 2.2, -4.3);
       for (let z = -4.2; z <= 4.8; z += .95) box(.1, Y1 - Y0 - .1, .14, M.dark, s * (SKX + .05), (Y0 + Y1) / 2, z);       // nervios del faldón
       box(.02, .28, .55, placaMat(side), s * (SKX + .1), 2.1, 3.0);                          // placa de identificación del bando
@@ -192,19 +193,20 @@
     cat = 'motor';
     // motor (visible por las lamas): bloque, cilindros, colector y volante
     const mz = DIM.MOTOR.z;
-    box(1.5, .8, 2.7, M.dark, 0, 1.1, mz); box(1.35, .12, 2.5, M.gun, 0, .62, mz);
+    box(1.9, .8, 2.7, X.acero, 0, 1.1, mz); box(1.35, .12, 2.5, M.gun, 0, .62, mz);
+    for (let k = 0; k < 5; k++) box(1.92, .03, .05, M.gun, 0, .85 + k * .14, mz - 1.0 + k * .5);   // aletas del cárter
     for (const s of [-1, 1]) {
-      box(.45, .1, 2.45, M.dark, s * .5, 2.2, mz);
-      for (let i = 0; i < 6; i++) { cyl(.11, .12, .42, 8, M.brass, s * .5, 1.78, mz - 1.0 + i * .4); cyl(.07, .07, .08, 6, M.gun, s * .5, 2.04, mz - 1.0 + i * .4); }
-      cyl(.05, .05, 2.9, 8, X.orin, s * .8, 1.86, mz - .85 + .4, PI / 2, 0, 0);               // colector de escape hacia la popa
+      box(.4, .1, 2.45, M.dark, s * .8, 2.2, mz);
+      for (let i = 0; i < 6; i++) { cyl(.12, .13, .46, 8, M.brass, s * .8, 1.76, mz - 1.0 + i * .4); cyl(.08, .08, .09, 6, M.gun, s * .8, 2.05, mz - 1.0 + i * .4); }
+      cyl(.05, .05, 2.9, 8, X.orin, s * 1.03, 1.86, mz - .85 + .4, PI / 2, 0, 0);               // colector de escape hacia la popa
     }
     box(.2, .2, 2.3, M.gun, 0, 2.3, mz); cyl(.52, .52, .3, 14, M.gun, 0, 1.1, mz + 1.4, PI / 2, 0, 0);
     // trasera del motor: marco con rejilla vertical, radiador de latón, volante de arranque
     box(2.3, .08, .08, M.camo, 0, .6, -5.45); box(2.3, .12, .08, M.camo, 0, 2.55, -5.45);
     for (const s of [-1, 1]) box(.14, 1.98, .08, M.camo, s * 1.08, 1.58, -5.45);
-    box(1.6, 1.0, .2, M.brass, 0, 1.85, -5.18);
-    for (let k = 0; k < 9; k++) box(.022, 1.4, .03, M.gun, -.8 + k * .2, 1.85, -5.45);
-    for (let k = 0; k < 3; k++) box(1.6, .02, .22, M.gun, 0, 1.5 + k * .35, -5.18);
+    box(1.6, .9, .2, M.brass, 0, 1.5, -1.45); for (let k = 0; k < 3; k++) box(1.6, .02, .22, M.gun, 0, 1.2 + k * .3, -1.45);
+    cyl(.5, .5, .12, 14, M.gun, 0, 1.7, -4.75, PI / 2, 0, 0); box(.9, .08, .05, M.dark, 0, 1.7, -4.8); box(.08, .9, .05, M.dark, 0, 1.7, -4.8);   // ventilador visible por la rejilla
+    for (let k = 0; k < 6; k++) box(.022, 1.4, .03, M.gun, -.75 + k * .3, 1.85, -5.45);
     box(2.3, .55, .08, M.camo, 0, .88, -5.45); cyl(.05, .05, .5, 8, M.dark, 0, 1.0, -5.55, PI / 2, 0, 0); box(.04, .16, .04, M.dark, 0, 1.0, -5.78);
     cat = 'escape';
     // silenciadores y colas de escape (a ambos lados, bajo el voladizo de popa)
@@ -212,8 +214,8 @@
       const s = Math.sign(e.x);
       cyl(.2, .2, 1.15, 14, X.orin, e.x, e.y, -5.375, PI / 2, 0, 0);
       for (const dz of [-.4, 0, .4]) cyl(.213, .213, .035, 12, M.gun, e.x, e.y, -5.375 + dz, PI / 2, 0, 0);
-      cyl(.07, .07, .3, 8, M.dark, e.x, e.y, -6.1, PI / 2, 0, 0); cyl(.09, .075, .09, 10, X.negro, e.x, e.y, e.z + .02, PI / 2, 0, 0);
-      cyl(.055, .055, Math.abs(e.x) - .8, 8, M.dark, s * (.8 + (Math.abs(e.x) - .8) / 2), e.y, -4.82, 0, 0, PI / 2);   // caño desde el colector
+      cyl(.07, .07, .24, 8, M.dark, e.x, e.y, -6.07, PI / 2, 0, 0); cyl(.09, .075, .09, 10, X.negro, e.x, e.y, e.z + .02, PI / 2, 0, 0);
+      cyl(.055, .055, Math.abs(e.x) - 1.03, 8, M.dark, s * (1.03 + (Math.abs(e.x) - 1.03) / 2), e.y, -4.82, 0, 0, PI / 2);   // caño desde el colector
       box(.08, .56, .22, M.gun, e.x, 2.33, -5.2); box(.08, .56, .22, M.gun, e.x, 2.33, -5.6);                           // soportes al casco
     }
 
@@ -271,14 +273,14 @@
       box(.05, Lh, .06, M.dark, s * .3, hy / 2, (lt.zTope + lt.zBase) / 2, tilt, 0, 0);
       box(.04, .98, .04, M.dark, s * .3, DECK + .49, ZA + .12); box(.04, .04, .35, M.dark, s * .3, DECK + .98, ZA + .0);
     }
-    for (let k = 0; k < 6; k++) { const y = .45 + k * (hy - .5) / 5.2, z = lt.zBase + run * y / hy; box(.58, .035, .2, M.gun, 0, y, z); box(.5, .02, .14, M.dark, 0, y + .02, z); }
+    for (let k = 0; k < 6; k++) { const y = .45 + k * (hy - .5) / 5.2, z = lt.zBase + run * y / hy; box(.58, .035, .1, M.gun, 0, y, z); box(.5, .02, .07, M.dark, 0, y + .02, z); }
     for (const s of [-1, 1]) {
       const x = s * HW, z = DIM.ESTRIBOS.z;
       for (const [y, w] of [[.62, .5], [1.5, .5], [2.28, .42]]) { box(w, .05, .36, M.gun, s * (SKX + .1 + w / 2), y, z); box(w - .1, .02, .3, M.dark, s * (SKX + .1 + w / 2), y + .03, z); }
       for (const dz of [-.18, .18]) box(.05, 1.75, .05, M.dark, s * (SKX + .38), 1.48, z + dz);
       box(.05, 1.0, .05, M.dark, s * (HW - .1), DECK + .52, z - .18); box(.05, 1.0, .05, M.dark, s * (HW - .1), DECK + .52, z + .18); box(.05, .05, .42, M.dark, s * (HW - .1), DECK + 1.02, z);
     }
-    box(.1, .3, .1, M.gun, 0, 2.45, ZA - .08); cyl(.06, .06, .12, 8, M.gun, 0, 2.45, ZA - .17, PI / 2, 0, 0);       // gancho de remolque trasero
+    box(.1, .3, .1, M.gun, 0, 2.45, ZA + .04); tor(.07, .018, M.gun, 0, 2.3, ZA + .02, 0, 0, 0);       // gancho de remolque trasero
 
     FK.fundir(P);
     P.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
@@ -294,6 +296,6 @@
     const sp = Math.min(1, Math.abs(v.v || 0) / 2.2), g = v.g, a = g.rotation.y, c = Math.cos(a), s = Math.sin(a);
     v.f88Hm = .42 - .3 * sp; v.f88Hs = !v.f88Hs;
     const e = DIM.ESCAPES[v.f88Hs ? 0 : 1], wx = g.position.x + e.x * c + (e.z - .12) * s, wz = g.position.z - e.x * s + (e.z - .12) * c;
-    smoke(wx - s * .3, g.position.y + e.y + .05, wz - c * .3, .5 + sp * .5, 1.7 + sp * .6, sp > .3 ? 0x3c3b39 : 0x7a7a76, .55 + sp * .5, .2 + sp * .22);
+    smoke(wx - s * .3, g.position.y + e.y + .05, wz - c * .3, 1.1 + sp * 1.0, 2.4 + sp * .8, sp > .3 ? 0x5a5955 : 0xa4a49e, .5 + sp * .5, .6 + sp * .15);
   };
 })();
