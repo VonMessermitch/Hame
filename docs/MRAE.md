@@ -535,3 +535,56 @@ Variantes vistas en el juego: codo alto y bajo, adelante, atrás, rodilla y cobe
   - El conductor no se ve desde afuera (queda dentro del casco).
   - La caída de la dotación no es un ragdoll articulado.
   - El filtro de rumbo no toca los saltos grandes de la IA (cambios de blanco).
+
+### Tanda 10 · la Yunta en el soldado procedural y los estados de la doctrina (2026-12-21)
+- **Contrato.**
+  - Se lee `e.yunta` tal como lo escribe `recursos/doctrina/doctrina_mando.js` (`rol`, `par`, `st` fuego/cinta/canon/busca/espera, `calor`, `juntos`).
+  - De la doctrina también se leen `e.dc.est` (estado psicológico), `e.dcMov` y la orden `proteger_heridos`.
+  - Sin módulo de doctrina hay una yunta automática: el fusilero más cercano a la derecha del ametrallador (`PROCSOLD.yuntaAuto`, `yuntaDist` 1,7 m).
+- **Tirador** (`yt_*` en `anim_soldado.js`).
+  - Estados: vigila, alerta, fuego (ráfagas con el retroceso de la tanda 6), cinta y cañón.
+  - En cinta: la Type 99 abre el cargador de arriba y la VMG19/BAR pasa el cargador. El cargador del modelo se esconde y se muestra con el canal discreto `lq`/mag.
+  - En cañón: el cañón caliente sale con el trapo en la mano izquierda, queda en el suelo humeando como objeto del mundo y entra el de repuesto.
+  - Posturas: de pie con el bípode en el parapeto (`apo`, por `mg_apoyo`), de rodilla y tumbado.
+  - Si la doctrina no da postura, `dcMov` tendido o arrastre pasa a tumbado. Si no, con cobertura usa el parapeto, agachado va de rodilla y si no, de pie.
+- **Cargador** (`yc_*`).
+  - Estados: vigila, alimenta, cinta, cañón, agacha (bajo fuego), palmea (toca el hombro del tirador), busca y vuelve (con la caja en la mano izquierda).
+  - Sus manos van a puntos del arma del compañero que calcula el tirador cada cuadro: boca de carga, cañón, mano y hombro. El alcance se limita desde el hombro y el torso se inclina.
+  - Su fusil queda en el suelo a su izquierda como pose.
+- **Vainas.**
+  - Un solo `InstancedMesh` global de 160 piezas, 8 por segundo mientras la ametralladora tira, con unos 0,3 s de vuelo.
+  - En el juego: 7 vainas en el 17 con la VMG19/BAR.
+- **Estados de doctrina.**
+  - Movimiento:
+    - `paso_cauteloso`: arma alta, paso corto.
+    - `descanso`: apoyado, respira y bebe de la cantimplora cada 14 a 20 s si el KIT la tiene.
+    - `reorganizacion`: trota mirando atrás.
+  - Psicológicos: `exhausto` (manos en las rodillas). Nervioso, asustado y heroico van como capa encima de cualquier estado (`psique`, mezcla de unos 0,7 s).
+  - Gestos de mando: adelante, abajo, a mí, alto, silbato y «conmigo».
+  - `avisar` (señala y habla) y `proteger_herido` (agachado junto al herido, apuntando hacia afuera).
+- **Pendientes de la tanda 9.**
+  - El bípode plegado del modelo Type 99 se esconde cuando se abre el procedural (piezas etiquetadas por triángulo, máscara 8).
+  - La Sten tiene pose propia de mano izquierda en la empuñadura delantera vertical (`FOREV`): la palma de costado y los dedos cerrados a 0,97.
+- **Números** (hojas a dt fijo).
+  - Penetración en las cápsulas del cuerpo: 0 en todas las parejas y estados (0,04 crudo en el cañón, corregido).
+  - Error de mano del cargador: 0 en la mayoría de los cuadros, hasta 0,08 cuando la boca de carga queda lejos.
+  - La mano izquierda del tirador en el cambio de cañón tumbado no llega del todo: de 0,12 a 0,2 de error.
+- **En el juego.**
+  - bf con Volskaya y Type 99 tumbada: fuego, cinta, palmea y cañón.
+  - 17 con Veyrn y VMG19/BAR: fuego con vainas, cinta y cañón.
+  - `err` null y `fallo3p` null.
+  - El costo de `procsold` tiene un pico de 34 ms en el primer uso, cuando se etiquetan las piezas del arma. Después queda en unos 2 ms.
+- **Verificación.**
+  - `node --check` de los 2 archivos y build.
+  - Regresión 17, 1, 2 y 21 en OK.
+  - bf dio OK con `--play 9000`. Con los 4 s por defecto falla `loadGone`: a unos 4 cuadros/s en headless, el `setTimeout` de 550 ms que quita la pantalla de carga no alcanza a correr. Pasa igual con la doctrina apagada.
+  - Hojas en `entregas/soldado_proc/`: `anim_t10_yunta.png`, `anim_t10_doctrina.png`, `anim_t10_juego_bf_volskaya.jpg` y `anim_t10_juego_17_veyrn.jpg`.
+- **Puntos flojos.**
+  - Busca y vuelve se deducen por la distancia entre los dos.
+  - Tendido y arrastre sólo cambian la postura de la yunta. Retroceso no tiene clip propio.
+  - La doctrina no tiene campo de gesto (sólo `e.gesto`/`e.aviso` si se agregan).
+  - La cantimplora de la cadera queda puesta mientras se bebe de la de la mano.
+  - La VMG19/BAR hace cambio de cañón aunque históricamente no lo tenía rápido.
+  - El fusil del cargador en el suelo es pose, no objeto.
+  - La dotación muerta no es un ragdoll.
+  - La yunta automática sólo corre sin módulo de doctrina.

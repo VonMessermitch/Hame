@@ -38,7 +38,7 @@
   var CON_MODELO = { volskaya: 1, veyrn: 1, eisenmark: 1, zhenghua: 1 };
   var off = false; try { off = /[?&]procsold=0/.test(location.search) || !!g.PROCSOLD_OFF; } catch (e) { }
   var modo = 'campana'; try { var mm = /([a-z0-9]+)\.html/i.exec(location.pathname); if (mm) modo = mm[1].toLowerCase(); } catch (e) { }
-  var Z = g.PROCSOLD = g.PROCSOLD_17 = { on: !off, modo: modo, ALCANCE: ALCANCE, NEGRA: NEGRA, FAC_NIVEL: FAC_NIVEL, FAC_BANDO: FAC_BANDO, n: 0, err: null, cola: [], lista: [], ms: 0, msMax: 0, cuadros: 0, llamadas: 0, est: {}, reloj: 0, rech: {}, vestidos: [], aliados: 0, enemigos: 0, retomados: 0, escalaFix: 0, bfLod1: 260, recetas: {}, cob: {}, pistolas: 0, sable: true, sables: 0, lodLejos: 200, rebote: .3, suaviza: true, yawSuave: true, yawBanda: .035 };
+  var Z = g.PROCSOLD = g.PROCSOLD_17 = { on: !off, modo: modo, ALCANCE: ALCANCE, NEGRA: NEGRA, FAC_NIVEL: FAC_NIVEL, FAC_BANDO: FAC_BANDO, n: 0, err: null, cola: [], lista: [], ms: 0, msMax: 0, cuadros: 0, llamadas: 0, est: {}, reloj: 0, rech: {}, vestidos: [], aliados: 0, enemigos: 0, retomados: 0, escalaFix: 0, bfLod1: 260, recetas: {}, cob: {}, pistolas: 0, sable: true, sables: 0, lodLejos: 200, rebote: .3, suaviza: true, yawSuave: true, yawBanda: .035, doctrina: true, yuntaAuto: true, yuntaDist: 1.7 };
   if (off || typeof g.THREE === 'undefined') return;
   var lv = function () { try { return typeof level !== 'undefined' ? level : 0; } catch (e) { return 0; } };
   var activo = function () {
@@ -122,6 +122,7 @@
   var EST_F = ['estocada', 'estocada', 'estocada_corta', 'estocada_cara', 'estocada_vientre', 'estocada_arriba', 'estocada_larga', 'finta', 'combo'];
   var CUL = ['culatazo', 'culatazo_h', 'culatazo_v'];
   var CONT = {}; ['idle', 'alerta', 'paseo', 'caminar', 'trotar', 'caminar_cadera', 'agachado', 'avance_agachado', 'guardia', 'avance_guardia', 'carga', 'apuntar', 'apuntar_agachado', 'apuntar_una', 'apuntar_dos',
+    'yt_vigila', 'yt_fuego', 'yc_vigila', 'yc_alimenta', 'yc_agacha', 'paso_cauteloso', 'descanso', 'reorganizacion', 'exhausto', 'proteger_herido', 'yc_busca', 'yc_vuelve',
     'apuntar_adelante', 'apuntar_atras', 'apuntar_codo_alto', 'apuntar_codo_bajo', 'cubierto_bajo', 'cubierto_alto', 'asomar_arriba', 'asomar_lado', 'mg_apoyo', 'sable_guardia', 'sable_carga', 'sable_avance', 'sable_alzado', 'sable_senalar'].forEach(function (k) { CONT[k] = 1; });
   var MELEE = { calar: 1 }; ['estocada', 'estocada_corta', 'estocada_cara', 'estocada_vientre', 'estocada_arriba', 'estocada_larga', 'finta', 'combo', 'culatazo', 'culatazo_h', 'culatazo_v', 'sacar'].forEach(function (k) { MELEE[k] = 1; });
   var esRec = function (c) { return !!c && c.indexOf('recarga') >= 0; };
@@ -568,10 +569,12 @@
     var yv = ps.yV;
     if (Z.yawSuave) { var dv = wrapA(r - yv), B = Z.yawBanda; if (abs(dv) > 1.0) yv = r; else if (abs(dv) > B) yv = r - (dv > 0 ? B : -B); else yv += dv * min(1, dt * 1.5); }
     else yv = r;
+    /* cargador de la Yunta: se dibuja de costado hacia el arma de su tirador (rumbo del tirador), sólo en la pantalla */
+    var yw = ps.yYawW || 0; if (yw > .001 && ps.yYawT != null) yv += wrapA(ps.yYawT - yv) * yw;
     ps.yV = yv;
     /* el rumbo filtrado sólo se dibuja: antes del próximo cuadro de la IA se devuelve el suyo (si la IA parte de rotation.y
        para girar, filtrarlo de verdad la hacía pelear contra el filtro: medido, 61 % de cuadros con inversión) */
-    if (Z.yawSuave && yv !== r) { e.g.rotation.y = yv; ps.yVis = yv; YAWL.push(e); }
+    if ((Z.yawSuave || yw > .001) && yv !== r) { e.g.rotation.y = yv; ps.yVis = yv; YAWL.push(e); }
   }
   var YAWL = [];
   /* medida por cuadro dibujado (no por llamada: animE puede correr varias veces en un cuadro): inversiones del giro y
@@ -580,7 +583,7 @@
     var Y = Z.yawM || (Z.yawM = { n: 0, raw: 0, vis: 0, sRaw: 0, sVis: 0 }), L = Z.lista;
     for (var i = 0; i < L.length; i++) {
       var e = L[i], ps = e.ps; if (!ps || ps.yR == null || !(e.hp > 0)) continue;
-      var vis = e.g.rotation.y, raw = Z.yawSuave && vis === ps.yVis ? ps.yR : vis;
+      var vis = e.g.rotation.y, raw = vis === ps.yVis ? ps.yR : vis;
       if (ps.mR0 != null) {
         var dr = wrapA(raw - ps.mR0), dv = wrapA(vis - ps.mV0);
         if (ps.mDR != null) { Y.n++; if (abs(dr) > .002 && abs(ps.mDR) > .002 && dr * ps.mDR < 0) Y.raw++; if (abs(dv) > .002 && abs(ps.mDV) > .002 && dv * ps.mDV < 0) Y.vis++; Y.sRaw += abs(dr - ps.mDR); Y.sVis += abs(dv - ps.mDV); }
@@ -597,6 +600,129 @@
   }
   if (typeof requestAnimationFrame === 'function') requestAnimationFrame(yawDevolver);
   var abs = Math.abs;
+  /* ---- tanda 10: la Yunta y la doctrina (recursos/doctrina, de la IA de combate) ----
+     Se lee lo que la doctrina deja en cada soldado y se elige la animación; ANIMSOLD no decide nada de la IA.
+       e.yunta = { par, st: 'fuego'|'cinta'|'canon'|'busca'|'espera', calor, rol?: 'tirador'|'cargador', caja?, post? }
+       estados: e.doc = { psi, mov, gesto, aviso, herido } (también se aceptan e.psi, e.mov, e.gesto, e.aviso, e.herido sueltos)
+         psi: 'sereno'|'alerta'|'nervioso'|'bajo_fuego'|'asustado'|'resuelto'|'exhausto'|'desmoralizado'|'heroico'
+         mov: 'cauteloso'|'descanso'|'reorganizacion'; gesto: 'adelante'|'abajo'|'ami'|'alto'|'silbato'|'conmigo' (o {k, n})
+         aviso: { dir: Vector3|{x,z} hacia donde, compa: soldado, n }; herido: soldado al que protege
+     Sin módulo de doctrina (todavía no llegó): Z.yuntaAuto arma la Yunta sola, el ametrallador y el fusilero de su bando
+     más cercano quietos a menos de Z.yuntaDist; el cañón se calienta con los tiros reales. */
+  var PSI_A = { nervioso: 'nervioso', bajo_fuego: 'nervioso', bajoFuego: 'nervioso', asustado: 'asustado', desmoralizado: 'asustado', exhausto: 'exhausto', heroico: 'heroico', resuelto: 'heroico' };
+  var GESTO = { adelante: 'senal_adelante', abajo: 'senal_abajo', ami: 'senal_ami', a_mi: 'senal_ami', alto: 'senal_alto', silbato: 'silbato', conmigo: 'conmigo' };
+  var YT_CLIP = { yt_cinta: 1, yt_canon: 1, yc_cinta: 1, yc_canon: 1, yc_palmea: 1, avisar: 1, senal_adelante: 1, senal_abajo: 1, senal_ami: 1, senal_alto: 1, silbato: 1, conmigo: 1 };
+  /* contrato de recursos/doctrina (docs/VOLSKAYA_DOCTRINA.md, sección técnica): e.dc = unidad (est = estado psicológico,
+     ord = orden en curso: proteger_heridos con suj), e.dcMov = marcha|carrera|cauteloso|agachado|tendido|arrastre|retroceso|reorg|descanso,
+     e.yunta = { rol: 'ametrallador'|'cargador', par, st, calor 0..12, cinta, reserva, juntos } */
+  var MOV_D = { cauteloso: 'cauteloso', reorg: 'reorganizacion', reorganizacion: 'reorganizacion', descanso: 'descanso' };
+  function docDe(e) {
+    var d = e.dc || e.doc || null, r = Z._doc || (Z._doc = {});
+    r.psi = (d && (d.est || d.psi)) || e.psi || null; r.mov = MOV_D[e.dcMov || (d && d.mov) || ''] || null;
+    r.gesto = (d && d.gesto) || e.gesto || null; r.aviso = (d && d.avisoA) || e.aviso || null;
+    var od = d && d.ord; r.herido = od && od.id === 'proteger_heridos' && !od.fin && od.suj && od.suj !== d && od.suj.ent ? od.suj.ent : (e.herido || null);
+    if (d || e.yunta || e.dcMov) Z.docVisto = 1;
+    return r;
+  }
+  function soldDe(x) { return x && x.g && x.g.userData && x.g.userData.animsold && x.hp > 0 ? x : null; }
+  function vivo(x) { return x && x.hp > 0 && x.g && x.g.visible; }
+  /* Yunta sin doctrina: pareja por cercanía (una vez por segundo) */
+  function yuntaAuto(e, st, mov) {
+    var ps = e.ps, R = Z.reloj;
+    if (ps.yaT != null && R - ps.yaT < 1) return ps.yaP || null; ps.yaT = R; ps.yaP = null;
+    if (mov || !(e.hp > 0)) return null;
+    var p = e.g.position, best = null, bd = Z.yuntaDist, fac = e.g.userData.psFac0 || e.g.userData.spOpc && e.g.userData.spOpc.fac;
+    for (var i = 0; i < Z.lista.length; i++) {
+      var q = Z.lista[i]; if (q === e || !vivo(q) || !q.ps || !q.g.userData.psOn) continue; var sq = q.g.userData.animsold; if (!sq) continue;
+      var f2 = q.g.userData.spOpc && q.g.userData.spOpc.fac; if (fac && f2 && f2 !== fac) continue;
+      if ((st.tipo === 'mg') === (sq.tipo === 'mg')) continue;
+      if (hypot(q.vx || 0, q.vz || 0) > .45) continue;
+      var d = hypot(q.g.position.x - p.x, q.g.position.z - p.z); if (d < bd) { bd = d; best = q; }
+    }
+    ps.yaP = best; return best;
+  }
+  function yuntaDe(e, st, mov, D) {
+    var y = e.yunta;
+    if (y && y.par) {
+      var q = soldDe(y.par); if (!q) return null; var rol = y.rol === 'ametrallador' || y.rol === 'tirador' ? 'tirador' : y.rol === 'cargador' ? 'cargador' : st.tipo === 'mg' ? 'tirador' : 'cargador';
+      if (rol === 'tirador' && st.tipo !== 'mg') return null;
+      /* busca: el cargador vuelve con la caja cuando se acerca a su tirador (la doctrina no lo expone) */
+      var ps = e.ps, dq = hypot(q.g.position.x - e.g.position.x, q.g.position.z - e.g.position.z), caja = !!y.caja;
+      if (y.st === 'busca' && rol === 'cargador') { if (ps.yDq != null && dq < ps.yDq - .01) ps.yVuelve = 1; else if (ps.yDq != null && dq > ps.yDq + .01) ps.yVuelve = 0; ps.yDq = dq; caja = caja || !!ps.yVuelve; } else { ps.yDq = null; ps.yVuelve = 0; }
+      if (y.juntos === 0 && y.st !== 'busca' && rol === 'cargador') return null;
+      return { par: q, st: y.st || 'espera', calor: y.calor || 0, rol: rol, caja: caja, post: y.post || null, auto: 0 };
+    }
+    if (!Z.yuntaAuto || Z.docVisto || st.tipo === 'pistola') return null;
+    var q2 = yuntaAuto(e, st, mov); if (!q2) return null;
+    var rol = st.tipo === 'mg' ? 'tirador' : 'cargador', tir = rol === 'tirador' ? e : q2, pt = tir.ps;
+    /* calor del cañón: ,045 por disparo real, se enfría ,06/s; a 1 (unos 22 tiros seguidos) y en pausa, cambio de cañón */
+    var R = Z.reloj; if (pt.cT == null) pt.cT = R; pt.calor = max(0, (pt.calor || 0) - (R - pt.cT) * .06); pt.cT = R;
+    var nt = pt.nTiro || 0; if (pt.cN == null) pt.cN = nt; pt.calor += (nt - pt.cN) * .045; pt.cN = nt;
+    var s2 = 'espera'; if (R - (pt.tiro || -9) < 1.6) s2 = 'fuego';
+    if (pt.rel > 0) s2 = 'cinta';
+    if (pt.calor > 1 && R - (pt.tiro || -9) > .8) s2 = 'canon';
+    return { par: q2, st: s2, calor: pt.calor, rol: rol, caja: false, post: null, auto: 1 };
+  }
+  /* estado de la Yunta para este soldado (o null si no corresponde) */
+  function elegirY(e, ps, st, mov, C, Y, crouch) {
+    var R = Z.reloj, tiro = R - ps.tiro, q = Y.par, dq = hypot(q.g.position.x - e.g.position.x, q.g.position.z - e.g.position.z);
+    if (Y.rol === 'tirador') {
+      if (mov) return null;
+      if (Y.st === 'canon' && Y.auto) { if (ps.clip !== 'yt_canon') { ps.clip = 'yt_canon'; ps.nuevo = 1; ps.calor = 0; Z.yCanon = (Z.yCanon || 0) + 1; } }
+      else if (Y.st === 'canon' && !Y.auto && ps.clip !== 'yt_canon' && ps.yS !== 'canon') { ps.clip = 'yt_canon'; ps.nuevo = 1; Z.yCanon = (Z.yCanon || 0) + 1; }
+      if (Y.st === 'cinta' && ps.clip !== 'yt_cinta' && ps.yS !== 'cinta') { ps.clip = 'yt_cinta'; ps.nuevo = 1; Z.yCinta = (Z.yCinta || 0) + 1; }
+      ps.yS = Y.st;
+      if (ps.clip === 'yt_cinta' || ps.clip === 'yt_canon') { var c = clipEnCurso(e, ps); if (c) return c; }
+      if (Y.st === 'fuego' || tiro < 1.6) {
+        if (ps.yAlT == null || R - ps.yUlt > 4) ps.yAlT = R; ps.yUlt = R;
+        return R - ps.yAlT < .55 ? 'yt_alerta' : 'yt_fuego';
+      }
+      return 'yt_vigila';
+    }
+    /* cargador: al lado del tirador (no más lejos que Z.yuntaDist), o yendo y viniendo con la munición */
+    if (Y.st === 'busca') return mov ? (Y.caja ? 'yc_vuelve' : 'yc_busca') : null;
+    if (mov || dq > Z.yuntaDist + .3 || tiro < 2.5) return null;
+    if (Y.auto) {
+      /* sin doctrina, sólo si de verdad está a la izquierda del tirador (en su marco: x de ,3 a 1,7, a menos de ,9 adelante o atrás) */
+      var yq = q.g.rotation.y, dx = e.g.position.x - q.g.position.x, dz = e.g.position.z - q.g.position.z, lx = dx * Math.cos(yq) - dz * Math.sin(yq), lz = dx * Math.sin(yq) + dz * Math.cos(yq);
+      if (lx < .3 || abs(lz) > .9) return null;
+    }
+    var pq = q.ps || {};
+    if (Y.st === 'cinta' && ps.clip !== 'yc_cinta' && ps.yS !== 'cinta') { ps.clip = 'yc_cinta'; ps.nuevo = 1; }
+    if (Y.st === 'canon' && ps.clip !== 'yc_canon' && ps.yS !== 'canon') { ps.clip = 'yc_canon'; ps.nuevo = 1; }
+    ps.yS = Y.st;
+    if (ps.clip && YT_CLIP[ps.clip]) { var c2 = clipEnCurso(e, ps); if (c2) return c2; }
+    if (supIA(e) > .6) return 'yc_agacha';
+    /* palmada cada tanto cuando el tirador deja de tirar */
+    if (Y.st !== 'fuego' && pq.yUlt != null && R - pq.yUlt > .5 && R - pq.yUlt < 1.2 && R - (ps.palT || -99) > 12) { ps.palT = R; ps.clip = 'yc_palmea'; ps.nuevo = 1; return 'yc_palmea'; }
+    return Y.st === 'fuego' || (pq.e === 'yt_fuego') ? 'yc_alimenta' : 'yc_vigila';
+  }
+  /* doctrina: paso, descanso, reorganización, exhausto, gestos, aviso, herido (devuelve el estado o null) */
+  function elegirD(e, ps, st, mov, v, crouch, D, C) {
+    var R = Z.reloj;
+    var g0 = D.gesto, gk = g0 && (typeof g0 === 'string' ? g0 : g0.k), gn = g0 && typeof g0 === 'object' ? g0.n || g0.t || 0 : gk;
+    if (gk && GESTO[gk] && gn !== ps.gestoN) { ps.gestoN = gn; if (!crouch && v < 1.5) { ps.clip = GESTO[gk]; ps.nuevo = 1; Z.gestos = (Z.gestos || 0) + 1; } }
+    else if (!gk) ps.gestoN = null;
+    var av = D.aviso, an = av && (av.n || av.t || 1);
+    if (av && an !== ps.avisoN) { ps.avisoN = an; if (!mov && !crouch) { ps.clip = 'avisar'; ps.nuevo = 1; ps.avDir = av.dir || null; ps.avCompa = av.compa || null; Z.avisos = (Z.avisos || 0) + 1; } }
+    if (ps.clip && YT_CLIP[ps.clip] && ps.clip.charAt(0) !== 'y') { var c = clipEnCurso(e, ps); if (c) return c; }
+    if (C) return null;
+    if (mov) {
+      if (crouch) return null;
+      if (D.mov === 'cauteloso' && v < 2) return 'paso_cauteloso';
+      if (D.mov === 'reorganizacion' && v > 1.6) return 'reorganizacion';
+      return null;
+    }
+    if (D.herido && vivo(D.herido)) return 'proteger_herido';
+    var amen = R - ps.tiro < 3 || supIA(e) > .2 || e.aim > 0;
+    if (!amen && D.mov === 'descanso') return 'descanso';
+    if (!amen && D.psi === 'exhausto') return 'exhausto';
+    return null;
+  }
+  /* rumbo local (rad, + a la izquierda del soldado) hacia un punto del mundo */
+  function rumboLocal(e, x, z) { var yw = e.g.rotation.y, dx = x - e.g.position.x, dz = z - e.g.position.z; return wrapA(Math.atan2(dx, dz) - yw); }
+  /* fija un soldado en un lugar y rumbo (para capturas en el juego: la IA sigue, la figura no se mueve); null lo suelta */
+  Z.fijar = function (e, x, y, z, yaw) { if (!e) return; e.psFijo = x == null ? null : [x, y, z, yaw || 0]; };
   function animar(e, dt, crouch, forma) {
     var u = e.g.userData, st = u.animsold, ps = e.ps, A = g.ANIMSOLD;
     var c = typeof cam !== 'undefined' && cam ? cam.position : null, p = e.g.position;
@@ -605,6 +731,7 @@
        seguía moviéndose con los huesos quietos: los pies se corrían y volvían, el soldado «vibraba») */
     var d = c ? hypot(p.x - c.x, p.z - c.z) : 0, cada = d < Z.lodLejos ? 1 : 2;
     ps.acc += dt; ps.fc++;
+    if (e.psFijo) { var F = e.psFijo; e.g.position.set(F[0], F[1], F[2]); e.g.rotation.y = F[3]; e.vx = e.vz = 0; if (e.cqb) { e.cqb.vx = e.cqb.vz = 0; } }   // Z.fijar (capturas y hojas en el juego)
     yawRaiz(e, ps, dt);
     if (ps.fc < 4 || ps.fc % 45 === 0) limpiar(e);
     var vx = e.vx || 0, vz = e.vz || 0; if (forma === 'A' && e.cqb && !vx && !vz) { vx = e.cqb.vx || 0; vz = e.cqb.vz || 0; }
@@ -620,6 +747,20 @@
       var crA = forma === 'A' ? /crouch|kneel/.test(e.act || '') : cr, aimP = forma === 'A' ? /aim|fire/.test(e.act || '') : e.aim > 0 || e.st === 'peek' || !!(e.a33 && e.a33.ph === 'peek');
       est = (st.sab && elegirS(e, ps, st, mov, v, crA, forma)) || (ps.sDraw ? null : comunes(e, ps, st, mov, crA)) || elegirP(e, ps, st, mov, v, crA, forma, aimP, u.spReceta === 'oficial');
     } else est = forma === 'A' ? elegirA(e, ps, st, mov, v) : elegir(e, ps, st, mov, v, cr);
+    /* tanda 10: la Yunta y la doctrina van por encima de lo elegido (no cortan recargas ni golpes en curso) */
+    var D = null, Y = null, eY = null, crD = forma === 'A' ? /crouch|kneel/.test(e.act || '') : cr;
+    if (Z.doctrina && st.tipo !== 'pistola' || Z.doctrina && (e.doc || e.gesto || e.aviso)) {
+      try {
+        D = docDe(e);
+        var ocupado = (ps.clip && (esRec(ps.clip) || MELEE[ps.clip] || SB_CLIP[ps.clip] || ps.clip === 'cerrojo')) || /^(estocada|culatazo|finta|combo|calar|sable_|desenfundar|enfundar)/.test(est);
+        if (!ocupado && st.tipo !== 'pistola') { Y = yuntaDe(e, st, mov, D); if (Y) eY = elegirY(e, ps, st, mov, C, Y, crD); }
+        if (eY) { est = eY; Z.yunta = (Z.yunta || 0) + 1; }
+        else if (!ocupado) { var eD = elegirD(e, ps, st, mov, v, crD, D, C); if (eD) est = eD; }
+      } catch (er) { Z.err = 'doctrina: ' + String(er && er.message || er); }
+    }
+    /* el cargador se dibuja girado hacia el rumbo de su tirador (pantalla), y suelta el giro al salir de la Yunta */
+    if (eY && Y.rol === 'cargador' && eY !== 'yc_busca' && eY !== 'yc_vuelve') { ps.yYawT = Y.par.g.rotation.y; ps.yYawW = min(1, (ps.yYawW || 0) + dt * 2); }
+    else if (ps.yYawW) { ps.yYawW = max(0, ps.yYawW - dt * 2); }
     /* anti-rebote: dos estados continuos (marcha, apuntar, cobertura) que se alternan en menos de Z.rebote s reinician la
        mezcla una y otra vez (temblor); el nuevo tiene que sostenerse ese tiempo. Clips y eventos (ps.nuevo) pasan siempre */
     if (est !== ps.e && !ps.nuevo && Z.rebote > 0 && CONT[est] && CONT[ps.e]) {
@@ -631,9 +772,19 @@
     if (!cambio && cada > 1 && (ps.fc % cada) !== 0) return;
     var o = { vel: mov ? v : null, lod: 0, sup: supIA(e), reinicio: ps.nuevo && est === ps.e ? 1 : 0, ritmo: 1, pitch: 0, amp: 1, tiro: R - ps.tiro };
     if (C) { o.alto = C.alto; o.dist = C.dist; o.lado = C.lado; o.esp = C.esp; o.borde = C.borde; o.mezcla = .42; }
+    if (D) {
+      var ps0 = PSI_A[D.psi]; if (ps0) o.psi = ps0;
+      if (eY) { o.par = Y.par.g; o.post = Y.post || (D.mov === 'tendido' || D.mov === 'arrastre' ? 'tum' : C ? null : crD ? 'rod' : 'pie'); if (C && Y.rol === 'cargador') { o.alto = C.alto; o.dist = C.dist; } o.mezcla = .4; }
+      else o.par = null;
+      if (est === 'avisar') { var dv = ps.avDir, cq = ps.avCompa; if (dv && dv.x != null) o.dir = rumboLocal(e, dv.x, dv.z); if (cq && cq.g) o.compa = rumboLocal(e, cq.g.position.x, cq.g.position.z); }
+      if (est === 'proteger_herido' && D.herido && D.herido.g) { var rh = rumboLocal(e, D.herido.g.position.x, D.herido.g.position.z); o.lado = rh > 0 ? 1 : -1; }
+    }
+
     if (MELEE[est] && est !== 'calar') { o.amp = ps.amp; o.ritmo = ps.rit; }
+    if ((est === 'yt_cinta' || est === 'yc_cinta') && Y && !Y.auto) o.ritmo = A.duracion(est, st.tipo) / 2.8;   // la doctrina cambia la cinta en 2,8 s
+    if ((est === 'yt_canon' || est === 'yc_canon') && Y && !Y.auto) o.ritmo = A.duracion('yt_canon', 'mg') / 4;
     if (esRec(est) && ps.relDur > .5) o.ritmo = max(.8, min(2.2, A.duracion(est, st.tipo) / (ps.relDur * .98)));
-    if (est.indexOf('apuntar') === 0 || est.indexOf('disparo') === 0 || est === 'cerrojo' || est.indexOf('asomar') === 0 || est.indexOf('mg_apoyo') === 0) {
+    if (est.indexOf('apuntar') === 0 || est.indexOf('disparo') === 0 || est === 'cerrojo' || est.indexOf('asomar') === 0 || est.indexOf('mg_apoyo') === 0 || est === 'yt_fuego' || est === 'yt_alerta' || est === 'proteger_herido') {
       try {
         var tg = null; if (forma === 'E') tg = typeof TGP !== 'undefined' ? TGP : null; else { var b = e.cqb, t = b && b.tgt; tg = t === 'P' ? P.g.position : t && t.g ? t.g.position : e.tgt && e.tgt.g ? e.tgt.g.position : null; }
         if (forma === 'E' && e.cqb && e.cqb.tgt && e.cqb.tgt !== 'P' && e.cqb.tgt.g) tg = e.cqb.tgt.g.position;
@@ -734,6 +885,6 @@
   Z.activo = activo;
   Z.informe = function () {
     var vivos = 0, al = 0; Z.lista.forEach(function (e) { if (e.g && e.g.userData.psOn) { vivos++; if (e.g.userData.psForma === 'A') al++; } });
-    return { modo: modo, nivel: lv(), activo: activo(), soldados: Z.n, enemigos: Z.enemigos, aliados: Z.aliados, vivos: vivos, vivosAliados: al, retomados: Z.retomados, cuadros: Z.cuadros, msCuadro: +(Z.ms / Math.max(1, Z.cuadros)).toFixed(3), msMax: +Z.msMax.toFixed(2), llamadas: Z.llamadas, estados: Z.est, rechazos: Z.rech, escalaFix: Z.escalaFix, recetas: Z.recetas, cobertura: Z.cob, pistolas: Z.pistolas, cambios: Z.cambios || 0, rebotes: Z.rebotes || 0, escalas: Z.escalas || 0, sables: Z.sables || 0, sableUso: Z.sableUso || 0, sableGolpes: Z.sableGolpes || 0, rayos: Z.rayos || 0, yaw: Z.yawM ? { cuadros: Z.yawM.n, invBruto: Z.yawM.raw, invVisible: Z.yawM.vis, jerkBruto: +(Z.yawM.sRaw / Math.max(1, Z.yawM.n) * 57.3).toFixed(3), jerkVisible: +(Z.yawM.sVis / Math.max(1, Z.yawM.n) * 57.3).toFixed(3) } : null, armasBando: Z.armasB || {}, estiradas: Z.estiradas || 0, err: Z.err };
+    return { modo: modo, nivel: lv(), activo: activo(), soldados: Z.n, enemigos: Z.enemigos, aliados: Z.aliados, vivos: vivos, vivosAliados: al, retomados: Z.retomados, cuadros: Z.cuadros, msCuadro: +(Z.ms / Math.max(1, Z.cuadros)).toFixed(3), msMax: +Z.msMax.toFixed(2), llamadas: Z.llamadas, estados: Z.est, rechazos: Z.rech, escalaFix: Z.escalaFix, recetas: Z.recetas, cobertura: Z.cob, pistolas: Z.pistolas, cambios: Z.cambios || 0, rebotes: Z.rebotes || 0, escalas: Z.escalas || 0, sables: Z.sables || 0, sableUso: Z.sableUso || 0, sableGolpes: Z.sableGolpes || 0, rayos: Z.rayos || 0, yaw: Z.yawM ? { cuadros: Z.yawM.n, invBruto: Z.yawM.raw, invVisible: Z.yawM.vis, jerkBruto: +(Z.yawM.sRaw / Math.max(1, Z.yawM.n) * 57.3).toFixed(3), jerkVisible: +(Z.yawM.sVis / Math.max(1, Z.yawM.n) * 57.3).toFixed(3) } : null, armasBando: Z.armasB || {}, estiradas: Z.estiradas || 0, yunta: { cuadros: Z.yunta || 0, cintas: Z.yCinta || 0, canones: Z.yCanon || 0, vainas: g.ANIMSOLD && g.ANIMSOLD.vainas ? g.ANIMSOLD.vainas.n : 0, doctrina: !!Z.docVisto, auto: Z.yuntaAuto && !Z.docVisto }, gestos: Z.gestos || 0, avisos: Z.avisos || 0, err: Z.err };
   };
 })(typeof window !== 'undefined' ? window : globalThis);
