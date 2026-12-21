@@ -165,11 +165,13 @@
       revGun32._nag = 1;
     }
     /* niveles 13+: el revólver usa el rig de revólver (una sola arma) en vez de la pistola automática */
+    /* la pistola de Volskaya es la Nambu Type 14 (vGAI/src/nambu_vgai.js): en el 17 y en Battlefield de Volskaya el revólver no la tapa */
+    var nambuSuya = function () { try { return !!(window.NAMBU_VGAI && NAMBU_VGAI.activo && NAMBU_VGAI.activo()); } catch (e) { return false; } };
     if (typeof vmKey32 === 'function' && !vmKey32._nag) {
       var _k = vmKey32;
       vmKey32 = function () {
         var k = _k.apply(this, arguments);
-        if (NAG.ready && level > 12 && k === 'P' && P.cur === 'revolver' && VM32.R && VM32.R.rv) { if (!VM32.R.rv.bolt) VM32.R.rv.bolt = new THREE.Object3D(); return 'rv'; }
+        if (NAG.ready && level > 12 && k === 'P' && P.cur === 'revolver' && VM32.R && VM32.R.rv && !nambuSuya()) { if (!VM32.R.rv.bolt) VM32.R.rv.bolt = new THREE.Object3D(); return 'rv'; }
         return k;
       };
       vmKey32._nag = 1;
@@ -177,7 +179,7 @@
     if (typeof shot32 === 'function' && !shot32._nag) {
       var _s = shot32;
       shot32 = function (c) {
-        if (NAG.ready && level > 12 && c === 'revolver' && VM32.R && VM32.R.rv) {
+        if (NAG.ready && level > 12 && c === 'revolver' && VM32.R && VM32.R.rv && !nambuSuya()) {
           var lv = level, alt = P.alt;
           try { level = 12; P.alt = true; return _s.apply(this, arguments); }   /* P.alt = true -> dispara el arma derecha (gs[0]) */
           finally { level = lv; P.alt = alt; }

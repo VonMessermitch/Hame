@@ -683,6 +683,12 @@
   }
 
   function skinEntitySmgLmg(n, side, wpnHint, lv) {
+    /* t12: en Battlefield manda el bando del bot (0 Volskaya, 1 Veyrn), no el mapa: en el mapa 17 los bots de Veyrn
+       salían con la Sten / Type 99 de Volskaya (y más cortas que su V22K / VMG19) */
+    try {
+      var b = n && (n.cqb || (n.g && n.g.userData && n.g.userData.cqb));
+      if (window.CQ50 && CQ50.on) { if (b && (b.team === 0 || b.team === 1)) side = b.team === 1 ? 'veyrn' : 'volsk'; else if (!b && !n.__vgSkR) { n.__vgSkR = 1; setTimeout(function () { skinEntitySmgLmg(n, side, wpnHint, lv); }, 0); return; } }
+    } catch (e) { }
     var id = classifyEntitySmgLmg(side, wpnHint, lv !== undefined ? lv : currentLevel());
     if (!id || !n) return;
     var container = resolveNpcWeaponContainer(n);

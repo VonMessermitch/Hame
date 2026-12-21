@@ -469,7 +469,9 @@
     vX.copy(vS).addScaledVector(vD, D).sub(vE).normalize(); q2.setFromUnitVectors(UY, vX); el.quaternion.copy(q1.clone().invert().multiply(q2));
   }
   function releaseOp(n) {
-    if (!n.mg50on) return; n.mg50on = false; const u = n.u; u.l1.position.y = u.l2.position.y = .8; u.hd.rotation.z = 0;
+    if (!n.mg50on) return; n.mg50on = false; const u = n.u;
+    if (n.g && n.g.userData && n.g.userData.psOn) { const q = n.mg50eq; if (q) q.pis.visible = q.pin.visible = q.hol.visible = false; return; }
+    u.l1.position.y = u.l2.position.y = .8; u.hd.rotation.z = 0;
     const e = n.mg50eq; if (e) { e.pin.visible = true; e.pis.visible = false; }
   }
   const CREW = new Map();
@@ -546,6 +548,8 @@
   npcAnim11 = function (n, dt) {
     _na.call(this, n, dt); const c = n.mg50op; if (!c) return;
     if (c.draw > 0) c.draw -= dt;
+    /* tanda 12: el soldado procedural (esqueleto nuevo) lo posa ANIMSOLD.servir desde procsold; la IK de acá es del rig viejo */
+    if (n.g && n.g.userData && n.g.userData.psOn) { const q = n.mg50eq; if (q) { q.pis.visible = q.pin.visible = q.hol.visible = false; } return; }
     try {
       if (c.on) poseOp(n, c, dt); else if (c.draw > 0 && n.mg50eq) poseDraw(n, c);
       else if (n.mg50eq) { n.mg50eq.pin.visible = true; n.mg50eq.pis.visible = false; }

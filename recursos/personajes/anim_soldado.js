@@ -823,7 +823,11 @@
      Sin culata: al apuntar (aim 1, bw 1) el alza va delante del ojo a but[2] por la línea de tiro; el cuerpo, la
      cabeza y la puntería (ap, ayw, pitch) la llevan igual que al fusil. Una mano (de perfil, a la antigua) o dos. */
   PF.pistola = { K: 1.45, grip: [0, 0, .035], fore: [.034, -.004, .0], butt: [0, .03, .16], mira: .16, boca: -.41, peine: [0, -.085, .175], cerr: [0, -.012, .16], gm: null };
-  KGLB.c96 = 1.45; TIPO.c96 = 'pistola'; REP.pistola = [1.4, 1.66];
+  KGLB.c96 = 1.45; TIPO.c96 = 'pistola'; KGLB.n14 = 1.45; TIPO.n14 = 'pistola';
+  /* tanda 12: perfil propio de la Nambu Type 14 (mismas unidades de malla que la C96: metros x 1,45, empuñadura en el origen).
+     Del modelo: boca a 0,1586 m delante y 0,0825 m sobre la empuñadura, alza a 0,101 m, lomo a 0,0704 m detrás */
+  var PF_K3 = { n14: { tipo: 'pistola', pf: { K: 1.45, grip: [0, 0, .035], fore: [.034, -.004, .0], butt: [0, .1, .1], mira: .146, boca: -.23, bz: .12, peine: [0, .03, -.06], cerr: [0, .07, .11], gm: null } } };
+  A.PF_K3 = PF_K3; REP.pistola = [1.4, 1.66];
   var PP = PF.pistola;
   var FUNDA = [-.155, .95, .0];                 // funda del KIT (cadera derecha), espacio del soldado
   var P_GR = { rp: PP.grip, rn: [1, 0, .1], rfl: .25, rdv: .1, rk: .88, rc: .036, lp: PP.fore, ln: [-.85, -.15, .5], lk: .85, lc: .04, lfl: .15, ldv: 0,
@@ -2058,6 +2062,10 @@
   /* empuñadura delantera vertical de la Sten Mk5 (malla): la izquierda la toma de costado, palma hacia el arma (no por debajo) */
   var FOREV = { sten: { p: new T.Vector3(.036, -.715, .085), n: [-1, 0, -.12] } };
   A.FOREV = FOREV;
+  /* tanda 12: corrimiento lateral (m) de la palma derecha en el pistolete, medido contra la malla (distancia firmada a la cara) */
+  var _mp = new T.Vector3(), SNAP_RM = { sten: 1, at18: 1 };   // Type 99: el bípode plegado bajo el cañón falsea el borde de abajo
+  var GX = { mg: .015, G_bar: .015, t99: .015, at18: .015, G_stv: .014 }, UM = 1.112;   // UM: metros por unidad del soldado
+  A.GX = GX;
   /* ---- tanda 9: perfil de un modelo distinto al de referencia del tipo (Sten y Type 99 de Volskaya, carabina Ma. 1909).
      Las poses están escritas para el arma de referencia (V22K, VMG19, V98); cada punto se lleva al modelo real:
        1) a lo largo del eje, por tramos entre anclas (cantonera, empuñadura, cargador, guardamanos, boca), con su corrimiento en z;
@@ -2173,14 +2181,26 @@
     var k = R ? 'r' : 'l', w = P[O[k + 'w']], ip = O[k + 'p'], inn = O[k + 'n'], iff = O[k + 'f'], im = O[k + 'm'], ie = O[R ? 're' : 'le'];
     posDe(st, a, vS);
     /* punto de contacto: sobre el fusil (w = 1) o libre en el espacio del pecho (w = 0) */
-    var px = P[ip], py = P[ip + 1], pz = P[ip + 2], gm = st.rm ? null : st.pf.gm, lq = !R && P[O.lq] > .5 && st.k3 && CAJAS[st.k3], fv = 0;
-    if (!R && !lq && gm && st.sec && py > gm[0] && py < gm[1] && !P[O.mag]) {
+    var px = P[ip], py = P[ip + 1], pz = P[ip + 2], gm = st.pf.gm, lq = !R && P[O.lq] > .5 && st.k3 && CAJAS[st.k3], fv = 0, rmS = 0;
+    /* tanda 12: también en los modelos con mapa (Sten, Type 99, AT-18): la sección se busca en las coordenadas de la malla y el
+       tramo va desde el guardamanos de referencia hasta 15 cm delante del pistolete (antes la palma de la Type 99 quedaba 7 cm
+       debajo del cajón en reposo) */
+    var g1 = gm ? (st.rm ? st.pf.grip[1] - .15 : gm[1]) : 0;
+    if (!R && !lq && gm && st.sec && (!st.rm || SNAP_RM[st.k3]) && py > gm[0] && py < g1 && !P[O.mag]) {
       /* palma bajo el guardamanos real: centro de la sección en x, borde de abajo en z (más un margen de piel) */
       /* tanda 11: entra y sale de a poco en los bordes del tramo (antes saltaba de golpe cuando lp cruzaba el borde en una mezcla) */
-      var sc = seccion(st, py); if (sc && sc[3] < .12) { var eg = sst(min(1, min(py - gm[0], gm[1] - py) / .06)); px += (sc[0] - px) * eg; pz += (sc[1] - sc[3] - .012 - pz) * eg; st.palma = 1; }
+      var eg = sst(min(1, min(py - gm[0], g1 - py) / .06)), sc;
+      if (st.rm) { mapP(st.rm, px, py, pz, _mp); sc = seccion(st, _mp.y); if (sc && sc[3] < .16) { _mp.x += (sc[0] - _mp.x) * eg; _mp.z += (sc[1] - sc[3] - .012 - _mp.z) * eg; _mp.add(st.rm.o); rmS = 1; st.palma = 1; } }
+      else { sc = seccion(st, py); if (sc && sc[3] < .12) { px += (sc[0] - px) * eg; pz += (sc[1] - sc[3] - .012 - pz) * eg; st.palma = 1; } }
     }
     if (lq) { var aq = CAJAS[st.k3].asa; _asa.set(aq[0] + px, aq[1] + py, aq[2] + pz); ptMalla(st, _asa, vC); }
+    else if (rmS) ptMalla(st, _mp, vC);
     else ptFusil(st, px, py, pz, vC);
+    /* tanda 12: pistolete de las ametralladoras y de la V22K: el ancla del perfil está en el centro de la empuñadura (la palma
+       quedaba 1,5 cm adentro); cerca del ancla la palma se corre a la cara derecha (-x de la malla) */
+    var gxm = R && st.k3 ? GX[st.k3] : 0;
+    if (gxm) { var pg = st.pf.grip, dg = sqrt((px - pg[0]) * (px - pg[0]) + (py - pg[1]) * (py - pg[1]) + (pz - pg[2]) * (pz - pg[2])), ng = 1 - sst(dg / .07);
+      if (ng > 0) { vT3.set(-1, 0, 0).applyQuaternion(qR); vC.addScaledVector(vT3, gxm * ng / UM); } }
     /* Sten: cerca del guardamanos de referencia la mano va a la empuñadura delantera, de costado */
     var FV = !R && w > .05 && !lq && !P[O.mag] && st.k3 && FOREV[st.k3];
     if (FV) { fv = sst((-.6 - py) / .1) * (1 - sst(abs(pz - PS.fore[2]) / .2)) * (1 - sst(abs(px) / .12)) * sst(min(1, (w - .05) / .6)); if (fv > 0) { ptMalla(st, FV.p, vT3); vC.lerp(vT3, fv); } }   // delante del cargador (y < -,6 en la V22K)
@@ -2233,7 +2253,7 @@
       /* índice: en la derecha va al gatillo al apuntar (ri 0: menos cerrado que los otros, engancha la cola del disparador) o
          estirado sobre el guardamonte (ri 1); en la izquierda rodea el guardamanos como los demás. Pulgar: segunda falange */
       if (dd[3]) {
-        var ri = R ? P[O.ri] * w : 0, kt = kc * (1 - ri);
+        var ri = R ? P[O.ri] * max(w, st.servK || 0) : 0, kt = kc * (1 - ri);
         dd[3].rotation.set(0, R ? -.06 * ri : 0, lado * (1.12 * kt + .12 * ri)); dd[4].rotation.set(0, 0, lado * (1.05 * kt + .05 * ri));
         if (R) dd[5].rotation.set(-.2 * kc, .55 * kc, 0); else dd[5].rotation.set(-.35 * kc, -.55 * kc, -.1 * kc);
       }
@@ -2378,7 +2398,10 @@
     gn.updateMatrixWorld(true); var inv = new T.Matrix4().copy(gn.matrixWorld).invert(), M = new T.Matrix4(), v = new T.Vector3(), w2 = new T.Vector3(), pk = st.pk || 1;
     gn.traverse(function (c) {
       if (!c.isMesh || !c.geometry || !c.geometry.attributes.position) return;
-      for (var q = c; q && q !== gn; q = q.parent) if (q.userData.animPeine || q === st.bm || q.name === 'bipode') return;
+      /* tanda 12: sin las piezas ocultas (las primitivas que armas_3p esconde bajo el GLB en los grupos wp8/mkRifle): con ellas la
+         sección del guardamanos de la V22K medía 25 cm de alto y la palma no se apoyaba (quedaba 5-7 cm debajo del arma) */
+      if (c.visible === false || c.userData.oc3p) return;
+      for (var q = c; q && q !== gn; q = q.parent) if (q.userData.animPeine || q === st.bm || q.name === 'bipode' || q.visible === false) return;
       M.multiplyMatrices(inv, c.matrixWorld); var pa = c.geometry.attributes.position, ix = c.geometry.index, nt = ix ? ix.count : pa.count;
       var pt = function (x, y, z) {
         y = y / pk / (y > 0 ? st.gky[0] : st.gky[1]); var b = Math.floor((y - SEC0) / SECD); if (b < 0 || b >= SECN) return;
@@ -2450,7 +2473,7 @@
     if (st.cg) soltarPartes(st);
     st.gun = gn; st.gun0 = gn ? { p: gn.position.clone(), q: gn.quaternion.clone() } : null; st.gky[0] = st.gky[1] = 1;
     var k3 = gn && gn.userData.arma3p; st.k3 = k3 || null; if (tipo) st.tipoF = tipo; st.at = k3 === 'at18';
-    st.tipo = tipo || st.tipoF || (k3 && TIPO[k3]) || 'fusil'; st.pf = PF[st.tipo];
+    st.tipo = tipo || st.tipoF || (k3 && TIPO[k3]) || 'fusil'; st.pf = (k3 && PF_K3[k3] && PF_K3[k3].tipo === st.tipo && PF_K3[k3].pf) || PF[st.tipo];
     st.pk = k3 && KGLB[k3] ? KGLB[k3] / st.pf.K : 1;
     var A3 = g.ARMAS3P, Lm = k3 && A3 && A3.perfil ? A3.perfil(k3) : (gn && gn.userData.ma1909 ? MA09 : null);
     st.rm = Lm ? rmDe(Lm, st.tipo) : null; st.rmK = Lm ? (k3 || 'ma1909') : null;
@@ -2778,6 +2801,7 @@
     if (spS > 0) suprimir(st.Pn, st.t, st, spS);
     psique(st.Pn, st.t, st, oo, dt);
     if (st.mez < 1) { st.mez = min(1, st.mez + dt / st.mezT); lerpA(st.P, st.Pv, st.Pn, sst(st.mez)); } else st.P.set(st.Pn);
+    if (st.servOn || st.servK > 0) servirP(st, st.P, dt);
     if (st.lod < 2) { trabar(st, st.P, dt, oo.vloc || 0); girar(st, st.P, dt, !!M); }
     aplicar(st, st.P);
     trasAplicar(st, e, dt, oo);
@@ -2790,7 +2814,137 @@
     ptFusil(st, pf.grip[0], pf.grip[1], pf.grip[2], v); var dR = v.distanceTo(st.cR);
     ptFusil(st, pf.fore[0], pf.fore[1], pf.fore[2], w); var dLa = w.distanceTo(st.cLr);
     ptFusil(st, P[O.lp], P[O.lp + 1], P[O.lp + 2], w); var dL = w.distanceTo(st.cLr);
-    return { der: +dR.toFixed(4), izq: +dL.toFixed(4), izqAncla: +dLa.toFixed(4), manoD: P[O.rw], manoI: P[O.lw], esc: st.sold.scale.x };
+    /* tanda 12: contactos en coordenadas de la malla del arma (sin escala; -y boca), para medir sobre qué parte del arma está
+       cada palma (empuñadura, guardamanos, cañón); vale después de poner/actualizar este soldado */
+    var s1 = st.gs * st.pk, qi = qT2.copy(qR).invert(), cm = function (c) { return v.copy(c).sub(vR).applyQuaternion(qi).divideScalar(s1).toArray().map(function (x) { return +x.toFixed(4); }); };
+    return { der: +dR.toFixed(4), izq: +dL.toFixed(4), izqAncla: +dLa.toFixed(4), manoD: P[O.rw], manoI: P[O.lw], esc: st.sold.scale.x,
+      errD: +st.err[0].toFixed(4), errI: +st.err[1].toFixed(4), desliz: +(st.desliz || 0).toFixed(4), cR: cm(st.cR), cL: cm(st.cLr), s1: s1 };
+  };
+  /* tanda 12: boca del arma visible que anima ANIMSOLD, en coordenadas de mundo (para el origen del disparo); null si no hay
+     arma visible. Usa el transform real del arma (no los temporales del último soldado evaluado). */
+  var _bk = new T.Vector3();
+  A.boca = function (sold, out) {
+    var st = sold && sold.userData && sold.userData.animsold, gn = st && st.gun; if (!gn || !gn.parent) return null;
+    for (var q = gn; q; q = q.parent) { if (q.visible === false) return null; if (q === sold) break; }
+    var pf = st.pf; if (!pf || pf === PF.sable) return null;
+    var bz = pf.bz != null ? pf.bz : pf.mira * .5;
+    if (st.rm) { mapP(st.rm, 0, pf.boca, bz, _bk); _bk.multiplyScalar(st.pk); }
+    else _bk.set(0, pf.boca * st.pk * st.gky[1], bz * st.pk);
+    gn.updateWorldMatrix(true, false);
+    return (out || new T.Vector3()).copy(_bk).applyMatrix4(gn.matrixWorld);
+  };
+  /* ---- tanda 12: sirvientes de pieza (MG montada, cañón AT). El arma propia no está en la mano: las palmas van por IK a
+     puntos de MUNDO (empuñaduras, volantes, recámara) sobre la postura base (de pie, agachado o rodilla en tierra), con los pies
+     trabados, la respiración de la base y entrada/salida de ~0,25 s al volver a A.actualizar. ---- */
+  var _sv = new T.Matrix4(), _sv3 = new T.Vector3(), SERV_T = .25;
+  function servirP(st, P, dt) {
+    var on = st.servOn; st.servOn = 0;
+    var k = st.servK || 0; k = on ? min(1, k + (dt > 0 ? dt : 1) / SERV_T) : max(0, k - dt / SERV_T); st.servK = k;
+    var S = st.serv; if (k <= 0 || !S) return; var e = sst(k), i;
+    var L = function (ix, v, n) { for (var j = 0; j < n; j++) P[ix + j] += (v[j] - P[ix + j]) * e; };
+    var lado = [['r', S.pD, S.nD, S.eD], ['l', S.pI, S.nI, S.eI]];
+    for (i = 0; i < 2; i++) {
+      var q = lado[i][0], pt = lado[i][1], nn = lado[i][2];
+      P[O[q + 'w']] += (0 - P[O[q + 'w']]) * e; P[O[q + 'fw']] += (1 - P[O[q + 'fw']]) * e;
+      L(O[q + 'f'], [pt.x, pt.y, pt.z], 3); L(O[q + 'm'], [nn.x, nn.y, nn.z], 3);
+      L(O[q === 'r' ? 're' : 'le'], lado[i][3], 3);
+      P[O[q + 'k']] += ((q === 'r' ? .92 : .85) - P[O[q + 'k']]) * e;
+    }
+    P[O.ri] += ((S.tiro > .05 ? 0 : 1) - P[O.ri]) * e;
+    P[O.look] *= 1 - e; P[O.aim] *= 1 - e;
+    if (S.hayM) {
+      /* cabeza (y un poco el pecho) hacia el punto que mira: yaw/pitch totales repartidos entre pelvis, pecho y cabeza */
+      posDe(st, st.u.hd, _sv3); var dx = S.mira.x - _sv3.x, dy = S.mira.y - _sv3.y - .08, dz = S.mira.z - _sv3.z;
+      var yw = Math.atan2(dx, dz), pt2 = -Math.atan2(dy, sqrt(dx * dx + dz * dz));
+      var cy = P[O.ch + 1] + ((yw - P[O.pelR + 1]) * .3 - P[O.ch + 1]) * e; P[O.ch + 1] = cy;
+      var hy = yw - P[O.pelR + 1] - cy, hp = pt2 - P[O.pelR] - P[O.ch]; hy = hy > 1.1 ? 1.1 : hy < -1.1 ? -1.1 : hy; hp = hp > .75 ? .75 : hp < -.6 ? -.6 : hp;
+      P[O.hd + 1] += (hy - P[O.hd + 1]) * e; P[O.hd] += (hp - P[O.hd]) * e; P[O.hd + 2] *= 1 - e;
+    }
+    /* disparo: patada corta en el pecho (el arma la mueve su propio módulo) */
+    if (S.tiro > 0) { var tt = st.t * 9.5, f = 1 - (tt - Math.floor(tt)); f = f * f * f * S.tiro * e; P[O.ch] -= .035 * f; P[O.pel + 2] -= .008 * f; }
+  }
+  A.servir = function (sold, o) {
+    var st = A.preparar(sold); if (!st || !A.on) return null; o = o || {};
+    var S = st.serv || (st.serv = { pD: new T.Vector3(-.2, .9, .35), pI: new T.Vector3(.2, .9, .35), nD: new T.Vector3(), nI: new T.Vector3(), eD: [-.8, -.7, -.2], eI: [.8, -.7, -.2], mira: new T.Vector3(), hayM: 0, tiro: 0, rol: '' });
+    sold.updateWorldMatrix(true, false); _sv.copy(sold.matrixWorld).invert();
+    if (o.manoD) S.pD.copy(o.manoD).applyMatrix4(_sv); if (o.manoI) S.pI.copy(o.manoI).applyMatrix4(_sv);
+    var rol = o.rol || 'tirador'; S.rol = rol; S.tiro = o.tiro > 0 ? min(1, o.tiro) : 0;
+    /* palma: hacia adentro (empuñaduras de pala, pistolete, volantes); el cargador, con las palmas arriba y adentro (sostiene el proyectil) */
+    if (o.normD) S.nD.copy(o.normD).transformDirection(_sv); else if (rol === 'cargador') S.nD.set(.6, .7, .2); else S.nD.set(1, 0, .3);
+    if (o.normI) S.nI.copy(o.normI).transformDirection(_sv); else if (rol === 'cargador') S.nI.set(-.6, .7, .2); else S.nI.set(-1, 0, .3);
+    S.nD.normalize(); S.nI.normalize();
+    S.hayM = 0; if (o.mira) { S.mira.copy(o.mira).applyMatrix4(_sv); S.hayM = 1; }
+    st.servOn = 1;
+    var est = o.postura === 'pie' ? 'idle' : 'agachado';
+    var r = A.actualizar(sold, est, o.dt || 0, { lod: o.lod || 0, mezcla: SERV_T, tiro: S.tiro });
+    if (!r) return null;
+    var um = (sold.scale.x || 1) / 1.0787;   // unidades del soldado -> metros
+    return { st: r, errD: +(st.cR.distanceTo(S.pD) * um).toFixed(4), errI: +(st.cLr.distanceTo(S.pI) * um).toFixed(4), k: st.servK };
+  };
+  /* puntos de mano de una MG montada (objeto de MG50: M.bar con el cañón hacia +z). Si está vestida como Type 99 (vGAI), se
+     miden una vez en su malla: pistolete (mano derecha, cara derecha) y lomo de la culata (izquierda, palma abajo); si no, las
+     empuñaduras de pala de la MG08 (GL/GR de MG50). Devuelve { tipo, nD, nI } (normales de palma en mundo) o null. */
+  var _pm = new T.Matrix4(), _pv = new T.Vector3();
+  function medirT99(bar, m) {
+    _pm.copy(bar.matrixWorld).invert().multiply(m.matrixWorld);
+    var pa = m.geometry && m.geometry.attributes.position; if (!pa) return null;
+    var zmin = 1e9, zmax = -1e9, xs = 0, n = 0, i;
+    for (i = 0; i < pa.count; i++) { _pv.fromBufferAttribute(pa, i).applyMatrix4(_pm); if (_pv.z < zmin) zmin = _pv.z; if (_pv.z > zmax) zmax = _pv.z; xs += _pv.x; n++; }
+    var Lz = zmax - zmin, xc = xs / max(1, n), yb = 1e9;
+    /* pistolete: lo más bajo del 45 % trasero (el bípode está adelante) */
+    for (i = 0; i < pa.count; i++) { _pv.fromBufferAttribute(pa, i).applyMatrix4(_pm); if (_pv.z < zmin + Lz * .45 && _pv.z > zmin + Lz * .12 && _pv.y < yb) yb = _pv.y; }
+    var gx = 0, gy = 0, gz = 0, gn = 0, yt = -1e9, ty = 0;
+    for (i = 0; i < pa.count; i++) {
+      _pv.fromBufferAttribute(pa, i).applyMatrix4(_pm);
+      if (_pv.z < zmin + Lz * .45 && _pv.z > zmin + Lz * .12 && _pv.y < yb + .05) { gx += _pv.x; gy += _pv.y; gz += _pv.z; gn++; }
+      if (_pv.z < zmin + Lz * .08 && _pv.y > yt) yt = _pv.y;
+    }
+    if (!gn) return null; gx /= gn; gy /= gn; gz /= gn;
+    return { D: [gx - .016, gy + .035, gz], I: [xc, yt + .012, zmin + Lz * .05], L: Lz };
+  }
+  A.puntosMG = function (M, outD, outI) {
+    var bar = M && M.bar; if (!bar) return null; bar.updateWorldMatrix(true, true);
+    var t9 = null; for (var i = 0; i < bar.children.length; i++) { var c = bar.children[i]; if (c.name === 'vgai_3p_type99_mg' && c.visible !== false) { t9 = c; break; } }
+    var nD = new T.Vector3(), nI = new T.Vector3(), tipo;
+    if (t9) {
+      var ms9 = null; t9.traverse(function (q) { if (!ms9 && q.isMesh && q.visible !== false) ms9 = q; });
+      var R = ms9 && (ms9.userData.__pmg || (ms9.userData.__pmg = medirT99(bar, ms9)));
+      if (R) { if (outD) { outD.set(R.D[0], R.D[1], R.D[2]); bar.localToWorld(outD); } if (outI) { outI.set(R.I[0], R.I[1], R.I[2]); bar.localToWorld(outI); } nD.set(1, 0, .2); nI.set(0, -1, .15); tipo = 'type99'; }
+    }
+    if (!tipo) { if (outD) { outD.set(-.13, -.01, -.58); bar.localToWorld(outD); } if (outI) { outI.set(.13, -.01, -.58); bar.localToWorld(outI); } nD.set(1, 0, .15); nI.set(-1, 0, .15); tipo = 'mg08'; }
+    nD.transformDirection(bar.matrixWorld); nI.transformDirection(bar.matrixWorld);
+    return { tipo: tipo, nD: nD, nI: nI };
+  };
+  /* cañón AT (vhTplAT32: grupo de puntería 'gun0' con el cañón hacia +z, recámara en z -0,45, alza en x 0,12): el apuntador
+     (a la derecha) lleva la derecha al volante de elevación y la izquierda al de dirección; el cargador, las dos manos en la
+     recámara para entrar el proyectil. Devuelve { tipo, mira, nD, nI } en mundo o null. */
+  var AT_P = { apuntador: { D: [-.2, -.1, -.4], I: [-.15, -.2, -.56], nD: [1, 0, .2], nI: [1, .2, .1] }, cargador: { D: [.1, -.05, -.53], I: [.17, .02, -.45], nD: [-.3, .8, .3], nI: [-.7, .6, .2] } };
+  A.AT_P = AT_P;
+  A.puntosAT = function (g0, rol, outD, outI) {
+    var p = g0 && (g0.name === 'gun0' ? g0 : g0.getObjectByName && g0.getObjectByName('gun0')); if (!p) return null;
+    var R = AT_P[rol === 'cargador' ? 'cargador' : 'apuntador']; p.updateWorldMatrix(true, false);
+    if (outD) { outD.set(R.D[0], R.D[1], R.D[2]); p.localToWorld(outD); } if (outI) { outI.set(R.I[0], R.I[1], R.I[2]); p.localToWorld(outI); }
+    var mira = new T.Vector3(.12, .1, rol === 'cargador' ? -.45 : .05); p.localToWorld(mira);
+    return { tipo: 'at', mira: mira, nD: new T.Vector3(R.nD[0], R.nD[1], R.nD[2]).transformDirection(p.matrixWorld), nI: new T.Vector3(R.nI[0], R.nI[1], R.nI[2]).transformDirection(p.matrixWorld) };
+  };
+  /* dónde poner la raíz del sirviente (mundo; y la decide quien llama, sobre el piso) y su rumbo, para que las palmas lleguen:
+     MG: tirador con el hombro derecho detrás de la culata (Type 99) o entre las palas (MG08); AT: apuntador a la derecha del
+     cañón junto a los volantes, cargador a la izquierda detrás de la recámara */
+  A.puestoMG = function (M, rol, out) {
+    var bar = M && M.bar; if (!bar) return null; var D = new T.Vector3(), I = new T.Vector3(), pm = A.puntosMG(M, D, I); if (!pm) return null;
+    var fw = new T.Vector3(0, 0, 1).transformDirection(bar.matrixWorld); fw.y = 0; fw.normalize(); var iz = new T.Vector3(fw.z, 0, -fw.x);   // izquierda del tirador
+    var o = out || new T.Vector3();
+    if (pm.tipo === 'type99') o.copy(I).addScaledVector(fw, -.16).addScaledVector(iz, .14);
+    else o.copy(D).add(I).multiplyScalar(.5).addScaledVector(fw, -.5);
+    if (rol === 'cargador') o.addScaledVector(iz, .75).addScaledVector(fw, .25);
+    return { pos: o, yaw: Math.atan2(fw.x, fw.z) + (rol === 'cargador' ? -.9 : 0), tipo: pm.tipo };
+  };
+  var AT_R = { apuntador: [-.45, -.68, .15], cargador: [.6, -.92, -.55] };
+  A.puestoAT = function (g0, rol, out) {
+    var y0 = g0 && (g0.name === 'tur0' ? g0 : g0.getObjectByName && g0.getObjectByName('tur0')); if (!y0) return null; y0.updateWorldMatrix(true, false);
+    var r = AT_R[rol === 'cargador' ? 'cargador' : 'apuntador'], o = (out || new T.Vector3()).set(r[0], 0, r[1]); y0.localToWorld(o);
+    var fw = new T.Vector3(0, 0, 1).transformDirection(y0.matrixWorld); fw.y = 0; fw.normalize();
+    return { pos: o, yaw: Math.atan2(fw.x, fw.z) + r[2] };
   };
   A.anclas = function (tipo) { var pf = PF[tipo || 'fusil']; return pf ? { grip: pf.grip.slice(), fore: pf.fore.slice(), K: pf.K } : null; };
   A.terminado = function (sold) { var st = sold && sold.userData && sold.userData.animsold; if (!st || !st.e) return false; var d = A.duracion(st.e, st.tipo); return d > 0 && st.t * st.vel >= d; };

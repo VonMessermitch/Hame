@@ -129,7 +129,7 @@
 
   /* ------------------------------------------------------------------ estado */
   let S = null;                 // estado de partida (null fuera de conquista)
-  const v3a = new T.Vector3(), v3b = new T.Vector3();
+  const v3a = new T.Vector3(), v3b = new T.Vector3(), v3m = new T.Vector3();
   const FRU = new T.Frustum(), M4 = new T.Matrix4(), SPH = new T.Sphere();
   const rnd = () => Math.random();
   const hyp = Math.hypot;
@@ -793,6 +793,8 @@
     const dc = hyp(p.x - cam.position.x, p.z - cam.position.z), tm = t === 'P' ? null : t;
     if (dc < 160) {
       v3a.set(p.x + Math.sin(b.yaw) * .7, p.y + 1.4, p.z + Math.cos(b.yaw) * .7); v3b.set(tp.x + (rnd() - .5) * .8, tp.y + 1.2 + (rnd() - .5) * .5, tp.z + (rnd() - .5) * .8);
+      /* t12: la trazadora y el fogonazo salen de la boca del arma visible (BOCA3P de procsold), no del pecho */
+      try { if (window.BOCA3P && b.ent && dc < 120 && BOCA3P(b.ent, v3m) && v3m.distanceTo(v3a) < 2.5) v3a.copy(v3m); } catch (e) { }
       try {
         if (window.COMBAT50) {
           b.tn2 = (b.tn2 || 0) + 1;

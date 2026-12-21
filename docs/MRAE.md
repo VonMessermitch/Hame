@@ -644,3 +644,113 @@ Las manos de asustado agachado empeoraron un poco (pendiente).
 - Bayoneta en FPSC y en FP.
 - Cerrojo animado del AT-18 en FP; además, el alza se ve grande.
 - Manos de asustado agachado.
+
+## Tanda 12 · Escala y empuñe de las armas, primera persona y sirvientes de pieza
+
+### Cómo se midió
+- **3P sin juego.** El soldado se arma con cada modelo y se recorren los estados idle, caminar, trotar, apuntar, disparo, recarga y cerrojo (más enfundar en la pistola), con 5 tiempos por clip. Se mide:
+  - el largo del arma (caja en su propio marco, en m, a 1,0787 u/m);
+  - la distancia firmada de cada palma a la superficie real de la malla, punto a triángulo (negativo es palma metida en el arma);
+  - la penetración del arma en la cápsula del torso, antes y después de la colisión de ANIMSOLD.
+- **En el juego (17 y Battlefield).** Largo de cada arma visible en la mano de los PROCSOLD, en m de mundo.
+- **Primera persona.** Píxeles que cambian al apagar `VM13.on`/`VM32.on` en el mismo cuadro, en 960×540.
+
+### Escala 3P (meta ±10 % del largo real)
+| Arma (clave) | Real (m) | Referencia | Medido | Dif. |
+|---|---|---|---|---|
+| V98 / Gewehr 98 (`rifle`, `G_rifle`) | 1,250 | Gewehr 98 | 1,25 sin juego; 1,25 en el 17 y en bf | 0 % |
+| VMG19 / BAR (`mg`, `G_bar`) | 1,214 | BAR M1918 | 1,21 sin juego; **0,89 en bf** (bot de Veyrn, dos corridas) | −26 % en bf |
+| V22K (`G_stv`) | 0,832 (LARGO 0,90) | MP 18 | 0,90 sin juego; **0,62 en bf** | −31 % en bf |
+| Sten Mk V (`sten`) | 0,762 | Sten Mk V | 0,76 | 0 % |
+| Type 99 (`t99`) | 1,181 | Nambu Type 99 | 1,18 sin juego; 1,17 en bf | −1 % |
+| AT-18 (`at18`) | 1,69 | T-Gewehr M1918 | 1,69 | 0 % |
+| C10/22 (`c96`) | 0,288 | C96 sin culata | 0,29 | 0 % |
+| Nambu Type 14 (`n14`) | 0,229 | Type 14 | 0,212–0,213 en bf | −7 % |
+| Sable (`sable`) | ~1,00 | sable de caballería | 0,99–1,00 en bf | 0 % |
+| Ma. 1909 (procedural) | 1,086 | carabina Ma. 1909 | 1,305 con la bayoneta calada | sin bayoneta no se midió |
+| MG 08 (`mg08_v50.js`, `M.bar`) | 1,175 | MG 08 | **1,557** | **+32 %** |
+| Bayoneta (tanda 11) | ~0,40 | modelo de origen, hoja de 0,30 | 0,402 al convertirla | — |
+
+Sin medir en el 17 ni en Battlefield:
+- Berthier y Gewehr de vGAI en 3P: solo se vieron ocultos.
+- Mannlicher: va en los niveles 1–16.
+- Suomi: no aparece en esos modos.
+- FPSC: el arma no cuelga de `mR`.
+
+Las escalas de `G_bar` y `G_stv` en bf son las esperadas (`gun.scale` = REALSP / (1,2·var·base): 0,460 y 0,408), pero la malla visible mide menos. La causa sigue pendiente.
+
+### Empuñe 3P (cm, máximo por estado; antes → después)
+**Hallazgo 1. `secciones()` contaba las piezas ocultas.**
+- Contaba las primitivas que armas_3p esconde bajo el GLB en los grupos `wp8`/`mkRifle`.
+- Por eso la sección del guardamanos de la V22K medía 25 cm de alto. La palma no se apoyaba: quedaba 5–7 cm debajo del arma.
+- Arreglo: se saltean las mallas ocultas.
+
+**Hallazgo 2. El ancla del pistolete estaba en el centro de la empuñadura.**
+- Pasaba en `mg`, `G_bar`, `t99`, `at18` y `G_stv`: la palma derecha quedaba 1,5 cm metida en la empuñadura.
+- Arreglo: tabla `GX`, que corre la palma a la cara derecha. Pesa por la cercanía al ancla, así que el cerrojo y la recarga no cambian.
+
+**Hallazgo 3. Las armas con mapa no apoyaban la palma.**
+- Sten y AT-18 no usaban el apoyo de la palma bajo la sección.
+- Arreglo: se hace en las coordenadas de la malla (`SNAP_RM`). La Type 99 queda afuera porque el bípode plegado falsea el borde de abajo.
+
+| Arma · estado | Palma derecha ↔ pistolete | Palma izquierda ↔ superficie |
+|---|---|---|
+| V98, todos menos cerrojo y recarga | 0,1 → 0,1 | 0,8 → 0,8 (caminar 2,4) |
+| VMG19 · trotar, apuntar, disparo | −1,5 → 0,0 / 0,1 | 2,4 / 2,0 → 1,6 / 1,1 |
+| V22K · trotar, apuntar | −1,4 → 0,0 | 7,3 / 5,6 → 2,5 / 1,7 |
+| Sten · idle | 0,1 | 6,4 → 2,6 |
+| Sten · trotar, apuntar | −0,1 | 0,4 |
+| Type 99 · apuntar, disparo, recarga | −1,5 → 0,0 | −1,0 / −1,0 / 5,7 (sin cambio) |
+| AT-18 · trotar | −1,3 → −0,1 | 3,0 → 2,1 |
+| AT-18 · apuntar, disparo | −1,3 → −0,1 | 0,9 / 0,9 (sin cambio) |
+
+- **Con la mano fuera de la empuñadura a propósito.** En el cerrojo y la recarga del V98, y en el cerrojo del AT, la derecha está en la manija o en la bolsa (3,5–4,7 cm del pistolete).
+- **Penetración en el torso después de la colisión:** ≤ 0,1 cm en todos los estados. Antes de la colisión llega a 5,8 cm en idle; la corrige `colArma`.
+- **Cargador de la Type 99 contra el torso:** 0,7–1,6 cm. Las demás, 0.
+
+**Pendiente:**
+- La izquierda de la Type 99 en idle (7 cm) y en recarga (5,7 cm).
+- La izquierda de la V22K y la Sten al caminar: se desliza 9,5 cm hasta el cajón, por alcance.
+- La AT-18 al apuntar: se desliza 11 cm hacia la culata, pero queda sobre el arma.
+
+### Primera persona (meta ≤ 35 % de pantalla en reposo)
+| Arma (bf, clase AT) | Pantalla |
+|---|---|
+| Berthier | 3,0 % |
+| Sten | 3,5 % |
+| Nambu | 1,6 % |
+| AT-18 | 4,0–5,9 % |
+| Gewehr (en el 17) | 8,9 % |
+
+- **AT-18 en FP** (`armas_3p.js` `atFP`):
+  - el modelo va 6 cm más adelante y 0,5 cm más abajo (`ARMAS3P.atDz` y `atDy`);
+  - **el bloque gris grande cerca del ojo sigue ahí.** Aplastar el tramo del alza del modelo (z −0,36…−0,02, sobre 0,132 m) no lo cambió en la captura, así que no es ese tramo;
+  - `ARMAS3P.atAlza` queda en 1 (sin efecto) y la causa sigue pendiente.
+- **Antes**, con el método de profundidad, el AT-18 tapaba 9,7 %. El AT de vGAI no tiene brazos (son primitivas).
+
+### API nueva (anim_soldado.js)
+- `ANIMSOLD.boca(sold, out)`: boca del arma visible en mundo, o null. Usa `pf.bz` si existe.
+- `PF_K3.n14`: perfil propio de la Nambu Type 14 (boca −0,23, `bz` 0,12, alza 0,146), en lugar del de la C96.
+- `ANIMSOLD.servir(sold, o)`: pose de sirviente de pieza, con las palmas por IK a puntos de mundo.
+  - Entrada `o`: `{ manoD, manoI, normD?, normI?, postura: 'pie'|'agachado'|'arrodillado', mira?, dt, tiro, rol }`.
+  - Postura base: idle de pie, o rodilla en tierra (AGACHA) para agachado y arrodillado.
+  - Pies trabados y respiración de la base. Entra y sale en 0,25 s cuando se vuelve a `actualizar`.
+  - El índice queda estirado salvo con `tiro > 0`.
+  - Devuelve `{ st, errD, errI, k }`, con los errores en m.
+- `ANIMSOLD.puntosMG(M, outD, outI)`:
+  - Type 99 visible: se mide una vez en su malla. Derecha en el pistolete, izquierda sobre el lomo de la culata.
+  - Si no hay Type 99: GL/GR de la MG08.
+  - Devuelve `{ tipo, nD, nI }`.
+- `ANIMSOLD.puntosAT(g, rol, outD, outI)`:
+  - Apuntador: volantes de elevación y de dirección. Cargador: recámara.
+  - Devuelve `{ tipo, mira, nD, nI }`.
+- `ANIMSOLD.puestoMG(M, rol)` y `ANIMSOLD.puestoAT(g, rol)`: raíz recomendada `{ pos, yaw }`.
+
+### Causa del largo raro de `G_bar` y `G_stv` en Battlefield (encontrada al final)
+En los bots de Veyrn, vGAI deja **oculto** el GLB `arma3p` del grupo y muestra su propio `vgai_3p_type99` (en `G_bar`) o `vgai_3p_sten` (en `G_stv`), con su `scale3p`. Eso da 0,89 m y 0,62 m:
+- es el modelo de la otra facción;
+- la Sten queda 18 % más corta que la real.
+
+Lo hace `smg_lmg_vgai.js` y no lo toqué. Hay dos formas de arreglarlo:
+- no vestir con Sten/Type 99 a los bots de Veyrn;
+- llevar esas mallas a REALSP, como hace armas_3p.

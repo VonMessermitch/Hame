@@ -20,7 +20,9 @@
   var BASE = 'assets/models/weapons/3p/';
   var DEF = {
     rifle: { f: 'veyrn_v98', k: 1.5 }, carb: { f: 'veyrn_v98', k: 1.3 }, mg: { f: 'veyrn_vmg19', k: 1.35 },
-    c96: { f: 'eisenmark_c10_22', k: 1.45 }, sable: { f: 'sable_caballeria', k: 1.2, sable: true },
+    c96: { f: 'eisenmark_c10_22', k: 1.45 },
+    /* tanda 12: pistola de Volskaya, la Nambu Type 14 (tools/armas/convertir_t12.py, mismo formato que la C96) */
+    n14: { f: 'type14_nambu', k: 1.45 }, sable: { f: 'sable_caballeria', k: 1.2, sable: true },
     /* grupos de v8/v25 (mkRifle, wp8): escala para que la boca caiga donde estaba la procedural (y = -1,91) y
        el fogonazo propio de esos grupos siga en su lugar */
     G_rifle: { f: 'veyrn_v98', k: 1.84 }, G_bar: { f: 'veyrn_vmg19', k: 1.9 }, G_stv: { f: 'veyrn_sturm_v22k', k: 2.0 }
@@ -121,10 +123,10 @@
      se escala, así fogonazo y boca siguen juntos. Se resuelve en el primer cuadro en que el arma se dibuja. */
   /* largos reales (medidos en el juego con Box3, tanda 6): V98 1,25 m · carabina 1,09 m · VMG19 (tipo BAR) 1,21 m ·
      V22K 0,90 m · C96 0,29 m · sable ~1,0 m. FPSC: la figura mide 2,00 u = 1,78 m (1,1236 u/m). */
-  var REAL = { rifle: .7166, carb: .721, mg: .8295, c96: .721, sable: .92, G_rifle: .584, G_bar: .589, G_stv: .5306 };
+  var REAL = { rifle: .7166, carb: .721, mg: .8295, c96: .721, n14: .721, sable: .92, G_rifle: .584, G_bar: .589, G_stv: .5306 };
   /* soldado procedural v2 (mide 1,92 en el mundo = 1,78 m -> 1,0787 unidades por metro); procsold lo vuelve a fijar cada cuadro */
-  var REALSP = { rifle: .688, carb: .692, mg: .7963, c96: .692, sable: .88, G_rifle: .5607, G_bar: .5658, G_stv: .5094 };
-  var LARGO = { rifle: 1.25, carb: 1.09, mg: 1.21, c96: .29, sable: 1.0, G_rifle: 1.25, G_bar: 1.21, G_stv: .9 }, _ws = new T.Vector3(), _wr = new T.Vector3();
+  var REALSP = { rifle: .688, carb: .692, mg: .7963, c96: .692, n14: .692, sable: .88, G_rifle: .5607, G_bar: .5658, G_stv: .5094 };
+  var LARGO = { rifle: 1.25, carb: 1.09, mg: 1.21, c96: .29, n14: .229, sable: 1.0, G_rifle: 1.25, G_bar: 1.21, G_stv: .9 }, _ws = new T.Vector3(), _wr = new T.Vector3();
   function realista(mesh, k, holder) {
     var t0 = (g.performance || Date).now();   // desde que se creó el arma
     mesh.onBeforeRender = function () {
@@ -242,8 +244,19 @@
         new T.GLTFLoader().load('assets/models/weapons/t_gewehr.glb', function (gl) {
           try {
             var sc = gl.scene, grp = new T.Group(); grp.name = 'at18_glb';
-            sc.traverse(function (o) { if (o.isMesh) { var c = o.material && o.material.color ? o.material.color.clone() : new T.Color(0x444444); if (!(o.material && o.material.map)) c.convertLinearToSRGB(); var m = new T.Mesh(o.geometry, new T.MeshLambertMaterial({ color: c })); o.updateMatrixWorld(true); m.applyMatrix4(o.matrixWorld); grp.add(m); } });
-            grp.position.set(0, -.07, .08);
+            /* tanda 12: el alza del modelo (bloques de z -0,36…-0,02, 3-4 cm sobre el cajón) queda a unos 35 cm del ojo y tapaba el
+               centro de la pantalla. A.atAlza (0..1) aplasta ese tramo; queda en 1 (sin cambio): medido, el bloque grande que se ve no está en ese tramo y aplastarlo no lo cambió */
+            sc.updateMatrixWorld(true);
+            sc.traverse(function (o) {
+              if (!o.isMesh) return; var c = o.material && o.material.color ? o.material.color.clone() : new T.Color(0x444444); if (!(o.material && o.material.map)) c.convertLinearToSRGB();
+              var G = o.geometry.clone(); G.applyMatrix4(o.matrixWorld); var pa = G.attributes.position, ka = A.atAlza == null ? 1 : A.atAlza, y0 = .132, na = 0;
+              G.computeBoundingBox(); var cer = G.boundingBox.max.x > .05;   // en la malla del cerrojo, la manija (a la derecha) queda como viene
+              for (var i = 0; i < pa.count; i++) { var y = pa.getY(i), z = pa.getZ(i); if (cer && pa.getX(i) > .03) continue; if (y > y0 && z > -.36 && z < -.02) { pa.setY(i, y0 + (y - y0) * ka); na++; } }
+              if (na) { pa.needsUpdate = true; G.computeBoundingSphere(); }
+              grp.add(new T.Mesh(G, new T.MeshLambertMaterial({ color: c })));
+            });
+            /* más adelante y un poco más abajo que las primitivas: el cajón quedaba pegado al ojo */
+            grp.position.set(0, -.075 + (A.atDy || 0), .08 + (A.atDz == null ? -.06 : A.atDz));
             R.piv.children.forEach(function (c) { if (c.isMesh) c.visible = false; });
             R.piv.add(grp); R.glb = grp; hecho = 1; A.atFPok = 1;
           } catch (e) { A.fallo = 'at18 fp: ' + e.message; }

@@ -88,6 +88,8 @@ PL.calc = function () { let kg = 6.5; try { for (const k in P.weapons) { const w
     const p = P.g.position; ox = p.x; oz = p.z; const r = _u.apply(this, arguments); if (L.squad.npcs.length && playing) safe('squad', () => L.squadTick(dt));
     if (PL.on && playing && !P.veh && !P.mg && !(typeof L9 !== 'undefined' && L9.cine)) { t -= dt; if (t <= 0) { t = .5; PL.calc(); if (!hud && document.getElementById('ammo')) { hud = document.createElement('div'); hud.id = 'carga50'; hud.style.cssText = 'position:fixed;left:50%;bottom:4px;transform:translateX(-50%);font:11px sans-serif;color:#d9cfa8;z-index:20;pointer-events:none;opacity:.85'; document.body.appendChild(hud); } if (hud) hud.textContent = 'CARGA ' + PL.kg + ' kg' + (PL.pen > .005 ? ' · velocidad -' + Math.round(PL.pen * 100) + ' %' : ''); }
       if (PL.pen > 0 && p.y < 1 && Math.abs(p.x - ox) + Math.abs(p.z - oz) < 3) { p.x -= (p.x - ox) * PL.pen; p.z -= (p.z - oz) * PL.pen; } }
+    /* t12: el texto de carga no se ve en cinemáticas ni fuera del juego */
+    if (hud) { const on = playing && !(typeof L9 !== 'undefined' && L9.cine); if (hud.__on !== on) { hud.__on = on; hud.style.display = on ? '' : 'none'; } }
     return r;
   };
 })();

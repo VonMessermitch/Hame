@@ -74,14 +74,20 @@
     }
     for (i = 0; i < m.children.length; i++) { c = m.children[i]; if (/rif|mosin|v98|gewehr/i.test(c.name || '')) return 'fusil'; }
     /* pistola (oficiales): la C96 de armas_3p en la mano (Battlefield) o la pistola del nivel 17 (n.pis, w:'p'), aunque esté guardada */
-    for (i = 0; i < m.children.length; i++) { c = m.children[i]; if ((c.userData || {}).arma3p === 'c96') return 'pistola'; }
+    for (i = 0; i < m.children.length; i++) { c = m.children[i]; if (/^(c96|n14)$/.test((c.userData || {}).arma3p || '')) return 'pistola'; }
     if (e && (e.wpn === 'p' || (e.pis && e.pis.isObject3D))) return 'pistola';
+    /* tanda 12: la dotación AT del 17 tiene el fusil oculto mientras sirve la pieza; sigue siendo fusilero */
+    if (e && e.gat && e.rif && e.rif.isObject3D) return 'fusil';
     return null;
   }
   /* la pistola que anima ANIMSOLD: la C96 GLB que ya tiene, o una nueva en la mano derecha (la del nivel queda oculta) */
-  function pistola(u) {
-    var m = u.mR; for (var i = 0; i < m.children.length; i++) { var c = m.children[i]; if ((c.userData || {}).arma3p === 'c96') { c.visible = true; return c; } }
-    var A3 = g.ARMAS3P, p = A3 && A3.crear && A3.crear('c96'); if (!p) return null;
+  /* tanda 12: Volskaya lleva la Nambu Type 14 (la misma de la primera persona del 17, armas_3p 'n14'); los demás la C96 */
+  function pistola(u, fac) {
+    var k = fac === 'volskaya' && g.ARMAS3P && g.ARMAS3P.geo && g.ARMAS3P.geo.n14 ? 'n14' : 'c96', m = u.mR, otra = null;
+    for (var i = 0; i < m.children.length; i++) { var c = m.children[i], a = (c.userData || {}).arma3p; if (a === k) { c.visible = true; return c; } if (a === 'c96' || a === 'n14') otra = c; }
+    if (otra) { otra.visible = false; otra.userData.psOtra = 1; }
+    var A3 = g.ARMAS3P, p = A3 && A3.crear && A3.crear(k); if (!p) return null;
+    if (otra) { p.position.copy(otra.position); p.quaternion.copy(otra.quaternion); p.scale.copy(otra.scale); }
     p.name = 'arma3p'; p.userData.psPis = 1; p.userData.rl3p = 1; m.add(p); return p;
   }
   function motivo(e, forma) {
@@ -188,7 +194,7 @@
     var V = [], mr = u.mR;
     for (var i = 0; i < mr.children.length; i++) {
       var c = mr.children[i], d = c.userData || {};
-      if (d.animPeine || d.spMano || d.spPie || c === u.dR1 || c === u.pR || d.psPis || (d.arma3p === 'c96')) continue;
+      if (d.animPeine || d.spMano || d.spPie || c === u.dR1 || c === u.pR || d.psPis || d.psOtra || (d.arma3p === 'c96') || (d.arma3p === 'n14')) continue;
       if (d.arma3p || c.name === 'vgai_smg_lmg_slot' || c === e.rif || c === e.gun50 || c === e.gun || d.ma1909 || /rif|gun|smg|stv|bar|mg|lmg|wp/i.test(c.name || '')) V.push(c);
     }
     mr.add(m); var ch = mr.children; ch.splice(ch.indexOf(m), 1); ch.unshift(m);          // primera: ANIMSOLD la encuentra antes que la vieja
@@ -213,7 +219,7 @@
     o.receta = receta(e, u, fac, of, seed); Z.recetas[o.receta] = (Z.recetas[o.receta] || 0) + 1;
     if (of) o.officer = true;
     var sk = g.SOLDPROC.vestir(s, o); if (!sk) { u.psNo = 'no se pudo vestir'; u.psNoT = Z.reloj; return; }
-    var tp = arma(u, e), pis = tp === 'pistola' ? pistola(u) : null;
+    var tp = arma(u, e), pis = tp === 'pistola' ? pistola(u, fac) : null;
     if (tp === 'pistola' && !pis) { u.psNo = 'sin pistola GLB'; u.psNoT = Z.reloj; return; }
     var fk = bandoK(e, u, fac, tp), fg = null;
     if (fk) { if (g.ARMAS3P.geo[fk]) fg = armaBando(e, u, fk); else { u.psFacK = fk; g.ARMAS3P.extra(fk); } }
@@ -249,6 +255,236 @@
       try { if (dueno(e) && (n0 < 0 || ebul.length > n0)) tiroReal(e); } catch (er) { }
       return r;
     };
+  }
+  /* ---- tanda 12: el disparo sale de la boca del arma visible (no del pecho ni de la cámara) ----
+     BOCA3P(soldado | entidad, out) -> Vector3 en mundo o null. Usa ANIMSOLD.boca si existe; si no, mide el arma: en su
+     marco local toma el eje más largo y, de las dos puntas, la más lejana a la empuñadura (el origen); promedia el ánima. */
+  var BV = null, BM = null, BI = null, BS = 0;
+  function verArma(c) {
+    var n = 0; c.traverse(function (m) { if (m.isMesh && m.visible && !(m.userData || {}).animPeine && !(m.material && (m.material.transparent || m.material.blending > 1))) n++; });
+    if (!n) return 0; for (var q = c; q; q = q.parent) if (q.visible === false) return 0; return n;
+  }
+  function bocaLocal(c, n) {
+    var d = c.userData; if (d.bocaL && d.bocaN === n) return d.bocaL;
+    var T = g.THREE; if (!BV) { BV = new T.Vector3(); BM = new T.Matrix4(); BI = new T.Matrix4(); }
+    c.updateMatrixWorld(true); BI.copy(c.matrixWorld).invert();
+    var P = [], mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9], k, i;
+    c.traverse(function (m) {
+      if (!m.isMesh || !m.visible || !m.geometry || (m.userData || {}).animPeine || /bayon|vaina|correa|sling|funda/i.test(m.name || '')) return;
+      if (m.material && (m.material.transparent || m.material.blending > 1)) return;
+      var pa = m.geometry.attributes.position; if (!pa) return; BM.multiplyMatrices(BI, m.matrixWorld);
+      var st = Math.max(1, pa.count / 500 | 0);
+      for (var i = 0; i < pa.count; i += st) { BV.fromBufferAttribute(pa, i).applyMatrix4(BM); P.push(BV.x, BV.y, BV.z); for (var k = 0; k < 3; k++) { var v = k ? (k > 1 ? BV.z : BV.y) : BV.x; if (v < mn[k]) mn[k] = v; if (v > mx[k]) mx[k] = v; } }
+    });
+    if (!P.length) return null;
+    var ax = 0; for (k = 1; k < 3; k++) if (mx[k] - mn[k] > mx[ax] - mn[ax]) ax = k;
+    var neg = Math.abs(mn[ax]) > Math.abs(mx[ax]), lim = (mx[ax] - mn[ax]) * .025, s = [0, 0, 0], c2 = 0;
+    for (i = 0; i < P.length; i += 3) { var a = P[i + ax]; if (neg ? a < mn[ax] + lim : a > mx[ax] - lim) { s[0] += P[i]; s[1] += P[i + 1]; s[2] += P[i + 2]; c2++; } }
+    var r = new T.Vector3(s[0] / c2, s[1] / c2, s[2] / c2); r.setComponent(ax, neg ? mn[ax] : mx[ax]);
+    d.bocaL = r; d.bocaN = n; return r;
+  }
+  function armaVisible(s) {
+    var u = s.userData, st = u.animsold, c, n;
+    /* primero lo que cuelga de la mano (mR/mL): st.gun puede ser un arma terciada a la espalda */
+    var R = [u.mR, u.mL]; for (var j = 0; j < R.length; j++) {
+      var m = R[j]; if (!m) continue;
+      for (var i = 0; i < m.children.length; i++) {
+        c = m.children[i]; var d = c.userData || {};
+        if (d.animPeine || d.spMano || d.spPie || d.sable || d.arma3p === 'sable' || c === u.dR1) continue;
+        if ((n = verArma(c))) return [c, n];
+      }
+    }
+    if (st && st.gun && st.gun.parent === u.mR && (n = verArma(st.gun))) return [st.gun, n];
+    return null;
+  }
+  g.BOCA3P = function (ent, out) {
+    var s = ent && (ent.isObject3D ? ent : ent.g); if (!s || !s.userData) return null;
+    var T = g.THREE; out = out || new T.Vector3();
+    try { if (g.ANIMSOLD && g.ANIMSOLD.boca && g.ANIMSOLD.boca(s, out)) { BS++; return out; } } catch (er) { }
+    var A = armaVisible(s); if (!A) return null;
+    var L = bocaLocal(A[0], A[1]); if (!L) return null;
+    A[0].updateMatrixWorld(true); BS++; return A[0].localToWorld(out.copy(L));
+  };
+  /* boca de un objeto arma suelto (ametralladora montada, pieza): el hijo visible con mallas */
+  g.BOCA3P.obj = function (c, out) {
+    var n = c && verArma(c); if (!n) return null; var L = bocaLocal(c, n); if (!L) return null;
+    c.updateMatrixWorld(true); BS++; return c.localToWorld((out || new g.THREE.Vector3()).copy(L));
+  };
+  /* ametralladora montada (mkMG08 / MG50): la Type 99 del bando si está puesta en el afuste, si no la boca de MG50 */
+  g.BOCA3P.mg = function (M, out) {
+    if (!M || !M.bar) return null; out = out || new g.THREE.Vector3();
+    for (var i = 0; i < M.bar.children.length; i++) { var c = M.bar.children[i]; if (c.name === 'vgai_3p_type99_mg' && c.visible) return g.BOCA3P.obj(c, out); }
+    if (M.muzzle && M.muzzle.isVector3) { M.bar.updateWorldMatrix(true, false); BS++; return M.bar.localToWorld(out.copy(M.muzzle)); }
+    return null;
+  };
+  Z.bocas = function () { return BS; };
+  /* disparo enemigo (AI33 shootSol -> eshoot): el proyectil nace en la boca y se reapunta al mismo punto; el fogonazo
+     (burst) que shootSol dibuja después se corre lo mismo */
+  var TIR = null, TD = null;
+  if (typeof g.eshoot === 'function' && !g.eshoot.psB) {
+    var es0 = g.eshoot;
+    g.eshoot = function (o, d, dmg, spd, mat) {
+      if (TIR && activo()) {
+        try {
+          var T = g.THREE, M = g.BOCA3P(TIR, new T.Vector3());
+          if (M && M.distanceTo(o) < 2.5) {
+            var a = TIR.a33, tp = a && a.T && a.T.p, D = tp ? Math.max(4, Math.hypot(tp.x - o.x, tp.z - o.z)) : 30;
+            var A = o.clone().addScaledVector(d, D); TD = M.clone();
+            d = A.sub(M).normalize(); o = M; Z.tirosBoca = (Z.tirosBoca || 0) + 1;
+          }
+        } catch (er) { }
+      }
+      return es0.call(this, o, d, dmg, spd, mat);
+    };
+    g.eshoot.psB = 1;
+  }
+  if (typeof g.burst === 'function' && !g.burst.psB) {
+    var bu0 = g.burst;
+    g.burst = function (x, y, z) { if (TD && TIR) { var A = Array.prototype.slice.call(arguments); A[0] = TD.x; A[1] = TD.y; A[2] = TD.z; TD = null; return bu0.apply(this, A); } return bu0.apply(this, arguments); };
+    g.burst.psB = 1;
+  }
+  if (typeof g.shootSol === 'function') {
+    var s1 = g.shootSol;
+    g.shootSol = function (e, p) { var t0 = TIR; TIR = e; TD = null; try { return s1.apply(this, arguments); } finally { TIR = t0; TD = null; } };
+  }
+  /* ---- tanda 12: manos libres para servir una pieza (MG montada, cañón antitanque).
+     PROCSOLD.manos(e, modo): 'mano' (normal), 'espalda' (el arma de la mano se oculta y una copia del mismo modelo va
+     terciada en la espalda, sujeta al pecho) o 'nada' (sin arma a la vista). Sólo cambia visibilidades: el arma original
+     sigue en mR y vuelve tal cual. ---- */
+  function armasMano(u) {
+    var L = [], m = u.mR; if (!m) return L;
+    for (var i = 0; i < m.children.length; i++) {
+      var c = m.children[i], d = c.userData || {};
+      if (d.animPeine || d.spMano || d.spPie || d.psEsp || c === u.dR1 || c === u.pR) continue;
+      if (d.psML || verArma(c)) L.push(c);
+    }
+    return L;
+  }
+  function tieneMalla(o) { var r = false; o.traverse(function (q) { if (q.isMesh && q.visible !== false) r = true; }); return r; }
+  /* copia del arma de la mano terciada a la espalda. Se orienta en MUNDO (sirve igual para el esqueleto viejo y el nuevo, que
+     tienen el pecho con otros ejes): boca arriba sobre el hombro derecho, 20° de la vertical, centrada 19 cm detrás del pecho */
+  function terciar(u, src, e) {
+    var T = g.THREE, ch = u.b || u.ch; if (!ch || !src) return null;   /* u.b (cadera) está en la escena en los dos esqueletos; u.ch del nuevo no */
+    var cl = src.clone(true); cl.userData = { psEsp: 1 }; cl.visible = true;
+    cl.traverse(function (q) { if (q.isMesh) { var hid = (q.userData || {}).psFacOc; q.visible = !hid && q.visible !== false; } });
+    var ws = src.getWorldScale(new T.Vector3()), cs = ch.getWorldScale(new T.Vector3());
+    cl.position.set(0, 0, 0); cl.quaternion.identity(); cl.scale.set(ws.x / cs.x, ws.y / cs.y, ws.z / cs.z); ch.add(cl); cl.updateMatrixWorld(true);
+    var bl = bocaLocal(cl, 'esp'); if (!bl) { ch.remove(cl); return null; }
+    var bb = new T.Box3(); cl.traverse(function (q) { if (q.isMesh && q.visible) bb.expandByObject(q); });
+    var cw = bb.getCenter(new T.Vector3()), cLoc = cl.worldToLocal(cw.clone()), dl = bl.clone().sub(cLoc).normalize();
+    var root = (e && e.g) || ch.parent, F = new T.Vector3(0, 0, 1).transformDirection(root.matrixWorld); F.y = 0; if (F.lengthSq() < 1e-6) F.set(0, 0, 1); F.normalize();
+    var R = new T.Vector3(-F.z, 0, F.x), Dw = new T.Vector3(0, Math.cos(.35), 0).addScaledVector(R, Math.sin(.35)).normalize();
+    var qc = cl.getWorldQuaternion(new T.Quaternion()), cur = dl.clone().applyQuaternion(qc);
+    var qn = new T.Quaternion().setFromUnitVectors(cur, Dw).multiply(qc), qch = ch.getWorldQuaternion(new T.Quaternion()).invert();
+    cl.quaternion.copy(qch.multiply(qn)); cl.updateMatrixWorld(true);
+    /* largo real: el fusil terciado mide lo mismo que el de la mano (1,25 m; figura 1,92 u = 1,78 m), sea cual sea la escala heredada */
+    root.updateMatrixWorld(true); var sk = root.getWorldScale(new T.Vector3()).y || 1;
+    var a0 = cl.localToWorld(cLoc.clone()), a1 = cl.localToWorld(bl.clone()), L0 = a0.distanceTo(a1) * 2, Lw = 1.25 * 1.0787 * sk;
+    if (L0 > 1e-3 && Math.abs(Lw / L0 - 1) > .05) { cl.scale.multiplyScalar(Lw / L0); cl.updateMatrixWorld(true); }
+    bb.makeEmpty(); cl.traverse(function (q) { if (q.isMesh && q.visible) bb.expandByObject(q); }); bb.getCenter(cw);
+    var want = root.getWorldPosition(new T.Vector3()).addScaledVector(F, -.17 * sk); want.y += 1.12 * sk;
+    var a = ch.worldToLocal(want.clone()), b = ch.worldToLocal(cw.clone()); cl.position.add(a.sub(b)); cl.updateMatrixWorld(true);
+    Z.espOk = (Z.espOk || 0) + 1; return cl;
+  }
+  Z.manos = function (e, modo) {
+    var u = e && e.g && e.g.userData; if (!u || !u.mR) return;
+    if ((u.psMano || 'mano') === modo) {
+      /* sin copia terciada válida todavía (el fusil de facción llega después): se reintenta cada ~30 llamadas */
+      if (modo !== 'espalda' || (u.psEsp && tieneMalla(u.psEsp)) || ((u.psEspR = (u.psEspR || 0) + 1) % 30)) return;
+    }
+    u.psMano = modo;
+    var L = armasMano(u), i;
+    if (modo === 'mano') {
+      for (i = 0; i < L.length; i++) if (L[i].userData.psML) { L[i].visible = true; L[i].userData.psML = 0; }
+      if (u.psEsp) u.psEsp.visible = false; return;
+    }
+    var src = null;
+    /* fuente de la copia terciada: el arma de la mano que tenga mallas (no el contenedor vacío de vGAI), aunque ya esté oculta por nosotros */
+    for (i = 0; i < L.length; i++) { if (!src && (L[i].visible !== false || L[i].userData.psML) && verArma(L[i]) && tieneMalla(L[i])) src = L[i]; if (L[i].visible !== false) { L[i].visible = false; L[i].userData.psML = 1; } }
+    /* el que sirve la pieza ya tiene el fusil oculto por el juego (n.rif): se usa ese mismo modelo de facción */
+    if (e.rif && e.rif.isObject3D && (!src || src.visible === false || !tieneMalla(src))) src = tieneMalla(e.rif) ? e.rif : src;
+    if (modo === 'espalda') {
+      if (u.psEsp && !tieneMalla(u.psEsp)) { if (u.psEsp.parent) u.psEsp.parent.remove(u.psEsp); u.psEsp = null; }
+      if (!u.psEsp && src) { src.visible = true; try { u.psEsp = terciar(u, src, e); } catch (er) { Z.err = String(er && er.message || er); } src.visible = false; }
+      if (u.psEsp) u.psEsp.visible = true;
+    } else if (u.psEsp) u.psEsp.visible = false;
+    Z.manosN = (Z.manosN || 0) + 1;
+  };
+  /* quién sirve una pieza: ametrallador en su afuste (MG50 lo marca mg50on; también el que la tiene asignada y está en
+     el puesto) y la dotación antitanque del 17 en su pieza (apuntador = fusil a la espalda, cargador = sin fusil) */
+  function modoManos(e) {
+    if (e.dead17 || !(e.hp > 0)) return 'mano';
+    if (e.mg50on) return 'nada';
+    if (e.gat && e.gst === 'at') {
+      var fuego = e.act === 'gcaim' || e.act === 'greload' || e.act === 'gsaim';
+      if (e.gslot === 1) return 'nada';
+      return fuego ? 'mano' : 'espalda';
+    }
+    if (e.gat && e.gslot === 1 && e.gB) return 'nada';
+    return 'mano';
+  }
+  Z.manosTick = function () {
+    try {
+      if (typeof G17 !== 'undefined' && G17.on && G17.L) for (var i = 0; i < G17.L.length; i++) { var n = G17.L[i]; if (n.gat && n.gslot === 1 && n.gst === 'at') n.gB = 1; Z.manos(n, modoManos(n)); }
+      if (typeof N17 !== 'undefined' && N17.all) for (i = 0; i < N17.all.length; i++) { var q = N17.all[i]; if (q.mg50on || (q.g && q.g.userData.psMano && q.g.userData.psMano !== 'mano')) Z.manos(q, modoManos(q)); }
+    } catch (er) { Z.err = String(er && er.message || er); }
+  };
+  /* ---- primera persona: el arma se dibuja en la escena VM13 (cámara propia). La boca de ese modelo (R.fx, el grupo del
+     fogonazo, o R.mz en R.gun) se proyecta a pantalla con la cámara VM y se devuelve el punto del mundo que cae en el mismo
+     píxel a la misma profundidad: la bala, su fogonazo de mundo y la luz salen de ahí, no del pecho. ---- */
+  var FV = null;
+  g.BOCAFP = function (out) {
+    try {
+      if (typeof VM32 === 'undefined' || typeof VM13 === 'undefined' || !VM13.on || !VM13.cam || typeof cam === 'undefined') return null;
+      var T = g.THREE; if (!FV) FV = new T.Vector3(); out = out || new T.Vector3();
+      var C = VM13.cam; C.updateMatrixWorld(true);
+      /* armas de nucleo_armas (V98, V22K, VMG19, C10/22 de VEYRN_FP y Eisenmark): ancla 'boca' visible en la escena VM13 */
+      var bo = null, S = VM13.scene;
+      if (S) for (var i = 0; i < S.children.length && !bo; i++) {
+        var r0 = S.children[i]; if (!r0.visible) continue;
+        r0.traverse(function (o) { if (bo || o.name !== 'boca') return; for (var q = o; q && q !== S; q = q.parent) if (!q.visible) return; bo = o; });
+      }
+      if (bo) { bo.updateMatrixWorld(true); bo.getWorldPosition(FV); }
+      else {
+        var R = VM32.R && VM32.R[VM32.key]; if (!R || !R.root || !R.root.visible || !R.gun) return null;
+        R.root.updateMatrixWorld(true);
+        if (R.fx && R.fx.parent) R.fx.getWorldPosition(FV); else if (R.mz) R.gun.localToWorld(FV.copy(R.mz)); else return null;
+      }
+      var dep = -FV.clone().applyMatrix4(C.matrixWorldInverse).z; if (!(dep > .02)) return null;
+      FV.project(C); cam.updateMatrixWorld(true);
+      out.set(FV.x, FV.y, .5).unproject(cam).sub(cam.position).normalize();
+      var f = out.dot(cam.getWorldDirection(new T.Vector3())); if (f <= 0) return null;
+      return out.multiplyScalar(dep / f).add(cam.position);
+    } catch (er) { return null; }
+  };
+  var FIRE = 0, FM = null;
+  if (typeof g.fire === 'function' && !g.fire.psB) {
+    var fi0 = g.fire;
+    g.fire = function () { FIRE = 1; FM = null; try { return fi0.apply(this, arguments); } finally { FIRE = 0; FM = null; } };
+    g.fire.psB = 1;
+  }
+  if (typeof bullets !== 'undefined' && bullets && !bullets.psB) {
+    bullets.psB = 1;
+    bullets.push = function (b) {
+      if (FIRE && b && b.m && b.v && activo()) {
+        try {
+          var T = g.THREE, M = g.BOCAFP(new T.Vector3());
+          if (M && M.distanceTo(b.m.position) < 2.5) {
+            var sp = b.v.length(), A = b.m.position.clone().addScaledVector(b.v.clone().normalize(), 60);
+            b.v.copy(A.sub(M).normalize().multiplyScalar(sp));
+            /* la bala es una barra de 0,7 m centrada en su posición: la cola queda en la boca, no detrás hacia la cámara */
+            b.m.position.copy(M).addScaledVector(b.v, .36 / Math.max(1e-6, sp)); b.m.lookAt(b.m.position.clone().add(b.v)); FM = M;
+            Z.tirosFP = (Z.tirosFP || 0) + 1;
+          }
+        } catch (er) { }
+      }
+      return Array.prototype.push.apply(this, arguments);
+    };
+  }
+  if (typeof g.muzzleFX === 'function' && !g.muzzleFX.psB) {
+    var mf0 = g.muzzleFX;
+    g.muzzleFX = function (o, v, big) { if (FIRE && FM) { try { if (typeof mLight !== 'undefined') mLight.position.copy(FM); } catch (er) { } o = FM; } return mf0.call(this, o, v, big); };
+    g.muzzleFX.psB = 1;
   }
   /* Battlefield (enemigos y aliados) avisa cada disparo a LOCO50.fired */
   if (g.LOCO50 && typeof g.LOCO50.fired === 'function') {
@@ -325,8 +561,14 @@
   }
   /* aliados (npcAnim11): la acción que pide la IA del nivel; las que ANIMSOLD no tiene vuelven al animador original */
   var ACT_A = { idle: 1, walk: 1, run: 1, aim: 1, crouch: 1, crouchaim: 1, kneel: 1, fire: 1 };
+  /* tanda 12: estados de la guarnición del 17 (ACT17 de v32_golfo) traducidos a los de ANIMSOLD. Antes se pausaba el
+     soldado y ACT17 giraba los huesos con los ángulos del rig viejo: brazos viejos sobre el cuerpo nuevo. */
+  var ACT_ALIAS = { gwatch: 'idle', gwalk: 'walk', gcrun: 'crouch', gcaim: 'crouchaim', gsaim: 'aim', gpeek: 'crouchaim', ghide: 'crouch',
+    greload: 'crouch', ghit: 'idle', mgload: 'crouch', at_wait: 'crouch', binoc: 'idle', spoint: 'aim', sadv: 'idle', sret: 'run', scov: 'crouch', sfire: 'aim' };
+  function actA(e) { var a = e.act; return !a ? 'idle' : ACT_A[a] ? a : ACT_ALIAS[a] || null; }
+  Z.ACT_ALIAS = ACT_ALIAS;
   function elegirA(n, ps, st, mov, v) {
-    var act = n.act || 'idle', tipo = st.tipo, R = Z.reloj, b = n.cqb;
+    var act = actA(n) || 'idle', tipo = st.tipo, R = Z.reloj, b = n.cqb;
     var crouch = act === 'crouch' || act === 'crouchaim' || act === 'kneel';
     var c = comunes(n, ps, st, mov, crouch && !mov); if (c) return c;
     if (b && b.fleeing) return mov ? 'trotar' : 'suprimido';
@@ -489,7 +731,7 @@
       modo = e.st === 'peek' || a.ph === 'peek' ? 'asomado' : 'oculto'; box = cajaCerca(a.cov.x, a.cov.z, a.cov.ox, a.cov.oz); if (a.cov.px !== undefined && modo === 'asomado') { px = a.cov.px; pz = a.cov.pz; }
     }
     else if (forma === 'A' && e.cov && e.cov.length === 2 && hypot(p.x - e.cov[0], p.z - e.cov[1]) < 1.4) {
-      modo = e.act === 'aim' || e.act === 'crouchaim' || e.act === 'fire' ? 'asomado' : 'oculto'; box = cajaCerca(e.cov[0], e.cov[1]);
+      modo = /^(aim|crouchaim|fire)$/.test(actA(e) || '') ? 'asomado' : 'oculto'; box = cajaCerca(e.cov[0], e.cov[1]);
     }
     if (!modo) return null;
     var G = geoCob(e, ps, box, px, pz); if (!G || !(G.alto > .4)) return null;
@@ -816,12 +1058,12 @@
       est = elegirCob(e, ps, st, C); if (st.tipo === 'pistola') { ps.armT = R; ps.pDraw = 1; ps.sDraw = 0; }
       Z.cob[est] = (Z.cob[est] || 0) + 1;
     } else if (st.tipo === 'pistola') {
-      var crA = forma === 'A' ? /crouch|kneel/.test(e.act || '') : cr, aimP = forma === 'A' ? /aim|fire/.test(e.act || '') : e.aim > 0 || e.st === 'peek' || !!(e.a33 && e.a33.ph === 'peek');
+      var crA = forma === 'A' ? /crouch|kneel/.test(actA(e) || '') : cr, aimP = forma === 'A' ? /aim|fire/.test(actA(e) || '') : e.aim > 0 || e.st === 'peek' || !!(e.a33 && e.a33.ph === 'peek');
       est = (st.sab && elegirS(e, ps, st, mov, v, crA, forma)) || (ps.sDraw ? null : comunes(e, ps, st, mov, crA)) || elegirP(e, ps, st, mov, v, crA, forma, aimP, u.spReceta === 'oficial');
     } else est = forma === 'A' ? elegirA(e, ps, st, mov, v) : elegir(e, ps, st, mov, v, cr);
     if (SJ) { est = SJ.k; C = null; }
     /* tanda 10: la Yunta y la doctrina van por encima de lo elegido (no cortan recargas ni golpes en curso) */
-    var D = null, Y = null, eY = null, crD = forma === 'A' ? /crouch|kneel/.test(e.act || '') : cr;
+    var D = null, Y = null, eY = null, crD = forma === 'A' ? /crouch|kneel/.test(actA(e) || '') : cr;
     if (!SJ && (Z.doctrina && st.tipo !== 'pistola' || Z.doctrina && (e.doc || e.gesto || e.aviso))) {
       try {
         D = docDe(e);
@@ -878,13 +1120,44 @@
     if (!u.psOn) { if (!enCine() && e.hp > 0) candidato(e, forma); return false; }
     if (!e.ps || !(e.hp > 0) || !e.g.visible) return false;
     if (u.ch !== u.psCh) { liberar(e); u.psVest = 0; u.psNo = 'esqueleto rehecho'; return false; }
-    var cine = enCine(), fuera = e.g.parent !== (typeof scene !== 'undefined' ? scene : null), act = forma === 'A' && e.act && !ACT_A[e.act];
+    var cine = enCine(), fuera = e.g.parent !== (typeof scene !== 'undefined' ? scene : null), act = forma === 'A' && !actA(e) && !(servAT(e) && g.ANIMSOLD && g.ANIMSOLD.servir);
     if (cine || fuera || act || e.down17 || e.dead17) { if (!e.ps.pausa) { e.ps.pausa = 1; try { g.ANIMSOLD.soltar(e.g); } catch (er) { } } return false; }
     if (e.ps.pausa) { e.ps.pausa = 0; e.ps.nuevo = 1; }
     return true;
   }
+  /* tanda 12: sirviente de una MG montada (MG50 marca mg50on): sin arma en la mano, palmas en las empuñaduras del arma que
+     se ve (Type 99 o MG08) con la IK del esqueleto nuevo (ANIMSOLD.servir). La IK vieja de mg08_v50 no toca a estos. */
+  var SRV = null;
+  function srvV() { var T = g.THREE; if (!SRV) SRV = { d: new T.Vector3(), i: new T.Vector3(), m: new T.Vector3() }; return SRV; }
+  /* raíz al puesto que da ANIMSOLD (x, z, rumbo; la altura queda la del piso) con un acomodo suave */
+  function aPuesto(e, P, dt) {
+    if (!P || !P.pos) return; var p = e.g.position, k = Math.min(1, dt * 8);
+    p.x += (P.pos.x - p.x) * k; p.z += (P.pos.z - p.z) * k; e.vx = e.vz = 0;
+    var dy = P.yaw - e.g.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); e.g.rotation.y += dy * k; e.f = e.g.rotation.y;
+  }
+  function servirMG(e, dt) {
+    var A = g.ANIMSOLD, c = e.mg50op, M = c && c.M; if (!A || !A.servir || !A.puntosMG || !M) return false;
+    var V = srvV(), rol = (c.role2 || c.role) === 'ld' ? 'cargador' : 'tirador', st = M.mg50;
+    if (A.puestoMG) aPuesto(e, A.puestoMG(M, rol), dt);
+    var pm = A.puntosMG(M, V.d, V.i); if (!pm) return false;
+    var tg = c.tg && c.tg.g ? c.tg.g.position : null; if (tg) V.m.set(tg.x, tg.y + 1.1, tg.z);
+    var r = A.servir(e.g, { manoD: V.d, manoI: V.i, normD: pm.nD, normI: pm.nI, postura: 'pie', mira: tg ? V.m : null, dt: dt, tiro: st && st.k > .2 ? st.k : 0, rol: rol });
+    Z.servidos = (Z.servidos || 0) + 1; if (r) Z.srvErr = Math.max(r.errD || 0, r.errI || 0); return true;
+  }
+  /* dotación antitanque del 17 en su pieza (act at_*): apuntador en los volantes, cargador en la recámara */
+  function servAT(e) { return !!(e.gat && e.gat.g && e.gst === 'at' && /^at_/.test(e.act || '')); }
+  function servirAT(e, dt) {
+    var A = g.ANIMSOLD; if (!A || !A.servir || !A.puntosAT) return false;
+    var V = srvV(), rol = e.gslot === 1 ? 'cargador' : 'apuntador', G = e.gat.g;
+    if (A.puestoAT) aPuesto(e, A.puestoAT(G, rol), dt);
+    var pa = A.puntosAT(G, rol, V.d, V.i); if (!pa) return false;
+    var r = A.servir(e.g, { manoD: V.d, manoI: V.i, normD: pa.nD, normI: pa.nI, postura: 'arrodillado', mira: pa.mira, dt: dt, tiro: 0, rol: rol });
+    Z.servidosAT = (Z.servidosAT || 0) + 1; if (r) Z.srvErrAT = Math.max(r.errD || 0, r.errI || 0); return true;
+  }
   function correr(e, dt, crouch, forma, orig, self, args) {
     var t0 = performance.now();
+    if (e.mg50on && e.mg50op && e.mg50op.on) { try { if (servirMG(e, dt)) { Z.ms += performance.now() - t0; return; } } catch (er) { Z.err = 'servir: ' + String(er && er.message || er); } }
+    if (servAT(e)) { try { if (servirAT(e, dt)) { Z.ms += performance.now() - t0; return; } } catch (er) { Z.err = 'servirAT: ' + String(er && er.message || er); } }
     try { animar(e, dt, crouch, forma); }
     catch (er) { Z.err = String(er && er.stack || er).slice(0, 300); liberar(e); e.g.userData.psNo = 'error'; e.g.userData.psVest = 0; return orig.apply(self, args); }
     var dm = performance.now() - t0; Z.ms += dm; Z.msCuadro = (Z.msCuadro || 0) + dm;
@@ -934,6 +1207,7 @@
       Z.dep = (Z.dep || 0) + 1; var r; try { r = u0.apply(this, arguments); } finally { Z.dep--; }
       if (Z.dep > 0) return r;                       // envoltorio repetido (otro módulo envolvió encima): el trabajo lo hace el de afuera
       Z.reloj += dt || 0;
+      if (activo()) Z.manosTick();
       var L = Z.lista; for (var i = 0; i < L.length; i++) { var q = L[i]; if (q.g && q.g.userData.psOn && q.g.userData.spEsc) escala(q); }
       /* rig 38: las figuras vestidas que este cuadro movió otro (ragdoll, cinemática, animador original) también
          reparten el giro en columna, cuello, clavículas y antebrazos */

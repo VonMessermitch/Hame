@@ -442,12 +442,12 @@ function obj9(t,x,z){$('obj').textContent=t;L9.obj=x===undefined?null:[x,z]}
    CINEMÁTICAS DEL CAP. IX: tomas con movimiento, eventos sincronizados, saltables
    ===================================================================== */
 const CIN9={sh:[],t:0,end:null,ev:[]};
-function cine9(sh,end,ev){L9.cine=1;L9.skip=0;firing=false;P.gun9=false;Object.assign(CIN9,{sh,t:0,end,ev:(ev||[]).map(e=>Object.assign({},e,{d:0}))});sh.forEach(s=>s.sd=0);$('tc').style.display='none';$('bars').style.display='block';$('skip').style.display='block';$('pr').textContent='';$('arrow').style.display='none';$('obj').textContent='';$('plant').style.display='none';$('gar').style.display='none';document.querySelectorAll('.nm').forEach(l=>l.style.display='none')}
+function cine9(sh,end,ev){L9.cine=1;{const c=$('cr');if(c)c.style.visibility='hidden'}/* t12: sin mira en las cinemáticas */L9.skip=0;firing=false;P.gun9=false;Object.assign(CIN9,{sh,t:0,end,ev:(ev||[]).map(e=>Object.assign({},e,{d:0}))});sh.forEach(s=>s.sd=0);$('tc').style.display='none';$('bars').style.display='block';$('skip').style.display='block';$('pr').textContent='';$('arrow').style.display='none';$('obj').textContent='';$('plant').style.display='none';$('gar').style.display='none';document.querySelectorAll('.nm').forEach(l=>l.style.display='none')}
 function cine9Upd(dt){const C=CIN9;C.t+=dt;for(const e of C.ev)if(!e.d&&C.t>=e.t){e.d=1;e.fn()}let t=C.t,s=null;for(const q of C.sh){if(t<=q.d){s=q;break}t-=q.d}
  if(!s||L9.skip){L9.skip=0;for(const e of C.ev)if(!e.d&&e.must){e.d=1;e.fn()}cineEnd9();return}
  const u=sm8(t/s.d),f=v=>typeof v==='function'?v(u):v,A=f(s.a),B=s.b?f(s.b):A,LA=f(s.la),LB=s.lb?f(s.lb):LA;cam.position.set(lr(A[0],B[0],u),lr(A[1],B[1],u),lr(A[2],B[2],u));cam.lookAt(lr(LA[0],LB[0],u),lr(LA[1],LB[1],u),lr(LA[2],LB[2],u));
  if(s.txt&&!s.sd){s.sd=1;story(s.txt)}if(s.fn)s.fn(dt,u);if(shake>0){shake=Math.max(0,shake-dt*2);cam.position.x+=(R()-.5)*shake*.4;cam.position.y+=(R()-.5)*shake*.4}}
-function cineEnd9(){L9.cine=0;story('');$('bars').style.display='none';$('skip').style.display='none';$('tc').style.display='block';const f=CIN9.end;CIN9.end=null;L9.tick=null;if(f)f()}
+function cineEnd9(){L9.cine=0;{const c=$('cr');if(c)c.style.visibility=''}story('');$('bars').style.display='none';$('skip').style.display='none';$('tc').style.display='block';const f=CIN9.end;CIN9.end=null;L9.tick=null;if(f)f()}
 const c9=(o,dx,dy,dz)=>u=>{const p=o();return[p.x+dx,p.y+dy,p.z+dz]};
 /* =====================================================================
    FASES

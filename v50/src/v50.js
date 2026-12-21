@@ -68,7 +68,8 @@
             { d: 4.5, a: [W(-60), 26, rz + 70], b: [W(-30), 18, rz + 20], la: [W(-20), 2, rz - 40], txt: 'IV · CONTRAATAQUE DE HIERRO' },
             { d: 4, a: [W(-12), 1.4, rz - 70], b: [W(-12), 1.6, rz - 40], la: [W(-20), 3, rz - 10], txt: 'El tren del 11.º Regimiento entra a la línea' },
             { d: 4, a: [W(52), 3, rz + 30], b: [W(48), 3.5, rz + 18], la: [W(38), 1.5, rz + 40], txt: 'Los camiones descargan a los refuerzos detrás del alambrado' },
-            { d: 4.5, a: [W(c[0] - 22), 2.2, rz - 26], b: [W(c[0] - 14), 2.6, rz - 34], la: tk, txt: 'Blindados de Volskaya, por primera vez de nuestro lado' },
+            /* t12: la cámara sigue al tanque desde 11 m del lado contrario a la vía (antes quedaba fija y el tanque, al bajar del tren, se le metía encima) */
+            { d: 4.5, a: u => { const t = tk(), sx = t[0] >= W(-12) ? 1 : -1; return [t[0] + sx * (10.5 - u * 2), 2.8 + u * .6, t[2] + 6 - u * 4]; }, la: tk, txt: 'Blindados de Volskaya, por primera vez de nuestro lado' },
             { d: 4.5, a: [W(c[0] + 4), 2.6, rz + 6], b: [W(c[0] + 2), 3.6, rz - 4], la: [W(-30), 6, rz - 240], txt: 'Al norte, la estación Karsk. Hay que recuperarla.' }
           ];
           const evs = (ev || []).slice();

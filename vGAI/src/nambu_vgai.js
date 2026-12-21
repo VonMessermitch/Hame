@@ -16,13 +16,21 @@
   var NAMBU_NAME_TOAST = 'Pistola Volsk P-14 · 8×22 mm';
   var NAMBU_STATS = { mag: 8, max: 8, reserve: 40, cd: 0.24, dmg: 34, reload: 1.85, fov: 4 };
 
+  /* tanda 12: la Nambu es la pistola de Volskaya en la campaña del 17 y en Battlefield cuando el jugador es de Volskaya
+     (CQ50.S.pt 0), en cualquier mapa. nagant_glb.js consulta api.activo() para no taparla con el revólver Karsk. */
+  function nambuActivo() {
+    var C = root.CQ50;
+    if (C && C.on && C.S) return C.S.pt !== 1;
+    return typeof level !== 'undefined' && level === 17;
+  }
   var api = {
     version: 'V.GAI.1.0',
     url: NAMBU_GLB_URL,
     loaded: false,
     loading: false,
     error: null,
-    template: null
+    template: null,
+    activo: nambuActivo
   };
 
   if (typeof window === 'undefined' || typeof document === 'undefined') {
@@ -306,7 +314,7 @@
           wrap.rotation.set(0, 0, -Math.PI / 2);
           wrap.position.set(0, -0.18, 0.02);
           wrap.add(clone);
-          wrap.visible = typeof level !== 'undefined' && level === 17;
+          wrap.visible = nambuActivo();
           pW.rev.add(wrap);
           pW.rev._n14Wrap = wrap;
           worldCloneRef = wrap;
@@ -319,7 +327,7 @@
   function syncThirdPersonVisibility() {
     try {
       if (typeof pW === 'undefined' || !pW || !pW.rev || !pW.rev._n14Wrap) return;
-      var in17 = typeof level !== 'undefined' && level === 17;
+      var in17 = nambuActivo();
       var wrap = pW.rev._n14Wrap;
       for (var i = 0; i < pW.rev.children.length; i++) {
         var ch = pW.rev.children[i];
@@ -417,7 +425,7 @@
       var _vk = window.vmKey32;
       window.vmKey32 = function () {
         var k = _vk.apply(this, arguments);
-        if (typeof level !== 'undefined' && level === 17 && typeof P !== 'undefined' && P && !P.mg && P.cur === 'revolver' && k === 'P') {
+        if (nambuActivo() && typeof P !== 'undefined' && P && !P.mg && P.cur === 'revolver' && (k === 'P' || k === 'rv')) {
           ensureNambuViewmodel();
           if (typeof VM32 !== 'undefined' && VM32 && VM32.R && VM32.R.N14) return 'N14';
         }
@@ -475,7 +483,7 @@
     if (typeof window.shot32 === 'function' && !window.shot32._nambuVg) {
       var _sh = window.shot32;
       window.shot32 = function (c) {
-        if (typeof level !== 'undefined' && level === 17 && c === 'revolver' &&
+        if (nambuActivo() && c === 'revolver' &&
           typeof VM32 !== 'undefined' && VM32 && VM32.R && VM32.R.N14) {
           var prevP = VM32.R.P;
           VM32.R.P = VM32.R.N14;
@@ -497,7 +505,7 @@
         var w = (typeof P !== 'undefined' && P && P.weapons) ? P.weapons[P.cur] : null;
         var full = w && w.mag >= w.max;
         var res = _rl.apply(this, arguments);
-        if (typeof level !== 'undefined' && level === 17 && typeof playing !== 'undefined' && playing &&
+        if (nambuActivo() && typeof playing !== 'undefined' && playing &&
           typeof fpv !== 'undefined' && fpv && typeof P !== 'undefined' && P && P.cur === 'revolver' &&
           full && !(P.rel > 0) && typeof VM13 !== 'undefined' && VM13) {
           VM13.ins = 2.4;
@@ -513,7 +521,7 @@
       window.swap = function () {
         var prev = (typeof P !== 'undefined' && P) ? P.cur : null;
         var res = _sw.apply(this, arguments);
-        if (typeof level !== 'undefined' && level === 17 && typeof playing !== 'undefined' && playing &&
+        if (nambuActivo() && typeof playing !== 'undefined' && playing &&
           typeof P !== 'undefined' && P && P.cur === 'revolver' && P.cur !== prev && typeof say === 'function') {
           say(NAMBU_NAME_TOAST, 1.2);
         }
