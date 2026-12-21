@@ -85,10 +85,38 @@ Un oficial con pistola y sable suma 5507 vértices de armas; el fusilero 3971. E
 
 - El nombre de la ametralladora ligera de Volskaya (**LM-21**) no está en el lore: es provisional y hay que confirmarlo.
 - En 3P, Volskaya y Veyrn comparten la geometría (V98, V22K, VMG19, C10/22); no se modeló nada nuevo. En 1P, Volskaya conserva sus rigs de V.GAI (Berthier, Sten, Type 99).
-- Con el bando de Veyrn la ranura `lmg` se ve en 1P con el rig Type 99 y no con la V-MG 19: `smg_lmg_vgai.js` elige el modelo por nivel (17/18 = Volskaya) y no por bando. Queda anotado, no se tocó.
+- (Resuelto en la tanda 9) Antes, con Veyrn la ranura `lmg` salía con el rig Type 99. Ahora `smg_lmg_vgai.js` (`currentBf`) lee el bando real de CQ50 (`S.pt`).
 - Las MG de Volskaya en 3P (`vgai_smg_lmg_slot`) no las toma PROCSOLD («sin arma»): se animan con el esqueleto viejo. Para MRAE: reconocer ese nombre como tipo `mg`.
 - `ARMAS3P.REAL` no tiene entrada para el AT-18 estirado; el largo sale de `escArma` (conserva el ×1,3). En los aliados `escArma` perdía el estiramiento al vestir al soldado; CQ50 fija `gun.userData.psKy = 1.3` en el arma del AT para que lo conserve (no se tocó procsold.js).
 - Los zapadores bots llevan `carb` y no la Ma. 1909: los kits `sapper`/`eng` le cuelgan la Ma. 1909 procedural, que PROCSOLD rechaza («sin arma»). En el visor y en 1P sí es la Ma. 1909.
 - Los oficiales aliados siguen saliendo de `arm13(.., 'p')` y PROCSOLD les pone la C96; los enemigos (que salían con fusil por `sp13`) ahora llevan la C96 en la mano.
 - `entregas/` está en `.gitignore`: las capturas `bf_t8_clases_*.png` quedan en disco, no en el commit.
 - Falta un perfil de animación de sable en 1P propio para el jugador: se usa el viewmodel `sb` del motor.
+
+## 6. Tanda 9 · modelo por bando en primera persona y pendientes
+
+Primera persona en Battlefield (medido en el juego, `vmKey32` / `VEYRN_FP`):
+
+| Bando | Subfusil | Ametralladora ligera | Nombre en la HUD |
+|---|---|---|---|
+| Volskaya | `STN` (Sten Mk5) | `T99` (Nambu Type 99) | Subfusil Sorvin M21 · Ametralladora ligera Volsk LM-21 (provisional) |
+| Veyrn | V22K (`VEYRN_FP`, clave `sturm`) | BAR / V-MG 19 (`VEYRN_FP`, clave `vmg`) | Sturm V22K «Varnholt» · V-MG 19 «Karsk» |
+
+- Causa del Type 99 con Veyrn: `getActiveLmgId` / `getActiveSmgId` miraban `BATTLEFIELD_VGAI.selectedFaction`, que CQ50 no actualiza, y caían en «nivel 17/18 = Volskaya». Ahora `currentBf()` devuelve el bando de CQ50 cuando hay partida; con Veyrn no se elige ningún rig V.GAI y manda `VEYRN_FP`. Los niveles 17/18 de la campaña no cambian (CQ50 apagado).
+- La MG08: `skinMountedMgVolskaya` (smg_lmg_vgai.js, paso 7) viste con el Type 99 las MG08 fijas de 17/18 en `mkMG08`, sin mirar el bando. No encontré otro lugar donde el Type 99 se cambie por la MG08 en 1.ª persona; el montaje en manos del jugador (`T99MG`) sí depende de `activeLmgId()`, que ahora respeta el bando. **No verifiqué en el juego la MG08 fija de Veyrn.**
+- El nombre del lore de la ametralladora de Volskaya: `smg_lmg_vgai.js` no le da ninguno («Nambu Type 99» es el modelo). **LM-21 sigue siendo provisional.**
+
+Pendientes de la tanda 8, medidos en el juego:
+
+| Prueba | Resultado |
+|---|---|
+| Tajo del sable del jugador contra un bot enemigo (4 tajos a 1,6 m) | Volskaya: 100 → 0 PV, muerto. Veyrn: ídem |
+| Estocada de un oficial bot contra un aliado (a 1,4 m, `tgt` forzado) | Volskaya: 6 estocadas, muerto. Veyrn: 3, muerto. (55 PV por golpe, `b.mcd` 1,15–1,55 s; es el mismo código que la bayoneta) |
+| Médico bot (`S.st.medHeal`) | aliado herido 40 → 82 PV en 5 s, 3 curas |
+| Antitanque bot contra un tanque (40 m, 8 intentos) | Volskaya: 2400 → 1950 (3 aciertos de 150); Veyrn: 2400 → 2100 (2 aciertos) |
+
+Antitanque bot: antes **no** disparaba a vehículos (los bots no los tenían como blanco). Ahora `atVsVeh` (conquista_v50.js) elige el vehículo enemigo vivo más cercano a menos de 95 m con línea de tiro y dispara el AT-18: 150 de daño perforante vía `vhVehDmg32(v, 150, 'ap')`, acierto 70 % − 0,33 %/m (mín. 30 %), 4 s entre tiros, con trazador y sonido; cuenta `S.st.atShots` / `atHits`. El tiro contra infantería sigue con las cifras de `ROLE_BW.at`.
+
+Sable del visor (Oficial), medido con `Box3` del soldado a 0° (cadera y = 0,8; altura 2,0 u): puño en y 1,09, punta en y 0,03, eje lateral x 0,27–0,44 (cadera izquierda en x 0,16), cae hacia atrás 35° (0,61 rad) como `ANIMSOLD.sable`. Posición y giro en `SABRE_POS` / `SABRE_ROT` de bfhud_v50.js. La punta queda 0,03 sobre el piso (objetivo 0,05).
+
+Capturas: `entregas/soldado_proc/bf_t9_fp_{volkskaya,veyrn}_{lmg,smg}.png` (primera persona) y `bf_t9_bots_*_{ally,enemy}.png` (bots de a 3/4, con rol y arma).

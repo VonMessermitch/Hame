@@ -797,6 +797,22 @@
     }
   }
 
+  /* el antitanque dispara su AT-18 (perforante, 13,2 mm) a los vehículos enemigos a menos de 95 m con línea de tiro; no gasta cargador de fusil.
+     Daño por impacto 150 sobre el casco (vhVehDmg32 'ap'), 55 % de acierto bajando con la distancia; recarga 4 s. */
+  function atVsVeh(b) {
+    b.atT = .8 + rnd() * .5;
+    if (typeof vhVehDmg32 !== 'function') return;
+    const p = b.g.position; let best = null, bd = 95;
+    for (const r of S.veh) { if (r.team === b.team || r.deadT >= 0 || !r.v.alive || !r.v.on) continue; const q = r.v.g.position, d = hyp(q.x - p.x, q.z - p.z); if (d < bd && los(p.x, p.z, q.x, q.z)) { bd = d; best = r; } }
+    if (!best) return;
+    b.atCd = (b.atCd || 0) - 1; if (b.atCd > 0) return;
+    b.atCd = 0; b.atT = 4; b.yaw = Math.atan2(best.v.g.position.x - p.x, best.v.g.position.z - p.z); b.face = b.yaw;
+    const hit = rnd() < cl(.7 - bd * .0033, .3, .7);
+    S.st.atShots = (S.st.atShots || 0) + 1;
+    try { v3a.set(p.x + Math.sin(b.yaw) * .7, p.y + 1.4, p.z + Math.cos(b.yaw) * .7); const q = best.v.g.position; v3b.set(q.x, q.y + 1.2, q.z); if (window.COMBAT50) COMBAT50.shot(v3a, v3b, 1, 0xffd090); samp34('rifle', .8, .8, p.x, p.z); } catch (e) { }
+    if (hit) { S.st.atHits = (S.st.atHits || 0) + 1; try { vhVehDmg32(best.v, 150, 'ap', p.x, p.z); } catch (e) { } }
+  }
+
   function dmgBot(b, d, from) {
     if (b.dead) return;
     const e = b.ent; e.hp -= d; b.hp = e.hp; b.lastHit = S.t; b.sup = Math.min(1.2, b.sup + .3); if (from && from !== 'P' && from.g) { b.thr = b.thr || { x: 0, z: 0 }; b.thr.x = from.g.position.x; b.thr.z = from.g.position.z; b.thrT = S.t; } if (b.form === 'E') e.flash = .08;
@@ -1093,6 +1109,7 @@
     if (!b.tgt && b.mode === 'fight') b.mode = b.arrived ? 'cap' : 'move';
     const moving = moveBot(b, ddt);
     if (b.tgt && b.tgt !== 'P' && b.tgt.dead) { b.tgt = null; b.los = false; }
+    if (b.role === 'at' && !b.fleeing && b.rel <= 0 && (b.atT = (b.atT || 0) - ddt) <= 0) atVsVeh(b);
     if (b.role === 'medic' && (b.medT = (b.medT || 0) - ddt) <= 0) {   // el sanitario cura a un compañero herido a menos de 7 m cada 1,5 s
       b.medT = 1.5; const q = b.g.position;
       for (const o of S.bots) { if (o === b || o.dead || o.team !== b.team || o.ent.hp >= 100) continue; const r = o.g.position; if (hyp(r.x - q.x, r.z - q.z) < 7) { o.ent.hp = Math.min(100, o.ent.hp + 14); o.hp = o.ent.hp; S.st.medHeal = (S.st.medHeal || 0) + 1; break; } }
@@ -1632,7 +1649,7 @@
     return 'go';
   };
   CQ.S = null;
-  CQ.maps = MAPS; CQ.classes = CLS; CQ.update = tick; CQ.clsFor = clsFor; CQ.clsId = clsId; CQ.alias = CLS_ALIAS; CQ.wn = WNB; CQ.sn = SN;
+  CQ.maps = MAPS; CQ.classes = CLS; CQ.update = tick; CQ.clsFor = clsFor; CQ.clsId = clsId; CQ.atVsVeh = atVsVeh; CQ.alias = CLS_ALIAS; CQ.wn = WNB; CQ.sn = SN;
   CQ.dbg = function () {
     if (!S) return null;
     const alive = [0, 0], av = [0, 0]; for (const b of S.bots) if (!b.dead) alive[b.team]++;

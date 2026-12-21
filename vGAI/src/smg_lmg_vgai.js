@@ -178,7 +178,11 @@
     return typeof level !== 'undefined' ? level : 0;
   }
 
+  /* Battlefield (CQ50): el modelo sale del BANDO del jugador (S.pt), no del nivel: en el 17/18 con Veyrn el nivel era «de Volskaya»
+     y la ametralladora salía con el rig Type 99. Veyrn devuelve null (la V-MG 19 y la Sturm V22K las dibuja VEYRN_FP). */
   function currentBf() {
+    var C = root.CQ50;
+    if (C && C.on && C.S) return { inBattlefield: true, selectedFaction: C.S.pt === 1 ? 'veyrn' : 'volskaya' };
     return root.BATTLEFIELD_VGAI || null;
   }
 

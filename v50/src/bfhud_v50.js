@@ -167,7 +167,7 @@
     g.position.set(SABRE_POS[0], SABRE_POS[1], SABRE_POS[2]); g.rotation.set(SABRE_ROT[0], SABRE_ROT[1], SABRE_ROT[2]);
     return g;
   }
-  const SABRE_POS = [.27, .12, -.1], SABRE_ROT = [.5, 0, Math.PI];
+  const SABRE_POS = [.3, .14, -.08], SABRE_ROT = [.61, 0, Math.PI];   // medido (m1.cjs): cadera y=0,8; la caída es de 35° como la de ANIMSOLD.sable; punta >= 0,05 sobre el piso
   function buildSoldier(team, cls, map, lo) {
     const kind = KINDOF[cls] || 'rifle', kit = (KIT[map] || KIT[17])[team][kind] || 'rifle';
     const camp = typeof CAMP !== 'undefined' ? CAMP : { pants: 0x4a4a3a };
