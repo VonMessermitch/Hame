@@ -1,0 +1,23 @@
+# Auditoría de reutilización · The Veil Below (Fase 1)
+
+A = se usa tal cual · B = se usa adaptado · C = sirve de referencia · D = no sirve para este juego · X = no se usa por licencia, canon o duda.
+
+| Repositorio | Pieza | Clase | Uso o motivo |
+|---|---|---|---|
+| Hame | `vendor/three.r128`, `GLTFLoader.r128` | A | Motor de dibujo |
+| Hame | `kd/src/kd_orun_arq.js` | A | Columnas, arcadas, estatuas, braseros, relieves, puertas |
+| Hame | `kd/src/kd_bestias.js` | A | Vigía, Durmiente, Remanente, Drakhar y sus poses |
+| Hame | `kd/src/kd_modelos.js` | A | Adaptador de soldados al esqueleto común |
+| Hame | `recursos/flora/flora_aethrion.js` | A | Helecho de Ogmar en la Caverna Pálida |
+| Hame | `soldiers/drunvak`, `praga_*` y sus equipos | B | Simplificados al 42-50 %. Sin radio ni casco vz. 20 (posteriores a 1889) |
+| Hame | `weapons/brazos_fp.glb` | B | Agarre, dedos y codo nuevos. CC BY 4.0, con crédito |
+| Hame | `kd/src/kd_criaturas.js` | B/C | Tiempos de ataque y poses como punto de partida; la IA es nueva porque dependía del motor de Kor-Draun |
+| Hame | Audio propio `frente/`, `doors/` | A | Derrumbe, disparo, puertas |
+| Hame | Audio `armas/`, `items/`, `dialogos/`, fuego y agua | X | Licencia sin confirmar |
+| Hame | `assets/lore`, `docs/LORE_*` | C | Tono, nombres y límites de canon |
+| yuka-aethrion- | `Graph`, `AStar`, `MemorySystem`, `FuzzyModule` | A | Rutas, memoria de enemigos, moral |
+| three.js-mix-aethrion | Copia de three.js moderna | D | Hame trabaja con r128; mezclar versiones rompe los kits |
+| openmohaasandbox | Motor C++ GPL | C | Otro lenguaje y otra licencia: no se copió código |
+| MOHRS-XBERecomp | Recompilación de un juego comercial | X | Propiedad de terceros: no se copió nada |
+
+**Nuevo:** dos planchas Tripo (10 piezas de equipo y 13 de entorno), mapa, luz horneada, combate, Grieta, botín, campaña, interfaz, 24 líneas de voz (Kokoro, Apache 2.0) y sonido sintetizado.

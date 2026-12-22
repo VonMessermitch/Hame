@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Aethrion: The Veil Below</title>
+<meta name="claude:search" content="Juego de rol y exploración en primera persona para Android: una expedición de 1889 a la necrópolis de Hal-Draun, en el mundo de Aethrion.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+:root{--pap:#d8cba6;--tin:#e6dcc2;--ap:#9c9279;--br:#c08a45;--fo:#0b0c0e;--ro:#a8402c;--az:#6fc4cc}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--fo);color:var(--tin);font:15px/1.45 Georgia,"Iowan Old Style","Noto Serif",serif;overscroll-behavior:none}
+body{user-select:none;-webkit-user-select:none;touch-action:none}
+[hidden]{display:none!important}
+#c,#toque,#flash,#herida{position:fixed;inset:0;width:100%;height:100%}
+#flash{background:#fff3d8;opacity:0;pointer-events:none;transition:opacity .15s}
+#herida{pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(ellipse at center,transparent 52%,rgba(120,20,10,.72) 100%)}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px #000}
+#toque{pointer-events:auto}
+#est3{position:absolute;left:calc(14px + env(safe-area-inset-left));top:12px;width:172px}
+#est3 u{display:block;height:7px;background:rgba(0,0,0,.55);margin-bottom:4px;text-decoration:none}
+#est3 i{display:block;height:100%}#v_hp{background:#b04a34}#v_est{background:#b9a566}#v_ac{background:#d98d36}#est3 u:last-of-type{height:4px}
+#arma{font-size:13px;color:var(--pap)}#grupo{margin-top:6px;font-size:12px}#grupo div{display:flex;align-items:center;gap:7px;height:18px}#grupo span{width:58px}#grupo u{flex:1;height:4px;margin:0}#grupo s{display:block;height:100%;background:#8d9a78}#grupo .mi span{color:var(--az)}#grupo .ca span{color:#ff8064}#grupo .mu{opacity:.4;text-decoration:line-through}
+#diap{position:absolute;left:50%;top:8px;width:26px;height:40px;margin-left:-13px;transform-origin:50% 100%}
+#ojo{position:absolute;left:calc(50% + 26px);top:18px;width:24px}
+#mira{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:rgba(235,225,200,.65)}
+#lugar,#aviso{position:absolute;left:50%;transform:translateX(-50%);opacity:0;white-space:nowrap;text-align:center}
+#lugar{top:22%;font-size:25px;letter-spacing:.02em}#aviso{top:62%;font-size:17px;font-style:italic;color:var(--pap);max-width:70vw;white-space:normal;width:max-content}
+#lugar.on{animation:v 4.5s}#aviso.on{animation:v 4s}@keyframes v{0%{opacity:0}12%,75%{opacity:1}100%{opacity:0}}
+#sub{position:absolute;left:calc(50% - 88px);bottom:10px;transform:translateX(-50%);width:min(37vw,520px);text-align:center;font-size:15px;background:rgba(8,8,8,.5);padding:5px 12px}#sub b{color:var(--br);font-weight:400}
+#log{position:absolute;left:calc(14px + env(safe-area-inset-left));top:128px;width:250px;font-size:13px;color:var(--pap)}#log p{margin-bottom:3px}
+#prompt{position:absolute;left:50%;top:54%;transform:translateX(-50%);text-align:center;font-size:15px}#prompt b{font-weight:400;display:block}#prompt i{font-size:13px;color:var(--pap)}
+#carga{position:absolute;left:50%;top:51%;width:150px;margin-left:-75px;height:5px;background:rgba(0,0,0,.6)}#carga i{display:block;height:100%;background:var(--br)}#carga span{font-size:12px;display:block;text-align:center;margin-top:-22px}
+.bt{position:absolute;pointer-events:auto;width:50px;height:50px;border-radius:50%;background:rgba(16,15,13,.5);border:1.5px solid rgba(216,203,166,.42);display:grid;place-items:center;color:var(--tin)}
+.bt svg{width:54%;height:54%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.bt.ap{background:rgba(192,138,69,.55)}.bt.act{border-color:var(--br);color:#f3c27e}
+#b_ataque{right:calc(104px + env(safe-area-inset-right));bottom:62px;width:84px;height:84px}#b_bloqueo{right:calc(22px + env(safe-area-inset-right));bottom:112px;width:70px;height:70px}#b_esquiva{right:calc(26px + env(safe-area-inset-right));bottom:40px;width:58px;height:58px}#b_patada{right:calc(200px + env(safe-area-inset-right));bottom:34px}#b_salto{right:calc(98px + env(safe-area-inset-right));bottom:6px}#b_agach{right:calc(262px + env(safe-area-inset-right));bottom:20px}
+#b_usar{right:calc(204px + env(safe-area-inset-right));bottom:100px;width:64px;height:64px;opacity:.28}#b_usar.on{opacity:1;border-color:var(--br);background:rgba(120,80,30,.6)}#b_arma{right:calc(116px + env(safe-area-inset-right));bottom:158px}#b_farol{right:calc(32px + env(safe-area-inset-right));bottom:194px}
+.sup{top:10px;width:42px;height:42px}#b_pausa{right:calc(14px + env(safe-area-inset-right))}#b_mochila{right:calc(64px + env(safe-area-inset-right))}#b_cuaderno{right:calc(114px + env(safe-area-inset-right))}#b_orden{right:calc(164px + env(safe-area-inset-right))}#b_venda{right:calc(214px + env(safe-area-inset-right))}#b_bengala{right:calc(264px + env(safe-area-inset-right))}
+#palanca{position:absolute;width:112px;height:112px;margin:-56px;border-radius:50%;border:1.5px solid rgba(216,203,166,.35);opacity:0}#palanca i{position:absolute;left:33px;top:33px;width:46px;height:46px;border-radius:50%;background:rgba(216,203,166,.35)}#palanca.co i{background:rgba(192,138,69,.75)}
+#panel{position:fixed;inset:0;overflow:auto;background:rgba(9,9,9,.9);padding:14px max(18px,env(safe-area-inset-left)) 18px;touch-action:pan-y;-webkit-overflow-scrolling:touch}#panel.camp{background:#0f0e0b;padding-bottom:74px}#panel.res,#panel.nota,#panel.pausa{display:grid;place-items:center}
+#panel h2{font-weight:400;font-size:24px;line-height:1.2}#panel h3{font-weight:400;font-size:17px;color:var(--br);margin:14px 0 6px}#panel h4{font-weight:400;font-size:16px}#panel p{margin:5px 0;max-width:66ch}#panel small{color:var(--ap);font-size:12.5px;display:block}
+#panel header{display:flex;gap:14px;align-items:center;margin-bottom:10px;flex-wrap:wrap}#panel header h2{margin-right:auto}#panel nav{display:flex;gap:4px;border-bottom:1px solid #4a4334;margin-bottom:12px}#panel nav button{border:0;background:none;padding:9px 14px;color:var(--ap)}#panel nav .si{color:var(--tin);box-shadow:0 2px 0 var(--br)}
+button{font:inherit;font-size:14px;color:var(--tin);background:#2a251d;border:1px solid #5d5340;padding:7px 12px;min-height:38px;cursor:pointer}button:disabled{opacity:.4}button:focus-visible{outline:2px solid var(--br)}button.si{border-color:var(--br)}.gr{background:#8a5a24;border-color:#c08a45;font-size:17px;padding:9px 26px}
+.rej{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:10px}.it{background:#17150f;padding:10px 12px;border-top:2px solid var(--c,#4a4334);display:flex;flex-direction:column;gap:3px}.it p{font-size:14px}.it.si{background:#2a2114;border-color:var(--br)}.ac{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:5px}.tb{color:var(--az)}.mal,#panel small.mal{color:#e8785c}
+.eq{display:flex;gap:10px;flex-wrap:wrap}.eq div{background:#17150f;padding:9px 12px;min-width:190px;flex:1}.eq b{font-weight:400;display:block;margin:2px 0 6px}.cg button{min-height:30px;padding:3px 8px;margin:2px 8px 2px 2px}
+#panel footer{position:fixed;left:0;right:0;bottom:0;display:flex;gap:16px;align-items:center;justify-content:flex-end;padding:9px 20px;background:#14120e;border-top:1px solid #4a4334}#panel footer span{margin-right:auto;font-size:14px}
+.nota article{background:#cdbf98;color:#2a2318;padding:22px 26px;max-width:560px}.nota .tb{color:#1f5a62}.nota button{margin-top:10px}.res article,.pausa article{background:#15130f;padding:20px 26px;max-width:640px;width:100%}.res ul{padding:0;list-style:none;columns:2;margin:6px 0;font-size:14px}.res li{border-left:2px solid var(--c,#4a4334);padding-left:8px;margin-bottom:3px}.res .ok{color:#a8c890}.res .gp{columns:1}.pausa input{width:100%}
+.cuad .dos{display:grid;grid-template-columns:auto 1fr;gap:20px}.cuad canvas{height:min(72vh,560px);width:auto;display:block}.cuad details{border-top:1px solid #3a3426;padding:7px 0}.cuad ul{padding-left:18px}
+#carga0{position:fixed;inset:0;background:var(--fo);display:grid;place-content:center;justify-items:start;gap:4px;transition:opacity .8s;padding:24px}#carga0.fin{opacity:0;pointer-events:none}#carga0 h1{font-weight:400;font-size:clamp(34px,7vw,64px);line-height:1}#carga0 p{color:var(--pap)}#bar{width:min(420px,74vw);height:3px;background:#2a261e;margin-top:22px}#bar i{display:block;height:100%;width:0;background:var(--br)}#est{font-size:13px;color:var(--ap)}
+#gira{display:none}@media (pointer:coarse){.vert #gira{display:grid;position:fixed;inset:0;place-items:center;text-align:center;background:#0b0c0e;padding:30px;font-size:19px;z-index:9}}
+@media (hover:hover) and (pointer:fine){.bt:not(.sup){opacity:.35}}
+@media (max-height:380px){#log{top:112px}#lugar{font-size:21px}#b_farol{bottom:186px}.nota article{padding:14px 20px}}
+@media (prefers-reduced-motion:reduce){#lugar.on,#aviso.on{animation-timing-function:step-end}}
+</style></head><body>
+<canvas id="c"></canvas><div id="herida"></div><div id="flash"></div>
+<div id="hud" hidden><div id="toque"><div id="palanca"><i></i></div>
+<!--BOTONES--></div>
+<div id="est3"><u><i id="v_hp"></i></u><u><i id="v_est"></i></u><u><i id="v_ac"></i></u><div id="arma"></div><div id="grupo"></div></div>
+<svg id="diap" viewBox="0 0 26 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 3v13a6 6 0 0 0 12 0V3M13 22v15"/></svg>
+<svg id="ojo" viewBox="0 0 24 16" fill="none" stroke="#e6dcc2" stroke-width="1.6"><path d="M1 8q11-13 22 0q-11 13-22 0z"/><circle cx="12" cy="8" r="3"/></svg>
+<div id="mira"></div><div id="lugar"></div><div id="aviso" role="status"></div><div id="log"></div><div id="prompt" hidden></div><div id="carga" hidden><i></i><span></span></div><div id="sub" hidden></div></div>
+<div id="panel" hidden></div>
+<div id="carga0"><h1>The Veil Below</h1><p>Aethrion, 1889. Lo que Rezek no llegó a contar.</p><div id="bar"><i></i></div><div id="est">Encendiendo el farol</div></div>
+<div id="gira">Girá el teléfono.<br>La mina se recorre en horizontal.</div>
+<!--DATOS--><!--CODIGO-->
+</body></html>

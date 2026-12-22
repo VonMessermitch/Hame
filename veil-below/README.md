@@ -1,0 +1,13 @@
+# Aethrion: The Veil Below (1889)
+
+RPG de exploración y extracción en primera persona, para Android en horizontal. Un solo archivo: `index.html`, sin red.
+
+- **Armar:** `python3 veil-below/build.py`
+- **Voces:** `python3 veil-below/tools/voces.py CARPETA_KOKORO`
+- **Código:** `src/` (base, datos, mundo, entes, jugador, velo, interfaz, audio, arranque). El mapa está en `trazar()`, `src/20_mundo.js`.
+- **Documentos:** `docs/AUDITORIA.md`, `docs/VELO_1889_CANON.md`
+
+Teclado: WASD, ratón, Mayús corre, E usa, Q esquiva, F patea, C agacha, L farol, X arma, H venda, G bengala, I mochila, M cuaderno, T orden.
+
+## Créditos
+«First Person arms» de DJMaesen (Sketchfab), CC BY 4.0, modificado. three.js y Yuka, MIT. Voces: Kokoro-82M, Apache 2.0. Planchas de equipo y entorno: generadas con Tripo para este proyecto.
