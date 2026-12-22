@@ -28,6 +28,6 @@ A = se usa tal cual · B = se usa adaptado · C = sirve de referencia · D = no 
 - `src/32_animacion.js` reemplaza las poses directas por resortes y claves de ataque. Sigue usando `B.pose` y la IK de `PRAGA_MODELOS`.
 - `src/55_drakhar.js` reemplaza el movimiento del Drakhar. La malla es la misma de `kd_bestias.js`.
 - `assets/armas_fuego.glb` sale de `tools/armas_fuego.cjs`, con mallas ya presentes en el repositorio. La ballesta de la plancha era un arco sin cureña; se reemplazó por una procedural.
-- Las muestras de la Sten del repositorio no tienen licencia confirmada: el disparo usa la muestra de pistola propia y los mecanismos son sintetizados.
+- Las muestras de la Sten del repositorio no tienen licencia confirmada y no se usan: dispara con la ráfaga de Turkraft. Ver `SONIDO.md`.
 - `reserva/gorros_generados.js`: sombrero, boina y casco de minero hechos por código. Guardados a pedido del creador, fuera del juego.
 - Los cuerpos de bestia traían la mano soldada al antebrazo: `33_cuerpo.js` la separa y agrega rótulas de codo y muñeca.
