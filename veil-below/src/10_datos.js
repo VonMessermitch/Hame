@@ -10,6 +10,9 @@ const ITEMS = {
   martillo_tono: { n: 'Martillo de tono', c: 'Arma', p: 3.9, v: 85, r: 'raro', m: 'martillo', e: 2, arma: 'martillo', d: 'Los drunvak trabajan la aetherita por vibración. Contra la piedra animada no hay nada mejor.', o: 'Clan de la Galería Honda', prop: 'Quiebra constructos' },
   lanza_guardia: { n: 'Lanza de la Guardia', c: 'Arma', p: 2.8, v: 80, r: 'antiguo', m: 'lanza', e: 3, arma: 'lanza', d: 'Asta de bronce de una pieza. Mantiene lejos lo que conviene tener lejos.', o: 'Nave del Eco' },
   ballesta: { n: 'Ballesta seklag', c: 'Arma', p: 2.7, v: 60, r: 'raro', m: 'ballesta', e: 2, arma: 'ballesta', d: 'Silenciosa. Bajo tierra, eso vale más que la pólvora.', o: 'Clanes del monte' },
+  revolver: { n: 'Revólver de ordenanza', c: 'Arma', p: .8, v: 60, r: 'raro', m: 'revolver', e: 1, arma: 'revolver', d: 'Siete tiros, y se carga de a uno. Cuesta más hacerlo a oscuras.', o: 'Oficina de la compañía' },
+  mannlicher: { n: 'Fusil Mannlicher', c: 'Arma', p: 3.8, v: 95, r: 'raro', m: 'mannlicher', e: 3, arma: 'mannlicher', d: 'Cerrojo recto y peine de cinco. Atraviesa a dos y despierta a veinte.', o: 'Armería del Paso Norte' },
+  sten: { n: 'Arma sin año', c: 'Arma', p: 3.2, v: 180, r: 'reliquia', m: 'sten', e: 2, arma: 'sten', d: 'Chapa estampada y un número de serie que ninguna fábrica reconoce. En el tubo dice STEN.', o: 'Campamento Rezek, junto a la pared rota', prop: 'La Grieta la trajo de otra parte' },
   pistola: { n: 'Pistola de chispa drunvak', c: 'Arma', p: 1.5, v: 55, r: 'raro', m: 'pistola', e: 1, arma: 'pistola', d: 'Un tiro. El eco dura mucho más que el tiro.', o: 'Clan de la Galería Honda' },
   escudo: { n: 'Escudo de anillos', c: 'Escudo', p: 3.4, v: 75, r: 'antiguo', m: 'escudo', e: 2, d: 'Bronce repujado con anillos concéntricos. Con él la luz va en el cinto.', o: 'Necrópolis de Hal-Draun', prop: 'Bloquea mejor y cansa menos' },
   peto: { n: 'Peto de cuero y bronce', c: 'Armadura', p: 6.5, v: 90, r: 'antiguo', m: 'saco', e: 3, d: 'Escamas cosidas con hilo de cobre. El hilo es nuevo: alguien lo estuvo usando.', o: 'Osario', prop: 'Reduce el daño un 20 %' },
@@ -55,8 +58,12 @@ const ARMAS = {
   hacha_drun: { n: 'Hacha de paso', alc: 2.05, dl: 34, dh: 72, vel: .72, est: 21, emp: 3.4, t: 'corte', pieza: 'hacha_drun', arco: .95 },
   martillo: { n: 'Martillo', alc: 1.9, dl: 29, dh: 66, vel: .7, est: 20, emp: 4.6, t: 'golpe', pieza: 'martillo', arco: .75 },
   lanza: { n: 'Lanza', alc: 3.1, dl: 25, dh: 52, vel: .6, est: 15, emp: 2.2, t: 'punta', pieza: 'lanza', arco: .3 },
-  ballesta: { n: 'Ballesta', tiro: 1, dl: 62, vel: 2.3, t: 'punta', pieza: 'ballesta', ruido: 3, mun: 'virote' },
-  pistola: { n: 'Pistola', tiro: 1, dl: 90, vel: 4.2, t: 'bala', pieza: 'pistola', ruido: 46, mun: 'bala' }
+  /* tiro: cap carga · vel entre tiros · rec recarga (uno: de a un cartucho) · dos: ocupa las dos manos · disp dispersión · pat patada [atrás, arriba] · pasa: cuerpos que atraviesa · velo: cuánto inquieta a la Grieta */
+  ballesta: { n: 'Ballesta', tiro: 1, dos: 1, cap: 1, dl: 62, vel: .3, rec: 2.3, t: 'punta', pieza: 'ballesta', ruido: 3, mun: 'virote', disp: .006, pat: [.7, .5] },
+  pistola: { n: 'Pistola', tiro: 1, cap: 1, dl: 90, vel: .4, rec: 3.8, t: 'bala', pieza: 'pistola', ruido: 46, mun: 'bala', disp: .03, pat: [2.2, 5], emp: 3 },
+  revolver: { n: 'Revólver', tiro: 1, cap: 7, dl: 40, vel: .36, rec: .52, uno: 1, t: 'bala', pieza: 'revolver', ruido: 38, mun: 'rev', disp: .02, pat: [1.7, 4], emp: 1.6, velo: 1.7 },
+  mannlicher: { n: 'Mannlicher', tiro: 1, dos: 1, cap: 5, dl: 118, vel: 1.05, rec: 2.9, t: 'bala', pieza: 'mannlicher', ruido: 60, mun: 'fus', disp: .028, pat: [2.6, 4.6], emp: 4, pasa: 2, velo: 3, casq: 1 },
+  sten: { n: 'Sten', tiro: 1, dos: 1, auto: 1, cap: 32, dl: 19, vel: .115, rec: 2.6, t: 'bala', pieza: 'sten', ruido: 36, mun: 'sub', disp: .034, pat: [.8, .95], emp: .7, velo: .55, casq: 1 }
 };
 const COMPAS = {
   marek: { n: 'Marek Dravn', of: 'Minero y zapador', glb: 'praga_kryger', alt: 1.8, tinte: 0xe8d8c0, gorro: 'mina', arma: 'martillo', hp: 120, valor: .62, codicia: .35, voz: 'em_santa', vsp: .95, paga: 30,
@@ -92,4 +99,7 @@ const VOCES = {
   jan_baja: 'Si alguien siente un zumbido en los dientes, me lo dice. En serio.', jan_cura: 'Quieto. Aprieta aquí y respira.', jan_herido: '¡Hay un herido! ¡Cúbranme!', jan_miedo: 'Tenemos el pulso acelerado, todos al mismo ritmo. No es normal. Subamos.', jan_restos: 'Dos años muertos. Y la tinta de esta hoja está fresca.',
   otto_libre: 'Creí que era una voz de ellas. ¿De verdad vinieron?', otto_aviso: 'No corran por el puente. Lo que vive abajo siente los pasos.', capataz: 'Torno listo. Cuando toquen la campana de subida, tardo un rato en traerlos. No me hagan esperar.', capataz_sube: '¡Los tengo! ¡Suban a la jaula!'
 };
-const TIENDA = [['aceite', 8], ['venda', 10], ['bengala', 20], ['racion', 6], ['cuerda', 22], ['palanca', 14], ['virote', 3], ['bala', 6]];
+const TIENDA = [['aceite', 8], ['venda', 10], ['bengala', 20], ['racion', 6], ['cuerda', 22], ['palanca', 14], ['virote', 3], ['bala', 6], ['rev', 9], ['fus', 12], ['sub', 16], ['revolver', 45], ['mannlicher', 80]];
+/* munición: nombre en la tienda, cuántas trae la compra, para qué arma */
+const MUNICION = { virote: ['Virotes (4)', 4, 'Para la ballesta'], bala: ['Bala y pólvora (2)', 2, 'Para la pistola de chispa'], rev: ['Cartuchos de revólver (14)', 14, 'Para el revólver'], fus: ['Peines de Mannlicher (10 tiros)', 10, 'Para el fusil'], sub: ['Cartuchos raros (32)', 32, 'Para el arma sin año. El armero no pregunta'] };
+const MUN0 = () => ({ virote: 0, bala: 0, rev: 0, fus: 0, sub: 0 });

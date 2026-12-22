@@ -27,14 +27,14 @@ function propios(g, tinte, e) { const m = new Map(); g.traverse((o) => { if (!o.
 function gente(e, glb, alt, tinte, equipo) {
   const ad = PRAGA_MODELOS.adaptar(clonarPiel(GLB[glb]), { altura: alt }); e.ad = ad; e.u = ad.u; e.in = ad.g; e.byo = 0; ad.equipar(equipo ? GLB[equipo] : null, {}); ad.g.traverse((o) => { if (/^(radio|casco)$/.test(o.name) && /praga/.test(glb)) o.visible = false; }); e.g.add(ad.g); propios(ad.g, tinte, e);
 }
-function enMano(e, pieza, s, giro) { const m = malla(pieza); m.scale.setScalar(s || 1); const p = new T.Group(); p.add(m); p.rotation.x = HP; m.position.y = AGARRE[pieza] ? -AGARRE[pieza].y : .2; if (AGARRE[pieza] && AGARRE[pieza].flip) { m.rotation.z = PI; } if (giro) p.rotation.y = giro; e.ad.adjuntar(p, 'mano_der'); e.mats.push(m.material); e.armaM = p; }
+function enMano(e, pieza, s, giro) { const m = malla(pieza), A = AGARRE[pieza], p = new T.Group(), h = new T.Group(); m.scale.setScalar(s || 1); if (A) { const c = corte(PIEZA[pieza].geo, A.y); m.position.set(-c.x, -A.y, -c.z).multiplyScalar(s || 1); if (A.flip) h.rotation.z = PI; } h.add(m); p.add(h); h.rotation.y = (giro || 0) + (A ? A.ry + PI : 0); p.rotation.x = HP; e.ad.adjuntar(p, 'mano_der'); m.traverse((o) => o.isMesh && e.mats.push(o.material)); e.armaM = p; }
 function gorro(e, k) { if (!k) return; const m = malla('g_' + k); m.position.y = .1; e.ad.adjuntar(m, 'cabeza'); e.mats.push(m.material); }
 function crearEnte(tipo, x, z, o) {
   o = o || {}; const C = TIPOS[tipo], e = { id: ++_uid, tipo, C, n: C.n, x, z, y: sueloC(x, z), yaw: o.yaw || 0, hp: C.hp, max: C.hp, r: C.r, alt: C.alt, banda: C.banda, g: new T.Group(), mats: [], st: o.st || 'guardia', stT: 0, t: R() * 9, atk: null, cd: 1, hx: x, hz: z, kx: 0, kz: 0, ruta: null, rT: 0, pose: {}, lej: 0, act: true, alerta: 0, terr: o.terr || null, grupo: o.grupo || 0, aturd: 0, ciego: 0, botin: o.botin };
   if (tipo === 'kirrik') { e.cuerpo = B.desollado({}); e.in = e.cuerpo.g; e.u = e.cuerpo.u; e.byo = e.cuerpo.byo; e.in.scale.set(.76, .72, .78); e.g.add(e.in); const or = unir([[gK, 0x6a7a44, .24, .16, -.02, 0, 0, -1.25, .15, .42, .07], [gK, 0x6a7a44, -.24, .16, -.02, 0, 0, 1.25, .15, .42, .07], [gK, 0x74844c, 0, .06, .2, 1.4, 0, 0, .08, .2, .08], [gC6, 0x7a4a30, 0, .27, 0, 0, 0, 0, .24, .1, .26]]), m = new T.Mesh(or, mColor()); e.u.hd.add(m); const cu = new T.Mesh(unir([[gB, 0x9a9a90, 0, -.1, .22, 0, 0, 0, .025, .06, .36], [gC6, 0x4a3420, 0, -.1, 0, HP, 0, 0, .05, .14, .05], [gS, 0x6a5236, 0, 0, 0, 0, 0, 0, .001]]), mColor()); e.u.mR.add(cu); const bo = new T.Mesh(unir([[gS, 0x6a5236, 0, .3, -.26, 0, 0, 0, .42, .46, .34], [gB, 0x4a3826, 0, .3, -.06, .2, 0, .5, .5, .06, .34]]), mColor()); e.u.ch.add(bo); propios(e.g, 0x868a60, e); }
   else if (tipo === 'desollado' || tipo === 'durmiente' || tipo === 'vigia') { e.cuerpo = B[tipo]({ hood: R() < .6 }); e.in = e.cuerpo.g; e.u = e.cuerpo.u; e.byo = e.cuerpo.byo || 0; e.in.scale.setScalar(tipo === 'durmiente' ? 1.12 : 1); e.g.add(e.in); propios(e.g, { durmiente: 0x8a8070, vigia: 0x9a968c, desollado: 0xa89a8a }[tipo], e); }
   else if (tipo === 'drunvak') gente(e, 'drunvak', 1.55, 0, 'drunvak_equipo');
-  else if (tipo === 'bharuk') { gente(e, 'drunvak', 2.2, 0xa89078, null); e.in.scale.set(1.16, 1, 1.14); enMano(e, 'martillo', 1.7); e.armaM.children[0].material.color.setHex(0x6a625a); }
+  else if (tipo === 'bharuk') { gente(e, 'drunvak', 2.2, 0xa89078, null); e.in.scale.set(1.16, 1, 1.14); enMano(e, 'martillo', 1.7); e.mats[e.mats.length - 1].color.setHex(0x6a625a); }
   else if (tipo === 'seklag') { gente(e, 'drunvak', 1.74, 0xc0b89a, null); e.in.scale.set(.92, 1, .92); enMano(e, 'ballesta', 1); }
   e.g.add(e.so = sombra(e.r * 1.3)); e.so.position.y = .04; fin(e); return e;
 }
@@ -45,32 +45,6 @@ function crearCompa(k, x, z) {
 }
 function fin(e) { e.g.position.set(e.x, e.y, e.z); e.g.rotation.y = e.yaw; M.grupo.parent.add(e.g); e.yk = new YUKA.GameEntity(); e.yk.position.set(e.x, e.y, e.z); e.mem = new YUKA.MemorySystem(e.yk); e.mem.memorySpan = 14; e.fz = R() * .3; ENT.push(e); posar(e, 1, 0); if (e.ad) e.ad.update(); e.mats.forEach((m) => ambiente(m, e.x, e.y, e.z, 1)); }
 function quitarEnte(e) { const i = ENT.indexOf(e); if (i >= 0) ENT.splice(i, 1); if (e.g.parent) e.g.parent.remove(e.g); e.mats.forEach((m) => m.dispose()); }
-
-/* ------------------------------------------------------------------ poses (convención de ORUN_BESTIAS.pose) */
-const PASO = (ph, a, br) => { const s = Math.sin(ph); return { L1: s * a, L2: -s * a, K1: Math.max(0, Math.sin(ph + 1.4)) * a * 1.35, K2: Math.max(0, Math.sin(ph + 4.54)) * a * 1.35, AR: -s * br, AL: s * br, ER: -.3, EL: -.3, BY: .8 + Math.abs(Math.cos(ph)) * .03, BX: .06 }; };
-function poseDe(e, v) {
-  const t = e.t, tp = e.tipo, enc = tp === 'kirrik' || tp === 'desollado', ph = e.ph || 0; let P;
-  if (e.st === 'muerto') return { RX: -1.48, Y: .1, AR: -.6, AL: .3, ER: -.5, EL: -.3, HY: .5, L1: .2, L2: -.15, K2: .4, BY: .8 };
-  if (e.st === 'caido') return { Y: -.55, L1: -1.5, K1: 1.7, L2: .2, K2: 1.5, BX: .8 + Math.sin(t * 2) * .05, HX: .4, AR: -.7, AL: -.9, ER: -.7, EL: -.7, BY: .8 };
-  if (e.st === 'dormido') return tp === 'vigia' ? { AR: -.12, AL: -.12, ER: -.3, HX: .3 } : tp === 'durmiente' ? { Y: -.5, L1: -1.55, K1: 1.6, L2: .05, K2: 1.5, BX: .12, HX: .45, AR: -.6, AL: -.6, ER: -.9, EL: -.9, BY: .8 } : { L1: -1.2, L2: -1.2, K1: 1.9, K2: 1.9, AR: -.6, AL: -.6, ER: -1, EL: -1, BX: .8, HX: .3, BY: .55, Y: -.35 };
-  if (e.aturd > 0) return { BX: -.32, AR: -.6, AL: -.6, ER: -.5, EL: -.5, HX: -.3, L1: .25, L2: -.25, BY: .78 };
-  if (e.ciego > 0) return { AR: -2.2, AL: -2.2, ARY: .6, ALY: -.6, ER: -1.4, EL: -1.4, BX: .25, HX: .4, HY: Math.sin(t * 7) * .3, BY: .74 };
-  if (e.atk) {
-    const a = e.atk.d, q = e.atk.t, wd = cl(q / a.w, 0, 1), st = q >= a.w && q < a.h + .16 ? 1 : 0, rc = q > a.h + .16 ? cl(1 - (q - a.h - .16) / (a.t - a.h - .16), 0, 1) : 1, n = e.atk.n;
-    if (enc) return { AR: -2.2 * wd * rc + st * 1.1, AL: -1.6 - st * .5, ER: -.4, EL: -.4, BX: .55 + st * .4, HX: -.5, L1: -.5, L2: .5, K1: 1.1, K2: .6, BY: .66 };
-    if (n === 'lanza') return { AR: -1.2 - st * .4, ER: -.5 * (1 - st) * wd, AL: -.7, EL: -.8, BX: -.14 * wd * (1 - st) + st * .42, L1: -st * .55, K1: st * .3, L2: st * .35 };
-    if (n === 'tiro') return { AR: -1.5, ARY: .1, ER: -.05, AL: -1.35, ALY: -.5, EL: -.35, BX: .03 - st * .08, L1: -.3, K1: .3, L2: .25 };
-    if (n === 'escudazo' || n === 'empujon' || n === 'empuje') return { AL: -.8 - st * .8 - .2 * wd, AR: -.8 - (n === 'escudazo' ? 0 : st * .8), ER: -.7 * (1 - st), EL: -.9 * (1 - st), BX: -.15 * wd * (1 - st) + st * .4, L1: -st * .5, L2: st * .3 };
-    if (n === 'maza' || n === 'golpe') return { AR: st ? -.55 : -2.85 * wd * rc - .3, AL: st ? -.6 : -2.5 * wd * rc, ALY: -.35, ER: -.35, EL: -.45, BX: st ? .7 : -.3 * wd * rc, HX: -.2, L1: st * -.45, L2: st * .3 };
-    return { AR: st ? -.7 : -2.6 * wd * rc - .3, ARY: st ? .5 : -.2, ER: st ? -.15 : -.8, AL: -.7, ALY: -.3, EL: -.95, BX: st ? .38 : -.14 * wd, L1: -st * .5, K1: st * .45, L2: .3, K2: .3, BY: .77 };
-  }
-  if (e.st === 'cura') return { Y: -.5, L1: -1.5, K1: 1.6, L2: .05, K2: 1.5, BX: .5, HX: .3, AR: -1.1 + Math.sin(t * 5) * .15, AL: -1.1, ER: -.5, EL: -.5, BY: .8 };
-  if (e.st === 'aviso') return { AR: -1.2 - Math.max(0, Math.sin(t * 6)) * .7, ER: -.5, AL: -.5, EL: -.9, HX: -.1, BY: .8 };
-  if (v > .25) { const c = v > 3.2; if (enc) { const s = Math.sin(ph); return { L1: s * .85, L2: -s * .85, K1: Math.max(0, Math.sin(ph + 1.3)) * 1.4, K2: Math.max(0, Math.sin(ph + 4.4)) * 1.4, AR: -1.0 + s * .6, AL: -1.0 - s * .6, ER: -.6, EL: -.6, BX: .62, HX: -.5, BY: .68 }; } P = PASO(ph, c ? .72 : .42, c ? .6 : .3); if (e.combate || tp === 'durmiente') { P.AR = -1.05; P.ER = -.7; P.AL = -.65; P.EL = -.85; } if (c) P.BX = .2; return P; }
-  if (enc) return { L1: -.8, L2: -.8, K1: 1.4, K2: 1.4, AR: -.5, AL: -.5, ER: -.9, EL: -.9, BX: .6, HX: -.4, BY: .64, Y: -.18, HY: Math.sin(t * .9) * .7 };
-  return { AR: e.combate ? -1 : .05 + Math.sin(t * .9) * .03, ER: e.combate ? -.7 : -.18, AL: e.combate ? -.65 : .05, EL: e.combate ? -.85 : -.18, BY: .795 + Math.sin(t * 1.2) * .006, HY: Math.sin(t * .37 + e.id) * .45 };
-}
-function posar(e, k, v) { const st = e.pose; st.byo = e.byo; B.pose(e.in, e.u, poseDe(e, v), k, st); e.in.position.y = st.yo * (e.in.scale.y || 1); if (e.st === 'muerto') e.in.position.y = .12; }
 
 /* ------------------------------------------------------------------ moral difusa (Yuka) */
 const MORAL = (() => {
@@ -99,7 +73,7 @@ function percibir(e, dt) {
     if (rec && RELOJ - rec.timeLastSensed < e.mem.memorySpan) { const p = d * (rec.visible ? 1 : 1.8) * (q === e.obj ? .75 : 1) * (q.compa === 'otto' ? 2 : 1); if (p < mp) { mp = p; mejor = q; } } }
   if (mejor && !e.obj) { avisar(e, mejor); } if (!mejor && e.obj) { e.obj = null; e.alerta = .5; } e.obj = mejor; if (!mejor) e.alerta = Math.max(0, e.alerta - dt * .12); e.rec = mejor ? e.mem.getRecord(mejor.yk) : null;
 }
-function avisar(e, q) { SON.voz(e, 'alerta'); for (const o of ENT) if (o !== e && o.banda === e.banda && o.st !== 'muerto' && hyp(o.x - e.x, o.z - e.z) < (e.tipo === 'drunvak' ? 22 : 13)) { if (o.st === 'dormido') { if (e.banda === 'orun') continue; despertar(o); } if (!o.mem.hasRecord(q.yk)) o.mem.createRecord(q.yk); const r = o.mem.getRecord(q.yk); r.timeLastSensed = RELOJ; r.lastSensedPosition.set(q.x, q.y, q.z); o.alerta = 1; } }
+function avisar(e, q) { SON.voz(e, 'alerta'); if (!e.atk && e.st !== 'dormido') e.gri = .7; for (const o of ENT) if (o !== e && o.banda === e.banda && o.st !== 'muerto' && hyp(o.x - e.x, o.z - e.z) < (e.tipo === 'drunvak' ? 22 : 13)) { if (o.st === 'dormido') { if (e.banda === 'orun') continue; despertar(o); } if (!o.mem.hasRecord(q.yk)) o.mem.createRecord(q.yk); const r = o.mem.getRecord(q.yk); r.timeLastSensed = RELOJ; r.lastSensedPosition.set(q.x, q.y, q.z); o.alerta = 1; } }
 
 /* ------------------------------------------------------------------ movimiento */
 function andar(e, tx, tz, vel, dt, pararA) {
@@ -117,16 +91,16 @@ function herir(e, d, o) {   /* o: {t tipo, de, dx,dz, emp, pesado, contra} */
   if (e === JUG) return JUG.recibir(d, o); if (e.st === 'muerto') return 0; const res = (e.C.res[o.t] || 1) * (e.C.res[o.t] === undefined && e.compa ? 1 : 1);
   if (e.st === 'dormido') { d *= 1.8; despertar(e); e.aturd = 0; } if (e.aturd > 0) d *= 1.4; d *= res; e.hp -= d; e.tr = (e.tr || 0) + d / e.max; if (res < .3 && o.de === JUG) UI.pista('piedra', 'El filo resbala sobre la piedra. Hace falta golpear, o encontrar el momento en que se tambalea.');
   SON.golpe(e, res < .6 || e.banda === 'orun' ? 'piedra' : 'carne', o.pesado ? 1 : .7); FX.chispa(e.x + (o.dx || 0) * -e.r, e.y + e.alt * .62, e.z + (o.dz || 0) * -e.r, e.banda === 'orun' ? 0x9fc8d0 : e.compa ? 0x8a2a20 : 0x6a2a1c, e.banda === 'orun' ? 9 : 6);
-  const k = (o.emp || 1) / e.C.masa; e.kx += (o.dx || 0) * k * 2.4; e.kz += (o.dz || 0) * k * 2.4; if (e.tr > (e.C.masa > 2 ? .22 : .16) || o.contra) { e.aturd = Math.max(e.aturd, o.contra ? 1.5 : e.C.masa > 2 ? .75 : .5); e.tr = 0; e.atk = null; }
+  const k = (o.emp || 1) / e.C.masa; sacudir(e, o.dx || 0, o.dz || 0, k * .5 + d / e.max * 2); e.kx += (o.dx || 0) * k * 2.4; e.kz += (o.dz || 0) * k * 2.4; if (e.tr > (e.C.masa > 2 ? .22 : .16) || o.contra) { e.aturd = Math.max(e.aturd, o.contra ? 1.5 : e.C.masa > 2 ? .75 : .5); e.tr = 0; e.atk = null; }
   if (o.de && ENEMIGA(e.banda, o.de.banda) || o.de === JUG && e.banda === 'drunvak') { if (e.banda === 'drunvak' && o.de.banda === 'equipo' && EXP.drunvak !== 'guerra') EVENTO.guerra('ataque'); if (o.de.yk) { if (!e.mem.hasRecord(o.de.yk)) e.mem.createRecord(o.de.yk); const r = e.mem.getRecord(o.de.yk); r.timeLastSensed = RELOJ; r.lastSensedPosition.set(o.de.x, o.de.y, o.de.z); e.alerta = 1; } }
   if (e.hp <= 0) { if (e.compa) { if (e.st !== 'caido') { e.st = 'caido'; e.stT = 0; e.hp = 0; e.atk = null; JUG.aviso(e.n + ' está en el suelo.'); EVENTO.caeCompa(e); } } else matar(e, o); } return d;
 }
-function matar(e, o) { e.st = 'muerto'; e.stT = 0; e.atk = null; e.hp = 0; e.so.visible = false; SON.voz(e, 'muerte'); if (e.cuerpo) B.setSeam(e.cuerpo, 0); EXP.bajas[e.tipo] = (EXP.bajas[e.tipo] || 0) + 1; for (const q of ENT) if (q.banda === e.banda && q !== e) q.tr = (q.tr || 0); if (e.botin) soltarEn(e.botin, e.x, e.z); if (e.compa) EVENTO.muereCompa(e); }
+function matar(e, o) { morir(e, o); e.st = 'muerto'; e.stT = 0; e.atk = null; e.hp = 0; e.so.visible = false; SON.voz(e, 'muerte'); if (e.cuerpo) B.setSeam(e.cuerpo, 0); EXP.bajas[e.tipo] = (EXP.bajas[e.tipo] || 0) + 1; for (const q of ENT) if (q.banda === e.banda && q !== e) q.tr = (q.tr || 0); if (e.botin) soltarEn(e.botin, e.x, e.z); if (e.compa) EVENTO.muereCompa(e); }
 const ATACANTES = () => ENT.filter((e) => e.atk && !e.atk.d.tiro && e.obj === JUG).length;
-function empezarAtaque(e, n) { e.atk = { n, d: e.C.atq[n], t: 0, dado: false }; SON.voz(e, 'esfuerzo'); }
+function empezarAtaque(e, n) { e.atk = { n, d: e.C.atq[n], t: 0, dado: false, esp: n === 'garra' && e.tipo === 'desollado' && R() < .5 }; SON.voz(e, 'esfuerzo'); }
 function resolverAtaque(e) {
   const a = e.atk.d, q = e.obj; if (!q) return; const dx = q.x - e.x, dz = q.z - e.z, d = hyp(dx, dz), l = d || 1;
-  if (a.tiro) { PROY.lanza(e, q, 'virote', a.d); return; }
+  if (a.tiro) { PROY.lanza(e, q, 'virote', a.d); sacudir(e, -Math.sin(e.yaw), -Math.cos(e.yaw), .5); return; }
   const L = e.compa ? ENT.filter((o) => ENEMIGA('equipo', o.banda) && o.st !== 'muerto') : [q]; for (const o of L) { const ex = o.x - e.x, ez = o.z - e.z, ed = hyp(ex, ez); if (ed > a.alc + o.r || Math.abs(o.y - e.y) > 1.6) continue; if ((ex * Math.sin(e.yaw) + ez * Math.cos(e.yaw)) / (ed || 1) < a.cono) continue; if (!ve(e.x, e.y + 1.1, e.z, o.x, o.y + 1.1, o.z)) continue; herir(o, a.d, { t: a.dt || 'corte', de: e, dx: ex / (ed || 1), dz: ez / (ed || 1), emp: a.emp, rompe: a.rompe }); if (e.compa) break; } SON.aire(e, e.C.masa > 2 ? .6 : 1.1); if (e.C.masa > 2.5) { FX.polvo(e.x + dx / l * 1.6, e.y, e.z + dz / l * 1.6, 5); if (d < 7) JUG.temblor = Math.max(JUG.temblor, .25); }
 }
 /* ------------------------------------------------------------------ cerebro de criaturas */
@@ -183,18 +157,18 @@ function pasoEntes(dt) {
   PRESU.rutas = 2; const cx = JUG.x, cz = JUG.z;
   for (const e of ENT) {
     if (e.fuera) continue; e.t += dt; e.stT += dt; const D = hyp(e.x - cx, e.z - cz); e.D = D; const pres = D < 14 ? 1 : D < 26 ? 2 : D < 40 ? 4 : 10; e.ac = (e.ac || 0) + dt; e.g.visible = D < CAL.lejos + 4; if ((CUADRO + e.id) % pres) continue; const d = Math.min(e.ac, .3); e.ac = 0; e.v = 0;
-    if (e.st === 'muerto') { if (e.stT < 1.5) { posar(e, 1 - Math.pow(.0005, d), 0); if (e.ad) e.ad.update(); } if (e.cae) caer(e, d); else e.y = piso(e.x, e.z, e.y + .3) || e.y; e.g.position.y = e.y; continue; }
+    if (e.st === 'muerto') { if (e.stT < 2.6) { posar(e, d, 0); if (e.ad) e.ad.update(); const T_ = CAIDA_[e.muerte || 'atras'] * (e.C.masa > 2 ? 1.35 : 1); if (!e.toco && e.stT > T_) { e.toco = 1; SON.golpe(e, e.banda === 'orun' ? 'piedra' : 'carne', e.C.masa > 2 ? 1.2 : .6); const s = e.muerte === 'frente' || e.muerte === 'rodillas' ? .8 : -.8; FX.polvo(e.x + Math.sin(e.yaw) * s, e.y, e.z + Math.cos(e.yaw) * s, e.C.masa > 2 ? 12 : 4); if (e.C.masa > 2 && D < 12) JUG.temblor = Math.max(JUG.temblor, .25); } } if (e.cae) caer(e, d); else e.y = piso(e.x, e.z, e.y + .3) || e.y; e.g.position.y = e.y; continue; }
     if (e.cae) { caer(e, d); continue; }
     e.cd -= d; if (e.ciego > 0) e.ciego -= d; e.tr = Math.max(0, (e.tr || 0) - d * .06);
     if (Math.abs(e.kx) + Math.abs(e.kz) > .05) { mover(e, e.kx * d, e.kz * d, e.r * .7, e.alt * .8); const f = Math.pow(.004, d); e.kx *= f; e.kz *= f; }
     const s = piso(e.x, e.z, e.y + .4); if (s < e.y - 1.6) { e.cae = .1; continue; } e.y += (s - e.y) * Math.min(1, d * 14);
     if (e.st === 'caido') { e.v = 0; if (e.stT > 75 && !e.fin) { e.fin = 1; matar(e, {}); } } else if (e.st !== 'dormido') {
-      if (e.aturd > 0) e.aturd -= d; else if (e.atk) { const a = e.atk; a.t += d; if (e.obj && a.t < a.d.w * .8) girar(e, Math.atan2(e.obj.x - e.x, e.obj.z - e.z), d * (e.C.masa > 2 ? 2 : 5)); if (!a.dado && a.t >= a.d.h) { a.dado = true; resolverAtaque(e); } if (e.atk && a.t >= a.d.t) e.atk = null; }
+      if (e.aturd > 0) e.aturd -= d; else if (e.atk) { const a = e.atk; a.t += d; const AV = AVANCE[a.n]; if (AV && e.obj && a.t > a.d.w * .75 && a.t < a.d.h + .04 && hyp(e.obj.x - e.x, e.obj.z - e.z) > e.r + e.obj.r + .55) { const u = AV / (a.d.h - a.d.w * .75 + .04) * d; mover(e, Math.sin(e.yaw) * u, Math.cos(e.yaw) * u, e.r * .85, e.alt * .9, true); } if (e.obj && a.t < a.d.w * .8) girar(e, Math.atan2(e.obj.x - e.x, e.obj.z - e.z), d * (e.C.masa > 2 ? 2 : 5)); if (!a.dado && a.t >= a.d.h) { a.dado = true; resolverAtaque(e); } if (e.atk && a.t >= a.d.t) e.atk = null; }
       else if (e.compa) pensarCompa(e, d); else { e.pT = (e.pT || 0) - d; if (e.pT <= 0) { percibir(e, .2 + (.0)); e.pT = .2; } if (e.ciego > 0) { e.v = 0; } else pensarCriatura(e, d); }
     }
-    e.yk.position.set(e.x, e.y, e.z); e.vs = (e.vs || 0) + ((e.v || 0) - (e.vs || 0)) * Math.min(1, d * 9); e.ph = (e.ph || 0) + d * e.vs * (e.alt < 1.3 ? 3.6 : e.alt > 2 ? 2.0 : 2.7);
-    if (e.vs > .6) { e.pasoT = (e.pasoT || 0) + d * e.vs; if (e.pasoT > (e.C.masa > 2 ? 1.5 : 1.3)) { e.pasoT = 0; SON.paso(e); if (e.C.masa > 5 && D < 12) JUG.temblor = Math.max(JUG.temblor, .12); } }
-    posar(e, 1 - Math.pow(e.atk ? .000002 : .0004, d), e.vs); e.g.position.set(e.x, e.y, e.z); e.g.rotation.y = e.yaw; if (e.ad) { e.ad.update(); if (D < 9 && e.vs < .3 && e.st !== 'caido' && !e.atk) e.ad.aplanarPies(); }
+    e.yk.position.set(e.x, e.y, e.z); e.vs = (e.vs || 0) + ((e.v || 0) - (e.vs || 0)) * Math.min(1, d * 9); e.gri = Math.max(0, (e.gri || 0) - d); { const p0 = Math.floor(((e.ph || 0) + 1.57) / PI); e.ph = (e.ph || 0) + d * e.vs / (zancada(e.vs) * ((PASOS[e.tipo] || PASOS.compa).a || 1) * e.alt * .5); e.pisa = Math.floor((e.ph + 1.57) / PI) !== p0; }
+    if (e.vs > .6) { if (e.pisa) { SON.paso(e); if (e.C.masa > 5 && D < 12) JUG.temblor = Math.max(JUG.temblor, .12); } }
+    posar(e, d, e.vs); e.g.position.set(e.x, e.y, e.z); e.g.rotation.y = e.yaw; if (e.ad) { e.ad.update(); if (D < 9 && e.vs < .3 && e.st !== 'caido' && !e.atk) e.ad.aplanarPies(); manosArma(e, d); }
     if (((CUADRO + e.id) & 7) < pres) for (const m of e.mats) ambiente(m, e.x, e.y, e.z, .4); if (e.cuerpo && e.cuerpo.seam) B.setSeam(e.cuerpo, e.st === 'dormido' ? .12 + VELO.fase * .16 + Math.max(0, Math.sin(e.t * 2.2)) * .1 * (e.vib || VELO.fase) : 1.5 + Math.sin(e.t * 5) * .4);
   }
   while (quitar.length) quitarEnte(quitar.pop());

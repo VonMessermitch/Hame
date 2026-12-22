@@ -21,3 +21,10 @@ A = se usa tal cual · B = se usa adaptado · C = sirve de referencia · D = no 
 | MOHRS-XBERecomp | Recompilación de un juego comercial | X | Propiedad de terceros: no se copió nada |
 
 **Nuevo:** dos planchas Tripo (10 piezas de equipo y 13 de entorno), mapa, luz horneada, combate, Grieta, botín, campaña, interfaz, 24 líneas de voz (Kokoro, Apache 2.0) y sonido sintetizado.
+
+## Agregado: empuñes, armas y animación
+- `src/35_manos.js` reemplaza los brazos con cierre fijo. Cada agarre declara centro, eje, radio y gatillo; los dedos se cierran hasta tocar.
+- `src/32_animacion.js` reemplaza las poses directas por resortes y claves de ataque. Sigue usando `B.pose` y la IK de `PRAGA_MODELOS`.
+- `src/55_drakhar.js` reemplaza el movimiento del Drakhar. La malla es la misma de `kd_bestias.js`.
+- `assets/armas_fuego.glb` sale de `tools/armas_fuego.cjs`, con mallas ya presentes en el repositorio. La ballesta de la plancha era un arco sin cureña; se reemplazó por una procedural.
+- Las muestras de la Sten del repositorio no tienen licencia confirmada: el disparo usa la muestra de pistola propia y los mecanismos son sintetizados.

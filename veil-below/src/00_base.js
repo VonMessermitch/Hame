@@ -36,7 +36,7 @@ async function cargarGLB(id) {
   const ab = await bytes(id), ld = new T.GLTFLoader(), g = await new Promise((a, b) => ld.parse(ab, '', a, b));
   g.scene.traverse((o) => {
     if (!o.isMesh) return; const v = o.material, map = v.map; if (map) { map.encoding = T.LinearEncoding; map.anisotropy = 2; }
-    o.material = matPhong({ map, color: 0xffffff, skinning: !!o.isSkinnedMesh, side: v.side, alphaTest: v.alphaTest || 0 }, true); o.material.name = v.name;
+    o.material = matPhong({ map, color: 0xffffff, skinning: !!o.isSkinnedMesh, side: v.side, alphaTest: v.alphaTest || 0, vertexColors: id === 'armas_fuego' && !!o.geometry.attributes.color }, true); if (id === 'armas_fuego') { o.material.specular.setHex(0x3c3c3c); o.material.shininess = 34; } o.material.name = v.name;
     if (/^correas/.test(o.name)) { o.material.polygonOffset = true; o.material.polygonOffsetFactor = -4; o.material.polygonOffsetUnits = -40; }
     o.frustumCulled = !o.isSkinnedMesh;
   });
@@ -45,7 +45,7 @@ async function cargarGLB(id) {
 /* el escudo de la plancha trae una correa suelta por encima del disco: se recorta */
 function soloDisco(g) { const p = g.attributes.position, I = [], x = g.index, A = -.57, B = .07; for (let i = 0; i < x.count; i += 3) { const t = [0, 1, 2].map((k) => x.getX(i + k)); if (t.some((v) => p.getY(v) < B && p.getY(v) > A)) I.push(...t); } for (let i = 0; i < p.count; i++) p.setY(i, Math.min(B, Math.max(A, p.getY(i)))); g.setIndex(I); g.translate(0, .25, 0); }
 /* pieza suelta de una plancha: base en y=0, centrada, geometría propia */
-function registrar(id, nombres) { GLB[id].updateMatrixWorld(true); GLB[id].traverse((o) => { if (!o.isMesh || nombres && !nombres.includes(o.name)) return; const g = o.geometry.clone().applyMatrix4(o.matrixWorld); if (id === 'plancha_equipo' && o.name === 'escudo') soloDisco(g); g.computeBoundingBox(); const b = g.boundingBox; if (!/^(espada|hacha|hacha_drun|martillo|ballesta|pistola|escudo)$/.test(o.name)) g.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); g.computeBoundingBox(); PIEZA[o.name] = { geo: g, mat: o.material, map: o.material.map }; }); }
+function registrar(id, nombres) { GLB[id].updateMatrixWorld(true); GLB[id].traverse((o) => { if (!o.isMesh || nombres && !nombres.includes(o.name)) return; const g = o.geometry.clone().applyMatrix4(o.matrixWorld); if (id === 'plancha_equipo' && o.name === 'escudo') soloDisco(g); g.computeBoundingBox(); const b = g.boundingBox; if (!/^(espada|hacha|hacha_drun|martillo|ballesta|pistola|escudo|revolver.*|mannlicher.*|sten.*)$/.test(o.name)) g.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); g.computeBoundingBox(); PIEZA[o.name] = { geo: g, mat: o.material, map: o.material.map }; }); }
 function malla(n) { const p = PIEZA[n]; if (!p) throw Error('pieza ' + n); if (p.fn) return p.fn(); const m = new T.Mesh(p.geo, p.mat.clone()); parche(m.material, true); return m; }
 /* geometrías unidas con color por vértice: [[geo, color, x,y,z, rx,ry,rz, sx,sy,sz]…] */
 function unir(L) {

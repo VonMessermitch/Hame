@@ -25,7 +25,13 @@ Tres **campanas de tono** de Orun mantienen viva la respuesta. Callarlas la fren
 - El Diapasón de Hal, el Regente mudo y su corona de cuatro puntas con un hueco para una quinta.
 - El peaje drunvak: tres golpes avisan, dos dejan pasar.
 
+## Armas agregadas `[propuesta]`
+- **Revólver de ordenanza.** Malla de un Nagant M1895. En el juego no lleva año ni marca: el modelo real es seis años posterior a 1889.
+- **Fusil Mannlicher.** Malla de un M95. El sistema de cerrojo recto y peine existe desde fines de la década de 1880, así que la familia es creíble en 1889; ese modelo exacto no.
+- **Arma sin año (Sten).** Es de 1941 y contradice la regla de no usar tecnología de 1919 o posterior. Entró a pedido del creador. Explicación propuesta: la Grieta la trajo de otra parte y apareció en el campamento Rezek, sin fábrica que la reconozca. No se compra; se encuentra.
+
 ## Preguntas para el creador
+- ¿Se acepta que la Grieta traiga objetos de otras épocas, o la Sten sale de 1889?
 1. ¿La Grieta puede responder al sonido, o el Velo debe depender sólo de la aetherita?
 2. ¿La corona con hueco para una quinta punta es aceptable? Insinúa algo más allá de las Cuatro Coronas.
 3. ¿Los Drakhar pueden aparecer en 1889 si nadie sobrevive para contarlo?
