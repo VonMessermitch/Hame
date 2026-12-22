@@ -150,11 +150,65 @@
   const clave = (n) => { const m = NOMBRE.exec(n); return m ? m[1] + (m[2] || '') : n; };
   const DEDOS = ['point', 'middle', 'ring', 'pink'];
 
+  /* =========================================================================================
+     RIG REFINADO: el GLB trae 24 huesos por brazo (contando las puntas). Al cargar se agregan 6 y se reparten los pesos de la piel:
+       tw1, tw2     torsión del antebrazo (radio/cúbito): el giro de la mano se reparte a lo largo, sin el «caramelo» en la muñeca
+       carpo        media flexión entre antebrazo y mano: la muñeca dobla en dos articulaciones
+       mcI, mcM     metacarpianos de índice y mayor (padres de point1 y middle1)
+       mcP          metacarpiano del meñique (hijo de palm, padre de pink1): con palm, la palma se arquea sobre la empuñadura
+     No cambia la malla ni la pose de reposo; cada vértice queda con 4 influencias como máximo.
+     ========================================================================================= */
+  function refinar(src, lado) {
+    const sk = src.skeleton, H = {}; sk.bones.forEach((b) => { H[clave(b.name)] = b; });
+    if (H.tw1 || !H.elbow || !H.wrist || !H.palm) return;
+    const wp = (b) => b.getWorldPosition(new T.Vector3()), pE = wp(H.elbow), pW = wp(H.wrist);
+    const nuevo = (n, padre, pos) => { const b = new T.Bone(); b.name = n; padre.updateWorldMatrix(true, false); padre.add(b); b.position.copy(padre.worldToLocal(pos.clone())); b.updateWorldMatrix(true, false); sk.bones.push(b); return b; };
+    const enP = (hijo, padre) => { padre.updateWorldMatrix(true, false); hijo.updateWorldMatrix(true, false); padre.attach(hijo); hijo.updateWorldMatrix(true, true); };
+    const kI = wp(H.point1), kM = wp(H.middle1), kP = wp(H.pink1);
+    nuevo('tw1', H.elbow, pE.clone().lerp(pW, .5)); nuevo('tw2', H.elbow, pE.clone().lerp(pW, .85)); nuevo('carpo', H.elbow, pW);
+    const bI = nuevo('mcI', H.wrist, pW.clone().lerp(kI, .3)), bM = nuevo('mcM', H.wrist, pW.clone().lerp(kM, .3)), bP = nuevo('mcP', H.palm, wp(H.palm).lerp(kP, .25));
+    enP(H.point1, bI); enP(H.middle1, bM); enP(H.pink1, bP);
+    sk.boneInverses = sk.bones.map((b) => { b.updateWorldMatrix(true, false); return new T.Matrix4().copy(b.matrixWorld).invert(); });
+    // pesos
+    const ix = {}; sk.bones.forEach((b, i) => { ix[clave(b.name)] = i; });
+    const g = src.geometry, P = g.attributes.position, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight, nI = new Uint16Array(P.count * 4), nW = new Float32Array(P.count * 4);
+    const v = new T.Vector3(), d = pW.clone().sub(pE), LL = d.lengthSq(), hd = kM.clone().sub(pW).normalize(), sm = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+    const ray = (a, b) => { const e = b.clone().sub(a), l = e.lengthSq(); return (q) => { const t = q.clone().sub(a).dot(e) / l; return { t, d: q.distanceTo(a.clone().addScaledVector(e, Math.max(0, Math.min(1, t)))) }; }; };
+    const rI = ray(pW, kI), rM = ray(pW, kM), rR = ray(pW, wp(H.ring1)), rP = ray(pW, kP);
+    const get = (at, i, k) => (k === 0 ? at.getX(i) : k === 1 ? at.getY(i) : k === 2 ? at.getZ(i) : at.getW(i));
+    for (let i = 0; i < P.count; i++) {
+      v.fromBufferAttribute(P, i); const w = new Map(), ad = (k, x) => { if (x > 1e-4) w.set(k, (w.get(k) || 0) + x); };
+      for (let k = 0; k < 4; k++) ad(get(SI, i, k), get(SW, i, k));
+      const toma = (k) => { const x = w.get(k) || 0; w.delete(k); return x; };
+      // antebrazo: reparto lineal codo -> tw1 -> tw2 según la altura
+      const e = toma(ix.elbow), t = v.clone().sub(pE).dot(d) / LL;
+      if (e > 0) {
+        if (t < .15) ad(ix.elbow, e); else if (t < .5) { const u = (t - .15) / .35; ad(ix.elbow, e * (1 - u)); ad(ix.tw1, e * u); }
+        else { const u = Math.min(1, (t - .5) / .35); ad(ix.tw1, e * (1 - u)); ad(ix.tw2, e * u); }
+      }
+      // carpo: franja de ±3 cm alrededor de la articulación
+      const h = v.clone().sub(pW).dot(hd), c = .7 * (1 - sm(.004, .032, Math.abs(h)));
+      if (c > 0) for (const k of [ix.tw2, ix.wrist]) { const x = toma(k); ad(k, x * (1 - c)); ad(ix.carpo, x * c); }
+      // metacarpianos: la palma cerca de cada rayo acompaña a su nudillo (crece hacia el nudillo)
+      const a = toma(ix.wrist);
+      if (a > 0) {
+        const qI = rI(v), qM = rM(v), qR = rR(v), k = (q) => Math.exp(-(q.d * q.d) / (2 * .013 * .013)), gI = k(qI), gM = k(qM), gR = k(qR), G = gI + gM + gR + 1e-6;
+        const cI = a * gI / G * sm(.3, .95, qI.t) * .85, cM = a * gM / G * sm(.3, .95, qM.t) * .85; ad(ix.mcI, cI); ad(ix.mcM, cM); ad(ix.wrist, a - cI - cM);
+      }
+      const b = toma(ix.palm);
+      if (b > 0) { const q = rP(v), r = rR(v), kk = Math.exp(-(q.d * q.d) / (2 * .013 * .013)), kr = Math.exp(-(r.d * r.d) / (2 * .013 * .013)), c2 = b * kk / (kk + kr + 1e-6) * sm(.3, .95, q.t) * .85; ad(ix.mcP, c2); ad(ix.palm, b - c2); }
+      const L = [...w.entries()].sort((x, y) => y[1] - x[1]).slice(0, 4); let S = 0; L.forEach((x) => { S += x[1]; });
+      L.forEach((x, k) => { nI[i * 4 + k] = x[0]; nW[i * 4 + k] = x[1] / (S || 1); });
+    }
+    g.setAttribute('skinIndex', new T.BufferAttribute(nI, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(nW, 4));
+  }
+
   function leerLado(scene, lado) {
     const sm = []; scene.traverse((o) => { if (o.isSkinnedMesh && o.name.slice(-1) === lado) sm.push(o); });
     const src = sm[0]; if (!src) throw new Error('sin malla ' + lado);
     const s = lado === 'R' ? 1 : -1, bones = src.skeleton.bones, D = { src, s, wp: {}, wq: {}, lp: {}, lq: {}, axis: {}, keys: [] };
     scene.updateMatrixWorld(true);
+    refinar(src, lado); scene.updateMatrixWorld(true);
     const rec = (o) => {
       const k = clave(o.name); D.keys.push(k);
       o.matrixWorld.decompose(D.wp[k] = new T.Vector3(), D.wq[k] = new T.Quaternion(), new T.Vector3());
@@ -202,6 +256,11 @@
       const sg = rp.clone().applyAxisAngle(ap, .1).dot(Y) < rp.dot(Y) ? 1 : -1;
       D.cup = ap.multiplyScalar(sg).applyQuaternion(D.inv.palm);
     }
+    /* metacarpianos: flexión hacia la cara palmar alrededor del lateral de la mano; separación de dedos alrededor del dorso */
+    D.mc = {}; ['mcI', 'mcM', 'mcP'].forEach((k) => { if (D.inv[k]) D.mc[k] = X.clone().multiplyScalar(-1).applyQuaternion(D.inv[k]); });
+    D.sp = {}; DEDOS.forEach((f) => { D.sp[f + 1] = Y.clone().applyQuaternion(D.inv[f + 1]); });
+    if (D.mc.mcI) { const j = P.point1.clone().sub(P.mcI); if (j.clone().applyAxisAngle(X.clone().multiplyScalar(-1), .1).dot(Y) > j.dot(Y)) for (const k in D.mc) D.mc[k].multiplyScalar(-1); }
+    D.thY = Y.clone().applyQuaternion(D.inv.thumb1);
     D.hd = M0.clone().sub(P.wrist).normalize();                    // dirección muñeca -> nudillos en reposo (mundo de reposo)
     return D;
   }
@@ -321,6 +380,26 @@
   /* límites articulares [mín, máx] en rad: MCP (nudillo), PIP, DIP. Mínimo negativo pequeño = sin hiperextensión */
   const LIM = [[-.1, 1.5], [-.05, 1.85], [-.05, 1.2]], WLIM = .95;
 
+  const ARCO = B.ARCO = { mcI: .05, mcM: .02, mcP: .12 }, _mr = new T.Matrix4();
+  /* tabla horneada (src/armas/agarres_fp.js, hecha con tools/armas/resolver_agarres.cjs): por arma y mano, muñeca y dedos en el marco
+     del arma, resueltos contra su malla. Solo vale si el modelo GLB está puesto (los de cajas conservan su agarre propio). */
+  function armaDe(I) {
+    const V = typeof VM32 !== 'undefined' ? VM32 : null, dentro = (n) => { let o = I.par; while (o) { if (o === n) return true; o = o.parent; } return false; };
+    if (I.mfp) { const F = global.VEYRN_FP && global.VEYRN_FP.fp || {}; for (const k in F) if (F[k].manoD.glb === I || F[k].manoI.glb === I) return { k, ref: I.par.parent, listo: true }; return null; }
+    if (V) for (const k in V.R) { const R = V.R[k]; if (R && (I.par === R.rh || I.par === R.lh)) return { k: k, ref: R.gun, listo: !!(R.vgLoaded || R.mnLoaded || R.lugerLoaded || R.n14Loaded || R.steyrLoaded || R.glb) }; }
+    return null;
+  }
+  B.armaDe = armaDe;
+  function agarreDe(I) {
+    if (B.sinAgarre) return null;
+    if (I.agC && I.agC.v === B.agV) return I.agC.d;
+    if (I.agT > performance.now()) return null;
+    const A = armaDe(I), tb = global.AGARRES_FP, e = A && tb && tb[A.k] && tb[A.k][I.side > 0 ? 'D' : 'I'];
+    if (A && !A.listo) { I.agT = performance.now() + 500; return null; }
+    if (!A && !I.agN) { I.agN = 1; I.agT = performance.now() + 1000; return null; }
+    I.agC = { v: B.agV, d: e ? { d: e, ref: A.ref } : null }; return I.agC.d;
+  }
+
   /* hace que el hueso b apunte (en mundo) con su hijo hacia el punto W; usa la jerarquía ya actualizada */
   function apuntar(b, hijo, W) {
     b.updateWorldMatrix(true, false); hijo.updateWorldMatrix(true, false);
@@ -358,8 +437,22 @@
     const off = _v2.copy(D.A0).sub(D.wp.wrist).applyQuaternion(_q4);
     const W = _W.copy(pt).sub(off);                                  // muñeca
 
-    // ---- brazo: hombro fijo en cámara -> IK de dos huesos
+    // ---- agarre resuelto contra la malla del arma (AGARRES_FP): la muñeca va al sitio exacto mientras la mano está en su puesto
     _inv.copy(I.grp.matrixWorld).invert();
+    const ag = agarreDe(I); let kA = 0;
+    if (ag) {
+      ag.ref.updateWorldMatrix(true, false);
+      _m.copy(ag.ref.matrixWorld).invert().multiply(I.grp.matrixWorld);                   // grupo -> arma
+      const p0 = _v2.setFromMatrixPosition(I.Fg).applyMatrix4(_m), dd = Math.hypot(p0.x - ag.d.p0[0], p0.y - ag.d.p0[1], p0.z - ag.d.p0[2]);
+      kA = 1 - ez((dd - .006) / .05);
+      if (kA > 0) {
+        _m.invert(); W.lerp(_v2.fromArray(ag.d.p).applyMatrix4(_m), kA);
+        _q2.setFromRotationMatrix(_mr.extractRotation(_m)).multiply(_q3.fromArray(ag.d.q)); _q4.slerp(_q2, kA); Qwc.copy(_q4).multiply(D.wq.wrist);
+      }
+    }
+    I.kA = kA; I.ag = ag;
+
+    // ---- brazo: hombro fijo en cámara -> IK de dos huesos
     const S = _v3.set(HOMBRO[0] * s, HOMBRO[1], HOMBRO[2]).applyMatrix4(_inv);
     _pole.set(POLO[0] * s, POLO[1], POLO[2]).transformDirection(_inv);
     const L1 = D.L1, L2 = D.L2;
@@ -388,13 +481,22 @@
     // torsión del antebrazo: se reparte entre el codo y la muñeca
     const rel = _q2.copy(qE).invert().multiply(Qwc), ax = D.axisE, dot = rel.x * ax.x + rel.y * ax.y + rel.z * ax.z;
     let ang = 2 * Math.atan2(dot, rel.w); if (ang > Math.PI) ang -= 2 * Math.PI; if (ang < -Math.PI) ang += 2 * Math.PI;
-    qE.multiply(_q3.setFromAxisAngle(ax, ang * .55));
+    const cod = ang * (Bn.tw1 ? .15 : .55);
+    qE.multiply(_q3.setFromAxisAngle(ax, cod));
     Bn.arm.position.copy(S); Bn.arm.quaternion.copy(qA);
     Bn.elbow.quaternion.copy(_q2.copy(qA).invert().multiply(qE));
     Bn.wrist.quaternion.copy(_q2.copy(qE).invert().multiply(Qwc));
+    if (Bn.tw1) {
+      /* cada hueso de torsión lleva su parte del giro (15 % codo, 50 % medio, 90 % muñeca); el carpo, la mitad de la flexión */
+      Bn.tw1.quaternion.copy(_q3.setFromAxisAngle(ax, ang * .5 - cod)).multiply(D.lq.tw1);
+      Bn.tw2.quaternion.copy(_q3.setFromAxisAngle(ax, ang * .9 - cod)).multiply(D.lq.tw2);
+      _q3.copy(D.lq.wrist).invert().premultiply(Bn.wrist.quaternion);                    // giro de la muñeca respecto del reposo, en el codo
+      _q5.setFromAxisAngle(ax, ang * .9 - cod); Bn.carpo.quaternion.copy(_q5).slerp(_q3, .5).multiply(D.lq.carpo);
+    }
 
     // ---- dedos
-    const c = I.c, c2 = I.c2, quieto = abre;
+    I.gt = dec(I.gt || 0, tir, 1 - Math.exp(-dt * 40));
+    const c = I.c, c2 = I.c2, quieto = abre * (1 - kA), AF = kA > 0 ? ag.d.f : null;
     for (let i = 0; i < 4; i++) {
       const f = DEDOS[i], u = I.cur[i];
       const g = 1 - quieto * .62, ext = (i === 0 && I.skip === 0);
@@ -412,7 +514,9 @@
       u[0] = cl(dec(u[0], t1, kk), LIM[0][0], LIM[0][1]); u[1] = cl(dec(u[1], t2, kk), LIM[1][0], LIM[1][1]); u[2] = cl(dec(u[2], t3, kk), LIM[2][0], LIM[2][1]);
       for (let j = 1; j <= 3; j++) {
         const k = f + j, b = Bn[k]; if (!b) continue;
-        b.quaternion.copy(D.lq[k]).multiply(_q2.setFromAxisAngle(D.cx[k], u[j - 1]));
+        let z = u[j - 1];
+        if (AF) { z += (AF[i * 4 + j - 1] + (i === 0 && I.side > 0 && j > 1 ? I.gt * .13 : 0) - z) * kA; }
+        b.quaternion.copy(D.lq[k]); if (AF && j === 1) b.quaternion.multiply(_q3.setFromAxisAngle(D.sp[k], AF[i * 4 + 3] * kA)); b.quaternion.multiply(_q2.setFromAxisAngle(D.cx[k], z));
       }
     }
     // pulgar: oposición hacia la palma + flexión de las falanges, en proporción a cuánto está cerrada la mano
@@ -428,10 +532,20 @@
       if (q1) q1.quaternion.copy(D.lq.thumb1).multiply(_q2.setFromAxisAngle(D.thOp, T0[0])).multiply(_q3.setFromAxisAngle(D.thFx[0], T0[1] * .4));
       if (q2) q2.quaternion.copy(D.lq.thumb2).multiply(_q2.setFromAxisAngle(D.thFx[1], T0[1] * .9));
       if (q3) q3.quaternion.copy(D.lq.thumb3).multiply(_q2.setFromAxisAngle(D.thFx[2], T0[1] * .8));
-      if (Bn.palm && D.cup) Bn.palm.quaternion.copy(D.lq.palm).multiply(_q2.setFromAxisAngle(D.cup, cierre * .14));
+      /* agarre resuelto: [oposición, flexión 1, 2, 3, giro hacia los dedos, arco de la palma] */
+      let arco = cierre;
+      if (kA > 0) {
+        const t = ag.d.t, k = (b, f) => { if (b) b.quaternion.slerp(f(_q5), kA); };
+        k(q1, (q) => q.copy(D.lq.thumb1).multiply(_q2.setFromAxisAngle(D.thOp, t[0])).multiply(_q3.setFromAxisAngle(D.thY, t[4])).multiply(_q2.setFromAxisAngle(D.thFx[0], t[1])));
+        k(q2, (q) => q.copy(D.lq.thumb2).multiply(_q2.setFromAxisAngle(D.thFx[1], t[2])));
+        k(q3, (q) => q.copy(D.lq.thumb3).multiply(_q2.setFromAxisAngle(D.thFx[2], t[3])));
+        arco += (t[5] - arco) * kA;
+      }
+      if (Bn.palm && D.cup) Bn.palm.quaternion.copy(D.lq.palm).multiply(_q2.setFromAxisAngle(D.cup, arco * .14));
+      if (D.mc.mcI) { for (const k in D.mc) Bn[k].quaternion.copy(D.lq[k]).multiply(_q2.setFromAxisAngle(D.mc[k], arco * ARCO[k])); }
     }
     // índice del gatillo (finger32): apunta a la articulación y a la punta
-    if (req.idx) {
+    if (req.idx && kA < .5) {
       I.mesh.updateMatrixWorld(true);
       const tipP = _v1.copy(req.idx.tip), jP = _v2.copy(req.idx.joint);
       const gat = (V.trT > 0 ? .006 : 0) + I.squeeze * .004;                       // el dedo tira hacia atrás (+Z del marco)
@@ -442,6 +556,18 @@
       apuntar(Bn.point2, Bn.point3, mw); Bn.point2.updateMatrixWorld(true);
       apuntar(Bn.point3, Bn.point4, tw);
     }
+  }
+
+  /* AT-18: su registro (VM32.R.AT) venía sin manos; con el GLB puesto se le dan las dos (la tabla AGARRES_FP las ubica) */
+  function manosAT(V) {
+    const R = V.R && V.R.AT; if (!R || !R.glb || R.manosAT) return; R.manosAT = 1; R.gun = R.piv;
+    const mk = (n, lado, pos, fd, yb, o) => {
+      const g = new T.Group(); g.name = 'mano_at_' + n; R.piv.add(g);
+      const Z = new T.Vector3(-fd[0], -fd[1], -fd[2]).normalize(), X = new T.Vector3(yb[0], yb[1], yb[2]).cross(Z).normalize(), Y = Z.clone().cross(X);
+      crearInst(g, { F: new T.Matrix4().makeBasis(X, Y, Z).setPosition(pos[0], pos[1], pos[2]), side: lado, o, idx: null }); return g;
+    };
+    R.rh = mk('D', 1, [.035, -.1, .02], [-.05, -.3, -.95], [1, .15, 0], { c: [.3, 1.4, 1.45, 1.5], c2: [.4, 1.3, 1.3, 1.3] });
+    R.lh = mk('I', -1, [-.01, -.06, -.3], [.5, .3, -.8], [-.45, -.89, 0], { c: [.9, 1, 1.05, 1.1], c2: [.75, .75, .75, .75] });
   }
 
   /* suavizado del arma en reposo/caminar y cambio de arma más natural (ver cabecera) */
@@ -475,7 +601,7 @@
     const V = typeof VM32 !== 'undefined' ? VM32 : null; if (!B.ok || B.err || !V) return;
     const ahora = performance.now(); let dt = (ahora - (B.tPaso || ahora)) / 1000; B.tPaso = ahora; dt = cl(dt, .002, .05);
     if (B.dtForce) dt = B.dtForce;
-    paleta(dt);
+    paleta(dt); if (V.R) manosAT(V);
     const R = V.R && V.R[V.key]; const t = V.t || ahora / 1000;
     const ctx = { VM: V, libre: !R || R.gs ? [] : [R.lh, R.lh2, R.rhB, V.TA] };
     let n = 0, tri = 0;

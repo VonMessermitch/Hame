@@ -44,7 +44,7 @@ SAQUEO = ["src/armas/saqueo.js"]
 # sable de caballería (GLB): primera persona, jugador, NPC con sable y UNIFORMES; va al final de cada modo
 SABLE_CAB = ["src/armas/sable_caballeria.js"]
 # [brazos_fp_glb] brazos y manos de primera persona (GLB, skins por facción): va después de los rigs de VM32 y de las armas de cada modo
-BRAZOS_FP = ["src/armas/brazos_fp_glb.js"]
+BRAZOS_FP = ["src/armas/agarres_fp.js", "src/armas/brazos_fp_glb.js"]
 # [fiordo_v53_v54] nivel 15 «El fiordo de los condenados» (FreeBuff): colisiones, arquitectura, Flak, nidos y dotación de MG-15, marinos de Zheng-Hua. Solo campaña; se activan solo en level 15
 FIORDO = ["v53/src/x_fiordo_v53.js", "v54/src/x_fiordo_v54.js"]
 # [cascos_gw] cascos de la Gran Guerra (GLB de Volmet, CC-BY-4.0) para Eisenmark, Veyrn, Volskaya M22, Zheng-Hua y Nilo; va al final de cada modo (envuelve mkSoldier, veyrn32, dressV38…)

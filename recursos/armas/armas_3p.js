@@ -257,7 +257,8 @@
             });
             /* más adelante y un poco más abajo que las primitivas: el cajón quedaba pegado al ojo */
             grp.position.set(0, -.075 + (A.atDy || 0), .08 + (A.atDz == null ? -.06 : A.atDz));
-            R.piv.children.forEach(function (c) { if (c.isMesh) c.visible = false; });
+            /* las primitivas de vGAI y el grupo del KbUr-L de v50 (el «bloque gris» que quedaba a la vista); m50 evita que v50 lo rearme encima */
+            R.m50 = 1; R.piv.children.forEach(function (c) { if (!/^(at18_glb|mano_at_)/.test(c.name)) c.visible = false; });
             R.piv.add(grp); R.glb = grp; hecho = 1; A.atFPok = 1;
           } catch (e) { A.fallo = 'at18 fp: ' + e.message; }
         }, null, function (e) { A.fallo = 'at18 fp: ' + ((e && e.message) || 'carga'); });

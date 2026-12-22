@@ -754,3 +754,19 @@ En los bots de Veyrn, vGAI deja **oculto** el GLB `arma3p` del grupo y muestra s
 Lo hace `smg_lmg_vgai.js` y no lo toqué. Hay dos formas de arreglarlo:
 - no vestir con Sten/Type 99 a los bots de Veyrn;
 - llevar esas mallas a REALSP, como hace armas_3p.
+
+## Primera persona: rig de mano refinado y agarres resueltos contra el GLB
+
+**Rig** (`src/armas/brazos_fp_glb.js`, `refinar`): 30 huesos por brazo. Se suman 6 y se reparten los pesos de la piel:
+- `tw1`, `tw2`, `carpo`: el giro del antebrazo se reparte entre codo y muñeca, sin el pliegue de «caramelo».
+- `mcI`, `mcM`, `mcP`: metacarpianos; la palma se ahueca alrededor de la empuñadura.
+
+**Agarres** (`src/armas/agarres_fp.js`, generado): posición y giro de cada muñeca, flexión de cada falange y pulgar, para 12 armas. Vale mientras la
+mano está en su puesto; en recarga y cerrojo se funde con la animación de siempre. `BRZ.sinAgarre = true` lo apaga para comparar.
+
+**Cómo regenerarlo** cuando cambia un GLB o entra un arma nueva:
+1. En la página, con un nivel cargado y en pausa, evaluar `tools/armas/banco_fp.cjs` y después `tools/armas/extraer_agarres.cjs`; guardar `json` como `datos.json`.
+2. Arma nueva: agregar su fila en `ARMAS` de `tools/armas/resolver_agarres.cjs` (`gat` punto de la yema, `gm` caja del guardamontes, `th` inclinación de la empuñadura, `izq` apoyo delantero).
+3. `THREE_JS=<three r128> SEM=<semilla> node tools/armas/resolver_agarres.cjs datos.json salida.json CLAVE`. Conviene probar 2 o 3 semillas y mirar las fotos: el costo no ve todo.
+
+**Carga de GLB de armas**: si `/api/glb/list` da 404, `resolveUploadUrl` de los módulos vGAI devolvía un mapa vacío y Nambu, Berthier y Steyr quedaban con el modelo de cajas. Corregido.

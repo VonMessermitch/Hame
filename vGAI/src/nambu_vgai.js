@@ -102,6 +102,7 @@
       window.__vgaiUploadSetPromise = fetch('/api/glb/list')
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (data) {
+          if (!data || !Array.isArray(data.files)) return null;   // sin servidor de subidas: se usa la ruta del repo
           var map = Object.create(null);
           if (data && Array.isArray(data.files)) {
             for (var i = 0; i < data.files.length; i++) {
