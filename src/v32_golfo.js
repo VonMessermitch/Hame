@@ -559,6 +559,8 @@ function gFrame17(n,dt){const p=n.g.position,S=G17.sec[n.gsec];n.grc=Math.max(0,
 /* ---------- ametrallador de casamata: tira solo, o asiste a la sección si ella toma la pieza ---------- */
 function gMg17(n,dt){const M=n.gmg;if(!M)return;const own=N17.all.some(q=>alive17(q)&&q.mgM===M)||(P.mg&&curMG===M);if(own){const r=M.g.rotation.y,x=M.x-Math.sin(r)*1.1+Math.cos(r)*.9,z=M.z-Math.cos(r)*1.1-Math.sin(r)*.9,p=n.g.position;if(Math.hypot(p.x-x,p.z-z)>.5){n.tgt=[x,z];n.sp=2}else{n.tgt=null;n.act='mgload';n.f=r}n.cr17=1;return}n.cr17=1;n.mgM=M;const b0=n.mb;mgCrew17(n,dt);n.mgM=null;if(n.mb!==b0&&b0!==undefined)G17.dbg.shots++}
 /* ---------- dotación antitanque: puntería, carga, disparo, retroceso, humo; fusiles si los asaltan ---------- */
+/* t12b · elevación del tubo por distancia al blanco (o la mira del jugador) y giro de los volantes */
+function volAt17(a,dt){if(typeof vhVolGira32!=='function')return;let el=0;if(N17.at===a)el=pitch;else{const t=a.tg&&a.tg.alive&&a.tg.g?a.tg.g.position:(a.he?{x:a.he[0],z:a.he[1]}:null);if(t)el=Math.min(.07,Math.hypot(t.x-a.x,t.z-a.z)*.0004)}vhVolGira32(a,dt,el)}
 function gAtUpd17(a,dt){if(!a.crew)return;const C=a.crew.filter(q=>!q.dead17&&!q.down17);a.rc=Math.max(0,a.rc-dt*3.2);const r0=a.g.rotation.y;a.g.position.set(a.x-Math.sin(r0)*.2*a.rc,0,a.z-Math.cos(r0)*.2*a.rc);a.cd-=dt;
  const gun=C.find(q=>q.gslot===0)||C[0],ld=C.find(q=>q!==gun);
  for(const q of C){if(q.gst==='go'){if(gMove17(q,dt)){q.gst='at';}continue}q.gst='at';const s=q===gun?0:1,pos=gCrewPos17(a,N17.at===a&&s===0?2:s);if(N17.at===a&&s===0){pos[0]=a.x+Math.cos(r0)*1.5-Math.sin(r0)*.6;pos[1]=a.z-Math.sin(r0)*1.5-Math.cos(r0)*.6}const p=q.g.position,d=Math.hypot(p.x-pos[0],p.z-pos[1]);if(d>1.6){q.grt=[[pos[0],pos[1]]];q.gst='go';q.gcr=true;continue}q.tgt=null;p.x+=(pos[0]-p.x)*Math.min(1,dt*4);p.z+=(pos[1]-p.z)*Math.min(1,dt*4);p.y=0;q.cr17=1;q.grc=Math.max(0,(q.grc||0)-dt*3);if(q.ghit&&time-q.ghit<.38){q.act='ghit';q.gbk=12}else q.gbk=7}
@@ -631,7 +633,7 @@ function gUpd17(dt){if(!G17.on||level!==17)return;const t0=performance.now();G17
   if(n.gr==='mg'){if(n.gst==='go'){if(gMove17(n,dt))n.gst='mg';continue}gMg17(n,dt);if(n.cr17)G17.dbg.coverT+=dt;continue}
   if(n.gr==='at'){if(n.gat&&n.gat.crew&&n.gat.crew.indexOf(n)>=0){if(n.cr17)G17.dbg.coverT+=dt;continue}n.gr='bay'}
   if(due&&th<(n.gon?5:7)){th++;n.gth=n.gon?.3+R()*.2:1.2;gThink17(n)}gFrame17(n,dt)}
- for(const a of N17.ats)if(a.crew)gAtUpd17(a,dt);
+ for(const a of N17.ats)if(a.crew){gAtUpd17(a,dt);volAt17(a,dt)}
  G17.dbg.frame++;G17.dbg.ms+=performance.now()-t0}
 /* ---------- IV · el teniente da la señal de avance al 11.º (la guarnición sostiene la línea) ---------- */
 function gPh3_17(){if(!G17.on)return;for(const S of G17.sec){S.ord='normal';S.thr=0}later13(1,()=>{const n=G17.lt;if(!n||n.dead17||n.down17)return;n.grt=null;gSig17(n,'sadv',Math.PI,3.2);G17.dbg.ord.avance++;gSay17(n,'adv','¡Once, adelante! ¡La guarnición sostiene las Tres Cruces! ¡Adelante, adelante!',0,3)})}

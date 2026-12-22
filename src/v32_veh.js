@@ -231,12 +231,201 @@ function vhTplField32(side){const C=vhVC32[side],A=side==='volsk'?0x5a624c:0x505
  return{g,spec:{type:'gun',name:'el cañón de campaña',hp:520,armB:.15,armX:1,crewHp:260,hw:1.0,hd:1.6,h:1.6,cz:-.6,zf:2.3,zb:-3,
   mounts:[{n:'0',kind:'gun',cal:1.0,rng:300,yr:.3,arc:9,cd:7,dmg:80,r:5,vs:'both'}]}}}
 /* --- cañón antitanque ligero de 37 mm --- */
+/* t12b · volantes de puntería del antitanque (pieza modelada aparte por el usuario con ChatGPT y corregida acá: rayos al aro,
+   eje de dirección, manijas hacia afuera, 584 triángulos). mkVolantesAT devuelve las piezas sueltas; vhVolAT32 las hornea:
+   cada volante queda en UNA malla que gira sobre su eje ('vol_elev' en gun0, rotation.x; 'vol_dir' en tur0, rotation.z)
+   con su nodo de agarre, y los soportes pasan a la malla fija del cañón. */
+function mkVolantesAT(opts) {
+    const group = new THREE.Group();
+    group.name = 'volantes_at';
+    const matAcero = new THREE.MeshLambertMaterial({ color: 0x2b2f33 });
+    const matMadera = new THREE.MeshLambertMaterial({ color: 0x6b4a2b });
+    const matOliva = new THREE.MeshLambertMaterial({ color: 0x4a5236 });
+    const RADIAL = 12;
+    const TUBULAR = 4;
+    function addMesh(parent, geometry, material, name) {
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.name = name || '';
+        mesh.castShadow = false;
+        mesh.receiveShadow = false;
+        parent.add(mesh);
+        return mesh;
+    }
+    function makeCylinder(parent, radius, length, material, position, name) {
+        const mesh = addMesh(
+            parent,
+            new THREE.CylinderGeometry(radius, radius, length, radius < 0.02 ? 6 : 10, 1),
+            material,
+            name
+        );
+        mesh.position.set(position.x, position.y, position.z);
+        mesh.rotation.x = Math.PI / 2;
+        return mesh;
+    }
+    function makeCylinderX(parent, radius, length, material, position, name) {
+        const mesh = addMesh(
+            parent,
+            new THREE.CylinderGeometry(radius, radius, length, radius < 0.02 ? 6 : 10, 1),
+            material,
+            name
+        );
+        mesh.position.set(position.x, position.y, position.z);
+        mesh.rotation.z = -Math.PI / 2;
+        return mesh;
+    }
+    function buildWheel(parent, radius, shaftLength, handleName) {
+        const wheel = new THREE.Group();
+        parent.add(wheel);
+        const rim = addMesh(
+            wheel,
+            new THREE.TorusGeometry(
+                radius - 0.006,
+                0.006,
+                TUBULAR,
+                RADIAL
+            ),
+            matAcero,
+            'aro'
+        );
+        for (let i = 0; i < 6; i++) {
+            const angle = (i / 6) * Math.PI * 2;
+            const spoke = addMesh(
+                wheel,
+                new THREE.BoxGeometry(
+                    radius - 0.010,
+                    0.008,
+                    0.009
+                ),
+                matAcero,
+                'rayo_' + i
+            );
+            spoke.position.set(
+                Math.cos(angle) * (radius - 0.010) * 0.5,
+                Math.sin(angle) * (radius - 0.010) * 0.5,
+                0
+            );
+            spoke.rotation.z = angle;
+        }
+        const hub = makeCylinder(
+            wheel,
+            0.03,
+            0.04,
+            matAcero,
+            { x: 0, y: 0, z: 0 },
+            'cubo'
+        );
+        const shaft = makeCylinder(
+            wheel,
+            0.012,
+            shaftLength,
+            matAcero,
+            { x: 0, y: 0, z: -shaftLength * 0.5 - 0.02 },
+            'eje'
+        );
+        const handle = makeCylinder(
+            wheel,
+            0.009,
+            0.09,
+            matMadera,
+            { x: radius - 0.006, y: 0, z: 0.045 },
+            handleName
+        );
+        const grip = new THREE.Object3D();
+        grip.name = handleName === 'manija_elev'
+            ? 'agarre_elev'
+            : 'agarre_dir';
+        grip.position.set(radius - 0.006, 0, 0.045);
+        wheel.add(grip);
+        return wheel;
+    }
+    const volElev = new THREE.Group();
+    volElev.name = 'vol_elev';
+    group.add(volElev);
+    const supportElev = addMesh(
+        volElev,
+        new THREE.BoxGeometry(0.05, 0.05, 0.05),
+        matOliva,
+        'soporte_elev'
+    );
+    supportElev.position.set(-0.025, 0, 0);
+    makeCylinderX(
+        volElev,
+        0.012,
+        0.10,
+        matAcero,
+        { x: -0.05, y: 0, z: 0 },
+        'eje_elevacion'
+    );
+    const elevWheelMount = new THREE.Group();
+    elevWheelMount.position.set(-0.10, 0, 0);
+    volElev.add(elevWheelMount);
+    elevWheelMount.rotation.y = -Math.PI / 2;
+    const elevWheel = buildWheel(
+        elevWheelMount,
+        0.13,
+        0.04,
+        'manija_elev'
+    );
+    const volDir = new THREE.Group();
+    volDir.name = 'vol_dir';
+    volDir.position.set(0.30, 0, 0);
+    group.add(volDir);
+    const inclination = 35 * Math.PI / 180;
+    volDir.quaternion.setFromUnitVectors(
+        new THREE.Vector3(0, 0, 1),
+        new THREE.Vector3(
+            0,
+            Math.cos(inclination),
+            Math.sin(inclination)
+        )
+    );
+    const supportDir = addMesh(
+        volDir,
+        new THREE.BoxGeometry(0.05, 0.05, 0.05),
+        matOliva,
+        'soporte_dir'
+    );
+    supportDir.position.set(0, 0, -0.025);
+    makeCylinder(
+        volDir,
+        0.012,
+        0.14,
+        matAcero,
+        { x: 0, y: 0, z: 0.07 },
+        'eje_direccion'
+    );
+    const dirWheelMount = new THREE.Group();
+    dirWheelMount.position.set(0, 0, 0.14);
+    volDir.add(dirWheelMount);
+    const dirWheel = buildWheel(
+        dirWheelMount,
+        0.16,
+        0.04,
+        'manija_dir'
+    );
+    return group;
+}
+function vhVolAT32(M,q,gq){
+ const S=mkVolantesAT(),OL=0x4a5236,qe=new T.Quaternion(),pe=new T.Vector3(),se=new T.Vector3(),eu=new T.Euler();
+ const pon=(pb,m,mat)=>{mat.decompose(pe,qe,se);eu.setFromQuaternion(qe,'YXZ');pa(pb,m.geometry,m.material.color.getHex(),pe.x,pe.y,pe.z,eu.x,eu.y,eu.z)};
+ const uno=(n,par,base,fija)=>{const v=S.getObjectByName('vol_'+n);v.position.set(0,0,0);v.updateMatrixWorld(true);const inv=v.matrixWorld.clone().invert(),pb=PB(),k=new T.Group();k.name='vol_'+n;
+  v.traverse(m=>{if(!m.isMesh)return;if(m.name.indexOf('soporte')===0)pon(fija,m,base.clone().multiply(m.matrixWorld));else pon(pb,m,inv.clone().multiply(m.matrixWorld))});pbMesh(pb,k);
+  const a=S.getObjectByName('agarre_'+n),o=new T.Object3D();o.name=a.name;o.position.setFromMatrixPosition(inv.clone().multiply(a.matrixWorld));k.add(o);
+  const h=new T.Group();h.applyMatrix4(base);h.add(k);k.quaternion.copy(v.quaternion);par.add(h)};
+ uno('elev',M.p,new T.Matrix4().makeTranslation(-.08,-.02,-.30),gq);
+ uno('dir',M.y,new T.Matrix4().makeRotationY(Math.PI).setPosition(-.20,.42,-.40),q);
+ /* brazo del volante de dirección a la caja de la cureña */
+ pBox(q,.05,.05,.24,OL,-.145,.49,-.31,-.62,.42,0)}
+/* giro de los volantes: siguen el rumbo de la pieza y la elevación del tubo */
+function vhVolGira32(a,dt,el){const g=a&&a.g;if(!g)return;if(a.vol===undefined){const p=g.getObjectByName('gun0'),e=g.getObjectByName('vol_elev'),d=g.getObjectByName('vol_dir');a.vol=p&&e&&d?{p,e,d,y:g.rotation.y,z0:d.rotation.z}:null}
+ const V=a.vol;if(!V)return;const x=V.p.rotation.x,w=-Math.max(-.2,Math.min(.25,el||0));V.p.rotation.x+=Math.max(-dt*.12,Math.min(dt*.12,w-x));
+ let dy=g.rotation.y-V.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));V.y=g.rotation.y;V.d.rotation.z+=dy*9;V.e.rotation.x+=(V.p.rotation.x-x)*40}
 function vhTplAT32(side){const A=side==='volsk'?0x5a624c:0x50555a,g=new T.Group(),D=vhDet32(),W=[],M=vhMount32(g,'0',0,0,0),q=PB();
  pCyl(q,.05,.05,1.1,0x2a2a26,0,.42,0,0,0,1.5708,8);pBox(q,.22,.22,.6,shade(A,.85),0,.6,0);pBox(q,1.1,.62,.04,A,0,.82,.25,-.12);pBox(q,.1,.08,.05,0x101010,.2,.9,.27);
  for(const s of[-1,1])pBox(q,.12,.12,1.9,shade(A,.9),s*.35,.3,-1.0,-.12,s*.22,0);for(const s of[-1,1])pBox(q,.3,.2,.05,shade(A,.75),s*.75,.1,-1.85);
- if(D)vhRiv32(q,-.5,1.1,.22,.5,1.1,.22,8,shade(A,.6));pbMesh(q,M.y);
+ if(D)vhRiv32(q,-.5,1.1,.22,.5,1.1,.22,8,shade(A,.6));const gq=PB();vhVolAT32(M,q,gq);pbMesh(q,M.y);
  const wg=vhWSpoke32(.42,.09,10,0x1e1e1c,shade(A,.8),shade(A,.7));for(const s of[-1,1])vhWheel32(M.y,wg,s*.58,.42,0,.42,W);
- M.p.position.set(0,.72,.05);const gq=PB();pCyl(gq,.032,.045,1.7,0x2a2c2a,0,0,.7,1.5708,0,0,8);pCyl(gq,.05,.05,.08,0x2a2c2a,0,0,1.55,1.5708,0,0,8);pBox(gq,.16,.18,.4,0x2a2a28,0,0,-.25);pBox(gq,.05,.1,.12,0x222222,.12,.1,.05);pbMesh(gq,M.p);M.m.position.set(0,0,1.6);
+ M.p.position.set(0,.72,.05);pCyl(gq,.032,.045,1.7,0x2a2c2a,0,0,.7,1.5708,0,0,8);pCyl(gq,.05,.05,.08,0x2a2c2a,0,0,1.55,1.5708,0,0,8);pBox(gq,.16,.18,.4,0x2a2a28,0,0,-.25);pBox(gq,.05,.1,.12,0x222222,.12,.1,.05);pbMesh(gq,M.p);M.m.position.set(0,0,1.6);
  const cr=[];vhCrew32(M.y,side,'kneel',-.45,0,-.65,0,cr);vhCrew32(M.y,side,'kneel',.6,0,-.9,.3,cr);if(D)vhCrew32(M.y,side,'carry',.9,0,-1.8,-.4,cr);
  return{g,spec:{type:'gun',name:'el cañón antitanque',hp:380,armB:.15,armX:1,crewHp:180,hw:.8,hd:1.2,h:1.2,cz:-.5,zf:1.7,zb:-2,
   mounts:[{n:'0',kind:'at',cal:.55,rng:220,yr:.6,arc:9,cd:4,dmg:55,r:3,vs:'veh'}]}}}

@@ -2919,11 +2919,17 @@
      (a la derecha) lleva la derecha al volante de elevación y la izquierda al de dirección; el cargador, las dos manos en la
      recámara para entrar el proyectil. Devuelve { tipo, mira, nD, nI } en mundo o null. */
   var AT_P = { apuntador: { D: [-.2, -.1, -.4], I: [-.15, -.2, -.56], nD: [1, 0, .2], nI: [1, .2, .1] }, cargador: { D: [.1, -.05, -.53], I: [.17, .02, -.45], nD: [-.3, .8, .3], nI: [-.7, .6, .2] } };
+  var AT_V = { nD: [.3, -.85, .4], nI: [.35, .5, .75] };
   A.AT_P = AT_P;
   A.puntosAT = function (g0, rol, outD, outI) {
     var p = g0 && (g0.name === 'gun0' ? g0 : g0.getObjectByName && g0.getObjectByName('gun0')); if (!p) return null;
     var R = AT_P[rol === 'cargador' ? 'cargador' : 'apuntador']; p.updateWorldMatrix(true, false);
     if (outD) { outD.set(R.D[0], R.D[1], R.D[2]); p.localToWorld(outD); } if (outI) { outI.set(R.I[0], R.I[1], R.I[2]); p.localToWorld(outI); }
+    /* tanda 12b: volantes reales (vhVolAT32): las palmas van a las manijas y las siguen cuando giran */
+    if (rol !== 'cargador') {
+      var pr = p.parent && p.parent.parent || p.parent || p, ve = p.getObjectByName('agarre_elev'), vd = pr.getObjectByName('agarre_dir');
+      if (ve && vd) { if (outD) { ve.updateWorldMatrix(true, false); outD.setFromMatrixPosition(ve.matrixWorld); } if (outI) { vd.updateWorldMatrix(true, false); outI.setFromMatrixPosition(vd.matrixWorld); } R = AT_V; }
+    }
     var mira = new T.Vector3(.12, .1, rol === 'cargador' ? -.45 : .05); p.localToWorld(mira);
     return { tipo: 'at', mira: mira, nD: new T.Vector3(R.nD[0], R.nD[1], R.nD[2]).transformDirection(p.matrixWorld), nI: new T.Vector3(R.nI[0], R.nI[1], R.nI[2]).transformDirection(p.matrixWorld) };
   };
