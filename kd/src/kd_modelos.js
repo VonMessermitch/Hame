@@ -102,8 +102,8 @@
       else { var mano = info.mR && info.mR.b.parent === p ? info.mR.b : info.mL && info.mL.b.parent === p ? info.mL.b : null; if (mano) aux.push({ o: o, de: mano, r0: mano.quaternion.clone(), a0: o.quaternion.clone(), eje: mano.position.clone().normalize() }); }
     });
     if (aux.length && info.ch) ['aR', 'aL'].forEach(function (n) { var c = info[n] && info[n].b.parent, k = c && clasificar(c.name); if (k && k.k === 'hombro') clav[n] = { b: c, w0: wq(c) }; });
-    function moverClav(n) {   /* giro del brazo respecto del pecho desde el reposo, tomado en parte por la clavicula */
-      var C = clav[n]; if (!C) return; var ch = relQ(u.ch, g); _a.copy(ch).invert().multiply(relQ(u[n], g)).multiply(info[n].A); _b.copy(ID).slerp(_a, CLAV);
+    function moverClav(n, uu, gg) {   /* giro del brazo respecto del pecho desde el reposo, tomado en parte por la clavicula */
+      var C = clav[n]; if (!C) return; var ch = relQ(uu.ch, gg); _a.copy(ch).invert().multiply(relQ(uu[n], gg)).multiply(info[n].A); _b.copy(ID).slerp(_a, CLAV);
       C.b.parent.updateWorldMatrix(true, false); var pq = wq(C.b.parent); pq.premultiply(wq(g).invert()).invert(); C.b.quaternion.copy(pq.multiply(ch).multiply(_b).multiply(C.w0)); C.b.updateMatrix(); C.b.updateMatrixWorld(true);
     }
     function moverAux() {
@@ -114,13 +114,59 @@
       }
     }
 
+    /* pies: planos si estan apoyados; con un esqueleto ajeno copian su tobillo (an1/an2) */
+    var pies = ['k1', 'k2'].map(function (n, i) {
+      if (!info[n]) return null; var p = info[n].b.children.filter(function (x) { var c = clasificar(x.name); return c && c.k === 'pie'; })[0]; if (!p) return null;
+      return { b: p, base: wq(p), k: n, an: 'an' + (i + 1), y0: wp(p).y };
+    }).filter(Boolean), modeloY = modelo.position.y, largoCad = caderaH ? wp(caderaH).y / .8 : 1;
+    function enG(o) { return g.worldToLocal(wp(o)); }
+    function girar(bone, q) { var par = bone.parent; par.updateWorldMatrix(true, false); var pq = wq(par); pq.premultiply(wq(g).invert()).invert(); bone.quaternion.copy(pq.multiply(q)); bone.updateMatrix(); bone.updateMatrixWorld(true); }
+    /* copia la pose de otro esqueleto con los mismos nombres (el del motor) y apoya el modelo a la altura que corresponde */
+    function copiar(u2, g2, tobillos) {
+      modelo.position.y = modeloY; update(u2, g2);
+      pies.forEach(function (p) { if (tobillos && u2[p.an]) girar(p.b, relQ(u2[p.an], g2).multiply(p.base)); else aplanar(p); });
+      if (Math.abs(g2.rotation.x) > .3) return;
+      var ref = 1e9, mio = 1e9, v = new T.Vector3(); g2.updateMatrixWorld(true);
+      pies.forEach(function (p) {
+        var k = u2[p.k], s = g2.scale.y; v.set(0, -.4, 0); k.localToWorld(v); g2.worldToLocal(v); var r = g2.worldToLocal(wp(k));
+        ref = Math.min(ref, v.y * s, (r.y - .1) * s); var h = enG(p.b).y - p.y0, r2 = enG(info[p.k].b).y - .075 * altura / 1.8; mio = Math.min(mio, h, r2);
+      });
+      if (ref < 1e8) modelo.position.y = modeloY + Math.max(-.6, Math.min(.6, ref - mio)); g.updateMatrixWorld(true);
+    }
+    function aplanar(p) {
+      var c = info[p.k].b, d = enG(p.b).sub(enG(c)).normalize(), vert = Math.max(0, Math.min(1, (-d.y - .45) / .35)), alto = Math.max(0, Math.min(1, 1 - (enG(p.b).y - p.y0 - .05) / .2)); if (vert * alto <= 0) return;
+      var q = wq(p.b).premultiply(wq(g).invert()); girar(p.b, q.slerp(p.base, vert * alto));
+    }
+    /* IK de dos huesos: lleva la palma ('R'|'L') a un punto del mundo sin cambiar el plano del codo mas de lo necesario */
+    function alcanzar(l, punto, poloG, manoQ) {   /* poloG: hacia donde apunta el codo, en el marco de g */
+      var A = info['a' + l], E = info['e' + l], H = info['m' + l], sk = skt[l === 'R' ? 'mano_der' : 'mano_izq']; if (!A || !E || !H || !sk) return;
+      function orientar() { if (!manoQ) return; var p = wq(H.b.parent), fk = p.clone().multiply(H.b.userData.q0 || (H.b.userData.q0 = H.b.quaternion.clone())), an = fk.angleTo(manoQ), m = an > 1.15 ? fk.slerp(manoQ, 1.15 / an) : manoQ; H.b.quaternion.copy(p.invert().multiply(m)); H.b.updateMatrix(); H.b.updateMatrixWorld(true); }
+      for (var it = 0; it < 3; it++) {
+        orientar();
+        var s = wp(A.b), e = wp(E.b), h = wp(H.b), t = punto.clone().sub(wp(sk).sub(h)), L1 = s.distanceTo(e), L2 = e.distanceTo(h), d = t.clone().sub(s), D = Math.max(Math.abs(L1 - L2) + .02, Math.min(L1 + L2 - .004, d.length())); d.normalize();
+        var polo = poloG ? poloG.clone().applyQuaternion(wq(g)) : e.clone().sub(s); polo.addScaledVector(d, -polo.dot(d)); if (polo.lengthSq() < 1e-5) polo.set(0, -1, 0).addScaledVector(d, d.y); polo.normalize();
+        var x = (L1 * L1 - L2 * L2 + D * D) / (2 * D), y = Math.sqrt(Math.max(0, L1 * L1 - x * x)), e2 = s.clone().addScaledVector(d, x).addScaledVector(polo, y), h2 = s.clone().addScaledVector(d, D);
+        rotar(A.b, e.clone().sub(s), e2.clone().sub(s)); e = wp(E.b); rotar(E.b, wp(H.b).sub(e), h2.sub(e));
+      }
+      orientar(); if (aux.length) moverAux();
+    }
+    /* orientacion de mundo de la mano: dedos hacia F y palma hacia N (parte de la T: dedos afuera, palma abajo) */
+    function manoHacia(l, F, N) {
+      var I = info['m' + l]; if (!I) return null; var m = new T.Matrix4(), f = F.clone().normalize(), n = N.clone().addScaledVector(f, -N.dot(f)).normalize(), sg = l === 'R' ? -1 : 1;
+      var x = f.multiplyScalar(sg), y = n.negate(), z = x.clone().cross(y); m.makeBasis(x, y, z); return new T.Quaternion().setFromRotationMatrix(m).multiply(I.A.clone().invert().multiply(I.base));
+    }
+    function rotar(b, de, a) { var q = new T.Quaternion().setFromUnitVectors(de.normalize(), a.normalize()), m = wq(b).premultiply(q), p = wq(b.parent).invert(); b.quaternion.copy(p.multiply(m)); b.updateMatrix(); b.updateMatrixWorld(true); }
+    /* cierre de los dedos en radianes por falange: derecha, izquierda */
+    function manos(r, l) { scene.traverse(function (o) { var m = /(Left|Right)Hand(Index|Middle|Thumb)/.exec(o.name); if (!m) return; var s = m[1] === 'Left' ? 1 : -1, q = s > 0 ? l : r; if (m[2] === 'Thumb') o.rotation.set(0, s * q * .4, 0); else o.rotation.set(0, 0, -s * q); }); }
+
     var _q = new T.Quaternion();
-    function update() {
+    function update(u2, g2) {
+      var uu = u2 && u2.b ? u2 : u, gg = u2 && u2.b ? g2 : g;
       g.updateMatrixWorld(true);
-      if (caderaMueve) caderaH.position.y = caderaY + (u.b.position.y - .8) / (modelo.scale.x || 1);
+      if (caderaMueve) caderaH.position.y = caderaY + (uu.b.position.y - .8) * (uu === u ? 1 : largoCad) / (modelo.scale.x || 1);
       for (var i = 0; i < orden.length; i++) {
-        var n = orden[i], I = info[n], bone = I.b, par = bone.parent; if (clav[n]) moverClav(n);
-        _q.copy(relQ(u[n], g)).multiply(I.base);                    /* mundo deseado (marco de g) */
+        var n = orden[i], I = info[n], bone = I.b, par = bone.parent; if (clav[n]) moverClav(n, uu, gg);
+        _q.copy(relQ(uu[n], gg)).multiply(I.base);                    /* mundo deseado (marco de g) */
         par.updateWorldMatrix(true, false);
         var pq = wq(par); pq.premultiply(wq(g).invert()).invert();  /* mundo del padre en marco de g, invertido */
         bone.quaternion.copy(pq.multiply(_q)); bone.updateMatrix(); bone.updateMatrixWorld(true);
@@ -151,7 +197,7 @@
       return puestas;
     }
     var ad = {
-      equipar: equipar,
+      equipar: equipar, copiar: copiar, alcanzar: alcanzar, manoHacia: manoHacia, manos: manos, aplanarPies: function () { modelo.position.y = modeloY; g.updateMatrixWorld(true); pies.forEach(aplanar); var m = Math.min.apply(null, pies.map(function (p) { return enG(p.b).y - p.y0; })); if (isFinite(m)) { modelo.position.y = modeloY - m; g.updateMatrixWorld(true); } },
       g: g, u: u, modelo: modelo, escena: scene, sockets: skt, bones: M, escala: k, altura: altura, reporte: report, update: update,
       mapa: (function () { var o = {}; Object.keys(info).forEach(function (n) { o[n] = info[n].b.name; }); return o; })(),
       pose: function (o, kk, st) { var U = G.KD && G.KD.U; if (U && U.applyPose) U.applyPose(g, u, o || {}, kk === undefined ? 1 : kk, st || { }); update(); },

@@ -132,11 +132,23 @@
       }
     }
   };
+  /* cuadrillas de drunvak de galería: [punto, cuántos, distancia]; esperan a que cargue el modelo y solo aparecen si el sector sigue activo */
+  function drunvaks(sid, L) {
+    var F = FOE(); if (!F || !KD.PJ) return; var estado = S;
+    KD.PJ.cuando(['drunvak', 'drunvak_equipo'], function () {
+      if (S !== estado || !M.running || S.epi) return;
+      L.forEach(function (q, k) {
+        var p = pt(q[0]), n = 0, y0 = KD.U.gY(p[0], p[1]);
+        for (var i = 0; i < 40 && n < q[1]; i++) { var a = i * 2.4 + k, r = q[2] + (i % 5) * .8, x = p[0] + Math.sin(a) * r, z = p[1] + Math.cos(a) * r; if (W.sector(x, z) !== sid || !KD.U.walk(x, z, .6) || Math.abs(KD.U.gY(x, z) - y0) > 1.6) continue; var f = call(F, 'spawn', 'drunvak', x, z, { yaw: Math.atan2(x - p[0], z - p[1]) }); if (f) { f.pack = 'dv' + sid + k; n++; } }
+      });
+    });
+  }
   SEC.C = {
     enter: function () {
       W.sky('under'); W.fogFor('C'); W.light(true, 'C'); S.C = { n: 0, got: {}, seen: false, fount: 0, nextF: 0 }; obj('Salí al mirador y mirá la ciudad', pt('mirador'));
       ['doc_mapa', 'doc_diario', 'doc_placa'].forEach(function (n) { SEC.C.docMesh(n); });
       W.fountain(false);
+      drunvaks('C', [['doc_diario', 3, 9], ['doc_placa', 2, 9]]);
     },
     docMesh: function (n) {
       var p = pt(n); if (!p || S[n]) return; var m = new TH.Mesh(new TH.PlaneGeometry(0.6, 0.42), new TH.MeshBasicMaterial({ color: 0xf0e2b0 })); m.rotation.x = -Math.PI / 2; m.position.set(p[0], p[2] + 0.06, p[1]); scene.add(m);
@@ -166,6 +178,7 @@
         call(F, 'spawn', 'durmiente', pt('d2a')[0], pt('d2a')[1], { patrol: [[pt('p2')[0], pt('p2')[1] - 10], [pt('p3')[0], pt('p3')[1]]] });
         call(F, 'spawn', 'durmiente', pt('d2b')[0], pt('d2b')[1], { patrol: [[pt('p2')[0] + 3, pt('p2')[1] - 10], [pt('p3')[0] + 3, pt('p3')[1]]] });
         (W.sectors.D.kneelPts || []).forEach(function (p) { call(F, 'spawn', 'durmiente', p[0], p[1], { kneel: true, passive: true }); });
+        drunvaks('D', [['altar', 2, 6]]);
       }
     },
     tick: function () { var d = S.D; if (d && !d.altar && near('altar', 14)) { d.altar = true; addDoc('altar'); say('D2'); } }
@@ -381,14 +394,14 @@
   M._SEC = SEC;
 
   /* bengalas */
-  var flare = null;
+  var flare = null, flareN = 0;
   function throwFlare() {
     if (!M.running || (P.flares | 0) <= 0 || flare) return; P.flares--;
     cam.getWorldDirection(new TH.Vector3()); var d = new TH.Vector3(); cam.getWorldDirection(d); var p = cam.position.clone().addScaledVector(d, 8); p.y = Math.max(P.g.position.y + 0.3, p.y - 2);
     var l = new TH.PointLight(0xff5a3a, 2.4, 55, 1.4); l.position.copy(p); scene.add(l); var m = new TH.Mesh(new TH.SphereGeometry(0.14, 6, 4), new TH.MeshBasicMaterial({ color: 0xff7a5a })); m.position.copy(p); scene.add(m);
-    flare = { l: l, m: m, t: 26 }; try { snd(900, 0.2, 'sawtooth', 0.04); } catch (e) { } M.noise(p.x, p.z, 0.15);
+    flare = M.flare = { l: l, m: m, t: 26, x: m.position.x, z: m.position.z, n: ++flareN }; try { snd(900, 0.2, 'sawtooth', 0.04); } catch (e) { } M.noise(p.x, p.z, 0.15);
   }
-  function flareTick(dt) { if (!flare) return; flare.t -= dt; flare.l.intensity = 2.4 * Math.min(1, flare.t / 4) * (0.9 + Math.random() * 0.2); if (flare.t <= 0) { scene.remove(flare.l); scene.remove(flare.m); flare = null; } }
+  function flareTick(dt) { if (!flare) return; flare.t -= dt; flare.l.intensity = 2.4 * Math.min(1, flare.t / 4) * (0.9 + Math.random() * 0.2); if (flare.t <= 0) { scene.remove(flare.l); scene.remove(flare.m); flare = M.flare = null; } }
 
   /* --------------------------------------------------- ganchos del motor */
   function installHooks() {

@@ -186,7 +186,8 @@
 
   /* Soldado del juego (mkSoldier + gear20 + fusil mkRifle del motor, mismo esqueleto que U.rig y que la escuadra del XXI)
      vestido de alpino praguense. Si el motor no está, cae al modelo propio (buildSoldierKD). */
-  function buildSoldier(id) {
+  function buildSoldier(id) { var m = buildSoldierBase(id); return KD.PJ && KD.PJ.vestir ? KD.PJ.vestir(id, m) : m; }   /* modelo GLB por encima (kd_personajes.js) */
+  function buildSoldierBase(id) {
     if (typeof mkSoldier !== 'function' || typeof gear20 !== 'function' || typeof PB !== 'function' || typeof pbMesh !== 'function') return buildSoldierKD(id);
     try {
       var S = SPEC[id], helmC = id === 'vetr' ? 0x8a8260 : C.helm, NH = !!window.PRAGA_CASCO;
@@ -242,7 +243,7 @@
       var n = { g: g }; var wp = null;
       if (typeof arm13 === 'function') { arm13(n, 'r'); wp = n.rif; }
       if (!wp && typeof mkRifle === 'function') { wp = mkRifle(0x5a3a22); u.mR.add(wp); }
-      if (wp && id === 'keller') { q = PB(); pBox(q, .018, .03, .44, 0xb4bcc0, 0, -.02, .98); pbMesh(q, wp, VM); }
+      if (wp && id === 'keller') { q = PB(); pBox(q, .03, .8, .055, 0xb4bcc0, 0, -2.4, .02); pBox(q, .05, .14, .07, 0x2a2c30, 0, -1.98, .02); pbMesh(q, wp, VM); }
       var sc = 1.06 * S.hs * (id === 'keller' ? 1.02 : 1); g.scale.setScalar(sc);
       if (id === 'keller') { g.scale.x *= 1.1; g.scale.z *= 1.08; }
       if (id === 'vetr') { g.scale.x *= .94; }
@@ -466,7 +467,7 @@
     initOnce(); SQ.clear();
     ['keller', 'kryger', 'vetr'].forEach(function (id, k) {
       var S = SPEC[id], m = buildSoldier(id), a = (yaw0 || 0) + [.7, 2.5, -.7][k];
-      var s = { id: id, name: S.full, spec: S, g: m.g, u: m.u, wp: m.wp, engine: !!m.engine, uni: !!m.uni, glow: m.glow, sc: m.sc, hp: S.hp, hpMax: S.hp, moral: S.moral, fatiga: 0, confianza: S.conf, municion: S.mun, mag: 5, herido: false, arma: S.arma, estado: 'seguir',
+      var s = { id: id, name: S.full, spec: S, g: m.g, u: m.u, wp: m.wp, engine: !!m.engine, uni: !!m.uni, glow: m.glow, sc: m.sc, m: m, hp: S.hp, hpMax: S.hp, moral: S.moral, fatiga: 0, confianza: S.conf, municion: S.mun, mag: 5, herido: false, arma: S.arma, estado: 'seguir',
         perc: S.perc, stress: 0, pose: 'idle', t: R() * 9, x: x + Math.sin(a) * 2.5, z: z + Math.cos(a) * 2.5, y: 0, yaw: yaw0 || 0, face: yaw0 || 0, v: 0, gx: x, gz: z, stuck: 0, act: null, actT: 0, actD: 1, actK: 0, fireT: 1 + R(), reloadT: 0,
         th: R() * .2, tgt: null, task: null, mem: { silencioRoto: 0, avisoIgnorado: 0, abandonado: 0, ordenRiesgo: 0, salvado: 0, ordenesNegadas: 0, huellas: 0 }, say: 0, contacto: true, volver: false, look: 0, lookT: 0, hold: 0, nades: id === 'keller' ? 2 : 0, aviso: 0, down: 0, pend: null, bar: null, argued: 0, ordenFuego: 0 };
       s.y = U.gY(s.x, s.z); if (!U.walk(s.x, s.z, .35)) { s.x = x; s.z = z; }
@@ -628,7 +629,7 @@
   function fireAt(s, f) {
     var sp = s.spec, ap = aimPoint(s, f), ex = s.x + Math.sin(s.yaw) * .55, ey = eyeOf(s) - .12, ez = s.z + Math.cos(s.yaw) * .55;
     /* el tiro sale de la boca real del arma (como fire30 del XXI) */
-    if (s.wp && s.wp.parent && T3) { try { s.wp.updateMatrixWorld(true); var mz = s.wp.localToWorld(new T3.Vector3(0, s.arma.indexOf('pistola') >= 0 ? -.2 : -1.1, -.04)); if (Math.hypot(mz.x - s.x, mz.z - s.z) < 2.2 && mz.y > s.y + .3) { ex = mz.x; ey = mz.y; ez = mz.z; } } catch (e) { } }
+    if (s.wp && s.wp.parent && T3) { try { var wA = s.m && s.m.piel && s.m.piel.arma || s.wp; wA.updateMatrixWorld(true); var mz = wA.localToWorld(new T3.Vector3(0, s.arma.indexOf('pistola') >= 0 ? -.2 : s.engine ? -2.0 : -1.1, s.engine ? .05 : -.04)); if (Math.hypot(mz.x - s.x, mz.z - s.z) < 2.2 && mz.y > s.y + .3) { ex = mz.x; ey = mz.y; ez = mz.z; } } catch (e) { } }
     if (s.n11 && window.LOCO50) { try { LOCO50.fired(s.n11); } catch (e) { } }
     var dx = ap.x - ex, dy = ap.y - ey, dz = ap.z - ez, d = Math.hypot(dx, dy, dz) || 1; dx /= d; dy /= d; dz /= d;
     var sig = sp.spread * (1 + d / 26) * U.dk([.75, 1, 1.3]) * (1 + s.fatiga * .5 + (s.herido ? .35 : 0) + (1 - s.moral) * .4) * (s.act === 'sneakfire' ? .8 : 1);
@@ -820,7 +821,9 @@
   }
 
   /* ------------------------------------------------------------------ animación */
+  SQ._animar = function (s, dt, pose) { SQ._pose = pose; try { animate(s, dt); } finally { SQ._pose = null; } };   /* láminas de prueba: anima un soldado en una pose fija */
   function chooseAnim(s) {
+    if (SQ._pose) return SQ._pose;
     var st = s.estado, v = s.v;
     if (st === 'caido') return (s.dieT || 0) < .55 ? 'collapse' : 'lie'; if (st === 'atrapado') return 'pinned';
     if (s.act === 'stab') return 'stab'; if (s.act === 'shove') return 'shove'; if (s.act === 'butt') return 'butt'; if (s.act === 'throw') return 'throwG';
@@ -975,7 +978,7 @@
     var lead = null, bl = -1e9, fx = -Math.sin(U.yaw()), fz = -Math.cos(U.yaw());
     for (var i = 0; i < SQ.list.length; i++) {
       var s = SQ.list[i]; s.aviso = Math.max(0, s.aviso - dt); s.estado === 'caido' || s.estado === 'atrapado' ? 0 : 0;
-      moveSoldier(s, dt); animate(s, dt); s.publico = publicState(s);
+      moveSoldier(s, dt); animate(s, dt); if (s.m && s.m.piel) { try { s.m.piel.tick(s.wp, dt, s.lastLoco, s.act ? /stab|butt|shove/.test(s.act) : !s._hk || /grip$/.test(s._hk)); } catch (e) { if (!SQ._errP) { SQ._errP = 1; console.error('KD.PJ piel', e); } } } s.publico = publicState(s);
       /* estados externos accesibles según el contrato */
       var pe = s.estado; s._pe = pe;
       if (s.estado === 'atrapado') { s.trapT = (s.trapT || 0) + dt; if (s.trapT > 8 && now - (s.callT2 || 0) > 14) { s.callT2 = now; say(s.id, '¡Sáquenme de aquí! ¡No siento las piernas!'); } }

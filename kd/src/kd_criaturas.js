@@ -26,6 +26,7 @@
     vigia: { hp: 300, r: .95, sc: 1.0, spd: 1.55, vis: 7, hear: 26, thr: .45, plate: .08, lbl: 'Vigía de Orun' },
     durmiente: { hp: 130, r: .5, sc: 1.18, spd: 2.5, vis: 11, hear: 22, thr: .35, plate: .3, lbl: 'Durmiente de la Guardia' },
     desollado: { hp: 36, r: .4, sc: 1.0, spd: 5.4, vis: 5.5, hear: 34, thr: .15, plate: 1, lbl: 'Desollado' },
+    drunvak: { hp: 78, r: .4, sc: 1.0, spd: 3.7, vis: 19, hear: 26, thr: .25, plate: .35, lbl: 'Drunvak de galería' },
     drakhar: { hp: 3000, r: 2.2, sc: 1, spd: 5, vis: 12, hear: 32, thr: .3, plate: .01, lbl: 'Drakhar de las Profundidades' },
     mariscal: { hp: 1400, r: 1.35, sc: 1.45, spd: 1.35, vis: 11, hear: 28, thr: .5, plate: .03, lbl: 'Mariscal sin Rostro' }
   };
@@ -33,6 +34,7 @@
     vigia: { golpe: { w: .9, h: 1.1, t: 1.9, reach: 3.6, dmg: 22, knock: 7, fall: true, cone: .2 }, empuje: { w: .6, h: .75, t: 1.5, reach: 2.8, dmg: 10, knock: 9, fall: true, cone: .3 } },
     durmiente: { lanza: { w: .5, h: .65, t: 1.3, reach: 3.0, dmg: 14, knock: 2, cone: .5 }, escudazo: { w: .45, h: .6, t: 1.1, reach: 2.0, dmg: 8, knock: 5, fall: false, cone: .3 }, espada: { w: .4, h: .55, t: 1.1, reach: 2.2, dmg: 16, knock: 2, cone: .3 } },
     desollado: { garra: { w: .25, h: .35, t: .85, reach: 1.7, dmg: 8, knock: .5, cone: .1 } },
+    drunvak: { tiro: { w: .85, h: .95, t: 1.6, reach: 18, dmg: 20, knock: 2, cone: .9 }, tajo: { w: .36, h: .48, t: .95, reach: 1.75, dmg: 13, knock: 1.5, cone: .3 }, escudazo: { w: .3, h: .42, t: .9, reach: 1.5, dmg: 6, knock: 5, cone: .3 } },
     drakhar: { mordisco: { w: .7, h: .9, t: 1.8, reach: 6.2, dmg: 38, knock: 6, fall: true, cone: .2 } },
     mariscal: { tajo: { w: 1.3, h: 1.5, t: 2.6, reach: 4.6, dmg: 40, knock: 8, fall: true, cone: .2 }, escudazo: { w: 1.0, h: 1.2, t: 2.2, reach: 3.7, dmg: 22, knock: 10, fall: true, cone: .3 }, pisoton: { w: 1.2, h: 1.4, t: 2.4, reach: 4.2, dmg: 18, knock: 5, fall: true, cone: -1 } }
   };
@@ -95,6 +97,14 @@
     f.heightAim = 1.2; f.bx = .7;
   }
 
+  /* ---- DRUNVAK DE GALERÍA: gente de la hondura, 1,55 m (kd_personajes.js). El escudo es una zona móvil que sigue al brazo ---- */
+  function buildDrunvak(f) {
+    var ad = KD.PJ.drunvak(), pl = CFG.drunvak.plate; f._r = { g: ad.g, u: ad.u }; f.ad = ad; f.cargada = true;
+    f.zEsc = Z('escudo', 'escudo', .2, .95, .4, .3, .04);
+    f.zones = [f.zEsc, Z('cabeza', 'cabeza', 0, 1.33, .03, .13, 1.9), Z('casco', 'placa', 0, 1.48, 0, .13, pl), Z('torso', 'cuerpo', 0, 1.02, 0, .27, .9), Z('cadera', 'cuerpo', 0, .74, 0, .23, .9), Z('pierna_d', 'cuerpo', -.12, .35, 0, .19, .7), Z('pierna_i', 'cuerpo', .12, .35, 0, .19, .7)];
+    f.heightAim = 1.1;
+  }
+
   /* ---- DRAKHAR DE LAS PROFUNDIDADES: cadena de segmentos (0 cabeza, 1-3 cuello, 4-8 cuerpo, 9-13 cola) ---- */
   var DR_N = 14;
   function buildDrakhar(f) {
@@ -146,6 +156,12 @@
       if (n === 'espada') return { AR: -2.6 * (1 - th) - .4 * th, ER: -.4, AL: -.8, EL: -.8, BX: -.2 * wd + th * .5 };
       return { AR: -1.3 - th * .3, ER: -.3 + th * -.1, AL: -.7, EL: -.8, BX: -.12 * wd + th * .42, L1: th * .5, L2: -th * .3, HX: .05 };
     },
+    atk_drunvak: function (f, t, q, n) {
+      var w = f.atk.d.w / f.atk.d.t, hh = f.atk.d.h / f.atk.d.t, wd = q < w ? q / w : 1, st = q >= w && q < hh + .2 ? 1 : 0;
+      if (n === 'tiro') return { AR: -1.45 - (q > hh && q < hh + .12 ? .3 : 0), ARY: .1, ER: -.1, AL: -.45, ALY: -.3, ALZ: .1, EL: -1.2, L1: -.3, K1: .3, L2: .25, K2: .2, BY: .77, BX: .03 };
+      if (n === 'escudazo') return { AL: -1.05 - st * .35, ALY: -.5, EL: -1.1 + st * .8, AR: -.4, ARZ: -.3, ER: -1.2, BX: -.08 + st * .35, L1: -st * .55, K1: st * .5, L2: .3, K2: .3, BY: .75 };
+      return { AR: st ? -.75 : -2.5 * wd, ARZ: st ? .25 : -.25, ER: st ? -.2 : -.9, AL: -.7, ALY: -.4, EL: -1.0, BX: st ? .4 : -.12 * wd, L1: -st * .55, K1: st * .5, L2: .3, K2: .35, BY: .75 };
+    },
     atk_desollado: function (f, t, q) { var th = q > .3 && q < .6 ? 1 : 0; return { AR: -1.7 + th * .6, AL: -1.5 - th * .8, ER: -.3, EL: -.3, BX: .6 + th * .35, HX: -.5, L1: -.5, L2: .5, K1: 1.2, K2: .6, BY: .66 }; },
     atk_mariscal: function (f, t, q, n) {
       var w = f.atk.d.w / f.atk.d.t, hh = f.atk.d.h / f.atk.d.t, wd = q < w ? q / w : 1, st = q >= w && q < hh + .12 ? 1 : 0;
@@ -158,9 +174,9 @@
 
   /* ------------------------------------------------------------------ spawn */
   /* En los builders el grupo raíz vive en r.g: lo recupero aquí para mantener los builders cortos. */
-  var _build = { vigia: buildVigia, durmiente: buildDurmiente, desollado: buildDesollado, mariscal: buildMariscal };   /* (drakhar: buildDrakhar) */
+  var _build = { vigia: buildVigia, durmiente: buildDurmiente, desollado: buildDesollado, mariscal: buildMariscal, drunvak: buildDrunvak };   /* (drakhar: buildDrakhar) */
   FOE.spawn = function (type, x, z, o) {
-    o = o || {}; init(); var C = CFG[type]; if (!C) return null;
+    o = o || {}; init(); var C = CFG[type]; if (!C || type === 'drunvak' && !(KD.PJ && KD.PJ.listo.drunvak && KD.PJ.listo.drunvak_equipo)) return null;
     var f = { id: type[0] + (uid++), type: type, label: C.lbl, x: x, z: z, y: 0, yaw: o.yaw !== undefined ? o.yaw : R() * 6.28, hp: C.hp * U().dk([.8, 1, 1.25]), r: C.r, cfg: C, st: 'dormido', stT: 0, t: R() * 9, v: 0, opts: o, dormant: !!o.dormant, passive: !!o.passive, kneel: !!o.kneel, aggro: false, dead: false, incap: false,
       patrol: o.patrol || null, pi: 0, home: { x: x, z: z }, lk: null, aware: 0, nextThink: R() * .2, lod: 0, act: true, look: 0, lookT: 0, hitT: 0, ambushing: !!o.ambush, watch: !!o.watch, lake: o.lake || null, yo: 0, flinch: 0, atk: null, acd: 1 + R(), spearRot: .45, glow: 0 };
     f.max = f.hp;
@@ -174,7 +190,7 @@
     if (type === 'mariscal') { f.phase = 0; f.invulBoss = !o.killable; }
     if (type === 'durmiente') { if (f.kneel || f.passive) { f.st = 'arrodillado'; f.dormant = false; } if (o.ambush) { f.st = 'emboscada'; f.dormant = false; } if (!f.dormant && !f.kneel && !f.ambushing) f.st = f.patrol ? 'patrulla' : 'guardia'; }
     else if (type === 'desollado') { if (!f.dormant) f.st = f.watch ? 'observa' : 'merodea'; if (f.watch) { f.y0 = o.y || 0; } }
-    else if (type === 'vigia') { if (!f.dormant) f.st = 'guardia'; }
+    else if (type === 'vigia' || type === 'drunvak') { if (!f.dormant) f.st = 'guardia'; }
     else if (type === 'mariscal') { if (!f.dormant) f.st = 'arrodillado'; }
     if (f.dormant) f.st = 'dormido';
     f.aimPoint = function (joints) { return aimPt(f, joints); };
@@ -347,7 +363,17 @@
   }
   function turn(f, ang, dt, rate) { f.yaw += U().angd(f.yaw, ang) * Math.min(1, dt * (rate || 5)); }
   function startAtk(f, n) { var d = ATK[f.type][n]; if (!d) return; f.atk = { n: n, d: d, t: 0, did: false }; f.st = 'ataque'; f.stT = 0; f.v = 0; if (f.type === 'vigia' || f.type === 'mariscal') U().snd(70, .5, 'sawtooth', .05); }
+  /* pistola de chispa: un tiro, humareda y a recargar */
+  function tiroChispa(f, d) {
+    var ap = f.ad.sockets.mano_der, m = new T3.Vector3(), tg = f.lk && f.lk.tg, vivo = tg && (tg.p ? U().pl() : tg.s), fx = Math.sin(f.yaw), fz = Math.cos(f.yaw); f.cargada = false; f.recT = 11 + R() * 4;
+    f.g.updateMatrixWorld(true); m.setFromMatrixPosition(ap.matrixWorld); m.x += fx * .28; m.z += fz * .28; m.y += .05;
+    U().burst(m.x, m.y, m.z, 0xffc060, 4, .15, 3); U().burst(m.x + fx * .2, m.y + .05, m.z + fz * .2, 0xb8b4aa, 12, .5, 1.2); try { if (typeof npcShot === 'function') npcShot('rifle', f.x, f.z); else U().snd(120, .25, 'sawtooth', .2); } catch (e) { } KD.hear(f.x, f.z, 1, f.id);
+    var tx = vivo ? vivo.x : m.x + fx * d.reach, tz = vivo ? vivo.z : m.z + fz * d.reach, ty = (vivo ? vivo.y || 0 : f.y) + 1.15, D = Math.hypot(tx - f.x, tz - f.z), ok = vivo && D < d.reach + 3 && U().los(m.x, m.y, m.z, tx, ty, tz);
+    var da = R() < clamp(.85 - D * .035 - (tg && tg.p && pv > 3 ? .2 : 0), .12, .8) * U().dk([.7, 1, 1.15]); if (!da) { tx += (R() - .5) * 1.6; tz += (R() - .5) * 1.6; ty += R() * .7; } U().tracer(m.x, m.y, m.z, tx, ty, tz);
+    if (!ok || !da) return; if (tg.p) { try { if (playing && !(P.inv > 0)) hitP(d.dmg); } catch (e) { } } else if (KD.SQ) KD.SQ.hurt(tg.s, d.dmg, f);
+  }
   function strike(f, a) {
+    if (a.n === 'tiro') { tiroChispa(f, a.d); return; }
     var d = a.d, T = targetsOf(f), fx = Math.sin(f.yaw), fz = Math.cos(f.yaw);
     for (var i = 0; i < T.length; i++) {
       var tg = T[i], dx = tg.x - f.x, dz = tg.z - f.z, dd = Math.hypot(dx, dz), reach = d.reach * (f.g.scale.x > 1.3 ? 1 : 1) + (tg.p ? .45 : .3);
@@ -481,6 +507,24 @@
     if (st === 'busca') { searchAround(f, dt, C.spd); return; }
     if (st === 'regreso') { goHome(f, dt, C.spd, 'merodea'); return; }
   };
+  /* ---- Drunvak: guardia de galería. Dispara una vez, carga con espada y escudo, y recarga si toma distancia. La luz de bengala lo ciega ---- */
+  AI.drunvak = function (f, dt, best, bd) {
+    var st = f.st, C = CFG.drunvak, fl = KD.M && KD.M.flare;
+    if (f.recT > 0) f.recT -= dt * (bd < 4 ? .3 : 1); else f.cargada = true;
+    if (fl && f.flN !== fl.n && fl.t > 0 && Math.hypot(fl.x - f.x, fl.z - f.z) < 13 && U().los(f.x, f.y + 1.3, f.z, fl.x, f.y + 1, fl.z)) { f.flN = fl.n; f.ciego = 5; f.atk = null; f.st = f.lk ? 'caza' : 'alerta'; }
+    if (f.ciego > 0) { f.ciego -= dt; f.v = 0; return; }
+    if (st === 'dormido') { f.v = 0; return; }
+    if (st === 'despierta') { f.v = 0; if (f.stT > .4) { f.st = 'alerta'; f.stT = 0; } return; }
+    if (st === 'guardia') { f.v = 0; return; }
+    if (st === 'alerta') { var lk = f.lk; if (!lk) { f.st = 'guardia'; f.aggro = false; return; } turn(f, Math.atan2(lk.x - f.x, lk.z - f.z), dt, 7); f.v = 0; if (f.stT > .4 && stepTo(f, lk.x, lk.z, C.spd * .7, dt) < 2) { f.st = 'busca'; f.stT = 0; } return; }
+    if (st === 'caza') {
+      if (!FOE._dv) { FOE._dv = true; if (KD.SQ && KD.SQ.say) { FOE.later(.5, function () { KD.SQ.say('kryger', 'Drunvak. Gente de la hondura. Esta galería es de ellos, y nosotros entramos sin golpear.'); }); FOE.later(5, function () { KD.SQ.say('vetr', 'El escudo para las balas de frente. Y tienen ojos de cueva: una bengala los ciega.'); }); } }
+      chase(f, dt, best, bd, C.spd, function (f2, d) { if (d < 1.5 && R() < .35) return 'escudazo'; if (d < 1.9) return 'tajo'; if (f2.cargada && d > 4.5 && d < 16) return 'tiro'; return null; }, 1.35); return;
+    }
+    if (st === 'ataque') { atkStep(f, dt); return; }
+    if (st === 'busca') { searchAround(f, dt, C.spd); return; }
+    if (st === 'regreso') { goHome(f, dt, C.spd, 'guardia'); return; }
+  };
   /* ---- Drakhar: amenaza de huida, casi invulnerable ---- */
   AI.drakhar = function (f, dt, best, bd, T) {
     var L = f.lake, st = f.st, p = U().pl(), s0 = f.segs[0];
@@ -558,15 +602,20 @@
   function chooseFP(f) {
     var st = f.st, v = f.v || 0, t = f.t;
     if (f.dead) return null;
-    if (f.incap) return 'incap'; if (f.stag > 0) return 'stagger';
+    if (f.incap) return 'incap'; if (f.stag > 0) return 'stagger'; if (f.ciego > 0) return 'dvCiego';
     if (st === 'ataque') return 'atk';
     if (f.type === 'vigia') { if (st === 'dormido' || st === 'guardia' && v < .1) return st === 'dormido' ? 'statue' : 'vstand'; if (st === 'despierta') return 'wake'; return v > .3 ? 'vwalk' : 'vstand'; }
     if (f.type === 'durmiente') { if (st === 'dormido' || st === 'emboscada') return 'dstatue'; if (st === 'arrodillado') return 'kneelD'; if (st === 'despierta') return 'wake'; return v > .3 ? 'dwalk' : 'dguard'; }
     if (f.type === 'desollado') { if (st === 'dormido') return 'crouchW'; if (st === 'observa') return 'watchD'; if (st === 'merodea') return 'crouchW'; return v > 1 ? 'hunchRun' : 'crouchW'; }
+    if (f.type === 'drunvak') return v > .3 ? 'dvAnda' : f.aggro ? 'dvGuardia' : 'dvReposo';
     if (f.type === 'mariscal') { if (st === 'dormido' || st === 'arrodillado') return 'kneelM'; if (st === 'despierta') return 'mrise'; return v > .3 ? 'mwalk' : 'mstand'; }
     return 'stand';
   }
   var FP2 = {
+    dvReposo: function (f, t) { return { AR: -.1 + Math.sin(t * .9) * .02, AL: -.25, ER: -.25, EL: -.7, ARZ: -.16, ALZ: .16, BX: .04, BY: .8 + Math.sin(t * 1.2) * .007, HY: Math.sin(t * .5) * .5 }; },
+    dvGuardia: function (f, t) { return { L1: -.5, K1: .6, L2: .28, K2: .5, BY: .73, AR: -.5, ARY: -.2, ARZ: -.35, ER: -1.3, AL: -.8, ALY: -.45, ALZ: .1, EL: -1.15, BX: .12, HY: 0 }; },
+    dvAnda: function (f, t) { var c = f.v > 2.4, ph = t * (c ? 12.5 : 7.5), s = Math.sin(ph), a = c ? .85 : .48; return { L1: s * a, L2: -s * a, K1: Math.max(0, Math.sin(ph + 1.4)) * a * 1.4, K2: Math.max(0, Math.sin(ph + 4.54)) * a * 1.4, AR: -.45 - s * .3, ARZ: -.25, ER: -1.05, AL: f.aggro ? -.8 : -.3, ALY: f.aggro ? -.45 : 0, ALZ: .1, EL: -1.1, BX: c ? .22 : .08, HX: c ? -.15 : 0, BY: (c ? .75 : .78) + Math.abs(Math.cos(ph)) * .03 }; },
+    dvCiego: function (f, t) { return { AR: -.4, ARZ: -.3, ER: -.7, AL: -1.9, ALY: -.5, EL: -1.5, BX: -.12 + Math.sin(t * 5) * .04, HX: .35, HY: -.4, L1: .15, L2: -.2, BY: .77 }; },
     vwalk: function (f, t) { var o = FP.walkH(f, t, .45, 3.4, .35); o.BZ = Math.sin(t * 3.4) * .05; o.BX = .1 + Math.abs(Math.sin(t * 3.4)) * .03; return o; },
     vstand: function (f, t) { var o = FP.stand(f, t); o.HY = Math.sin(t * .35) * .25; o.BY = .8 + Math.sin(t * .8) * .012; return o; },
     mstand: function (f, t) { var o = FP.stand(f, t); o.HY = Math.sin(t * .3) * .12; o.BY = .8 + Math.sin(t * .7) * .01; return o; }, dwalk: function (f, t) { return FP.guardD(f, t, .5, 6.5); }, dguard: function (f, t) { return FP.guardD(f, t, 0, 1); },
@@ -583,7 +632,7 @@
     f.hy = (f.hy || 0) + ((f.hTurn ? f.lookT || 0 : 0) - (f.hy || 0)) * Math.min(1, dt * (f.type === 'mariscal' ? 3 : 5));   /* la cabeza se adelanta al cuerpo */
     if (f.hy && nm !== 'atk') o = Object.assign({}, o, { HY: (o.HY || 0) + f.hy });
     if (f.hitT > 0) { f.hitT -= dt; o = Object.assign({}, o, { BX: (o.BX || 0) + .18 }); }
-    U().applyPose(f.g, u, o, k, f);
+    U().applyPose(f.g, u, o, k, f); if (f.ad) animDrunvak(f, o, k);
     var sc = f.g.scale.x, yo = (f.yo || 0) * 1.0;
     if (f.opts.statue && f.st !== 'dormido' && f.opts.y > 0 && f.stT > .7) { f.opts.y = Math.max(0, f.opts.y - dt * 1.8); if (f.opts.y === 0) { try { if (KD.W && KD.W.dust) KD.W.dust(f.x, f.z, 1.2); shake = Math.max(shake, .5); } catch (e) { } } }   /* baja del pedestal */
     f.y = U().gY(f.x, f.z) + (f.opts.y || 0); var ks = Math.min(1, dt * 18); f.dx += (f.x - f.dx) * ks; f.dz += (f.z - f.dz) * ks; f.dyaw += U().angd(f.dyaw, f.yaw) * ks; f.g.position.set(f.dx, f.y + yo * sc, f.dz); f.g.rotation.y = f.dyaw;
@@ -599,6 +648,12 @@
     if (f.type === 'mariscal') { var br = Math.sin(now * 1.1 + f.t) * .012; u.ch.scale.set(1 + br * .5, 1 + br, 1 + br * .5); }
     /* pasos pesados: en cada apoyo, polvo, temblor y la vibración que sienten los demás */
     if (f.type === 'vigia' || f.type === 'mariscal') { var sp0 = f.type === 'mariscal' ? 3.0 : 3.4, nn = Math.floor((f.t * sp0 + 1.5708) / 3.1416); if (nn !== f._fn) { f._fn = nn; if ((f.v || 0) > .3 && nm !== 'atk' && !f.incap) footfall(f, nn & 1); } }
+  }
+  FOE._animar = function (f, dt) { animateFoe(f, dt); }; FOE._atk = ATK;   /* láminas de prueba */
+  function animDrunvak(f, o, k) {
+    var u = f.u, e = f.zEsc, v = new T3.Vector3(), a = f.ad.pz.escudo; u.aR.rotation.z += ((o.ARZ || 0) - u.aR.rotation.z) * k; u.aL.rotation.z += ((o.ALZ || 0) - u.aL.rotation.z) * k; f.ad.arma(f.atk && f.atk.n === 'tiro');
+    if (f.lod > 1) return; f.ad.update(); f.ad.aplanarPies();
+    if (a) { a.updateWorldMatrix(true, false); f.g.worldToLocal(v.setFromMatrixPosition(a.matrixWorld)); e.x = v.x; e.y = v.y; e.z = v.z + .04; }
   }
   function footfall(f, side) {
     if (f.lod !== 0) return; var sc = f.g.scale.x, sx = (side ? 1 : -1) * .25 * sc, fx = f.x + Math.cos(f.yaw) * sx + Math.sin(f.yaw) * .45 * sc, fz = f.z - Math.sin(f.yaw) * sx + Math.cos(f.yaw) * .45 * sc;

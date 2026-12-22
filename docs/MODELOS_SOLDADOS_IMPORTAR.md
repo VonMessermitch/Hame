@@ -64,7 +64,10 @@ Se ignoran dedos, pies/dedos de pie, twist/IK/tweak y el nodo `Armature`. Prefij
 
 ## Personajes de Koruna IV hechos con Tripo
 
-Estado: modelos listos, **todavía sin conectar** a `kd_escuadra.js` ni a `kd_criaturas.js`.
+Estado: **conectados** en el nivel 22 por `kd/src/kd_personajes.js` (`KD.PJ`).
+
+- **Escuadra:** el soldado del motor sigue animándose con sus mallas en la capa 31 (invisibles); el GLB copia su esqueleto (`ad.copiar`), el fusil se lleva a las proporciones reales y las dos manos lo buscan con IK (`ad.alcanzar`, `ad.manoHacia`). Si un GLB no carga, queda el soldado procedural.
+- **Drunvak:** tipo `drunvak` de `KD.FOE` (`CFG`, `ATK`, `AI.drunvak` en `kd_criaturas.js`). Un tiro de chispa, carga con espada y escudo, recarga lenta; el escudo es una zona de daño que sigue al brazo; una bengala a menos de 13 m lo ciega 5 s. Aparecen con `drunvaks(sector, [[punto, cuántos, distancia]])` en `kd_mision.js`: 5 en los Barrios del Eco y 2 en la Guardia de Piedra.
 
 1. Exportar de Tripo en GLB y descomprimir: `npx gltf-transform dequantize entrada.glb nombre_raw.glb`.
 2. Equipo: `tools/personajes/partir_equipo.py crudo.glb salida.glb nombre:alto_m[:giro] ...` separa los objetos.
