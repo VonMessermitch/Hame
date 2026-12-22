@@ -14,8 +14,8 @@ A directo · B adaptación pequeña · C integración importante · D no existí
 | Hame | El juego de Aethrion: 23 niveles, IA, armas, uniformes, fortificaciones, flora, lore | Three.js r128 | Sin archivo LICENSE; créditos en `docs/CREDITOS_*.md` | A/B |
 | yuka-aethrion- | Yuka 0.7.8 sin cambios propios detectados: percepción, memoria, estados, grafos, steering | JS puro | MIT | A |
 | three.js-mix-aethrion | three.js r187 oficial con ejemplos; sin contenido de Aethrion detectado | r187 | MIT (los modelos de ejemplo tienen las suyas) | X por versión: los kits de Hame son r128 |
-| openmohaasandbox | OpenMoHAA, reimplementación del motor de MOHAA | C/C++ | GPL v2 | X como código; referencia de actores e IA |
-| MOHRS-XBERecomp | Recompilación de Medal of Honor: Rising Sun (Xbox) | C++ | Ver su LICENSE; necesita el juego original | X; no trae nada para Three.js |
+| openmohaasandbox | OpenMoHAA, reimplementación del motor de MOHAA | C/C++ | GPL v2 | X como código; buena referencia de sigilo: `code/fgame/actor_disguise_*.cpp`, `actor_alarm.cpp`, `actor_curious.cpp` |
+| MOHRS-XBERecomp | Recompilación de Medal of Honor: Rising Sun (Xbox) | C++ | MIT; necesita el juego original, que no incluye | X: ejecutable de Windows, nada para Three.js |
 
 La clasificación sale de leer estructura, README, licencias y cabeceras; no es una revisión línea por línea de los cinco.
 
