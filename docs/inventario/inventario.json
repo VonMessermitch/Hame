@@ -1,0 +1,1390 @@
+{
+ "total": 182,
+ "estados": {
+  "ok": "Listo",
+  "cc": "Dar crédito",
+  "x": "Licencia por aclarar",
+  "nc": "No comercial"
+ },
+ "secciones": [
+  {
+   "pre": "P",
+   "nombre": "Personajes",
+   "nota": "Los procedurales se generan por código (sin archivo) y comparten el mismo esqueleto, así que aceptan todas las animaciones de la sección N.",
+   "items": [
+    {
+     "id": "P01",
+     "nombre": "Soldado Keller (Praga)",
+     "detalle": "Abrigo largo · 16.506 tri · 44 huesos",
+     "ruta": "Hame/assets/models/soldiers/praga_keller.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "P02",
+     "nombre": "Soldado Kryger (Praga)",
+     "detalle": "Correaje y polainas · 16.674 tri · 44 huesos",
+     "ruta": "Hame/assets/models/soldiers/praga_kryger.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "P03",
+     "nombre": "Soldado Vetr (Praga)",
+     "detalle": "Uniforme gris · 15.970 tri · 44 huesos",
+     "ruta": "Hame/assets/models/soldiers/praga_vetr.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "P04",
+     "nombre": "Drunvak de galería",
+     "detalle": "Orco acorazado · 15.760 tri · 44 huesos",
+     "ruta": "Hame/assets/models/soldiers/drunvak.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "P05",
+     "nombre": "32 soldados FPSC",
+     "detalle": "Un solo archivo con 32 cuerpos; el juego les pone piel y huesos al cargar",
+     "ruta": "Hame/assets/models/soldiers/soldados_fpsc.glb",
+     "estado": "cc"
+    },
+    {
+     "id": "P06",
+     "nombre": "Soldado procedural v2",
+     "detalle": "Una malla con piel, uniforme y casco por facción",
+     "ruta": "Hame/recursos/personajes/soldado_proc.js · SOLDPROC",
+     "estado": "ok"
+    },
+    {
+     "id": "P07",
+     "nombre": "Tropas de Eisenmark",
+     "detalle": "27 roles (línea, granadero, asalto, zapador, médico, MG, tirador, radio…) y 9 instructores",
+     "ruta": "LAB50.spawn('tropa:sturm')",
+     "estado": "ok"
+    },
+    {
+     "id": "P08",
+     "nombre": "Tropas por facción",
+     "detalle": "Imperio, Volskaya y Veyrn: fusilero, MG, oficial, médico, zapador",
+     "ruta": "LAB50.spawn('fac:veyrn:rifle')",
+     "estado": "ok"
+    },
+    {
+     "id": "P09",
+     "nombre": "Uniformes de Aethrion",
+     "detalle": "Argentum, Zheng-Hua, Volskaya y Eisenmark 1899, con personajes con nombre",
+     "ruta": "Hame/recursos/uniformes/uniformes_aethrion.js · UNIFORMES",
+     "estado": "ok"
+    },
+    {
+     "id": "P10",
+     "nombre": "Uniformes de Praga",
+     "detalle": "8 uniformes de 1922 con tres niveles de detalle",
+     "ruta": "Hame/kd/src/kd_uniforme.js · PRAGA_UNIFORME",
+     "estado": "ok"
+    },
+    {
+     "id": "P11",
+     "nombre": "Soldado futurista",
+     "detalle": "49 huesos · quieto, caminar, correr",
+     "ruta": "three.js-mix-aethrion/examples/models/gltf/Soldier.glb",
+     "estado": "x"
+    },
+    {
+     "id": "P12",
+     "nombre": "Maniquí Xbot",
+     "detalle": "67 huesos · 7 animaciones",
+     "ruta": "three.js-mix-aethrion/examples/models/gltf/Xbot.glb",
+     "estado": "x"
+    },
+    {
+     "id": "P13",
+     "nombre": "Michelle",
+     "detalle": "65 huesos · baile samba",
+     "ruta": "three.js-mix-aethrion/examples/models/gltf/Michelle.glb",
+     "estado": "x"
+    },
+    {
+     "id": "P14",
+     "nombre": "Civil con traje",
+     "detalle": "67 huesos, sin animación",
+     "ruta": "three.js-mix-aethrion/examples/models/gltf/readyplayer.me.glb",
+     "estado": "x"
+    },
+    {
+     "id": "P15",
+     "nombre": "Robot expresivo",
+     "detalle": "3.237 tri · 14 animaciones (correr, saltar, golpe, muerte…)",
+     "ruta": "three.js-mix-aethrion/examples/models/gltf/RobotExpressive/RobotExpressive.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "P16",
+     "nombre": "Yuka (chica de rojo)",
+     "detalle": "53 huesos · quieta, caminar, girar, recolectar",
+     "ruta": "yuka-aethrion-/examples/goal/model/yuka.glb",
+     "estado": "x"
+    },
+    {
+     "id": "P17",
+     "nombre": "Soldado de Yuka",
+     "detalle": "49 huesos · quieto",
+     "ruta": "yuka-aethrion-/examples/fuzzy/model/soldier.glb",
+     "estado": "x"
+    },
+    {
+     "id": "P18",
+     "nombre": "Zombi",
+     "detalle": "74 huesos · quieto",
+     "ruta": "yuka-aethrion-/examples/fuzzy/model/zombie.glb",
+     "estado": "x"
+    },
+    {
+     "id": "P19",
+     "nombre": "Mecha",
+     "detalle": "8.850 tri, sin huesos",
+     "ruta": "yuka-aethrion-/examples/math/boundingVolumes/model/robot.glb",
+     "estado": "x"
+    },
+    {
+     "id": "P20",
+     "nombre": "Arquero y guerrero",
+     "detalle": "Modelos FBX",
+     "ruta": "three.js-mix-aethrion/examples/models/fbx/archer · warrior",
+     "estado": "x"
+    }
+   ]
+  },
+  {
+   "pre": "C",
+   "nombre": "Criaturas y bestias",
+   "nota": "Todas por código, con animación incluida.",
+   "items": [
+    {
+     "id": "C01",
+     "nombre": "Caballos",
+     "detalle": "4 pelajes · paso, trote, medio galope, galope · se montan",
+     "ruta": "LAB50.spawn('caballo:bay')",
+     "estado": "ok"
+    },
+    {
+     "id": "C02",
+     "nombre": "Jinetes",
+     "detalle": "Reiter, dragón, explorador y pesado con lanza",
+     "ruta": "LAB50.spawn('jinete:schwer')",
+     "estado": "ok"
+    },
+    {
+     "id": "C03",
+     "nombre": "Dragones",
+     "detalle": "Alas de tres tramos, jinete opcional, pasadas de ataque anunciadas",
+     "ruta": "Hame/sm/src/sm_dragones.js · SM.DR",
+     "estado": "ok"
+    },
+    {
+     "id": "C04",
+     "nombre": "Dracos",
+     "detalle": "Vuelo y zonas de impacto",
+     "ruta": "Hame/src/v23.js · mkDraco10",
+     "estado": "ok"
+    },
+    {
+     "id": "C05",
+     "nombre": "Grifos acorazados",
+     "detalle": "Con caballero: explorador, línea, pesado, lancero, capitán",
+     "ruta": "Hame/src/v38_air.js · AIR38",
+     "estado": "ok"
+    },
+    {
+     "id": "C06",
+     "nombre": "Criaturas de Orun",
+     "detalle": "Vigía de piedra, Durmiente, Desollado, Drakhar (14 segmentos), Mariscal de 3,2 m",
+     "ruta": "Hame/kd/src/kd_bestias.js · ORUN_BESTIAS",
+     "estado": "ok"
+    },
+    {
+     "id": "C07",
+     "nombre": "Orcos y trasgos",
+     "detalle": "Marcha procedural propia",
+     "ruta": "Hame/v50/src/orcos_loco_v50.js",
+     "estado": "ok"
+    },
+    {
+     "id": "C08",
+     "nombre": "T-Rex y raptor",
+     "detalle": "Del capítulo VII",
+     "ruta": "mkRex · mkRaptor (motor v16)",
+     "estado": "ok"
+    },
+    {
+     "id": "C09",
+     "nombre": "Mecha y ángel",
+     "detalle": "Enemigos especiales de la campaña del Nilo",
+     "ruta": "mkMecha · mkAngel (motor v16)",
+     "estado": "ok"
+    },
+    {
+     "id": "C10",
+     "nombre": "Engendros de la Fractura",
+     "detalle": "Enemigos del modo Black Auferstehung",
+     "ruta": "Hame/bs/src/bs_aufer.js",
+     "estado": "ok"
+    },
+    {
+     "id": "C11",
+     "nombre": "Perro y lobo",
+     "detalle": "Perro de guardia (nivel 13) y lobo (nivel 15)",
+     "ruta": "Hame/src/ · mkDog13 · mkWolf15",
+     "estado": "ok"
+    },
+    {
+     "id": "C12",
+     "nombre": "Caballo low-poly",
+     "detalle": "984 tri · galope",
+     "ruta": "three.js-mix-aethrion/examples/models/gltf/Horse.glb",
+     "estado": "x"
+    },
+    {
+     "id": "C13",
+     "nombre": "Loro",
+     "detalle": "626 tri · vuelo",
+     "ruta": "three.js-mix-aethrion/examples/models/gltf/Parrot.glb",
+     "estado": "x"
+    },
+    {
+     "id": "C14",
+     "nombre": "Flamenco",
+     "detalle": "542 tri · vuelo",
+     "ruta": "three.js-mix-aethrion/examples/models/gltf/Flamingo.glb",
+     "estado": "x"
+    },
+    {
+     "id": "C15",
+     "nombre": "Cigüeña",
+     "detalle": "542 tri · vuelo",
+     "ruta": "three.js-mix-aethrion/examples/models/gltf/Stork.glb",
+     "estado": "x"
+    }
+   ]
+  },
+  {
+   "pre": "A",
+   "nombre": "Armas",
+   "nota": "Las de Veyrn y Eisenmark tienen piezas móviles, recarga animada y versión liviana para enemigos. Las de la carpeta gai no están a escala real: hay que ajustarlas al usarlas.",
+   "items": [
+    {
+     "id": "A01",
+     "nombre": "Fusil V98",
+     "detalle": "2.816 tri · 1,31 m · liviana 2.233",
+     "ruta": "Hame/assets/models/weapons/veyrn_v98.glb",
+     "estado": "cc"
+    },
+    {
+     "id": "A02",
+     "nombre": "Subfusil Sturm V22K",
+     "detalle": "5.905 tri · 0,95 m · liviana 4.844",
+     "ruta": "Hame/assets/models/weapons/veyrn_sturm_v22k.glb",
+     "estado": "cc"
+    },
+    {
+     "id": "A03",
+     "nombre": "Ametralladora V-MG 19",
+     "detalle": "4.496 tri · 1,21 m · liviana 3.479",
+     "ruta": "Hame/assets/models/weapons/veyrn_vmg19.glb",
+     "estado": "cc"
+    },
+    {
+     "id": "A04",
+     "nombre": "Pistola C10/22",
+     "detalle": "5.947 tri · 0,31 m · liviana 2.377",
+     "ruta": "Hame/assets/models/weapons/eisenmark_c10_22.glb",
+     "estado": "cc"
+    },
+    {
+     "id": "A05",
+     "nombre": "Fusil antitanque AT-18",
+     "detalle": "2.474 tri · 1,69 m",
+     "ruta": "Hame/assets/models/weapons/t_gewehr.glb",
+     "estado": "cc"
+    },
+    {
+     "id": "A06",
+     "nombre": "Sable de caballería",
+     "detalle": "Con vaina y correas · 11.588 tri",
+     "ruta": "Hame/assets/models/weapons/sable_caballeria.glb",
+     "estado": "cc"
+    },
+    {
+     "id": "A07",
+     "nombre": "Bayoneta de cuchillo",
+     "detalle": "1.778 tri · 0,40 m",
+     "ruta": "Hame/assets/models/weapons/bayoneta_cuchillo.glb",
+     "estado": "x"
+    },
+    {
+     "id": "A08",
+     "nombre": "Revólver Nagant M1895",
+     "detalle": "3.806 tri · 26 huesos",
+     "ruta": "Hame/assets_graphics/weapons/nagant_m1895_lowpoly.glb",
+     "estado": "x"
+    },
+    {
+     "id": "A09",
+     "nombre": "Fusil Mannlicher M95",
+     "detalle": "15.163 tri · 17 MB: conviene aligerarlo",
+     "ruta": "Hame/assets/models/gai/mannlicher_m95_infanterie_repetier-gewehr_m.95.glb",
+     "estado": "cc"
+    },
+    {
+     "id": "A10",
+     "nombre": "Fusil Berthier",
+     "detalle": "36.980 tri: conviene aligerarlo",
+     "ruta": "Hame/assets/models/gai/free_french_berthier_rifle_ww1-ww2_weapon.glb",
+     "estado": "cc"
+    },
+    {
+     "id": "A11",
+     "nombre": "Pistola Luger P08",
+     "detalle": "3.733 tri",
+     "ruta": "Hame/assets/models/gai/p08_luger_stsndard.glb",
+     "estado": "cc"
+    },
+    {
+     "id": "A12",
+     "nombre": "Pistola Steyr M1912",
+     "detalle": "4.822 tri",
+     "ruta": "Hame/assets/models/gai/steyr_hahn_m1912_m12_hand_gun.glb",
+     "estado": "cc"
+    },
+    {
+     "id": "A13",
+     "nombre": "Pistola Nambu tipo 14",
+     "detalle": "3.008 tri",
+     "ruta": "Hame/assets/models/gai/type_14_nambu_pistol.glb",
+     "estado": "x"
+    },
+    {
+     "id": "A14",
+     "nombre": "Subfusil Sten Mk5",
+     "detalle": "14.980 tri",
+     "ruta": "Hame/assets/models/gai/sten_mk5.glb",
+     "estado": "cc"
+    },
+    {
+     "id": "A15",
+     "nombre": "Subfusil Suomi KP-31",
+     "detalle": "19.084 tri",
+     "ruta": "Hame/assets/models/gai/suomi_kp-31.glb",
+     "estado": "cc"
+    },
+    {
+     "id": "A16",
+     "nombre": "Ametralladora Nambu 99",
+     "detalle": "8.629 tri",
+     "ruta": "Hame/assets/models/gai/nambu_type_99_machine_gun.glb",
+     "estado": "cc"
+    },
+    {
+     "id": "A17",
+     "nombre": "Granada de palo",
+     "detalle": "3.688 tri",
+     "ruta": "Hame/assets/models/gai/stielhandgranate_-_german_grenade.glb",
+     "estado": "cc"
+    },
+    {
+     "id": "A18",
+     "nombre": "Brazos de primera persona",
+     "detalle": "7.240 tri · 19 huesos · mangas por facción",
+     "ruta": "Hame/assets/models/weapons/brazos_fp.glb",
+     "estado": "cc"
+    },
+    {
+     "id": "A19",
+     "nombre": "MG 08 Maxim",
+     "detalle": "Pedestal, escudo, cinta, calor, casquillos y dotación",
+     "ruta": "Hame/v50/src/mg08_v50.js",
+     "estado": "ok"
+    },
+    {
+     "id": "A20",
+     "nombre": "Armas de Aethrion por código",
+     "detalle": "Fusil arg. y zh., carabina, ametralladora, lanzallamas, katana, sierra, lanza, bastón",
+     "ruta": "Hame/recursos/uniformes · UNIFORMES.arma()",
+     "estado": "ok"
+    },
+    {
+     "id": "A21",
+     "nombre": "Escopeta, hacha, espada, ballesta, escudo",
+     "detalle": "Armas del motor original",
+     "ruta": "mkShotgun · mkAxe · mkSword · mkXbow · mkShield",
+     "estado": "ok"
+    },
+    {
+     "id": "A22",
+     "nombre": "Panzerfaust",
+     "detalle": "Con animación de disparo",
+     "ruta": "Hame/src/v20.js",
+     "estado": "ok"
+    },
+    {
+     "id": "A23",
+     "nombre": "Fusil de asalto futurista",
+     "detalle": "2.369 tri · 1 animación",
+     "ruta": "yuka-aethrion-/examples/fuzzy/model/assaultRifle.glb",
+     "estado": "x"
+    },
+    {
+     "id": "A24",
+     "nombre": "Escopeta futurista",
+     "detalle": "3.438 tri",
+     "ruta": "yuka-aethrion-/examples/playground/hideAndSeek/model/shotgun.glb",
+     "estado": "x"
+    },
+    {
+     "id": "A25",
+     "nombre": "Pistola futurista",
+     "detalle": "1.900 tri",
+     "ruta": "yuka-aethrion-/examples/playground/shooter/model/gun.glb",
+     "estado": "x"
+    }
+   ]
+  },
+  {
+   "pre": "E",
+   "nombre": "Equipo y cascos",
+   "nota": "",
+   "items": [
+    {
+     "id": "E01",
+     "nombre": "Equipo de Praga",
+     "detalle": "8 piezas: mochila y correajes",
+     "ruta": "Hame/assets/models/soldiers/praga_equipo.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "E02",
+     "nombre": "Equipo del drunvak",
+     "detalle": "9 piezas: escudo, casco y armas",
+     "ruta": "Hame/assets/models/soldiers/drunvak_equipo.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "E03",
+     "nombre": "Cascos Brodie, Adrian y Stahlhelm",
+     "detalle": "4.490 tri · se pintan por facción",
+     "ruta": "Hame/assets/models/helmets/great_war_helmets.glb",
+     "estado": "cc"
+    },
+    {
+     "id": "E04",
+     "nombre": "Portacareta antigás",
+     "detalle": "7.874 tri · liviana 1.374",
+     "ruta": "Hame/assets/models/weapons/canister_gas.glb",
+     "estado": "cc"
+    },
+    {
+     "id": "E05",
+     "nombre": "Casco praguense vz.20",
+     "detalle": "5 variantes: liso, oficial, abollado, herrumbre, funda",
+     "ruta": "Hame/kd/src/kd_casco.js · PRAGA_CASCO",
+     "estado": "ok"
+    },
+    {
+     "id": "E06",
+     "nombre": "Mochilas, correaje y peso",
+     "detalle": "El peso cambia el paso y la velocidad",
+     "ruta": "Hame/v50/src/gear_v50.js · GEAR50",
+     "estado": "ok"
+    },
+    {
+     "id": "E07",
+     "nombre": "Diana de tiro",
+     "detalle": "604 tri",
+     "ruta": "yuka-aethrion-/examples/playground/shooter/model/target.glb",
+     "estado": "x"
+    }
+   ]
+  },
+  {
+   "pre": "V",
+   "nombre": "Vehículos y artillería",
+   "nota": "Con recorrido, torretas que apuntan, daño por zonas y restos que quedan como cobertura.",
+   "items": [
+    {
+     "id": "V01",
+     "nombre": "Cañón Flak 88",
+     "detalle": "14.724 tri · giro y elevación",
+     "ruta": "Hame/assets/models/artillery/flak88_rig.glb",
+     "estado": "cc"
+    },
+    {
+     "id": "V02",
+     "nombre": "Blindados E-1 a E-4",
+     "detalle": "De ruedas, ligero, medio y de asedio · se manejan",
+     "ruta": "LAB50.spawn('blindado:E3')",
+     "estado": "ok"
+    },
+    {
+     "id": "V03",
+     "nombre": "Vehículos de Volskaya",
+     "detalle": "Autoblindado Grom, carro Sokol, camión, tren, cañón de campaña, antitanque, mortero",
+     "ruta": "Hame/src/v32_veh.js · VEH32",
+     "estado": "ok"
+    },
+    {
+     "id": "V04",
+     "nombre": "Vehículos de Veyrn",
+     "detalle": "Autoblindado 6×4, carro medio Vrak, camión, destructor, transporte, monitor",
+     "ruta": "Hame/src/v32_veh.js · VEH32",
+     "estado": "ok"
+    },
+    {
+     "id": "V05",
+     "nombre": "Artillería mecanizada FRUST",
+     "detalle": "Obús, tractor, autopropulsado, camión de munición",
+     "ruta": "Hame/src/v38_lib.js",
+     "estado": "ok"
+    },
+    {
+     "id": "V06",
+     "nombre": "Flakpanzer A7V",
+     "detalle": "Tanque antiaéreo de 1918",
+     "ruta": "Hame/recursos/vehiculos/flakpanzer_a7v.js",
+     "estado": "ok"
+    },
+    {
+     "id": "V07",
+     "nombre": "Flak 88 móvil",
+     "detalle": "El Flak 88 sobre orugas",
+     "ruta": "Hame/recursos/vehiculos/flak88_movil.js",
+     "estado": "ok"
+    },
+    {
+     "id": "V08",
+     "nombre": "Zepelín",
+     "detalle": "Góndola, cabina y torreta ventral jugable",
+     "ruta": "Hame/src/v23.js · mkZep12",
+     "estado": "ok"
+    },
+    {
+     "id": "V09",
+     "nombre": "Aviones",
+     "detalle": "Biplanos y cazas V-19 A, B y D (bombardeo en picado)",
+     "ruta": "Hame/src/v38_air.js · mkV19 · mkPlane12",
+     "estado": "ok"
+    },
+    {
+     "id": "V10",
+     "nombre": "Barcos",
+     "detalle": "Torpedera, destructor, acorazado Tianlong, lancha de desembarco, hidroavión",
+     "ruta": "Hame/src/v28_ships.js",
+     "estado": "ok"
+    },
+    {
+     "id": "V11",
+     "nombre": "Trenes",
+     "detalle": "Locomotora 2-6-0, ténder, vagones y cisterna",
+     "ruta": "Hame/src · mkTrain22 · VEH32.trains",
+     "estado": "ok"
+    },
+    {
+     "id": "V12",
+     "nombre": "Máquinas de asedio",
+     "detalle": "Torre de asedio, ariete, obús con dotación",
+     "ruta": "Hame/src · mkSiegeTower · mkRam9 · mkObus22",
+     "estado": "ok"
+    },
+    {
+     "id": "V13",
+     "nombre": "Baterías de costa",
+     "detalle": "Cañones de 75 mm con adelanto de tiro",
+     "ruta": "Hame/sm/src/sm_canon.js · SM.CN",
+     "estado": "ok"
+    }
+   ]
+  },
+  {
+   "pre": "B",
+   "nombre": "Edificios, paredes y piezas de mapa",
+   "nota": "El catálogo PIEZAS50 trae 112 piezas y 247 variantes, con colisión. Las casas con interior tienen puertas que funcionan.",
+   "items": [
+    {
+     "id": "B01",
+     "nombre": "Murallas",
+     "detalle": "6 piezas, 17 variantes: tramo, portón, torre, esquina, adarve con escalera",
+     "ruta": "PIEZAS50.byId.muralla_tramo",
+     "estado": "ok"
+    },
+    {
+     "id": "B02",
+     "nombre": "Casas y edificios",
+     "detalle": "25 piezas, 63 variantes: aldea, dos plantas, granja, iglesia, mezquita, catedral, palacio, ruinas",
+     "ruta": "PIEZAS50.byId.casa_aldea",
+     "estado": "ok"
+    },
+    {
+     "id": "B03",
+     "nombre": "Fortificación",
+     "detalle": "17 piezas, 37 variantes: casamata, refugio, nido, alambrada, torre de vigía, faro",
+     "ruta": "PIEZAS50.byId.casamata_hormigon",
+     "estado": "ok"
+    },
+    {
+     "id": "B04",
+     "nombre": "Trincheras y sacos",
+     "detalle": "3 piezas, 11 variantes",
+     "ruta": "PIEZAS50.byId.trinchera_zigzag",
+     "estado": "ok"
+    },
+    {
+     "id": "B05",
+     "nombre": "Tiendas y carpas",
+     "detalle": "4 piezas, 13 variantes",
+     "ruta": "PIEZAS50.byId.tienda_campana",
+     "estado": "ok"
+    },
+    {
+     "id": "B06",
+     "nombre": "Utilería",
+     "detalle": "29 piezas, 48 variantes: cajas, barriles, faroles, vías, puente, grúa, pozo, fogata",
+     "ruta": "PIEZAS50.byId.pila_cajas",
+     "estado": "ok"
+    },
+    {
+     "id": "B07",
+     "nombre": "Restos y vagones",
+     "detalle": "9 piezas, 13 variantes: coches destruidos, tranvía volcado, locomotora",
+     "ruta": "PIEZAS50.byId.tranvia_volcado",
+     "estado": "ok"
+    },
+    {
+     "id": "B08",
+     "nombre": "Terreno",
+     "detalle": "8 piezas, 22 variantes: caminos, cráteres, lomas, rocas, dunas",
+     "ruta": "PIEZAS50.byId.campo_crateres",
+     "estado": "ok"
+    },
+    {
+     "id": "B09",
+     "nombre": "Kit de fortificación",
+     "detalle": "21 piezas a medida: torre, cúpula giratoria, gran torre de 380 mm, túnel, foso",
+     "ruta": "Hame/recursos/fortificaciones/fort_kit.js · FORTKIT",
+     "estado": "ok"
+    },
+    {
+     "id": "B10",
+     "nombre": "Kit urbano de Taikin",
+     "detalle": "Casas, bloques, fábrica, contenedores, farolas, torre de vigía",
+     "ruta": "Hame/recursos/taikin/taikin_kit.js · TAIKINKIT",
+     "estado": "ok"
+    },
+    {
+     "id": "B11",
+     "nombre": "Arquitectura de Orun",
+     "detalle": "Ruinas ciclópeas: columnas, arcos, viaducto, cúpulas, estatuas, braseros",
+     "ruta": "Hame/kd/src/kd_orun_arq.js · ORUN_ARQ",
+     "estado": "ok"
+    },
+    {
+     "id": "B12",
+     "nombre": "Puertas",
+     "detalle": "Acero, madera y vidrio, con bisagra, sonido y uso por la IA",
+     "ruta": "Hame/vGAI/src/doors_vgai.js",
+     "estado": "ok"
+    },
+    {
+     "id": "B13",
+     "nombre": "Vía férrea",
+     "detalle": "3.402 tri",
+     "ruta": "Hame/assets/models/gai/gleisabschnitt__wwii_railway.glb",
+     "estado": "cc"
+    },
+    {
+     "id": "B14",
+     "nombre": "Mazmorra Warkarma",
+     "detalle": "72.137 tri · 798 mallas: hay que fusionarla",
+     "ruta": "three.js-mix-aethrion/examples/models/gltf/dungeon_warkarma.glb",
+     "estado": "x"
+    },
+    {
+     "id": "B15",
+     "nombre": "Pasillo de nave espacial",
+     "detalle": "53.400 tri",
+     "ruta": "three.js-mix-aethrion/examples/models/gltf/space_ship_hallway.glb",
+     "estado": "x"
+    },
+    {
+     "id": "B16",
+     "nombre": "Casa japonesa",
+     "detalle": "15.949 tri · con malla de navegación",
+     "ruta": "yuka-aethrion-/examples/navigation/firstperson/model/house.glb",
+     "estado": "x"
+    },
+    {
+     "id": "B17",
+     "nombre": "Nivel industrial",
+     "detalle": "34.021 tri · 18 mallas",
+     "ruta": "yuka-aethrion-/examples/navigation/navmeshPerformance/model/level.glb",
+     "estado": "x"
+    },
+    {
+     "id": "B18",
+     "nombre": "Mundo de colisión",
+     "detalle": "Nivel de prueba con cajas y rampas",
+     "ruta": "three.js-mix-aethrion/examples/models/gltf/collision-world.glb",
+     "estado": "x"
+    },
+    {
+     "id": "B19",
+     "nombre": "Pequeña Tokio",
+     "detalle": "141.802 tri · animada: pesada para celular",
+     "ruta": "three.js-mix-aethrion/examples/models/gltf/LittlestTokyo.glb",
+     "estado": "cc"
+    },
+    {
+     "id": "B20",
+     "nombre": "Habitación Kira",
+     "detalle": "51.601 tri",
+     "ruta": "three.js-mix-aethrion/examples/models/gltf/kira.glb",
+     "estado": "x"
+    },
+    {
+     "id": "B21",
+     "nombre": "Baño",
+     "detalle": "32.158 tri · animado",
+     "ruta": "three.js-mix-aethrion/examples/models/gltf/bath_day.glb",
+     "estado": "x"
+    },
+    {
+     "id": "B22",
+     "nombre": "Casa del bosque",
+     "detalle": "10.956 tri",
+     "ruta": "three.js-mix-aethrion/examples/models/gltf/AVIFTest/forest_house.glb",
+     "estado": "x"
+    }
+   ]
+  },
+  {
+   "pre": "F",
+   "nombre": "Vegetación",
+   "nota": "",
+   "items": [
+    {
+     "id": "F01",
+     "nombre": "Flora de Aethrion",
+     "detalle": "21 especies: tilo, sauce, pino, fresno, abedul, roble, alerce, ciprés, brezo, junco, helecho…",
+     "ruta": "Hame/recursos/flora/flora_aethrion.js · FLORA",
+     "estado": "ok"
+    },
+    {
+     "id": "F02",
+     "nombre": "Vegetación de PIEZAS50",
+     "detalle": "8 piezas, 20 variantes: abeto nevado, abedul, palmera, árbol muerto, matorral",
+     "ruta": "PIEZAS50.byId.abeto_nevado",
+     "estado": "ok"
+    },
+    {
+     "id": "F03",
+     "nombre": "Flor",
+     "detalle": "80 tri",
+     "ruta": "three.js-mix-aethrion/examples/models/gltf/Flower/Flower.glb",
+     "estado": "ok"
+    }
+   ]
+  },
+  {
+   "pre": "M",
+   "nombre": "Mapas y misiones",
+   "nota": "Mapas ya construidos y jugables. Se pueden cargar sin su misión y usarlos para otro modo; el 17, el 18 y el XXI ya se usan así.",
+   "items": [
+    {
+     "id": "M01",
+     "nombre": "Nilo / Tembara (1 a 8)",
+     "detalle": "Portal, trinchera, túneles, puerto, casa, encrucijada, selva y fuerte",
+     "ruta": "campana.html?m=1 … 8",
+     "estado": "ok"
+    },
+    {
+     "id": "M02",
+     "nombre": "Tres Coronas (9) y Alejandría (10)",
+     "detalle": "Cerco de una fortaleza; costa, minas y refinería",
+     "ruta": "campana.html?m=9 · 10",
+     "estado": "ok"
+    },
+    {
+     "id": "M03",
+     "nombre": "Campamento Tokovsky (11)",
+     "detalle": "Tutorial y laboratorio donde probar todo",
+     "ruta": "campana.html?m=11",
+     "estado": "ok"
+    },
+    {
+     "id": "M04",
+     "nombre": "Cielo de Acero (12)",
+     "detalle": "Base aérea, zepelín y ciudad desde el aire",
+     "ruta": "campana.html?m=12",
+     "estado": "ok"
+    },
+    {
+     "id": "M05",
+     "nombre": "Bosque y granjas de Praga (13)",
+     "detalle": "Sigilo tras las líneas",
+     "ruta": "campana.html?m=13",
+     "estado": "ok"
+    },
+    {
+     "id": "M06",
+     "nombre": "Ciudad bombardeada (14)",
+     "detalle": "Calles, catedral y palacio, con tanque",
+     "ruta": "campana.html?m=14",
+     "estado": "ok"
+    },
+    {
+     "id": "M07",
+     "nombre": "Fiordo Kaltfjord (15)",
+     "detalle": "Hielo, puerto y barcos",
+     "ruta": "campana.html?m=15",
+     "estado": "ok"
+    },
+    {
+     "id": "M08",
+     "nombre": "Taikin de noche (16)",
+     "detalle": "Salto en paracaídas y ciudad industrial",
+     "ruta": "campana.html?m=16",
+     "estado": "ok"
+    },
+    {
+     "id": "M09",
+     "nombre": "Golfo de Karsk (17 y 19)",
+     "detalle": "Costa, barranco, línea de trincheras, estación, puerto y puente",
+     "ruta": "campana.html?m=17 · 19",
+     "estado": "ok"
+    },
+    {
+     "id": "M10",
+     "nombre": "Varnholt nevado (18 y 20)",
+     "detalle": "Bosque, muro, pueblo amurallado y ciudadela",
+     "ruta": "campana.html?m=18 · 20",
+     "estado": "ok"
+    },
+    {
+     "id": "M11",
+     "nombre": "Puerto de Varesk (21 y 21/1)",
+     "detalle": "Ciudad sitiada, con civiles y edificios donde entrar",
+     "ruta": "xxi.html?m=21",
+     "estado": "ok"
+    },
+    {
+     "id": "M12",
+     "nombre": "Koruna IV (22)",
+     "detalle": "9 sectores bajo la montaña, con ruinas de Orun",
+     "ruta": "koruna.html?m=22",
+     "estado": "ok"
+    },
+    {
+     "id": "M13",
+     "nombre": "Muralla de Sarmiento (23)",
+     "detalle": "Asedio invernal con dragones y desembarco",
+     "ruta": "sarmiento.html?m=23",
+     "estado": "ok"
+    }
+   ]
+  },
+  {
+   "pre": "J",
+   "nombre": "Modos y mecánicas",
+   "nota": "",
+   "items": [
+    {
+     "id": "J01",
+     "nombre": "Conquista estilo Battlefield",
+     "detalle": "Banderas, clases, vehículos, despliegue con mapa",
+     "ruta": "Hame/v50/src/conquista_v50.js · CQ50",
+     "estado": "ok"
+    },
+    {
+     "id": "J02",
+     "nombre": "Battle royale Black Sky",
+     "detalle": "Salto desde zepelín, hasta 30 bots, botín, cerco en 6 fases, extracción",
+     "ruta": "Hame/bs/src/",
+     "estado": "ok"
+    },
+    {
+     "id": "J03",
+     "nombre": "Black Auferstehung",
+     "detalle": "Resurgimiento con engendros y dracos",
+     "ruta": "Hame/bs/src/bs_aufer.js",
+     "estado": "ok"
+    },
+    {
+     "id": "J04",
+     "nombre": "Movimiento y posturas",
+     "detalle": "Correr, saltar, agacharse, cuerpo a tierra, cobertura pegada",
+     "ruta": "Hame/v50/src/loco2_v50.js · LOCO2",
+     "estado": "ok"
+    },
+    {
+     "id": "J05",
+     "nombre": "Armas en primera persona",
+     "detalle": "Cerrojo, recarga, retroceso, mira, casquillos",
+     "ruta": "Hame/src/armas/nucleo_armas.js",
+     "estado": "ok"
+    },
+    {
+     "id": "J06",
+     "nombre": "Cuerpo a cuerpo",
+     "detalle": "Bayoneta, sable y golpes",
+     "ruta": "Hame/v50/src/anim_v50.js · BAY50",
+     "estado": "ok"
+    },
+    {
+     "id": "J07",
+     "nombre": "Construcción con pala",
+     "detalle": "Trincheras, sacos y nidos con vista previa",
+     "ruta": "Hame/v50/src/eis_herr_v50.js",
+     "estado": "ok"
+    },
+    {
+     "id": "J08",
+     "nombre": "Montar y manejar",
+     "detalle": "Caballos, blindados, torretas y MG",
+     "ruta": "LAB50.demo('montar:caballo')",
+     "estado": "ok"
+    },
+    {
+     "id": "J09",
+     "nombre": "Escuadra y órdenes",
+     "detalle": "Mantener, cubrir, asaltar, seguir",
+     "ruta": "Hame/src/v33_ally.js",
+     "estado": "ok"
+    },
+    {
+     "id": "J10",
+     "nombre": "Heridos y camilla",
+     "detalle": "Arrastrar, curar, rescatar",
+     "ruta": "LAB50.spawn('herido:camilla')",
+     "estado": "ok"
+    },
+    {
+     "id": "J11",
+     "nombre": "Botín de cadáveres",
+     "detalle": "Panel táctil para tomar objetos",
+     "ruta": "Hame/src/armas/saqueo.js · SAQUEO",
+     "estado": "ok"
+    },
+    {
+     "id": "J12",
+     "nombre": "Sigilo y ruido",
+     "detalle": "Patrullas; criaturas que oyen vibraciones",
+     "ruta": "Hame/src/v25.js · kd/src/kd_criaturas.js",
+     "estado": "ok"
+    },
+    {
+     "id": "J13",
+     "nombre": "Eventos y objetivos secundarios",
+     "detalle": "Con consecuencias y memoria",
+     "ruta": "Hame/c211/src/c211_fase2.js",
+     "estado": "ok"
+    },
+    {
+     "id": "J14",
+     "nombre": "Editor de mapas",
+     "detalle": "Coloca piezas sobre un campo vacío o sobre los mapas 17 y 18",
+     "ruta": "Hame/v50/src/editor_v50.js",
+     "estado": "ok"
+    },
+    {
+     "id": "J15",
+     "nombre": "Controles Android, HUD y brújula",
+     "detalle": "Doble pulgar, joystick flotante, minimapa",
+     "ruta": "Hame/src/v37_hud.js",
+     "estado": "ok"
+    },
+    {
+     "id": "J16",
+     "nombre": "Menú, guardado y carga",
+     "detalle": "Lanzador por modos, puntos de control y APK",
+     "ruta": "Hame/unificado/",
+     "estado": "ok"
+    }
+   ]
+  },
+  {
+   "pre": "I",
+   "nombre": "Inteligencia artificial",
+   "nota": "",
+   "items": [
+    {
+     "id": "I01",
+     "nombre": "IA de combate AI33",
+     "detalle": "Vista, oído, memoria, coberturas y escuadras",
+     "ruta": "Hame/src/v33_ai.js",
+     "estado": "ok"
+    },
+    {
+     "id": "I02",
+     "nombre": "Cerebro BRAIN50",
+     "detalle": "Miedo, moral, dudas, rendición",
+     "ruta": "Hame/v50/src/brain_v50.js",
+     "estado": "ok"
+    },
+    {
+     "id": "I03",
+     "nombre": "Motor cognitivo Aethrion",
+     "detalle": "Genética, emociones, personalidad, cultura, planificación (para civiles)",
+     "ruta": "Hame/iron-v1-demo/ai/",
+     "estado": "ok"
+    },
+    {
+     "id": "I04",
+     "nombre": "Doctrina por facción",
+     "detalle": "Mando y escuadras de Volskaya",
+     "ruta": "Hame/recursos/doctrina/",
+     "estado": "ok"
+    },
+    {
+     "id": "I05",
+     "nombre": "IA de murallas",
+     "detalle": "Usa escaleras, adarves y parapetos",
+     "ruta": "Hame/recursos/ia/muralla_ia.js",
+     "estado": "ok"
+    },
+    {
+     "id": "I06",
+     "nombre": "Biblioteca Yuka",
+     "detalle": "Navegación, 14 conductas de movimiento, objetivos, lógica difusa",
+     "ruta": "yuka-aethrion-/src",
+     "estado": "ok"
+    }
+   ]
+  },
+  {
+   "pre": "N",
+   "nombre": "Animaciones",
+   "nota": "Las del juego son por código y sirven para cualquier soldado del motor.",
+   "items": [
+    {
+     "id": "N01",
+     "nombre": "Soldado con fusil",
+     "detalle": "12 estados: apuntar, cerrojo, recarga, caminar, trotar, agachado, arrastre…",
+     "ruta": "Hame/recursos/personajes/anim_soldado.js · ANIMSOLD",
+     "estado": "ok"
+    },
+    {
+     "id": "N02",
+     "nombre": "Acciones de campamento",
+     "detalle": "42 acciones: cavar, fumar, saludar, radio, camilla, lanzar, prismáticos…",
+     "ruta": "LAB50.spawn('anim:dig')",
+     "estado": "ok"
+    },
+    {
+     "id": "N03",
+     "nombre": "Locomoción sin deslizamiento",
+     "detalle": "Pies anclados al suelo",
+     "ruta": "Hame/v50/src/anim_v50.js · LOCO50",
+     "estado": "ok"
+    },
+    {
+     "id": "N04",
+     "nombre": "Corrector de esqueletos MRAE",
+     "detalle": "Detecta y corrige articulaciones",
+     "ruta": "Hame/recursos/mrae/mrae_runtime.js",
+     "estado": "ok"
+    },
+    {
+     "id": "N05",
+     "nombre": "Adaptador de modelos externos",
+     "detalle": "Conecta GLB de Mixamo, Rigify o Tripo al esqueleto",
+     "ruta": "Hame/kd/src/kd_modelos.js · PRAGA_MODELOS",
+     "estado": "ok"
+    },
+    {
+     "id": "N06",
+     "nombre": "Movimientos prestados",
+     "detalle": "Correr, caminar, sigilo y otros de Xbot, Soldier y Robot; se pueden pasar a otro esqueleto",
+     "ruta": "three.js-mix-aethrion/examples/models/gltf/Xbot.glb",
+     "estado": "x"
+    }
+   ]
+  },
+  {
+   "pre": "X",
+   "nombre": "Físicas y efectos",
+   "nota": "",
+   "items": [
+    {
+     "id": "X01",
+     "nombre": "Colisión del juego",
+     "detalle": "Cajas, escalones, suelos pisables y puertas; liviana para celular",
+     "ruta": "obstB · floor (motor)",
+     "estado": "ok"
+    },
+    {
+     "id": "X02",
+     "nombre": "Balas que respetan muros",
+     "detalle": "Para jugador y enemigos",
+     "ruta": "Hame/recursos/ia/balas_muros.js",
+     "estado": "ok"
+    },
+    {
+     "id": "X03",
+     "nombre": "Ragdoll",
+     "detalle": "Caída de cuerpos con contacto en el suelo",
+     "ruta": "Hame/v40/src/fisica_v42.js",
+     "estado": "ok"
+    },
+    {
+     "id": "X04",
+     "nombre": "Choque entre soldados",
+     "detalle": "El jugador ya no los atraviesa",
+     "ruta": "Hame/v50/src/choque_npc_v50.js",
+     "estado": "ok"
+    },
+    {
+     "id": "X05",
+     "nombre": "Paracaídas",
+     "detalle": "Viento y péndulo",
+     "ruta": "Hame/vGAI/src/paratroopers_vgai.js",
+     "estado": "ok"
+    },
+    {
+     "id": "X06",
+     "nombre": "Rapier, Jolt y Ammo",
+     "detalle": "Motores físicos completos con ejemplos: vehículo, cuerda, tela, rotura. No están integrados al juego",
+     "ruta": "three.js-mix-aethrion/examples/jsm/physics/",
+     "estado": "ok"
+    },
+    {
+     "id": "X07",
+     "nombre": "Océano, cielo, agua, lava, fuego y nubes",
+     "detalle": "Ejemplos de three.js reciente; el juego usa la versión r128, así que hay que adaptarlos",
+     "ruta": "three.js-mix-aethrion/examples/webgl_shaders_ocean.html · jsm/objects",
+     "estado": "ok"
+    },
+    {
+     "id": "X08",
+     "nombre": "Postproceso",
+     "detalle": "Brillo, desenfoque, contorno, pixel, retro (misma adaptación)",
+     "ruta": "three.js-mix-aethrion/examples/jsm/postprocessing/",
+     "estado": "ok"
+    }
+   ]
+  },
+  {
+   "pre": "T",
+   "nombre": "Texturas y cielos",
+   "nota": "",
+   "items": [
+    {
+     "id": "T01",
+     "nombre": "Texturas del juego",
+     "detalle": "10 recetas por código: hormigón, ladrillo, madera, nieve, lana, camuflaje, acero…",
+     "ruta": "REGISTRY_VGAI.getTexture(id)",
+     "estado": "ok"
+    },
+    {
+     "id": "T02",
+     "nombre": "Texturas del kit de fortificación",
+     "detalle": "Hormigón, acero, roca, nieve, madera, sacos, alambre, hielo",
+     "ruta": "FORTKIT.tex",
+     "estado": "ok"
+    },
+    {
+     "id": "T03",
+     "nombre": "Piedra de Orun",
+     "detalle": "Con relieve y brillo",
+     "ruta": "ORUN_BESTIAS.tex(tipo)",
+     "estado": "ok"
+    },
+    {
+     "id": "T04",
+     "nombre": "Ladrillo y madera",
+     "detalle": "Color, relieve y rugosidad",
+     "ruta": "three.js-mix-aethrion/examples/textures/brick_*.jpg · hardwood2_*.jpg",
+     "estado": "x"
+    },
+    {
+     "id": "T05",
+     "nombre": "Hielo",
+     "detalle": "1K de ambientCG",
+     "ruta": "three.js-mix-aethrion/examples/textures/ambientcg/",
+     "estado": "ok"
+    },
+    {
+     "id": "T06",
+     "nombre": "Agua, lava, césped y humo",
+     "detalle": "Con mapas de normales y de flujo",
+     "ruta": "three.js-mix-aethrion/examples/textures/water · lava · terrain · opengameart",
+     "estado": "x"
+    },
+    {
+     "id": "T07",
+     "nombre": "Cielos HDR",
+     "detalle": "Amanecer, atardecer, noche, cantera, puente",
+     "ruta": "three.js-mix-aethrion/examples/textures/equirectangular/",
+     "estado": "x"
+    },
+    {
+     "id": "T08",
+     "nombre": "Cielos en cubo",
+     "detalle": "Vía Láctea, parques, castillo, Pisa",
+     "ruta": "three.js-mix-aethrion/examples/textures/cube/",
+     "estado": "x"
+    },
+    {
+     "id": "T09",
+     "nombre": "Partículas",
+     "detalle": "Nieve, chispa, disco",
+     "ruta": "three.js-mix-aethrion/examples/textures/sprites/",
+     "estado": "x"
+    },
+    {
+     "id": "T10",
+     "nombre": "Carteles y mapas de Aethrion",
+     "detalle": "Cartel de propaganda, atlas militar y mapa de fantasía",
+     "ruta": "Hame/recursos/posters · docs/img/mapas",
+     "estado": "ok"
+    }
+   ]
+  },
+  {
+   "pre": "S",
+   "nombre": "Sonido y voces",
+   "nota": "",
+   "items": [
+    {
+     "id": "S01",
+     "nombre": "Frente occidental",
+     "detalle": "40 muestras: artillería, fusilería, tanque, flak, galope, lluvia, trueno, gas",
+     "ruta": "Hame/assets/audio/processed/frente/",
+     "estado": "x"
+    },
+    {
+     "id": "S02",
+     "nombre": "Subfusiles",
+     "detalle": "15 muestras: disparo y recarga",
+     "ruta": "Hame/assets/audio/processed/armas/",
+     "estado": "x"
+    },
+    {
+     "id": "S03",
+     "nombre": "Vehículos",
+     "detalle": "Tanque, disparo de tanque, avión, pasada",
+     "ruta": "Hame/assets/audio/processed/vehiculos/",
+     "estado": "x"
+    },
+    {
+     "id": "S04",
+     "nombre": "Puertas",
+     "detalle": "6 sonidos hechos para el juego: acero, madera y vidrio",
+     "ruta": "Hame/assets/audio/processed/doors/",
+     "estado": "ok"
+    },
+    {
+     "id": "S05",
+     "nombre": "Objetos",
+     "detalle": "31 sonidos: botiquín, cantimplora, bangalore, alicate, papeles",
+     "ruta": "Hame/assets/voz/items/",
+     "estado": "x"
+    },
+    {
+     "id": "S06",
+     "nombre": "Voces en español",
+     "detalle": "311 líneas grabadas con Kokoro; se pueden generar más gratis",
+     "ruta": "Hame/assets/voz/eis · v50 · x21",
+     "estado": "ok"
+    },
+    {
+     "id": "S07",
+     "nombre": "Órdenes en alemán e inglés",
+     "detalle": "34 clips de combate",
+     "ruta": "Hame/assets/audio/processed/dialogos/",
+     "estado": "x"
+    },
+    {
+     "id": "S08",
+     "nombre": "Efectos de cinemática",
+     "detalle": "92 efectos sueltos del tráiler",
+     "ruta": "Hame/trailer/cine_aethrion/aud/sfx/",
+     "estado": "x"
+    },
+    {
+     "id": "S09",
+     "nombre": "Agua, fuego y carga de infantería",
+     "detalle": "Ambiente, silbato y gritos",
+     "ruta": "Hame/assets/voz/agua · fire · charge",
+     "estado": "x"
+    },
+    {
+     "id": "S10",
+     "nombre": "Pasos, impactos y recarga",
+     "detalle": "24 archivos de los ejemplos de Yuka",
+     "ruta": "yuka-aethrion-/examples/playground/*/audio/",
+     "estado": "x"
+    },
+    {
+     "id": "S11",
+     "nombre": "Música «Project Utopia»",
+     "detalle": "Ambiente en bucle, dominio público",
+     "ruta": "three.js-mix-aethrion/examples/sounds/Project_Utopia.ogg",
+     "estado": "ok"
+    },
+    {
+     "id": "S12",
+     "nombre": "Otras dos canciones",
+     "detalle": "Skullbeatz y larrylarrybb",
+     "ruta": "three.js-mix-aethrion/examples/sounds/",
+     "estado": "nc"
+    }
+   ]
+  },
+  {
+   "pre": "H",
+   "nombre": "Herramientas para crear lo que falte",
+   "nota": "Conexiones de esta sesión. Generar gasta créditos de tu cuenta.",
+   "items": [
+    {
+     "id": "H01",
+     "nombre": "Tripo Studio",
+     "detalle": "Texto o imagen a 3D, huesos y animación. Hay 6 modelos en tu cuenta",
+     "ruta": "conector Tripo",
+     "estado": "ok"
+    },
+    {
+     "id": "H02",
+     "nombre": "Meshy",
+     "detalle": "Modelos, texturas, huesos. No probé si tu cuenta está conectada",
+     "ruta": "skill meshy-3d-generation",
+     "estado": "ok"
+    },
+    {
+     "id": "H03",
+     "nombre": "Higgsfield",
+     "detalle": "Imágenes, audio, 3D. Quedan 10 créditos del plan gratuito",
+     "ruta": "conector Higgsfield",
+     "estado": "ok"
+    },
+    {
+     "id": "H04",
+     "nombre": "MICRO3D Studio",
+     "detalle": "Foto a modelo 3D sin conexión",
+     "ruta": "Hame/tools/micro3d/",
+     "estado": "ok"
+    },
+    {
+     "id": "H05",
+     "nombre": "Conversores propios",
+     "detalle": "Aligerar armas, poner huesos, ajustar escala",
+     "ruta": "Hame/tools/armas · tools/personajes",
+     "estado": "ok"
+    },
+    {
+     "id": "H06",
+     "nombre": "Voces Kokoro",
+     "detalle": "Texto a voz en español, sin costo",
+     "ruta": "Hame/tools/voz/",
+     "estado": "ok"
+    }
+   ]
+  }
+ ]
+}

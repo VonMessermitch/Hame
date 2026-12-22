@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arsenal de Aethrion</title>
+<meta name="claude:search" content="Catálogo visual de recursos para videojuegos: personajes, criaturas, armas, vehículos, edificios, mapas, mecánicas, animaciones, físicas, texturas y sonidos. Se busca, se filtra y se tocan los recursos para armar un pedido que se copia. Fichas con miniaturas 3D sobre gris acero y granate.">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Saira:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15181b);--ink:light-dark(#191c1f,#eceeef);--sub:light-dark(#50585f,#a9b2b9);--line:light-dark(#d3d8dc,#343a40);--red:#7a1a24;--on:light-dark(#7a1a24,#f0959f);--card:light-dark(#eef0f1,#1f2327);--steel:#3a3f45}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+header,main{padding-inline:max(4vw,16px)}header>*,main>*{max-width:1240px;margin-inline:auto}
+header{background:var(--red);color:#fff;padding-block:28px 22px}
+h1,h2,h3{font-family:"Saira Condensed",Saira,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}header p{margin:10px auto 18px;max-width:1240px}header p span{display:block;max-width:62ch}
+input{width:100%;min-height:48px;border:0;border-radius:3px;padding:0 14px;font:inherit;background:#fff;color:#191c1f}
+.f{display:flex;gap:8px;overflow-x:auto;padding-block:14px 4px}
+button{font:600 15px Saira,sans-serif;min-height:44px;border-radius:3px;cursor:pointer}
+.f button{flex:none;padding:0 14px;border:1px solid #ffffff80;background:none;color:#fff}.f button[aria-pressed=true]{background:#fff;color:var(--red)}
+:focus-visible{outline:3px solid #ffb84d;outline-offset:2px}
+section{padding-top:38px}h2{font-size:32px}section>p{margin:6px 0 0;color:var(--sub);max-width:70ch}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px;margin-top:16px}
+.c{display:flex;flex-direction:column;text-align:left;background:var(--card);color:var(--ink);border:2px solid transparent;padding:0;overflow:hidden;font-weight:400}
+.c img{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--steel);display:block}
+.c div{padding:12px 14px 14px;display:grid;gap:4px;width:100%}
+.c h3{font-size:20px}.c b{color:var(--on)}.c span{color:var(--sub);font-size:14px}.c code{font-size:13px;overflow-wrap:anywhere;color:var(--sub)}.c i{font-style:normal;font-size:14px;font-weight:600}
+.c[aria-pressed=true]{border-color:var(--on)}.c[aria-pressed=true] h3::after{content:" · elegido";color:var(--on)}
+.v{padding:40px 0;color:var(--sub)}
+#bar{position:fixed;inset:auto 0 0;background:var(--steel);color:#fff;padding:12px max(4vw,16px);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#bar output{flex:1 1 160px;max-height:48px;overflow:auto}#bar button{border:1px solid #fff;padding:0 16px;background:none;color:#fff}#bar #copiar{background:#fff;color:#191c1f}
+@media(max-width:560px){.g{grid-template-columns:1fr}.c:has(img){flex-direction:row}.c:has(img) img{width:38%;aspect-ratio:auto;flex:none}}
+</style></head><body>
+<header><h1>Arsenal de Aethrion</h1>
+<p><span>{{N}} recursos revisados para tu próximo juego. Tocá los que quieras, copiá el pedido y pegámelo en el chat con tu idea.</span></p>
+<input id="q" type="search" placeholder="Buscar: fusil, nieve, dragón, puerta…" aria-label="Buscar recursos">
+<div class="f" id="cat" role="group" aria-label="Categoría"></div><div class="f" id="est" role="group" aria-label="Permiso de uso"></div></header>
+<main id="m"></main>
+<div id="bar"><output id="sel"></output><button id="limpiar">Vaciar</button><button id="copiar">Copiar pedido</button></div>
+<script>{
+/*DATOS*/
+const $=i=>document.getElementById(i),e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const all=S.flatMap(s=>s.items.map(i=>({...i,sec:s.nombre})));let cat='',est='',pick=new Set;
+try{pick=new Set(JSON.parse(localStorage.arsenal||'[]').filter(x=>all.some(i=>i.id===x)))}catch{}
+const chips=(el,list,get,set)=>{$(el).innerHTML=list.map(([k,t])=>`<button data-k="${k}" aria-pressed="${get()===k}">${t}</button>`).join('');$(el).onclick=v=>{const b=v.target.closest('button');if(!b)return;set(b.dataset.k);[...$(el).children].forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}};
+const bar=()=>{$('sel').textContent=pick.size?`${pick.size} elegidos: ${[...pick].join(', ')}`:'Todavía no elegiste nada';try{localStorage.arsenal=JSON.stringify([...pick])}catch{}};
+const draw=()=>{const q=norm($('q').value).split(/\s+/).filter(Boolean);
+$('m').innerHTML=S.filter(s=>!cat||s.pre===cat).map(s=>{const L=s.items.filter(i=>(!est||i.estado===est)&&q.every(w=>norm([i.id,i.nombre,i.detalle,i.ruta,s.nombre].join(' ')).includes(w)));
+return L.length?`<section><h2>${e(s.nombre)}</h2>${s.nota?`<p>${e(s.nota)}</p>`:''}<div class="g">${L.map(i=>`<button class="c" data-i="${i.id}" aria-pressed="${pick.has(i.id)}">${MINI[i.id]?`<img alt="" src="${MINI[i.id]}">`:''}<div><h3><b>${i.id}</b> ${e(i.nombre)}</h3><span>${e(i.detalle)}</span><i>${EST[i.estado]}</i><code>${e(i.ruta)}</code></div></button>`).join('')}</div></section>`:''}).join('')||'<p class="v">No hay recursos con esa búsqueda. Probá con otra palabra o quitá un filtro.</p>'};
+chips('cat',[['','Todo'],...S.map(s=>[s.pre,s.nombre])],()=>cat,k=>cat=k);
+chips('est',[['','Cualquier permiso'],...Object.entries(EST)],()=>est,k=>est=k);
+$('q').oninput=draw;
+$('m').onclick=v=>{const b=v.target.closest('.c');if(!b)return;const k=b.dataset.i;pick.has(k)?pick.delete(k):pick.add(k);b.setAttribute('aria-pressed',pick.has(k));bar()};
+$('limpiar').onclick=()=>{pick.clear();draw();bar()};
+$('copiar').onclick=async()=>{const t='Quiero hacer un juego con: '+[...pick].map(k=>{const i=all.find(a=>a.id===k);return i.id+' '+i.nombre}).join('; ')+'. Mi idea: ';try{await navigator.clipboard.writeText(t);$('copiar').textContent='Copiado'}catch{$('sel').textContent=t}setTimeout(()=>$('copiar').textContent='Copiar pedido',1800)};
+addEventListener('claude:export',v=>v.detail.setRows('#m',all.map(i=>({Código:i.id,Categoría:i.sec,Recurso:i.nombre,Detalle:i.detalle,Acceso:i.ruta,Permiso:EST[i.estado],Elegido:pick.has(i.id)?'sí':''}))));
+draw();bar();
+}</script></body></html>
