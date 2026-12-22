@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""snd/*.mp3 a partir de los sonidos del repositorio (uso personal; no se suben sueltos). Uso: python3 operacion-plata/tools/audio.py · necesita ffmpeg"""
+import os, subprocess
+A = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); H = os.path.dirname(A)
+F = 'assets/audio/processed/frente/%s.ogg'; C = 'trailer/cine_aethrion/aud/sfx/%s.mp3'; V = 'assets/audio/processed/vehiculos/%s.ogg'; I = 'assets/voz/items/%s.wav'; W = 'assets/audio/processed/armas/%s.ogg'
+# nombre: (ruta, inicio, duración, kb)
+S = dict(fusil=(F % 'rifle_lebel_near_01', 0, 2, 64), fusil2=(C % 'rifle', 0, 2, 64), fusil3=(C % 'enfield', 0, 2, 56), fusiles=(F % 'massed_rifles_medium_01', 0, 6, 40), pistola=(F % 'pistol_near_01', 0, 1.5, 64), subfusil=(W % 'thompson_01', 0, .9, 64), mg=(C % 'ametralladora', 0, 3, 56), fm=(F % 'lmg_burst_near_01', 0, 3, 56), smg=(F % 'smg_burst_near_01', 0, 2.5, 48), canon=(F % 'field_gun_near_01', 0, 3.5, 56), naval=(F % 'howitzer_near_01', 0, 5, 56), tanque_tiro=(V % 'disparotanquemedio', 0, 3, 56), at=(C % 'at_gun', 0, 2.5, 48),
+  ex1=(C % 'ex_big1', 0, 4, 56), ex2=(C % 'ex_big2', 0, 4, 56), ex3=(F % 'shell_heavy_near_01', 0, 4, 56), exl1=(C % 'ex_far1', 0, 4, 40), exl2=(C % 'ex_far2', 0, 4, 40), exl3=(C % 'ex_far3', 0, 4, 40), exg1=(C % 'ex_gren1', 0, 3, 56), exg2=(C % 'ex_gren2', 0, 3, 56), exm=(C % 'ex_mort1', 0, 3, 48), exagua=(C % 'ex_water', 0, 3.5, 48), exbarco=(C % 'ex_boat', 0, 4, 48), exmetal=(C % 'ex_metal', 0, 3.5, 56), derrumbe=(F % 'building_collapse_near_01', 0, 5, 40), escombro=(F % 'debris_falling_01', 0, 3, 40),
+  silbL=(C % 'inc_long1', 0, 4, 40), silbC=(C % 'inc_s1', 0, 3, 40), silbN=(F % 'heavy_shell_incoming_01', 0, 5, 40), paso_ob=(F % 'shell_passing_overhead_01', 0, 5, 32),
+  wz1=(C % 'wz1', 0, 1, 48), wz2=(C % 'wz2', 0, 1, 48), wz3=(C % 'wz3', 0, 1, 48), wz4=(C % 'wz4', 0, 1, 48), grieta=(F % 'cracks_overhead_01', 0, 2, 40), rebote=(F % 'ricochet_01', 0, 1.5, 40), blind=(F % 'bullet_on_armour_01', 0, 1, 48), arena=(F % 'impact_sandbag_01', 0, 1, 40), piedra=(C % 'gb_stone1', 0, 1, 40),
+  tierra1=(C % 'fs_dirt1', 0, 1, 40), tierra2=(C % 'fs_dirt2', 0, 1, 40), tierra3=(C % 'fs_dirt3', 0, 1, 40), piedra1=(C % 'fs_stone1', 0, 1, 40), piedra2=(C % 'fs_stone2', 0, 1, 40), piedra3=(C % 'fs_stone3', 0, 1, 40), madera1=(C % 'fs_wood1', 0, 1, 40), madera2=(C % 'fs_wood2', 0, 1, 40), madera3=(C % 'fs_wood3', 0, 1, 40), vadeo1=(C % 'fs_wade1', 0, 1.2, 40), vadeo2=(C % 'fs_wade2', 0, 1.2, 40), caida=(C % 'ld_dirt', 0, 1, 40), dano=(C % 'ld_hurt', 0, 1, 48),
+  g_pin=(C % 'g_pin', 0, 1, 48), g_tira=(C % 'g_throw1', 0, 1, 40), g_piedra=(C % 'gb_stone2', 0, 1, 40), g_tierra=(C % 'gb_earth1', 0, 1, 40), rec_a=(C % 'rel_start', 0, 1.2, 48), rec_b=(C % 'rel_loop', 0, 1, 48), rec_c=(C % 'rel_end', 0, 1.2, 48), rec_smg=(W % 'thompson_reload', 0, 4, 48), rec_pis=(W % 'mp40_reload_not_empty', 0, 3, 40),
+  motor=(F % 'tank_engine_loop_01', 0, 8, 40), oruga=(F % 'tank_tracks_loop_01', 0, 6, 40), tanque=(V % 'movimientotanque', 0, 8, 40), galope=(F % 'hooves_gallop_01', 0, 6, 40), relincho=(F % 'horse_snort_01', 0, 3, 40), carga=(F % 'charge_cheer_crowd_01', 0, 6, 40), avion=(F % 'aircraft_flyby_01', 0, 9, 40), avion_mg=(F % 'aircraft_mg_near_01', 0, 3, 40), alarma=(F % 'gas_alarm_gong_01', 0, 5, 32), telefono=(F % 'field_telephone_alert', 0, 4, 32), silbato=('assets/voz/charge/silbato.wav', 0, 3, 40), tropel=('assets/voz/charge/troops_running.mp3', 0, 10, 32),
+  olas=(C % 'amb_wave', 0, 14, 40), viento=(C % 'amb_wind', 0, 12, 32), fuego=(C % 'amb_fire', 0, 10, 32), voces=(F % 'trench_life_loop', 0, 12, 32), grillos=(F % 'night_crickets_loop', 0, 8, 32), alondra=(F % 'skylark_01', 0, 8, 32), papel=(I % 'Item_PaperPU_01', 0, 2, 40), botiquin=(I % 'Health_MedKit_01', 0, 2, 40), equipo=(I % 'Item_UniformPU_03', 0, 2, 40), dio=(I % 'hit_notify', 0, 1, 40), tecla=(I % 'Shell_TypeKey_01', 0, 1, 40), musica=('trailer/audio/music.wav', 0, 70, 48))
+LAZO = {'motor', 'oruga', 'tanque', 'galope', 'olas', 'viento', 'fuego', 'voces', 'grillos', 'tropel'}
+os.makedirs(A + '/snd', exist_ok=True); t = 0
+for n, (p, a, d, kb) in S.items():
+    if not os.path.exists(H + '/' + p): print('FALTA', p); continue
+    af = 'loudnorm=I=-20:TP=-2' if n in LAZO or n in ('musica', 'fusiles') else 'silenceremove=start_periods=1:start_threshold=-46dB,volume=1'
+    o = '%s/snd/%s.mp3' % (A, n); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(a), '-t', str(d), '-i', H + '/' + p, '-ac', '1', '-ar', '32000' if kb < 48 else '44100', '-af', af, '-c:a', 'libmp3lame', '-b:a', '%dk' % kb, '-map_metadata', '-1', o], check=True)
+    if n not in LAZO and n != 'musica':   # igualar pico
+        r = subprocess.run(['ffmpeg', '-i', o, '-af', 'volumedetect', '-f', 'null', '-'], capture_output=True, text=True).stderr; m = float(r.split('max_volume:')[1].split('dB')[0])
+        if m < -4: q = o + '.t.mp3'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', o, '-af', 'volume=%.1fdB' % (-2 - m), '-c:a', 'libmp3lame', '-b:a', '%dk' % kb, q], check=True); os.replace(q, o)
+    t += os.path.getsize(o)
+print(len(S), 'sonidos', round(t / 1e6, 2), 'MB')

@@ -1,0 +1,2 @@
+# recortes de sonidos cuya licencia no permite repartir los archivos sueltos. Se regeneran con: python3 operacion-plata/tools/audio.py
+snd/*.mp3
