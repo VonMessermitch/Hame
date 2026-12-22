@@ -84,6 +84,6 @@ Convertidos con `tools/armas/convertir_t11.py` (más `tools/armas/simplificar.mj
   Sólo se usó como referencia de proporciones, corte del uniforme y equipo para el soldado
   procedural (`recursos/personajes/soldado_proc.js`). No se copió su malla ni sus texturas.
 
-## Soldados de Praga (Koruna IV)
+## Personajes de Koruna IV
 
-- `assets/models/soldiers/praga_vetr.glb`, `praga_kryger.glb`, `praga_keller.glb`, `praga_equipo.glb`: generados con Tripo Studio (texto a 3D, HD v3.1) desde la cuenta del autor del proyecto. Esqueleto, pesos, retoques de textura y separación del equipo hechos en el repo con `tools/personajes/`.
+- `assets/models/soldiers/praga_vetr.glb`, `praga_kryger.glb`, `praga_keller.glb`, `praga_equipo.glb`, `drunvak.glb`, `drunvak_equipo.glb`: generados con Tripo Studio (texto a 3D, HD v3.1) desde la cuenta del autor del proyecto. Esqueleto, pesos, retoques de textura y separación del equipo hechos en el repo con `tools/personajes/`.

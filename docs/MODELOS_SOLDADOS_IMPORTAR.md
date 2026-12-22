@@ -62,30 +62,23 @@ Se ignoran dedos, pies/dedos de pie, twist/IK/tweak y el nodo `Armature`. Prefij
 - Probado por nombre: Mixamo, Rigify y español (`PRAGA_MODELOS.clasificar`).
 - **No probado**: carga real con `GLTFLoader` dentro del navegador, mallas skinned reales (el adaptador anima los huesos, el skinning lo hace THREE), Rigify real con huesos de control.
 
-## Soldados de Praga hechos con Tripo
+## Personajes de Koruna IV hechos con Tripo
 
-Estado: modelos listos, **todavía sin conectar a `kd_escuadra.js`**.
+Estado: modelos listos, **todavía sin conectar** a `kd_escuadra.js` ni a `kd_criaturas.js`.
 
-1. Exportar de Tripo en GLB y descomprimir: `npx gltf-transform dequantize entrada.glb crudo.glb`.
-2. `tools/personajes/rig_tpose.py crudo.glb salida.glb`: esqueleto con nombres de Mixamo y pesos. Opciones: `--capote` (Keller), `--color 60,170,150,.42,.82` (verde pizarra de Kryger), `--tapar .2,.5` (parche de manga de Vetr).
-3. `tools/personajes/partir_equipo.py crudo.glb praga_equipo.glb mochila:.50 radio:.46 cuerda:.34 pala:.62 cartucheras:.15 morral:.27 cantimplora:.21 lampara:.17`.
+1. Exportar de Tripo en GLB y descomprimir: `npx gltf-transform dequantize entrada.glb nombre_raw.glb`.
+2. Equipo: `tools/personajes/partir_equipo.py crudo.glb salida.glb nombre:alto_m[:giro] ...` separa los objetos.
+   - Praga: `mochila:.50 radio:.46 cuerda:.34 pala:.62 cartucheras:.15 morral:.27 cantimplora:.21 lampara:.17`
+   - Drunvak: `espada:.72 escudo:.62:plano martillo:.78 bandolera:.42 pistola:.34 casco:.34:-50 farol:.20 farol_chico:.24 cuerno:.24`
+3. Personajes: `tools/personajes/armar_koruna.py carpeta_con_crudos [praga_vetr praga_kryger praga_keller drunvak]`. Ahí está la receta de cada uno (color, pelo, alturas de cinturón y cejas, correas, equipo).
 
-Posiciones en el soldado en reposo (metros; pies en y=0, frente +z; giro en y y en z, en grados):
+En el juego:
 
-| Soldado | Pieza | Socket | x, y, z | giro y / z |
-|---|---|---|---|---|
-| Vetr | mochila | espalda | 0, 1.24, -.29 | 180 |
-| Vetr | cartucheras (2) | cadera_der / cadera_izq | ∓.09, 1.02, .165 | ∓12 |
-| Vetr | morral | cadera_der | -.20, .88, -.08 | -110 |
-| Vetr | cantimplora | cadera_izq | .215, .90, -.06 | 100 |
-| Kryger | mochila | espalda | 0, 1.24, -.31 | 180 |
-| Kryger | pala | espalda | -.26, 1.22, -.29 | 180 / 8 |
-| Kryger | cuerda | espalda | .235, 1.20, -.33 | 90 |
-| Kryger | lámpara | cadera_der | -.235, .87, .08 | -60 |
-| Keller | radio | espalda | 0, 1.26, -.275 | 180 |
-| Keller | cuerda (escala .85) | espalda | 0, 1.50, -.285 | 180 / 90 |
-| Keller | cartucheras (2) | cadera_der / cadera_izq | ∓.09, 1.03, .175 | ∓12 |
-| Keller | cantimplora | cadera_der | -.235, .92, -.04 | -100 |
-| Keller | morral | cadera_izq | .225, .90, -.06 | 110 |
+```js
+var ad = PRAGA_MODELOS.adaptar(gltf.scene, { altura: 1.8 });            // drunvak: 1.55
+ad.equipar(equipoGltf.scene, { casco: PRAGA_CASCO.make({ variant: 'vetr', strap: 'up', own: true }) });
+```
 
-Casco `PRAGA_CASCO.make`: escala .425, origen en y 1.625 (Vetr 1.63), z .015–.02, barbuquejo `up` (el `down` cruza la boca en estas cabezas).
+- `equipar` cuelga cada pieza en su nodo `eq_<pieza>`. El drunvak trae `eq_espada` y `eq_pistola_mano` en la misma mano, más `eq_pistola` en el cinturón: mostrar una u otra según el arma en uso.
+- El barbuquejo va horneado en la malla `correas`; por eso el casco se crea con `strap: 'up'`.
+- Huesos auxiliares: `X_medio` (hombro, codo, cadera, rodilla) y `ForeArm_twist`. `adaptar().update()` los mueve y hace que la clavícula acompañe el 14 % del giro del brazo (`opts.clavicula`). Los modelos sin esos huesos se comportan igual que antes.

@@ -92,17 +92,40 @@
     var orden = Object.keys(info).sort(function (a, b) { return depth(info[a].b) - depth(info[b].b); });
     var caderaH = M.cadera || M.b, caderaY = caderaH ? caderaH.position.y : 0, caderaMueve = caderaH && !usados[caderaH.uuid];
 
+    /* huesos auxiliares (tools/personajes/rig_tpose.py): X_medio gira la mitad que X, ForeArm_twist reparte el giro de la muneca,
+       y la clavicula (padre de brazo) acompana una parte del movimiento. Si el modelo no los trae, no cambia nada. */
+    var aux = [], clav = {}, porNombre = {}, ID = new T.Quaternion(), _a = new T.Quaternion(), _b = new T.Quaternion(), CLAV = opts.clavicula === undefined ? .14 : opts.clavicula;
+    scene.traverse(function (o) { porNombre[o.name] = o; });
+    scene.traverse(function (o) {
+      var m = /^(.*)_(medio|twist)$/.exec(o.name), p = m && porNombre[m[1]]; if (!p) return;
+      if (m[2] === 'medio') aux.push({ o: o, de: p, r0: p.quaternion.clone(), a0: o.quaternion.clone() });
+      else { var mano = info.mR && info.mR.b.parent === p ? info.mR.b : info.mL && info.mL.b.parent === p ? info.mL.b : null; if (mano) aux.push({ o: o, de: mano, r0: mano.quaternion.clone(), a0: o.quaternion.clone(), eje: mano.position.clone().normalize() }); }
+    });
+    if (aux.length && info.ch) ['aR', 'aL'].forEach(function (n) { var c = info[n] && info[n].b.parent, k = c && clasificar(c.name); if (k && k.k === 'hombro') clav[n] = { b: c, w0: wq(c) }; });
+    function moverClav(n) {   /* giro del brazo respecto del pecho desde el reposo, tomado en parte por la clavicula */
+      var C = clav[n]; if (!C) return; var ch = relQ(u.ch, g); _a.copy(ch).invert().multiply(relQ(u[n], g)).multiply(info[n].A); _b.copy(ID).slerp(_a, CLAV);
+      C.b.parent.updateWorldMatrix(true, false); var pq = wq(C.b.parent); pq.premultiply(wq(g).invert()).invert(); C.b.quaternion.copy(pq.multiply(ch).multiply(_b).multiply(C.w0)); C.b.updateMatrix(); C.b.updateMatrixWorld(true);
+    }
+    function moverAux() {
+      for (var i = 0; i < aux.length; i++) {
+        var x = aux[i]; _a.copy(x.r0).invert().multiply(x.de.quaternion);
+        if (x.eje) { var d = _a.x * x.eje.x + _a.y * x.eje.y + _a.z * x.eje.z; _a.set(x.eje.x * d, x.eje.y * d, x.eje.z * d, _a.w); if (_a.lengthSq() < 1e-8) _a.copy(ID); else _a.normalize(); }
+        _b.copy(ID).slerp(_a, x.eje ? .6 : .5); x.o.quaternion.copy(x.a0).multiply(_b); x.o.updateMatrix(); x.o.updateMatrixWorld(true);
+      }
+    }
+
     var _q = new T.Quaternion();
     function update() {
       g.updateMatrixWorld(true);
       if (caderaMueve) caderaH.position.y = caderaY + (u.b.position.y - .8) / (modelo.scale.x || 1);
       for (var i = 0; i < orden.length; i++) {
-        var n = orden[i], I = info[n], bone = I.b, par = bone.parent;
+        var n = orden[i], I = info[n], bone = I.b, par = bone.parent; if (clav[n]) moverClav(n);
         _q.copy(relQ(u[n], g)).multiply(I.base);                    /* mundo deseado (marco de g) */
         par.updateWorldMatrix(true, false);
         var pq = wq(par); pq.premultiply(wq(g).invert()).invert();  /* mundo del padre en marco de g, invertido */
         bone.quaternion.copy(pq.multiply(_q)); bone.updateMatrix(); bone.updateMatrixWorld(true);
       }
+      if (aux.length) moverAux();
     }
 
     /* sockets colgados de los huesos reales; su mundo = delta del proxy (mismo marco que u.*) */
@@ -121,7 +144,14 @@
       var tb = info.b ? 'b' : tor, bp = wp(info[tb].b);
       sock('cadera_izq', tb, new T.Vector3(.3 * sc, hipP.y - bp.y, 0)); sock('cadera_der', tb, new T.Vector3(-.3 * sc, hipP.y - bp.y, 0));
     }
+    /* cuelga una copia de cada pieza de equipo en su ancla eq_<pieza>; piezas: escena GLB con nodos por nombre; extra: {pieza: Object3D} */
+    function equipar(piezas, extra) {
+      var puestas = [], anclas = []; scene.traverse(function (o) { if (/^eq_/.test(o.name)) anclas.push(o); });
+      anclas.forEach(function (a) { var n = a.name.slice(3).replace(/_\d+$/, ''), o = extra && extra[n]; if (!o && piezas) { o = piezas.getObjectByName(n.replace(/_mano$/, '')); if (o) { o = o.clone(); o.position.set(0, 0, 0); } } if (o) { o.name = n; a.add(o); puestas.push(n); } });
+      return puestas;
+    }
     var ad = {
+      equipar: equipar,
       g: g, u: u, modelo: modelo, escena: scene, sockets: skt, bones: M, escala: k, altura: altura, reporte: report, update: update,
       mapa: (function () { var o = {}; Object.keys(info).forEach(function (n) { o[n] = info[n].b.name; }); return o; })(),
       pose: function (o, kk, st) { var U = G.KD && G.KD.U; if (U && U.applyPose) U.applyPose(g, u, o || {}, kk === undefined ? 1 : kk, st || { }); update(); },
