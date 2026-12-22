@@ -61,3 +61,31 @@ Se ignoran dedos, pies/dedos de pie, twist/IK/tweak y el nodo `Armature`. Prefij
 - Esqueleto Mixamo sintético en T-pose en centímetros (script de prueba en node): mapeo completo, escala a 1.8 m, brazos colgando en reposo, brazo derecho adelante con `AR = -90°` (mano a z = .54 m), socket `mano_der` pegado a la mano y con la orientación del canal de muñeca, bob de cadera por `BY`.
 - Probado por nombre: Mixamo, Rigify y español (`PRAGA_MODELOS.clasificar`).
 - **No probado**: carga real con `GLTFLoader` dentro del navegador, mallas skinned reales (el adaptador anima los huesos, el skinning lo hace THREE), Rigify real con huesos de control.
+
+## Soldados de Praga hechos con Tripo
+
+Estado: modelos listos, **todavía sin conectar a `kd_escuadra.js`**.
+
+1. Exportar de Tripo en GLB y descomprimir: `npx gltf-transform dequantize entrada.glb crudo.glb`.
+2. `tools/personajes/rig_tpose.py crudo.glb salida.glb`: esqueleto con nombres de Mixamo y pesos. Opciones: `--capote` (Keller), `--color 60,170,150,.42,.82` (verde pizarra de Kryger), `--tapar .2,.5` (parche de manga de Vetr).
+3. `tools/personajes/partir_equipo.py crudo.glb praga_equipo.glb mochila:.50 radio:.46 cuerda:.34 pala:.62 cartucheras:.15 morral:.27 cantimplora:.21 lampara:.17`.
+
+Posiciones en el soldado en reposo (metros; pies en y=0, frente +z; giro en y y en z, en grados):
+
+| Soldado | Pieza | Socket | x, y, z | giro y / z |
+|---|---|---|---|---|
+| Vetr | mochila | espalda | 0, 1.24, -.29 | 180 |
+| Vetr | cartucheras (2) | cadera_der / cadera_izq | ∓.09, 1.02, .165 | ∓12 |
+| Vetr | morral | cadera_der | -.20, .88, -.08 | -110 |
+| Vetr | cantimplora | cadera_izq | .215, .90, -.06 | 100 |
+| Kryger | mochila | espalda | 0, 1.24, -.31 | 180 |
+| Kryger | pala | espalda | -.26, 1.22, -.29 | 180 / 8 |
+| Kryger | cuerda | espalda | .235, 1.20, -.33 | 90 |
+| Kryger | lámpara | cadera_der | -.235, .87, .08 | -60 |
+| Keller | radio | espalda | 0, 1.26, -.275 | 180 |
+| Keller | cuerda (escala .85) | espalda | 0, 1.50, -.285 | 180 / 90 |
+| Keller | cartucheras (2) | cadera_der / cadera_izq | ∓.09, 1.03, .175 | ∓12 |
+| Keller | cantimplora | cadera_der | -.235, .92, -.04 | -100 |
+| Keller | morral | cadera_izq | .225, .90, -.06 | 110 |
+
+Casco `PRAGA_CASCO.make`: escala .425, origen en y 1.625 (Vetr 1.63), z .015–.02, barbuquejo `up` (el `down` cruza la boca en estas cabezas).
