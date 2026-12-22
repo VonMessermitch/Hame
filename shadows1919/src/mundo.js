@@ -8,7 +8,8 @@ const escena = new T.Scene(), CIELO = 0x18233a;
 escena.background = new T.Color(CIELO); escena.fog = new T.Fog(CIELO, 14, 92);
 const cam = new T.PerspectiveCamera(58, innerWidth / innerHeight, .1, 400);
 const ren = new T.WebGLRenderer({ antialias: !TACTIL, powerPreference: 'high-performance' });
-ren.setPixelRatio(Math.min(devicePixelRatio, TACTIL ? 1.25 : 1.6)); ren.outputEncoding = T.sRGBEncoding;
+ren.setPixelRatio(Math.min(devicePixelRatio, TACTIL ? 1.25 : 1.6)); ren.outputEncoding = T.sRGBEncoding; ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = 1.5;
+ren.shadowMap.enabled = true; ren.shadowMap.type = TACTIL ? T.PCFShadowMap : T.PCFSoftShadowMap; ren.shadowMap.autoUpdate = false;
 document.getElementById('vista').appendChild(ren.domElement);
 
 /* ---- colisión: cajas {x,z,hw,hd,y0,top} ---- */
@@ -43,15 +44,21 @@ function empujar(p, r, alto) {
 const bajoTecho = p => cajas.some(c => c.y0 > 2 && Math.abs(p.x - c.x) < c.hw && Math.abs(p.z - c.z) < c.hd);
 
 /* ---- luz ---- */
-escena.add(new T.HemisphereLight(0x8fa6d8, 0x39404e, .62));
-const luna = new T.DirectionalLight(0xbccbf0, .62); luna.position.set(-40, 60, 30); escena.add(luna);
-const focoLuz = new T.SpotLight(0xfff0c8, 3.2, 75, .15, .45, 1), focoFin = new T.Object3D(); escena.add(focoLuz, focoFin); focoLuz.target = focoFin;
+escena.add(new T.HemisphereLight(0x7f98d4, 0x2c3346, .5));
+/* la luna Ámbar está al noroeste: los muros dan sombra hacia el sur, y esa sombra es la misma que consulta nivelLuz */
+const DL = new T.Vector3(-35, 46, -40).normalize(), luna = new T.DirectionalLight(0xc6d2f4, 1.05); escena.add(luna, luna.target); luna.castShadow = true; const TS = TACTIL ? 1024 : 2048, RS = TACTIL ? 20 : 30;
+luna.shadow.mapSize.set(TS, TS); Object.assign(luna.shadow.camera, { left: -RS, right: RS, top: RS, bottom: -RS, near: 1, far: 110 }); luna.shadow.bias = -.0008; luna.shadow.normalBias = .05;
+let nSom = 0; function tickSombras(x, z) { if (nSom++ % (TACTIL ? 3 : 1)) return; const p = 2 * RS / TS * 8; x = Math.round(x / p) * p; z = Math.round(z / p) * p; luna.target.position.set(x, 0, z); luna.position.set(x + DL.x * 55, DL.y * 55, z + DL.z * 55); ren.shadowMap.needsUpdate = true; }
+const copas = [];                                           // copas de los árboles, para la sombra de la luna
+function bajoLuna(x, y, z) { if (trazo(x, y, z, x + DL.x * 45, y + DL.y * 45, z + DL.z * 45) < 1) return false; for (const c of copas) for (let h = 2.5; h < 11; h += 1.7) { const r = 2.7 * c.s * (1 - h / (12.5 * c.s)); if (r <= 0) break; const t = (h - y) / DL.y; if (hyp(x + DL.x * t - c.x, z + DL.z * t - c.z) < r) return false; } return true; }
+const focoLuz = new T.SpotLight(0xfff0c8, 3.2, 75, .15, .45, 1), focoFin = new T.Object3D(); if (!TACTIL) { focoLuz.castShadow = true; focoLuz.shadow.mapSize.set(1024, 1024); focoLuz.shadow.camera.near = 2; focoLuz.shadow.bias = -.0006; } escena.add(focoLuz, focoFin); focoLuz.target = focoFin;
 const foco = { on: true, x: 0, z: 30, r: 4.2, ox: 9, oy: 8.4, oz: 15, caza: null };
 let energia = true;
 function nivelLuz(p, alto) {
-  let l = bajoTecho(p) ? .1 : .24;
-  if (energia) for (const q of lamparas) { const d = hyp(p.x - q.x, p.z - q.z); if (d < q.r && trazo(q.x, q.y, q.z, p.x, alto, p.z) >= 1) l += (1 - d / q.r) * .75; }
-  if (foco.on && energia && hyp(p.x - foco.x, p.z - foco.z) < foco.r && trazo(foco.ox, foco.oy, foco.oz, p.x, alto, p.z) >= 1) l = 1.25;
+  let l = .05; nivelLuz.f = 'En sombra'; if (bajoLuna(p.x, alto, p.z)) { l = .34; nivelLuz.f = 'A la luz de la luna'; }
+  if (bengala.t > 0 && trazo(bengala.x, bengala.y, bengala.z, p.x, alto, p.z) >= 1) { l += .6; nivelLuz.f = 'Bajo la bengala'; }
+  if (energia) for (const q of lamparas) { const d = hyp(p.x - q.x, p.z - q.z); if (d < q.r && trazo(q.x, q.y, q.z, p.x, alto, p.z) >= 1) { l += (1 - d / q.r) * .75; if (d < q.r * .75) nivelLuz.f = 'Junto a un farol'; } }
+  if (foco.on && energia && hyp(p.x - foco.x, p.z - foco.z) < foco.r && trazo(foco.ox, foco.oy, foco.oz, p.x, alto, p.z) >= 1) { l = 1.25; nivelLuz.f = 'En el reflector'; }
   if (M.fuego && hyp(p.x - M.fuego.x, p.z - M.fuego.z) < 16) l += .5;
   return Math.min(l, 1.25);
 }
@@ -60,6 +67,7 @@ function nivelLuz(p, alto) {
 const banderas = [];
 (function construir() {
   window.G = { detail: TACTIL ? 0 : 1 }; FORTKIT.detalle = window.G.detail;
+  if (!TACTIL) { const F = FORTKIT.mats(); for (const k of ['conc', 'steel', 'rock', 'snow', 'wood', 'sack']) { const a = F[k]; F[k] = new T.MeshPhongMaterial({ map: a.map, bumpMap: a.map, bumpScale: k === 'steel' ? .015 : .035, vertexColors: true, side: a.side, shininess: k === 'steel' ? 32 : 6, specular: k === 'snow' ? 0x2a3040 : 0x15181d }); } }   // luz por píxel y relieve
   const B = new FORTKIT.Builder({ seed: 1919 }), cb0 = B.cb;
   /* se anota la altura real de cada pieza: el kit rebaja las bajas 0,45 m para el escalón del motor viejo */
   B.cb = function (x, z, w, d, top, y0, o) { const n = this.col.length; cb0.call(this, x, z, w, d, top, y0, o); for (let i = n; i < this.col.length; i++) this.col[i].top = top; return this; };
@@ -94,8 +102,6 @@ const banderas = [];
   for (const x of [-27, -39, -53]) { B.cyl('wood', x, 3.4, 6.6, .12, 6.8, 0x4a3626, {}); B.box('wood', x, 6.2, 6.6, .1, .12, 1.5, 0x4a3626, { c: 0 }); }
   for (const z of [6, 7.2]) B.box('steel', -40, 6.3, z, 27, .025, .025, 0x15171a, { c: 0 });
   /* vía y andén */
-  for (const z of [-12.75, -11.25]) B.box('steel', 32, .16, z, 52, .14, .1, 0x5a5f66, { c: 0 });
-  for (let x = 6.5; x < 58; x += 1) B.box('wood', x, .06, -12, .28, .1, 2.6, 0x3a2c20, { c: 0 });
   B.box('steel', 6, .6, -12, .5, 1.2, 2.2, 0x6a3a2a, {});
   B.box('conc', 24, .2, -8.9, 20, .4, 2.6, 0x77756f, { tile: 3, c: 0 });
   const vagon = (b, x, col) => { b.box('steel', x, .8, -12, 6.6, .3, 2.3, 0x24272b, { c: 0 }); b.box('wood', x, 2.1, -12, 6.4, 2.4, 2.4, col, { tile: 2, c: 0 }); b.box('steel', x, 3.4, -12, 6.8, .2, 2.7, 0x3a3e44, { c: 0 }); for (const s of [-1, 1]) for (const q of [-1.05, 1.05]) for (const e of [-.5, .5]) b.cyl('steel', x + s * 2.1 + e * 1.1, .52, -12 + q, .42, .12, 0x1e2023, { c: 0, rx: PI / 2 }); b.box('steel', x, 1.9, -10.78, 1.7, 2, .08, 0x2e3236, { c: 0 }); };
@@ -121,6 +127,7 @@ const banderas = [];
     if (i === 0) { rad = 15; } const q = { x, y: 4.2, z, r: rad }; lamparas.push(q);
     const p = new T.Mesh(new T.CylinderGeometry(.06, .08, 4.3, 6), new T.MeshLambertMaterial({ color: 0x22262b })); p.position.set(x, 2.15, z); escena.add(p);
     q.bulbo = new T.Mesh(new T.SphereGeometry(.17, 8, 6), new T.MeshBasicMaterial({ color: 0xffd890 })); q.bulbo.position.set(x, 4.25, z); escena.add(q.bulbo);
+    q.halo = new T.Mesh(new T.ConeGeometry(2.6, 4.1, 20, 1, true), new T.MeshBasicMaterial({ color: 0xffc070, transparent: true, opacity: .055, depthWrite: false, side: T.DoubleSide, fog: false, blending: T.AdditiveBlending })); q.halo.position.set(x, 2.1, z); escena.add(q.halo);
     if (real && !(TACTIL && i > 2)) { q.luz = new T.PointLight(0xffb860, 1.5, rad * 1.25, 1.4); q.luz.position.set(x, 4, z); escena.add(q.luz); }
   });
   /* suelo nevado: huellas y barro donde se pisa */
@@ -131,9 +138,9 @@ const banderas = [];
   for (let x = 6; x < 60; x += 2) mancha(x, -12, 3.4, 'rgba(60,54,50,.45)');
   for (let i = 0; i < 9000; i++) { c.fillStyle = r() > .5 ? 'rgba(255,255,255,.10)' : 'rgba(40,50,70,.09)'; c.fillRect(r() * 1024, r() * 1024, 1 + r() * 3, 1 + r() * 2); }
   const tx = new T.CanvasTexture(cv); tx.encoding = T.sRGBEncoding; tx.anisotropy = 4;
-  const suelo = new T.Mesh(new T.PlaneGeometry(160, 160), new T.MeshPhongMaterial({ map: tx, shininess: 4, specular: 0x10141c })); suelo.rotation.x = -PI / 2; escena.add(suelo);
+  const suelo = new T.Mesh(new T.PlaneGeometry(160, 160), new T.MeshPhongMaterial({ map: tx, bumpMap: TACTIL ? null : tx, bumpScale: .12, shininess: 22, specular: 0x222a3a })); suelo.name = 'suelo'; suelo.rotation.x = -PI / 2; escena.add(suelo);
   /* bosque sur y oeste */
-  const F = FLORA.bosque({ parcela: 40, D: TACTIL ? 0 : 1 }), arbol = (x, z, id) => { const s = .75 + r() * .45; F.add(id || (r() > .3 ? 'abeto_nevado' : 'pino_silvestre'), x, 0, z, s, r() * 6.28, .8 + r() * .3); caja(x, z, .7, .7, 7); };
+  const F = FLORA.bosque({ parcela: 40, D: TACTIL ? 0 : 1 }), arbol = (x, z, id) => { const s = .75 + r() * .45; F.add(id || (r() > .3 ? 'abeto_nevado' : 'pino_silvestre'), x, 0, z, s, r() * 6.28, .8 + r() * .3); caja(x, z, .7, .7, 7); copas.push({ x, z, s }); };
   for (let i = 0, k = 0; i < 125 && k < 900; k++) { const x = -58 + r() * 116, z = 25 + r() * 35; if (Math.abs(x - Math.sin(z * .09) * 3) < 5 || hyp(x + 20, z - 55) < 5 || cajas.some(q => Math.abs(q.x - x) < q.hw + 1.6 && Math.abs(q.z - z) < q.hd + 1.6)) continue; arbol(x, z); i++; }
   for (let i = 0; i < 24; i++) { const z = -40 + r() * 62, x = -49.5 - r() * 8; if (Math.abs(z - 6.6) > 2 && Math.abs(z + 6.5) > 3) arbol(x, z); }
   for (let i = 0; i < 26; i++) F.add('abeto_nevado', (i % 2 ? 1 : -1) * (62 + r() * 10), 0, -45 + r() * 105, 1.2, r() * 6, .8);
@@ -142,12 +149,12 @@ const banderas = [];
   F.build(escena);
   /* cielo: la luna Ámbar y la luna Pálida */
   const lunaM = (x, y, z, rad, col) => { const m = new T.Mesh(new T.CircleGeometry(rad, 32), new T.MeshBasicMaterial({ color: col, fog: false })); m.position.set(x, y, z); m.lookAt(0, 0, 0); escena.add(m); };
-  lunaM(-90, 120, -240, 13, 0xf0c078); lunaM(60, 150, -230, 8, 0xe4ecff);
+  lunaM(DL.x * 280, DL.y * 280, DL.z * 280, 14, 0xf0c078); lunaM(60, 150, -230, 8, 0xe4ecff);
   const est = []; for (let i = 0; i < 700; i++) { const a = r() * 6.28, h = .12 + r() * 1.3; est.push(Math.cos(a) * Math.cos(h) * 300, Math.sin(h) * 300, Math.sin(a) * Math.cos(h) * 300); }
   const eg = new T.BufferGeometry(); eg.setAttribute('position', new T.Float32BufferAttribute(est, 3)); escena.add(new T.Points(eg, new T.PointsMaterial({ color: 0xc8d4f0, size: 1.3, sizeAttenuation: false, fog: false })));
 })();
 const haz = new T.Mesh(new T.ConeGeometry(1, 1, 18, 1, true), new T.MeshBasicMaterial({ color: 0xffeebb, transparent: true, opacity: .07, depthWrite: false, side: T.DoubleSide, fog: false })); haz.geometry.translate(0, -.5, 0); escena.add(haz);
-function cortarEnergia() { energia = false; for (const q of lamparas) { q.bulbo.material.color.setHex(0x30343a); if (q.luz) q.luz.intensity = 0; } focoLuz.intensity = 0; haz.visible = false; }
+function cortarEnergia() { energia = false; for (const q of lamparas) { q.bulbo.material.color.setHex(0x30343a); q.halo.visible = false; if (q.luz) q.luz.intensity = 0; } focoLuz.intensity = 0; haz.visible = false; }
 const abajo = new T.Vector3(0, -1, 0), vA = new T.Vector3(), vB = new T.Vector3();
 function tickFoco(t, dt) {
   if (!energia) return; const q = foco.caza, tx = q ? q.x : Math.sin(t * .23) * 25, tz = q ? q.z : 31 + Math.sin(t * .37 + 1) * 8, v = q ? 7 : 5, d = hyp(tx - foco.x, tz - foco.z) || 1, k = Math.min(1, v * dt / d);

@@ -6,16 +6,17 @@ const obstaculo = { lineOfSightTest(r, out) { const L = 60, o = r.origin, d = r.
 const guardias = [], puesto = { telegrafo: true, via: true, pedido: 0, llegaron: false, alerta: 0, vigilancia: 1 };
 const Jpos = new Y.Vector3(), Jcab = new Y.Vector3();
 
+window.S19_arma = arma;
 function vestirSoldado(o, arma) {
   const g = UNIFORMES.crear('eis_observador_1899', { seed: o.seed || 1, lod: false, arma: false, nieve: false }); SOLDPROC.vestir(g, o);
-  if (arma !== false) { const w = UNIFORMES.arma('fusil_arg'); g.userData.mR.add(w); g.userData.gun = w; } escena.add(g); return g;
+  if (arma !== false) { const w = window.S19_arma(arma || 'm95') || UNIFORMES.arma('fusil_arg'); g.userData.mR.add(w); g.userData.gun = w; } sombrear(g); g.traverse(m => { if (m.isSkinnedMesh) { [].concat(m.material).forEach(borde); m.frustumCulled = false; } }); escena.add(g); return g;
 }
 const E = {};                                             // estados
 function est(n, o) { E[n] = Object.assign(new Y.State(), { n }, o); }
 class Guardia {
   constructor(d, i) {
     Object.assign(this, { id: i, x: d.p[0][0], z: d.p[0][1], yaw: d.a || 0, ronda: d.p.map(p => ({ x: p[0], z: p[1], a: p[2] })), oficial: !!d.of, vida: d.of ? 120 : 100, vivo: true, ko: false, sosp: 0, k: 0, espera: i % 3, camino: [], pista: null, tVer: 99, ve: false, tDisp: 1, balas: 5, marca: 0, tP: i * .013, est: 'idle', vel: 0, radio: 0 });
-    this.m = vestirSoldado({ fac: 'eisenmark', seed: 11 + i * 7, officer: this.oficial, hat: this.oficial ? 'cap' : 'stahl', hatC: this.oficial ? 0x2e343c : undefined, pack: !this.oficial && i % 3 === 0 });
+    this.m = vestirSoldado({ fac: 'eisenmark', seed: 11 + i * 7, officer: this.oficial, hat: this.oficial ? 'cap' : 'stahl', hatC: this.oficial ? 0x2e343c : undefined, pack: !this.oficial && i % 3 === 0 }, this.oficial ? 'm12' : 'm95');
     this.e = new Y.GameEntity(); this.vista = new Y.Vision(this.e); this.vista.range = 40; this.vista.fieldOfView = 2.05; this.vista.addObstacle(obstaculo);
     this.mem = new Y.MemorySystem(this.e); this.mem.memorySpan = 25;
     this.fsm = new Y.StateMachine(this); for (const n in E) this.fsm.add(n, E[n]); this.fsm.changeTo('NORMAL'); guardias.push(this); this.colocar();
@@ -60,9 +61,9 @@ class Guardia {
   }
   avisar(r) { this.radio = 1; for (const g of guardias) if (g !== this && g.vivo && this.dist(g) < r) { g.pista = this.pista && Object.assign({}, this.pista); g.oir({ x: this.pista ? this.pista.x : this.x, z: this.pista ? this.pista.z : this.z, r: 999, t: 'aviso' }); } }
   disparar() {
-    const J = jugador, d = this.dist(J); this.balas--; this.tDisp = 1.7 + Math.random() * .9; this.tiroT = .5; Son.tiro(this); const fx = this.x + Math.sin(this.yaw) * 1.1, fz = this.z + Math.cos(this.yaw) * 1.1; chispa(fx, 1.45, fz, { c: 0xffd070, s: .16, k: 1.5, T: .07 });
+    const J = jugador, d = this.dist(J); this.balas--; this.tDisp = 1.7 + Math.random() * .9; this.tiroT = .5; Son.tiro(this, this.oficial); const fx = this.x + Math.sin(this.yaw) * 1.1, fz = this.z + Math.cos(this.yaw) * 1.1; chispa(fx, 1.45, fz, { c: 0xffd070, s: .16, k: 1.5, T: .07 });
     let p = .74 - d * .013; if (J.pose === 1) p *= .72; if (J.pose === 2) p *= .5; if (J.vel > 3) p *= .6; p *= clamp(J.visible + .35, .4, 1) * DIF.punt; if (this.tVer > .3 || trazo(fx, 1.45, fz, J.x, J.altoPecho, J.z) < 1) p = 0;
-    if (Math.random() < p) J.herir(DIF.dano * (.8 + Math.random() * .5), this); else { Son.ruido(.16, 6000, .1, 'highpass', this); if (Math.random() < .5) chispa(J.x + Math.random() * 2 - 1, .1, J.z + Math.random() * 2 - 1, { c: 0xd8e0ee, s: .1, k: 1, T: .4, v: [0, 1.5, 0], g: 5 }); }
+    if (Math.random() < p) J.herir(DIF.dano * (.8 + Math.random() * .5), this); else { Son.silba(this); if (Math.random() < .5) chispa(J.x + Math.random() * 2 - 1, .1, J.z + Math.random() * 2 - 1, { c: 0xd8e0ee, s: .1, k: 1, T: .4, v: [0, 1.5, 0], g: 5 }); }
     if (!this.balas) this.tRec = 3;
   }
   caer(ko, desde) {
@@ -82,11 +83,11 @@ class Guardia {
     this.vel *= .8; this.apunta = false; this.fsm.update();
     for (const g of guardias) if (g !== this && g.vivo) { const d = this.dist(g); if (d < .7 && d > .01) { this.x += (this.x - g.x) / d * dt; this.z += (this.z - g.z) / d * dt; } }
     if (this.tRec > 0 && (this.tRec -= dt) <= 0) this.balas = 5; if (this.tiroT > 0) this.tiroT -= dt; this.colocar(); this.animar(dt);
-    if (this.vel > .5) { this.pasoD = (this.pasoD || 0) + this.vel * dt; if (this.pasoD > .8) { this.pasoD = 0; Son.paso(this, this.vel > 2.5 ? 1.3 : .8); } }
+    if (this.vel > .5) { this.pasoD = (this.pasoD || 0) + this.vel * dt; if (this.pasoD > .8) { this.pasoD = 0; huella(this); Son.paso(this, this.vel > 2.5 ? 1.3 : .8); } }
   }
   animar(dt) {
     const d = hyp(this.x - cam.position.x, this.z - cam.position.z); this.aAc = (this.aAc || 0) + dt; if (d > 55 && this.aAc < .2 || d > 28 && this.aAc < .066 || d > 14 && this.aAc < .033) return;
-    const s = this.tRec > 0 ? 'recarga' : this.vel > 2.3 ? 'trotar' : this.vel > .25 ? 'caminar' : this.apunta ? 'apuntar' : 'idle'; ANIMSOLD.actualizar(this.m, s, Math.min(this.aAc, .2), { vel: Math.max(.6, this.vel), lod: d > 30 ? 2 : 0 }); this.aAc = 0;
+    const s = this.tRec > 0 ? 'recarga' : this.vel > 2.3 ? 'trotar' : this.vel > .25 ? 'caminar' : this.apunta ? 'apuntar' : 'idle'; ANIMSOLD.actualizar(this.m, s, Math.min(this.aAc, .2), { vel: Math.max(.6, this.vel), lod: d > 30 ? 2 : 0, tipo: this.oficial ? 'pistola' : undefined }); this.aAc = 0;
   }
 }
 let DT = .016;
@@ -103,7 +104,7 @@ est('ALARMA', { enter(g) { g.t = 0; g.camino = []; if (g.ve) { g.decir('¡Intrus
   g.t += DT; g.apunta = true; if (g.pista) g.girar(g.pista, DT, 6); if (g.t > 1 / DIF.ojo) { g.avisar(24); g.pasar(g.tVer < 3 ? 'COMBATE' : 'BUSQUEDA'); } } });
 est('COMBATE', { enter(g) { g.t = 0; g.tDisp = .5 + Math.random() * .8; g.rol = guardias.filter(o => o.vivo && o !== g && o.en === 'COMBATE').length % 3; g.tPed = 0; g.tCam = 0; }, execute(g) {
   g.t += DT; g.tCam -= DT; g.tPed += DT; g.sosp = 1; const p = g.pista; if (!p) return g.pasar('BUSQUEDA');
-  if (g.tPed > 3 && g.ve) { g.tPed = -5; g.avisar(24); if (puesto.telegrafo && !puesto.pedido) { puesto.pedido = tiempo; Son.gong(7); aviso(puesto.via ? 'El telégrafo pide refuerzos por la vía' : 'Alarma general: la vía está cortada, no llegarán refuerzos'); for (const o of guardias) if (o.vivo && o !== g) o.oir({ x: p.x, z: p.z, r: 999, t: 'aviso' }); } }
+  if (g.tPed > 3 && g.ve) { g.tPed = -5; g.avisar(24); if (jugadorCoord() && !bajoTecho(p)) lanzarBengala(p.x, p.z); if (puesto.telegrafo && !puesto.pedido) { puesto.pedido = tiempo; Son.gong(7); aviso(puesto.via ? 'El telégrafo pide refuerzos por la vía' : 'Alarma general: la vía está cortada, no llegarán refuerzos'); for (const o of guardias) if (o.vivo && o !== g) o.oir({ x: p.x, z: p.z, r: 999, t: 'aviso' }); } }
   if (g.ve) { g.camino = g.rol === 1 && g.camino.length ? g.camino : []; if (g.rol === 1 && g.tCam <= 0 && jugadorCoord()) { g.tCam = 7; const a = Math.atan2(g.x - p.x, g.z - p.z) + (g.id % 2 ? 1.1 : -1.1); g.ir({ x: p.x + Math.sin(a) * 9, z: p.z + Math.cos(a) * 9 }); }
     if (g.camino.length) { g.andar(DT, 3.2); return; } g.apunta = true; const a = g.girar(p, DT, 6); g.tDisp -= DT; if (g.tDisp <= 0 && a < .12 && !(g.tRec > 0) && g.balas > 0) g.disparar(); if (g.dist(p) > 24 && g.tCam <= 0) { g.tCam = 3; g.ir(p); } return; }
   if (g.tVer > 5 + (g.id % 3)) return g.pasar('BUSQUEDA'); if (g.rol === 2 && g.tVer < 4) { g.apunta = true; g.girar(p, DT, 5); return; }
