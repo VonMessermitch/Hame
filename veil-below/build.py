@@ -11,8 +11,9 @@ sup = ('pausa', 'mochila', 'cuaderno', 'orden', 'venda', 'bengala')
 bt = '\n'.join('<div class="bt%s" id="b_%s" role="button" aria-label="%s"><svg viewBox="0 0 24 24"><path d="%s"/></svg></div>' % (' sup' if k in sup else '', k, N[k], p) for k, p in I.items())
 G = ['plancha_equipo', 'plancha_entorno', 'drunvak_equipo', 'praga_equipo', 'drunvak', 'praga_kryger', 'praga_vetr', 'praga_keller', 'brazos_fp', 'armas_fuego']
 d = ''.join('<script type="text/plain" id="glb_%s">%s</script>\n' % (g, b64(gzip.compress(open('%s/assets/%s.glb' % (A, g), 'rb').read(), 9, mtime=0))) for g in G)
+d += '<script type="text/plain" id="glb_cascos">%s</script>\n' % b64(gzip.compress(open(H + '/assets/models/helmets/great_war_helmets.glb', 'rb').read(), 9, mtime=0))
 d += ''.join('<script type="text/plain" data-snd="%s">%s</script>\n' % (k, b64(open(f, 'rb').read())) for k, f in [('v_' + os.path.basename(f)[:-4], f) for f in sorted(glob.glob(A + '/voz/*.mp3'))] + [(os.path.basename(f)[:-4], f) for f in sorted(glob.glob(A + '/snd/*.mp3'))])
-lib = [H + '/vendor/three.r128.min.js', H + '/vendor/GLTFLoader.r128.js', yk, H + '/recursos/flora/flora_aethrion.js', H + '/kd/src/kd_orun_arq.js', H + '/kd/src/kd_bestias.js', H + '/kd/src/kd_modelos.js']
+lib = [H + '/vendor/three.r128.min.js', H + '/vendor/GLTFLoader.r128.js', yk, H + '/recursos/flora/flora_aethrion.js', H + '/kd/src/kd_orun_arq.js', H + '/kd/src/kd_bestias.js', H + '/kd/src/kd_modelos.js', H + '/recursos/cascos/cascos_gw.js']
 js = ''.join('<script>%s</script>\n' % r(p).replace('</script', '<\\/script') for p in lib)
 js += '<script>\n' + '\n'.join(r(p) for p in sorted(glob.glob(A + '/src/[0-9]*.js'))).replace("'use strict';\n", '') .replace('</script', '<\\/script') + '\n</script>'
 h = r(A + '/src/plantilla.html').replace('<!--BOTONES-->', bt).replace('<!--DATOS-->', d).replace('<!--CODIGO-->', js)

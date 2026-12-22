@@ -12,7 +12,7 @@ const ITEMS = {
   ballesta: { n: 'Ballesta seklag', c: 'Arma', p: 2.7, v: 60, r: 'raro', m: 'ballesta', e: 2, arma: 'ballesta', d: 'Silenciosa. Bajo tierra, eso vale más que la pólvora.', o: 'Clanes del monte' },
   revolver: { n: 'Revólver de ordenanza', c: 'Arma', p: .8, v: 60, r: 'raro', m: 'revolver', e: 1, arma: 'revolver', d: 'Siete tiros, y se carga de a uno. Cuesta más hacerlo a oscuras.', o: 'Oficina de la compañía' },
   mannlicher: { n: 'Fusil Mannlicher', c: 'Arma', p: 3.8, v: 95, r: 'raro', m: 'mannlicher', e: 3, arma: 'mannlicher', d: 'Cerrojo recto y peine de cinco. Atraviesa a dos y despierta a veinte.', o: 'Armería del Paso Norte' },
-  sten: { n: 'Arma sin año', c: 'Arma', p: 3.2, v: 180, r: 'reliquia', m: 'sten', e: 2, arma: 'sten', d: 'Chapa estampada y un número de serie que ninguna fábrica reconoce. En el tubo dice STEN.', o: 'Campamento Rezek, junto a la pared rota', prop: 'La Grieta la trajo de otra parte' },
+  sten: { n: 'Arma sin año', c: 'Arma', p: 3.2, v: 180, r: 'reliquia', m: 'sten', e: 2, arma: 'sten', d: 'Chapa estampada y un número de serie que ninguna fábrica reconoce. En el tubo dice STEN.', o: 'Al pie de una grieta del Velo', prop: 'La Grieta la trajo de otra parte' },
   pistola: { n: 'Pistola de chispa drunvak', c: 'Arma', p: 1.5, v: 55, r: 'raro', m: 'pistola', e: 1, arma: 'pistola', d: 'Un tiro. El eco dura mucho más que el tiro.', o: 'Clan de la Galería Honda' },
   escudo: { n: 'Escudo de anillos', c: 'Escudo', p: 3.4, v: 75, r: 'antiguo', m: 'escudo', e: 2, d: 'Bronce repujado con anillos concéntricos. Con él la luz va en el cinto.', o: 'Necrópolis de Hal-Draun', prop: 'Bloquea mejor y cansa menos' },
   peto: { n: 'Peto de cuero y bronce', c: 'Armadura', p: 6.5, v: 90, r: 'antiguo', m: 'saco', e: 3, d: 'Escamas cosidas con hilo de cobre. El hilo es nuevo: alguien lo estuvo usando.', o: 'Osario', prop: 'Reduce el daño un 20 %' },
@@ -66,13 +66,13 @@ const ARMAS = {
   sten: { n: 'Sten', tiro: 1, dos: 1, auto: 1, cap: 32, dl: 19, vel: .115, rec: 2.6, t: 'bala', pieza: 'sten', ruido: 36, mun: 'sub', disp: .034, pat: [.8, .95], emp: .7, velo: .55, casq: 1 }
 };
 const COMPAS = {
-  marek: { n: 'Marek Dravn', of: 'Minero y zapador', glb: 'praga_kryger', alt: 1.8, tinte: 0xe8d8c0, gorro: 'mina', arma: 'martillo', hp: 120, valor: .62, codicia: .35, voz: 'em_santa', vsp: .95, paga: 30,
+  marek: { n: 'Marek Dravn', of: 'Minero y zapador', glb: 'praga_kryger', alt: 1.8, tinte: 0xe8d8c0, gorro: 'brodie', arma: 'martillo', hp: 120, valor: .62, codicia: .35, voz: 'em_santa', vsp: .95, paga: 30,
     bio: 'Trabajó once años en Santa Alda. Su hermano entró con Rezek en 1887 y no volvió. No lo dice hasta que hace falta.', esp: 'Avisa de derrumbes y oye huecos detrás de las paredes. Pega fuerte contra la piedra.', rel: { casimir: -1, jan: 1 } },
-  tobias: { n: 'Tobias Lenk', of: 'Erudito de ruinas', glb: 'praga_vetr', alt: 1.76, tinte: 0xd8d8e8, gorro: 'boina', arma: 'espada', hp: 80, valor: .45, codicia: .1, voz: 'em_alex', vsp: 1.05, paga: 25,
+  tobias: { n: 'Tobias Lenk', of: 'Erudito de ruinas', glb: 'praga_vetr', alt: 1.76, tinte: 0xd8d8e8, gorro: 'adrian_azul', arma: 'espada', hp: 80, valor: .45, codicia: .1, voz: 'em_alex', vsp: 1.05, paga: 25,
     bio: 'Expulsado del archivo de Zvon por copiar lo que no debía. Cree que Orun no enterraba a sus muertos: los guardaba.', esp: 'Lee las inscripciones completas y tasa mejor las piezas antiguas (+15 %). La Grieta lo fascina en vez de asustarlo.', rel: { jan: 1, casimir: -1 } },
-  casimir: { n: 'Casimir Vohl', of: 'Mercenario', glb: 'praga_keller', alt: 1.88, tinte: 0xc8c0b0, gorro: 'ala', arma: 'hacha', hp: 140, valor: .82, codicia: .9, voz: 'em_santa', vsp: 1.08, paga: 45,
+  casimir: { n: 'Casimir Vohl', of: 'Mercenario', glb: 'praga_keller', alt: 1.88, tinte: 0xc8c0b0, gorro: 'stahlhelm', arma: 'hacha', hp: 140, valor: .82, codicia: .9, voz: 'em_santa', vsp: 1.08, paga: 45,
     bio: 'Sirvió en tres ejércitos y desertó de cuatro. Cobra por adelantado y cumple, que es más de lo que puede decir la compañía.', esp: 'El mejor en combate. Si la expedición sale sin nada de valor, no vuelve a firmar.', rel: { marek: -1, tobias: -1 } },
-  jan: { n: 'Jan Kesst', of: 'Médico', glb: 'praga_kryger', alt: 1.74, tinte: 0xf4ecec, gorro: 'boina', arma: 'espada', hp: 90, valor: .5, codicia: .15, voz: 'em_alex', vsp: .92, paga: 30,
+  jan: { n: 'Jan Kesst', of: 'Médico', glb: 'praga_kryger', alt: 1.74, tinte: 0xf4ecec, gorro: 'adrian', arma: 'espada', hp: 90, valor: .5, codicia: .15, voz: 'em_alex', vsp: .92, paga: 30,
     bio: 'Atendió la fiebre azul en los barrios mineros hasta que la compañía le pidió que cambiara los partes. Los cambió una vez.', esp: 'Cura al grupo cuando no hay enemigos cerca y levanta antes a los caídos.', rel: { marek: 1, tobias: 1 } }
 };
 const OTTO = { n: 'Otto Brenn', of: 'Superviviente de Rezek', glb: 'praga_vetr', alt: 1.76, tinte: 0xb0a898, gorro: '', arma: '', hp: 50, valor: .3, codicia: 0, voz: 'em_alex', vsp: .85, rel: {} };
@@ -89,6 +89,7 @@ const NOTAS = {
   sepulcro: ['Losa del Regente', 'Aquí espera el que no quiso corona. Si oyes que respira, no es él.', 'Tobias: «Es la Grieta. Construyeron la tumba encima para taparla.»'],
   drunvak: ['Marcas en la barricada', 'Tres rayas y una mano abierta. Marek dice que significa: «hasta acá, o paguen».'],
   estacion: ['Orden de servicio, Línea del Paso Norte', 'Estación Interior 3. Queda prohibido al personal bajar del andén por el lado de la caverna. La manivela de la dresina se guarda en el archivo por orden del ingeniero. — Marzo de 1887'],
+  fisura: ['Observación propia: una grieta menor', 'La roca no está rota: está separada. Por la rendija sale aire tibio con olor a aceite de máquina. Al pie suele haber cosas que nadie dejó ahí.', 'Tobias: «No las trae. Se le caen.»'],
   grieta: ['Observación propia: la Grieta', 'No es un agujero. Es un lugar donde la pared está demasiado delgada. Del otro lado hay luz, y algo que se detiene cuando uno se detiene.']
 };
 /* [quién, texto]: también se graban con voz (tools/voces.py) */
