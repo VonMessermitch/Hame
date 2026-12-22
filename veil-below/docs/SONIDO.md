@@ -29,7 +29,8 @@ queda expuesto (ya pasaba con los originales en `assets/`). Es una decisión del
 | `dialogos/` (alemán e inglés) | 28 (7) | 35 s | Sin confirmar | No: dudosa, y son voces humanas de otra guerra |
 | `dialogos/gfm` | 52 (13) | 350 s | Sin confirmar (parecen de juego) | No |
 | `dialogos/Hoeve` | 56 (14) | 203 s | Sin confirmar (parecen de juego) | No |
-| `voz/subfusiles` | 14 (14) | 35 s | Extraídos de juegos o dudosa (ver abajo) | No |
+| `voz/subfusiles/sten` | 4 (4) | 11 s | Mod propio del creador del proyecto (declarado por el creador) | **Sí**: disparo y las dos recargas. `silenced_sten_01` no: la Sten del juego no lleva silenciador |
+| `voz/subfusiles` (resto) | 10 (10) | 24 s | Extraídos de juegos o dudosa; `MP40_01.wav` declara `Copyright: Forgotten Hope 2` | No: esas armas no están en el juego |
 | `audio/processed/armas` | 15 (15) | 40 s | Copia en OGG de los anteriores y `rat_01` | No |
 | `voz/items` | 31 (31) | 22 s | Juego comercial (etiquetas `MOH1`) o sin datos | No |
 | `trailer/cine_aethrion/aud/sfx` | 92 (92) | 126 s | Juego comercial (etiquetas de estudio y de autores de juegos) | No |
@@ -49,11 +50,6 @@ Frente excluidas (19): `aircraft_flyby`, `aircraft_mg_near`, `anti_tank_rifle_ne
 
 ### Procedencia dudosa (no incorporado; decidir)
 
-- **`assets/voz/subfusiles/sten/`** (`Sten_01`, `silenced_sten_01`, `sten_reload`, `sten_reload_not_empty`) y su copia en
-  `audio/processed/armas/`. `Sten_01` no dice nada de su origen; `sten_reload_not_empty` trae datos de Pro Tools de agosto
-  de 2003. En la carpeta hermana, `MP40_01.wav` declara `Copyright: Forgotten Hope 2` y otros llevan firmas de autores de
-  sonido de juegos (`Deepz0ne`). Todo apunta a una extracción de juegos. Mientras tanto la Sten suena con tres tiros
-  recortados de `smg_burst_near`.
 - `voz/fire`, `voz/charge` (`silbato` firmado por S. Goldberg, 2003), `antitankrifle/rat_01`, `dialogos/`, `vehiculos/`.
 - Aviso aparte: otros juegos del repositorio (v34, v35, `sonidos_faccion.js`, el tráiler) usan hoy material de estas familias.
 
@@ -64,7 +60,8 @@ Frente excluidas (19): `aircraft_flyby`, `aircraft_mg_near`, `anti_tank_rifle_ne
 | Pistola de chispa | `fogonazo` + `pistola` grave + `fusil` grave + `eco` ×2 | flare_launch, pistol_near, rifle_lebel, echo_trench | sí |
 | Revólver | `pistola` + `fusil` filtrado + `eco` | pistol_near, rifle_lebel, echo_trench | sí |
 | Mannlicher | `fusil` ×2 (la segunda grave) + `eco` ×2; luego `cerrojo` | rifle_lebel, echo_trench | sí |
-| Sten | `sten_a/b/c` en rueda + `sten_cola` al soltar + `eco` | smg_burst_near | sí |
+| Sten | `sten_tiro` con tono variable + `sten_cola` al soltar + `eco` | `Sten_01`, echo_trench | sí |
+| Recarga de la Sten | con balas: `sten_saca`, `sten_mete`; vacía: `sten_saca_v`, `sten_mete_v`, `sten_cerrojo` | `sten_reload_not_empty`, `sten_reload` | sí |
 | Ballesta | `mec_0` + `paso_tabla_0` | door/bullet_on_armour, door_wood_close | sí |
 | Recargas y cerrojo | `mec_0`, `mec_1`, `mec_2`, `mec_corre` | bullet_on_armour, barbed_wire, puerta de acero | sí |
 | Clic en vacío | `mec_0` + `mec_1` | idem | sí |

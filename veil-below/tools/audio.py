@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Genera veil-below/snd/*.mp3 a partir de las fuentes del repositorio. Uso: python3 veil-below/tools/audio.py
 Necesita ffmpeg (con libmp3lame) y numpy. Es determinista: misma fuente, mismo resultado.
-Fuentes (y ninguna otra): assets/audio/processed/frente (Turkraft Games, ver LICENCIA_WesternFront.txt) y
+Fuentes (y ninguna otra): assets/audio/processed/frente (Turkraft Games, ver LICENCIA_WesternFront.txt),
+assets/voz/subfusiles/sten (mod propio del creador del proyecto) y
 assets/audio/original/doors (sintetizadas por vGAI/tools/process_audio.py). Detalle en veil-below/docs/SONIDO.md."""
 import glob, os, subprocess
 import numpy as np
@@ -19,6 +20,7 @@ def leer(ruta):
 
 
 def fr(n): return leer('%s/%s.ogg' % (FR, n))
+def sten(n): return leer('%s/assets/voz/subfusiles/sten/%s.wav' % (H, n))
 def puerta(n): return leer('%s/%s.wav' % (DO, n))
 def seg(x, a, b): return x[int(a * SR):int(b * SR)].copy()
 
@@ -101,10 +103,16 @@ def main():
     # ---- armas ----
     uno('pistola', fr('pistol_near_01'))
     uno('fusil', fr('rifle_lebel_near_01'), sal=0.12)
-    smg = fr('smg_burst_near_01')
-    for k, t in zip('abc', (0.238, 0.480, 0.728)):  # tiros sueltos de la ráfaga (cadencia 0,121 s)
-        uno('sten_' + k, seg(smg, t - 0.004, t + 0.128), sal=0.012)
-    uno('sten_cola', seg(smg, 0.965, 1.13), ent=0.015, sal=0.08, pico=-10)
+    # Sten: grabaciones del mod propio del creador (assets/voz/subfusiles/sten)
+    st = sten('Sten_01')
+    uno('sten_tiro', seg(st, 0, 0.17), kb=64, sal=0.05)
+    uno('sten_cola', seg(st, 0.11, 0.785), ent=0.02, sal=0.2, pico=-6)
+    llena, vacia = sten('sten_reload_not_empty'), sten('sten_reload')
+    uno('sten_saca', seg(llena, 0.47, 0.80), kb=56)          # sale el cargador con balas
+    uno('sten_mete', seg(llena, 1.74, 2.30), kb=56)          # entra y traba
+    uno('sten_saca_v', seg(vacia, 0.33, 0.68), kb=56)        # recarga en vacio
+    uno('sten_mete_v', seg(vacia, 1.69, 2.16), kb=56)
+    uno('sten_cerrojo', seg(vacia, 2.38, 3.17), kb=56)
     uno('eco', fr('echo_trench_field_gun_01'), kb=48, ent=0.01, sal=0.1)
     uno('fogonazo', seg(fr('flare_launch_01'), 0, 0.22), kb=48, sal=0.1)
 

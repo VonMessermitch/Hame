@@ -98,7 +98,7 @@ const SON = (() => {
   const casquillo = (t, v) => { const g = sal(JUG, v || .12, .4, 1, t - C.currentTime + .4); if (g) mu(g, 'casquillo', t, { r: azar(.85, 1.15) }); };
   S.tiro = con((t, e, p) => { const T_ = TIRO[p] || TIRO.revolver, mio = e === JUG, auto = p === 'sten'; if (mio) pararRec(); const g = sal(e, T_[0] * vary(.08), T_[1], mio ? 3 : 2, auto ? .5 : 1.4); if (!g) return;
     let a;
-    if (auto) { turno = (turno + 1) % 3; a = mu(g, 'sten_' + 'abc'[turno], t, { r: vary(.04) }); if (cola) { try { cola.stop(); } catch (err) { } } cola = mu(g, 'sten_cola', t + .12, { r: vary(.03), v: .8 }); if (turno !== 1) mu(g, 'eco', t + .09, { r: 1.05, lp: 2000, v: .14 }); }
+    if (auto) { turno = (turno + 1) % 3; a = mu(g, 'sten_tiro', t, { r: vary(.035) }); if (cola) { try { cola.stop(); } catch (err) { } } cola = mu(g, 'sten_cola', t + .12, { r: vary(.03), v: .8 }); if (turno !== 1) mu(g, 'eco', t + .09, { r: 1.05, lp: 2000, v: .14 }); }
     else if (p === 'mannlicher') { a = mu(g, 'fusil', t, { r: vary(.03) }); mu(g, 'fusil', t + .004, { r: .55, lp: 420, v: .55 }); mu(g, 'eco', t + .1, { r: azar(.62, .7), lp: 2400, v: .55 }); mu(g, 'eco', t + .38, { r: .55, lp: 1100, v: .28 }); }
     else if (p === 'pistola') { mu(g, 'fogonazo', t, { r: 1.3, v: .3, dur: .1 }); a = mu(g, 'pistola', t + .035, { r: .74 * vary(.04) }); mu(g, 'fusil', t + .035, { r: .5, lp: 600, v: .5 }); mu(g, 'eco', t + .14, { r: .66, lp: 2000, v: .5 }); mu(g, 'eco', t + .46, { r: .55, lp: 900, v: .25 }); }
     else { a = mu(g, 'pistola', t, { r: 1.0 * vary(.04) }); mu(g, 'fusil', t, { r: .85, lp: 700, v: .3 }); mu(g, 'eco', t + .09, { r: azar(.74, .86), lp: 2600, v: .45 }); }
@@ -109,12 +109,12 @@ const SON = (() => {
   const RECARGAS = {
     revolver: [[.08, 'mec_1', .6, .9], [.29, 'mec_1', .8, 1.2], [.43, 'mec_2', .45, 1.3]],
     mannlicher: [[.06, 'mec_1', .6, .8], [.3, 'mec_2', .9, .9], [.32, 'mec_corre', .8, 1.05], [1.46, 'mec_corre', .9, .8], [1.64, 'mec_0', .6, 1.3], [2.2, 'mec_corre', .8, 1.2], [2.43, 'mec_0', 1, .9]],
-    sten: [[.44, 'mec_0', .8, 1.1], [.55, 'mec_corre', .6, .72], [1.74, 'mec_corre', .8, .9], [1.97, 'mec_0', 1, .75], [2.3, 'mec_2', .5, 1.1]],
+    sten: [[.41, 'sten_saca', .9, 1], [1.7, 'sten_mete', 1, 1]], sten_vacia: [[.4, 'sten_saca_v', .9, 1], [1.69, 'sten_mete_v', 1, 1], [2.08, 'sten_cerrojo', .95, 1.12]], /* vacía: además monta el cerrojo */
     pistola: [[.4, 'mec_1', .5, .7], [1.56, 'mec_corre', .7, .7], [1.6, 'carne', .25, 1.5], [2.15, 'mec_corre', .7, .74], [2.19, 'carne', .25, 1.55], [2.72, 'mec_corre', .7, .68], [2.76, 'carne', .3, 1.45], [3.4, 'mec_0', 1, .85]],
     ballesta: [[.14, 'mec_1', .4, .7], [1.06, 'mec_0', 1, .7], [1.62, 'paso_tabla_1', .35, 1.8], [2.0, 'mec_1', .6, 1.1]]
   };
   const chasquido = (g, t, v, f) => { ruido(g, t, .035, 'highpass', f, f * .7, 2, v); tono(g, t, .04, 'square', f * .22, f * .13, .12 * v); };
-  S.recarga = con((t, p) => { pararRec(); const L = RECARGAS[p] || RECARGAS.revolver, fin = L[L.length - 1][0] + .3, g = sal(JUG, .27, .08, 3, fin); if (!g) return; REC = { g, fin: t + fin };
+  S.recarga = con((t, p) => { pararRec(); const L = RECARGAS[p === 'sten' && !JUG.bal ? 'sten_vacia' : p] || RECARGAS.revolver, fin = L[L.length - 1][0] + (p === 'sten' ? .8 : .3), g = sal(JUG, .27, .08, 3, fin); if (!g) return; REC = { g, fin: t + fin };
     L.forEach(([d, id, v, r]) => { if (!mu(g, id, t + d, { r: r * vary(.03), v, dur: id === 'carne' ? .12 : 0 })) chasquido(g, t + d, v, 2200 * r); });
     if (p === 'ballesta') { tono(g, t + .37, .69, 'sawtooth', 90, 210, .1, .1); ruido(g, t + .37, .69, 'bandpass', 500, 900, 8, .25); }
     if (p === 'pistola') ruido(g, t + .7, .55, 'highpass', 5200, 3800, 1, .2);
