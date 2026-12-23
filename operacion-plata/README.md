@@ -29,11 +29,11 @@ El documento de diseño pide entre 90 y 110 minutos; esta es una prueba corta de
 Están en el menú del juego (`CREDITOS`, en `src/80_ui.js`) y en `../docs/CREDITOS_MODELOS.md`.
 
 ## Soldados, dotaciones y sonido (segunda tanda)
-- **Esqueleto** (`src/40_soldados.js`): 23 huesos con clavículas, dos vértebras, cuello, punta del pie y dedos; pies y manos por cinemática inversa. Las piernas y el tronco salen de la captura de movimiento de `Soldier.glb` y `Xbot.glb` (ejemplos de three.js), que hornea `node tools/movimientos.cjs CARPETA_GLTF` en `src/38_movimientos.js`. **Licencia:** esas capturas son de Mixamo; sirven para uso propio, hay que aclararla antes de distribuir el juego.
+- **Esqueleto** (`src/40_soldados.js`): 34 huesos (ver la cuarta tanda): clavículas, dos vértebras, cuello, punta del pie, giro del antebrazo, índice, tres dedos, pulgar y mochila; pies y manos por cinemática inversa. Las piernas y el tronco salen de la captura de movimiento de `Soldier.glb` y `Xbot.glb` (ejemplos de three.js), que hornea `node tools/movimientos.cjs CARPETA_GLTF` en `src/38_movimientos.js`. **Licencia:** esas capturas son de Mixamo; sirven para uso propio, hay que aclararla antes de distribuir el juego.
 - **Poses:** cerrojo, recarga, lanzar granada, cuerpo a tierra, encogerse bajo fuego, impacto, seis caídas, embarcado (cinco), apuntador y cargador de mortero, radista, ametralladora montada.
 - **Dotaciones** (`src/46_dotaciones.js`): `nidoMG`, `mortero` + `horquilla`, `ponerRadio`, `balcones(n, x, z)`, `embarcar` / `desembarcar`. `apoyoNaval(n)` (capítulo II) está en `src/90_capitulos.js`.
 - **Bocas de fuego:** `bocaDe` mide la punta del cañón en la malla; de ahí salen fogonazo y trazadora en soldados, piezas montadas y torretas.
-- **Ametralladoras, un sonido por disparo:** P-28, Crossley y Vickers usan el último tiro de `lmg_burst_near_01`; las piezas montadas y los fusiles ametralladora, `mg15`.
+- **Ametralladoras, un sonido por disparo:** P-28, Crossley y Vickers usan `ametralladora` (banco del proyecto); las piezas montadas y los fusiles ametralladora, `mg15`.
 
 ## Animaciones del nivel 17, empuñe y coberturas (tercera tanda)
 - **Clips** (`src/39_nivel17.js`, generado por `node tools/nivel17.cjs`): 113 animaciones de la infantería del nivel 17 de Aethrion (`recursos/personajes/anim_soldado.js`) para fusil, subfusil, fusil ametrallador y pistola. `src/41_clips.js` las reproduce: `elegir` decide cuál toca y `gesto(e, 'sena_adelante')` lanza una suelta. Andando y corriendo, las piernas siguen siendo de la captura de movimiento.
@@ -44,3 +44,8 @@ Están en el menú del juego (`CREDITOS`, en `src/80_ui.js`) y en `../docs/CREDI
 ## Armas argentinas (cuarta tanda)
 - **Modelos:** la infantería argentina lleva Mannlicher M95, Steyr M1912 y Type 99; el jugador, Mannlicher y Steyr en todos los capítulos. Los uruguayos siguen con Mauser, C96 y BAR. Salen de `assets/models/gai/` con `MESHOPT=… node tools/armas_arg.cjs`, que escribe `assets/armas/`; `build.py` los une al resto. `arma3(k, fac)` elige la variante `_a`.
 - **Disparos** (`tools/audio.py`): fusiles, pistolas y Type 99 usan el banco del proyecto (`src/v34_snd_data.js`, `src/v35_snd_data.js` y `assets/audio/processed/armas`), no Western Front. `TIRO.*.sndA` es el sonido argentino.
+
+## Blindados, bayoneta y esqueleto de 34 huesos (cuarta tanda)
+- **Sonido:** blindados, piezas navales, silbidos, rebotes, impactos en chapa, avión y carga salen del banco del proyecto. `tools/audio.py` admite mezclas `[(ruta, retraso ms, volumen, velocidad)…]`; el cañón naval es `Flak88Fire1` + `ex_big1` + `ex_far1`. De Western Front quedan cuatro, sin reemplazo en el banco: `galope`, `relincho`, `voces` y `alarma`.
+- **Bayoneta** (`bayoneta3`, `tools/armas_arg.cjs`): empuñadura de `assets/models/weapons/bayoneta_cuchillo.glb`; vaina y tahalí por código. Cuelga del cinturón en la cadera izquierda, a plomo, y el muslo la empuja. La llevan `UNI.*.bay` (tropa argentina y uruguaya, no oficiales, médicos, Guardia ni civiles). Se dibuja a menos de 45 m.
+- **Esqueleto:** de los 38 huesos del nivel 17 se sumaron once: `r*` giro del antebrazo, `g* f*` tres dedos en dos falanges, `i* j*` índice (el derecho queda estirado y se cierra hacia el gatillo al apuntar), `t*` pulgar y `mo` mochila con resorte. No se trajeron la segunda vértebra lumbar, la segunda falange del pulgar ni el hueso de la bayoneta. `partirManos` subdivide solo la malla de la mano para que los dedos doblen.
