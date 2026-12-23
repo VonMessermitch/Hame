@@ -29,6 +29,8 @@ Corto de 2:06 filmado con el motor del juego. No forma parte del juego: `index.h
 
 Los párpados no se pasan: el modelo no tiene esos huesos.
 
+`subtitulos.py` hace los subtítulos grandes del pase final (el comando de ffmpeg está en su encabezado).
+
 `pista_ref.py` arma una versión de uso personal con la música de un video de referencia. Ese audio no está en el repositorio.
 
 ## Volver a filmar
