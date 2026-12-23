@@ -6,7 +6,7 @@ const quedan = (b, z) => ENT.filter((e) => !e.muerto && !e.fuera && e.b === b &&
 const limpio = (n, b, z) => quedan(b, z) < n + Math.max(0, (RELOJ - (GUI.t || 0) - 70) / 12);
 const cerca = (x, z, r) => hyp(JUG.x - x, JUG.z - z) < r;
 /* pelotón: L = [[x,z]…]; orden de defender en su sitio o avanzar */
-function peloton(uni, L, o) { o = o || {}; return L.map((q, i) => soldado(uni, q[0], q[1], Object.assign({ yaw: o.yaw || 0, arma: q[2] || o.arma || (i % 4 === 3 ? 'subfusil' : 'fusil'), gran: i % 3 === 0 ? 2 : 0, /* uno de cada cuatro ya gastó casi todo antes de que llegues */ muni: i % 4 === 1 && !q[2] && !o.arma ? 10 : undefined, orden: o.va ? { t: 'def', x: o.va[0] + ra(-(o.an || 6), o.an || 6), z: o.va[1] + ra(-4, 4), r: o.r || 9 } : { t: 'def', x: q[0], z: q[1], r: o.r || 6 } }, o.e))); }
+function peloton(uni, L, o) { o = o || {}; return L.map((q, i) => soldado(uni, q[0], q[1], Object.assign({ yaw: o.yaw || 0, arma: q[2] || o.arma || (i % 4 === 3 ? 'subfusil' : 'fusil'), gran: i % 3 === 0 ? 2 : 0, orden: o.va ? { t: 'def', x: o.va[0] + ra(-(o.an || 6), o.an || 6), z: o.va[1] + ra(-4, 4), r: o.r || 9 } : { t: 'def', x: q[0], z: q[1], r: o.r || 6 } }, o.e))); }
 const vestir = (b) => { JUG.b = b; FP.g.traverse((m) => { if (m.isSkinnedMesh) m.material.color.setHex({ arg: 0xb4b080, gua: 0xe2e6ea, uru: 0xaab8cc, gen: 0xcabf96 }[JUG.fac]); }); };
 function jugador(fac, L, gr, n) { JUG.fac = fac; vestir(FAC[fac].b); equipar(L, gr); JUG.hp = 100; UI.quien = n; }
 /* bombardeo lejano y proyectiles que caen cerca pero no encima del jugador */
@@ -15,7 +15,7 @@ function* bombardeo(o) { while (true) { yield ra(o.a || 2, o.b || 5); const lejo
 function* ordenesMolina() { let i = 0; const L = ['c3', 'c4', 'c2', 'c5', 'c11', 'c6']; while (true) { yield ra(11, 19); if (RELOJ > VOZ.hasta + 2 && ESQ && ESQ.molina && !ESQ.molina.muerto && ENT.some((e) => !e.muerto && enemigo(e.b, JUG.b) && e.veo)) decir(L[i++ % L.length]); } }
 /* las líneas se dicen cuando no hay otra en el aire */
 function* di(id) { while (RELOJ < VOZ.hasta) yield 0; decir(id); }
-const curar = (x, z, y) => { const o = modelo('cajas'); o.position.set(x, y === undefined ? suelo(x, z) : y, z); o.scale.setScalar(.6); MUN.g.add(o); return uso(x + .5, z + .2, 2, 'Curarse y reponer munición', () => { JUG.hp = 100; for (const k of JUG.armas) JUG.res[k] = Math.max(JUG.res[k], ARMAS[k].res); JUG.gran = Math.max(JUG.gran, 3); if (ESQ) for (const e of Object.values(ESQ)) if (!e.muerto && e.arma) { const c = e.cart; dotar(e); e.cart = Math.max(e.cart, c); } SON.ui('botiquin', .6); }, { una: 0, y }); };
+const curar = (x, z, y) => { MUN.surt.push({ x: x + .5, z: z + .6, n: 5 }); const o = modelo('cajas'); o.position.set(x, y === undefined ? suelo(x, z) : y, z); o.scale.setScalar(.6); MUN.g.add(o); return uso(x + .5, z + .2, 2, 'Curarse y reponer munición', () => { JUG.hp = 100; for (const k of JUG.armas) JUG.res[k] = Math.max(JUG.res[k], ARMAS[k].res); JUG.gran = Math.max(JUG.gran, 3); if (ESQ) for (const e of Object.values(ESQ)) if (!e.muerto && e.arma) { const c = e.cart; dotar(e, undefined, 1); e.cart = Math.max(e.cart, c); } SON.ui('botiquin', .6); }, { una: 0, y }); };
 
 /* el radista pide una salva a la flota: primero los morteros, después el grupo enemigo más numeroso, siempre lejos de los propios */
 function apoyoNaval(n) {
