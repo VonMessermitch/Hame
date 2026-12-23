@@ -125,9 +125,31 @@ def helecho():
     def mete(a): nonlocal B; o = len(B); b = a.tobytes(); B += b + b'\0' * (-len(b) % 12); return o
     F = np.concatenate([F, F[:, ::-1]]); lo = P.min(0); es = np.ptp(P, 0); V = U.copy(); V[:, 1] = 1 - V[:, 1]; um = max(1., float(np.abs(V).max())); M['q_helecho'] = {'p': [{'n': 'raiz', 'pa': None, 't': [0, 0, 0], 'q': [0, 0, 0, 1], 'm': [{'m': 't75', 'n': len(P), 'k': F.size, 'lo': [round(float(x), 5) for x in lo], 'es': [round(float(x), 6) for x in es], 'P': mete(np.round((P - lo) / es * 65535).astype('<u2')), 'N': mete(np.round(N * 127).astype('i1')), 'C': mete(np.full((len(P), 3), 255, 'u1')), 'I': mete(F.astype('<u2')), 'U': mete(np.round(V / um * 32767).astype('<i2')), 'um': um}]}], 'tri': len(F)}; print('q_helecho', len(F), es.round(2), im.shape)
     open(sal + '/helecho.bin', 'wb').write(B); json.dump(M, open(sal + '/helecho.json', 'w'), separators=(',', ':'))
+# segunda tanda y barco: mismas piezas, pero con el archivo del autor. b: origen en las unidades del autor; r: en reposo, sin esqueleto; h: follaje recortado; nie: nieve encima
+NAVIO = {'n_bote': dict(f='bote', m=[0], e=(Z, Y, -X), t=(7.4, 2)), 'n_bote_lona': dict(f='bote', m=[1, 2], e=(Z, Y, -X), t=(7.4, 2)), 'n_manga': dict(f='manguera', e=(-Z, Y, X), t=(1.75, 1)), 'n_puerta': dict(f='puerta', e=I3, t=(1.9, 1)), 'n_telegrafo': dict(f='telegrafo_maq', m=[0, 1, 2, 4, 5, 6], e=(Z, Y, -X), t=(1.22, 1)),
+  'n_salvavidas': dict(f='salvavidas', m=[1], e=(X, Z, -Y), t=(.74, 1), cen=1), 'n_manipulador': dict(f='manipulador', e=I3, t=(.17, 0)), 'n_soga': dict(f='soga', e=I3, t=(.62, 0)), 'n_valija': dict(f='valija', e=(Z, Y, -X), t=(.66, 0)), 'n_mercante': dict(f='mercante', e=I3, t=(112, 2)), 'mauser3': dict(f='kar98k', e=(Z, Y, -X), t=(1.24, 2))}
+ARBOL = {'q_pino1': ('pinos', 1, 13), 'q_pino2': ('pinos', 0, 8.4), 'q_pino3': ('pinos', 2, 10), 'q_abeto1': ('arboles', 3, 15), 'q_abeto2': ('arboles', 2, 11), 'q_conifera': ('arboles', 7, 16), 'q_alamo': ('arboles', 1, 13), 'q_mata': ('arboles', 10, 1.7)}
+PINTA = {'bote': ((.86, .84, .8), {}), 'manguera': ((.9, .9, .86), {}), 'puerta': (None, {'Material.001': (112, 120, 122), 'Dogs': (92, 74, 48)}), 'telegrafo_maq': (None, {'brass': (150, 116, 52), 'Default': (142, 108, 48), 'glass': (214, 208, 188), 'speedometr': (222, 214, 192), 'steel': (150, 150, 146), 'arrow': (150, 30, 24)}), 'salvavidas': ((.95, .92, .86), {}), 'soga': ((.86, .8, .7), {}), 'mercante': ((.72, .73, .72), {}), 'kar98k': (None, {'Material': (104, 66, 38), 'Material.001': (52, 53, 56), 'Material.002': (66, 68, 71)})}
+def previos():   # tin: pintura de facción o de época sobre materiales lisos del autor; luz: tono general. Malla y texturas no se tocan
+    G = {n: dict(g) for k in ('nieve', 'pueblo') for n, g in T[k][1].items() if 'hecho' not in g}; G.update({n: dict(g) for n, g in NAVIO.items()}); G.update({n: dict(f=f, m=[i], e=I3, t=(a, 1), h=1) for n, (f, i, a) in ARBOL.items()})
+    for n, g in G.items():
+        if isinstance(g.get('m'), dict): g['m'] = [i for l in g['m'].values() for i in l]
+        if n in ('q_choza', 'q_choza_p', 'q_camion', 'q_ford', 'q_madsen', 'q_gaviota', 'n_mercante', 'mauser3'):
+            O, _ = glb('%s/%s/%s.glb' % (D, g['f'], g['f'])); R = np.array(g['e']); P = np.concatenate([(o[1] @ R.T)[o[3].ravel()] for i, o in enumerate(O) if 'm' not in g or i in g['m']]); lo, hi = P.min(0), P.max(0); c = (lo + hi) / 2
+            if n in ('q_choza', 'q_choza_p'): g['s'] = .9
+            if n == 'q_madsen': g['r'] = 2
+            if n == 'q_gaviota': g['r'] = 1; g['m'] = [0]
+            g['b'] = {'q_choza': [0, 0, 0], 'q_choza_p': [lo[0], 0, c[2]], 'q_camion': [c[0], -.09, c[2]], 'q_ford': [c[0], -.41, c[2]], 'q_madsen': [0, -560, 700.], 'q_gaviota': [0, 0, 0], 'n_mercante': [c[0], lo[1] + (hi - lo)[1] * .245, c[2]], 'mauser3': [c[0], -.06, .84]}[n]
+    for f in {g['f'] for g in G.values()}:
+        L = [g for g in G.values() if g['f'] == f]; luz, tin = PINTA.get(f, (None, {})); tin = dict(tin)
+        for g in L:
+            for k, v in g.pop('tin', {}).items(): tin.setdefault(k, v)
+            q = g.pop('luz', None); luz = luz if luz is not None or q is None or np.max(q) > 1 else (np.ones(3) * q).tolist()
+        for g in L: g.update({k: v for k, v in (('tin', {k: '#%02x%02x%02x' % tuple(v) for k, v in tin.items()}), ('luz', luz)) if v})
+    return G
 def originales():   # los GLB tal cual a modelos/ y la tabla con escala y orientación (src/21_originales.js)
     import shutil
-    A = os.path.dirname(AQ); os.makedirs(A + '/modelos', exist_ok=True); G = {n: g for k in ('canal', 'casa') for n, g in T[k][1].items()}; G['q_helecho'] = dict(f='helecho', e=I3, t=(2.3, 0))
-    json.dump({n: {k: g[k] for k in ('f', 'm', 'e', 't', 's', 'b', 'y', 'cen') if k in g} for n, g in G.items()}, open(A + '/assets/originales.json', 'w'), separators=(',', ':'), default=lambda o: np.asarray(o).tolist())
+    A = os.path.dirname(AQ); os.makedirs(A + '/modelos', exist_ok=True); G = {n: {q: v for q, v in g.items() if q not in ('tin', 'luz')} for k in ('canal', 'casa') for n, g in T[k][1].items()}; G['q_helecho'] = dict(f='helecho', e=I3, t=(2.3, 0)); G.update(previos())
+    json.dump({'soldados_chile': {'f': 'soldados_chile', 'cuerpos': 1}, **{n: {k: g[k] for k in ('f', 'm', 'e', 't', 's', 'b', 'y', 'cen', 'r', 'h', 'nie', 'tin', 'luz') if k in g} for n, g in G.items()}}, open(A + '/assets/originales.json', 'w'), separators=(',', ':'), default=lambda o: np.asarray(o).tolist())
     for f in {g['f'] for g in G.values()}: shutil.copyfile('%s/%s/%s.glb' % (D, f, f), A + '/modelos/%s.glb' % f)
 for k in QUE: originales() if k == 'originales' else helecho() if k == 'helecho' else arboleda() if k == 'arboleda' else capa(k)

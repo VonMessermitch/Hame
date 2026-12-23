@@ -1,6 +1,6 @@
 # Créditos de los modelos navales (campaña de los Andes)
 
-Bajados de Sketchfab, reducidos y con la textura rehecha por `tools/navio.py`. Los que son CC BY 4.0 exigen nombrar al autor: por eso también figuran en «Créditos» dentro del juego.
+Bajados de Sketchfab. El juego usa el archivo original (`modelos/`); la copia que hace `tools/navio.py`, reducida y con la textura rehecha, queda para lejos y para jugar sin conexión. Los que son CC BY 4.0 exigen nombrar al autor: por eso también figuran en «Créditos» dentro del juego.
 
 | Uso | Modelo original | Autor | Licencia |
 |---|---|---|---|
@@ -18,7 +18,7 @@ Bajados de Sketchfab, reducidos y con la textura rehecha por `tools/navio.py`. L
 
 ## Nieve, pueblos y árboles (las tres campañas)
 
-Bajados, reducidos y con la textura rehecha por `tools/sketchfab.py`. Todos CC BY 4.0. El número es el del catálogo.
+El juego usa el archivo original (`modelos/`); la copia de `tools/sketchfab.py`, reducida y con la textura rehecha, queda para lejos y para jugar sin conexión. Todos CC BY 4.0. El número es el del catálogo.
 
 | N.º | Uso | Modelo original | Autor |
 |---|---|---|---|
@@ -83,6 +83,8 @@ Archivos tal como los publicó cada autor, sin tocar un byte. El juego solo los 
 | botiquin.glb | [Vintage First Aid Kit](https://sketchfab.com/3d-models/vintage-first-aid-kit-e325557d18ba4bf091b2ea430f6e5ba1) | TheThorns | CC BY 4.0 | Botiquín |
 | tanque_agua.glb | [Water Tower](https://sketchfab.com/3d-models/water-tower-0b5af9b63f2e40b9a25596efee992773) | Geoffrey The Purple Engine | CC BY 4.0 | Tanque de agua |
 
-Dentro de `index.html` hay además una copia reducida de estos modelos. Solo aparece si el original no se puede bajar.
+Dentro de `index.html` hay además una copia reducida de estos modelos. Aparece si el original no se puede bajar.
+
+Los de las dos primeras tablas también están en `modelos/` sin tocar. En los materiales lisos, sin textura, el juego pinta encima: camión verde militar, Ford azul, puertas grises, postes de madera, telégrafo de bronce, madera y metal del Mauser y la Madsen. A algunos les baja un poco el tono general, y a las rocas de la cordillera les pone nieve arriba. El archivo no cambia.
 
 **Guitarra:** la de Wersaus33 tenía la marca NoAI («no usar con IA») y se sacó. La actual está modelada por código (`tools/sketchfab.py`, `guitarra()`).

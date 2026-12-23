@@ -7,6 +7,12 @@ Object.assign(PIDE, {
   f1: ['c_cajon', 'c_barril', 'c_tanque', 'c_bomba', 'c_escritorio', 'c_radio', 'c_papeles', 'q_helecho'], f2: ['c_cajon', 'c_barril', 'c_botiquin', 'c_tanque', 'c_capilla', 'c_pesquero', 'q_helecho'], f3: ['c_cajon', 'c_barril', 'c_tanque', 'c_capilla', 'q_helecho'], f4: ['c_cajon', 'c_barril', 'c_botiquin', 'c_local', 'c_tanque'], f5: ['c_cajon', 'c_barril', 'c_botiquin', 'c_auto', 'c_reflector'], f6: ['c_cajon', 'c_barril', 'c_botiquin', 'c_tanque', 'c_escritorio', 'c_maquina', 'c_papeles', 'q_helecho'],
   a1: ['c_chaleco', 'c_campana', 'c_barril', 'c_acordeon', 'c_retratos', 'c_papeles', 'c_valija'], a4: ['c_cajon', 'c_barril', 'c_botiquin', 'c_retratos', 'c_papeles']
 });
+/* segunda tanda y barco, también con el archivo del autor */
+{ const mas = (L, ...K) => { for (const k of K) PIDE[k] = Array.isArray(PIDE[k][0]) ? PIDE[k].map((x) => [...x, ...L]) : [...PIDE[k], ...L]; }, AUTO = ['q_camion', 'q_camion_r', 'q_ford', 'q_ford_r'], FORD = ['q_ford', 'q_ford_r'], BARCO = ['n_soga', 'n_puerta', 'n_telegrafo', 'n_manga', 'n_bote_lona', 'n_salvavidas', 'n_mercante', 'n_valija', 'n_manipulador', 'q_gaviota'];
+  mas([...AUTO, 'q_tejas', 'q_gaviota', 'q_roca'], 'p0', 'p1', 'p2'); mas(AUTO, 'p3', 'p4', 'p5', 'p7'); mas([...AUTO, 'q_poste', 'q_iglesia', 'q_deposito', 'q_alamo', 'q_mata', 'q_tejas', 'q_crater'], 'p6'); mas([...FORD, 'q_cama', 'q_estufa', 'q_telefono'], 'p8');
+  mas(['q_farol'], 'f1'); mas(['q_farol', 'q_madsen'], 'f2', 'f3'); mas([...AUTO, 'q_iglesia', 'q_deposito', 'q_telefono', 'q_madsen'], 'f4'); mas([...FORD, 'q_telefono', 'q_madsen'], 'f5'); mas(['q_farol', 'q_crater', 'q_madsen'], 'f6');
+  mas([...BARCO, 'q_farol', 'soldados_chile'], 'a1'); mas(['soldados_chile', 'mauser3', 'q_madsen', 'q_poste', 'q_choza', 'q_choza_p', 'q_estufa', 'q_cama', 'q_telefono', 'q_farol', 'q_camion', 'q_camion_r', 'q_deposito', 'q_casamata', 'q_nieve', 'q_roca_n', 'q_trineo', 'q_pino1', 'q_pino2', 'q_pino3', 'q_montana', 'q_gaviota'], 'a4');
+  PIDE.a2 = PIDE.a2.map((x, i) => [...x, ...(i === 3 ? ['n_puerta', 'n_soga', 'q_farol'] : [...BARCO, 'q_roca', 'q_conifera', 'q_abeto2', ...(i === 4 ? ['q_farol', 'soldados_chile'] : [])])]); }
 /* [modelo, x, z, giro, { fijo: no se corre, y: altura extra, solo: capítulos }] */
 const municion = (...L) => L.map(([x, z, r]) => ['c_cajon', x, z, r || 0]);
 const DECO = {
@@ -33,8 +39,8 @@ function decora(k) {
     if (o.sobre) for (const [m, a, b, g] of o.sobre) O.mod(m, x + a * Math.cos(r) + b * Math.sin(r), alt(x, z) + tamano(n).max.y + .005, z - a * Math.sin(r) + b * Math.cos(r), r + g, 1);
     MUN.deco.push([n, x, z]); O.mod(n, x, o.ya !== undefined ? o.ya : alt(x, z) + (o.y || 0), z, r || 0, 1, n === 'c_botiquin' ? {} : { col: 1, cub: n === 'c_tanque' ? 0 : 1 });
   }
-  G.cierra(); /* los objetos chicos van con toda su malla, pero de lejos no se dibujan ni hacen sombra */ const L = [], cerca_ = (O, v) => { const g = new T.Group(); O.cierra(g); MUN.g.add(g); for (const m of g.children) L.push([m, m.geometry.boundingSphere, v]); }; cerca_(C, 65); cerca_(A, 130); let k_ = 0;
-  MUN.anim.push(() => { if (k_++ % 10) return; for (const [m, s, v] of L) { const d = CAM.position.distanceTo(s.center) - s.radius; m.visible = d < v; m.castShadow = d < 35; } });
+  G.cierra(); /* los objetos chicos van con toda su malla, pero de lejos no se dibujan ni hacen sombra */ const L = [], cerca_ = (O, v) => { const g = new T.Group(); O.cierra(g); MUN.g.add(g); for (const m of g.children) L.push([m, m.geometry ? m.geometry.boundingSphere : { center: new T.Vector3().setFromMatrixPosition(m.matrix), radius: m.userData.r }, v]); }; cerca_(C, 65); cerca_(A, 130); let k_ = 0;
+  MUN.anim.push(() => { if (k_++ % 10) return; for (const [m, s, v] of L) { const d = CAM.position.distanceTo(s.center) - s.radius; m.visible = d < v; if (m.isMesh) m.castShadow = d < 35; } });
 }
 { const nav0 = hacerNav; hacerNav = function (p) { if (DECOK) { const k = DECOK; DECOK = ''; decora(k); } return nav0(p); }; const con = (k, f) => function (...a) { DECOK = k; try { return f.apply(this, a); } finally { DECOK = ''; } };
   mapaPlaya = con('playa', mapaPlaya); mapaCiudad = con('ciudad', mapaCiudad); mapaPuente = con('puente', mapaPuente); mapaPlaza = con('plaza', mapaPlaza); mapaPuesto = con('puesto', mapaPuesto); mapaPilco = con('pilco', mapaPilco); mapaCamino = con('camino', mapaCamino); mapaFormosa = con('formosa', mapaFormosa); mapaAsuncion = con('asuncion', mapaAsuncion); mapaHermanos = con('hermanos', mapaHermanos); }

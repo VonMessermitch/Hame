@@ -96,6 +96,13 @@ Diez piezas de una sola generación de Tripo (`assets/plancha/`, hechas con `too
 - **Final** (`src/89_final.js`): el sargento se sienta, deja el subfusil, prende un cigarro y habla. La pose va en `e.es` (modo `escena` de `posar`). Después convida al oficial uruguayo, que trae una silla, se sienta y fuma con él. `tR`/`tL` llevan un punto de la mano a uno del mundo (el filtro a los labios, `BOCA_`; el fósforo a la brasa). Voces `i10` a `i16`; suspiro, fósforo y silla los sintetiza `tools/final_audio.py`.
 - **HUD** (`src/80_ui.js`, `src/plantilla.html`): brújula con distancia, cartuchos dibujados, postura y cobertura, mira ligada a la dispersión, botones de 48 px como mínimo, tamaño, opacidad y modo zurdo.
 
+## Originales de cerca, copia liviana de lejos
+`src/23_cercania.js`. Los modelos pesados se dibujan enteros cerca de la cámara (26, 38 o 60 m según la calidad, más si son grandes) y pasan a la copia liviana donde ya no se distingue. La sombra la da siempre la copia liviana.
+
+Soldados chilenos: `modelos/soldados_chile.bin` trae la malla completa de Tripo (de 77.000 a 115.000 triángulos por cuerpo) y dos texturas de 2048. La llevan los 1, 2 o 3 más cercanos, según la calidad. Se rehace con `python3 -I tools/soldados_chile.py DIR completo`.
+
+Los GLB y `assets/originales.json` se rehacen con `python3 -I tools/sketchfab.py DIR originales`, con todos los modelos bajados en DIR.
+
 ## Luz, sombras y shaders
 Todo en `src/22_luz.js`, sobre los materiales comunes de three r128 y sin pasadas de pantalla completa.
 
