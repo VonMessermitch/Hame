@@ -75,13 +75,13 @@ def acorde_final(s):
     for i, k in enumerate((45, 52, 57, 60, 64, 69)): s.g(s.t + i * .055, k, 5, .5 - i * .02, 'final')
     s.g(s.t + 1.9, 76, 3.5, .34, 'final'); s.t += 5.6
 # ------------------------------------------------------------------ versión para la escena
-def escena():
+def escena(corta=0):   # corta: una sola estrofa, la de la cinemática
     s = Toma(118, 7); t = .4   # afina: la quinta y la segunda, contra una cuerda ya afinada
     for k, d, c in ((52, 1.5, None), (45, 2.6, ([0, .5, 1.5, 1.9], [-85, -85, -12, 0])), (64, 1.2, None), (59, 2.3, ([0, .4, 1.0, 1.35, 1.6], [-60, -60, 14, 14, 0]))): s.pon('guitarra', t, cuerda(k, d, .42, c)); s.n.append(dict(i='g', t=round(t, 3), d=d, k=k, v=.42, voz='afina')); t += d * .82
     s.t = t + .9; mar = {'musica': round(s.t, 2)}
     for i, (ac, me) in enumerate(INTRO[:2] + INTRO[4:6]): s.compas(ac, me, ritmo(4, i) * 1.04, gm=.5, ga=.25)
     mar['estrofa'] = round(s.t, 2)
-    for i, (ac, me) in enumerate(ESTR): s.compas(ac, me, ritmo(12, i), gm=.6)
+    for i, (ac, me) in enumerate([] if corta else ESTR): s.compas(ac, me, ritmo(12, i), gm=.6)
     mar['estrofa2'] = round(s.t, 2); s.pon('acordeon', s.t + 1.0, FUELLE[:int(2.6 * S)] * .35 * np.linspace(1, .2, int(2.6 * S))[:len(FUELLE[:int(2.6 * S)])])
     for i, (ac, me) in enumerate(ESTR):
         if i == 4:   # entra tarde y errada; la guitarra se frena, y sigue
@@ -120,7 +120,7 @@ def mezcla(p, n, seg, hum):
         if k in p: L += p[k][:n] * g * np.cos((pan + 1) * np.pi / 4); R += p[k][:n] * g * np.sin((pan + 1) * np.pi / 4)
     M = np.stack([L + hum * fftconvolve(.7 * L + .3 * R, cuarto(3, seg))[:n], R + hum * fftconvolve(.3 * L + .7 * R, cuarto(4, seg))[:n]]); return sosfilt(butter(2, 55, 'high', fs=S, output='sos'), M)
 if __name__ == '__main__':
-  for nom, f, seg, hum in (('escena', escena, .45, .3), ('completa', completa, .9, .34)):
+  for nom, f, seg, hum in (('escena', escena, .45, .3), ('refugio', lambda: escena(1), .45, .3), ('completa', completa, .9, .34)):
       s, mar = f(); n = int((mar['fin'] + .5) * S); M = mezcla(s.p, n, seg, hum); g = .84 / np.abs(M).max(); fin = np.ones(n); fin[-int(1.5 * S):] = np.linspace(1, 0, int(1.5 * S)) ** 1.5
       sal = {nom: M}
       if nom == 'escena': sal.update({nom + '_guitarra': mezcla({'guitarra': s.p['guitarra']}, n, seg, hum), nom + '_acordeon': mezcla({'acordeon': s.p['acordeon']}, n, seg, hum)})

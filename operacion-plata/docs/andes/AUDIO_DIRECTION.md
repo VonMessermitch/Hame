@@ -25,3 +25,10 @@ Misión 2: voces con Fish Audio (modelo gratuito) y Morse sintetizado en el mome
 
 ## Voces de la misión 3
 Cincuenta y cinco líneas con Fish Audio (`s2.1-pro-free`), solo con voces de la biblioteca con licencia; ninguna es clon de una persona conocida. Nadie las revisó de oído todavía.
+
+## Música tocada
+
+- **«Una sola puerta»**, versión `refugio` (1:28, una sola estrofa): suena en la cinemática del refugio. `REFU` (`src/94y_refugio_datos.js`) guarda el tiempo de cada nota; de ahí salen las manos y el fuelle.
+- **«Vigilia de Ceniza»** y **«Luz de Peumo»**: banda sonora del menú, una atrás de la otra (`SON.menu`). Las misiones conservan su música.
+- Van aparte en `musica/`. Sin conexión o abriendo el HTML suelto, la escena usa una copia liviana incluida y el menú vuelve al tema anterior.
+- Rehacer: `tools/zamba.py` y después `tools/musica.py CARPETA_WAV`.

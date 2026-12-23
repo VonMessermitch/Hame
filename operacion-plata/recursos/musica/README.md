@@ -38,3 +38,7 @@ Revisar una partitura: `python3 -I tools/partitura.py ARCHIVO.txt`. Tocarla: `py
 
 Tonada lenta en fa mayor, tema chileno (1:33), con acompañamiento rasgueado. Partitura escrita con Gemini a pedido del autor del juego, en `partituras/luz_de_peumo.txt`; se corrigió el compás 5, con la línea original anotada encima.
 Archivos: `luz_de_peumo.mp3`, `_guitarra.mp3`, `_acordeon.mp3` y `.json`. Mismas muestras CC0.
+
+## En el juego
+
+`refugio.mp3` y `.json` son «Una sola puerta» con una sola estrofa, la versión de la cinemática. `tools/musica.py` pasa los tres temas a `musica/`.

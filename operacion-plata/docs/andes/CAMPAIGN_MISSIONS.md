@@ -58,6 +58,6 @@ Toda la misión es FICTICIA: la estancia, el cabo, los personajes y el combate. 
 | 2 La noche | Dos patrullas, una advertencia y un tiro que no se sabe quién hizo. Rodean por los pinos y por el arroyo |
 | 3 El portezuelo | La casamata con Madsen. Se llega por pinos, arroyo o senda (`PROG.and.paso`) |
 | 4 Viento blanco | Se sigue el cable a ciegas. Un chileno herido y Huenchumil: trineo, farol o seguir (`PROG.and.nieve`) |
-| 5 Final | Con el trineo, la guitarra en el refugio; con las otras dos, el alba donde quedaron |
+| 5 Final | Con el trineo, Huenchumil y Soria tocan «Una sola puerta» en el refugio (`src/95b_refugio_musica.js`); con las otras dos, el alba donde quedaron |
 
 Si Mateo se quebró el brazo en la 1, en la 3 es uno de los heridos del galpón y su lugar lo toma el conscripto Britos.

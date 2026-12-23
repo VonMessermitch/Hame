@@ -14,3 +14,7 @@
 
 ## Misión 4
 Imagen de apertura: la patrulla contra el fogón y la fila de postes que se pierde. Imagen final: dos bandos escuchando una guitarra, o el lugar vacío al alba.
+
+## Una sola puerta (misión IV, final con trineo)
+
+La charla de la guitarra; Huenchumil afina y toca solo; desde afuera, el refugio en la noche; Soria abre el acordeón y entra con una nota errada; paran, él asiente y retoman; Pardo en la cama; Ferreyra deja de escribir; los cuatro y la puerta en un mismo cuadro; el acordeón se calla y la guitarra termina sola. Los cortes siguen las marcas de la partitura (`REFU.M`), así que la imagen no se despega de la música si el teléfono va lento.
