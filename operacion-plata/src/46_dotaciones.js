@@ -19,8 +19,14 @@ function apuntaMG(e, dt) {
 function bocaNPC(e, o) { if (e.mg) { const c = e.mg.c; c.updateWorldMatrix(true, false); c.localToWorld(o.copy(e.mg.boca)); _dw.set(0, 0, 1).transformDirection(c.matrixWorld); return o; } const W = e.arma3; W.updateWorldMatrix(true, false); W.localToWorld(o.copy(W.boca)); _dw.set(0, 0, -1).transformDirection(W.matrixWorld); return o; }
 
 /* --- mortero de 81 mm (proporciones del modelo del repositorio: placa, tubo, bípode y cajón) --- */
+function morteroOri() {
+  const g = new T.Group(), t = g.tubo = new T.Group(); t.position.y = .1; { const m = modelo('k_mortero'); m.position.y = -.1; t.add(m); } g.add(t); g.add(meshU([[gB, 0x5c5a38, -.95, .16, -.34, 0, .2, 0, .62, .32, .4], [gB, 0x3b3a26, -.95, .33, -.34, 0, .2, 0, .64, .02, .42], [gB, 0x5c5a38, -1.02, .14, .3, 0, -.3, 0, .6, .28, .38]])); for (let i = 0; i < 3; i++) { const q = granadaMort(); q.position.set(-1.12 + i * .16, .42, -.34 + (i % 2) * .08); g.add(q); }
+  g.boca = new T.Vector3(...MORT_B); g.eje = new T.Vector3(...MORT_E); return g;
+}
+const MORT_B = [0, 1.17, .19], MORT_E = [0, .966, .259];
 function granadaMort() { const m = meshU([[gC, 0x59614a, 0, 0, 0, 0, 0, 0, .072, .15, .072], [gK, 0x59614a, 0, .11, 0, 0, 0, 0, .072, .09, .072], [gC, 0x2a2b28, 0, -.12, 0, 0, 0, 0, .03, .12, .03], [gB, 0x2a2b28, 0, -.17, 0, 0, 0, 0, .075, .05, .008], [gB, 0x2a2b28, 0, -.17, 0, 0, HP, 0, .075, .05, .008]]); return m; }
 function hacerMortero() {
+  if (CAB.k_mortero) return morteroOri();
   const g = new T.Group(), a = 1.12, t = g.tubo = new T.Group(); g.add(meshU([[gC, 0x3a3c38, 0, .035, -.02, 0, 0, 0, .56, .05, .56], [gB, 0x2e302c, 0, .08, -.02, 0, 0, 0, .2, .07, .3], [gB, 0x2e302c, 0, .07, -.02, 0, .8, 0, .46, .03, .05], [gB, 0x2e302c, 0, .07, -.02, 0, -.8, 0, .46, .03, .05]]));
   t.position.set(0, .1, 0); t.rotation.x = HP - a; g.add(t); t.add(meshU([[gCh, 0x2b2d2b, 0, .6, 0, 0, 0, 0, .1, 1.2, .1], [gC, 0x34362f, 0, .03, 0, 0, 0, 0, .13, .1, .13], [gS, 0x34362f, 0, -.02, 0, 0, 0, 0, .1, .1, .1], [gCh, 0x3c3f39, 0, 1.17, 0, 0, 0, 0, .118, .06, .118], [gC, 0x3c3f39, 0, .78, 0, 0, 0, 0, .135, .07, .135], [gC, 0x0c0c0c, 0, 1.1, 0, 0, 0, 0, .088, .01, .088]])); const L = []; const s = Math.sin(a), c = Math.cos(a), X = .1 + .78 * s, Z = .78 * c;
   for (const k of [-1, 1]) { const P = [k * .05, X - .05, Z + .05], Q = [k * .34, 0, Z + .42], dx = Q[0] - P[0], dy = Q[1] - P[1], dz = Q[2] - P[2], l = hyp(dx, dy, dz), m = new T.Mesh(new T.CylinderGeometry(.019, .019, l, 8), mat('c')); const co = new Float32Array(m.geometry.attributes.position.count * 3).fill(.19); m.geometry.setAttribute('color', new T.BufferAttribute(co, 3)); m.position.set((P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2, (P[2] + Q[2]) / 2); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(dx / l, dy / l, dz / l)); m.geometry.propia = 1; g.add(m); }

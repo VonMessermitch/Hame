@@ -101,9 +101,11 @@ Diez piezas de una sola generación de Tripo (`assets/plancha/`, hechas con `too
 
 Soldados chilenos: `modelos/soldados_chile.bin` trae la malla completa de Tripo (de 77.000 a 115.000 triángulos por cuerpo) y dos texturas de 2048. La llevan los 1, 2 o 3 más cercanos, según la calidad. Se rehace con `python3 -I tools/soldados_chile.py DIR completo`.
 
+Texturas: en calidad alta entran como vienen; en media y baja, las de más de 1024 se cargan a 1024 (`cabe()` en `src/21_originales.js`). El archivo no cambia.
+
 Los GLB y `assets/originales.json` se rehacen con `python3 -I tools/sketchfab.py DIR originales`, con todos los modelos bajados en DIR.
 
-Para alojarlo donde hay un tope de tamaño, `python3 -I tools/empaqueta.py SALIDA` arma una copia de `modelos/` un 20 % más liviana, con las mismas mallas y las texturas comprimidas sin pérdida. El artefacto usa esa copia.
+Para alojarlo donde hay un tope de tamaño, `python3 -I tools/empaqueta.py SALIDA` arma una copia de `modelos/` un 20 % más liviana, con las mismas mallas y las texturas comprimidas sin pérdida. El artefacto usa esa copia, con `--chico`: texturas de hasta 1024 y los mapas de relieve, rugosidad y metal a la mitad.
 
 ## Luz, sombras y shaders
 Todo en `src/22_luz.js`, sobre los materiales comunes de three r128 y sin pasadas de pantalla completa.

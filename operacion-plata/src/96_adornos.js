@@ -35,7 +35,7 @@ function decora(k) {
   for (const [n, x0, z0, r, o = {}] of DECO[k]) {
     if (o.n) { for (let i = 0, q = 0; q < o.n && i < 400; i++) { const x = rsa(MUN.lim[0] + 4, MUN.lim[1] - 4), z = rsa(...o.z), y = alt(x, z); if (Math.abs(x) < 7 || y < -.5 || !libreEn(x, z, 1.4)) continue; C.mod(n, x, y - .06, z, rs() * 6.28, rsa(.6, 1)); q++; } continue; }
     let x = x0, z = z0; if (!o.fijo) { const R = n === 'c_auto' || n === 'c_pesquero' ? 1.5 : .62; let ok = 0; for (let i = 0; i < 90 && !ok; i++) { const d = Math.sqrt(i) * .42, a = i * 2.4; x = x0 + Math.cos(a) * d; z = z0 + Math.sin(a) * d; ok = libreEn(x, z, R); } if (!ok) { MUN.decoMal.push(n + ' ' + x0 + ',' + z0); continue; } }
-    const O = n === 'c_auto' ? A : /faro|capilla|tanque|local|canon/.test(n) ? G : C; if (o.roca) { for (const [a, b, s] of [[0, 0, 3.4], [3, 2, 2.6], [-3.4, 1, 2.4], [1, -3, 2.2]]) O.mod('q_roca', x + a, -1.6, z + b, a, s); }
+    const O = n === 'c_auto' ? A : /faro|capilla|tanque|local|canon|pindo|rancho/.test(n) ? G : C; if (o.roca) { for (const [a, b, s] of [[0, 0, 3.4], [3, 2, 2.6], [-3.4, 1, 2.4], [1, -3, 2.2]]) O.mod('q_roca', x + a, -1.6, z + b, a, s); }
     if (o.sobre) for (const [m, a, b, g] of o.sobre) O.mod(m, x + a * Math.cos(r) + b * Math.sin(r), alt(x, z) + tamano(n).max.y + .005, z - a * Math.sin(r) + b * Math.cos(r), r + g, 1);
     MUN.deco.push([n, x, z]); O.mod(n, x, o.ya !== undefined ? o.ya : alt(x, z) + (o.y || 0), z, r || 0, 1, n === 'c_botiquin' ? {} : { col: 1, cub: n === 'c_tanque' ? 0 : 1 });
   }

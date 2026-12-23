@@ -1,6 +1,6 @@
 # Catálogo de Sketchfab para la campaña de los Andes
 
-Todos figuran como descargables gratis y con licencia CC BY (hay que nombrar al autor). **Ya están en el juego 22: 1, 2, 3, 5, 8, 9, 12, 14, 34, 39, 41, 43, 47, 49, 50, 71, 73, 82, 88, 91, 92, 100** (ver `docs/CREDITOS_MODELOS.md`); el resto no está bajado. ★ = lo elegiría primero. Triángulos: los del original, antes de reducir.
+Todos figuran como descargables gratis y con licencia CC BY (hay que nombrar al autor). **Ya están en el juego 22: 1, 2, 3, 5, 8, 9, 12, 14, 34, 39, 41, 43, 47, 49, 50, 71, 73, 82, 88, 91, 92, 100; y 17 de la última búsqueda: 104, 105, 107, 112, 114, 115, 116, 118, 119, 121, 123, 124, 125, 126, 127, 129, 131** (ver `docs/CREDITOS_MODELOS.md`); el resto no está bajado. ★ = lo elegiría primero. Triángulos: los del original, antes de reducir.
 
 Marcas y fechas son las que da cada autor; que un modelo sirva no prueba que Chile o Argentina lo usaran en 1938.
 
@@ -195,4 +195,4 @@ Vistos en foto, sin bajar. Todos CC BY, sin la marca NoAI y con descarga abierta
 
 **A corregir si se usan:** los prismáticos traen marcas soviéticas, el destructor es un torpedero francés de antes de 1914, la palmera pindó viene sin textura y la oveja deriva de «Nz Inbred Sheep», de MightyGangsta13 (CC BY: se nombra a los dos).
 
-**Descartados:** cóndor de VoltVeigh (origen dudoso), casa soviética de dimmeyster (hecha con IA), esquíes de sara3dbear (modernos) y todo lo sacado de otros juegos (Call of Duty, Half-Life).
+**Descartados:** destructor n.º 109 (al abrirlo, sus piezas llevan nombres internos de un juego comercial de barcos), cóndor de VoltVeigh (origen dudoso), casa soviética de dimmeyster (hecha con IA), esquíes de sara3dbear (modernos) y todo lo sacado de otros juegos (Call of Duty, Half-Life).

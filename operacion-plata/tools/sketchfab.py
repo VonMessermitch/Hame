@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Segunda y tercera tanda de modelos gratuitos de Sketchfab (CC-BY y CC0; autores en docs/CREDITOS_MODELOS.md) -> assets/<capa>. No se usa nada que el autor marque «NoAI».
-   Uso: python3 -I tools/sketchfab.py DIR [nieve|pueblo|arboleda|canal|casa|helecho]   con DIR/<clave>/<clave>.glb (los uid están en DESCARGA)."""
+   Uso: python3 -I tools/sketchfab.py DIR [nieve|pueblo|arboleda|canal|casa|helecho|campo]   con DIR/<clave>/<clave>.glb (los uid están en DESCARGA)."""
 import os, sys, json, numpy as np
 AQ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQ)
 from leer_glb import glb
 DESCARGA = {'pinos': '6c588ea426904f0b91a9f1f3081014bf', 'choza': '857c02ab61834df8a8d125ccce6fec2a', 'rocanieve': 'ec1bd62ca9c64d65960e48d36bb91cfe', 'montana': '715f6b08d53c43e9a03eb6d9bb729b25', 'trineo': '6f521686830b42728a1b9bf300a2e62a', 'estufa': '550ce37a358e4057909337113a022a32', 'roca': '395d76f9641340fb8593d032f5701394', 'arboles': '5ff5a51e74324845a4e4905f182dfb2b', 'camion38': '1986239266ee44c788fd6effe4055704', 'forda': '7c5b1727026b407baa67a10ba9e2be23', 'iglesia': 'c6cb2b84c399478fac07049c0c03e023', 'deposito': 'b9b3c1486c9e435c919ac16fa4845554', 'postes': 'fb4e9f629d6b41cdbbc28c47dc0deec2', 'escombros': 'c7544d9183c24ed3a716f8255536afa8', 'crateres': 'dd2790b20cc84d779c59cf031ce5351c', 'casamata': '65a0b82826f440d9aef3181946881c2b', 'gaviotas': '73aed843190a4dfda55f2b65cc0f8d63', 'madsen': 'd1ffde544e9345c490037a5e84bd9cc4', 'telefono': 'bccb73645bfa4925b76d4d52a5be3711', 'farol': 'be7f2451597e49f1906afce8805128ab', 'cama': '3b2ccb0cc5fc4dda8c929300ccd3d49c'}
+# cuarta tanda: se arman desde el .zip (gltf) de Sketchfab, no desde su .glb, que trae las texturas achicadas a 1024
+DESCARGA4 = {'tranvia': '5c6c2a7babd34845a66572dc604dca8a', 'farola': '849dc9dd243c407aa3a7cc9738c05b24', 'neoclasico': '05d1a493f875482893e6df756420746d', 'vaca': '0e780cb5ab6d457198ded7d4e191a03e', 'caballo': 'b08743c2c4734fb98a4e0a2f5767c318', 'carpincho': '95f171f43a9149438988de80c30eaf35', 'yacare': '6c08e6042db348bf9beebe5b24e6b464', 'pindo': '2128328672f6410f9a37a4e0e08c9f8f', 'rancho': 'f6dc892674be4265b0151f1534bee511', 'carreta': '477ceb47315540318c0656cd3515b2d0', 'potez': '170bd2b20fa64704b74c59fb13305da4', 'oveja': '08b05ae799d947f1a68c49b2d661eb53', 'perro': '21b7336c58a442578ab88fc47233ef11', 'camilla': 'aa9beef8fca84e27a5e34f3f31a9f242', 'frisa': 'a99f8daa113a4439b24869e41643ecb4', 'puentecol': '80e930f984174748bd8ef78a084b7686', 'mortero': '68e2272726104ef2bb8faac4936ee0c1'}
 DESCARGA3 = {'hotchkiss': '51f12290619f40b1ad4496a74373c1bd', 'ballenera': 'fbcf4df5bab7439b9e1e385c9f41c272', 'bateria150': '2de0f65b178f470d9c95594e08c5f573', 'paredon': '918dc8e1b1f0443993a251c1302510bf', 'chaleco': 'e398088539fd4ecdb116298e11f62b91', 'valvula': '8ec3518543b74d229725783e7d725c11', 'reflector': 'bc6233051f70457a9a13b38c46fc9cb9', 'bomba': '2b104fdc55b94acfb1e2d78a8f3043f7', 'campana': 'b538491f112c457e96267cb234972cab', 'faro': 'dab98033118949728804bfc5f4076b8f', 'pesquero': 'f4b38ccf5ffb46018aa7931c0e106654', 'pinguino': '9e59070815fe451d93398e2ebdb9bb92', 'foca': '28d9c15e455b4bbca3843ca1a3629b76', 'orca': '63b680d7e58f463a9868ed7bf163094a', 'helecho': '93d1f6a261e24b8394d0ea41cf985ef9', 'cajonmun': 'd5d50decc3464768ad979bbee29e51af', 'radio37': '234e6bfc7dd346e9a0f821020a336ea1', 'maquina': '1d6009449fe84fd79454c4081eb743bf', 'papeles': '303f54d7a6e84aad9af3f341c2fa4ad7', 'retratos': 'b90e04b416be4581888b3dcf47d17588', 'viaje': '3a91bfd0201b40eea50f7b068c76ab72', 'auto38': 'e3a9b187643c4bbb84c485b1dd2a53a3', 'escritorio': '67cc4558a0e74bb6be61a1af1eb13b66', 'acordeon': '2083a6e3c61c49e29678d24bfe471238', 'barril': '5b7aefe2295f4ea5953bccb970ae76c0', 'capilla': '657c8affcf5e4df2826c5762ef1b2def', 'local': '548d4a0e62b54efcab4483fb6d0c3611', 'botiquin': 'e325557d18ba4bf091b2ea430f6e5ba1', 'tanque_agua': '0b5af9b63f2e40b9a25596efee992773'}
 D = sys.argv[1]; QUE = sys.argv[2:] or ['nieve', 'pueblo', 'arboleda']; X, Y, Z = np.eye(3); I3 = (X, Y, Z); r = lambda a, b: list(range(a, b))
 VID = (46, 54, 58)
@@ -42,6 +44,14 @@ T = {'nieve': (69, {
   'c_reflector': dict(f='reflector', e=(Z, Y, -X), t=(2.6, 1), tri=1100, d=.42, par=1e-3, tin={'MilitaerGronn': (84, 94, 90), 'GlassMatr': (214, 224, 226), 'Speil': (196, 204, 206), 'Metal': (58, 62, 64)}), 'c_faro': dict(f='faro', e=I3, t=(22, 1), tri=2600, d=.13, par=4e-3, luz=(.92, .94, .96)),
   'c_pesquero': dict(f='pesquero', e=I3, t=(4.6, 2), tri=900, d=.42, par=1e-3), 'c_pinguino': dict(f='pinguino', e=I3, t=(.68, 1), tri=420, d=1.1), 'c_foca': dict(f='foca', e=(-Z, Y, X), t=(1.7, 2), tri=420, d=.7, luz=.8), 'c_orca': dict(f='orca', e=(-X, Y, -Z), t=(6.8, 2), tri=900, d=.24),
   'c_chaleco': dict(f='chaleco', e=I3, t=(.62, 1), tri=420, d=1.1, luz=(.82, .74, .66)), 'c_valvula': dict(f='valvula', e=(-Z, Y, X), t=(.44, 1), cen=1, tri=420, d=1.2, luz=2.6, tinta=(150, 60, 40)), 'c_bomba': dict(f='bomba', e=I3, t=(1.25, 1), tri=520, d=.8, tin={'metalic': (74, 84, 86)}), 'c_campana': dict(f='campana', e=I3, t=(.62, 1), tri=700, d=1.1), 'c_cajon': dict(f='cajonmun', e=(Z, Y, -X), t=(.86, 0), tri=700, d=.9)}),
+ # cuarta tanda (dic. 2026): ciudad, campo litoral y puesto de campaña. piel: con esqueleto, en reposo; esp: en espejo; lisa: mallas sin su estampado; pal: palmera que vino sin pintar (radio del tronco, tronco, hoja)
+ 'campo': (76, {
+  'k_tranvia': dict(sol=.025, f='tranvia', e=(Z, Y, -X), t=(9.9, 2), tri=4600, d=.5, tin={'glass': VID, 'glass_002': VID}), 'k_farola': dict(f='farola', e=I3, s=2.05, b=(0, 0, 0), tri=420, d=.6, luz=1.15), 'k_neo': dict(sol=0.06, f='neoclasico', m=[13], e=I3, s=1.1, b=(214.9, 3.6, 6.), tri=1100, d=.24), 'k_neo_e': dict(sol=0.06, f='neoclasico', m=[13], e=(-X, Y, Z), esp=1, s=1.1, b=(-214.9, 3.6, 6.), tri=1100, d=.24),
+  'k_vaca': dict(f='vaca', piel=1, e=I3, t=(1.52, 1), tri=520, d=.6), 'k_caballo': dict(f='caballo', piel=1, e=(Z, Y, -X), t=(2.2, 1), tri=700, d=.6, tin={'Material.001': (72, 44, 29), 'Material': (40, 27, 20), 'Material.008': (62, 54, 38), 'Material.003': (24, 19, 16)}), 'k_carpincho': dict(f='carpincho', piel=1, e=I3, t=(.72, 1), tri=320, d=1, luz=1.35), 'k_yacare': dict(f='yacare', e=I3, t=(2.3, 2), tri=320, d=.8, luz=(1.7, 1.55, 1.15)),
+  'k_oveja': dict(f='oveja', piel=1, e=I3, t=(1., 1), tri=420, d=.8), 'k_perro': dict(f='perro', piel=1, e=I3, t=(.66, 1), tri=420, d=1.1),
+  'k_pindo': dict(f='pindo', e=I3, t=(9.2, 1), tri=460, d=.2, pal=(.6, (112, 94, 74), (66, 88, 40))), 'k_rancho': dict(f='rancho', e=I3, t=(8.2, 0), tri=1100, d=.3, luz=1.25), 'k_carreta': dict(sol=0.03, f='carreta', e=I3, t=(3.5, 0), tri=1200, d=.5, luz=(.62, .62, .66)),
+  'k_potez': dict(sol=0.05, f='potez', m=[i for i in range(186) if i != 112], e=((.569, 0, .822), Y, (-.822, 0, .569)), t=(14.1, 0), tri=1800, d=.2), 'k_potez_h': dict(f='potez', m=[112], e=((.569, 0, .822), Y, (-.822, 0, .569)), s=1.036, cen=1, tri=60, d=.4),
+  'k_camilla': dict(sol=0.015, f='camilla', e=I3, t=(2.2, 0), tri=420, d=1, luz=1.5, lisa=([1, 2], (150, 142, 112))), 'k_frisa': dict(f='frisa', e=I3, t=(4.2, 0), tri=420, d=.5, par=1e-3), 'k_puente': dict(sol=.01, f='puentecol', e=I3, t=(11, 0), tri=2400, d=.25), 'k_mortero': dict(f='mortero', m=[1], e=I3, t=(1.2, 1), tri=560, d=1.2, luz=1.5)}),
  'casa': (74, {
   'c_radio': dict(f='radio37', e=I3, t=(.54, 0), tri=420, d=2.6, tin={'RAD0002_Glass': (236, 220, 172)}), 'c_maquina': dict(f='maquina', e=I3, t=(.4, 0), tri=1300, d=2.2, luz=1.5), 'c_papeles': dict(f='papeles', e=I3, t=(.62, 0), tri=200, d=1.6, luz=(.92, .87, .74)), 'c_retratos': dict(f='retratos', m=[1, 3, 4], e=(X, -Z, Y), t=(.62, 0), tri=84, d=1.7, luz=.9),
   'c_valija': dict(f='viaje', m=[4], e=(Z, Y, -X), t=(.62, 0), tri=700, d=1.2, luz=(.8, .82, .8)), 'c_mapa': dict(f='viaje', m=[3], e=(X, -Z, Y), t=(.82, 1), tri=60, d=1.3), 'c_camara': dict(f='viaje', m=[1, 2], e=I3, t=(.15, 1), tri=420, d=3), 'c_escritorio': dict(f='escritorio', e=(Z, Y, -X), t=(1.7, 0), tri=700, d=.72), 'c_acordeon': dict(f='acordeon', e=I3, t=(.62, 1), tri=1100, d=1.2),
@@ -67,10 +77,10 @@ def capa(k):
     from horno import Horno, muestras, reduce
     tex, G = T[k]; H = Horno(os.path.join(os.path.dirname(AQ), 'assets', k), tex)
     for n, g in G.items():
-        O, j = (g['hecho'](), None) if 'hecho' in g else glb('%s/%s/%s.glb' % (D, g['f'], g['f']))
-        if g.get('piel'):   # posición de reposo, sin el esqueleto
+        O, j = (g['hecho'](), None) if 'hecho' in g else glb('%s/%s/%s.glb' % (D, g['f'], g['f']), g.get('piel') and k == 'campo')
+        if g.get('piel') and k != 'campo':   # posición de reposo, sin el esqueleto
             a = j['meshes'][0]['primitives'][0]['attributes']['POSITION']; b = open('%s/%s/%s.glb' % (D, g['f'], g['f']), 'rb').read(); L = int.from_bytes(b[12:16], 'little'); q = j['accessors'][a]; v = j['bufferViews'][q['bufferView']]; P = np.lib.stride_tricks.as_strided(np.frombuffer(b[28 + L:], 'u1', (q['count'] - 1) * v.get('byteStride', 12) + 12, v.get('byteOffset', 0) + q.get('byteOffset', 0)), (q['count'], 12), (v.get('byteStride', 12), 1)).copy().view('<f4').astype(float); O = [(O[0][0], P) + O[0][2:]]
-        m = g.get('m'); sel = [i for l in m.values() for i in l] if isinstance(m, dict) else m if m is not None else list(range(len(O))); O = [O[i] for i in sel]; R = np.array(g['e']); assert np.linalg.det(R) > 0, n
+        m = g.get('m'); sel = [i for l in m.values() for i in l] if isinstance(m, dict) else m if m is not None else list(range(len(O))); O = [O[i] for i in sel]; R = np.array(g['e'], float); assert np.linalg.det(R) > 0 or g.get('esp'), n; O = [(o[0], o[1], o[2], o[3][:, ::-1], o[4]) for o in O] if g.get('esp') else O
         if g.get('y'):   # por piezas sueltas enteras: el pie es lo que toca el suelo
             Q = []
             for o in O: h = alturas(o[1], o[3]); q = (h >= g['y'][0]) & (h < g['y'][1]); Q += [(o[0], o[1], o[2], o[3][q], o[4])] if q.any() else []
@@ -90,16 +100,19 @@ def capa(k):
                 elif im is None: C[a] = c
                 else: h, w = im.shape[:2]; C[a] = im[np.minimum((u[a, 1] % 1 * h).astype(int), h - 1), np.minimum((u[a, 0] % 1 * w).astype(int), w - 1), :3] * c / 255
             C = C * luz
+            if g.get('lisa'): C[np.isin(mi[t], g['lisa'][0])] = g['lisa'][1]
+            if g.get('pal'): p = np.einsum('ij,ijk->ik', b, V0[t]); C = np.where((np.hypot(p[:, 0] - eje[0], p[:, 2] - eje[1]) < g['pal'][0])[:, None], g['pal'][1], g['pal'][2]) * 1.
             if g.get('tinta'): C = C.mean(1)[:, None] / 255 * np.array(g['tinta']) * 1.3 + 14
             if g.get('nie'): p = np.einsum('ij,ijk->ik', b, V0[t]); f = np.clip((NN[t, 1] + .16 * np.sin(p[:, 0] * 3.1 + p[:, 2] * 2.3) + .1 * np.sin(p[:, 2] * 7.7) - g['nie']) / .16, 0, 1)[:, None]; C = C * (1 - f) + np.array([232, 238, 247]) * f
             return np.clip(C, 0, 255)
+        q = V0.reshape(-1, 3); eje = q[q[:, 1] < (hi - lo)[1] * s * .1][:, [0, 2]].mean(0)
         sp, sn, c = muestras(V0, col, 300000 if k == 'pueblo' else 220000); paso = med * 1e-5 if not g.get('rejilla') else 2e-5
         if isinstance(m, dict):
             V, F, v0, q = [], [], 0, 0
             for cu, l in m.items(): a, b = (partes if g.get('par') else reduce)(V0[(mi >= q) & (mi < q + len(l))], cu[0] if isinstance(cu, tuple) else cu, g.get('par') or paso); V.append(a); F.append(b + v0); v0 += len(a); q += len(l)
             V, F = np.concatenate(V), np.concatenate(F)
         elif g.get('par'): V, F = partes(V0, g['tri'], g['par'])
-        else: V, F = reduce(V0, g['tri'], paso)
+        else: V, F = reduce(V0, g['tri'], g.get('sol') or paso); V = np.clip(V, V0.reshape(-1, 3).min(0), V0.reshape(-1, 3).max(0))   # sin puntas fuera de la caja del original
         H.pon(n, V, F, sp, sn, c, g['d']); print(n, len(V0), '->', len(F), 'desde', V.min(0).round(2), 'hasta', V.max(0).round(2), flush=True)
     H.hornea(); H.guarda()
 def arboleda():   # copas de planos cruzados con recorte: van con su propia textura con transparencia
@@ -149,7 +162,13 @@ def previos():   # tin: pintura de facción o de época sobre materiales lisos d
     return G
 def originales():   # los GLB tal cual a modelos/ y la tabla con escala y orientación (src/21_originales.js)
     import shutil
-    A = os.path.dirname(AQ); os.makedirs(A + '/modelos', exist_ok=True); G = {n: {q: v for q, v in g.items() if q not in ('tin', 'luz')} for k in ('canal', 'casa') for n, g in T[k][1].items()}; G['q_helecho'] = dict(f='helecho', e=I3, t=(2.3, 0)); G.update(previos())
-    json.dump({'soldados_chile': {'f': 'soldados_chile', 'cuerpos': 1}, **{n: {k: g[k] for k in ('f', 'm', 'e', 't', 's', 'b', 'y', 'cen', 'r', 'h', 'nie', 'tin', 'luz') if k in g} for n, g in G.items()}}, open(A + '/assets/originales.json', 'w'), separators=(',', ':'), default=lambda o: np.asarray(o).tolist())
+    A = os.path.dirname(AQ); os.makedirs(A + '/modelos', exist_ok=True); G = {n: {q: v for q, v in g.items() if q not in ('tin', 'luz')} for k in ('canal', 'casa', 'campo') for n, g in T[k][1].items()}; G['q_helecho'] = dict(f='helecho', e=I3, t=(2.3, 0)); G.update(previos())
+    for n, g in T['campo'][1].items():
+        if 'luz' in g: G[n]['luz'] = (np.ones(3) * g['luz']).tolist()
+        if 'tin' in g and n == 'k_caballo': G[n]['tin'] = {k: '#%02x%02x%02x' % v for k, v in g['tin'].items()}
+        G[n].pop('sol', 0)
+        if 'lisa' in g: G[n]['lisa'] = [g['lisa'][0], '#%02x%02x%02x' % g['lisa'][1]]
+        if 'pal' in g: G[n]['pal'] = [g['pal'][0], *('#%02x%02x%02x' % c for c in g['pal'][1:])]
+    json.dump({'soldados_chile': {'f': 'soldados_chile', 'cuerpos': 1}, **{n: {k: g[k] for k in ('f', 'm', 'e', 't', 's', 'b', 'y', 'cen', 'r', 'h', 'nie', 'tin', 'luz', 'esp', 'lisa', 'pal') if k in g} for n, g in G.items()}}, open(A + '/assets/originales.json', 'w'), separators=(',', ':'), default=lambda o: np.asarray(o).tolist())
     for f in {g['f'] for g in G.values()}: shutil.copyfile('%s/%s/%s.glb' % (D, f, f), A + '/modelos/%s.glb' % f)
 for k in QUE: originales() if k == 'originales' else helecho() if k == 'helecho' else arboleda() if k == 'arboleda' else capa(k)

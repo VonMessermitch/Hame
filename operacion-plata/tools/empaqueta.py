@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Copia de modelos/ más liviana de bajar y con la misma calidad, para alojar el juego donde hay un tope de tamaño (el artefacto: 256 MB).
    Las texturas PNG pasan a WebP sin pérdida (se comprueba píxel por píxel) y las imágenes que solo usan piezas que el juego no muestra quedan en 1×1. Mallas y JPEG, sin tocar.
-   Uso: python3 -I tools/empaqueta.py SALIDA [archivo.glb ...]"""
+   --chico: además, texturas de color a 1024 como mucho y las demás (relieve, rugosidad, metal, sombra) a la mitad. Las mallas no cambian nunca.
+   Uso: python3 -I tools/empaqueta.py SALIDA [--chico] [archivo.glb ...]"""
+CHICO = '--chico' in __import__('sys').argv
 import sys, os, io, json, struct, numpy as np
 from PIL import Image
 A = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SAL = sys.argv[1]; os.makedirs(SAL, exist_ok=True); T = json.load(open(A + '/assets/originales.json')); NADA = io.BytesIO(); Image.new('RGB', (1, 1), (255, 255, 255)).save(NADA, 'PNG')
@@ -19,14 +21,22 @@ def uno(f):
     us = set()
     for g in T.values():
         if g['f'] + '.glb' == f: us |= {O[i] for i in g['m']} if 'm' in g else set(O)
-    tx = set(); [ref(j['materials'][m], tx) for m in us if m is not None]; im = {j['textures'][t]['source'] for t in tx if 'source' in j['textures'][t]}; nuevo = {}; quit_ = 0
+    tx = set(); [ref(j['materials'][m], tx) for m in us if m is not None]; im = {j['textures'][t]['source'] for t in tx if 'source' in j['textures'][t]}; nuevo = {}; quit_ = 0; cl = set()
+    for m in us:
+        q = j['materials'][m] if m is not None else {}; pb = q.get('pbrMetallicRoughness', {}); sg = q.get('extensions', {}).get('KHR_materials_pbrSpecularGlossiness', {})
+        for t in (pb.get('baseColorTexture'), sg.get('diffuseTexture'), q.get('emissiveTexture')):
+            if t: cl.add(j['textures'][t['index']]['source'])
     for i, g in enumerate(j.get('images', [])):
         v = j['bufferViews'][g['bufferView']]; o = v.get('byteOffset', 0); d = B[o:o + v['byteLength']]
         if i not in im: nuevo[g['bufferView']] = NADA.getvalue(); g['mimeType'] = 'image/png'; quit_ += 1; continue
+        if CHICO:
+            p = Image.open(io.BytesIO(d)); l = max(p.size); q = min(l, 1024) if i in cl else max(min(l, 256), min(l, 2048) // 2 if l <= 1024 else 512)
+            if q < l:
+                al = p.mode in ('RGBA', 'LA') or 'transparency' in p.info; p = p.convert('RGBA' if al else 'RGB').resize((max(1, p.size[0] * q // l), max(1, p.size[1] * q // l)), Image.LANCZOS); s = io.BytesIO(); jp = d[:2] == b'\xff\xd8'; p.save(s, 'JPEG', quality=93) if jp else p.save(s, 'WEBP', lossless=True, exact=True, quality=70, method=4); nuevo[g['bufferView']] = s.getvalue(); g['mimeType'] = 'image/jpeg' if jp else 'image/webp'; continue
         if d[:4] != b'\x89PNG' or d[24] != 8 or b'gAMA' in d[:200] or b'iCCP' in d[:200]: continue
         p = Image.open(io.BytesIO(d)); p = p.convert('RGBA' if p.mode in ('RGBA', 'LA') or 'transparency' in p.info else 'RGB'); s = io.BytesIO(); p.save(s, 'WEBP', lossless=True, exact=True, quality=70, method=4); w = Image.open(io.BytesIO(s.getvalue())).convert(p.mode); assert np.array_equal(np.asarray(w), np.asarray(p)), f
         if s.tell() < len(d): nuevo[g['bufferView']] = s.getvalue(); g['mimeType'] = 'image/webp'
     C = b''
     for i, v in enumerate(j['bufferViews']): o = v.get('byteOffset', 0); d = nuevo.get(i, B[o:o + v['byteLength']]); v['byteOffset'] = len(C); v['byteLength'] = len(d); C += d + b'\0' * (-len(d) % 4)
     j['buffers'][0]['byteLength'] = len(C); h = json.dumps(j, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4); s = struct.pack('<4sII', b'glTF', 2, 28 + len(h) + len(C)) + struct.pack('<I4s', len(h), b'JSON') + h + struct.pack('<I4s', len(C), b'BIN\0') + C; open(SAL + '/' + f, 'wb').write(s); print(f, len(b) >> 10, '->', len(s) >> 10, 'KB, imágenes sin uso', quit_, flush=True)
-for f in sys.argv[2:] or sorted(x for x in os.listdir(A + '/modelos') if x.endswith('.glb')): uno(f)
+for f in [x for x in sys.argv[2:] if x != '--chico'] or sorted(x for x in os.listdir(A + '/modelos') if x.endswith('.glb')): uno(f)

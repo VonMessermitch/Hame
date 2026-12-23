@@ -83,6 +83,31 @@ Archivos tal como los publicó cada autor, sin tocar un byte. El juego solo los 
 | botiquin.glb | [Vintage First Aid Kit](https://sketchfab.com/3d-models/vintage-first-aid-kit-e325557d18ba4bf091b2ea430f6e5ba1) | TheThorns | CC BY 4.0 | Botiquín |
 | tanque_agua.glb | [Water Tower](https://sketchfab.com/3d-models/water-tower-0b5af9b63f2e40b9a25596efee992773) | Geoffrey The Purple Engine | CC BY 4.0 | Tanque de agua |
 
+### Cuarta tanda, diciembre de 2026
+Estos se arman desde el `.zip` de Sketchfab, con las texturas al tamaño que subió el autor.
+
+| Archivo | Modelo | Autor | Licencia | Dónde se ve |
+|---|---|---|---|---|
+| tranvia.glb | [1910 Cologne streetcar](https://sketchfab.com/3d-models/1910-cologne-streetcar-5c6c2a7babd34845a66572dc604dca8a) | felixoesinghaus | CC BY 4.0 | Tranvías de Montevideo |
+| farola.glb | [Victorian lamppost](https://sketchfab.com/3d-models/victorian-lamppost-849dc9dd243c407aa3a7cc9738c05b24) | MichuNeko | CC BY 4.0 | Faroles de Montevideo y Asunción |
+| neoclasico.glb | [Neoclassical Building · Modular](https://sketchfab.com/3d-models/neoclassical-building-modular-05d1a493f875482893e6df756420746d) | Franjo Badurina | CC BY 4.0 | Edificio público (módulo y su espejo): ciudad y plaza |
+| vaca.glb | [Farm Cow Animated Dairy cattle](https://sketchfab.com/3d-models/farm-cow-animated-dairy-cattle-0e780cb5ab6d457198ded7d4e191a03e) | Rukh3D | CC BY 4.0 | Vacas (Formosa, puente) |
+| caballo.glb | [Animated Rigged Horse With Saddle](https://sketchfab.com/3d-models/animated-rigged-horse-with-saddle-b08743c2c4734fb98a4e0a2f5767c318) | Ayan | CC BY 4.0 | Caballos ensillados, pintados de alazán (puente, Formosa) |
+| carpincho.glb | [capybara](https://sketchfab.com/3d-models/capybara-95f171f43a9149438988de80c30eaf35) | Ear.Rodriguez | CC BY 4.0 | Carpinchos (Formosa II y III) |
+| yacare.glb | [Black Caiman](https://sketchfab.com/3d-models/black-caiman-6c08e6042db348bf9beebe5b24e6b464) | neutralize | CC BY 4.0 | Yacarés (Formosa II) |
+| pindo.glb | [Queen Palm Tree](https://sketchfab.com/3d-models/queen-palm-tree-2128328672f6410f9a37a4e0e08c9f8f) | neutralize | CC BY 4.0 | Palmeras, pintadas por código: vino sin textura (Formosa) |
+| rancho.glb | [Atap (straw) house](https://sketchfab.com/3d-models/atap-straw-house-f6dc892674be4265b0151f1534bee511) | 1catalogue | CC BY 4.0 | Rancho sobre pilotes (Formosa II) |
+| carreta.glb | [Myanmar Traditional Wooden Bullock Cart](https://sketchfab.com/3d-models/myanmar-traditional-wooden-bullock-cart-477ceb47315540318c0656cd3515b2d0) | NALO APEX | CC BY 4.0 | Carretas (Formosa) |
+| potez.glb | [Potez25](https://sketchfab.com/3d-models/potez25-170bd2b20fa64704b74c59fb13305da4) | manilov.ap | CC BY 4.0 | Potez 25 paraguayo en vuelo (Formosa III y VI) |
+| oveja.glb | [Sheep](https://sketchfab.com/3d-models/sheep-08b05ae799d947f1a68c49b2d661eb53) | kenchoo | CC BY 4.0 | Ovejas (puente). Deriva de «Nz Inbred Sheep», de MightyGangsta13, CC BY 4.0 |
+| perro.glb | [Dog animated](https://sketchfab.com/3d-models/dog-animated-21b7336c58a442578ab88fc47233ef11) | MAXDESIGN-3D | CC BY 4.0 | Perro que camina (Formosa I, III, IV y VI) |
+| camilla.glb | [Army Stretcher](https://sketchfab.com/3d-models/army-stretcher-aa9beef8fca84e27a5e34f3f31a9f242) | 4mecharmi | CC BY 4.0 | Camillas; la lona va lisa, sin el camuflaje moderno (las tres campañas) |
+| frisa.glb | [Barrier _ Wooden_ Barbed_ Wire Protection_13_MB](https://sketchfab.com/3d-models/barrier---wooden--barbed--wire-protection-13-mb-a99f8daa113a4439b24869e41643ecb4) | Mehdi Shahsavan | CC BY 4.0 | Caballos de frisa con alambre (Plata, Asunción, Andes) |
+| puentecol.glb | [Rope bridge](https://sketchfab.com/3d-models/rope-bridge-80e930f984174748bd8ef78a084b7686) | Qwert Models | CC BY 4.0 | Puente sobre el arroyo helado (Andes 4) |
+| mortero.glb | [Mortar - WW2 Carentan Scene](https://sketchfab.com/3d-models/mortar-ww2-carentan-scene-68e2272726104ef2bb8faac4936ee0c1) | wouterDAE | CC BY 4.0 | Morteros de la playa, sin la base de muestra del autor |
+
+El torpedero (n.º 109) se bajó y no se usa: sus piezas llevan nombres internos de un juego comercial de barcos.
+
 Dentro de `index.html` hay además una copia reducida de estos modelos. Aparece si el original no se puede bajar.
 
 Los de las dos primeras tablas también están en `modelos/` sin tocar. En los materiales lisos, sin textura, el juego pinta encima: camión verde militar, Ford azul, puertas grises, postes de madera, telégrafo de bronce, madera y metal del Mauser y la Madsen. A algunos les baja un poco el tono general, y a las rocas de la cordillera les pone nieve arriba. El archivo no cambia.

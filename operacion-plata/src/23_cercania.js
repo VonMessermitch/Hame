@@ -19,7 +19,7 @@ function pasoLod(ya) {
   pasoCuerpos(C);
 }
 /* las texturas grandes de lo que quedó lejos hace rato dejan la memoria de video; si se vuelve, entran de nuevo solas. Solo modelos que nunca van sueltos */
-const LIBERA = ['q_camion', 'q_camion_r', 'q_cama', 'q_estufa', 'q_deposito'];
+const LIBERA = ['q_camion', 'q_camion_r', 'q_cama', 'q_estufa', 'q_deposito', 'k_tranvia', 'k_neo', 'k_neo_e', 'k_carreta', 'k_rancho'];
 function liberaTex() { const V = {}; for (const n of LIBERA) if (ORI_T[n] && LOD.ult[n] !== undefined) V[ORI_T[n].f] = Math.max(V[ORI_T[n].f] || 0, LOD.ult[n]); for (const n of LIBERA) { if (LOD.ult[n] === undefined || !ORI.on[n] || RELOJ - V[ORI_T[n].f] < 15) continue; delete LOD.ult[n]; for (const m of CAB[n].p[0].m) { const x = MAT[m.m]; for (const k in x) if (x[k] && x[k].isTexture && x[k] !== ORI.env) x[k].dispose(); } } }
 /* cuerpos: el original se lo llevan los que están más cerca y delante de la cámara; comparte esqueleto con el liviano */
 function pasoCuerpos(C) {

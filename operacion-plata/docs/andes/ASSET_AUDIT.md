@@ -26,3 +26,12 @@ Cubierta, sollado, puente, mina, bandera chilena, lluvia y oleaje.
 
 ## Los 29 modelos originales
 Lugares en `src/96_adornos.js` (tabla `DECO`) y qué baja cada misión en `PIDE`. Detalle por modelo en `docs/CREDITOS_MODELOS.md`. Descartados por la marca NoAI: Vintage Spotlight, Old Sea Mine, Flare Gun, Survival Tool Pack, HNoMS Skarv, Teist y la guitarra anterior.
+
+## Los 17 modelos de la cuarta tanda
+Lugares, animales y aviones en `src/97_vida_campo.js`; tranvías, faroles y edificio público, en los mapas.
+- **Plata:** mortero, caballos de frisa y camillas en la playa; tranvías, faroles y edificio público en la ciudad y la plaza; ovejas, vacas y caballos ensillados en el puente.
+- **Formosa:** vacas en los corrales, caballos, carretas, palmeras, perro que camina, carpinchos y yacarés en la orilla, rancho sobre pilotes; dos Potez 25 pasan en las misiones III y VI.
+- **Andes 4:** puente de sogas transitable sobre el arroyo, al sur del refugio; caballos de frisa y una camilla.
+
+## Pendiente: texturas de los modelos anteriores
+El `.glb` que entrega Sketchfab trae las texturas achicadas a 1024. Las mallas están completas, pero 37 de los 60 modelos de las tandas anteriores tienen en el `.zip` texturas de 2048, 4096 u 8192: rocanieve, montana, trineo, estufa, roca, arboles, camion38, deposito, escombros, casamata, telefono, farol, cama, bateria150, paredon, chaleco, valvula, bomba, campana, faro, pesquero, orca, cajonmun, radio37, maquina, papeles, viaje, auto38, escritorio, acordeon, barril, bote, manguera, salvavidas, manipulador, valija, mercante.
