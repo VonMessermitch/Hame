@@ -29,7 +29,7 @@ El documento de diseño pide entre 90 y 110 minutos; esta es una prueba corta de
 Están en el menú del juego (`CREDITOS`, en `src/80_ui.js`) y en `../docs/CREDITOS_MODELOS.md`.
 
 ## Soldados, dotaciones y sonido (segunda tanda)
-- **Esqueleto** (`src/40_soldados.js`): 34 huesos (ver la cuarta tanda): clavículas, dos vértebras, cuello, punta del pie, giro del antebrazo, índice, tres dedos, pulgar y mochila; pies y manos por cinemática inversa. Las piernas y el tronco salen de la captura de movimiento de `Soldier.glb` y `Xbot.glb` (ejemplos de three.js), que hornea `node tools/movimientos.cjs CARPETA_GLTF` en `src/38_movimientos.js`. **Licencia:** esas capturas son de Mixamo; sirven para uso propio, hay que aclararla antes de distribuir el juego.
+- **Esqueleto** (`src/40_soldados.js`): 47 huesos (ver la cuarta tanda y «Huesos de forma»): clavículas, dos vértebras, cuello, punta del pie, giro del antebrazo, índice, tres dedos, pulgar y mochila; pies y manos por cinemática inversa. Las piernas y el tronco salen de la captura de movimiento de `Soldier.glb` y `Xbot.glb` (ejemplos de three.js), que hornea `node tools/movimientos.cjs CARPETA_GLTF` en `src/38_movimientos.js`. **Licencia:** esas capturas son de Mixamo; sirven para uso propio, hay que aclararla antes de distribuir el juego.
 - **Poses:** cerrojo, recarga, lanzar granada, cuerpo a tierra, encogerse bajo fuego, impacto, seis caídas, embarcado (cinco), apuntador y cargador de mortero, radista, ametralladora montada.
 - **Dotaciones** (`src/46_dotaciones.js`): `nidoMG`, `mortero` + `horquilla`, `ponerRadio`, `balcones(n, x, z)`, `embarcar` / `desembarcar`. `apoyoNaval(n)` (capítulo II) está en `src/90_capitulos.js`.
 - **Bocas de fuego:** `bocaDe` mide la punta del cañón en la malla; de ahí salen fogonazo y trazadora en soldados, piezas montadas y torretas.
@@ -125,3 +125,10 @@ Seis misiones que se eligen desde el menú. Operación Plata queda como estaba: 
 - **Ficticio:** la guerra, la crisis política paraguaya, todos los personajes, las posiciones, la franja roja de los disidentes y el trazado de Formosa y Asunción. El palacio de Asunción aparece solo como silueta.
 - **Sin confirmar:** qué regimiento de línea tenía a cargo la zona. Por eso el juego no nombra números de regimiento.
 - **Aproximado:** las demás armas paraguayas usan los modelos que ya había en el proyecto, no réplicas exactas.
+
+## Huesos de forma, arma blanca y vida de campaña
+- **47 huesos** (eran 34): `mn` mandíbula; `s*` hombro, `q*` codo, `n*` cadera y `o*` rodilla, que giran la mitad que su articulación para que el doblez no se aplaste; `v*` y `w*` faldones de adelante y de atrás. Las mallas se subdividen en los dobleces (~2.800 triángulos por cuerpo).
+- **188 clips** (eran 127), horneados con `tools/nivel17.cjs`: variantes de recarga, apoyos para apuntar, bípode, abastecimiento de la ametralladora, saltos de parapeto y el juego de sable. `reves`, `hachazo` y `zafra` son propios, escritos ahí mismo (`GOLPES`).
+- **Arma blanca** (`src/44_blancas.js`): `arma: 'machete'` (con `brio`, distancia a la que carga), `o.mach` (fusilero con machete al cinto: lo saca cuando se queda seco; uno de cada cuatro fusileros `par` lo trae) y sable automático en los oficiales con pistola. `e.zafra = 1` los pone a cortar monte. `macheteros(n, x, z, va)` arma un grupo.
+- **Actos** (`ponActo(e, k, o)` / `quitaActo(e)`): `prismaticos, cava, saco, saluda, fuma, mate, camilla, herido, opera`. Se cortan solos si aparece un enemigo; `mudo: 1` los deja fijos. `camilleros(...)` lleva a un herido y `yacente(...)` lo acuesta en un catre.
+- **Mapas** (`src/88_formosa_vida.js`): `vidaF(O, misión)` reparte los doce objetos; `fogon`, `mesa` y `cajonM` (repone munición a los soldados), `ocupada`, `porteador`, `venia`.

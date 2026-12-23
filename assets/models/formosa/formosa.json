@@ -134,5 +134,201 @@
   "grupo": "campana",
   "nota": "«Barbed Wire», CliffUnderside (CC BY 4.0), rehecho liviano",
   "kb": 69
+ },
+ "mate": {
+  "archivo": "mate.glb",
+  "tri": 320,
+  "medida": [
+   0.12,
+   0.19,
+   0.13
+  ],
+  "clips": [],
+  "nombre": "Mate con bombilla",
+  "grupo": "plancha",
+  "nota": "",
+  "kb": 728
+ },
+ "catre_campana": {
+  "archivo": "catre_campana.glb",
+  "tri": 760,
+  "medida": [
+   1.9,
+   0.55,
+   0.84
+  ],
+  "clips": [],
+  "nombre": "Catre de campaña",
+  "grupo": "plancha",
+  "nota": "",
+  "kb": 764
+ },
+ "machete": {
+  "archivo": "machete.glb",
+  "tri": 340,
+  "medida": [
+   0.05,
+   0.13,
+   0.62
+  ],
+  "clips": [],
+  "nombre": "Machete de monte",
+  "grupo": "plancha",
+  "nota": "Hoja hacia −z, filo abajo",
+  "kb": 731
+ },
+ "carreta": {
+  "archivo": "carreta.glb",
+  "tri": 1500,
+  "medida": [
+   3.01,
+   1.47,
+   1.67
+  ],
+  "clips": [],
+  "nombre": "Carreta de dos ruedas",
+  "grupo": "plancha",
+  "nota": "",
+  "kb": 820
+ },
+ "radio_campana": {
+  "archivo": "radio_campana.glb",
+  "tri": 900,
+  "medida": [
+   0.51,
+   0.48,
+   0.38
+  ],
+  "clips": [],
+  "nombre": "Radio de campaña",
+  "grupo": "plancha",
+  "nota": "",
+  "kb": 777
+ },
+ "horno_barro": {
+  "archivo": "horno_barro.glb",
+  "tri": 700,
+  "medida": [
+   1.74,
+   1.29,
+   1.7
+  ],
+  "clips": [],
+  "nombre": "Horno de barro",
+  "grupo": "plancha",
+  "nota": "",
+  "kb": 743
+ },
+ "tinaja": {
+  "archivo": "tinaja.glb",
+  "tri": 560,
+  "medida": [
+   0.78,
+   1.04,
+   0.78
+  ],
+  "clips": [],
+  "nombre": "Tinaja sobre trípode",
+  "grupo": "plancha",
+  "nota": "",
+  "kb": 743
+ },
+ "camilla": {
+  "archivo": "camilla.glb",
+  "tri": 640,
+  "medida": [
+   2.15,
+   0.36,
+   0.7
+  ],
+  "clips": [],
+  "nombre": "Camilla",
+  "grupo": "plancha",
+  "nota": "",
+  "kb": 757
+ },
+ "mesa_campana": {
+  "archivo": "mesa_campana.glb",
+  "tri": 280,
+  "medida": [
+   1.07,
+   0.75,
+   0.77
+  ],
+  "clips": [],
+  "nombre": "Mesa de madera",
+  "grupo": "plancha",
+  "nota": "",
+  "kb": 728
+ },
+ "sacos": {
+  "archivo": "sacos.glb",
+  "tri": 760,
+  "medida": [
+   1.27,
+   0.87,
+   1.04
+  ],
+  "clips": [],
+  "nombre": "Bolsas apiladas",
+  "grupo": "plancha",
+  "nota": "",
+  "kb": 757
+ },
+ "cajon_abierto": {
+  "archivo": "cajon_abierto.glb",
+  "tri": 800,
+  "medida": [
+   0.58,
+   0.54,
+   0.52
+  ],
+  "clips": [],
+  "nombre": "Cajón de munición abierto",
+  "grupo": "plancha",
+  "nota": "",
+  "kb": 770
+ },
+ "fogon": {
+  "archivo": "fogon.glb",
+  "tri": 1000,
+  "medida": [
+   1.25,
+   0.88,
+   1.25
+  ],
+  "clips": [],
+  "nombre": "Fogón con pava",
+  "grupo": "plancha",
+  "nota": "El fuego va por código",
+  "kb": 797
+ },
+ "sable_oficial": {
+  "archivo": "sable_oficial.glb",
+  "tri": 1603,
+  "medida": [
+   0.05,
+   0.17,
+   1.02
+  ],
+  "clips": [],
+  "nombre": "Sable de oficial",
+  "grupo": "plancha",
+  "nota": "Del sable de caballería del repo, aligerado",
+  "kb": 79
+ },
+ "vaina_sable": {
+  "archivo": "vaina_sable.glb",
+  "tri": 1294,
+  "medida": [
+   0.13,
+   0.24,
+   0.89
+  ],
+  "clips": [],
+  "nombre": "Vaina del sable",
+  "grupo": "plancha",
+  "nota": "",
+  "kb": 84
  }
 }

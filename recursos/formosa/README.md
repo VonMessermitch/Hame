@@ -17,6 +17,28 @@ Modelos de Operación Formosa como recurso reutilizable. GLB en `assets/models/f
 
 ![Cañones, erizo y alambre](vista_campana.jpg)
 
+## Plancha de campaña
+
+![Plancha](vista_plancha.jpg)
+
+Doce objetos de una sola generación de Tripo Studio, separados, simplificados y llevados a escala real; comparten la misma textura.
+
+| Archivo | Triángulos | Medida (m, x · y · z) |
+|---|---|---|
+| `mate.glb` | 320 | 0,12 · 0,19 · 0,13 |
+| `catre_campana.glb` | 760 | 1,90 · 0,55 · 0,84 |
+| `machete.glb` | 340 | 0,05 · 0,13 · 0,62 (hoja hacia −z) |
+| `carreta.glb` | 1.500 | 3,01 · 1,47 · 1,67 |
+| `radio_campana.glb` | 900 | 0,51 · 0,48 · 0,38 |
+| `horno_barro.glb` | 700 | 1,74 · 1,29 · 1,70 |
+| `tinaja.glb` | 560 | 0,78 · 1,04 · 0,78 |
+| `camilla.glb` | 640 | 2,15 · 0,36 · 0,70 |
+| `mesa_campana.glb` | 280 | 1,07 · 0,75 · 0,77 |
+| `sacos.glb` | 760 | 1,27 · 0,87 · 1,04 |
+| `cajon_abierto.glb` | 800 | 0,58 · 0,54 · 0,52 |
+| `fogon.glb` | 1.000 | 1,25 · 0,88 · 1,25 (el fuego va por código) |
+| `sable_oficial.glb`, `vaina_sable.glb` | 1.603 · 1.294 | del sable de caballería del repo («Cavalry Saber», Janovich, CC BY 4.0, modificado) |
+
 ## Camión
 
 Hecho por código en `operacion-plata/src/51_camion.js` (`hacerCamion()`); reemplaza al que se había horneado del motor de Aethrion. Tiene bancos para ocho (asientos en x ±0,72, z desde −0,40 cada 0,82), estribos, volante a la derecha y compuerta trasera. En el juego, `v.p.toldo.visible = false` lo deja sin lona.
