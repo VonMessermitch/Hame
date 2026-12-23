@@ -13,8 +13,12 @@ B2 = B + rb(A + '/assets/armas/armas.bin'); B2 += b'\0' * (-len(B2) % 12); C4 = 
 for M in C4.values():
     for q in M['p']:
         for m in q['m']: m.update({k: m[k] + len(B2) for k in 'PNCIU' if k in m})
-d = S('id="d_bin"', gz(B2 + rb(A + '/assets/plancha/plancha.bin'))) + S('id="d_cab"', gz(json.dumps({**C, **C3, **C4}, separators=(',', ':')).encode()))
-for f in sorted(glob.glob(A + '/assets/tex/t*.jpg') + glob.glob(A + '/assets/armas/t*.jpg') + glob.glob(A + '/assets/plancha/t*.jpg')): d += S('data-tex="%s"' % re.findall(r't(\d+)\.jpg', f)[0], b64(rb(f)))
+B3 = B2 + rb(A + '/assets/plancha/plancha.bin'); B3 += b'\0' * (-len(B3) % 12); C5 = json.loads(r(A + '/assets/equipo/equipo.json'))   # equipo argentino (tools/equipo.py)
+for M in C5.values():
+    for q in M['p']:
+        for m in q['m']: m.update({k: m[k] + len(B3) for k in ('P', 'N', 'C', 'I', 'U', 'I2') if k in m})
+d = S('id="d_bin"', gz(B3 + rb(A + '/assets/equipo/equipo.bin'))) + S('id="d_cab"', gz(json.dumps({**C, **C3, **C4, **C5}, separators=(',', ':')).encode()))
+for f in sorted(glob.glob(A + '/assets/tex/t*.jpg') + glob.glob(A + '/assets/armas/t*.jpg') + glob.glob(A + '/assets/plancha/t*.jpg') + glob.glob(A + '/assets/equipo/t*.jpg')): d += S('data-tex="%s"' % re.findall(r't(\d+)\.jpg', f)[0], b64(rb(f)))
 d += S('id="glb_brazos_fp"', gz(rb(H + '/veil-below/assets/brazos_fp.glb')))
 for k, c in (('', 'snd'), ('v_', 'voz')):
     for f in sorted(glob.glob(A + '/%s/*.mp3' % c)): d += S('data-snd="%s%s"' % (k, os.path.basename(f)[:-4]), b64(rb(f)))

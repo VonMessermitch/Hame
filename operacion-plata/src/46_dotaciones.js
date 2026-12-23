@@ -9,7 +9,7 @@ const MGE = .95;
 function nidoMG(uni, x, z, yaw, o) {
   o = o || {}; const y = o.y !== undefined ? o.y : MUN.alt(x, z), g = modelo('mg08'); g.position.set(x, y, z); g.rotation.y = yaw || 0; g.scale.setScalar(MGE); MUN.g.add(g); g.updateMatrixWorld(true); const c = g.p.g0; c.attach(g.p.g3); c.rotation.order = 'YXZ';
   const e = soldado(uni, x - Math.sin(yaw || 0) * .92, z - Math.cos(yaw || 0) * .92, Object.assign({ y, yaw: yaw || 0, arma: 'mg', fijo: 1, sinArma: 1, orden: { t: 'def', x, z } }, o)); e.arma3.visible = false; e.sinArma = 1; const b = bocaDe('mg08', 1); e.mg = { g, c, x, z, yaw: yaw || 0, r: 0, p: 0, boca: new T.Vector3(b.x, b.y - 1.15, b.z), cal: 0 }; e.mgun = [new T.Vector3(), new T.Vector3()]; apuntaMG(e, .016); posar(e, .1);
-  if (o.y === undefined && !o.solo) { /* servidor de la pieza: rodilla en tierra a la izquierda, alimenta la cinta; si el tirador cae, toma su fusil */ const s = Math.sin(yaw || 0), c = Math.cos(yaw || 0), q = soldado(uni.replace('_of', ''), x + .78 * c - .72 * s, z - .78 * s - .72 * c, { yaw: yaw || 0, fijo: 1, arma: 'fusil', muni: 30, inm: o.inm, orden: { t: 'def', x, z } }); q.cargMG = e; e.serv = q; q.nx = 1; for (let i = 0; i < 8; i++) posar(q, .1); }
+  if (o.y === undefined && !o.solo) { /* servidor de la pieza: rodilla en tierra a la izquierda, alimenta la cinta; si el tirador cae, toma su fusil */ const s = Math.sin(yaw || 0), c = Math.cos(yaw || 0), q = soldado(uni.replace('_of', ''), x + .78 * c - .72 * s, z - .78 * s - .72 * c, { yaw: yaw || 0, fijo: 1, arma: 'fusil', muni: 30, inm: o.inm, orden: { t: 'def', x, z } }); ponerKit(q, 'sirviente'); q.cargMG = e; e.serv = q; q.nx = 1; for (let i = 0; i < 8; i++) posar(q, .1); }
   return e;
 }
 function apuntaMG(e, dt) {
@@ -56,7 +56,7 @@ function horquilla(o) { o = o || {}; let ax = 0, az = 0, n = 0; return () => { c
 /* --- radista: equipo a la espalda con antena de látigo, microteléfono con cable --- */
 function ponerRadio(e) {
   const H = e.g.H, g = new T.Group(); g.add(meshU([[gB, 0x3f4636, 0, 0, 0, 0, 0, 0, .36, .42, .17], [gB, 0x2f3529, 0, .2, 0, 0, 0, 0, .38, .05, .19], [gB, 0x23261f, 0, -.21, 0, 0, 0, 0, .37, .03, .18], [gB, 0x9a9678, 0, .05, -.088, 0, 0, 0, .2, .08, .01], [gC, 0x151515, -.1, -.06, -.09, HP, 0, 0, .045, .03, .045], [gC, 0x151515, 0, -.06, -.09, HP, 0, 0, .045, .03, .045], [gC, 0x151515, .1, -.06, -.09, HP, 0, 0, .045, .03, .045], [gB, 0x53492f, -.1, .03, .1, 0, 0, 0, .05, .4, .03], [gB, 0x53492f, .1, .03, .1, 0, 0, 0, .05, .4, .03], [gC, 0x111111, .14, .25, 0, 0, 0, 0, .03, .08, .03]]));
-  const an = g.an = new T.Group(); an.position.set(.14, .28, 0); an.add(meshU([[gC6, 0x1c1c1c, 0, .3, 0, 0, 0, 0, .012, .6, .012], [gC6, 0x1c1c1c, 0, .9, 0, 0, 0, 0, .008, .6, .008]])); g.add(an); g.position.set(0, .02, -.27); H.ch.add(g); e.radio = 1; e.pack = g;
+  const an = g.an = new T.Group(); an.position.set(.14, .28, 0); an.add(meshU([[gC6, 0x1c1c1c, 0, .3, 0, 0, 0, 0, .012, .6, .012], [gC6, 0x1c1c1c, 0, .9, 0, 0, 0, 0, .008, .6, .008]])); g.add(an); g.position.set(0, .02, -.27); H.ch.add(g); ponerKit(e, 'radista'); e.radio = 1; e.pack = g;
   const tl = meshU([[gB, 0x141414, 0, 0, 0, 0, 0, 0, .035, .19, .035], [gC, 0x141414, 0, .085, .025, HP, 0, 0, .06, .035, .06], [gC, 0x141414, 0, -.085, .025, HP, 0, 0, .055, .035, .055]]); H.mL.add(tl); tl.position.set(0, -.09, .03); tl.rotation.set(.2, 0, .3); e.tel = tl; return e;
 }
 

@@ -6,7 +6,7 @@ const HUE = ['b', 'es', 'ch', 'cu', 'hd', 'cR', 'aR', 'eR', 'mR', 'gR', 'cL', 'a
 const KS = .93, HIP = .93, YES = 1.05, CHY = 1.22, ROD = .5, TOB = .1, ZTB = -.07, ZPU = .07;   /* alturas del esqueleto en la malla de 1,96 */
 /* uniforme: cuerpo, tela, fuerza de la tela, casco (y color del casco) */
 const UNI = {
-  arg: { bay: 1, c: ['s_Soldier14', 's_Soldier16'], t: 0x64664a, k: .86 }, arg_of: { c: ['s_Soldier6'], t: 0x686a4e, k: .86 }, arg_med: { c: ['s_Tommy3'], t: 0x64664a, k: .55, h: 'stahlhelm', hc: 0x565a40 },
+  arg: { bay: 1, c: ['s_Soldier14', 's_Soldier16'], t: 0x64664a, k: .86 }, arg_of: { c: ['s_Soldier6'], t: 0x686a4e, k: .86 }, arg_med: { c: ['s_Soldier14', 's_Soldier16'], t: 0x64664a, k: .86 },
   uru: { bay: 1, c: ['s_Tommy1', 's_Tommy5'], t: 0x7f8a98, k: .78, h: 'adrian', hc: 0x5e6c7e }, uru_of: { c: ['s_Soldier3'], t: 0x7f8a98, k: .7 }, uru_med: { c: ['s_Tommy3'], t: 0x7f8a98, k: .6, h: 'adrian', hc: 0x5e6c7e }, uru_cab: { bay: 1, c: ['s_Soldier3'], t: 0x8c8260, k: .7 },
   gua: { c: ['s_Soldier16', 's_Soldier14'], t: 0x8b9296, k: .84 }, gua_of: { c: ['s_Soldier6'], t: 0xa2a7a8, k: .88 }, tan: { c: ['s_Soldier9', 's_Soldier13'], t: 0x4a4a46, k: .8 },
   civ: { c: ['s_Thug1', 's_Thug5'], t: 0x6a5a48, k: .3 }
@@ -46,9 +46,9 @@ function pesar(geo, J, M, moc) {
       if (w[IH['m' + k]] > .2) { const q3 = enMano(J, k, x, y, z), t = q3[0], pm = s(t, .035, .065), e_ = w[IH['e' + k]] * pm; /* de la muñeca para abajo todo es mano */ w[IH['e' + k]] -= e_; w[IH['m' + k]] += e_; const m = w[IH['m' + k]], l = q3[1], B_ = J['lm' + k], [ds, h] = alPulgar(q3, J['pu' + k]), f = s(t, .07, .12) * (1 - s(q3[2], .02, .04) * (1 - s(t, .14, .18))) /* la palma no dobla con los dedos */, pu = (1 - s(ds, .025, .036)) * s(h, .1, .5), r_ = m * (1 - pu) * f, q = s(t, .135, .172), id = s((l - B_[0]) / (B_[1] - B_[0]), .66, .78), P_ = (h_, u) => { w[IH[h_ + k]] = u; }; P_('m', m * (1 - f) * (1 - pu)); P_('t', m * pu); P_('g', r_ * (1 - q) * (1 - id)); P_('f', r_ * q * (1 - id)); P_('i', r_ * (1 - q) * id); P_('j', r_ * q * id); }
       const c = J['co' + k], v = w[IH['e' + k]]; if (v > 0) { const d = [a[0] - c[0], a[1] - c[1], a[2] - c[2]], u = s(((x - c[0]) * d[0] + (y - c[1]) * d[1] + (z - c[2]) * d[2]) / (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]), .12, .8); w[IH['r' + k]] = v * u; w[IH['e' + k]] = v * (1 - u); } }
     const r = 1 - br; if (r > .001) {
-      const p = 1 - s(y, .7, .98), t = r * (1 - p), d = z < -.135 && y > 1.2 ? 1 : 0;   /* la mochila va rígida con el pecho */
+      const p = 1 - s(y, .7, .98), t = r * (1 - p), cz = y > cu + .09 /* gorra y casco enteros van con la cabeza */, d = !cz && z < -.135 && y > 1.2 ? 1 : 0;   /* la mochila va rígida con el pecho */
       if (p > 0) { const l = s(x, -.045, .045); for (const [q, i_, f] of [['L', 2, l], ['R', 1, 1 - l]]) if (f > 0) { const mu = s(y, ROD - .07, ROD + .07), pi = 1 - s(y, .07, .17), pu = pi * s(z, ZPU - .03, ZPU + .04), v = r * p * f; w[IH['l' + i_]] += v * mu; w[IH['k' + i_]] += v * (1 - mu) * (1 - pi); w[IH['p' + i_]] += v * (pi - pu); w[IH['d' + i_]] += v * pu; } }
-      if (t > 0) { const a = d ? 1 : s(y, .97, 1.13), b = d ? 1 : s(y, 1.12, 1.32), c = d ? 0 : s(y, cu - .07, cu + .02) * (1 - s(Math.abs(x), .1, .16)), h = d ? 0 : s(y, cu + .005, cu + .07), cv = d ? 0 : s(Math.abs(x), .07, .2) * s(y, 1.3, 1.42) * .65; w[IH.b] += t * (1 - a); w[IH.es] += t * a * (1 - b); const ch = t * a * b * (1 - c); w[IH['c' + k]] += ch * cv; w[d && moc ? IH.mo : IH.ch] += ch * (1 - cv); w[IH.cu] += t * a * b * c * (1 - h); w[IH.hd] += t * a * b * c * h; }
+      if (t > 0) { const a = d ? 1 : s(y, .97, 1.13), b = d ? 1 : s(y, 1.12, 1.32), c = cz ? 1 : d ? 0 : s(y, cu - .07, cu + .02) * (1 - s(Math.abs(x), .1, .16)), h = d ? 0 : s(y, cu + .005, cu + .07), cv = d || cz ? 0 : s(Math.abs(x), .07, .2) * s(y, 1.3, 1.42) * .65; w[IH.b] += t * (1 - a); w[IH.es] += t * a * (1 - b); const ch = t * a * b * (1 - c); w[IH['c' + k]] += ch * cv; w[d && moc ? IH.mo : IH.ch] += ch * (1 - cv); w[IH.cu] += t * a * b * c * (1 - h); w[IH.hd] += t * a * b * c * h; }
     }
     const o = []; for (let j = 0; j < w.length; j++) if (w[j] > .01) o.push([w[j], j]); o.sort((a, b) => b[0] - a[0]); o.length = Math.min(4, o.length); let S = 0; for (const q of o) S += q[0]; o.forEach((q, j) => { I[i * 4 + j] = q[1]; W[i * 4 + j] = q[0] / S; });
   }
@@ -76,7 +76,7 @@ function cuerpo(uni) {
   m.bind(new T.Skeleton(B, M.inv), new T.Matrix4()); m.bindMode = 'attached'; inn.scale.setScalar(KS); for (const b of B) b.rotation.set(0, 0, 0);
   if (U.h) { const c = new T.Mesh(cascoDe(U.h), CASM[U.hc] || (CASM[U.hc] = new T.MeshLambertMaterial({ color: U.hc, side: T.DoubleSide }))); c.scale.set(.8, .78, .86); c.position.set(0, J.cab * .46 - .035, J.headZ * .75 + .012); c.rotation.x = -.06; H.hd.add(c); H.casco = c; }
   if (U.bay) { /* bayoneta envainada: cadera izquierda, colgada del cinturón, apenas atrás */ const v = H.va = modelo('bayoneta3'); v.position.set(.198, (/Tommy/.test(n) ? 1.055 : 1.08) - YES, -.035); v.scale.setScalar(1 / KS); v.rotation.set(0, 0, .17); H.es.add(v); }
-  g.H = H; g.J = J; g.inn = inn; g.malla = m; return g;
+  g.H = H; g.nom = n; g.J = J; g.inn = inn; g.malla = m; return g;
 }
 /* armas de tercera persona: mano izquierda, y la boca medida en la propia malla (los vértices más adelantados del cañón) */
 const ARM3 = { fusil: ['fusil3', .45], subfusil: ['subfusil3', .3], fm: ['fusilametr3', .36], pistola: ['pistola3', .02], /* las argentinas */ fusil_a: ['mannlicher3', .45], fm_a: ['type993', .36], pistola_a: ['steyr3', .02] }, BOCAS = {};
@@ -162,6 +162,7 @@ function posar(e, dt) {
   const loc = (k, p) => { H[k].quaternion.copy(p ? _Q[7].copy(Q[p]).invert() : _Q[7].identity()).multiply(Q[k]); }; loc('b'); loc('es', 'b'); loc('ch', 'es'); loc('cu', 'ch'); loc('hd', 'cu'); for (const k of ['R', 'L']) { loc('c' + k, 'ch'); loc('a' + k, 'c' + k); loc('e' + k, 'a' + k); loc('r' + k, 'e' + k); loc('m' + k, 'e' + k); } for (const n of [1, 2]) { H['l' + n].quaternion.copy(Q['l' + n]); H['l' + n].position.set(L[n === 1 ? 'R' : 'L'].px, 0, 0).applyQuaternion(Q.b); loc('k' + n, 'l' + n); loc('p' + n, 'k' + n); loc('d' + n, 'p' + n); }
   /* mochila: resorte contra el arranque y la frenada, más el golpe de cada paso */
   { const ac = cl((v - (e.vAn || 0)) / Math.max(dt, .008), -14, 14); e.vAn = v; let h = Math.min(dt, .1); e.moA = e.moA || 0; e.moV = e.moV || 0; for (; h > 0; h -= .02) { const q = Math.min(h, .02); e.moV += (-e.moA * 190 - e.moV * 13 + ac * .9) * q; e.moA += e.moV * q; } const p2 = Math.sin(e.fase * 4 * PI) * mv; H.mo.rotation.set(cl(e.moA, -.1, .1) + p2 * (.012 + cor * .03), 0, Math.sin(e.fase * 2 * PI) * mv * (.01 + cor * .02));
+    if (H.kit) pasoKit(e, dt, mv, cor, tu);
     if (H.va) { H.va.visible = e.lej === undefined || e.lej < 45; if (H.va.visible) { /* vaina: cuelga a plomo hasta donde deja el cinturón, y el muslo la empuja */ const u = _s.A.set(0, -1, 0).applyQuaternion(_Q[7].copy(Q.es).invert()), w = _s.B.set(0, -1, 0).applyQuaternion(_Q[7].multiply(Q.l2)), ac_ = tu > .5 || pel.y < .45 ? 0 : 1, rx = cl(Math.atan2(-u.z, -u.y) * .7, -.5, .5) * ac_ + cl(Math.atan2(-w.z, Math.max(.2, -w.y)), -.9, .3) * -.12 * mv + p2 * cor * .09, rz = .17 + cl(w.x - .12, 0, .8) * .55 + Math.abs(p2) * cor * .05; e.vaX = (e.vaX === undefined ? rx : e.vaX + (rx - e.vaX) * ex(9)); e.vaZ = (e.vaZ === undefined ? rz : e.vaZ + (rz - e.vaZ) * ex(9)); H.va.rotation.set(e.vaX, 0, e.vaZ); } } }
 }
 /* bayoneta: en la vaina, en la mano mientras la saca y la lleva, y trabada en la boca. La vaina vacía queda en el cinto */
@@ -235,6 +236,7 @@ const HMU = ['b', 'es', 'ch', 'cu', 'hd', 'aR', 'eR', 'aL', 'eL', 'l1', 'k1', 'l
 function poseMuerte(e, dt) {
   const H = e.g.H, I = e.g.inn, c = e.caida = cl(e.caida | 0, 0, CAE.length - 1), S = CAE[c], t = e.mt += dt; if (t > 2.4 && e.mq2) return; if (t > 2.3) e.mq2 = 1;
   if (!e.mq) { e.mq = {}; for (const k of HMU) e.mq[k] = H[k].quaternion.clone(); e.mp = H.pel.position.clone(); e.ml = e.tuS > .5 ? 1 : 0; for (const k of ['l1', 'l2']) H[k].position.set(H.L[k === 'l1' ? 'R' : 'L'].px, 0, 0); for (const k of ['R', 'L']) { const s = k === 'R' ? 1 : -1; for (const [h, a] of [['g', .3], ['f', .4], ['i', .2], ['j', .3], ['t', .1]]) H[h + k].rotation.set(0, 0, s * a); } }
+  if (H.kit) for (const c of H.kit.q) c.b.quaternion.slerp(_Q[1].identity(), Math.min(1, dt * 3));
   for (const k of ['rR', 'rL', 'mo']) H[k].quaternion.slerp(_Q[1].identity(), Math.min(1, dt * 5));
   if (e.ml) { /* ya estaba cuerpo a tierra: afloja */ const k = tramo(t, 0, .5); H.hd.quaternion.copy(e.mq.hd).slerp(eul(_Q[0], .5, .6, .2), k); H.ch.quaternion.copy(e.mq.ch).slerp(eul(_Q[0], .15, 0, .1), k); H.pel.position.y = lerp(e.mp.y, .13, k); soltarArma(e, dt, 1); return; }
   let i = 0; while (i < 2 && t > S[i][0]) i++; const b = S[i], a = i ? S[i - 1] : null, t0 = a ? a[0] : 0; let k = cl((t - t0) / (b[0] - t0), 0, 1); k = i === 1 ? k * k * (1.6 - .6 * k) : i === 2 ? 1 - (1 - k) * (1 - k) : k * (2 - k); const reb = t > S[1][0] ? Math.exp(-(t - S[1][0]) * 9) * Math.sin((t - S[1][0]) * 24) * .035 : 0;

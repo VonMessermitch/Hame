@@ -74,3 +74,14 @@ Diez piezas de una sola generación de Tripo (`assets/plancha/`, hechas con `too
 - **Dispersión:** crece con la velocidad, el giro de la torreta, el movimiento del casco y la ráfaga larga.
 - **Rutas:** al recibir una ruta nueva, todo vehículo la empieza desde el primer punto (antes podía quedarse quieto).
 - **Bolsas:** `r_bolsas` reemplaza todos los `parapeto` y `nido`. `nidoBolsas` arma cada nido con tres muros curvos.
+
+## Equipo argentino (octava tanda)
+
+`src/42_equipo.js`, piezas en `assets/equipo` y recursos en `recursos/equipo_argentino`.
+
+- **Kits:** `KITS` tiene 29 variantes en nueve funciones (fusilero, subfusil, ametrallador, sirviente, dotación, oficial, oficial con subfusil, médico, radista). `ponerKit(e, funcion, variante)`; sin variante las reparte en ronda.
+- **Ajuste:** `torsoDe` mide la malla del cuerpo. Las piezas blandas copian el perfil altura por altura y se curvan con la cintura; las rígidas se inclinan hasta apoyar. `AJU` guarda la curva y lo que se hunde cada una.
+- **Correas:** se tienden por rayos sobre la tela y toman sus pesos de piel, así doblan con el cuerpo.
+- **Huesos:** ocho del soldado y hasta cinco propios (`q0` a `q4`) que cuelgan como péndulos. La mochila va en `mo`.
+- **Costo:** una malla por soldado, 1.200 triángulos en promedio a menos de 15 m, 450 más lejos; no se dibuja a más de 80 m.
+- **Otros arreglos:** gorra y casco ya no se estiran cuerpo a tierra; en el capítulo 3 el P-28 propio no puede quedar inmovilizado.

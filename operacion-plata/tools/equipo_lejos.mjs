@@ -1,0 +1,7 @@
+// MESHOPT=carpeta de meshoptimizer node tools/equipo_lejos.mjs   agrega a cada pieza un índice reducido (I2, k2) sobre los mismos vértices, para verla de lejos
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
+const { MeshoptSimplifier: S } = await import(process.env.MESHOPT + '/meshopt_simplifier.js'); await S.ready;
+const D = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'equipo'), M = JSON.parse(fs.readFileSync(D + '/equipo.json')); let B = fs.readFileSync(D + '/equipo.bin'); let T = 0;
+for (const k in M) { const m = M[k].p[0].m[0]; if (m.I2 !== undefined) throw Error('ya estaba: volvé a correr equipo.py'); const P = new Float32Array(m.n * 3); for (let i = 0; i < m.n * 3; i++) P[i] = m.lo[i % 3] + B.readUInt16LE(m.P + i * 2) / 65535 * m.es[i % 3]; const A = new Float32Array(m.n * 2); for (let i = 0; i < m.n * 2; i++) A[i] = B.readInt16LE(m.U + i * 2) / 32767;
+  const I = new Uint32Array(m.k); for (let i = 0; i < m.k; i++) I[i] = B.readUInt16LE(m.I + i * 2); const obj = Math.round(m.k * .3 / 3) * 3; let [o] = S.simplify(I, P, 3, obj, .2, []); if (o.length > obj * 1.5) { const q = S.simplifySloppy(I, P, 3, null, obj, .3); o = q[0]; } m.I2 = B.length; m.k2 = o.length; const b = Buffer.alloc(Math.ceil(o.length * 2 / 12) * 12); o.forEach((v, i) => b.writeUInt16LE(v, i * 2)); B = Buffer.concat([B, b]); T += o.length / 3; console.log(k, m.k / 3, '->', o.length / 3); }
+fs.writeFileSync(D + '/equipo.bin', B); fs.writeFileSync(D + '/equipo.json', JSON.stringify(M)); console.log('lejos', T);
