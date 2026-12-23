@@ -139,3 +139,12 @@ Hechas la misión I, «La última navegación», y la IV, «La nieve no perdona�
 - **Arma blanca** (`src/44_blancas.js`): `arma: 'machete'` (con `brio`, distancia a la que carga), `o.mach` (fusilero con machete al cinto: lo saca cuando se queda seco; uno de cada cuatro fusileros `par` lo trae) y sable automático en los oficiales con pistola. `e.zafra = 1` los pone a cortar monte. `macheteros(n, x, z, va)` arma un grupo.
 - **Actos** (`ponActo(e, k, o)` / `quitaActo(e)`): `prismaticos, cava, saco, saluda, fuma, mate, camilla, herido, opera`. Se cortan solos si aparece un enemigo; `mudo: 1` los deja fijos. `camilleros(...)` lleva a un herido y `yacente(...)` lo acuesta en un catre.
 - **Mapas** (`src/88_formosa_vida.js`): `vidaF(O, misión)` reparte los doce objetos; `fogon`, `mesa` y `cajonM` (repone munición a los soldados), `ocupada`, `porteador`, `venia`.
+
+## Cinemáticas (`src/83_cine.js`, `src/84_escenas_plata.js`)
+- **Cámara:** `CINE.plano({ de, a | via | orbita | sigue, mira, mira2, lente, lente2, seg, curva, pulso, rollo, vaiven })`. `yield* CINE.toma({...})` además espera a que termine.
+- **Montaje:** `yield* CINE.escena(guion, alTerminar)` pone franjas y el botón «Saltar escena» (tecla Enter). `alTerminar` deja a cada uno en su lugar, se salte o no. También `CINE.encadena`, `destello`, `rotulo` y `vel` (cámara lenta).
+- **Actores:** `actor, mueve, va, gira, mira, habla(e, id, 'explica' | 'firme' | 'duda'), asiente, pitada`.
+- **Avance como datos:** `CINE.secuencia([...])`. Ejemplo en `tools/guiones/ejemplo.js`.
+- **Video:** `node tools/graba_cine.cjs --cap 3 --hasta 78 --sal blanco.mp4` graba cuadro por cuadro con voces y efectos. No graba los bucles de ambiente (motores, viento, lluvia).
+- **Escenas:** prólogo (río, bodega, charla con Molina, alarma), Blanco y el mapa (capítulo III) y Blanco en la calle (capítulo IV). El mapa y el plan de retardo son ficticios.
+- **Pose `suelo`:** `e.suelo = 1` con modo `sent` sienta a un herido en el piso.

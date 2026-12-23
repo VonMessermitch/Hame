@@ -18,3 +18,5 @@ Para retomarlo, desde `operacion-plata/`:
 - La izquierda no envuelve el guardamanos y el hueco de la manga se ve al doblar la muñeca.
 - Unión de la muñeca en los cuerpos de brazos desnudos (civil y algunos chilenos).
 - Solo se miró de cerca el fusil uruguayo. Faltan las otras armas, recarga, cerrojo, bayoneta, la cinemática final y el rendimiento.
+
+**Ojo:** el parche se hizo antes de los arreglos de poses de `40_soldados.js` (heridos en el suelo, brazos sin arma, señalar). Ya no entra limpio (comprobado): hay que probar `git apply --3way` o pasar los cambios a mano.
