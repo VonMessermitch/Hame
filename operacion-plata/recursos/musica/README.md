@@ -26,3 +26,10 @@ Los de Freesound son la copia de escucha en MP3 de buena calidad: el original pi
 De Archive.org no se bajó nada: las zambas y chamamés que aparecen como «dominio público» son en parte discos de artistas conocidos, marcados así por quien los subió.
 
 Rehacer: abrir los dos `.7z` y correr `python3 -I tools/zamba.py CARPETA_GUITARRA CARPETA_ACORDEON recursos/musica/fuentes/freesound SALIDA`.
+
+## «Vigilia de Ceniza»
+
+Vidala lenta en mi menor, tema argentino (1:50). Partitura escrita con Gemini a pedido del autor del juego, en `partituras/vigilia_de_ceniza.txt`; se corrigieron tres compases (4, 5 y 26), con la línea original anotada encima.
+Archivos: `vigilia_de_ceniza.mp3`, `_guitarra.mp3`, `_acordeon.mp3` y `.json`. Mismas muestras CC0.
+
+Revisar una partitura: `python3 -I tools/partitura.py ARCHIVO.txt`. Tocarla: `python3 -I tools/toca.py CARPETA_GUITARRA CARPETA_ACORDEON recursos/musica/fuentes/freesound SALIDA ARCHIVO.txt`.

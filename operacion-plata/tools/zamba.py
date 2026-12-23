@@ -119,9 +119,10 @@ def mezcla(p, n, seg, hum):
     for k, (g, pan) in P.items():
         if k in p: L += p[k][:n] * g * np.cos((pan + 1) * np.pi / 4); R += p[k][:n] * g * np.sin((pan + 1) * np.pi / 4)
     M = np.stack([L + hum * fftconvolve(.7 * L + .3 * R, cuarto(3, seg))[:n], R + hum * fftconvolve(.3 * L + .7 * R, cuarto(4, seg))[:n]]); return sosfilt(butter(2, 55, 'high', fs=S, output='sos'), M)
-for nom, f, seg, hum in (('escena', escena, .45, .3), ('completa', completa, .9, .34)):
-    s, mar = f(); n = int((mar['fin'] + .5) * S); M = mezcla(s.p, n, seg, hum); g = .84 / np.abs(M).max(); fin = np.ones(n); fin[-int(1.5 * S):] = np.linspace(1, 0, int(1.5 * S)) ** 1.5
-    sal = {nom: M}
-    if nom == 'escena': sal.update({nom + '_guitarra': mezcla({'guitarra': s.p['guitarra']}, n, seg, hum), nom + '_acordeon': mezcla({'acordeon': s.p['acordeon']}, n, seg, hum)})
-    for a, y in sal.items(): wavfile.write('%s/%s.wav' % (OUT, a), S, (np.clip(y * g * fin, -1, 1).T * 32767).astype('i2'))
-    json.dump(dict(titulo='Una sola puerta', marcas={k: float(v) for k, v in mar.items()}, compases=[float(v) for v in s.pul], notas=sorted(s.n, key=lambda z: z['t'])), open('%s/%s.json' % (OUT, nom), 'w'), separators=(',', ':')); print(nom, {k: float(v) for k, v in mar.items()}, len(s.n), 'notas, guitarra', max(z['k'] for z in s.n if z['i'] == 'g'), 'acordeon', min([z['k'] for z in s.n if z['i'] == 'a']))
+if __name__ == '__main__':
+  for nom, f, seg, hum in (('escena', escena, .45, .3), ('completa', completa, .9, .34)):
+      s, mar = f(); n = int((mar['fin'] + .5) * S); M = mezcla(s.p, n, seg, hum); g = .84 / np.abs(M).max(); fin = np.ones(n); fin[-int(1.5 * S):] = np.linspace(1, 0, int(1.5 * S)) ** 1.5
+      sal = {nom: M}
+      if nom == 'escena': sal.update({nom + '_guitarra': mezcla({'guitarra': s.p['guitarra']}, n, seg, hum), nom + '_acordeon': mezcla({'acordeon': s.p['acordeon']}, n, seg, hum)})
+      for a, y in sal.items(): wavfile.write('%s/%s.wav' % (OUT, a), S, (np.clip(y * g * fin, -1, 1).T * 32767).astype('i2'))
+      json.dump(dict(titulo='Una sola puerta', marcas={k: float(v) for k, v in mar.items()}, compases=[float(v) for v in s.pul], notas=sorted(s.n, key=lambda z: z['t'])), open('%s/%s.json' % (OUT, nom), 'w'), separators=(',', ':')); print(nom, {k: float(v) for k, v in mar.items()}, len(s.n), 'notas, guitarra', max(z['k'] for z in s.n if z['i'] == 'g'), 'acordeon', min([z['k'] for z in s.n if z['i'] == 'a']))

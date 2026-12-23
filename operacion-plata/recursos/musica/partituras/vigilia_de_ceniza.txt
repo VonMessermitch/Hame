@@ -1,0 +1,48 @@
+TITULO: Vigilia de Ceniza
+RITMO: Vidala lenta (6/8 con hemiolas en 3/4)
+TONO: Em
+CORCHEAS_POR_MINUTO: 132
+CARACTER: Lamento nocturno y austero, con el viento de la cordillera suspendido entre notas largas.
+PATRON_GUITARRA: 1: bajo grave, 2: cuerda pulsada (tercera), 3: cuerda pulsada (segunda y primera), 4: bajo alternado, 5: rasguido suave hacia abajo, 6: cuerda pulsada (arpegio apagado)
+
+[INTRO] 1 | Em | G: E3:1 B3:1 E4:2 G4:1 F#4:1 | A: R:6 | pp
+[INTRO] 2 | C | G: E4:3 C4:1 E4:1 G4:1 | A: R:6 | pp
+[INTRO] 3 | B7 | G: F#4:2 D#4:2 B3:2 | A: R:6 | pp
+# original: [INTRO] 4 | Em | G: E4:4 R:2 | A: B4:2~ | p
+[INTRO] 4 | Em | G: E4:4 R:2 | A: R:4 B4:2~ | p
+# original: [ESTROFA] 5 | Em | G: E3:1 B3:1 G4:2 F#4:2 | A: B4:2 A4:1 G4:3 | p
+[ESTROFA] 5 | Em | G: E3:1 B3:1 G4:2 E4:2 | A: B4:2 A4:1 G4:3 | p
+[ESTROFA] 6 | Am | G: A3:1 E4:1 C5:2 B4:2 | A: A4:4 G4:2 | p
+[ESTROFA] 7 | D7 | G: D3:1 A3:1 F#4:2 E4:2 | A: F#4:2 A4:1 C5:3 | mp
+[ESTROFA] 8 | G | G: G3:1 D4:1 B4:4 | A: B4:3~ B4:1 R:2 | mp
+[ESTROFA] 9 | C | G: C3:1 G3:1 E4:2 D4:2 | A: G4:2 E4:1 C5:3 | p
+[ESTROFA] 10 | Am | G: A3:1 E4:1 C5:2 B4:2 | A: A4:3 F#4:1 E4:2 | p
+[ESTROFA] 11 | B7 | G: B2:1 F#3:1 D#4:2 E4:2 | A: F#4:2 D#4:2 B4:2 | mp
+[ESTROFA] 12 | Em | G: E3:1 B3:1 E4:4 | A: G4:3 E4:3 | p
+[ESTROFA 2] 13 | Em | G: G4:2 F#4:1 E4:3 | A: B4:1 G4:1 E4:2 R:2 | mp
+[ESTROFA 2] 14 | Am | G: A4:2 G4:1 F#4:1 E4:2 | A: C5:2 B4:1 A4:3 | mp
+[ESTROFA 2] 15 | D7 | G: F#4:2 E4:1 D4:3 | A: A4:2 C5:2 D5:2 | mf
+[ESTROFA 2] 16 | G | G: G4:2 B4:2 D5:2 | A: B4:3 D5:3 | mf
+[ESTROFA 2] 17 | C | G: E4:2 G4:2 C5:2 | A: G4:2 C5:2 E5:2 | mp
+[ESTROFA 2] 18 | Am | G: A4:2 C5:2 B4:2 | A: E5:2 C5:2 A4:2 | mp
+[ESTROFA 2] 19 | B7 | G: B4:2 A4:2 F#4:2 | A: D#5:2 B4:2 F#4:2 | mf
+[ESTROFA 2] 20 | Em | G: E4:3 B3:1 E4:2 | A: G4:3~ G4:1 R:2 | p
+[ESTRIBILLO] 21 | Em:3 E7:3 | G: E4:3 G#4:3 | A: B4:2 D5:1 E5:3 | mf
+[ESTRIBILLO] 22 | Am | G: A4:2 C5:2 E5:2 | A: C5+E5:3 A4+C5:3 | f
+[ESTRIBILLO] 23 | D7 | G: F#4:2 A4:2 C5:2 | A: D5+F#5:3 C5+D5:3 | f
+[ESTRIBILLO] 24 | G | G: B4:2 D5:2 G5:2 | A: B4+D5:4 R:2 | f
+[ESTRIBILLO] 25 | C | G: E4:2 G4:2 C5:2 | A: E5:2 D5:1 C5:3 | mf
+# original: [ESTRIBILLO] 26 | Am | G: A4:2 C5:2 B4:2 | A: C5:2 B4:2 A4:2 | mf
+[ESTRIBILLO] 26 | Am | G: A4:2 E4:2 C5:2 | A: C5:2 B4:2 A4:2 | mf
+[ESTRIBILLO] 27 | B7 | G: F#4:2 A4:2 B4:2 | A: D#5:2 B4:2 A4:2 | f
+[ESTRIBILLO] 28 | Em | G: E4:3 G4:3 | A: B4:3 G4:3 | mf
+[ESTRIBILLO] 29 | Em | G: B3:2 E4:2 G4:2 | A: E5:2 B4:2 G4:2 | mp
+[ESTRIBILLO] 30 | Am | G: C4:2 E4:2 A4:2 | A: C5:3 A4:3 | mp
+[ESTRIBILLO] 31 | B7 | G: D#4:2 F#4:2 B4:2 | A: B4:2 A4:2 F#4:2 | p
+[ESTRIBILLO] 32 | Em | G: E4:4 R:2 | A: G4:4 R:2 | p
+[FINAL] 33 | C | G: E3:1 C4:1 E4:2 G4:2 | A: R:6 | pp
+[FINAL] 34 | Am | G: A3:1 E4:1 A4:2 C5:2 | A: E4:3 C4:3 | pp
+[FINAL] 35 | B7 | G: B2:1 F#3:1 B3:2 D#4:2 | A: B3:3 A3:3 | pp
+[FINAL] 36 | Em | G: E3:2 B3:2 E4:2 | A: B3:6 | pp
+[FINAL] 37 | Em | G: G3:2 B3:2 E4:2 | A: E4:6 | pp
+[FINAL] 38 | Em | G: E2+B2+E3:6 | A: R:6 | pp

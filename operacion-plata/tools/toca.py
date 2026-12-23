@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Toca una partitura de texto con los instrumentos de zamba.py.   python3 -I tools/toca.py GUITARRA ACORDEON FREESOUND SALIDA PARTITURA.txt"""
+import sys, os, json, numpy as np; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from scipy.io import wavfile
+import zamba as Z, partitura as P; S = Z.S
+# posturas de guitarra: bajo, bajo alternado, cuerda tercera, (segunda, primera), arpegio
+PO = {'Em': (40, 47, 55, (59, 64), 59), 'E': (40, 47, 56, (59, 64), 59), 'E7': (40, 47, 56, (62, 64), 59), 'Am': (45, 40, 57, (60, 64), 60), 'A': (45, 40, 57, (61, 64), 61), 'A7': (45, 40, 55, (61, 64), 61), 'Dm': (50, 45, 57, (62, 65), 62), 'D': (50, 45, 57, (62, 66), 62), 'D7': (50, 45, 57, (60, 66), 60),
+      'G': (43, 50, 55, (59, 67), 59), 'G7': (43, 50, 55, (59, 65), 59), 'C': (48, 43, 55, (60, 64), 60), 'C7': (48, 43, 58, (60, 64), 60), 'F': (41, 48, 57, (60, 65), 60), 'Fmaj7': (41, 48, 57, (60, 64), 60), 'B7': (47, 42, 57, (59, 66), 63), 'Bm': (47, 42, 59, (62, 66), 62), 'B': (47, 42, 59, (63, 66), 63), 'F#m': (42, 49, 57, (61, 66), 61), 'Gm': (43, 50, 58, (62, 67), 62), 'Bb': (46, 41, 58, (62, 65), 62), 'F#7': (42, 49, 58, (61, 64), 61), 'C#m': (49, 44, 56, (61, 64), 61)}
+FZ = dict(ppp=.26, pp=.34, p=.44, mp=.55, mf=.67, f=.8, ff=.92)
+def toca(f, semilla=5):
+    cab, C, av = P.leer(f); assert not av, av; n = len(C); c0 = 60 / float(cab['CORCHEAS_POR_MINUTO']); m = 0; T = [.5]; fu = []
+    for i, c in enumerate(C):   # respira al final de cada frase de cuatro y frena en el cierre
+        fin = i == n - 1 or C[i + 1]['sec'] != c['sec']; falta = n - 1 - i
+        for j in range(6): T.append(T[-1] + c0 * (1 + .03 * np.sin(j * 1.05) + (.05 if i % 4 == 3 and j > 3 else 0) + (.07 if fin and j > 2 else 0) + (.05 * (4 - falta) if falta < 4 else 0)))
+        fu.append(FZ[c['f']])
+    at = lambda q: float(np.interp(q, np.arange(len(T)), T)); fz = lambda q: float(np.interp(q / 6 - .5, np.arange(n), fu)); s = Z.Toma(T[-1] + 9, semilla)
+    G, A = cab['G'], cab['A']; son = lambda V, a, b: [k for t, d, ks, _ in V if t < b and t + d > a for k in ks]
+    for t, d, ks, _ in G:
+        hay = bool(son(A, t, t + d)); v = fz(t) * (.82 if hay else 1.12) * (1.06 if t % 3 == 0 else .95)
+        for i, k in enumerate(ks): s.g(at(t) + i * .05, k, at(t + d) - at(t) + (.25 if d >= 2 else .12) + (3 if t + d >= n * 6 else 0), v * (.85 if len(ks) > 1 else 1), 'mel')
+    for t, d, ks, _ in A:
+        for i, k in enumerate(sorted(ks, reverse=True)): v = fz(t + d / 2) * (1.08 if i == 0 else .56); s.a(at(t) + .01 * i, k, (at(t + d) - at(t)) * .975, v, d >= 3, 'mel' if i == 0 else 'seg')
+    ult = G[-1]
+    for i, c in enumerate(C):
+        if 6 * i >= ult[0] and len(ult[2]) > 1: break   # el último acorde suena solo
+        propio = {t % 6: ks for t, d, ks, _ in G if 6 * i <= t < 6 * i + 6}; ga = fu[i] * .52
+        def pon(j, k, v, dt=0):
+            a, b = 6 * i + j, 6 * i + min(6, j + 2); cer = son(G, a, b) + son(A, a, b)
+            if any(abs(k - q) in (0, 1, 11, 13) for q in cer): return
+            s.g(at(a) + dt, k, at(b) - at(a) + .2, ga * v, 'acomp')
+        for t0, d, ac in c['ac']:
+            b, alt, ter, ag, ar = PO[ac.split('/')[0]]; en = lambda j: t0 <= j < t0 + d
+            graves = [k for j, ks in propio.items() if j < 2 for k in ks if k <= 54]
+            if en(0) or t0 > 0: (graves and t0 == 0) or pon(int(t0), b, 1.7)
+            if en(1) and not graves: pon(1, ter, .8)
+            if en(2): [pon(2, k, .8) for k in ag]
+            if en(3) and t0 < 3: pon(3, alt, 1.25)
+            if en(4): [pon(4, k, .72 + .08 * q, q * .022) for q, k in enumerate((ter,) + ag)]
+            if en(5): pon(5, ar, .6)
+    s.t = T[-1] + 3.4; mar = {}
+    for i, c in enumerate(C): mar.setdefault(c['sec'].lower(), round(T[6 * i], 2))
+    mar['fin'] = round(s.t, 2); return cab, s, mar, [round(T[6 * i], 3) for i in range(n)]
+if __name__ == '__main__':
+    out, f = sys.argv[4:6]; nom = os.path.splitext(os.path.basename(f))[0]; cab, s, mar, co = toca(f); n = int((mar['fin'] + .3) * S); mz = lambda p: Z.mezcla(p, n, .7, .33); M = mz(s.p); g = .84 / np.abs(M).max(); w = np.ones(n); w[-int(2 * S):] = np.linspace(1, 0, int(2 * S)) ** 1.5
+    for a, y in ((nom, M), (nom + '_guitarra', mz({'guitarra': s.p['guitarra']})), (nom + '_acordeon', mz({'acordeon': s.p['acordeon']}))): wavfile.write('%s/%s.wav' % (out, a), S, (np.clip(y * g * w, -1, 1).T * 32767).astype('i2'))
+    json.dump(dict(titulo=cab['TITULO'], marcas=mar, compases=co, notas=sorted(s.n, key=lambda z: z['t'])), open('%s/%s.json' % (out, nom), 'w'), separators=(',', ':')); print(cab['TITULO'], mar, len(s.n), 'notas')
