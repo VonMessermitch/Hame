@@ -19,3 +19,6 @@ Todos son FICTICIOS.
 - Frases cortas, dichas por gente ocupada. Nadie explica la trama.
 - Huenchumil es un suboficial con oficio, no un símbolo. Sin acento escrito ni sabiduría ancestral de adorno.
 - Los textos están en `src/13_andes_datos.js`: `x1…` tormenta, `x2…` carta y amanecer.
+
+## Misión 4 (todos FICTICIOS)
+Se suman el conscripto Britos (argentino), el capitán Arancibia, el sargento segundo Huenchumil (carpintero, hizo la guitarra) y el soldado Pardo (chilenos). Quiroga habla solo por teléfono.

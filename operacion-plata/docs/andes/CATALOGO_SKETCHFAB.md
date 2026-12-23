@@ -1,6 +1,6 @@
 # Catálogo de Sketchfab para la campaña de los Andes
 
-Todos figuran como descargables gratis y con licencia CC BY (hay que nombrar al autor). **Nada de esto está bajado ni puesto en el juego.** ★ = lo elegiría primero. Triángulos: los del original, antes de reducir.
+Todos figuran como descargables gratis y con licencia CC BY (hay que nombrar al autor). **Ya están en el juego 22: 1, 2, 3, 5, 8, 9, 12, 14, 34, 39, 41, 43, 47, 49, 50, 71, 73, 82, 88, 91, 92, 100** (ver `docs/CREDITOS_MODELOS.md`); el resto no está bajado. ★ = lo elegiría primero. Triángulos: los del original, antes de reducir.
 
 Marcas y fechas son las que da cada autor; que un modelo sirva no prueba que Chile o Argentina lo usaran en 1938.
 

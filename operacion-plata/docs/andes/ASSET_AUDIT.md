@@ -17,3 +17,9 @@ Cubierta, sollado, puente, mina, bandera chilena, lluvia y oleaje.
 ## Reservado
 - Locomotora DRB Baureihe 50: serie alemana de 1939, posterior a 1938. Para la misión 6 habría que retocarla o usar la locomotora propia.
 - Bote de remos: misiones 2 y 3.
+
+## Los 22 modelos nuevos en cada campaña
+- **Plata:** Ford A y camión en la rambla, la ciudad y la plaza; en el puente, iglesia, depósito, alameda, matas, postes con cables, tejas caídas y cráteres; teléfonos, cama y estufa en el palacio; gaviotas en la playa.
+- **Formosa:** Ford A, camión, iglesia y depósito en el pueblo; teléfonos, faroles, guitarras, cráteres y Madsen.
+- **Andes 1:** gaviotas de día, farol y guitarra en el sollado, hamacas con huesos.
+- **Andes 4:** pinos, choza, rocas, montañas, trineo, estufa, casamata y casi todo lo demás.

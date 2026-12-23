@@ -21,3 +21,9 @@ El barco está quieto. Se inclina `MUN.ext`, el grupo con el mar y los otros buq
 
 ## Para quitar la campaña
 Borrar los cuatro `src` de la tabla y volver a compilar. Las otras dos no dependen de ellos.
+
+## Cambios de esta entrega en archivos comunes
+- `src/22_luz.js`: la sombra del sol ya no apaga lámparas ni fogonazos. Vale para las tres campañas.
+- `src/45_ia.js`: aviso cuando el jugador le tira a un rendido.
+- `src/40_soldados.js`: Madsen para `chi` y `par`.
+- `src/85_mapas.js`, `87_formosa_mapas.js`, `88_formosa_vida.js`: los autos de cajas pasaron a `autoQ`; `auto` sigue en `25_arquitectura.js`.

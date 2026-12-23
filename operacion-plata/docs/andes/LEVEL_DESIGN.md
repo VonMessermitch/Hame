@@ -10,3 +10,6 @@
 - **Golpe de mar:** aviso por voz. A salvo quien está agachado junto a algo firme, o a mitad de una tarea. Si no, 24 de daño y arrastre.
 - **Decisión:** 19 segundos, dos acciones posibles y distintas.
 - **Mina:** se hunde a tiros. Si llega a la proa, se repite desde el último punto.
+
+## Misión 4
+Valle de 120 × 220 m con el refugio en el centro: pinos al oeste (nieve honda, tapado), arroyo helado al este (rápido, a la vista) y el cable guía al norte, que en el viento blanco es la única referencia. El frío sube afuera y baja junto a la estufa o el fogón; al máximo entorpece, no mata solo.

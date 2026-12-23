@@ -13,3 +13,10 @@
 Son 46 frases nuevas, hechas con Kokoro-82M. Hay solo dos voces masculinas en español, variadas en tono y velocidad, así que algunos personajes se parecen. No hay acento chileno.
 
 **No se probó de oído:** solo se comprobó que los archivos existen y suenan en el momento previsto.
+
+## Voces con Fish Audio
+`python3 tools/voces_fish.py x4` rehace las líneas que faltan de ese prefijo (`--rehacer`, todas). La clave la pone el proxy o la variable `FISH_API_KEY`. Son 97 líneas, toda la campaña de los Andes, con el modelo gratuito y voces de la biblioteca; el elenco está en `ELENCO`.
+
+**Límite:** se probó pedir acento argentino por etiqueta y no salió: medido, no aparece el yeísmo rioplatense («sh»). Son voces neutras o latinas. Plata y Formosa siguen con Kokoro. `tools/voces.py` se conserva.
+
+Pasos en la nieve y milonga de la guitarra: sintetizados por `tools/nieve_audio.py`; la melodía es original.

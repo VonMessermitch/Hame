@@ -19,3 +19,5 @@
 
 ## Pendiente antes de la misión II
 Batimetría y nombres de los canales, y qué buques había en la zona. Hasta tener fuente, el juego no nombra buques ni unidades reales.
+
+Misión 4: el Paso de las Ánimas, el refugio y el combate son FICTICIOS. No se representa ningún hecho real.

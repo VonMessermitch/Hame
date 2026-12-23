@@ -130,7 +130,7 @@ function bocaDe(n, eje, parte) {   /* punta del cañón de un modelo en sus coor
 }
 /* medidas reales: los mismos metros en primera persona y en los soldados (el cuerpo se dibuja a KS; el arma lo compensa) */
 const ESCA = { fusil: 1.25 / 1.307, subfusil: .86 / .953, fm: .97, pistola: 1, mg: 1, fusil_c: 1, fm_c: 1, fusil_a: 1, fm_a: 1, pistola_a: 1 };
-function arma3(k, fac) { if (esArg(fac) && ARM3[k + '_a']) k += '_a'; else if (fac === 'chi' && ARM3[k + '_c']) k += '_c'; const o = modelo(ARM3[k][0]); o.scale.setScalar(o.esc = ESCA[k] / KS); o.largo = ARM3[k][1]; o.boca = bocaDe(ARM3[k][0], -1); return o; }
+function arma3(k, fac) { if (esArg(fac) && ARM3[k + '_a']) k += '_a'; else if ((fac === 'chi' || fac === 'par' && k === 'fm') && ARM3[k + '_c']) k += '_c'; const o = modelo(ARM3[k][0]); o.scale.setScalar(o.esc = ESCA[k] / KS); o.largo = ARM3[k][1]; o.boca = bocaDe(ARM3[k][0], -1); return o; }
 
 /* ------------------------------------------------------------------ captura: 19 giros globales por cuadro */
 const MV = {}, NB = 19; for (const k in MOVS) { const m = MOVS[k], u = Uint8Array.from(atob(m.q), (c) => c.charCodeAt(0)), s = new Int16Array(u.buffer), q = new Float32Array(s.length); for (let i = 0; i < s.length; i += 4) { let l = hyp(s[i], s[i + 1], s[i + 2], s[i + 3]) || 1; const a = i - NB * 4; if (a >= 0 && s[i] * q[a] + s[i + 1] * q[a + 1] + s[i + 2] * q[a + 2] + s[i + 3] * q[a + 3] < 0) l = -l; for (let j = 0; j < 4; j++) q[i + j] = s[i + j] / l; } MV[k] = { d: m.d, v: m.v, n: m.n, h: m.h, q }; }

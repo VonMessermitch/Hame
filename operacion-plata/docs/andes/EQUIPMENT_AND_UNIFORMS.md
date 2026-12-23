@@ -19,3 +19,6 @@ Usa los cuerpos y armas que ya tenía el juego. La marinería (`mar`, `mar_of`, 
 
 ## Fuera de época
 No van jeeps, Sherman, fusiles de asalto, uniformes de los años 40 ni radar.
+
+## Madsen
+La usan los fusileros ametralladores chilenos de la misión 4 y, en Operación Formosa, los paraguayos. Paraguay con Madsen en la década de 1930: PROBABLE. Chile en 1938, en esa unidad: SIN VERIFICAR. El camión del modelo es un Vairogs de base Ford, de 1938: su presencia en estos países es FICTICIA.

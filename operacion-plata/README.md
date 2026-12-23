@@ -4,7 +4,7 @@ FPS de historia alternativa para Android en horizontal. Montevideo, 18 de septie
 
 - **Armar:** `python3 operacion-plata/build.py`
 - **Sonidos:** `python3 operacion-plata/tools/audio.py` (necesita ffmpeg; `snd/` no está en git)
-- **Voces:** `python3 operacion-plata/tools/voces.py CARPETA_KOKORO`
+- **Voces:** `python3 operacion-plata/tools/voces.py CARPETA_KOKORO` (Plata y Formosa); `tools/voces_fish.py PREFIJO` (Andes)
 - **Modelos:** `node operacion-plata/tools/hornear.cjs` vuelve a hornear el inventario 3D en `assets/`
 - **Exportar lo nuevo:** `node operacion-plata/tools/exportar.cjs` guarda los modelos hechos para el juego como GLB con animaciones (ver `recursos/montevideo/`)
 - **Código:** `src/`, en orden numérico. Los nueve capítulos están en `src/90_capitulos.js`; los mapas, en `src/85_mapas.js`.
@@ -127,7 +127,7 @@ Seis misiones que se eligen desde el menú. Operación Plata queda como estaba: 
 - **Aproximado:** las demás armas paraguayas usan los modelos que ya había en el proyecto, no réplicas exactas.
 
 ## La guerra de los Andes (tercera campaña, en construcción)
-Solo la misión I, «La última navegación». Historia, decisiones, investigación con etiquetas y pruebas: `docs/andes/`. Autores de los modelos: `docs/CREDITOS_MODELOS.md`.
+Hechas la misión I, «La última navegación», y la IV, «La nieve no perdona» (`src/95_andes_nieve.js`). Historia, decisiones, investigación con etiquetas y pruebas: `docs/andes/`. Autores de los modelos: `docs/CREDITOS_MODELOS.md`.
 
 - **Código:** `src/13_andes_datos.js`, `src/92_andes_piezas.js`, `src/93_andes_mapas.js` y `src/94_andes.js`.
 - **Barco:** queda quieto y se inclina el mar (`MUN.ext`, `MAREA`, `olaM`). `golpeDeMar(voz, fn)` barre la cubierta.

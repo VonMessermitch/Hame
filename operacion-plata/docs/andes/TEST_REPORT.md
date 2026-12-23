@@ -21,3 +21,9 @@ Hechas con un jugador automático y capturas, en Chromium.
 - Un teléfono Android real.
 - El sonido de oído.
 - Una persona jugando la misión de corrido.
+
+## Misión 4 y segunda regresión
+- Bot: las seis fases y las tres decisiones terminan, sin errores de programa. Duración simulada sin leer ni explorar: unos 5 a 7 minutos.
+- Misión 1 completa con las hamacas nuevas; roce de cuerpo y tela, 0 (holgura mínima 2,2 cm).
+- Las 15 misiones de Plata y Formosa: sin errores. En tres de Formosa el bot no llegó al final en la primera pasada y sí al repetir la fase.
+- Sin probar: teléfono real, voces de oído, dificultad con una persona.

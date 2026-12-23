@@ -11,3 +11,5 @@ El juego **no nombra regimientos ni comandantes reales**.
 | Comandos de ejército creados en 1938 | contexto | PROBABLE |
 
 Las unidades de las misiones II a XV se definen al construir cada una, con su etiqueta.
+
+Misión 4: la patrulla de Ferreyra en el Paso de las Ánimas (lugar FICTICIO) es FICTICIA.
