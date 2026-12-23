@@ -18,7 +18,7 @@ Tercera campaña del juego. **La guerra es ficticia.** Argentina y Chile no comb
 ## Hilos que cruzan la campaña
 - **La carta de Bazán:** arranca en la misión I. Puede salir terminada por Vera o con la frase cortada.
 - **Ferreyra y Valdivia:** se ven de lejos en la misión I, sin hablarse. El respeto se construye desde ahí.
-- **Elena y Mateo:** cartas. En la misión I solo aparece Mateo.
+- **Elena y Mateo:** cartas. En la misión I solo aparece Mateo; en la III se conocen.
 - **Soria y Huenchumil:** dos sargentos con oficio, uno de cada lado.
 
 ## Estado
@@ -27,4 +27,4 @@ Tercera campaña del juego. **La guerra es ficticia.** Argentina y Chile no comb
 | Misión I, «La última navegación» | Jugable |
 | Misión II, «El canal de los fantasmas» | Jugable |
 | Misión IV, «La nieve no perdona» | Jugable |
-| Misiones III, V a XV y tres extras | Propuestas, sin construir |
+| Misiones V a XV y tres extras | Propuestas, sin construir |

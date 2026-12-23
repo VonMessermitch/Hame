@@ -4,7 +4,7 @@
 |---|---|---|
 | 1 | La última navegación | **jugable** |
 | 2 | El canal de los fantasmas | **jugable** |
-| 3 | Los hombres del fin del mundo | propuesta |
+| 3 | Los hombres del fin del mundo | **jugable** |
 | 4 | La nieve no perdona | hecha |
 | 5 | El paso de los centinelas | propuesta |
 | 6 | El tren de la Araucanía | propuesta |
@@ -39,6 +39,17 @@
 
 El texto original del usuario para esta misión llegó cortado; lo que falta se completó acá y es FICTICIO.
 
+## Misión 3, fase por fase (`src/94z_estancia.js`)
+| Fase | Qué pasa |
+|---|---|
+| 0 El desembarco | 06:40. A remo hasta Cabo Manso; varar el bote, bajar el cajón y el teléfono; el farero Anselmo |
+| 1 La estancia | Agua, teléfono y seis ovejas al corral, en cualquier orden. Al anochecer, Elena escribe la carta de Mateo y ofrece mandar la de Bazán (`PROG.and.correo`) |
+| 2 Gente en el alambre | 22:40. Vienen por el teléfono: alambrado, playa y corral. Una bengala prende el galpón |
+| 3 El galpón | Sacar a los heridos de a uno. Elena sale con un farol, los dos bandos dejan de tirar y dos chilenos entran a ayudar |
+| 4 La tranquera | 07:10. Abrirle a Elena o pedirle que se quede (`PROG.and.elena`) |
+
+Toda la misión es FICTICIA: la estancia, el cabo, los personajes y el combate. `correo` y `elena` quedan guardados; **todavía ninguna misión los usa**.
+
 ## Misión 4, fase por fase (`src/95_andes_nieve.js`)
 | Fase | Qué pasa |
 |---|---|
@@ -49,4 +60,4 @@ El texto original del usuario para esta misión llegó cortado; lo que falta se 
 | 4 Viento blanco | Se sigue el cable a ciegas. Un chileno herido y Huenchumil: trineo, farol o seguir (`PROG.and.nieve`) |
 | 5 Final | Con el trineo, la guitarra en el refugio; con las otras dos, el alba donde quedaron |
 
-La misión 3 no está escrita. Si Mateo se quebró el brazo en la 1, su lugar lo toma el conscripto Britos.
+Si Mateo se quebró el brazo en la 1, en la 3 es uno de los heridos del galpón y su lugar lo toma el conscripto Britos.

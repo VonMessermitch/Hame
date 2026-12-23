@@ -22,3 +22,6 @@ Son 46 frases nuevas, hechas con Kokoro-82M. Hay solo dos voces masculinas en es
 Pasos en la nieve y milonga de la guitarra: sintetizados por `tools/nieve_audio.py`; la melodía es original.
 
 Misión 2: voces con Fish Audio (modelo gratuito) y Morse sintetizado en el momento (`SON.tono`). Dos líneas, «¿Qué escucha, cabo?» y «¡El haz!», conviene escucharlas: el control automático no las entendió del todo.
+
+## Voces de la misión 3
+Cincuenta y cinco líneas con Fish Audio (`s2.1-pro-free`), solo con voces de la biblioteca con licencia; ninguna es clon de una persona conocida. Nadie las revisó de oído todavía.

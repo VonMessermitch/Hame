@@ -23,3 +23,6 @@ Medido al empezar cada misión, calidad alta, llamadas y triángulos en el cuadr
 - Formosa II y III ya pasaban el tope de 450 llamadas y 350 mil triángulos antes de esto, y siguen pasándolo.
 - Descarga: cada misión baja solo lo suyo y suelta lo anterior.
 - Sin medir en un teléfono real.
+
+## Misión 3
+Calidad media, a los 10 s de cada fase, llamadas y triángulos en el peor de cuatro rumbos: 193/305 mil, 161/440 mil, 158/522 mil, 197/486 mil y 199/450 mil. Los triángulos pasan el tope de 350 mil cuando hay soldados chilenos cerca, porque llevan la malla original; sin ese detalle, hasta 297 mil. La misión 4 mide 452 mil con el mismo método. Memoria de texturas estimada: 583 a 629 MB (misión 4: 706 a 769). Sin medir en un teléfono real.

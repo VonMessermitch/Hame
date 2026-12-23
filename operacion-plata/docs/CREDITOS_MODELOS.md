@@ -88,7 +88,7 @@ Estos se arman desde el `.zip` de Sketchfab, con las texturas al tamaño que sub
 
 | Archivo | Modelo | Autor | Licencia | Dónde se ve |
 |---|---|---|---|---|
-| tranvia.glb | [1910 Cologne streetcar](https://sketchfab.com/3d-models/1910-cologne-streetcar-5c6c2a7babd34845a66572dc604dca8a) | felixoesinghaus | CC BY 4.0 | Tranvías de Montevideo |
+| tranvia.glb | [1910 Cologne streetcar](https://sketchfab.com/3d-models/1910-cologne-streetcar-5c6c2a7babd34845a66572dc604dca8a) | felixoesinghaus | CC BY 4.0 | Tranvías de Montevideo. **Modificado:** letrero y medallón cambiados por «Tranvías de Montevideo» y destino «Aduana» (`tools/tranvia.py`) |
 | farola.glb | [Victorian lamppost](https://sketchfab.com/3d-models/victorian-lamppost-849dc9dd243c407aa3a7cc9738c05b24) | MichuNeko | CC BY 4.0 | Faroles de Montevideo y Asunción |
 | neoclasico.glb | [Neoclassical Building · Modular](https://sketchfab.com/3d-models/neoclassical-building-modular-05d1a493f875482893e6df756420746d) | Franjo Badurina | CC BY 4.0 | Edificio público (módulo y su espejo): ciudad y plaza |
 | vaca.glb | [Farm Cow Animated Dairy cattle](https://sketchfab.com/3d-models/farm-cow-animated-dairy-cattle-0e780cb5ab6d457198ded7d4e191a03e) | Rukh3D | CC BY 4.0 | Vacas (Formosa, puente) |
@@ -113,3 +113,6 @@ Dentro de `index.html` hay además una copia reducida de estos modelos. Aparece 
 Los de las dos primeras tablas también están en `modelos/` sin tocar. En los materiales lisos, sin textura, el juego pinta encima: camión verde militar, Ford azul, puertas grises, postes de madera, telégrafo de bronce, madera y metal del Mauser y la Madsen. A algunos les baja un poco el tono general, y a las rocas de la cordillera les pone nieve arriba. El archivo no cambia.
 
 **Guitarra:** la de Wersaus33 tenía la marca NoAI («no usar con IA») y se sacó. La actual está modelada por código (`tools/sketchfab.py`, `guitarra()`).
+
+## Calidad de las texturas
+Los modelos van con toda la malla y las texturas que publicó cada autor en calidad alta. Media y baja usan copias de hasta 1024 px (`modelos/media/`). En alta, si una misión pasa el tope de memoria de video, el juego achica primero las texturas más grandes.

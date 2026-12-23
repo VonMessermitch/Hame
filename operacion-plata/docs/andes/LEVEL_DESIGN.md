@@ -16,3 +16,6 @@ Valle de 120 × 220 m con el refugio en el centro: pinos al oeste (nieve honda, 
 
 ## Misión 2
 El barco está quieto y el canal se mueve: tramos de 60 m con dos laderas que siguen la misma curva. Un punto de guardado por fase. La bodega se resuelve en cualquier orden, pero el fuego y la brecha empeoran si se dejan para el final.
+
+## Misión 3
+Un solo mapa para las cinco fases, de sur a norte: mar, playa, barranca, casco de la estancia y corral; al oeste, el alambrado, que es la frontera. Las ovejas huyen de quien se arrima, y el juego les inclina la huida hacia la manga para que arrearlas no canse. El fuego avanza de este a oeste: la puerta norte y la del sur quedan libres hasta el final. Límite para sacar a los heridos: unos 145 segundos.

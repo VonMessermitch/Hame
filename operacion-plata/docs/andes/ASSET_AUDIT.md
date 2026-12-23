@@ -35,3 +35,6 @@ Lugares, animales y aviones en `src/97_vida_campo.js`; tranvías, faroles y edif
 
 ## Pendiente: texturas de los modelos anteriores
 El `.glb` que entrega Sketchfab trae las texturas achicadas a 1024. Las mallas están completas, pero 37 de los 60 modelos de las tandas anteriores tienen en el `.zip` texturas de 2048, 4096 u 8192: rocanieve, montana, trineo, estufa, roca, arboles, camion38, deposito, escombros, casamata, telefono, farol, cama, bateria150, paredon, chaleco, valvula, bomba, campana, faro, pesquero, orca, cajonmun, radio37, maquina, papeles, viaje, auto38, escritorio, acordeon, barril, bote, manguera, salvavidas, manipulador, valija, mercante.
+
+## Misión 3
+Nada nuevo bajado ni generado. Reutiliza faro, oveja, perro, pingüinos, foca, botes, catres, camión, sacos y camillas. Por código: cuerpo de mujer (a partir del civil del inventario, mismo esqueleto), ropa de Ríos y Elena, vendas, molino de viento, alambrado, corral, tranquera y las llamas del incendio.

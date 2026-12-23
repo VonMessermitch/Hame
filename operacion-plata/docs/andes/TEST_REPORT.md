@@ -35,3 +35,10 @@ Hechas con un jugador automático y capturas, en Chromium.
 - Partidas guardadas viejas: la misión IV pasa del lugar 16 al 17.
 - Error encontrado y corregido: una función nueva pisaba a otra del mismo nombre y rompía el prólogo de Plata.
 - Sin probar: teléfono real, voces de oído, dificultad con una persona.
+
+## Misión 3 y cuarta regresión
+- Bot: las cinco fases terminan, con Mateo sano y con Mateo herido, y con las dos decisiones finales. Sin errores de programa.
+- Los 19 capítulos corren sin errores. En las misiones I y II de los Andes el bot se queda esperando una decisión en el mismo punto que con la versión anterior.
+- Abierta como archivo suelto (`file://`): las fases 3 y 4 corren con las copias livianas.
+- Partidas guardadas: formato 3. La misión IV pasa del lugar 17 al 18, también desde los formatos viejos.
+- Sin probar: teléfono real, voces de oído, dificultad con una persona.
