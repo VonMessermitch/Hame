@@ -17,6 +17,6 @@ Son 46 frases nuevas, hechas con Kokoro-82M. Hay solo dos voces masculinas en es
 ## Voces con Fish Audio
 `python3 tools/voces_fish.py x4` rehace las líneas que faltan de ese prefijo (`--rehacer`, todas). La clave la pone el proxy o la variable `FISH_API_KEY`. Son 97 líneas, toda la campaña de los Andes, con el modelo gratuito y voces de la biblioteca; el elenco está en `ELENCO`.
 
-**Límite:** se probó pedir acento argentino por etiqueta y no salió: medido, no aparece el yeísmo rioplatense («sh»). Son voces neutras o latinas. Plata y Formosa siguen con Kokoro. `tools/voces.py` se conserva.
+**Límite:** se probó pedir acento argentino por etiqueta y no salió: medido, no aparece el yeísmo rioplatense («sh»). Son voces neutras o latinas. Las 81 líneas de Operación Plata también pasaron a Fish (`python3 tools/voces_fish.py "^[b-ipr][0-9]" --rehacer`). Formosa sigue con Kokoro. `tools/voces.py` se conserva.
 
 Pasos en la nieve y milonga de la guitarra: sintetizados por `tools/nieve_audio.py`; la melodía es original.

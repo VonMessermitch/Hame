@@ -4,7 +4,7 @@ FPS de historia alternativa para Android en horizontal. Montevideo, 18 de septie
 
 - **Armar:** `python3 operacion-plata/build.py`
 - **Sonidos:** `python3 operacion-plata/tools/audio.py` (necesita ffmpeg; `snd/` no está en git)
-- **Voces:** `python3 operacion-plata/tools/voces.py CARPETA_KOKORO` (Plata y Formosa); `tools/voces_fish.py PREFIJO` (Andes)
+- **Voces:** `python3 operacion-plata/tools/voces.py CARPETA_KOKORO` (Formosa); `tools/voces_fish.py PREFIJO` (Plata y Andes)
 - **Modelos:** `node operacion-plata/tools/hornear.cjs` vuelve a hornear el inventario 3D en `assets/`
 - **Exportar lo nuevo:** `node operacion-plata/tools/exportar.cjs` guarda los modelos hechos para el juego como GLB con animaciones (ver `recursos/montevideo/`)
 - **Código:** `src/`, en orden numérico. Los nueve capítulos están en `src/90_capitulos.js`; los mapas, en `src/85_mapas.js`.

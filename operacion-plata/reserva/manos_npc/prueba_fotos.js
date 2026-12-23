@@ -1,0 +1,6 @@
+JUEGO.rapido=1;const S=async(n,c,t,f)=>{REN.setPixelRatio(1);REN.setSize(900,560,false);CAM.near=.02;CAM.position.set(...c);CAM.fov=f||30;CAM.aspect=900/560;CAM.lookAt(...t);CAM.updateProjectionMatrix();CAM.updateMatrixWorld();CIELO.position.copy(CAM.position);LUZ.ya=1;pasoLuz(1);REN.render(ESC,CAM);await foto_(n,REN.domElement.toDataURL('image/jpeg',.9))};
+iniciar(9,0);for(let i=0;i<30;i++)paso(1/30);for(const c of CAM.children)c.visible=false;const X=JUG.x,Z=JUG.z;const L=(typeof LISTA!=='undefined'?LISTA:[['uru','fusil']]);const r=[];
+let n=0;for(const [u,a] of L){const e=soldado(u,X,Z+3,{yaw:PI/2,arma:a});e.y=JUG.y;e.lej=2;const f=e.g;f.position.set(e.x,e.y,e.z);f.rotation.y=e.yaw;if(!a)e.arma=null;for(let i=0;i<14;i++){e.nx=1;e.ap=a?1:0;e.obj=null;posar(e,.2)}
+for(const q of ENT)if(q!==e)q.g.visible=false;f.updateMatrixWorld(true);let i=0;for(const k of ['R','L']){const b=new T.Vector3().setFromMatrixPosition(f.H['g'+k].matrixWorld);for(const d of [[0,.1,.45],[0,.1,-.45],[.12,-.42,.1],[.1,.42,.1]]){await S('h'+n+k+(i++%4),[b.x+d[0],b.y+d[1],b.z+d[2]],[b.x,b.y,b.z],42)}}
+r.push([u,a,e.kGR,e.kGL,e.arma3&&e.arma3.calce&&JSON.stringify(e.arma3.calce,(k,v)=>typeof v==='number'?+v.toFixed(2):v),f.H.gR.rotation.z,DED.R]);r.push([e.g.cerca.index.count/3,e.g.cerca.lej.index.count/3]);e.g.visible=false;quitarEnt(e);n++}
+return r
