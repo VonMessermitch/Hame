@@ -196,3 +196,27 @@ Vistos en foto, sin bajar. Todos CC BY, sin la marca NoAI y con descarga abierta
 **A corregir si se usan:** los prismáticos traen marcas soviéticas, el destructor es un torpedero francés de antes de 1914, la palmera pindó viene sin textura y la oveja deriva de «Nz Inbred Sheep», de MightyGangsta13 (CC BY: se nombra a los dos).
 
 **Descartados:** destructor n.º 109 (al abrirlo, sus piezas llevan nombres internos de un juego comercial de barcos), cóndor de VoltVeigh (origen dudoso), casa soviética de dimmeyster (hecha con IA), esquíes de sara3dbear (modernos) y todo lo sacado de otros juegos (Call of Duty, Half-Life).
+
+## Tercera búsqueda: barco, puerto y campamentos
+Vistos en foto y en su ficha, sin bajar. Todos CC BY y con descarga abierta el 23/12/2026; ninguno lleva la marca NoAI en etiquetas ni descripción.
+
+| N.º | Para qué | Modelo | Autor | Triángulos | Dónde |
+|---|---|---|---|---|---|
+| 136 | Mina naval con espoletas ★ | [sea mine](https://sketchfab.com/3d-models/5df948888c3748479a8b83ac1c5e0066) | AbsoluteMadLadd | 23.852 | Minas del canal; hoy son una esfera armada por código |
+| 137 | Molinete de ancla con cadenas ★ | [Ship Windlass Winch](https://sketchfab.com/3d-models/c16e5ae35a0249b882f9c18904cd40a6) | Gerhald | 177.102 | Proa del «Punta Quilla», en lugar del cilindro liso. Pesado: hace falta una copia liviana de lejos |
+| 138 | Ancla oxidada ★ | [Heavy Rusty Anchor](https://sketchfab.com/3d-models/3f95a9814ab14cf78e4999e990ac82ff) | Incg5764 | 114.176 | Escobén del transporte y puerto. Pesada: copia liviana de lejos |
+| 139 | Rueda de timón de bronce ★ | [Ship's Wheel](https://sketchfab.com/3d-models/939ac8e24b474037a35be0d489e0961c) | Mostly Quads | 15.648 | Puente del transporte |
+| 140 | Cañerías con válvulas ★ | [Old Industrial Pipe Pack (PBR)](https://sketchfab.com/3d-models/a10a6011334e4d11a7023d67705ac1d4) | SLASH / RENDAR | 7.786 | Bodega que se inunda, usina |
+| 141 | Manómetro | [Pressure gauge](https://sketchfab.com/3d-models/95cf5b63b15549a2a173bb480577b6a9) | takeboncog | 5.620 | Bodega y máquinas |
+| 142 | Boya de navegación ★ | [Harbor Navigation Buoy](https://sketchfab.com/3d-models/62f7c151f4c048508b8cf5526f8588f9) | MisterH | 15.486 | Canal y puerto de Montevideo |
+| 143 | Pesquero de altura oxidado | [Salt-Beaten Fishing Trawler (Game-Ready)](https://sketchfab.com/3d-models/fd28c35b76754c9386b32aa281a0e238) | Moon Moon | 77.117 | Puerto y canal, de fondo |
+| 144 | Muelle de madera ★ | [Wooden Bridge Dock](https://sketchfab.com/3d-models/14800755f6df45bcb07d71bee1464ab2) | Alex Gimson | 6.904 | Playa, puerto y río de Formosa |
+| 145 | Tambores de combustible (4 colores) ★ | [metal barrel - Game Ready](https://sketchfab.com/3d-models/3d70d70e05ed4031894a353f4428a199) | Renend Studio | 3.568 | Puerto, pista, puestos |
+| 146 | Ametralladora Maxim MG 08 ★ | [low-poly MG-08](https://sketchfab.com/3d-models/9663a9148db14ed29155b69aaa16db10) | D_U | 39.011 | Nidos argentinos y chilenos: los dos ejércitos usaron Maxim |
+| 147 | Camión cocina de campaña | [WW2 Field Kitchen Truck (Based on Opel) FREE](https://sketchfab.com/3d-models/f5040ee0dc604b289b007c2e2792f706) | Libau Media | 76.857 | Campamentos. Trae cruces alemanas en la puerta: hay que sacarlas |
+| 148 | Fogata | [Campfire](https://sketchfab.com/3d-models/fb573067b02f49e193e293b6112e7712) | Tactical_Beard | 412 | Campamentos de las tres campañas |
+| 149 | Carro de cuatro ruedas | [Old Cart](https://sketchfab.com/3d-models/f536745fd82144eeb5cc4900a48e816e) | Lyskilde | 17.506 | Pueblos y retirada |
+| 150 | Zapapico de trinchera | [WW1 British Entrenching Tool](https://sketchfab.com/3d-models/d417808d461b4ea3a9724006a515d0d5) | Avro | 4.487 | Mochilas y trincheras |
+| 151 | Fuselaje estrellado de DC-3 | [DC3 Plane Wreckage On Iceland (4)](https://sketchfab.com/3d-models/e1f7e4a106f349f88a0a9cfe1c1712d9) | AndrasKis | 174.326 | Pecio en la cordillera. Es un escaneo de un avión caído en 1973: solo como avión sin identificar |
+
+**Descartados:** aljibe de Glowbox 3D (marca NoAI), puma de SKYE (es un personaje), zorro de PixelMannen (demasiado simple), lancha P.T. y Cóndor de Nazar Okruzhko (sacados de un juego comercial), timón de wallstreetgoat (hecho con generador).
