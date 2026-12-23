@@ -22,3 +22,6 @@ Todos son FICTICIOS.
 
 ## Misión 4 (todos FICTICIOS)
 Se suman el conscripto Britos (argentino), el capitán Arancibia, el sargento segundo Huenchumil (carpintero, hizo la guitarra) y el soldado Pardo (chilenos). Quiroga habla solo por teléfono.
+
+## Misión 2
+Se suma el suboficial Otero, radiotelegrafista (FICTICIO). La voz de la radio es la del cabo Mella, de la misión I. 54 líneas.

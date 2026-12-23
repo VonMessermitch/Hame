@@ -29,7 +29,7 @@ function geoDe(m) {   /* descuantiza una malla */
 }
 /* materiales compartidos: 'c' color por vértice · 't3' textura 3 · 'vidrio' */
 function mat(k, tono) { const id = k + (tono || ''); if (MAT[id]) return MAT[id]; const o = { vertexColors: true }; if (k === 'vidrio') Object.assign(o, { transparent: true, opacity: .45 }); else if (/^t\d+$/.test(k)) o.map = TEX[+k.slice(1)]; else if (LIENZO[k]) o.map = LIENZO[k]; if (HOJAS.has(k)) Object.assign(o, { alphaTest: .42 }); if (tono) o.color = tono; MAT[id] = new T.MeshLambertMaterial(o); if (HOJAS.has(k)) MAT[id].defines = { LZ_HOJA: 1 }; return MAT[id]; }
-const LIENZO = {}, HOJAS = new Set(['fronda', 'fronda2', 'abanico', 'junco', 'pajon', 't71', 't72']);   /* follaje recortado */
+const LIENZO = {}, HOJAS = new Set(['fronda', 'fronda2', 'abanico', 'junco', 'pajon', 't71', 't72', 't75']);   /* follaje recortado */
 function modelo(n, tono) {   /* copia con partes móviles: grupo.p.<parte> */
   const M = CAB[n]; if (!M) throw Error('modelo ' + n); const P = {}, G = new T.Group(); for (const q of M.p) { const o = q.pa ? new T.Group() : G; if (q.pa) { o.position.fromArray(q.t); o.quaternion.fromArray(q.q); P[q.pa].add(o); } P[q.n] = o; for (const m of q.m) o.add(new T.Mesh(geoDe(m), mat(m.m, tono))); } G.p = P; return G;
 }

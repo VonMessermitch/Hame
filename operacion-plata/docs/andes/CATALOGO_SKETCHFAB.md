@@ -123,14 +123,14 @@ Misiones: todas
 | 82 | Ametralladora Madsen ★ | [Low-Poly Madsen Machine gun](https://sketchfab.com/3d-models/d1ffde544e9345c490037a5e84bd9cc4) | TastyTony | 8.175 |
 | 83 | Obús Škoda 149 mm, 1914 ★ | [Škoda 149-mm howitzer](https://sketchfab.com/3d-models/8b619e8bffc1417bb49644813ccdbd96) | Yevhenii_D | 8.155 |
 | 84 | Cañón de 75 mm | [75mm Field Gun](https://sketchfab.com/3d-models/f717828c62264b66a2235f585b85d729) | kisotsu | 18.748 |
-| 85 | Pistola de señales ★ | [Flare Gun](https://sketchfab.com/3d-models/ca3695b7ecaf4e35a8b3f2e1ffb84c2c) | soidev | 12.604 |
+| 85 | Pistola de señales (descartada: marca NoAI) | [Flare Gun](https://sketchfab.com/3d-models/ca3695b7ecaf4e35a8b3f2e1ffb84c2c) | soidev | 12.604 |
 | 86 | Cajón de munición | [FREE Old war ammo case WW1-WW2](https://sketchfab.com/3d-models/d5d50decc3464768ad979bbee29e51af) | remidoes3d | 9.528 |
 | 87 | Mortero | [Ww2-mortar](https://sketchfab.com/3d-models/20ff1ac99a9341479bcfb09c01893045) | Ara_my45yt | 3.983 |
 | 88 | Teléfono de campaña ★ | [German Field Telephone](https://sketchfab.com/3d-models/bccb73645bfa4925b76d4d52a5be3711) | Ray Ferric | 18.581 |
 | 89 | Radio de 1937 ★ | [Vintage Radio (1937 General Electric F-70)](https://sketchfab.com/3d-models/234e6bfc7dd346e9a0f821020a336ea1) | AleixoAlonso | 5.578 |
 | 90 | Máquina de escribir ★ | [1930s style typewriter - w/o branding](https://sketchfab.com/3d-models/1d6009449fe84fd79454c4081eb743bf) | Kuba "Volant" Wójcik | 22.411 |
 | 91 | Farol de aceite ★ | [Oil Lamp](https://sketchfab.com/3d-models/be7f2451597e49f1906afce8805128ab) | MatiasMyma | 8.500 |
-| 92 | Guitarra ★ | [Classical Guitar - PS1 Low Poly](https://sketchfab.com/3d-models/c0ae96b52bed4f5791cf6cea9f213694) | Wersaus33 | 268 |
+| 92 | Guitarra (descartada: marca NoAI) | [Classical Guitar - PS1 Low Poly](https://sketchfab.com/3d-models/c0ae96b52bed4f5791cf6cea9f213694) | Wersaus33 | 268 |
 | 93 | Acordeón ★ | [Accordion](https://sketchfab.com/3d-models/2083a6e3c61c49e29678d24bfe471238) | LisaStalberg | 4.332 |
 | 94 | Piano | [Piano](https://sketchfab.com/3d-models/6fdfd05ed18c4c8796f54b44e572e873) | AEN | 3.574 |
 | 95 | Cartas y sobres ★ | [Papers & Envelopes](https://sketchfab.com/3d-models/303f54d7a6e84aad9af3f341c2fa4ad7) | Michael V | 460 |

@@ -42,9 +42,47 @@ Bajados, reducidos y con la textura rehecha por `tools/sketchfab.py`. Todos CC B
 | 82 | Ametralladora Madsen | [Low-Poly Madsen Machine gun](https://sketchfab.com/3d-models/d1ffde544e9345c490037a5e84bd9cc4) | TastyTony |
 | 88 | Teléfono de campaña | [German Field Telephone](https://sketchfab.com/3d-models/bccb73645bfa4925b76d4d52a5be3711) | Ray Ferric |
 | 91 | Farol de aceite | [Oil Lamp](https://sketchfab.com/3d-models/be7f2451597e49f1906afce8805128ab) | MatiasMyma |
-| 92 | Guitarra | [Classical Guitar - PS1 Low Poly](https://sketchfab.com/3d-models/c0ae96b52bed4f5791cf6cea9f213694) | Wersaus33 |
 | 100 | Cama de hospital | [Old hospital bed (PBR/GR)](https://sketchfab.com/3d-models/3b2ccb0cc5fc4dda8c929300ccd3d49c) | tris.blend |
 
 ## Bajados, todavía sin usar (no están en el repositorio)
 - [Steam locomotive DRB Baureihe 50](https://sketchfab.com/3d-models/39bf54a4d41b472688dde420c82960fe), David Gray, CC BY.
 - [Rowing Boat](https://sketchfab.com/3d-models/748e9f5262a24a489d10af0d87e0e9f7), J.J.West, CC BY.
+
+## Originales sin reducir (`modelos/`)
+Archivos tal como los publicó cada autor, sin tocar un byte. El juego solo los ubica, los escala y une las mallas que comparten material. Al Hotchkiss le pone color a dos materiales («DimGray» y «Black») que el archivo trae en blanco. Ninguno tiene la marca NoAI.
+
+| Archivo | Modelo | Autor | Licencia | Dónde se usa |
+|---|---|---|---|---|
+| hotchkiss.glb | [47mm Hotchkiss](https://sketchfab.com/3d-models/47mm-hotchkiss-51f12290619f40b1ad4496a74373c1bd) | martyn169 | CC BY 4.0 | Pieza de 47 mm de la misión II |
+| ballenera.glb | [US navy 26ft Motor Whaleboat](https://sketchfab.com/3d-models/us-navy-26ft-motor-whaleboat-fbcf4df5bab7439b9e1e385c9f41c272) | ThomasBeerens | CC BY 4.0 | Lanchas de la misión II |
+| bateria150.glb | [150 mm/55 SK C/28 ( MPL/35 )](https://sketchfab.com/3d-models/150-mm55-sk-c28-mpl35-2de0f65b178f470d9c95594e08c5f573) | snrnsrk5 | CC BY 4.0 | Batería de costa (Andes II, Plata I a III) |
+| paredon.glb | [Cliff · Low-Poly · Game-ready](https://sketchfab.com/3d-models/cliff-low-poly-game-ready-918dc8e1b1f0443993a251c1302510bf) | kEam | CC BY 4.0 | Paredones del canal |
+| chaleco.glb | [Vintage Life Jacket](https://sketchfab.com/3d-models/vintage-life-jacket-e398088539fd4ecdb116298e11f62b91) | pierreB3D | CC BY 4.0 | Chalecos en los barcos |
+| valvula.glb | [Iron Valve Wheel](https://sketchfab.com/3d-models/iron-valve-wheel-8ec3518543b74d229725783e7d725c11) | Luke.G | CC BY 4.0 | Válvulas de la bodega |
+| reflector.glb | [Flak Searchlight](https://sketchfab.com/3d-models/flak-searchlight-bc6233051f70457a9a13b38c46fc9cb9) | Arkikon | CC BY 4.0 | Reflector (Andes II, Plata, Asunción) |
+| bomba.glb | [Water Hand Pump](https://sketchfab.com/3d-models/water-hand-pump-2b104fdc55b94acfb1e2d78a8f3043f7) | maliknsj | CC BY 4.0 | Bomba de achique; bomba de agua del puesto |
+| campana.glb | [Pirate Ship Bell - Free CC0 Game Asset](https://sketchfab.com/3d-models/pirate-ship-bell-free-cc0-game-asset-b538491f112c457e96267cb234972cab) | Stuffin3D.com | CC0 | Campana de a bordo |
+| faro.glb | [lighthouse](https://sketchfab.com/3d-models/lighthouse-dab98033118949728804bfc5f4076b8f) | Lora | CC BY 4.0 | Faro (canal y Montevideo) |
+| pesquero.glb | [Fishing boat](https://sketchfab.com/3d-models/fishing-boat-f4b38ccf5ffb46018aa7931c0e106654) | Pabooklas | CC BY 4.0 | Bote de pesca |
+| pinguino.glb | [African penguin (Spheniscus demersus) Low poly](https://sketchfab.com/3d-models/african-penguin-spheniscus-demersus-low-poly-9e59070815fe451d93398e2ebdb9bb92) | Major | CC BY 4.0 | Pingüinos animados |
+| foca.glb | [Aniamted Seal](https://sketchfab.com/3d-models/aniamted-seal-28d9c15e455b4bbca3843ca1a3629b76) | igor-lir | CC BY 4.0 | Lobos marinos |
+| orca.glb | [Killer Whale](https://sketchfab.com/3d-models/killer-whale-63b680d7e58f463a9868ed7bf163094a) | Trouvaille | CC BY 4.0 | Orca |
+| helecho.glb | [fern grass 02](https://sketchfab.com/3d-models/fern-grass-02-93d1f6a261e24b8394d0ea41cf985ef9) | POLYSCAN | CC BY 4.0 | Helechos del monte |
+| cajonmun.glb | [FREE Old war ammo case WW1-WW2](https://sketchfab.com/3d-models/free-old-war-ammo-case-ww1-ww2-d5d50decc3464768ad979bbee29e51af) | remidoes3d | CC BY 4.0 | Cajones de munición, casi todas las misiones |
+| radio37.glb | [Vintage Radio (1937 General Electric F-70)](https://sketchfab.com/3d-models/vintage-radio-1937-general-electric-f-70-234e6bfc7dd346e9a0f821020a336ea1) | AleixoAlonso | CC BY 4.0 | Radio (Andes II, Formosa I) |
+| maquina.glb | [1930s style typewriter - w/o branding](https://sketchfab.com/3d-models/1930s-style-typewriter-wo-branding-1d6009449fe84fd79454c4081eb743bf) | Kuba "Volant" Wójcik | CC BY 4.0 | Máquina de escribir |
+| papeles.glb | [Papers & Envelopes](https://sketchfab.com/3d-models/papers-envelopes-303f54d7a6e84aad9af3f341c2fa4ad7) | Michael V | CC BY 4.0 | Cartas y sobres |
+| retratos.glb | [Creepy Vintage Portraits – PSX Style](https://sketchfab.com/3d-models/creepy-vintage-portraits-psx-style-b90e04b416be4581888b3dcf47d17588) | Claudjr | CC BY 4.0 | Retratos en la pared |
+| viaje.glb | [Vintage Travel Asset Pack](https://sketchfab.com/3d-models/vintage-travel-asset-pack-3a91bfd0201b40eea50f7b068c76ab72) | thomas.rynne | CC BY 4.0 | Valija del sollado |
+| auto38.glb | [FREE 1938/39 Vairogs v.2 (new version)](https://sketchfab.com/3d-models/free-193839-vairogs-v2-new-version-e3a9b187643c4bbb84c485b1dd2a53a3) | Libau Media | CC BY 4.0 | Auto 1938 (Montevideo, Asunción) |
+| escritorio.glb | [Antique wooden desk](https://sketchfab.com/3d-models/antique-wooden-desk-67cc4558a0e74bb6be61a1af1eb13b66) | Lorenzo Drago | CC BY 4.0 | Escritorio de campaña |
+| acordeon.glb | [Accordion](https://sketchfab.com/3d-models/accordion-2083a6e3c61c49e29678d24bfe471238) | LisaStalberg | CC BY 4.0 | Acordeón |
+| barril.glb | [Wine Barrel](https://sketchfab.com/3d-models/wine-barrel-5b7aefe2295f4ea5953bccb970ae76c0) | niver_mk | CC BY 4.0 | Barriles |
+| capilla.glb | [Low Poly Portuguese Chapel](https://sketchfab.com/3d-models/low-poly-portuguese-chapel-657c8affcf5e4df2826c5762ef1b2def) | AlexFerrart3D | CC BY 4.0 | Capilla |
+| local.glb | [Brick Shop Building · Lowpoly](https://sketchfab.com/3d-models/brick-shop-building-lowpoly-548d4a0e62b54efcab4483fb6d0c3611) | Frid.blend | CC BY 4.0 | Local de dos plantas |
+| botiquin.glb | [Vintage First Aid Kit](https://sketchfab.com/3d-models/vintage-first-aid-kit-e325557d18ba4bf091b2ea430f6e5ba1) | TheThorns | CC BY 4.0 | Botiquín |
+| tanque_agua.glb | [Water Tower](https://sketchfab.com/3d-models/water-tower-0b5af9b63f2e40b9a25596efee992773) | Geoffrey The Purple Engine | CC BY 4.0 | Tanque de agua |
+
+Dentro de `index.html` hay además una copia reducida de estos modelos. Solo aparece si el original no se puede bajar.
+
+**Guitarra:** la de Wersaus33 tenía la marca NoAI («no usar con IA») y se sacó. La actual está modelada por código (`tools/sketchfab.py`, `guitarra()`).

@@ -3,7 +3,7 @@
 | N.º | Misión | Estado |
 |---|---|---|
 | 1 | La última navegación | **jugable** |
-| 2 | El canal de los fantasmas | propuesta |
+| 2 | El canal de los fantasmas | **jugable** |
 | 3 | Los hombres del fin del mundo | propuesta |
 | 4 | La nieve no perdona | hecha |
 | 5 | El paso de los centinelas | propuesta |
@@ -28,6 +28,17 @@
 
 **Bazán muere en todas las ramas.** Lo que cambia es la escotilla, el brazo de Mateo y la carta. Queda guardado en `PROG.and` para las misiones que siguen.
 
+## Misión 2, fase por fase (`src/94_canal.js`, mapas en `src/93b_canal_mapas.js`)
+| Fase | Qué pasa |
+|---|---|
+| 0 La voz | 17:10. Cabina de radio: buscar una voz en el dial y contestar «PQ» en Morse. Un chileno avisa que la boca norte está minada y nombra a Bazán |
+| 1 Las dos bocas | Puente: boca sur (creerle) o norte (no creerle), `PROG.and.boca`. Después, guiar al «San Julián» con la lámpara de popa |
+| 2 Zafarrancho | Pieza de 47 mm: reflector, batería y cinco lanchas. Una se rinde. Por la boca norte hay además dos minas |
+| 3 La bodega uno | Fuego, brecha, dos válvulas, bomba y tres heridos, en el orden que se quiera, con el agua subiendo |
+| 4 Máquinas paradas | Apagar los faroles y esconderse del haz del Latorre. Contestar «gracias» o callar, `PROG.and.mella` |
+
+El texto original del usuario para esta misión llegó cortado; lo que falta se completó acá y es FICTICIO.
+
 ## Misión 4, fase por fase (`src/95_andes_nieve.js`)
 | Fase | Qué pasa |
 |---|---|
@@ -38,4 +49,4 @@
 | 4 Viento blanco | Se sigue el cable a ciegas. Un chileno herido y Huenchumil: trineo, farol o seguir (`PROG.and.nieve`) |
 | 5 Final | Con el trineo, la guitarra en el refugio; con las otras dos, el alba donde quedaron |
 
-Las misiones 2 y 3 no están escritas. Si Mateo se quebró el brazo en la 1, su lugar lo toma el conscripto Britos.
+La misión 3 no está escrita. Si Mateo se quebró el brazo en la 1, su lugar lo toma el conscripto Britos.

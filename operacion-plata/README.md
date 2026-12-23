@@ -1,6 +1,6 @@
 # Operación Plata: El río se tiñe de acero
 
-FPS de historia alternativa para Android en horizontal. Montevideo, 18 de septiembre de 1938. Un solo archivo, `index.html`, sin red.
+FPS de historia alternativa para Android en horizontal. Montevideo, 18 de septiembre de 1938. Se juega con `index.html` solo, sin red. Si al lado está la carpeta `modelos/` y se abre desde un servidor (por ejemplo `python3 -m http.server`), usa los modelos originales con toda su calidad; si no, unas copias livianas.
 
 - **Armar:** `python3 operacion-plata/build.py`
 - **Sonidos:** `python3 operacion-plata/tools/audio.py` (necesita ffmpeg; `snd/` no está en git)

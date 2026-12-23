@@ -20,13 +20,14 @@ for D in ('equipo', 'equipo_uru'):   # equipo de cada facción (tools/equipo.py)
         for q in M['p']:
             for m in q['m']: m.update({k: m[k] + len(B3) for k in ('P', 'N', 'C', 'I', 'U', 'I2') if k in m})
     C5.update(Q); B3 += rb(A + '/assets/%s/equipo.bin' % D); B3 += b'\0' * (-len(B3) % 12)
-for D in ('ametralladora', 'campana', 'plancha_formosa', 'sable', 'navio', 'chile', 'nieve', 'pueblo', 'arboleda'):   # Vickers paraguaya (tools/ametralladora.cjs); vida de campaña (tools/plancha.py DIR formosa); cañones, erizo de acero y alambre (tools/campana.cjs); nieve, pueblo y arboleda de Sketchfab (tools/sketchfab.py)
+for D in ('ametralladora', 'campana', 'plancha_formosa', 'sable', 'navio', 'chile', 'nieve', 'pueblo', 'arboleda', 'canal', 'casa', 'helecho'):   # Vickers paraguaya (tools/ametralladora.cjs); vida de campaña (tools/plancha.py DIR formosa); cañones, erizo de acero y alambre (tools/campana.cjs); nieve, pueblo y arboleda de Sketchfab (tools/sketchfab.py)
     Q = json.loads(r(A + '/assets/%s/%s.json' % (D, D)))
     for M in Q.values():
         for m in [m for q in M.get('p', []) for m in q['m']] + ([M['piel']] if 'piel' in M else []): m.update({k: m[k] + len(B3) for k in ('P', 'N', 'C', 'I', 'U', 'J', 'W', 'SG') if k in m})
     C5.update(Q); B3 += rb(A + '/assets/%s/%s.bin' % (D, D)); B3 += b'\0' * (-len(B3) % 12)
 d = S('id="d_bin"', gz(B3)) + S('id="d_cab"', gz(json.dumps({**C, **C3, **C4, **C5}, separators=(',', ':')).encode()))
-for f in sorted(glob.glob(A + '/assets/tex/t*.jpg') + glob.glob(A + '/assets/armas/t*.jpg') + glob.glob(A + '/assets/plancha*/t*.jpg') + glob.glob(A + '/assets/equipo*/t*.jpg') + glob.glob(A + '/assets/armas_fp/t*.jpg') + glob.glob(A + '/assets/ametralladora/t*.jpg') + glob.glob(A + '/assets/campana/t*.jpg') + glob.glob(A + '/assets/sable/t*.jpg') + glob.glob(A + '/assets/navio/t*.jpg') + glob.glob(A + '/assets/chile/t*.jpg') + glob.glob(A + '/assets/nieve/t*.jpg') + glob.glob(A + '/assets/pueblo/t*.jpg') + glob.glob(A + '/assets/arboleda/t*.webp')): d += S('data-tex="%s"%s' % (re.findall(r't(\d+)\.\w+$', f)[0], ' data-m="webp"' if f.endswith('webp') else ''), b64(rb(f)))
+for f in sorted(glob.glob(A + '/assets/tex/t*.jpg') + glob.glob(A + '/assets/armas/t*.jpg') + glob.glob(A + '/assets/plancha*/t*.jpg') + glob.glob(A + '/assets/equipo*/t*.jpg') + glob.glob(A + '/assets/armas_fp/t*.jpg') + glob.glob(A + '/assets/ametralladora/t*.jpg') + glob.glob(A + '/assets/campana/t*.jpg') + glob.glob(A + '/assets/sable/t*.jpg') + glob.glob(A + '/assets/navio/t*.jpg') + glob.glob(A + '/assets/chile/t*.jpg') + glob.glob(A + '/assets/nieve/t*.jpg') + glob.glob(A + '/assets/pueblo/t*.jpg') + glob.glob(A + '/assets/arboleda/t*.webp') + glob.glob(A + '/assets/canal/t*.jpg') + glob.glob(A + '/assets/casa/t*.jpg') + glob.glob(A + '/assets/helecho/t*.webp')): d += S('data-tex="%s"%s' % (re.findall(r't(\d+)\.\w+$', f)[0], ' data-m="webp"' if f.endswith('webp') else ''), b64(rb(f)))
+d += S('id="d_orig"', r(A + '/assets/originales.json'))   # modelos originales: escala y orientación; los GLB van aparte en modelos/
 d += S('id="glb_brazos_fp"', gz(rb(H + '/veil-below/assets/brazos_fp.glb')))
 for k, c in (('', 'snd'), ('v_', 'voz')):
     for f in sorted(glob.glob(A + '/%s/*.mp3' % c)): d += S('data-snd="%s%s"' % (k, os.path.basename(f)[:-4]), b64(rb(f)))

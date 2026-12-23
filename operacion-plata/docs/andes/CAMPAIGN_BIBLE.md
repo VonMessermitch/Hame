@@ -25,5 +25,6 @@ Tercera campaña del juego. **La guerra es ficticia.** Argentina y Chile no comb
 | Parte | Estado |
 |---|---|
 | Misión I, «La última navegación» | Jugable |
+| Misión II, «El canal de los fantasmas» | Jugable |
 | Misión IV, «La nieve no perdona» | Jugable |
-| Misiones II, III, V a XV y tres extras | Propuestas, sin construir |
+| Misiones III, V a XV y tres extras | Propuestas, sin construir |

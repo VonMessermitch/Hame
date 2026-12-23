@@ -27,3 +27,11 @@ Hechas con un jugador automático y capturas, en Chromium.
 - Misión 1 completa con las hamacas nuevas; roce de cuerpo y tela, 0 (holgura mínima 2,2 cm).
 - Las 15 misiones de Plata y Formosa: sin errores. En tres de Formosa el bot no llegó al final en la primera pasada y sí al repetir la fase.
 - Sin probar: teléfono real, voces de oído, dificultad con una persona.
+
+## Misión 2 y tercera regresión
+- Bot: las cinco fases terminan con las dos decisiones y sus dos variantes, sin errores de programa. También con las copias livianas (fases 0 y 2).
+- Los 18 capítulos corren sin errores. En las misiones I y IV el bot general se queda esperando en el mismo punto que con la versión anterior; sus demás fases se probaron arrancando desde cada una.
+- Carga real por HTTP: baja, cambia de fase y suelta. Sin red: usa las copias livianas.
+- Partidas guardadas viejas: la misión IV pasa del lugar 16 al 17.
+- Error encontrado y corregido: una función nueva pisaba a otra del mismo nombre y rompía el prólogo de Plata.
+- Sin probar: teléfono real, voces de oído, dificultad con una persona.

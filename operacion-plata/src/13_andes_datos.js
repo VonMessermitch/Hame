@@ -4,7 +4,7 @@
 Object.assign(QUIEN, {
   bazan: ['Bazán', 'em_alex', 1.03, 1.12], lezica: ['Contramaestre Lezica', 'em_santa', 1.08, .88], guardia: ['Oficial de guardia', 'em_alex', 1, .9], vigia: ['Vigía', 'em_alex', 1.12, 1.16], megaf: ['Megáfono', 'em_santa', 1.02, .95, 1],
   ferreyraJ: ['Teniente Ferreyra', 'em_alex', .98, .97], soria: ['Sargento Soria', 'em_santa', .94, .87], mateo: ['Cabo Mateo Ledesma', 'em_alex', .98, 1.08], valdivia: ['Subteniente Valdivia', 'em_alex', .97, 1.02], mella: ['Cabo Mella, telegrafista', 'em_santa', 1.02, 1.1],
-  britos: ['Conscripto Britos', 'em_alex', 1.05, 1.14], quirogaR: ['Capitán Quiroga, por teléfono', 'em_santa', 1, .93, 1], arancibia: ['Capitán Arancibia', 'em_santa', .98, .92], huenchumil: ['Sargento Huenchumil', 'em_santa', .92, .84], pardo: ['Conscripto Pardo', 'em_alex', 1, 1.18]
+  britos: ['Conscripto Britos', 'em_alex', 1.05, 1.14], quirogaR: ['Capitán Quiroga, por teléfono', 'em_santa', 1, .93, 1], arancibia: ['Capitán Arancibia', 'em_santa', .98, .92], huenchumil: ['Sargento Huenchumil', 'em_santa', .92, .84], pardo: ['Conscripto Pardo', 'em_alex', 1, 1.18], otero: ['Suboficial Otero, radiotelegrafista', 'em_santa', .96, .95], mellaR: ['Voz en la radio', 'em_santa', 1.02, 1.1, 1]
 });
 Object.assign(VOCES, {
   /* I · La última navegación */
@@ -21,6 +21,61 @@ Object.assign(VOCES, {
   x2f: ['vigia', '¡Mina a la deriva! ¡A proa, por estribor!'], x2g: ['guardia', '¡Paren las máquinas! Marinero, agarre ese fusil. Apunte a los cuernos.'], x2h: ['guardia', 'Bien tirado. Estaba cortada del fondeo. Alguien minó estas aguas.'],
   x2i: ['vigia', 'Siluetas al sudoeste. Dos. No, tres.'], x2j: ['ferreyraJ', '¿Son nuestros?'], x2k: ['guardia', 'No, teniente. Son chilenos.'], x2l: ['guardia', 'Que nadie toque un arma. Si ellos no tiran, nosotros no tiramos.'], x2m: ['mateo', 'Nos están mirando.'], x2n: ['soria', 'Y nosotros a ellos, Mateo.'],
   x2o: ['mella', 'Mi subteniente, el transporte argentino mandó un telegrama corto. Un nombre y una hora. Nada más.'], x2p: ['valdivia', '¿En clave?'], x2q: ['mella', 'En claro. Es un muerto, mi subteniente. Anoche perdieron un hombre.'], x2r: ['valdivia', 'Anótelo igual, cabo. Con el nombre completo.'], x2s: ['mella', '¿Y al comando qué le informo?'], x2t: ['valdivia', 'Que los vimos. Y que ellos nos vieron.'],
+  /* II · El canal de los fantasmas */
+  y1a: ['otero', 'Pasá, Vera. Cerrá la puerta, que entra el frío y se va la onda.', '[calm]'],
+  y1b: ['otero', 'El oficial quiere un segundo par de oídos. En este canal la radio hace cosas raras: la roca devuelve las voces. La gente dice que son fantasmas.', '[calm]'],
+  y1c: ['otero', 'Girá el dial despacio. Cuando el ruido respire, pará.', '[quiet]'],
+  y1d: ['mellaR', 'Buque argentino. Boca norte, minada. Repito. Boca norte, minada.', '[tense]'],
+  y1e: ['otero', 'Eso no es un eco. Es un chileno, y habla en claro.', '[surprised]'],
+  y1f: ['mellaR', 'Buque argentino que perdió a Ramón Bazán. Le habla el que anotó el nombre. No entren por la boca norte.', '[serious]'],
+  y1g: ['otero', 'Nadie sabe ese nombre. Salió una sola vez al aire.', '[quiet]'],
+  y1h: ['otero', 'Vení. Te enseño a contestar. Corto es punto, largo es raya. Decile quiénes somos: pe, cu.', '[calm]'],
+  y1i: ['otero', 'Buena mano. Ahora subí y contale al oficial. Y decile también quién lo dijo.', '[calm]'],
+  y1j: ['guardia', '¿Un aviso chileno, en claro? Dos bocas tiene este canal, marinero. La norte es ancha. La sur raspa los dos costados.', '[serious]'],
+  y1k: ['guardia', 'Usted lo oyó. ¿Qué voz tenía?', '[serious]'],
+  y1l: ['guardia', 'Boca sur, entonces. Si nos equivocamos, nos equivocamos por creerle a alguien.', '[serious]'],
+  y1m: ['guardia', 'Boca norte. Una voz sin cara no me mueve trescientos hombres.', '[serious]'],
+  y1n: ['lezica', '¡Vera, a la lámpara de popa! El San Julián nos sigue a ciegas: lo que usted le marque, eso hace.', '[shouting]'],
+  y1o: ['lezica', '¡Caemos a estribor! ¡Un destello!', '[shouting]'],
+  y1p: ['lezica', '¡A babor! ¡Dos destellos!', '[shouting]'],
+  y1r: ['vigia', '¡Nos contestan la sirena! ¡Hay otro buque adelante!', '[shouting]'],
+  y1s: ['guardia', 'Es el eco, hombre. La piedra nos devuelve la sirena.', '[calm]'],
+  y1t: ['vigia', 'Nosotros tocamos una vez, señor. Contestaron dos.', '[scared]'],
+  y1u: ['megaf', '¡Reflector a proa! ¡Zafarrancho de combate!', '[shouting]'],
+  y1v: ['lezica', '¡Vera, a la pieza de proa! ¡El sirviente está herido! ¡Apague ese reflector o nos pescan a todos!', '[shouting]'],
+  y1w: ['vigia', '¡Lanchas! ¡Vienen pegadas a la piedra!', '[shouting]'],
+  y1x: ['lezica', '¡Esos ya no pelean! ¡Déjelos, que bastante tienen con el agua!', '[shouting]'],
+  y1y: ['soria', '¡La batería está en la roca de babor, arriba! ¡Se ve el fogonazo!', '[shouting]'],
+  y1z: ['lezica', '¡Nos dieron abajo! ¡Entra agua en la bodega uno! ¡Vera, conmigo!', '[shouting]'],
+  y1q: ['vigia', '¡Minas! ¡Dos, por la proa!', '[shouting]'],
+  y1q2: ['guardia', 'Tenía razón el chileno.', '[quiet]'],
+  y2a: ['lezica', '¡Escuche bien! Fuego a estribor, una brecha a babor y dos válvulas abiertas. ¡Empiece por donde quiera, pero empiece!', '[shouting]'],
+  y2b: ['soria', '¡Hay gente nuestra de este lado, en el agua!', '[shouting]'],
+  y2c: ['mateo', 'Estoy bien. Estoy bien. Saquen al otro.', '[in pain]'],
+  y2c2: ['britos', 'Estoy bien. Estoy bien. Saquen al otro.', '[in pain]'],
+  y2d: ['lezica', '¡El fuego llega a los cajones de munición! ¡La manguera, Vera!', '[shouting]'],
+  y2e: ['lezica', '¡Aguanta! ¡El puntal aguanta!', '[shouting]'],
+  y2f: ['lezica', 'Baja. Miren la marca en el mamparo. Está bajando.', '[relieved, tired]'],
+  y2g: ['soria', 'Toda la vida le recé al agua para que viniera. Nunca pensé en rezarle para que se fuera.', '[tired]'],
+  y2h: ['guardia', 'Máquinas paradas. Luces afuera. Que no se oiga ni una cuchara.', '[whispering]'],
+  y2i: ['vigia', 'Señor... eso no es una isla.', '[whispering, scared]'],
+  y2j: ['guardia', 'Es el Latorre. Diez cañones de catorce pulgadas. Si nos ve, no hay segunda salva.', '[whispering]'],
+  y2k: ['ferreyraJ', '¿Y qué hace acá?', '[whispering]'],
+  y2l: ['guardia', 'Estar. Con eso le alcanza, teniente.', '[whispering]'],
+  y2m: ['lezica', '¡El haz! ¡Al suelo!', '[loud whisper, urgent]'],
+  y2n: ['otero', 'Vera. Volvió la voz.', '[whispering]'],
+  y2o: ['mellaR', 'Buque argentino. No conteste si no puede. Acá no oímos nada. Nada más que niebla.', '[quiet]'],
+  y2p: ['otero', 'Nos vieron. Y no dijeron nada.', '[whispering]'],
+  y2q: ['otero', 'En el aire, gracias son dos letras: te, u. Si las mandás, saben dónde estamos. Si no las mandás, nunca van a saber que llegaron.', '[quiet]'],
+  y2r: ['valdivia', '¿Qué escucha, cabo?', '[quiet]'],
+  y2s: ['mella', 'Hay niebla, mi subteniente.', '[quiet]'],
+  y2t: ['valdivia', '¿La niebla manda telegramas?', '[quiet]'],
+  y2u: ['mella', 'Dos letras, nomás.', '[quiet]'],
+  y2v: ['valdivia', 'Entonces anótelas. Sin hora y sin rumbo.', '[quiet]'],
+  y2w: ['mella', 'No contestan.', '[quiet]'],
+  y2x: ['valdivia', 'Mejor. Los fantasmas no contestan.', '[quiet]'],
+  y2y: ['ferreyraJ', 'Ese marinero de la radio. Pídalo prestado, sargento. En la cordillera vamos a necesitar a alguien que sepa escuchar.', '[calm]'],
+  y2z: ['soria', 'Se lo voy a traer, mi teniente. Pero no le diga que hace frío.', '[calm, amused]'],
   /* IV · La nieve no perdona. El tercer dato es la indicación de tono para la grabación (tools/voces_fish.py) */
   x4a: ['ferreyraJ', 'Vera, usted que es de la Marina: ¿alguna vez tendió línea con este frío?', '[out of breath, tired]'], x4b: ['soria', 'En el barco se queja del agua, y acá se va a quejar de la nieve. Es agua más quieta, nada más.', '[dry humor, tired]'],
   x4c: ['mateo', 'En Corrientes esto lo venden en vasito, con jarabe.', '[joking, shivering]'], x4c2: ['britos', 'En Corrientes esto lo venden en vasito, con jarabe.', '[joking, shivering]'],
@@ -37,8 +92,9 @@ Object.assign(VOCES, {
   x5o: ['huenchumil', 'Esa guitarra la hice yo. Coihue y ciprés. Antes de esto era carpintero.', '[warm, quiet]'], x5p: ['soria', 'Yo tallaba santos. En Formosa, para la capilla.', '[warm, quiet]'], x5q: ['huenchumil', 'Entonces usted sabe. La madera no es de ningún lado.', '[thoughtful, quiet]'], x5r: ['ferreyraJ', 'A la mañana cada uno sale por su puerta.', '[quiet]'], x5s: ['huenchumil', 'Tiene una sola puerta, mi teniente.', '[gentle, slight smile]'],
   x5t: ['soria', 'Vinieron a buscarlo. Hay huellas de seis, y vuelven cinco livianos y uno pesado.', '[quiet, reading tracks]'], x5u: ['ferreyraJ', 'Dejaron el farol prendido.', '[quiet, moved]'], x5v: ['ferreyraJ', 'Anótelo en el parte, Vera. Todo. También lo que no hicimos.', '[quiet, grave]']
 });
-CAMPS.andes = { t: 'La guerra de los Andes', s: 'Donde termina la tierra, comienza la guerra. Argentina y Chile, 1938. Historia ficticia. Están listas las misiones I y IV; la II y la III se escriben después.' };
+CAMPS.andes = { t: 'La guerra de los Andes', s: 'Donde termina la tierra, comienza la guerra. Argentina y Chile, 1938. Historia ficticia. Están listas las misiones I, II y IV; la III se escribe después.' };
 const AND0 = CAPS.length;
 CAPS.push({ c: 'andes', id: 'a1', t: 'Misión I', h: '02:10', n: 'La última navegación', d: 'Atlántico Sur, a la altura de Santa Cruz', p: 'Marinero Nicolás Vera', sec: ['Atender a los soldados mareados', 'Que el mar no te arrastre ni una vez', 'Hundir la mina con cinco tiros o menos'] });
+CAPS.push({ c: 'andes', id: 'a2', t: 'Misión II', h: '17:10', n: 'El canal de los fantasmas', d: 'Canales australes, a bordo del «Punta Quilla»', p: 'Marinero Nicolás Vera, auxiliar de radio', sec: ['Guiar al «San Julián» sin equivocar una señal', 'No tirar contra los que ya no pelean', 'Sacar del agua a los tres heridos'] });
 const AND4 = CAPS.length;
 CAPS.push({ c: 'andes', id: 'a4', t: 'Misión IV', h: '14:20', n: 'La nieve no perdona', d: 'Paso de las Ánimas, cordillera de Santa Cruz', p: 'Marinero Nicolás Vera, agregado a telégrafos', sec: ['Encontrar el nombre tallado en la guitarra', 'No herir a nadie que se rinde o cuida a un herido', 'No congelarte ni una vez'] });

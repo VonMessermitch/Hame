@@ -13,3 +13,6 @@
 
 ## Misión 4
 Valle de 120 × 220 m con el refugio en el centro: pinos al oeste (nieve honda, tapado), arroyo helado al este (rápido, a la vista) y el cable guía al norte, que en el viento blanco es la única referencia. El frío sube afuera y baja junto a la estufa o el fogón; al máximo entorpece, no mata solo.
+
+## Misión 2
+El barco está quieto y el canal se mueve: tramos de 60 m con dos laderas que siguen la misma curva. Un punto de guardado por fase. La bodega se resuelve en cualquier orden, pero el fuego y la brecha empeoran si se dejan para el final.

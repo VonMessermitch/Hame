@@ -23,3 +23,6 @@ Cubierta, sollado, puente, mina, bandera chilena, lluvia y oleaje.
 - **Formosa:** Ford A, camión, iglesia y depósito en el pueblo; teléfonos, faroles, guitarras, cráteres y Madsen.
 - **Andes 1:** gaviotas de día, farol y guitarra en el sollado, hamacas con huesos.
 - **Andes 4:** pinos, choza, rocas, montañas, trineo, estufa, casamata y casi todo lo demás.
+
+## Los 29 modelos originales
+Lugares en `src/96_adornos.js` (tabla `DECO`) y qué baja cada misión en `PIDE`. Detalle por modelo en `docs/CREDITOS_MODELOS.md`. Descartados por la marca NoAI: Vintage Spotlight, Old Sea Mine, Flare Gun, Survival Tool Pack, HNoMS Skarv, Teist y la guitarra anterior.
