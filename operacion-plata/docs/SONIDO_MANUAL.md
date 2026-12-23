@@ -11,7 +11,7 @@ Marcas: **[leída]** la fuente se abrió y se leyó la parte citada; **[resumen]
 | Tiro propio y ametralladora cerca | pico +4,9 dBFS; 0,9 % recortado | −1 dBTP |
 | Voces de Plata y Andes | −17,4 LUFS de mediana | parejas entre sí |
 | Voces de Formosa | −20,4 LUFS de mediana | **3 dB más bajas que el resto** |
-| Voz más baja (h2x, un caso) | −24,7 LUFS | 7 dB bajo la mediana |
+| Voz más baja (`h2`) | −24,7 LUFS | 7 dB bajo la mediana |
 | Muestras de disparo y explosión | picos de +3 a +6 dB sobre el tope dentro del MP3 | dejar margen |
 | Reverberación por ambiente | no hay | — |
 | Demora del sonido por distancia | no hay | 343 m/s: a 75 m, 0,22 s |
