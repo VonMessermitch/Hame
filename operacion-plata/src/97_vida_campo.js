@@ -2,6 +2,7 @@
    Igual que los adornos, se cuelga de hacerNav(): los mapas no se tocan y la navegación ya ve lo nuevo. */
 'use strict';
 { const mas = (L, ...K) => { for (const k of K) PIDE[k] = Array.isArray(PIDE[k][0]) ? PIDE[k].map((x) => [...x, ...L]) : [...PIDE[k], ...L]; };
+  mas(['k_oveja', 'k_perro', 'k_camilla'], 'a3');
   mas(['k_mortero', 'k_frisa', 'k_camilla'], 'p0', 'p1', 'p2'); mas(['k_tranvia', 'k_farola', 'k_neo', 'k_neo_e', 'k_frisa'], 'p3', 'p4', 'p5', 'p7', 'p8'); mas(['k_camilla'], 'p4', 'p7', 'p8'); mas(['k_perro'], 'p3', 'p4'); mas(['k_oveja', 'k_vaca', 'k_caballo', 'k_perro', 'k_frisa', 'k_camilla'], 'p6');
   mas(['k_vaca', 'k_caballo', 'k_perro', 'k_pindo', 'k_carreta', 'k_camilla'], 'f1'); mas(['k_vaca', 'k_carpincho', 'k_yacare', 'k_rancho', 'k_pindo', 'k_carreta', 'k_camilla'], 'f2'); mas(['k_vaca', 'k_carpincho', 'k_caballo', 'k_carreta', 'k_perro', 'k_potez', 'k_potez_h'], 'f3'); mas(['k_perro', 'k_pindo', 'k_carreta', 'k_camilla'], 'f4'); mas(['k_farola', 'k_pindo', 'k_frisa'], 'f5'); mas(['k_carreta', 'k_camilla', 'k_perro', 'k_potez', 'k_potez_h'], 'f6'); mas(['k_puente', 'k_frisa', 'k_camilla'], 'a4'); }
 Object.assign(LOD.tope, { k_tranvia: .7, k_farola: .5, k_neo: 1, k_neo_e: 1, k_carreta: .5, k_pindo: .7, k_rancho: 1.6 });

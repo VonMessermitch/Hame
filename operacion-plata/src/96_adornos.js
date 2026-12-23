@@ -12,6 +12,7 @@ Object.assign(PIDE, {
   mas([...AUTO, 'q_tejas', 'q_gaviota', 'q_roca'], 'p0', 'p1', 'p2'); mas(AUTO, 'p3', 'p4', 'p5', 'p7'); mas([...AUTO, 'q_poste', 'q_iglesia', 'q_deposito', 'q_alamo', 'q_mata', 'q_tejas', 'q_crater'], 'p6'); mas([...FORD, 'q_cama', 'q_estufa', 'q_telefono'], 'p8');
   mas(['q_farol'], 'f1'); mas(['q_farol', 'q_madsen'], 'f2', 'f3'); mas([...AUTO, 'q_iglesia', 'q_deposito', 'q_telefono', 'q_madsen'], 'f4'); mas([...FORD, 'q_telefono', 'q_madsen'], 'f5'); mas(['q_farol', 'q_crater', 'q_madsen'], 'f6');
   mas([...BARCO, 'q_farol', 'soldados_chile'], 'a1'); mas(['soldados_chile', 'mauser3', 'q_madsen', 'q_poste', 'q_choza', 'q_choza_p', 'q_estufa', 'q_cama', 'q_telefono', 'q_farol', 'q_camion', 'q_camion_r', 'q_deposito', 'q_casamata', 'q_nieve', 'q_roca_n', 'q_trineo', 'q_pino1', 'q_pino2', 'q_pino3', 'q_montana', 'q_gaviota'], 'a4');
+  PIDE.a3 = ['c_faro', 'c_pinguino', 'c_foca', 'c_pesquero', 'c_cajon', 'c_barril', 'c_botiquin', 'c_tanque', 'c_bomba', 'c_papeles', 'c_retratos', 'n_bote', 'n_mercante', 'q_gaviota', 'q_roca', 'q_mata', 'q_poste', 'q_montana', 'q_camion', 'q_camion_r', 'q_telefono', 'q_estufa', 'q_cama', 'q_farol', 'soldados_chile', 'mauser3', 'q_madsen'];
   PIDE.a2 = PIDE.a2.map((x, i) => [...x, ...(i === 3 ? ['n_puerta', 'n_soga', 'q_farol'] : [...BARCO, 'q_roca', 'q_conifera', 'q_abeto2', ...(i === 4 ? ['q_farol', 'soldados_chile'] : [])])]); }
 /* [modelo, x, z, giro, { fijo: no se corre, y: altura extra, solo: capítulos }] */
 const municion = (...L) => L.map(([x, z, r]) => ['c_cajon', x, z, r || 0]);

@@ -4,7 +4,8 @@
 Object.assign(QUIEN, {
   bazan: ['Bazán', 'em_alex', 1.03, 1.12], lezica: ['Contramaestre Lezica', 'em_santa', 1.08, .88], guardia: ['Oficial de guardia', 'em_alex', 1, .9], vigia: ['Vigía', 'em_alex', 1.12, 1.16], megaf: ['Megáfono', 'em_santa', 1.02, .95, 1],
   ferreyraJ: ['Teniente Ferreyra', 'em_alex', .98, .97], soria: ['Sargento Soria', 'em_santa', .94, .87], mateo: ['Cabo Mateo Ledesma', 'em_alex', .98, 1.08], valdivia: ['Subteniente Valdivia', 'em_alex', .97, 1.02], mella: ['Cabo Mella, telegrafista', 'em_santa', 1.02, 1.1],
-  britos: ['Conscripto Britos', 'em_alex', 1.05, 1.14], quirogaR: ['Capitán Quiroga, por teléfono', 'em_santa', 1, .93, 1], arancibia: ['Capitán Arancibia', 'em_santa', .98, .92], huenchumil: ['Sargento Huenchumil', 'em_santa', .92, .84], pardo: ['Conscripto Pardo', 'em_alex', 1, 1.18], otero: ['Suboficial Otero, radiotelegrafista', 'em_santa', .96, .95], mellaR: ['Voz en la radio', 'em_santa', 1.02, 1.1, 1]
+  britos: ['Conscripto Britos', 'em_alex', 1.05, 1.14], quirogaR: ['Capitán Quiroga, por teléfono', 'em_santa', 1, .93, 1], arancibia: ['Capitán Arancibia', 'em_santa', .98, .92], huenchumil: ['Sargento Huenchumil', 'em_santa', .92, .84], pardo: ['Conscripto Pardo', 'em_alex', 1, 1.18], otero: ['Suboficial Otero, radiotelegrafista', 'em_santa', .96, .95], mellaR: ['Voz en la radio', 'em_santa', 1.02, 1.1, 1],
+  rios: ['Doctora Ríos', 'ef_dora', .96, .98], elena: ['Elena Riquelme, enfermera', 'ef_dora', 1.05, 1], anselmo: ['Anselmo, el farero', 'em_santa', .9, .88], barria: ['Don Barría, puestero', 'em_santa', .94, .86], carcamo: ['Cabo Cárcamo', 'em_alex', 1, 1.04], quirogaJ: ['Capitán Quiroga', 'em_santa', 1, .95]
 });
 Object.assign(VOCES, {
   /* I · La última navegación */
@@ -76,6 +77,62 @@ Object.assign(VOCES, {
   y2x: ['valdivia', 'Mejor. Los fantasmas no contestan.', '[quiet]'],
   y2y: ['ferreyraJ', 'Ese marinero de la radio. Pídalo prestado, sargento. En la cordillera vamos a necesitar a alguien que sepa escuchar.', '[calm]'],
   y2z: ['soria', 'Se lo voy a traer, mi teniente. Pero no le diga que hace frío.', '[calm, amused]'],
+  /* III · Los hombres del fin del mundo */
+  z3a: ['soria', 'Tierra, Vera. Mírela bien, que después va a protestar igual.', '[dry humor, calm]'],
+  z3b: ['ferreyraJ', 'Estancia La Constancia. Nos prestan un teléfono y un techo. Mañana sale un camión para la cordillera.', '[calm, over the wind]'],
+  z3c: ['mateo', '¿Y esa luz? Si ya es de día.', '[curious]'],
+  z3c2: ['britos', '¿Y esa luz? Si ya es de día.', '[curious]'],
+  z3d: ['soria', 'El farero. Dicen que no la apaga hasta que el último pisa la playa.', '[calm, warm]'],
+  z3e: ['anselmo', 'Bienvenidos al final. De acá para abajo no queda a quién venderle ni a quién comprarle.', '[old man, dry humor]'],
+  z3f: ['ferreyraJ', 'Buscamos a la doctora Ríos.', '[polite, tired]'],
+  z3g: ['anselmo', 'Arriba, en el galpón. Lleva dos noches sin dormir y no le gusta la gente parada.', '[old man, calm]'],
+  z3h: ['rios', '¿Ustedes son refuerzos, o son más trabajo?', '[tired, sharp]'],
+  z3i: ['ferreyraJ', 'Depende, doctora. ¿Qué hace falta?', '[polite]'],
+  z3j: ['rios', 'Agua caliente, el teléfono, y que alguien saque esas ovejas del camino. En el orden que quieran.', '[tired, brisk]'],
+  z3k: ['elena', 'Hay once heridos. Ocho de ustedes y tres chilenos. Conmigo somos cuatro, por si alguien los está contando.', '[calm, dry]'],
+  z3l: ['rios', 'Gracias. Hoy es la primera cosa que pido una sola vez.', '[tired, relieved]'],
+  z3m: ['quirogaR', 'Acá Quiroga. Escuche, Vera: si se queda sin línea esa casa, nos quedamos sordos en toda la costa.', '[official, serious]'],
+  z3n: ['quirogaR', 'Y ellos lo saben tan bien como nosotros.', '[grave]'],
+  z3o: ['barria', 'Despacito, joven. La oveja se arrea desde el lado que uno no quiere que vaya.', '[old man, amused]'],
+  z3p: ['barria', 'Este alambre lo pusimos él y yo, en el año doce. Para las ovejas. Ahora dicen que es la frontera.', '[old man, calm]'],
+  z3q: ['anselmo', 'Veintiséis años tomando mate por arriba del alambre. Nunca le pregunté de qué lado estaba.', '[old man, calm]'],
+  z3r: ['barria', '¡Eso! ¡Cierre nomás, que ya se cuentan solas!', '[old man, calling out, happy]'],
+  z3s: ['elena', 'A ver. Querida Rosa, dos puntos. ¿Qué le ponemos?', '[warm, quiet]'],
+  z3t: ['mateo', 'Que estoy bien. Que acá el agua no se queda quieta nunca.', '[quiet, shy]'],
+  z3u: ['elena', '¿Le pongo lo de la tormenta?', '[quiet]'],
+  z3u2: ['elena', '¿Le pongo lo del brazo?', '[quiet]'],
+  z3v: ['mateo', 'No. Eso no.', '[quiet]'],
+  z3w: ['elena', 'Esa carta que usted lleva en el bolsillo no es suya. Se nota por cómo la cuida.', '[gentle, quiet]'],
+  z3x: ['elena', 'Por el lado chileno sale correo el jueves. Si me la da, llega antes que la guerra.', '[gentle, quiet]'],
+  z3y: ['elena', 'Ramón Bazán. Ya sé quién es. Salió una vez por la radio.', '[quiet, moved]'],
+  z4a: ['anselmo', 'Hay gente en el alambre, teniente. Y no son ovejas.', '[old man, low voice, tense]'],
+  z4b: ['ferreyraJ', 'Vienen por el teléfono. Que no lleguen a la casa. Y nadie tira hasta que corten.', '[whispering, tense]'],
+  z4c: ['soria', 'Callados, sin una luz. Estos ya vinieron antes a mirar.', '[whispering, tense]'],
+  z4d: ['ferreyraJ', '¡Cortaron! ¡Fuego! ¡Fuego sobre el alambrado!', '[shouting orders]'],
+  z4e: ['soria', '¡Suben por la playa! ¡Vera, a la barranca!', '[shouting, urgent]'],
+  z4f: ['rios', '¡El galpón! ¡Se prendió el galpón! ¡Hay gente adentro!', '[screaming, desperate]'],
+  z4g: ['rios', '¡Deje ese fusil y entre! ¡Tráigamelos acá, de a uno!', '[shouting orders]'],
+  z4h: ['rios', '¡Este respira! ¡El que sigue!', '[shouting, urgent]'],
+  z4i: ['elena', 'Deme ese farol.', '[firm, determined]'],
+  z4j: ['elena', '¡No tiren! ¡Es un hospital! ¡Hay heridos suyos y nuestros! ¡No tiren!', '[shouting, voice breaking]'],
+  z4k: ['carcamo', '¡Alto el fuego! ¡Es la señorita Riquelme! ¡Alto el fuego, por la cresta!', '[shouting, shocked]'],
+  z4l: ['ferreyraJ', '¡Alto el fuego! ¡El que tire un tiro más se las ve conmigo!', '[shouting, furious]'],
+  z4m: ['carcamo', 'Este es suyo. Pesa como nuestro.', '[out of breath, dry]'],
+  z4n: ['rios', 'Están todos. Cuéntenlos de nuevo, pero están todos.', '[exhausted, relieved]'],
+  z4o: ['quirogaJ', '¿Me está diciendo que dejó de combatir para apagar un incendio?', '[official, incredulous]'],
+  z4p: ['ferreyraJ', 'No, mi capitán. Le estoy diciendo que ellos también.', '[calm, firm]'],
+  z4q: ['quirogaJ', 'Vera, usted es de señales. Esa mujer salió con un farol delante del enemigo. ¿Qué decía ese farol?', '[official, serious]'],
+  z4r: ['ferreyraJ', 'El capitán no la puede acusar y no la quiere soltar. Lo que usted haga va en el parte.', '[low voice]'],
+  z4s: ['elena', 'Mis tres heridos salen ahora. Son cinco horas de carro. No sé si llegan solos.', '[worried, calm]'],
+  z4t: ['rios', 'Si se va, me quedo yo sola con ocho. No lo digo para que la detengan. Lo digo para que lo sepan.', '[tired, honest]'],
+  z4u: ['elena', 'Elija usted, marinero. A mí me necesitan de los dos lados.', '[quiet, resigned]'],
+  z4v: ['elena', 'Dígale a Mateo que la carta sale hoy.', '[warm, quiet]'],
+  z4w: ['carcamo', 'Pase, señorita. Cuidado con el alambre.', '[gentle]'],
+  z4x: ['elena', 'Cabo, llévelos usted. Y camine despacio, que no son bolsas.', '[firm, sad]'],
+  z4y: ['carcamo', 'Despacio, señorita. Como si fueran mi hermano.', '[gentle]'],
+  z4z: ['quirogaJ', 'A la cordillera, Ferreyra. Y haga memoria de esto, que allá arriba no va a haber enfermera.', '[grave, tired]'],
+  z5a: ['anselmo', '¿Lo arreglamos, Barría?', '[old man, quiet]'],
+  z5b: ['barria', 'Dejémosle un pedazo abierto. Por las ovejas.', '[old man, quiet, warm]'],
   /* IV · La nieve no perdona. El tercer dato es la indicación de tono para la grabación (tools/voces_fish.py) */
   x4a: ['ferreyraJ', 'Vera, usted que es de la Marina: ¿alguna vez tendió línea con este frío?', '[out of breath, tired]'], x4b: ['soria', 'En el barco se queja del agua, y acá se va a quejar de la nieve. Es agua más quieta, nada más.', '[dry humor, tired]'],
   x4c: ['mateo', 'En Corrientes esto lo venden en vasito, con jarabe.', '[joking, shivering]'], x4c2: ['britos', 'En Corrientes esto lo venden en vasito, con jarabe.', '[joking, shivering]'],
@@ -92,9 +149,10 @@ Object.assign(VOCES, {
   x5o: ['huenchumil', 'Esa guitarra la hice yo. Coihue y ciprés. Antes de esto era carpintero.', '[warm, quiet]'], x5p: ['soria', 'Yo tallaba santos. En Formosa, para la capilla.', '[warm, quiet]'], x5q: ['huenchumil', 'Entonces usted sabe. La madera no es de ningún lado.', '[thoughtful, quiet]'], x5r: ['ferreyraJ', 'A la mañana cada uno sale por su puerta.', '[quiet]'], x5s: ['huenchumil', 'Tiene una sola puerta, mi teniente.', '[gentle, slight smile]'],
   x5t: ['soria', 'Vinieron a buscarlo. Hay huellas de seis, y vuelven cinco livianos y uno pesado.', '[quiet, reading tracks]'], x5u: ['ferreyraJ', 'Dejaron el farol prendido.', '[quiet, moved]'], x5v: ['ferreyraJ', 'Anótelo en el parte, Vera. Todo. También lo que no hicimos.', '[quiet, grave]']
 });
-CAMPS.andes = { t: 'La guerra de los Andes', s: 'Donde termina la tierra, comienza la guerra. Argentina y Chile, 1938. Historia ficticia. Están listas las misiones I, II y IV; la III se escribe después.' };
+CAMPS.andes = { t: 'La guerra de los Andes', s: 'Donde termina la tierra, comienza la guerra. Argentina y Chile, 1938. Historia ficticia. Están listas las misiones I a IV.' };
 const AND0 = CAPS.length;
 CAPS.push({ c: 'andes', id: 'a1', t: 'Misión I', h: '02:10', n: 'La última navegación', d: 'Atlántico Sur, a la altura de Santa Cruz', p: 'Marinero Nicolás Vera', sec: ['Atender a los soldados mareados', 'Que el mar no te arrastre ni una vez', 'Hundir la mina con cinco tiros o menos'] });
 CAPS.push({ c: 'andes', id: 'a2', t: 'Misión II', h: '17:10', n: 'El canal de los fantasmas', d: 'Canales australes, a bordo del «Punta Quilla»', p: 'Marinero Nicolás Vera, auxiliar de radio', sec: ['Guiar al «San Julián» sin equivocar una señal', 'No tirar contra los que ya no pelean', 'Sacar del agua a los tres heridos'] });
+CAPS.push({ c: 'andes', id: 'a3', t: 'Misión III', h: '06:40', n: 'Los hombres del fin del mundo', d: 'Cabo Manso, boca oriental del Estrecho', p: 'Marinero Nicolás Vera, agregado a telégrafos', sec: ['Meter las seis ovejas en el corral', 'Mandar la carta de Bazán', 'Sacar a todos los heridos en menos de dos minutos'] });
 const AND4 = CAPS.length;
 CAPS.push({ c: 'andes', id: 'a4', t: 'Misión IV', h: '14:20', n: 'La nieve no perdona', d: 'Paso de las Ánimas, cordillera de Santa Cruz', p: 'Marinero Nicolás Vera, agregado a telégrafos', sec: ['Encontrar el nombre tallado en la guitarra', 'No herir a nadie que se rinde o cuida a un herido', 'No congelarte ni una vez'] });
