@@ -27,3 +27,10 @@ El documento de diseño pide entre 90 y 110 minutos; esta es una prueba corta de
 
 ## Créditos
 Están en el menú del juego (`CREDITOS`, en `src/80_ui.js`) y en `../docs/CREDITOS_MODELOS.md`.
+
+## Soldados, dotaciones y sonido (segunda tanda)
+- **Esqueleto** (`src/40_soldados.js`): 23 huesos con clavículas, dos vértebras, cuello, punta del pie y dedos; pies y manos por cinemática inversa. Las piernas y el tronco salen de la captura de movimiento de `Soldier.glb` y `Xbot.glb` (ejemplos de three.js), que hornea `node tools/movimientos.cjs CARPETA_GLTF` en `src/38_movimientos.js`. **Licencia:** esas capturas son de Mixamo; sirven para uso propio, hay que aclararla antes de distribuir el juego.
+- **Poses:** cerrojo, recarga, lanzar granada, cuerpo a tierra, encogerse bajo fuego, impacto, seis caídas, embarcado (cinco), apuntador y cargador de mortero, radista, ametralladora montada.
+- **Dotaciones** (`src/46_dotaciones.js`): `nidoMG`, `mortero` + `horquilla`, `ponerRadio`, `balcones(n, x, z)`, `embarcar` / `desembarcar`. `apoyoNaval(n)` (capítulo II) está en `src/90_capitulos.js`.
+- **Bocas de fuego:** `bocaDe` mide la punta del cañón en la malla; de ahí salen fogonazo y trazadora en soldados, piezas montadas y torretas.
+- **Ametralladoras, un sonido por disparo:** P-28, Crossley y Vickers usan el último tiro de `lmg_burst_near_01`; las piezas montadas y los fusiles ametralladora, `mg15`.
