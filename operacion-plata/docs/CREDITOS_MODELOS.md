@@ -123,5 +123,8 @@ Los de las dos primeras tablas también están en `modelos/` sin tocar. En los m
 
 **Guitarra:** la de Wersaus33 tenía la marca NoAI («no usar con IA») y se sacó. La actual está modelada por código (`tools/sketchfab.py`, `guitarra()`).
 
+## Uniformes argentinos
+Las tres texturas de `modelos/skin_arg_*.jpg` (soldado 1, soldado 2 y oficial) son propias del proyecto y se pintaron sobre el desplegado de «Character models from FPS Creator Classic», de Blush Bunny Girl (CC BY 4.0). Van giradas 180° respecto de las que se editan. Las pone `src/43b_skins.js`.
+
 ## Calidad de las texturas
 Los modelos van con toda la malla y las texturas que publicó cada autor en calidad alta. Media y baja usan copias de hasta 1024 px (`modelos/media/`). En alta, si una misión pasa el tope de memoria de video, el juego achica primero las texturas más grandes.
