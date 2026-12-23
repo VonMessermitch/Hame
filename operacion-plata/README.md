@@ -34,3 +34,9 @@ Están en el menú del juego (`CREDITOS`, en `src/80_ui.js`) y en `../docs/CREDI
 - **Dotaciones** (`src/46_dotaciones.js`): `nidoMG`, `mortero` + `horquilla`, `ponerRadio`, `balcones(n, x, z)`, `embarcar` / `desembarcar`. `apoyoNaval(n)` (capítulo II) está en `src/90_capitulos.js`.
 - **Bocas de fuego:** `bocaDe` mide la punta del cañón en la malla; de ahí salen fogonazo y trazadora en soldados, piezas montadas y torretas.
 - **Ametralladoras, un sonido por disparo:** P-28, Crossley y Vickers usan el último tiro de `lmg_burst_near_01`; las piezas montadas y los fusiles ametralladora, `mg15`.
+
+## Animaciones del nivel 17, empuñe y coberturas (tercera tanda)
+- **Clips** (`src/39_nivel17.js`, generado por `node tools/nivel17.cjs`): 113 animaciones de la infantería del nivel 17 de Aethrion (`recursos/personajes/anim_soldado.js`) para fusil, subfusil, fusil ametrallador y pistola. `src/41_clips.js` las reproduce: `elegir` decide cuál toca y `gesto(e, 'sena_adelante')` lanza una suelta. Andando y corriendo, las piernas siguen siendo de la captura de movimiento.
+- **Empuñe:** en cada mano se apoya la palma (`PALM3`) sobre el punto del arma que marca el clip; muñeca y codo salen de ahí. Codo y muñeca se miden en la malla (`brazo3D`).
+- **Medidas de las armas** (`ESCA`, en `src/40_soldados.js`): las mismas en primera persona y en los soldados. Fusil 1,25 m, subfusil 0,86, pistola 0,31.
+- **Coberturas:** `cubiertas` marca los puntos de cada obstáculo y sus esquinas; `pasoCub` esconde, asoma o tira a ciegas; `turno` hace avanzar media sección mientras la otra tira (ideas de `v50/src/conquista_v50.js` y `src/v33_ai.js`). El jugador, agachado contra un parapeto, se asoma al apuntar (`cubreJug`, como en `src/v21.js`).

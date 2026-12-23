@@ -2,13 +2,15 @@
 'use strict';
 const MORT = [], _dq = new T.Quaternion(), _dv = new T.Vector3(), _dw = new T.Vector3();
 /* --- arma a la espalda / en la mano --- */
-function colgar(e) { const W = e.arma3; if (!W) return; e.g.H.ch.add(W); e.colgada = 1; W.visible = true; W.position.set(.1, -.02, e.fac === 'arg' ? -.2 : -.4); W.quaternion.setFromEuler(new T.Euler(HP - .06, 0, .5, 'ZXY')); W.scale.setScalar(1); }
+function colgar(e) { const W = e.arma3; if (!W) return; e.g.H.ch.add(W); e.colgada = 1; W.visible = true; W.position.set(.1, -.02, e.fac === 'arg' ? -.2 : -.4); W.quaternion.setFromEuler(new T.Euler(HP - .06, 0, .5, 'ZXY')); }
 function descolgar(e) { if (!e.colgada) return; e.colgada = 0; e.sinArma = 0; e.g.inn.add(e.arma3); }
 /* --- ametralladora montada: (x,z) es el pie de la pieza; el tirador va detrás y se mueve con ella --- */
 const MGE = .95;
 function nidoMG(uni, x, z, yaw, o) {
   o = o || {}; const y = o.y !== undefined ? o.y : MUN.alt(x, z), g = modelo('mg08'); g.position.set(x, y, z); g.rotation.y = yaw || 0; g.scale.setScalar(MGE); MUN.g.add(g); g.updateMatrixWorld(true); const c = g.p.g0; c.attach(g.p.g3); c.rotation.order = 'YXZ';
-  const e = soldado(uni, x - Math.sin(yaw || 0) * .92, z - Math.cos(yaw || 0) * .92, Object.assign({ y, yaw: yaw || 0, arma: 'mg', fijo: 1, sinArma: 1, orden: { t: 'def', x, z } }, o)); e.arma3.visible = false; e.sinArma = 1; const b = bocaDe('mg08', 1); e.mg = { g, c, x, z, yaw: yaw || 0, r: 0, p: 0, boca: new T.Vector3(b.x, b.y - 1.15, b.z), cal: 0 }; e.mgun = [new T.Vector3(), new T.Vector3()]; apuntaMG(e, .016); posar(e, .1); return e;
+  const e = soldado(uni, x - Math.sin(yaw || 0) * .92, z - Math.cos(yaw || 0) * .92, Object.assign({ y, yaw: yaw || 0, arma: 'mg', fijo: 1, sinArma: 1, orden: { t: 'def', x, z } }, o)); e.arma3.visible = false; e.sinArma = 1; const b = bocaDe('mg08', 1); e.mg = { g, c, x, z, yaw: yaw || 0, r: 0, p: 0, boca: new T.Vector3(b.x, b.y - 1.15, b.z), cal: 0 }; e.mgun = [new T.Vector3(), new T.Vector3()]; apuntaMG(e, .016); posar(e, .1);
+  if (o.y === undefined && !o.solo) { /* servidor de la pieza: rodilla en tierra a la izquierda, alimenta la cinta; si el tirador cae, toma su fusil */ const s = Math.sin(yaw || 0), c = Math.cos(yaw || 0), q = soldado(uni.replace('_of', ''), x + .78 * c - .72 * s, z - .78 * s - .72 * c, { yaw: yaw || 0, fijo: 1, arma: 'fusil', inm: o.inm, orden: { t: 'def', x, z } }); q.cargMG = e; e.serv = q; q.nx = 1; for (let i = 0; i < 8; i++) posar(q, .1); }
+  return e;
 }
 function apuntaMG(e, dt) {
   const m = e.mg, q = cl(angD(m.yaw, e.yaw), -.8, .8); m.r += (q - m.r) * Math.min(1, dt * 14); m.p += (cl(e.ap ? e.pit : 0, -.5, .4) - m.p) * Math.min(1, dt * 10); e.yaw = m.yaw + m.r; m.c.rotation.set(-m.p + e.ret * .012, m.r, 0); e.x = m.x - Math.sin(e.yaw) * .92; e.z = m.z - Math.cos(e.yaw) * .92; e.g.position.set(e.x, e.y, e.z); e.g.rotation.y = e.yaw; if (e.lej < 70) { m.c.updateWorldMatrix(true, false); e.g.inn.updateWorldMatrix(true, false); for (let i = 0; i < 2; i++) e.g.inn.worldToLocal(m.c.localToWorld(e.mgun[i].set(i ? .085 : -.085, .02, -.6))); }
@@ -32,7 +34,9 @@ function mortero(uni, x, z, yaw, dest, o) {
   const gr = granadaMort(); gr.visible = false; MUN.g.add(gr); const m = Object.assign({ g, x, y, z, yaw, t, k, gr, dest, f: R() * .3, salva: 3 + (R() * 3 | 0), esp: o.esp === undefined ? ra(1, 4) : o.esp, n: 0, ok: 1, rt: 0 }, o); MORT.push(m); return m;
 }
 function sueltaMort(e) { if (!e || e.muerto || !e.mort) return; e.mort = 0; e.modo = null; descolgar(e); e.fijo = 0; e.orden = { t: 'def', x: e.x, z: e.z - 1.5, r: 5 }; }
+function pasoServ() { for (const e of ENT) if (e.cargMG && (e.cargMG.muerto || e.cargMG.fuera)) { e.cargMG = null; e.fijo = 0; e.tT = 0; } }
 function pasoMort(dt) {
+  pasoServ();
   for (const m of MORT) {
     if (!m.ok) continue; m.rt *= Math.exp(-dt * 7); m.g.tubo.position.y = .1 - m.rt * .035; const at = !m.t.muerto && m.t.mort, ca = !m.k.muerto && m.k.mort; if (!at && !ca) { m.ok = 0; m.gr.visible = false; if (m.alCallar) m.alCallar(m); continue; }
     /* con el enemigo encima dejan la pieza y toman el fusil */ m.ct = (m.ct || 0) - dt; if (m.ct <= 0) { m.ct = .6; let cer_ = 0; if (enemigo(JUG.b, m.t.b) && JUG.st === 'pie' && hyp(JUG.x - m.x, JUG.z - m.z) < 13) cer_ = 1; for (const q of ENT) if (!q.muerto && !q.fuera && enemigo(q.b, m.t.b) && hyp(q.x - m.x, q.z - m.z) < 9) cer_ = 1; if (cer_) { sueltaMort(m.t); sueltaMort(m.k); continue; } }
