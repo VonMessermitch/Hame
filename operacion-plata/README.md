@@ -103,6 +103,8 @@ Soldados chilenos: `modelos/soldados_chile.bin` trae la malla completa de Tripo 
 
 Los GLB y `assets/originales.json` se rehacen con `python3 -I tools/sketchfab.py DIR originales`, con todos los modelos bajados en DIR.
 
+Para alojarlo donde hay un tope de tamaño, `python3 -I tools/empaqueta.py SALIDA` arma una copia de `modelos/` un 20 % más liviana, con las mismas mallas y las texturas comprimidas sin pérdida. El artefacto usa esa copia.
+
 ## Luz, sombras y shaders
 Todo en `src/22_luz.js`, sobre los materiales comunes de three r128 y sin pasadas de pantalla completa.
 
