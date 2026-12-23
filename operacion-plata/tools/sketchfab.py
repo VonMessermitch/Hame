@@ -161,7 +161,7 @@ def previos():   # tin: pintura de facción o de época sobre materiales lisos d
         for g in L: g.update({k: v for k, v in (('tin', {k: '#%02x%02x%02x' % tuple(v) for k, v in tin.items()}), ('luz', luz)) if v})
     return G
 def originales():   # los GLB tal cual a modelos/ y la tabla con escala y orientación (src/21_originales.js)
-    import shutil
+    import shutil, subprocess
     A = os.path.dirname(AQ); os.makedirs(A + '/modelos', exist_ok=True); G = {n: {q: v for q, v in g.items() if q not in ('tin', 'luz')} for k in ('canal', 'casa', 'campo') for n, g in T[k][1].items()}; G['q_helecho'] = dict(f='helecho', e=I3, t=(2.3, 0)); G.update(previos())
     for n, g in T['campo'][1].items():
         if 'luz' in g: G[n]['luz'] = (np.ones(3) * g['luz']).tolist()
@@ -170,5 +170,5 @@ def originales():   # los GLB tal cual a modelos/ y la tabla con escala y orient
         if 'lisa' in g: G[n]['lisa'] = [g['lisa'][0], '#%02x%02x%02x' % g['lisa'][1]]
         if 'pal' in g: G[n]['pal'] = [g['pal'][0], *('#%02x%02x%02x' % c for c in g['pal'][1:])]
     json.dump({'soldados_chile': {'f': 'soldados_chile', 'cuerpos': 1}, **{n: {k: g[k] for k in ('f', 'm', 'e', 't', 's', 'b', 'y', 'cen', 'r', 'h', 'nie', 'tin', 'luz', 'esp', 'lisa', 'pal') if k in g} for n, g in G.items()}}, open(A + '/assets/originales.json', 'w'), separators=(',', ':'), default=lambda o: np.asarray(o).tolist())
-    for f in {g['f'] for g in G.values()}: shutil.copyfile('%s/%s/%s.glb' % (D, f, f), A + '/modelos/%s.glb' % f)
+    for f in {g['f'] for g in G.values()}: q = '%s/%s/%s.glb' % (D, f, f); shutil.copyfile(q, A + '/modelos/%s.glb' % f) if os.path.getsize(q) < 1e8 else subprocess.run([sys.executable, '-I', AQ + '/separa_texturas.py', q, A + '/modelos', f], check=True)
 for k in QUE: originales() if k == 'originales' else helecho() if k == 'helecho' else arboleda() if k == 'arboleda' else capa(k)

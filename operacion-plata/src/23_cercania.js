@@ -1,11 +1,12 @@
 /* CERCANÍA · de cerca se dibuja el modelo del autor, entero; de lejos, donde ya no se distingue, su copia liviana. Así los originales pesados entran en el teléfono.
    Vale para los objetos (Obra.mod), las armas de los soldados y los cuerpos chilenos, que traen casi cien mil triángulos cada uno. */
 'use strict';
-const LOD = { L: new Set(), min: 2500, k: 0, ult: {}, cu: {}, tex: [], n: 0, /* piedra y nieve repetidas de a decenas: el detalle deja de verse antes de lo que diría su tamaño */ tope: { q_roca: 1.1, q_roca_n: 1.1, q_nieve: 1 } };
+const LOD = { L: new Set(), min: 2500, k: 0, ult: {}, cu: {}, tex: [], n: 0, /* piedra y nieve repetidas de a decenas: el detalle deja de verse antes de lo que diría su tamaño */ tope: { q_roca: 1.1, q_roca_n: 1.1, q_nieve: 1, /* las piezas de Tripo tienen de diez a treinta mil triángulos y se repiten por todo el frente */ r_bolsas: .5, r_muro: .55, r_carga: .6, r_carro: .6, r_muebles: .6, r_esquina: .6, r_escombros: .6, r_adoquines: .6, f_sacos: .55, f_cajon: .7, f_fogon: .7, f_carreta: .6 } };
 const conLod = (n) => n[0] !== 'c' && CAB[n].ori && CAB[n].tri > LOD.min && ORI.liv[n];
 function copiaDe(M, tono) { const g = new T.Group(); for (const m of M.p[0].m) g.add(new T.Mesh(geoDe(m), mat(m.m, tono))); return g; }
 /* grupo con las dos versiones; sirve igual quieto o en la mano de alguien */
 function dosDistancias(n, tono) { const g = new T.Group(), a = copiaDe(CAB[n], tono), b = copiaDe(ORI.liv[n], tono); g.name = 'lod'; g.userData.n = n; g.userData.t = LOD.tope[n] || 6; g.userData.r = hyp(...tamano(n).getSize(_va).toArray()) / 2; g.userData.c = tamano(n).getCenter(_vb).toArray(); for (const m of a.children) { m._lz = 1; m.castShadow = false; m.receiveShadow = !m.material.transparent; } for (const m of b.children) m.frustumCulled = true; g.add(a, b); a.visible = false; g.p = { raiz: g }; LOD.L.add(g); return g; }
+const modeloL = (n) => conLod(n) ? dosDistancias(n) : modelo(n);
 /* de cerca la copia liviana no se ve, pero sigue dando la sombra: así la malla entera se dibuja una sola vez. Va apenas encogida para no manchar al original */
 const SOMB = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, fog: false }), SOMBP = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, fog: false, skinning: true });
 function cambiaLod(g, on) { const [a, b] = g.children, k = on ? .975 : 1; a.visible = on; for (const m of b.children) { if (on) { m.matL = m.material; m.material = SOMB; } else if (m.matL) m.material = m.matL; } b.scale.setScalar(k); b.position.fromArray(g.userData.c).multiplyScalar(1 - k); b.updateMatrix(); }
@@ -16,7 +17,7 @@ function pasoLod(ya) {
   if (!ya && LOD.k++ % 6) return; const D = [26, 38, 60][CAL.v], C = _lw.setFromMatrixPosition(CAM.matrixWorld);
   for (const g of LOD.L) { let p = g, v = 1; while (p.parent) { v = v && p.visible; p = p.parent; } if (p !== ESC && p !== CAM) { if (LOD.k % 60 === 1 && g.visto) LOD.L.delete(g); continue; } g.visto = 1; if (!v) continue; const e = g.matrixWorld.elements, s = hyp(e[0], e[1], e[2]), d = _ld.fromArray(g.userData.c).applyMatrix4(g.matrixWorld).distanceTo(C) - g.userData.r * s, m = D * cl(Math.pow(g.userData.r * s / 1.2, .6), .5, g.userData.t), on = d < (g.children[0].visible ? m + 2.5 : m); if (on !== g.children[0].visible) cambiaLod(g, on); if (on) LOD.ult[g.userData.n] = RELOJ; }
   if (LOD.k % 120 < 6) liberaTex();
-  pasoCuerpos(C);
+  pasoCuerpos(C); pasoKits(C);
 }
 /* las texturas grandes de lo que quedó lejos hace rato dejan la memoria de video; si se vuelve, entran de nuevo solas. Solo modelos que nunca van sueltos */
 const LIBERA = ['q_camion', 'q_camion_r', 'q_cama', 'q_estufa', 'q_deposito', 'k_tranvia', 'k_neo', 'k_neo_e', 'k_carreta', 'k_rancho'];

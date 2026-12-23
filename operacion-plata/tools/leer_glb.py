@@ -10,7 +10,7 @@ def glb(p,piel=False):   # piel: con los huesos en la pose en que viene el archi
         r=np.lib.stride_tricks.as_strided(np.frombuffer(B,'u1',(a['count']-1)*s+d.itemsize*c,o),(a['count'],d.itemsize*c),(s,1)).copy().view(d).reshape(-1,c).astype(float)
         return r/np.iinfo(d).max if a.get('normalized') else r
     def img(t):
-        s=j['textures'][t]['source'];v=j['bufferViews'][j['images'][s]['bufferView']];o=v.get('byteOffset',0);return np.asarray(Image.open(io.BytesIO(B[o:o+v['byteLength']])).convert('RGBA')).astype(np.float32)
+        t=j['textures'][t];s=t['source'] if 'source' in t else t['extensions']['EXT_texture_webp']['source'];v=j['bufferViews'][j['images'][s]['bufferView']];o=v.get('byteOffset',0);return np.asarray(Image.open(io.BytesIO(B[o:o+v['byteLength']])).convert('RGBA')).astype(np.float32)
     IM={};O=[];SK=[]
     def mat(m):
         if m in IM:return IM[m]
