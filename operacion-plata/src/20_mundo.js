@@ -24,7 +24,7 @@ function empuja(o, r, h, no) {
 }
 /* rayo contra cajas y terreno: distancia al primer choque (o max). _rn = normal, _rb = caja */
 let _rb = null; const _rn = new T.Vector3();
-function rayo(ox, oy, oz, dx, dy, dz, max, no) {
+function rayo(ox, oy, oz, dx, dy, dz, max, no, sinB) {
   let best = max; _rb = null; _rn.set(-dx, -dy, -dz); const MK = ++MUN.pl; let ix = Math.floor(ox / CEL), iz = Math.floor(oz / CEL); const sx = dx > 0 ? 1 : -1, sz = dz > 0 ? 1 : -1, tx = dx ? CEL / Math.abs(dx) : 1e9, tz = dz ? CEL / Math.abs(dz) : 1e9; let nx = dx ? ((dx > 0 ? (ix + 1) * CEL - ox : ox - ix * CEL) / Math.abs(dx)) : 1e9, nz = dz ? ((dz > 0 ? (iz + 1) * CEL - oz : oz - iz * CEL) / Math.abs(dz)) : 1e9, t = 0;
   for (let n = 0; n < 200 && t < best; n++) {
     const L = MUN.rej.get(ix * 4096 + iz); if (L) for (const b of L) { if (b.mk === MK || !b.ray || b === no) continue; b.mk = MK; const rx = ox - b.x, rz = oz - b.z, lx = rx * b.c - rz * b.s, lz = rx * b.s + rz * b.c, vx = dx * b.c - dz * b.s, vz = dx * b.s + dz * b.c; let a = 0, z = best, e = -1, sg = 1;
@@ -33,11 +33,13 @@ function rayo(ox, oy, oz, dx, dy, dz, max, no) {
       { if (Math.abs(dy) < 1e-7) { if (oy < b.y0 || oy > b.y1) continue; } else { let p = (b.y0 - oy) / dy, q = (b.y1 - oy) / dy, s = -1; if (p > q) { const w = p; p = q; q = w; s = 1; } if (p > a) { a = p; e = 1; sg = s; } if (q < z) z = q; if (a > z) continue; } }
       if (e < 0) continue; if (a < best) { best = a; _rb = b; if (e === 1) _rn.set(0, sg, 0); else if (e === 0) _rn.set(sg * b.c, 0, -sg * b.s); else _rn.set(sg * b.s, 0, sg * b.c); } }
     if (nx < nz) { t = nx; nx += tx; ix += sx; } else { t = nz; nz += tz; iz += sz; } }
+  if (!sinB && BOTES.length) best = rayoBotes(ox, oy, oz, dx, dy, dz, best);
   /* terreno */
   if (MUN.relieve) { const p = 1.4; for (let q = p; q < best; q += p) if (oy + dy * q < MUN.alt(ox + dx * q, oz + dz * q)) { let a = q - p, b = q; for (let i = 0; i < 5; i++) { const m = (a + b) / 2; if (oy + dy * m < MUN.alt(ox + dx * m, oz + dz * m)) b = m; else a = m; } best = b; _rb = null; _rn.set(0, 1, 0); break; } }
   else if (dy < -1e-6) { const q = (MUN.alt(ox, oz) - oy) / dy; if (q > 0 && q < best) { best = q; _rb = null; _rn.set(0, 1, 0); } } return best;
 }
-function ve(ax, ay, az, bx, by, bz, no) { const dx = bx - ax, dy = by - ay, dz = bz - az, d = hyp(dx, dy, dz) || 1; return rayo(ax, ay, az, dx / d, dy / d, dz / d, d - .3, no) >= d - .31; }
+/* a la vista (el casco de una lancha para las balas, pero no esconde: se ve quién va adentro) */
+function ve(ax, ay, az, bx, by, bz, no) { const dx = bx - ax, dy = by - ay, dz = bz - az, d = hyp(dx, dy, dz) || 1; return rayo(ax, ay, az, dx / d, dy / d, dz / d, d - .3, no, 1) >= d - .31; }
 /* puntos de cobertura: alrededor de las cajas marcadas. n apunta hacia el peligro que la caja tapa */
 function cubiertas(b) { const h = b.y1 - Math.max(b.y0, MUN.alt(b.x, b.z)); if (h < .7) return; const lado = (nx, nz, w, d) => { const n = Math.max(1, Math.round(w * 2 / 1.7)); for (let i = 0; i < n; i++) { const u = n === 1 ? 0 : -w + .45 + (w * 2 - .9) * i / (n - 1), lx = nz ? u : nx * (d + .55), lz = nz ? nz * (d + .55) : u; const c = { b, x: b.x + lx * b.c + lz * b.s, z: b.z - lx * b.s + lz * b.c, nx: nx * b.c + nz * b.s, nz: -nx * b.s + nz * b.c, bajo: h < 1.45, h, u: n > 1 && (i === 0 || i === n - 1) || n === 1, oc: null }; if (c.u) { /* esquina: hacia dónde queda libre (lz: 1 a la izquierda del que se cubre) y dónde se asoma */ const s = n === 1 ? (MUN.cub.length % 2 ? 1 : -1) : i ? 1 : -1, tx = (nz ? s : 0) * b.c + (nz ? 0 : s) * b.s, tz = -(nz ? s : 0) * b.s + (nz ? 0 : s) * b.c, m = w - Math.abs(u) + .08; c.lz = sgn(tx * -c.nz + tz * c.nx) || 1; c.px = c.x + tx * m; c.pz = c.z + tz * m; } MUN.cub.push(c); } }; lado(1, 0, b.hd, b.hw); lado(-1, 0, b.hd, b.hw); lado(0, 1, b.hw, b.hd); lado(0, -1, b.hw, b.hd); }
 /* ------------------------------------------------------------------ rejilla de navegación (A*) */

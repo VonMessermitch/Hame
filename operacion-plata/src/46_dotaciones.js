@@ -9,7 +9,7 @@ const MGE = .95;
 function nidoMG(uni, x, z, yaw, o) {
   o = o || {}; const y = o.y !== undefined ? o.y : MUN.alt(x, z), g = modelo('mg08'); g.position.set(x, y, z); g.rotation.y = yaw || 0; g.scale.setScalar(MGE); MUN.g.add(g); g.updateMatrixWorld(true); const c = g.p.g0; c.attach(g.p.g3); c.rotation.order = 'YXZ';
   const e = soldado(uni, x - Math.sin(yaw || 0) * .92, z - Math.cos(yaw || 0) * .92, Object.assign({ y, yaw: yaw || 0, arma: 'mg', fijo: 1, sinArma: 1, orden: { t: 'def', x, z } }, o)); e.arma3.visible = false; e.sinArma = 1; const b = bocaDe('mg08', 1); e.mg = { g, c, x, z, yaw: yaw || 0, r: 0, p: 0, boca: new T.Vector3(b.x, b.y - 1.15, b.z), cal: 0 }; e.mgun = [new T.Vector3(), new T.Vector3()]; apuntaMG(e, .016); posar(e, .1);
-  if (o.y === undefined && !o.solo) { /* servidor de la pieza: rodilla en tierra a la izquierda, alimenta la cinta; si el tirador cae, toma su fusil */ const s = Math.sin(yaw || 0), c = Math.cos(yaw || 0), q = soldado(uni.replace('_of', ''), x + .78 * c - .72 * s, z - .78 * s - .72 * c, { yaw: yaw || 0, fijo: 1, arma: 'fusil', inm: o.inm, orden: { t: 'def', x, z } }); q.cargMG = e; e.serv = q; q.nx = 1; for (let i = 0; i < 8; i++) posar(q, .1); }
+  if (o.y === undefined && !o.solo) { /* servidor de la pieza: rodilla en tierra a la izquierda, alimenta la cinta; si el tirador cae, toma su fusil */ const s = Math.sin(yaw || 0), c = Math.cos(yaw || 0), q = soldado(uni.replace('_of', ''), x + .78 * c - .72 * s, z - .78 * s - .72 * c, { yaw: yaw || 0, fijo: 1, arma: 'fusil', muni: 30, inm: o.inm, orden: { t: 'def', x, z } }); q.cargMG = e; e.serv = q; q.nx = 1; for (let i = 0; i < 8; i++) posar(q, .1); }
   return e;
 }
 function apuntaMG(e, dt) {
@@ -30,7 +30,7 @@ function hacerMortero() {
 /* m.dest() → [x, z, opciones de PROY] o null para esperar */
 function mortero(uni, x, z, yaw, dest, o) {
   o = o || {}; const y = MUN.alt(x, z), g = hacerMortero(), s = Math.sin(yaw), c = Math.cos(yaw), W = (a, b) => [x + a * c + b * s, z - a * s + b * c]; g.position.set(x, y, z); g.rotation.y = yaw; MUN.g.add(g); g.updateMatrixWorld(true);
-  const A = W(.62, .02), B = W(-.52, .36), op = { fijo: 1, arma: 'fusil', hp: 90 }, t = soldado(uni, A[0], A[1], Object.assign({ yaw: yaw - HP + .25, modo: 'mort_tira' }, op)), k = soldado(uni, B[0], B[1], Object.assign({ yaw: yaw + HP + .1, modo: 'mort_carga' }, op)); for (const e of [t, k]) { colgar(e); e.mort = 1; }
+  const A = W(.62, .02), B = W(-.52, .36), op = { fijo: 1, arma: 'fusil', muni: 20, hp: 90 }, t = soldado(uni, A[0], A[1], Object.assign({ yaw: yaw - HP + .25, modo: 'mort_tira' }, op)), k = soldado(uni, B[0], B[1], Object.assign({ yaw: yaw + HP + .1, modo: 'mort_carga' }, op)); for (const e of [t, k]) { colgar(e); e.mort = 1; }
   const gr = granadaMort(); gr.visible = false; MUN.g.add(gr); const m = Object.assign({ g, x, y, z, yaw, t, k, gr, dest, f: R() * .3, salva: 3 + (R() * 3 | 0), esp: o.esp === undefined ? ra(1, 4) : o.esp, n: 0, ok: 1, rt: 0 }, o); MORT.push(m); return m;
 }
 function sueltaMort(e) { if (!e || e.muerto || !e.mort) return; e.mort = 0; e.modo = null; descolgar(e); e.fijo = 0; e.orden = { t: 'def', x: e.x, z: e.z - 1.5, r: 5 }; }
@@ -63,7 +63,7 @@ function ponerRadio(e) {
 /* --- balcones: los que hizo la obra, ordenados por cercanía a un punto --- */
 function balcones(n, x, z, o) {
   o = o || {}; const L = (MUN.balc || []).filter((b) => !b.oc && (!o.f || o.f(b))).map((b) => { const dx = x - b.x, dz = z - b.z, d = hyp(dx, dz) || 1; return { b, d, fr: (dx * b.nx + dz * b.nz) / d }; }).filter((q) => q.fr > (o.fr === undefined ? .35 : o.fr) && q.d < (o.r || 70) && q.d > (o.r0 || 8)).sort((a, b) => a.d + (a.b.y > 9 ? 14 : 0) - b.d - (b.b.y > 9 ? 14 : 0)), S = [];
-  for (const q of L) { if (S.length >= n) break; if (S.some((e) => hyp(e.x - q.b.x, e.z - q.b.z) < (o.sep || 6))) continue; const b = q.b, u = o.uni || 'uru', e = soldado(u, b.x, b.z, Object.assign({ y: b.y, yaw: Math.atan2(b.nx, b.nz), fijo: 1, arma: S.length % 4 === 3 ? 'fm' : 'fusil', orden: { t: 'def', x: b.x, z: b.z } }, o.e)); b.oc = 1; e.yF = b.y; e.nx = b.nx; e.nz = b.nz; e.balc = 1; S.push(e); } return S;
+  for (const q of L) { if (S.length >= n) break; if (S.some((e) => hyp(e.x - q.b.x, e.z - q.b.z) < (o.sep || 6))) continue; const b = q.b, u = o.uni || 'uru', e = soldado(u, b.x, b.z, Object.assign({ y: b.y, yaw: Math.atan2(b.nx, b.nz), fijo: 1, arma: S.length % 4 === 3 ? 'fm' : 'fusil', orden: { t: 'def', x: b.x, z: b.z } }, o.e)); b.oc = 1; e.yF = b.y; e.bax = b.nx; e.baz = b.nz; e.balc = 1; S.push(e); } return S;
 }
 
 /* --- tropa embarcada --- */
