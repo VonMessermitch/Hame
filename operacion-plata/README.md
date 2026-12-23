@@ -94,3 +94,18 @@ Diez piezas de una sola generación de Tripo (`assets/plancha/`, hechas con `too
 - **Palacio**: sillas de frente a su escritorio; escritorios con hueco y cajones, mesas con patas.
 - **Final** (`src/89_final.js`): el sargento se sienta, deja el subfusil, prende un cigarro y habla. La pose va en `e.es` (modo `escena` de `posar`). Después convida al oficial uruguayo, que trae una silla, se sienta y fuma con él. `tR`/`tL` llevan un punto de la mano a uno del mundo (el filtro a los labios, `BOCA_`; el fósforo a la brasa). Voces `i10` a `i16`; suspiro, fósforo y silla los sintetiza `tools/final_audio.py`.
 - **HUD** (`src/80_ui.js`, `src/plantilla.html`): brújula con distancia, cartuchos dibujados, postura y cobertura, mira ligada a la dispersión, botones de 48 px como mínimo, tamaño, opacidad y modo zurdo.
+
+## Operación Formosa (segunda campaña)
+Seis misiones que se eligen desde el menú. Operación Plata queda como estaba: solo comparten motor, soldados y armas.
+
+- **Datos** (`src/12_formosa_datos.js`): campañas (`CAMPS`), misiones con fecha, protagonista y objetivos secundarios, y diálogos `k1a`…`k6r`.
+- **Piezas** (`src/86_formosa_piezas.js`): facciones `gen`, `par` y `dis`; `franja(e)` y `cambiaBando(e, fac)`; árboles, ranchos, muelle, mangrullo, telégrafo, canoas (`canoa`, `subirCanoa`, `bajarCanoa`), tropa sentada en camiones (`subirCamion`, `bajarCamion`), ambulancia y remolque.
+- **Mapas** (`src/87_formosa_mapas.js`): `mapaChaco(o)` arma el campo (río, barro, juncal, caminos, trincheras, monte) y `mapaPueblo(o)` las calles. Cada misión carga solo su mapa.
+- **Guiones** (`src/91_formosa.js`): `tareas`, `cuida` (derrota si cae alguien), `secu` (objetivo secundario), `asalto` (cruce en canoa), `cierreF` (resumen final).
+- **Cambios chicos en el motor:** `MUN.lento` (barro y agua frenan), `MUN.tapa` (el juncal oculta a quien va agachado), `MUN.hondo` (no se camina por el lecho del río) y `esArg` (varias facciones usan el armamento argentino).
+
+### Qué es histórico y qué no
+- **Con fuente:** la Gendarmería de Línea existía en Formosa hasta 1938; el uniforme paraguayo verde ka'a; Mauser y Vickers en manos paraguayas.
+- **Ficticio:** la guerra, la crisis política paraguaya, todos los personajes, las posiciones, la franja roja de los disidentes y el trazado de Formosa y Asunción. El palacio de Asunción aparece solo como silueta.
+- **Sin confirmar:** qué regimiento de línea tenía a cargo la zona. Por eso el juego no nombra números de regimiento.
+- **Aproximado:** las armas paraguayas usan los modelos que ya había en el proyecto, no réplicas exactas.

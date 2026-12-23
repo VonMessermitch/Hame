@@ -2,7 +2,7 @@
 'use strict';
 const MORT = [], _dq = new T.Quaternion(), _dv = new T.Vector3(), _dw = new T.Vector3();
 /* --- arma a la espalda / en la mano --- */
-function colgar(e) { const W = e.arma3; if (!W) return; e.g.H.ch.add(W); e.colgada = 1; W.visible = true; W.position.set(.1, -.02, e.fac === 'arg' ? -.2 : -.4); W.quaternion.setFromEuler(new T.Euler(HP - .06, 0, .5, 'ZXY')); }
+function colgar(e) { const W = e.arma3; if (!W) return; e.g.H.ch.add(W); e.colgada = 1; W.visible = true; W.position.set(.1, -.02, esArg(e.fac) ? -.2 : -.4); W.quaternion.setFromEuler(new T.Euler(HP - .06, 0, .5, 'ZXY')); }
 function descolgar(e) { if (!e.colgada) return; e.colgada = 0; e.sinArma = 0; e.g.inn.add(e.arma3); }
 /* --- ametralladora montada: (x,z) es el pie de la pieza; el tirador va detrás y se mueve con ella --- */
 const MGE = .95;

@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Graba VOCES (src/10_datos.js) con Kokoro (Apache-2.0). Uso: python3 tools/voces.py CARPETA (model_fp16.onnx y voces.npz)"""
+"""Graba VOCES (src/10_datos.js y src/12_formosa_datos.js) con Kokoro (Apache-2.0). Uso: python3 tools/voces.py CARPETA (model_fp16.onnx y voces.npz)"""
 import sys, os, json, subprocess, tempfile, numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
 A = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = sys.argv[1]
-d = json.loads(subprocess.check_output(['node', '-e', "const s=require('fs').readFileSync('%s/src/10_datos.js','utf8');console.log(JSON.stringify(new Function(s+';return {V:VOCES,Q:QUIEN}')()))" % A]))
+d = json.loads(subprocess.check_output(['node', '-e', "const f=require('fs'),s=f.readFileSync('%s/src/10_datos.js','utf8')+f.readFileSync('%s/src/12_formosa_datos.js','utf8');console.log(JSON.stringify(new Function(s+';return {V:VOCES,Q:QUIEN}')()))" % (A, A)]))
 k = Kokoro(D + '/model_fp16.onnx', D + '/voces.npz'); tmp = tempfile.mktemp('.wav'); os.makedirs(A + '/voz', exist_ok=True)
 for i, (q, t) in d['V'].items():
     o = '%s/voz/%s.mp3' % (A, i)
