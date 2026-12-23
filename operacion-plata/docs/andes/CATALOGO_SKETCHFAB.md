@@ -142,3 +142,57 @@ Misiones: todas
 | 101 | Muletas | [vintage_crutches_01_4k](https://sketchfab.com/3d-models/fa52014e6702496aa537530d6f110b11) | mohamedhussien | 10.628 |
 | 102 | Escritorio | [Antique wooden desk](https://sketchfab.com/3d-models/67cc4558a0e74bb6be61a1af1eb13b66) | Lorenzo Drago | 3.698 |
 | 103 | Barril de vino | [Wine Barrel](https://sketchfab.com/3d-models/5b7aefe2295f4ea5953bccb970ae76c0) | niver_mk | 2.220 |
+
+## Segunda búsqueda: lo que todavía está hecho con cajas o falta
+Vistos en foto, sin bajar. Todos CC BY, sin la marca NoAI y con descarga abierta el 23/12/2026. ★: los que más cambian el juego.
+
+### Plata: calles, plaza y palacio
+
+| N.º | Para qué | Modelo | Autor | Triángulos | MB | Textura |
+|---|---|---|---|---|---|---|
+| 104 | Tranvía ★ | [1910 Cologne streetcar](https://sketchfab.com/3d-models/5c6c2a7babd34845a66572dc604dca8a) | felixoesinghaus | 70.976 | 33,2 | 2048 |
+| 105 | Farola de tres faroles ★ | [Victorian lamppost](https://sketchfab.com/3d-models/849dc9dd243c407aa3a7cc9738c05b24) | MichuNeko | 6.878 | 3,6 | 1024 |
+| 106 | Banco de plaza | [Street Bench](https://sketchfab.com/3d-models/1ddafec2fda5430697aaf403b3deba96) | donnichols | 13.076 | 8,8 | 2048 |
+| 107 | Edificio neoclásico modular ★ | [Neoclassical Building / Modular](https://sketchfab.com/3d-models/05d1a493f875482893e6df756420746d) | Franjo Badurina | 62.800 | 9,4 | 2048 |
+| 108 | Monumento ecuestre | [Equestrian Monument Ernst II. (Coburg)](https://sketchfab.com/3d-models/b5391bc961de4a4c8e04ef6e9509030d) | DigitalSouls | 67.630 | 27,4 | 4096 |
+| 109 | Destructor antiguo ★ | [Dutch Navy Destroyer Bouclier](https://sketchfab.com/3d-models/ecaa629f41594bccb83717ab8856f3c7) | 全斗焕 | 99.457 | 7,2 | 4096 |
+| 110 | Gramófono | [Vintage Gramophone](https://sketchfab.com/3d-models/a7508a4233a344008029d21a2f0024bd) | Maxim Mavrichev | 4.561 | 13,7 | 2048 |
+| 111 | Reloj de pared | [Antique Wall Clock](https://sketchfab.com/3d-models/174a3fc826414bfc9693d9b00f43fe57) | 3DGunsmith | 1.970 | 2,4 | 1024 |
+
+### Formosa: animales, monte y río
+
+| N.º | Para qué | Modelo | Autor | Triángulos | MB | Textura |
+|---|---|---|---|---|---|---|
+| 112 | Vaca, 5 animaciones ★ | [Farm Cow Animated Dairy cattle](https://sketchfab.com/3d-models/0e780cb5ab6d457198ded7d4e191a03e) | Rukh3D | 9.546 | 0,5 | 512 |
+| 113 | Cebú | [Zebu Cattle Bull animal 3d model free](https://sketchfab.com/3d-models/42130d7b6a0f4d54ab4ca6027122da7a) | iRahulRajput | 19.386 | 7,6 | 4096 |
+| 114 | Caballo ensillado animado ★ | [Animated Rigged Horse With Saddle](https://sketchfab.com/3d-models/b08743c2c4734fb98a4e0a2f5767c318) | Ayan | 32.124 | 0,6 | 1024 |
+| 115 | Carpincho, 6 animaciones ★ | [capybara](https://sketchfab.com/3d-models/95f171f43a9149438988de80c30eaf35) | Ear.Rodriguez | 6.268 | 1,2 | 512 |
+| 116 | Yacaré ★ | [Black Caiman](https://sketchfab.com/3d-models/6c08e6042db348bf9beebe5b24e6b464) | neutralize | 2.116 | 1,4 | 2048 |
+| 117 | Jote de cabeza colorada | [Turkey Vulture](https://sketchfab.com/3d-models/4005811722a54afaba3d0c29d58b657d) | Innovation Studio | 35.726 | 2,2 | 4096 |
+| 118 | Palmera pindó ★ | [Queen Palm Tree](https://sketchfab.com/3d-models/2128328672f6410f9a37a4e0e08c9f8f) | neutralize | 3.888 | 0,1 | sin textura |
+| 119 | Rancho sobre pilotes ★ | [Atap (straw) house](https://sketchfab.com/3d-models/f6dc892674be4265b0151f1534bee511) | 1catalogue | 2.262 | 3,6 | 2048 |
+| 120 | Bote de río | [Vallam (Wooden Boat)](https://sketchfab.com/3d-models/7357ab059f744223985423eb9cb01eb7) | Chandu merovix | 4.416 | 5,1 | 2048 |
+| 121 | Carreta de bueyes ★ | [Myanmar Traditional Wooden Bullock Cart](https://sketchfab.com/3d-models/477ceb47315540318c0656cd3515b2d0) | NALO APEX | 89.135 | 1,5 | 1024 |
+| 122 | Tinajas | [Assorted Old Pots](https://sketchfab.com/3d-models/7795c6a5fa144bfcb1c33041c71eab00) | Kigha | 7.356 | 11,0 | 2048 |
+| 123 | Biplano Potez 25 ★ | [Potez25](https://sketchfab.com/3d-models/170bd2b20fa64704b74c59fb13305da4) | manilov.ap | 60.251 | 1,4 | 1024 |
+
+### Andes y objetos para las tres campañas
+
+| N.º | Para qué | Modelo | Autor | Triángulos | MB | Textura |
+|---|---|---|---|---|---|---|
+| 124 | Oveja animada ★ | [Sheep](https://sketchfab.com/3d-models/08b05ae799d947f1a68c49b2d661eb53) | kenchoo | 2.290 | 12,7 | 2048 |
+| 125 | Perro animado ★ | [Dog animated](https://sketchfab.com/3d-models/21b7336c58a442578ab88fc47233ef11) | MAXDESIGN-3D | 11.786 | 13,0 | 2048 |
+| 126 | Camilla de campaña ★ | [Army Stretcher](https://sketchfab.com/3d-models/aa9beef8fca84e27a5e34f3f31a9f242) | 4mecharmi | 7.048 | 12,0 | 2048 |
+| 127 | Caballo de frisa con alambre ★ | [Barrier _ Wooden_ Barbed_ Wire Protection_13_MB](https://sketchfab.com/3d-models/a99f8daa113a4439b24869e41643ecb4) | Mehdi Shahsavan | 1.068 | 12,2 | 2048 |
+| 128 | Cartel de caminos | [Signpost](https://sketchfab.com/3d-models/493bcedc8b344a38a9a67587b14bfcff) | Tetiana_Denysenko | 2.156 | 15,8 | 2048 |
+| 129 | Puente colgante ★ | [Rope bridge](https://sketchfab.com/3d-models/80e930f984174748bd8ef78a084b7686) | Qwert Models | 6.824 | 16,2 | 2048 |
+| 130 | Cercos de madera | [Wooden Fence Pack](https://sketchfab.com/3d-models/d1a3b375cbb247d39cab85fea4c17ac8) | Kuutti Siitonen | 1.012 | 2,8 | 1024 |
+| 131 | Mortero ★ | [Mortar - WW2 Carentan Scene](https://sketchfab.com/3d-models/68e2272726104ef2bb8faac4936ee0c1) | wouterDAE | 3.094 | 1,0 | 1024 |
+| 132 | Mochila militar | [VINTAGE MILITARY BACKPACK](https://sketchfab.com/3d-models/dce182b7965546118df059f90df497dc) | PXBR | 7.268 | 52,1 | 4096 |
+| 133 | Prismáticos de 1935 | [Binoculars "Б-8"  USSR 1935г](https://sketchfab.com/3d-models/063c8a88876040959c7d99bdf1ece98d) | Gonya | 1.936 | 12,2 | 2048 |
+| 134 | Candelero con vela | [Candle Holder](https://sketchfab.com/3d-models/38c0f8b4df1b41e092e8cdc623b3b6ff) | John Machine | 1.295 | 4,5 | 1024 |
+| 135 | Banco de iglesia | [Church bench](https://sketchfab.com/3d-models/5c829e45d783463aba308e1a634c5590) | Elisey | 408 | 13,3 | 2048 |
+
+**A corregir si se usan:** los prismáticos traen marcas soviéticas, el destructor es un torpedero francés de antes de 1914, la palmera pindó viene sin textura y la oveja deriva de «Nz Inbred Sheep», de MightyGangsta13 (CC BY: se nombra a los dos).
+
+**Descartados:** cóndor de VoltVeigh (origen dudoso), casa soviética de dimmeyster (hecha con IA), esquíes de sara3dbear (modernos) y todo lo sacado de otros juegos (Call of Duty, Half-Life).
