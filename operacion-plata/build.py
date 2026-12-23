@@ -20,8 +20,13 @@ for D in ('equipo', 'equipo_uru'):   # equipo de cada facción (tools/equipo.py)
         for q in M['p']:
             for m in q['m']: m.update({k: m[k] + len(B3) for k in ('P', 'N', 'C', 'I', 'U', 'I2') if k in m})
     C5.update(Q); B3 += rb(A + '/assets/%s/equipo.bin' % D); B3 += b'\0' * (-len(B3) % 12)
+Q = json.loads(r(A + '/assets/ametralladora/ametralladora.json'))   # Vickers paraguaya (tools/ametralladora.cjs)
+for M in Q.values():
+    for q in M['p']:
+        for m in q['m']: m.update({k: m[k] + len(B3) for k in 'PNCIU' if k in m})
+C5.update(Q); B3 += rb(A + '/assets/ametralladora/ametralladora.bin'); B3 += b'\0' * (-len(B3) % 12)
 d = S('id="d_bin"', gz(B3)) + S('id="d_cab"', gz(json.dumps({**C, **C3, **C4, **C5}, separators=(',', ':')).encode()))
-for f in sorted(glob.glob(A + '/assets/tex/t*.jpg') + glob.glob(A + '/assets/armas/t*.jpg') + glob.glob(A + '/assets/plancha/t*.jpg') + glob.glob(A + '/assets/equipo*/t*.jpg') + glob.glob(A + '/assets/armas_fp/t*.jpg')): d += S('data-tex="%s"' % re.findall(r't(\d+)\.jpg', f)[0], b64(rb(f)))
+for f in sorted(glob.glob(A + '/assets/tex/t*.jpg') + glob.glob(A + '/assets/armas/t*.jpg') + glob.glob(A + '/assets/plancha/t*.jpg') + glob.glob(A + '/assets/equipo*/t*.jpg') + glob.glob(A + '/assets/armas_fp/t*.jpg') + glob.glob(A + '/assets/ametralladora/t*.jpg')): d += S('data-tex="%s"' % re.findall(r't(\d+)\.jpg', f)[0], b64(rb(f)))
 d += S('id="glb_brazos_fp"', gz(rb(H + '/veil-below/assets/brazos_fp.glb')))
 for k, c in (('', 'snd'), ('v_', 'voz')):
     for f in sorted(glob.glob(A + '/%s/*.mp3' % c)): d += S('data-snd="%s%s"' % (k, os.path.basename(f)[:-4]), b64(rb(f)))

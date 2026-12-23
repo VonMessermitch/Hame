@@ -95,6 +95,15 @@ Diez piezas de una sola generación de Tripo (`assets/plancha/`, hechas con `too
 - **Final** (`src/89_final.js`): el sargento se sienta, deja el subfusil, prende un cigarro y habla. La pose va en `e.es` (modo `escena` de `posar`). Después convida al oficial uruguayo, que trae una silla, se sienta y fuma con él. `tR`/`tL` llevan un punto de la mano a uno del mundo (el filtro a los labios, `BOCA_`; el fósforo a la brasa). Voces `i10` a `i16`; suspiro, fósforo y silla los sintetiza `tools/final_audio.py`.
 - **HUD** (`src/80_ui.js`, `src/plantilla.html`): brújula con distancia, cartuchos dibujados, postura y cobertura, mira ligada a la dispersión, botones de 48 px como mínimo, tamaño, opacidad y modo zurdo.
 
+## Luz, sombras y shaders
+Todo en `src/22_luz.js`, sobre los materiales comunes de three r128 y sin pasadas de pantalla completa.
+
+- **Sombras del sol:** un mapa que sigue a la cámara. Baja: sin sombras, solo la mancha bajo los pies. Media: 1024 px, 28 m alrededor, un cuadro por medio. Alta: 2048 px, 40 m, bordes más suaves. Si los cuadros pasan de 38 ms de forma sostenida, se apagan solas; vuelven al tocar «Calidad gráfica» o al reabrir el juego.
+- **Bruma:** toma el color del sol si se mira hacia él, y hay una capa baja según la hora (`BRUMA`).
+- **Revelado** (`GRADO`, en `src/00_base.js`): contraste, tono de luces y sombras y altas luces, igual para objetos, cielo, mar y humo.
+- **Follaje** que se mece, también en su sombra; **agua** de río con ondas, reflejo del cielo y brillo del sol (`matRio`); nubes con volumen.
+- Una malla nueva no necesita nada: `marcaLuz` revisa la escena cada 0,4 s. Con `malla.suelo = 1` recibe sombra pero no la da.
+
 ## Operación Formosa (segunda campaña)
 Seis misiones que se eligen desde el menú. Operación Plata queda como estaba: solo comparten motor, soldados y armas.
 
@@ -104,8 +113,12 @@ Seis misiones que se eligen desde el menú. Operación Plata queda como estaba: 
 - **Guiones** (`src/91_formosa.js`): `tareas`, `cuida` (derrota si cae alguien), `secu` (objetivo secundario), `asalto` (cruce en canoa), `cierreF` (resumen final).
 - **Cambios chicos en el motor:** `MUN.lento` (barro y agua frenan), `MUN.tapa` (el juncal oculta a quien va agachado), `MUN.hondo` (no se camina por el lecho del río) y `esArg` (varias facciones usan el armamento argentino).
 
+- **Vickers paraguaya** (`src/47_vickers.js`, `tools/ametralladora.cjs`): `nidoMG` la usa para `par` y `dis`; los demás bandos siguen con la MG 08. El servidor se arrodilla del lado del cajón y guía la cinta.
+- **Camión** (`src/51_camion.js`): arma el modelo al arrancar y reemplaza `CAB.camion`, también en Operación Plata. `v.p.toldo.visible = false` lo deja sin lona.
+- Ambos están como recurso en `recursos/formosa/`.
+
 ### Qué es histórico y qué no
 - **Con fuente:** la Gendarmería de Línea existía en Formosa hasta 1938; el uniforme paraguayo verde ka'a; Mauser y Vickers en manos paraguayas.
 - **Ficticio:** la guerra, la crisis política paraguaya, todos los personajes, las posiciones, la franja roja de los disidentes y el trazado de Formosa y Asunción. El palacio de Asunción aparece solo como silueta.
 - **Sin confirmar:** qué regimiento de línea tenía a cargo la zona. Por eso el juego no nombra números de regimiento.
-- **Aproximado:** las armas paraguayas usan los modelos que ya había en el proyecto, no réplicas exactas.
+- **Aproximado:** las demás armas paraguayas usan los modelos que ya había en el proyecto, no réplicas exactas.

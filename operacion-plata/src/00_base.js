@@ -9,7 +9,7 @@ const n3 = (x, y, z) => { const h = Math.sin(x * 12.9898 + y * 78.233 + z * 37.7
 const n2 = (x, z) => { const X = Math.floor(x), Z = Math.floor(z), f = (t) => t * t * (3 - 2 * t), u = f(x - X), w = f(z - Z); return lerp(lerp(n3(X, 0, Z), n3(X + 1, 0, Z), u), lerp(n3(X, 0, Z + 1), n3(X + 1, 0, Z + 1), u), w); };
 const tramo = (k, a, b) => { k = cl((k - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); }, ida = (k, a, b, c, d) => tramo(k, a, b) * (1 - tramo(k, c, d)), acerca = (v, a, d) => v < a ? Math.min(a, v + d) : Math.max(a, v - d);
 const V3 = (a, b, c) => Array.isArray(a) ? new T.Vector3(a[0], a[1], a[2]) : new T.Vector3(a, b, c);
-const CAL = { v: 1, px: 1.25 }; function calidad(v) { CAL.v = v; CAL.px = [.8, 1.25, 1.9][v]; }
+const CAL = { v: 1, px: 1.25 }; function calidad(v) { CAL.v = v; CAL.px = [.8, 1.25, 1.9][v]; if (typeof LUZ !== 'undefined') { LUZ.no = 0; calidadLuz(); } }
 let RELOJ = 0, CUADRO = 0;
 
 /* ------------------------------------------------------------------ carga */
@@ -28,7 +28,7 @@ function geoDe(m) {   /* descuantiza una malla */
   g.setIndex(new T.BufferAttribute(n < 65536 ? new Uint16Array(BIN, m.I, m.k) : new Uint32Array(BIN, m.I, m.k), 1)); g.computeBoundingSphere(); g.computeBoundingBox(); return m.g = g;
 }
 /* materiales compartidos: 'c' color por vértice · 't3' textura 3 · 'vidrio' */
-function mat(k, tono) { const id = k + (tono || ''); if (MAT[id]) return MAT[id]; const o = { vertexColors: true }; if (k === 'vidrio') Object.assign(o, { transparent: true, opacity: .45 }); else if (/^t\d+$/.test(k)) o.map = TEX[+k.slice(1)]; else if (LIENZO[k]) o.map = LIENZO[k]; if (HOJAS.has(k)) Object.assign(o, { alphaTest: .42 }); if (tono) o.color = tono; return MAT[id] = new T.MeshLambertMaterial(o); }
+function mat(k, tono) { const id = k + (tono || ''); if (MAT[id]) return MAT[id]; const o = { vertexColors: true }; if (k === 'vidrio') Object.assign(o, { transparent: true, opacity: .45 }); else if (/^t\d+$/.test(k)) o.map = TEX[+k.slice(1)]; else if (LIENZO[k]) o.map = LIENZO[k]; if (HOJAS.has(k)) Object.assign(o, { alphaTest: .42 }); if (tono) o.color = tono; MAT[id] = new T.MeshLambertMaterial(o); if (HOJAS.has(k)) MAT[id].defines = { LZ_HOJA: 1 }; return MAT[id]; }
 const LIENZO = {}, HOJAS = new Set(['fronda', 'fronda2', 'abanico', 'junco', 'pajon']);   /* follaje recortado */
 function modelo(n, tono) {   /* copia con partes móviles: grupo.p.<parte> */
   const M = CAB[n]; if (!M) throw Error('modelo ' + n); const P = {}, G = new T.Group(); for (const q of M.p) { const o = q.pa ? new T.Group() : G; if (q.pa) { o.position.fromArray(q.t); o.quaternion.fromArray(q.q); P[q.pa].add(o); } P[q.n] = o; for (const m of q.m) o.add(new T.Mesh(geoDe(m), mat(m.m, tono))); } G.p = P; return G;
@@ -48,3 +48,5 @@ const meshU = (L, m) => new T.Mesh(unir(L), m || mat('c'));
 function prisma(perf, w, w2) { const s = new T.Shape(perf.map((q) => new T.Vector2(q[0], q[1]))), g = new T.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false }); g.rotateY(-HP); const p = g.attributes.position; g.translate(.5, 0, 0); if (w2) { const ys = perf.map((q) => q[1]), y0 = Math.min(...ys), y1 = Math.max(...ys); for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) * lerp(w, w2, (p.getY(i) - y0) / (y1 - y0))); } else for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) * w); g.computeVertexNormals(); return g; }
 function liberar(o) { o.traverse((c) => { if (c.geometry && c.geometry.propia) c.geometry.dispose(); }); }
 const _vc = new T.Vector3();
+/* el revelado: contraste suave, luces cálidas, sombras frías y altas luces que no se queman. Lo usan los objetos, el cielo, el mar y el humo, así el horizonte no se corta */
+const GRADO = 'vec3 lzG(vec3 c){float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.05);c*=mix(vec3(.94,.985,1.06),vec3(1.035,1.01,.965),smoothstep(.08,.7,l));c=max(c,0.);c=mix(c,c*c*(3.-2.*min(c,1.)),.2);vec3 h=max(c-.74,0.);return min(c,.74)+.26*(1.-exp(-h/.26));}\n';

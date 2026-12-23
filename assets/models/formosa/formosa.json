@@ -1,0 +1,74 @@
+{
+ "camion_tropa": {
+  "archivo": "camion_tropa.glb",
+  "tri": 19880,
+  "medida": [
+   2.34,
+   2.76,
+   6.93
+  ],
+  "clips": [
+   "rodar",
+   "direccion"
+  ],
+  "nombre": "Camión de tropa 1,5 t",
+  "grupo": "formosa",
+  "nota": "Ocho lugares en bancos enfrentados; toldo en pieza aparte",
+  "vel": 2.62,
+  "kb": 701
+ },
+ "camion_descubierto": {
+  "archivo": "camion_descubierto.glb",
+  "tri": 15620,
+  "medida": [
+   2.34,
+   2.76,
+   6.93
+  ],
+  "clips": [
+   "rodar",
+   "direccion"
+  ],
+  "nombre": "Camión de tropa sin lona",
+  "grupo": "formosa",
+  "nota": "Solo los arcos",
+  "vel": 2.62,
+  "kb": 523
+ },
+ "camion_ambulancia": {
+  "archivo": "camion_ambulancia.glb",
+  "tri": 19884,
+  "medida": [
+   2.34,
+   2.76,
+   6.93
+  ],
+  "clips": [
+   "rodar",
+   "direccion"
+  ],
+  "nombre": "Ambulancia",
+  "grupo": "formosa",
+  "nota": "Cruces en la lona",
+  "vel": 2.62,
+  "kb": 704
+ },
+ "vickers_303": {
+  "archivo": "vickers_303.glb",
+  "tri": 10164,
+  "medida": [
+   1.53,
+   1.33,
+   1.81
+  ],
+  "clips": [
+   "barrido",
+   "elevacion",
+   "disparo"
+  ],
+  "nombre": "Vickers .303 en trípode",
+  "grupo": "formosa",
+  "nota": "Arma de Janovich (CC BY 4.0), modificada. «boca» marca la punta del cañón",
+  "kb": 628
+ }
+}
