@@ -105,6 +105,15 @@ Estos se arman desde el `.zip` de Sketchfab, con las texturas al tamaño que sub
 | frisa.glb | [Barrier _ Wooden_ Barbed_ Wire Protection_13_MB](https://sketchfab.com/3d-models/barrier---wooden--barbed--wire-protection-13-mb-a99f8daa113a4439b24869e41643ecb4) | Mehdi Shahsavan | CC BY 4.0 | Caballos de frisa con alambre (Plata, Asunción, Andes) |
 | puentecol.glb | [Rope bridge](https://sketchfab.com/3d-models/rope-bridge-80e930f984174748bd8ef78a084b7686) | Qwert Models | CC BY 4.0 | Puente sobre el arroyo helado (Andes 4) |
 | mortero.glb | [Mortar - WW2 Carentan Scene](https://sketchfab.com/3d-models/mortar-ww2-carentan-scene-68e2272726104ef2bb8faac4936ee0c1) | wouterDAE | CC BY 4.0 | Morteros de la playa, sin la base de muestra del autor |
+| mina.glb | [sea mine](https://sketchfab.com/3d-models/sea-mine-5df948888c3748479a8b83ac1c5e0066) | AbsoluteMadLadd | CC BY 4.0 | Minas del canal (Andes 2) y de la proa (Andes 1) |
+| molinete.glb | [Ship Windlass Winch](https://sketchfab.com/3d-models/ship-windlass-winch-c16e5ae35a0249b882f9c18904cd40a6) | Gerhald | CC BY 4.0 | Molinete de proa del «Punta Quilla» (Andes 1 y 2) |
+| ancla.glb | [Heavy Rusty Anchor](https://sketchfab.com/3d-models/heavy-rusty-anchor-3f95a9814ab14cf78e4999e990ac82ff) | Incg5764 | CC BY 4.0 | Anclas de las dos bandas (Andes 1 y 2) |
+| timon.glb | [Ship's Wheel](https://sketchfab.com/3d-models/ships-wheel-939ac8e24b474037a35be0d489e0961c) | Mostly Quads | CC BY 4.0 | Rueda del puente (Andes 1 y 2) |
+| canos.glb | [Old Industrial Pipe Pack (PBR)](https://sketchfab.com/3d-models/old-industrial-pipe-pack-pbr-a10a6011334e4d11a7023d67705ac1d4) | SLASH / RENDAR | CC BY 4.0 | Bodega inundada (Andes 2) y usina (Plata); codos, bridas y grampas por código |
+| boya.glb | [Harbor Navigation Buoy](https://sketchfab.com/3d-models/harbor-navigation-buoy-62f7c151f4c048508b8cf5526f8588f9) | MisterH | CC BY 4.0 | Canal (Andes 2) y rada de Montevideo (Plata), sin el cuadrado de mar del autor |
+| muelle.glb | [Wooden Bridge Dock](https://sketchfab.com/3d-models/wooden-bridge-dock-14800755f6df45bcb07d71bee1464ab2) | Alex Gimson | CC BY 4.0 | Muelle de la playa (Plata) y del río (Formosa II), por tramos |
+| tambores.glb | [metal barrel - Game Ready](https://sketchfab.com/3d-models/metal-barrel-game-ready-3d70d70e05ed4031894a353f4428a199) | Renend Studio (murattd3v) | CC BY 4.0 | Playa, ciudad, puestos y pueblos (Plata y Formosa) |
+| maxim.glb | [low-poly MG-08](https://sketchfab.com/3d-models/low-poly-mg-08-9663a9148db14ed29155b69aaa16db10) | D_U | CC BY 4.0 | Nidos argentinos (Plata VII, Formosa II y VI) y nido chileno del portezuelo (Andes 4); colores del juego, tarima, cajón y cinta por código |
 
 El torpedero (n.º 109) se bajó y no se usa: sus piezas llevan nombres internos de un juego comercial de barcos.
 

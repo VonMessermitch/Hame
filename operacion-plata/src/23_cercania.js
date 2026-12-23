@@ -31,7 +31,7 @@ function pasoCuerpos(C) {
 function cuerpoCerca(g, on) { const c = LOD.cu[g.nom], m = g.malla; if (on === (m.geometry === c.geo) || !on && !g.liv) return; if (on) { g.liv = [m.geometry, m.material]; m.geometry = c.geo; m.material = telaMat(c.m, g.uni, 0); m._lz = 1; m.castShadow = false; m.receiveShadow = true; if (!g.som2) { const q = g.som2 = new T.SkinnedMesh(g.liv[0], SOMBP); q.bind(m.skeleton, m.bindMatrix); q.frustumCulled = m.frustumCulled; q._lz = 1; q.castShadow = true; m.parent.add(q); } g.som2.visible = true; } else { [m.geometry, m.material] = g.liv; m.castShadow = true; g.som2.visible = false; } }
 /* modelos/soldados_chile.bin (tools/soldados_chile.py DIR completo): la malla entera con los pesos ya medidos, y sus dos texturas de 2048 */
 async function bajaCuerpos() {
-  if (LOD.n) return; const r = await fetch('modelos/soldados_chile.bin'); if (!r.ok) throw Error('soldados ' + r.status); const b = await r.arrayBuffer(), h = new DataView(b).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, h)));
+  if (LOD.n) return; const r = await fetch('modelos/soldados_chile.bin'); if (!r.ok) throw Error('soldados ' + r.status); const b = await abreGz(await r.arrayBuffer()), h = new DataView(b).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, h)));
   const X = await Promise.all(J.tex.map((f) => new Promise((ok, no) => { const i = new Image(); i.onload = () => { const t = new T.Texture(i); t.flipY = false; t.anisotropy = 4; t.needsUpdate = true; ok(t); }; i.onerror = () => no(Error(f)); i.src = 'modelos/' + f; })));
   X.forEach((t, i) => { TEX[200 + i] = t; });
   for (const k in J.c) {

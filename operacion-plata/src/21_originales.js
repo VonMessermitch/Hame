@@ -50,8 +50,10 @@ function cabe(sc, f) {
   for (const q of I) if (q.w !== q.i.width) { const c = document.createElement('canvas'); c.width = q.w; c.height = q.h; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(q.i, 0, 0, q.w, q.h); H.set(q.i, c); }
   for (const t of V) { const c = H.get(t.image); if (c) { t.image = c; t.needsUpdate = true; } } for (const i of H.keys()) i.close && i.close(); ORI.mem[f] = mem();
 }
+/* el archivo puede venir comprimido con gzip (tools/empaqueta.py --gz): se abre acá y queda igual, byte por byte */
+const abreGz = async (b) => { const u = new Uint8Array(b, 0, 2); return u[0] === 31 && u[1] === 139 ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; };
 async function bajaOri(f) {
-  if (ORI.f[f]) return ORI.f[f]; let r = CAL.v <= 1 && MEDIA.has(f) && await fetch('modelos/media/' + f + '.glb').catch(() => 0); if (!r || !r.ok) r = await fetch('modelos/' + f + '.glb'); if (!r.ok) throw Error(f + ' ' + r.status); const ab = await r.arrayBuffer(); return new Promise((ok, mal) => new T.GLTFLoader().parse(ab, 'modelos/', (g) => { if (!Object.values(ORI_T).some((d) => d.ent && d.f === f)) cabe(g.scene, f); ok(ORI.f[f] = { sc: g.scene, an: g.animations }); }, mal));
+  if (ORI.f[f]) return ORI.f[f]; let r = CAL.v <= 1 && MEDIA.has(f) && await fetch('modelos/media/' + f + '.glb').catch(() => 0); if (!r || !r.ok) r = await fetch('modelos/' + f + '.glb'); if (!r.ok) throw Error(f + ' ' + r.status); const ab = await abreGz(await r.arrayBuffer()); return new Promise((ok, mal) => new T.GLTFLoader().parse(ab, 'modelos/', (g) => { if (!Object.values(ORI_T).some((d) => d.ent && d.f === f)) cabe(g.scene, f); ok(ORI.f[f] = { sc: g.scene, an: g.animations }); }, mal));
 }
 function sueltaOri(n) {   /* vuelve a la copia liviana y libera la memoria de video */
   if (ORI_T[n].cuerpos) { sueltaCuerpos(); delete ORI.on[n]; return; } if (ORI_T[n].kit) { sueltaKits(ORI_T[n].kit); delete ORI.on[n]; return; } const M = CAB[n]; if (!M || !M.ori) return; for (const m of M.p[0].m) { m.g.dispose(); const x = MAT[m.m]; for (const k in x) if (x[k] && x[k].isTexture && x[k] !== ORI.env) x[k].dispose(); for (const id in MAT) if (id.startsWith(m.m + '#')) { MAT[id].dispose(); delete MAT[id]; } delete MAT[m.m]; } CAB[n] = ORI.liv[n]; delete ORI.on[n];

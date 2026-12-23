@@ -50,5 +50,5 @@ class Horno:
             for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)): S += np.roll(z, (dy, dx), (0, 1)); c += np.roll(lleno, (dy, dx), (0, 1))
             nu = ~lleno & (c > 0); img[nu] = S[nu] / c[nu][:, None]; lleno |= nu
         img[~lleno] = img[lleno].mean(0); os.makedirs(s.sal, exist_ok=True); s.img = img
-        Image.fromarray(np.clip(img, 0, 255).astype('u1')).filter(ImageFilter.UnsharpMask(1.2, 50, 2)).save(s.sal + '/t%d.jpg' % s.tex, quality=80, optimize=True)
+        Image.fromarray(np.clip(img, 0, 255).astype('u1')).filter(ImageFilter.UnsharpMask(1.2, 50, 2)).save(s.sal + '/t%d.jpg' % s.tex, quality=getattr(s, 'cal', 80), optimize=True)
     def guarda(s): b = os.path.basename(s.sal); open(s.sal + '/' + b + '.bin', 'wb').write(s.bin); json.dump(s.M, open(s.sal + '/' + b + '.json', 'w'), separators=(',', ':')); print('bin', len(s.bin), 'jpg', os.path.getsize(s.sal + '/t%d.jpg' % s.tex), 'tri', sum(m['tri'] for m in s.M.values()))
