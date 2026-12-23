@@ -19,6 +19,7 @@ body{user-select:none;-webkit-user-select:none;touch-action:none}[hidden]{displa
 #vida{position:absolute;left:calc(14px + env(safe-area-inset-left));bottom:14px;width:150px}#vida u{display:block;height:7px;background:rgba(0,0,0,.55);text-decoration:none}#vida i{display:block;height:100%;background:#c9bf9f}#vida span{font-size:12.5px;color:var(--pa)}
 #muni{position:absolute;right:calc(16px + env(safe-area-inset-right));top:58px;text-align:right;font-variant-numeric:tabular-nums}#muni b{font:400 27px/1 Georgia,"Noto Serif",serif}#muni small{display:block;font-size:12.5px;color:var(--pa)}
 #mira{position:absolute;left:50%;top:50%;width:0;height:0}#mira i{position:absolute;background:rgba(236,230,214,.85);box-shadow:0 0 2px #000}#mira i:nth-child(1),#mira i:nth-child(2){width:9px;height:2px;top:-1px}#mira i:nth-child(3),#mira i:nth-child(4){width:2px;height:9px;left:-1px}
+#tir{position:absolute;width:11px;height:11px;margin:-7px;border:1.5px solid #ece6d6;border-radius:50%;box-shadow:0 0 2px #000}#tir.rec{border-color:#d07a3c;opacity:.75}#hud:not(.pie) #b_recarga{right:calc(114px + env(safe-area-inset-right));bottom:166px}#hud:not(.pie) #b_camara{right:calc(186px + env(safe-area-inset-right));bottom:150px}#hud.cine #tir,#hud.pie #tir{display:none!important}
 #mira.dio::after{content:"";position:absolute;width:18px;height:18px;margin:-9px;background:linear-gradient(45deg,transparent 46%,#fff 46% 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,#fff 46% 54%,transparent 54%)}#mira.mato::after{filter:sepia(1) saturate(9) hue-rotate(-30deg)}
 #dano{position:absolute;left:50%;top:50%;width:190px;height:190px;margin:-95px;opacity:0}#dano::before{content:"";position:absolute;left:50%;top:0;margin-left:-26px;border:26px solid transparent;border-bottom:13px solid rgba(190,50,30,.9);border-top:0}
 #sub{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:min(46vw,560px);text-align:center;background:rgba(8,9,10,.6);padding:5px 13px;font-size:15.5px}#sub b{font-weight:500;color:var(--ac)}
@@ -42,7 +43,7 @@ button{font:inherit;color:var(--hu);background:#1d2328;border:1px solid #48525a;
 <div id="hud" class="pie" hidden><div id="toque"><div id="palanca"><i></i></div>
 <div class="bt" id="b_fuego" role="button" aria-label="Disparar"><svg viewBox="0 0 24 24"><path d="M12 3v5M12 16v5M3 12h5M16 12h5M12 11v2M11 12h2"/></svg></div>
 <div class="bt pi" id="b_mira" role="button" aria-label="Apuntar"><svg viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 0 0 14a7 7 0 0 0 0-14M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></div>
-<div class="bt pi" id="b_recarga" role="button" aria-label="Recargar"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5M17 3v4h-4"/></svg></div>
+<div class="bt" id="b_recarga" role="button" aria-label="Recargar"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5M17 3v4h-4"/></svg></div>
 <div class="bt pi" id="b_granada" role="button" aria-label="Granada"><svg viewBox="0 0 24 24"><path d="M9 9a5 6 0 1 0 6 0zM10 9V5h4v4M14 6l4 1l1 5"/></svg></div>
 <div class="bt pi" id="b_agach" role="button" aria-label="Agacharse"><svg viewBox="0 0 24 24"><path d="M12 4v11M6 9l6 6l6-6M5 20h14"/></svg></div>
 <div class="bt" id="b_salto" role="button" aria-label="Saltar"><svg viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6l6 6"/></svg></div>
@@ -51,7 +52,7 @@ button{font:inherit;color:var(--hu);background:#1d2328;border:1px solid #48525a;
 <div class="bt ve" id="b_camara" role="button" aria-label="Cambiar vista"><svg viewBox="0 0 24 24"><path d="M4 8h4l2-3h4l2 3h4v11H4zM12 10a3.500 3.500 0 1 0 0 7a3.500 3.500 0 0 0 0-7"/></svg></div>
 <div class="bt" id="b_pausa" role="button" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></div></div>
 <div id="brujula"><canvas width="720" height="52"></canvas></div><div id="obj"></div><div id="meta" hidden><svg viewBox="0 0 16 16"><path d="M8 1l7 7l-7 7l-7-7z" fill="none" stroke="currentColor" stroke-width="2"/></svg><span></span></div>
-<div id="vida"><span></span><u><i></i></u></div><div id="muni"><b></b><small></small></div><div id="mira"><i></i><i></i><i></i><i></i></div><div id="dano"></div>
+<div id="vida"><span></span><u><i></i></u></div><div id="muni"><b></b><small></small></div><div id="mira"><i></i><i></i><i></i><i></i></div><div id="tir" hidden></div><div id="dano"></div>
 <div id="aviso" role="status"></div><div id="prompt" hidden></div><div id="barra" hidden><i></i></div></div>
 <div id="negro"></div><div id="sub" hidden style="z-index:3"></div>
 <div id="panel" hidden></div>

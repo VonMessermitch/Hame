@@ -61,3 +61,16 @@ Están en el menú del juego (`CREDITOS`, en `src/80_ui.js`) y en `../docs/CREDI
 ## Coberturas y ruinas (sexta tanda)
 
 Diez piezas de una sola generación de Tripo (`assets/plancha/`, hechas con `tools/plancha.py`; originales en `recursos/ruinas/`): escombros, adoquines, carga, carro volcado, bolsas en arco, muebles, erizo, esquina y muro rotos, y silla. Comparten la textura `t42`. En `plancha.json`, `col` son las cajas de choque que siguen la forma y `cub` las coberturas que usa la IA; con `O.mod('r_…', x, y, z, giro, 1, { col: 1, cub: 1 })` se aplican solas. `TIPOR` (`20_mundo.js`) dice de qué material suena cada una. Los puestos de cobertura que quedan dentro de otra pieza se descartan en `hacerNav`.
+
+## P-28 y bolsas de arena (séptima tanda)
+
+`src/52_p28.js`. Las fuentes consultadas confirman los P-28 de la Guardia Metropolitana y el tambor lateral de 150 de la Reibel, pero no dan ficha técnica del vehículo: lo marcado con (e) es estimado.
+
+- **Marcha:** cuatro cambios con pausa al pasar, 40 km/h de máxima (e), 0 a 30 km/h en 7,4 s y a 40 en 13,3 s. Marcha atrás 18 km/h. De 40 km/h frena en 13 m; si se suelta el acelerador rueda unos 34 m.
+- **Dirección:** radio de giro (unos 5 m a paso lento, más abierto al ir rápido). No gira parado.
+- **Suspensión:** el casco (`P.casco`) cuelga de resortes; ruedas delanteras, bogies y banda siguen el piso. Cabecea al frenar, se inclina en las curvas y se sacude con explosiones y choques.
+- **Torreta a mano:** 32° por segundo (e), con arranque y freno: media vuelta en 5,7 s. La apuntan el artillero o el jugador manteniendo FUEGO; el círculo del HUD es la dirección real del cañón.
+- **Munición:** tambor de 150, 12 tambores en total (e), 750 disparos por minuto (e), cambio en 5,5 s (e). Los P-28 de la computadora cambian tambor pero no agotan la reserva.
+- **Dispersión:** crece con la velocidad, el giro de la torreta, el movimiento del casco y la ráfaga larga.
+- **Rutas:** al recibir una ruta nueva, todo vehículo la empieza desde el primer punto (antes podía quedarse quieto).
+- **Bolsas:** `r_bolsas` reemplaza todos los `parapeto` y `nido`. `nidoBolsas` arma cada nido con tres muros curvos.
