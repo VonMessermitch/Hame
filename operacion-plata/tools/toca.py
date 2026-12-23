@@ -20,18 +20,26 @@ def toca(f, semilla=5):
         for i, k in enumerate(ks): s.g(at(t) + i * .05, k, at(t + d) - at(t) + (.25 if d >= 2 else .12) + (3 if t + d >= n * 6 else 0), v * (.85 if len(ks) > 1 else 1), 'mel')
     for t, d, ks, _ in A:
         for i, k in enumerate(sorted(ks, reverse=True)): v = fz(t + d / 2) * (1.08 if i == 0 else .56); s.a(at(t) + .01 * i, k, (at(t + d) - at(t)) * .975, v, d >= 3, 'mel' if i == 0 else 'seg')
-    ult = G[-1]
+    ult = G[-1]; paso = dict(x.split(': ') for x in cab['PATRON_GUITARRA'].split(', ') if ': ' in x); tonada = 'rasguido' in paso.get('2', '')   # patrón rasgueado
     for i, c in enumerate(C):
         if 6 * i >= ult[0] and len(ult[2]) > 1: break   # el último acorde suena solo
         propio = {t % 6: ks for t, d, ks, _ in G if 6 * i <= t < 6 * i + 6}; ga = fu[i] * .52
-        def pon(j, k, v, dt=0):
+        def pon(j, k, v, dt=0, corto=0):
             a, b = 6 * i + j, 6 * i + min(6, j + 2); cer = son(G, a, b) + son(A, a, b)
             if any(abs(k - q) in (0, 1, 11, 13) for q in cer): return
-            s.g(at(a) + dt, k, at(b) - at(a) + .2, ga * v, 'acomp')
+            s.g(at(a) + dt, k, corto or at(b) - at(a) + .2, ga * v, 'acomp')
         for t0, d, ac in c['ac']:
             b, alt, ter, ag, ar = PO[ac.split('/')[0]]; en = lambda j: t0 <= j < t0 + d
             graves = [k for j, ks in propio.items() if j < 2 for k in ks if k <= 54]
             if en(0) or t0 > 0: (graves and t0 == 0) or pon(int(t0), b, 1.7)
+            if tonada:
+                R = (ter,) + ag; ras = lambda j, v, sube=0, corto=0: [pon(j, k, v * (1 - .08 * q), q * .016, corto) for q, k in enumerate(R[::-1] if sube else R)]
+                if en(1): ras(1, .42, 0, .1)
+                if en(2): ras(2, .5, 1)
+                if en(3) and t0 < 3: pon(3, alt, 1.35)
+                if en(4): pon(4, ter, .75); pon(4, ag[0], .7, .012)
+                if en(5): ras(5, .5, 0, .16)
+                continue
             if en(1) and not graves: pon(1, ter, .8)
             if en(2): [pon(2, k, .8) for k in ag]
             if en(3) and t0 < 3: pon(3, alt, 1.25)

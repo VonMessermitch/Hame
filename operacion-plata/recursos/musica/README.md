@@ -33,3 +33,8 @@ Vidala lenta en mi menor, tema argentino (1:50). Partitura escrita con Gemini a 
 Archivos: `vigilia_de_ceniza.mp3`, `_guitarra.mp3`, `_acordeon.mp3` y `.json`. Mismas muestras CC0.
 
 Revisar una partitura: `python3 -I tools/partitura.py ARCHIVO.txt`. Tocarla: `python3 -I tools/toca.py CARPETA_GUITARRA CARPETA_ACORDEON recursos/musica/fuentes/freesound SALIDA ARCHIVO.txt`.
+
+## «Luz de Peumo»
+
+Tonada lenta en fa mayor, tema chileno (1:33), con acompañamiento rasgueado. Partitura escrita con Gemini a pedido del autor del juego, en `partituras/luz_de_peumo.txt`; se corrigió el compás 5, con la línea original anotada encima.
+Archivos: `luz_de_peumo.mp3`, `_guitarra.mp3`, `_acordeon.mp3` y `.json`. Mismas muestras CC0.

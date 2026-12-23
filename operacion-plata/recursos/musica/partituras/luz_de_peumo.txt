@@ -1,0 +1,46 @@
+TITULO: Luz de Peumo
+RITMO: Tonada chilena lenta (6/8 con acentos desplazados a 3/4)
+TONO: F
+CORCHEAS_POR_MINUTO: 156
+CARACTER: Añoranza campestre y tibia, como un fogón bajo los árboles antes de la madrugada.
+PATRON_GUITARRA: 1: bajo firme, 2: rasguido apagado hacia abajo, 3: rasguido suave hacia arriba, 4: bajo alternado, 5: cuerda pulsada (tercera y segunda), 6: rasguido corto hacia abajo
+
+[INTRO] 1 | F | G: F3:1 A3:1 C4:2 F4:2 | A: R:6 | p
+[INTRO] 2 | Bb | G: D4:2 F4:1 D4:1 Bb3:2 | A: R:6 | p
+[INTRO] 3 | C7 | G: C4:2 E4:2 G4:2 | A: R:6 | p
+[INTRO] 4 | F | G: F4:4 R:2 | A: A4:2 C5:2 F5:2 | mp
+# original: [ESTROFA] 5 | F | G: F3:1 C4:1 F4:2 A4:2 | A: F5:2 E5:1 D5:1 C5:2 | mp
+[ESTROFA] 5 | F | G: F3:1 C4:1 A4:2 F4:2 | A: F5:2 E5:1 D5:1 C5:2 | mp
+[ESTROFA] 6 | Dm | G: D3:1 A3:1 D4:2 F4:2 | A: D5:2 C5:1 Bb4:1 A4:2 | mp
+[ESTROFA] 7 | Bb | G: Bb2:1 F3:1 Bb3:2 D4:2 | A: D5:3 F5:3 | mf
+[ESTROFA] 8 | C7 | G: C3:1 G3:1 C4:2 E4:2 | A: E5:2 D5:1 C5:1 Bb4:2 | mf
+[ESTROFA] 9 | F | G: F3:1 A3:1 C4:2 F4:2 | A: A4:3 C5:3 | mp
+[ESTROFA] 10 | Dm | G: D3:1 A3:1 D4:2 F4:2 | A: F4:2 A4:2 D5:2 | mp
+[ESTROFA] 11 | Gm | G: G3:1 Bb3:1 D4:2 G4:2 | A: Bb4:2 D5:2 G5:2 | mf
+[ESTROFA] 12 | C7 | G: C4:2 E4:2 G4:2 | A: E5:3 C5:3 | mp
+[ESTROFA 2] 13 | F | G: A4:2 G4:1 F4:1 C4:2 | A: C5:2 F5:2 A4:2 | mp
+[ESTROFA 2] 14 | Dm | G: F4:2 E4:1 D4:1 A3:2 | A: D5:2 A4:2 F4:2 | mp
+[ESTROFA 2] 15 | Bb | G: D4:2 F4:2 Bb4:2 | A: Bb4:2 D5:2 F5:2 | mf
+[ESTROFA 2] 16 | C7 | G: C4:2 E4:2 G4:2 | A: G5:2 E5:2 C5:2 | mf
+[ESTROFA 2] 17 | F | G: F4:2 A4:2 C5:2 | A: A4:2 C5:2 F5:2 | mp
+[ESTROFA 2] 18 | Dm | G: D4:2 F4:2 A4:2 | A: F5:2 D5:2 A4:2 | mp
+[ESTROFA 2] 19 | Gm | G: G4:2 Bb4:2 D5:2 | A: D5:2 Bb4:2 G4:2 | mf
+[ESTROFA 2] 20 | C7 | G: E4:2 G4:2 C5:2 | A: C5:3 Bb4:3 | mp
+[ESTRIBILLO] 21 | Bb | G: D4:2 F4:2 Bb4:2 | A: F5:2 D5:1 F5:3 | f
+[ESTRIBILLO] 22 | F | G: C4:2 F4:2 A4:2 | A: C5+F5:3 A4+C5:3 | f
+[ESTRIBILLO] 23 | C7 | G: E4:2 G4:2 Bb4:2 | A: E5+G5:3 C5+E5:3 | f
+[ESTRIBILLO] 24 | F | G: F4:2 A4:2 C5:2 | A: A4+F5:4 R:2 | f
+[ESTRIBILLO] 25 | Bb | G: F4:2 Bb4:2 D5:2 | A: F5:2 G5:1 F5:3 | f
+[ESTRIBILLO] 26 | Dm | G: D4:2 F4:2 A4:2 | A: D5:2 C5:2 A4:2 | mf
+[ESTRIBILLO] 27 | Gm:3 C7:3 | G: Bb4:3 G4:3 | A: D5:2 Bb4:1 C5:3 | mf
+[ESTRIBILLO] 28 | F | G: F4:3 C4:3 | A: A4:3 F4:3 | mp
+[ESTRIBILLO] 29 | Bb | G: D4:2 F4:2 Bb4:2 | A: D5:2 Bb4:2 F4:2 | mp
+[ESTRIBILLO] 30 | F | G: C4:2 F4:2 A4:2 | A: C5:3 A4:3 | mp
+[ESTRIBILLO] 31 | C7 | G: C4:2 E4:2 G4:2 | A: G4:2 Bb4:2 C5:2 | p
+[ESTRIBILLO] 32 | F | G: F4:4 R:2 | A: A4:4 R:2 | p
+[FINAL] 33 | Bb | G: Bb2:1 F3:1 Bb3:2 D4:2 | A: R:6 | p
+[FINAL] 34 | F | G: F3:1 C4:1 F4:2 A4:2 | A: C5:3 A4:3 | p
+[FINAL] 35 | Gm | G: G3:1 Bb3:1 D4:2 G4:2 | A: Bb4:3 G4:3 | pp
+[FINAL] 36 | C7 | G: C3:1 G3:1 C4:2 E4:2 | A: G4:3 Bb4:3 | pp
+[FINAL] 37 | F | G: F3:2 A3:2 C4:2 | A: A4:6 | pp
+[FINAL] 38 | F | G: F2+C3+F3:6 | A: R:6 | pp
