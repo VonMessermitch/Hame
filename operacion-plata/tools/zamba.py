@@ -21,10 +21,12 @@ for f in glob.glob(GD + '/**/samples/*.wav', recursive=True):
 ACO = []
 for a in re.finditer(r'<region> sample=(\S.*?\.wav) pitch_keycenter=(\d+) lokey=(\d+) hikey=(\d+) tune=(-?\d+)\s+loop_start=(\d+) loop_end=(\d+)', open(glob.glob(AD + '/**/*.sfz', recursive=True)[0]).read()):
     x = wav(glob.glob(AD + '/**/' + a[1], recursive=True)[0]); l0, l1 = int(a[6]), int(a[7]); ACO.append((int(a[3]), int(a[4]), int(a[2]), int(a[5]), x / np.sqrt(np.mean(x[l0:l1] ** 2)) * .13, l0, l1))
-def cuerda(k, d, v, cents=None):
-    q = min(GUI, key=lambda c: (abs(c - k), c)); x, c = GUI[q]; r = 2 ** ((k - q) / 12 - c / 1200); n = int((d + .3) * S); t = np.arange(n) * r
+VUELTA = {}   # la misma nota seguida alterna dos muestras vecinas, así no suena a máquina
+def cuerda(k, d, v, cents=None, palma=0):   # palma: cuerda tapada con el canto de la mano
+    q = sorted(GUI, key=lambda c: (abs(c - k), c))[:2]; VUELTA[k] = VUELTA.get(k, -1) + 1; q = q[VUELTA[k] % 2 if cents is None and abs(q[1] - k) <= 2 else 0]; x, c = GUI[q]; r = 2 ** ((k - q) / 12 - c / 1200); n = int((d + .3) * S); t = np.arange(n) * r
     if cents is not None: t = np.cumsum(r * 2 ** (np.interp(np.arange(n) / S, *cents) / 1200))   # clavija que gira
     t = t[t < len(x) - 2]; y = np.interp(t, np.arange(len(x)), x); n = len(y); s = np.arange(n) / S; y *= np.clip((d + .3 - s) / .3, 0, 1) ** 1.5; y[:40] *= np.linspace(0, 1, 40); y[-400:] *= np.linspace(1, 0, min(400, n))
+    if palma: y = bajo(y * np.exp(-s * 13), 1500) * 1.5
     return bajo(y, 1300 + 6500 * v ** 1.3) * v
 def lengueta(k, d, env):
     lo, hi, q, tu, x, l0, l1 = next(z for z in ACO if z[0] <= k <= z[1]); r = 2 ** ((k - q) / 12 + tu / 1200); n = int((d + .12) * S); t = 1200 + np.arange(n) * r; L = l1 - l0; X = int(.04 * S); u = np.where(t >= l1, l0 + (t - l0) % L, t); I = np.arange(len(x)); y = np.interp(u, I, x)
@@ -41,19 +43,32 @@ ESTB = [('Dm', [(0, 2, 77), (2, 1, 77), (3, 2, 76), (5, 1, 74)]), ('G7', [(0, 3,
         ('F', [(1, 1, 72), (2, 1, 77), (3, 2, 76), (5, 1, 74)]), ('CE', [(0, 3, 72), (3, 1, 71), (4, 2, 67)]), ('E7', [(0, 2, 68), (2, 1, 69), (3, 2, 71), (5, 1, 68)]), ('Am', [(0, 6, 69)])]
 COLA = [('F', [(1, 1, 72), (2, 1, 77), (3, 2, 76), (5, 1, 74)]), ('CE', [(0, 3, 72), (3, 1, 71), (4, 2, 67)]), ('E7', [(0, 2, 68), (2, 1, 69), (3, 2, 71), (5, 1, 68)]), ('Am', [(0, 6, 69)])]
 ESC = [0, 2, 4, 5, 7, 9, 11]
+# las seis cuerdas de cada postura, de la grave a la aguda (0 = no suena)
+SEIS = {n: tuple(c + int(f) if f != 'x' else 0 for c, f in zip((40, 45, 50, 55, 59, 64), t.split())) for n, t in {
+    'Em': '0 2 2 0 0 0', 'E': '0 2 2 1 0 0', 'E7': '0 2 0 1 0 0', 'Am': 'x 0 2 2 1 0', 'A': 'x 0 2 2 2 0', 'A7': 'x 0 2 0 2 0', 'Dm': 'x 0 0 2 3 1', 'D': 'x 0 0 2 3 2', 'D7': 'x 0 0 2 1 2', 'G': '3 2 0 0 0 3', 'G7': '3 2 0 0 0 1',
+    'C': 'x 3 2 0 1 0', 'C7': 'x 3 2 3 1 0', 'CE': '0 3 2 0 1 0', 'F': '1 3 3 2 1 1', 'DmF': '1 0 0 2 3 1', 'Fmaj7': '1 3 3 2 1 0', 'B7': 'x 2 1 2 0 2', 'Bm': 'x 2 4 4 3 2', 'B': 'x 2 4 4 4 2', 'F#m': '2 4 4 2 2 2', 'F#7': '2 4 2 3 2 2', 'Gm': '3 5 5 3 3 3', 'Bb': 'x 1 3 3 3 1', 'Eb': 'x 6 8 8 8 6', 'C#m': 'x 4 6 6 5 4'}.items()}
+def rasguido(ac, sube, v):
+    """La mano va y viene: abajo barre las seis cargando los graves; arriba toca las agudas, más liviano. Devuelve (nota, demora, fuerza)"""
+    k = [c for c in SEIS[ac] if c]; k = k[::-1][:4] if sube else k; paso = .008 if sube else .0105; return [(c, i * paso * (1 + .25 * (i % 2)), v * ((.62 - .06 * i) if sube else (.74 - .05 * i))) for i, c in enumerate(k)]
 def tercera(k, ac):   # nota del acorde o tercera de la escala, siempre abajo de la melodía
     cl = {c % 12 for c in AC[ac]}; return next((k - i for i in (3, 4, 5, 6, 8, 9) if (k - i) % 12 in cl), k - 12)
 class Toma:
-    def __init__(s, seg, semilla): s.r = np.random.default_rng(semilla); s.p = {n: np.zeros(int(seg * S)) for n in ('guitarra', 'acordeon', 'caja')}; s.n = []; s.t = 0; s.pul = []
+    def __init__(s, seg, semilla): s.r = np.random.default_rng(semilla); s.p = {n: np.zeros(int(seg * S)) for n in ('guitarra', 'guitarra2', 'acordeon', 'caja')}; s.n = []; s.t = 0; s.pul = []
     def pon(s, p, t, y): i = int(t * S); y = y[:len(s.p[p]) - i]; s.p[p][i:i + len(y)] += y
-    def g(s, t, k, d, v, voz='acomp'): t = max(0, t + s.r.normal(0, .006)); v = float(np.clip(v * (1 + s.r.normal(0, .06)), .05, 1)); s.pon('guitarra', t, cuerda(k, d, v)); s.n.append(dict(i='g', t=round(t, 3), d=round(d, 3), k=k, v=round(v, 2), voz=voz))
+    dos = 0   # dos guitarras: la que canta y la que acompaña, en lados distintos
+    def g(s, t, k, d, v, voz='acomp', palma=0): t = max(0, t + s.r.normal(0, .006)); v = float(np.clip(v * (1 + s.r.normal(0, .06)), .05, 1)); s.pon('guitarra2' if s.dos and voz in ('acomp', 'bajo') else 'guitarra', t, cuerda(k, d, v, None, palma)); s.n.append(dict(i='g', t=round(t, 3), d=round(d, 3), k=k, v=round(v, 2), voz=voz))
     def a(s, t, k, d, v, f=0, voz='mel'): e = ([0, d * .45, d], [v * .75, v, v * (.55 if f else .85)]); s.pon('acordeon', t, lengueta(k, d, e)); s.n.append(dict(i='a', t=round(t, 3), d=round(d, 3), k=k, v=round(v, 2), voz=voz))
     def golpe(s, t, v, bajo_=1): s.pon('caja', t, PARCHE[bajo_] * v)
-    def compas(s, ac, mel, c=.365, gm=.62, am=0, ar=0, ga=.3, caja=0, seg=0):
+    def compas(s, ac, mel, c=.365, gm=.62, am=0, ar=0, ga=.3, caja=0, seg=0, ras=0):
         """c = corchea en segundos; gm melodía de guitarra; am melodía de acordeón; ar colchón; ga acompañamiento; seg = la guitarra dobla abajo"""
         T = s.t; cs = np.cumsum([0] + [c * (1 + .035 * np.sin(i * 1.05)) for i in range(6)]) + T; fin = cs[6]; s.pul.append(round(T, 3)); A = AC[ac]; oc = {o for o, d, k in mel} if gm else set(); s.g(cs[0], A[0], fin - T + .15, ga * 1.75, 'bajo')
         techo = min([k for o, d, k in mel], default=99) if gm else 99
-        for o, idx, v in ((1, 2, .8), (2, 3, 1.1), (3, 1, 1.25), (4, 3, 1.05), (4, 4, .9), (5, 2, .75)):
+        if ras:   # la pareja junta: rasguido de zamba, mano que baja y sube, apoyo en la segunda y tercera negra
+            cerca = lambda o, k: any(O < o + 2 and O + D > o and abs(K - z - k) in (1, 11, 13) for O, D, K in mel for z in ((0, 12) if seg else (0,)))
+            for o, sube, v, du in ((1, 1, .55, .16), (2, 0, .95, .3), (3, 1, .5, .14), (4, 0, 1.12, .45), (5, 1, .6, .2)):
+                for k, dt, f in rasguido(ac, sube, v * ras):
+                    if not cerca(o, k): s.g(cs[o] + dt, k, du, f)
+        for o, idx, v in () if ras else ((1, 2, .8), (2, 3, 1.1), (3, 1, 1.25), (4, 3, 1.05), (4, 4, .9), (5, 2, .75)):
             k = A[idx]
             if gm and (k >= techo - 1 or (o in oc and idx == 4)): continue
             if (gm or am or seg) and any(O < o + 3 and O + D > o and abs(K - z - k) in (1, 11, 13) for O, D, K in mel for z in ((0, 12) if seg else (0,))): continue   # nada a medio tono de la melodía
@@ -88,7 +103,7 @@ def escena(corta=0):   # corta: una sola estrofa, la de la cinemática
             mar['error'] = round(s.t + .365, 2); T = s.t; s.g(T, 48, 1.6, .5, 'bajo'); s.g(T + .37, 67, .5, .5, 'mel'); s.a(T + .4, 66, .42, .5, 1, 'error'); s.a(T + .42, 61, .36, .3, 1, 'error'); s.pon('acordeon', T + 1.0, FUELLE[int(.6 * S):int(1.7 * S)] * .3); s.t += 2.5; mar['retoma'] = round(s.t, 2)
         s.compas(ac, me, ritmo(12, i), gm=.6, ar=0 if i < 5 else .07 + .008 * i)
     mar['juntos'] = round(s.t, 2)
-    for i, (ac, me) in enumerate(ESTB): s.compas(ac, me, ritmo(12, i), gm=0, am=.5 + .1 * np.sin(np.pi * i / 11), ga=.36, seg=.3 if i >= 8 else 0)
+    for i, (ac, me) in enumerate(ESTB): s.compas(ac, me, ritmo(12, i), gm=0, am=.5 + .1 * np.sin(np.pi * i / 11), ga=.36, seg=.3 if i >= 8 else 0, ras=.3 + .06 * np.sin(np.pi * i / 11))
     mar['cola'] = round(s.t, 2)
     for i, (ac, me) in enumerate(COLA):
         c = ritmo(4, i, 1) * 1.03
@@ -106,7 +121,7 @@ def completa():
     mar['estrofa2'] = round(s.t, 2)
     for i, (ac, me) in enumerate(ESTR): s.compas(ac, me, ritmo(12, i), gm=.62, ar=.09 + .006 * i, caja=.24)
     mar['estribillo'] = round(s.t, 2)
-    for i, (ac, me) in enumerate(ESTB): s.compas(ac, me, ritmo(12, i), gm=0, am=.52 + .12 * np.sin(np.pi * i / 11), ga=.38, seg=.3 if i >= 8 else 0, caja=.32)
+    for i, (ac, me) in enumerate(ESTB): s.compas(ac, me, ritmo(12, i), gm=0, am=.52 + .12 * np.sin(np.pi * i / 11), ga=.38, seg=.3 if i >= 8 else 0, caja=.32, ras=.34)
     mar['cola'] = round(s.t, 2)
     for i, (ac, me) in enumerate(COLA): s.compas(ac, me, ritmo(4, i, 1), gm=.5, am=.4 - .07 * i, ga=.32, caja=.2 if i < 3 else .1)
     mar['final'] = round(s.t, 2); acorde_final(s); mar['fin'] = round(s.t, 2); return s, mar
@@ -115,7 +130,7 @@ def cuarto(sem, seg):   # pieza chica de madera: rebotes cortos y cola apagada
     for d, g in ((.007, .5), (.0113, .4), (.0171, .33), (.0239, .25)): h[int((d + r.uniform(0, .002)) * S)] += g
     return h
 def mezcla(p, n, seg, hum):
-    P = {'guitarra': (1.0, -.28), 'acordeon': (1.3, .30), 'caja': (1.0, .05), 'chas': (1.0, -.28)}; L = np.zeros(n); R = np.zeros(n)
+    P = {'guitarra': (1.0, -.28), 'guitarra2': (.95, -.62), 'acordeon': (1.3, .30), 'caja': (1.0, .05), 'chas': (1.0, -.28)}; L = np.zeros(n); R = np.zeros(n)
     for k, (g, pan) in P.items():
         if k in p: L += p[k][:n] * g * np.cos((pan + 1) * np.pi / 4); R += p[k][:n] * g * np.sin((pan + 1) * np.pi / 4)
     M = np.stack([L + hum * fftconvolve(.7 * L + .3 * R, cuarto(3, seg))[:n], R + hum * fftconvolve(.3 * L + .7 * R, cuarto(4, seg))[:n]]); return sosfilt(butter(2, 55, 'high', fs=S, output='sos'), M)
@@ -123,6 +138,6 @@ if __name__ == '__main__':
   for nom, f, seg, hum in (('escena', escena, .45, .3), ('refugio', lambda: escena(1), .45, .3), ('completa', completa, .9, .34)):
       s, mar = f(); n = int((mar['fin'] + .5) * S); M = mezcla(s.p, n, seg, hum); g = .84 / np.abs(M).max(); fin = np.ones(n); fin[-int(1.5 * S):] = np.linspace(1, 0, int(1.5 * S)) ** 1.5
       sal = {nom: M}
-      if nom == 'escena': sal.update({nom + '_guitarra': mezcla({'guitarra': s.p['guitarra']}, n, seg, hum), nom + '_acordeon': mezcla({'acordeon': s.p['acordeon']}, n, seg, hum)})
+      if nom == 'escena': sal.update({nom + '_guitarra': mezcla({k: s.p[k] for k in ('guitarra', 'guitarra2')}, n, seg, hum), nom + '_acordeon': mezcla({'acordeon': s.p['acordeon']}, n, seg, hum)})
       for a, y in sal.items(): wavfile.write('%s/%s.wav' % (OUT, a), S, (np.clip(y * g * fin, -1, 1).T * 32767).astype('i2'))
       json.dump(dict(titulo='Una sola puerta', marcas={k: float(v) for k, v in mar.items()}, compases=[float(v) for v in s.pul], notas=sorted(s.n, key=lambda z: z['t'])), open('%s/%s.json' % (OUT, nom), 'w'), separators=(',', ':')); print(nom, {k: float(v) for k, v in mar.items()}, len(s.n), 'notas, guitarra', max(z['k'] for z in s.n if z['i'] == 'g'), 'acordeon', min([z['k'] for z in s.n if z['i'] == 'a']))

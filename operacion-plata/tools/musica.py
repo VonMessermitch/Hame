@@ -6,8 +6,16 @@ import json, os, subprocess, sys, numpy as np
 from scipy.io import wavfile
 A = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); W = sys.argv[1]
 ff = lambda i, o, *k: subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', i, *k, o], check=True)
-ff(W + '/refugio.wav', A + '/recursos/musica/refugio.mp3', '-b:a', '160k'); ff(W + '/refugio.wav', A + '/musica/refugio.mp3', '-b:a', '112k'); ff(W + '/refugio.wav', A + '/snd/refugio.mp3', '-ac', '1', '-ar', '22050', '-b:a', '24k')
-for n in ('vigilia_de_ceniza', 'luz_de_peumo'): ff('%s/recursos/musica/%s.mp3' % (A, n), '%s/musica/%s.mp3' % (A, n), '-b:a', '112k')
+def nivel(n, meta=-18.5):   # los temas de menú y cinemática, a la misma sonoridad y sin pasar de -1 dB
+    import re; r = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', '%s/%s.wav' % (W, n), '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    return 'volume=%.2fdB' % min(meta - float(re.findall(r'I:\s+(-?[\d.]+) LUFS', r)[-1]), -.8 - float(re.findall(r'Peak:\s+(-?[\d.]+)', r)[-1]))
+ff(W + '/refugio.wav', A + '/recursos/musica/refugio.mp3', '-b:a', '160k'); ff(W + '/refugio.wav', A + '/musica/refugio.mp3', '-af', nivel('refugio'), '-b:a', '112k'); ff(W + '/refugio.wav', A + '/snd/refugio.mp3', '-ac', '1', '-ar', '22050', '-b:a', '24k')
+for n in ('vigilia_de_ceniza', 'luz_de_peumo'): ff('%s/%s.wav' % (W, n), '%s/musica/%s.mp3' % (A, n), '-af', nivel(n), '-b:a', '112k')
+import shutil
+for n in ('vigilia_de_ceniza', 'luz_de_peumo', 'escena', 'completa'):
+    shutil.copy('%s/%s.json' % (W, n), A + '/recursos/musica/')
+    for p, kb in (('', '160k'), ('_guitarra', '128k'), ('_acordeon', '96k')):
+        if os.path.exists('%s/%s%s.wav' % (W, n, p)): ff('%s/%s%s.wav' % (W, n, p), '%s/recursos/musica/%s%s.mp3' % (A, n, p), '-b:a', kb)
 # combate de Formosa: intro, cuerpo que se repite (compases 5 a 32) y final. El salto va 30 ms antes de la barra, con la onda empalmada para que no chasquee
 Q = json.load(open(W + '/quebracho_de_acero.json')); c = Q['compases']; S, x = wavfile.read(W + '/quebracho_de_acero.wav'); x = x.astype(float); a, b = (int((c[i] - .03) * S) for i in (4, 32)); n = int(.05 * S); k = np.linspace(0, np.pi / 2, n)[:, None]; x[b - n:b] = x[b - n:b] * np.cos(k) + x[a - n:a] * np.sin(k)
 wavfile.write(W + '/quebracho_juego.wav', S, np.clip(x, -32767, 32767).astype('i2')); ff(W + '/quebracho_juego.wav', A + '/musica/quebracho_de_acero.mp3', '-b:a', '112k')

@@ -18,7 +18,7 @@ def toca(f, semilla=5):
         fin = i == n - 1 or C[i + 1]['sec'] != c['sec']; falta = n - 1 - i
         for j in range(6): T.append(T[-1] + c0 * (1 + aire * (.03 * np.sin(j * 1.05) + (.05 if i % 4 == 3 and j > 3 else 0) + (.07 if fin and j > 2 else 0)) + (.05 * (4 - falta) if falta < 4 else 0)))
         fu.append(FZ[c['f']])
-    at = lambda q: float(np.interp(q, np.arange(len(T)), T)); fz = lambda q: float(np.interp(q / 6 - .5, np.arange(n), fu)); s = Z.Toma(T[-1] + 9, semilla); s.p['chas'] = np.zeros_like(s.p['guitarra'])
+    at = lambda q: float(np.interp(q, np.arange(len(T)), T)); fz = lambda q: float(np.interp(q / 6 - .5, np.arange(n), fu)); s = Z.Toma(T[-1] + 9, semilla); s.p['chas'] = np.zeros_like(s.p['guitarra']); s.dos = 1
     G, A = cab['G'], cab['A']; son = lambda V, a, b: [k for t, d, ks, _ in V if t < b and t + d > a for k in ks]
     for t, d, ks, _ in G:
         hay = bool(son(A, t, t + d)); v = fz(t) * (.82 if hay else 1.12) * ((1.2 if t % (3 if int(t // 6) % 2 == 0 else 2) == 0 else .86) if marcha else 1.06 if t % 3 == 0 else .95)   # marcha: 3+3 y 2+2+2, un compás y un compás
@@ -30,17 +30,27 @@ def toca(f, semilla=5):
     for i, c in enumerate(C):
         if 6 * i >= ult[0] and len(ult[2]) > 1: break   # el último acorde suena solo
         propio = {t % 6: ks for t, d, ks, _ in G if 6 * i <= t < 6 * i + 6}; ga = fu[i] * .52
-        def pon(j, k, v, dt=0, corto=0):
+        def pon(j, k, v, dt=0, corto=0, palma=0):
             a, b = 6 * i + j, 6 * i + min(6, j + 2); cer = son(G, a, b) + son(A, a, b)
             if any(abs(k - q) in (0, 1, 11, 13) for q in cer): return
-            s.g(at(a) + dt, k, corto or at(b) - at(a) + .2, ga * v, 'acomp')
+            s.g(at(a) + dt, k, corto or at(b) - at(a) + .2, ga * v, 'acomp', palma)
+        def enlace(fin):   # al cerrar cada frase de cuatro, los bajos caminan por grado hasta la fundamental que viene
+            if marcha or fin < 6 or i % 4 != 3 or i + 1 >= n or min((k for ks in propio.values() for k in ks), default=99) < 50: return
+            m = PO[C[i + 1]['ac'][0][2].split('/')[0]][0]; esc = {(Z.N[cab['TONO'][0]] + (1 if '#' in cab['TONO'] else -1 if 'b' in cab['TONO'][1:] else 0) + x) % 12 for x in ((0, 2, 3, 5, 7, 8, 10) if 'm' in cab['TONO'] else (0, 2, 4, 5, 7, 9, 11))}
+            abajo = [x for x in range(m - 1, m - 6, -1) if x % 12 in esc][:2]; [pon(4 + q, x, 1.15, 0, .3) for q, x in enumerate(abajo[::-1]) if x >= 40]
         for t0, d, ac in c['ac']:
             b, alt, ter, ag, ar = PO[ac.split('/')[0]]; en = lambda j: t0 <= j < t0 + d
             graves = [k for j, ks in propio.items() if j < 2 for k in ks if k <= 54]
             if en(0) or t0 > 0: (graves and t0 == 0) or pon(int(t0), b, 1.7)
             if marcha:
                 R = (ter,) + ag; tr = int(t0); aca = lambda j: t0 <= j < t0 + d; q6 = C[i + 1]['ac'][0][2] if i + 1 < n else ac; sig = PO[q6][0]
-                def ras(j, v, corto): [pon(j, k, v * (1 - .06 * q), q * .009, corto) for q, k in enumerate(R)]
+                def ras(j, v, corto, sube=0): [pon(j, k, f, e, corto) for k, e, f in Z.rasguido(ac, sube, v * 1.25)]
+                if i % 2 and t0 == 0 and d == 6 and c['sec'] != 'INTRO':   # compás en 2+2+2: bajos tapados con la palma en las tres negras (fundamental, tercera, quinta) y la mano que va y viene
+                    tri = [b, next((x for x in range(b + 3, b + 5) if x % 12 in {z % 12 for z in Z.SEIS[ac] if z}), b), b + 7]
+                    for q, x in enumerate(tri): q == 0 and graves or pon(2 * q, x, 1.9, 0, .3, 1)
+                    for j, su, v, co in ((1, 1, .6, .1), (2, 0, .85, .12), (3, 1, .55, .08), (4, 0, 1.2, .22), (5, 1, .6, .1)): ras(j, v, co, su)
+                    if c['sec'] == 'ESTRIBILLO': s.pon('chas', at(6 * i + 3), chasquido(s.r) * ga * .5)
+                    continue
                 if aca(0) and t0 == 0 and not graves: s.g(at(6 * i), b, .13, ga * 1.9, 'bajo')   # martillado
                 if aca(1): ras(1, .75, .07)
                 if aca(2): s.pon('chas', at(6 * i + 2), chasquido(s.r) * ga * .8)
@@ -49,22 +59,24 @@ def toca(f, semilla=5):
                 if aca(5): pon(5, ag[1], .85, 0, .16)
                 continue
             if tonada:
-                R = (ter,) + ag; ras = lambda j, v, sube=0, corto=0: [pon(j, k, v * (1 - .08 * q), q * .016, corto) for q, k in enumerate(R[::-1] if sube else R)]
+                R = (ter,) + ag; ras = lambda j, v, sube=0, corto=0: [pon(j, k, f, e * 1.5, corto) for k, e, f in Z.rasguido(ac.split('/')[0], sube, v * 1.3)]
                 if en(1): ras(1, .42, 0, .1)
                 if en(2): ras(2, .5, 1)
                 if en(3) and t0 < 3: pon(3, alt, 1.35)
                 if en(4): pon(4, ter, .75); pon(4, ag[0], .7, .012)
                 if en(5): ras(5, .5, 0, .16)
+                enlace(t0 + d)
                 continue
             if en(1) and not graves: pon(1, ter, .8)
             if en(2): [pon(2, k, .8) for k in ag]
             if en(3) and t0 < 3: pon(3, alt, 1.25)
             if en(4): [pon(4, k, .72 + .08 * q, q * .022) for q, k in enumerate((ter,) + ag)]
             if en(5): pon(5, ar, .6)
+            enlace(t0 + d)
     s.t = T[-1] + 3.4; mar = {}
     for i, c in enumerate(C): mar.setdefault(c['sec'].lower(), round(T[6 * i], 2))
     mar['fin'] = round(s.t, 2); return cab, s, mar, [round(T[6 * i], 3) for i in range(n)]
 if __name__ == '__main__':
     out, f = sys.argv[4:6]; nom = os.path.splitext(os.path.basename(f))[0]; cab, s, mar, co = toca(f); n = int((mar['fin'] + .3) * S); mz = lambda p: Z.mezcla(p, n, .7, .33); M = mz(s.p); g = .84 / np.abs(M).max(); w = np.ones(n); w[-int(2 * S):] = np.linspace(1, 0, int(2 * S)) ** 1.5
-    for a, y in ((nom, M), (nom + '_guitarra', mz({k: s.p[k] for k in ('guitarra', 'chas')})), (nom + '_acordeon', mz({'acordeon': s.p['acordeon']}))): wavfile.write('%s/%s.wav' % (out, a), S, (np.clip(y * g * w, -1, 1).T * 32767).astype('i2'))
+    for a, y in ((nom, M), (nom + '_guitarra', mz({k: s.p[k] for k in ('guitarra', 'guitarra2', 'chas')})), (nom + '_acordeon', mz({'acordeon': s.p['acordeon']}))): wavfile.write('%s/%s.wav' % (out, a), S, (np.clip(y * g * w, -1, 1).T * 32767).astype('i2'))
     json.dump(dict(titulo=cab['TITULO'], marcas=mar, compases=co, notas=sorted(s.n, key=lambda z: z['t'])), open('%s/%s.json' % (out, nom), 'w'), separators=(',', ':')); print(cab['TITULO'], mar, len(s.n), 'notas')

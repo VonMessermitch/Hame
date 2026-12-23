@@ -1,9 +1,9 @@
 # Manual de sonido
 
-Qué dicen las fuentes, cómo está el juego hoy (medido el 23/12/2026) y qué conviene hacer, en orden.
+Qué dicen las fuentes, cómo sonaba el juego (medido el 23/12/2026), qué se cambió y qué falta.
 Marcas: **[leída]** la fuente se abrió y se leyó la parte citada; **[resumen]** solo se vio el resumen del buscador, hay que abrirla antes de apoyarse en ella.
 
-## 1. Cómo está el juego
+## 1. Cómo estaba el juego antes de los cambios
 
 | Qué | Medido | Referencia |
 |---|---|---|
@@ -19,7 +19,7 @@ Marcas: **[leída]** la fuente se abrió y se leyó la parte citada; **[resumen]
 | Pasos | 3 por superficie, 2 en agua | — |
 | Volúmenes separados (efectos, voz, música) y subtítulos | ya están | pauta básica de accesibilidad |
 
-La simulación usa las muestras y el compresor reales, con una cantidad de sonidos elegida a mano; en una partida concreta el porcentaje cambia. Se repite con `node tools/mide_mezcla.cjs`. El compresor de hoy (umbral −14, relación 5) deja pasar los ataques: el recorte lo hace la salida.
+La simulación usa las muestras y el compresor reales, con una cantidad de sonidos elegida a mano; en una partida concreta el porcentaje cambia. Se repite con `node tools/mide_mezcla.cjs`. El compresor de entonces (umbral −14, relación 5) deja pasar los ataques: el recorte lo hace la salida.
 
 ## 2. Sonoridad
 
@@ -46,7 +46,7 @@ La simulación usa las muestras y el compresor reales, con una cantidad de sonid
 ## 5. Guitarra y acordeón
 
 - **Chamamé, guitarras de Mateo Villalba** (Troitiño y Polemann, UNLP): rasguidos con las **seis cuerdas**, cargando los graves; a veces el bajo marca las tres negras del 3/4 con fundamental, tercera y quinta, **tapado con la palma**; melodías de enlace entre frases, por grado conjunto, hacia una nota del acorde que llega. [leída en parte] (https://jornadassecyt.fba.unlp.edu.ar/JIDAP2019/jidap/eje1/eje1-05.pdf)
-  - En «Quebracho de Acero» el rasguido usa tres cuerdas: pasarlo a seis y sumar ese bajo tapado es la mejora más directa.
+  - En «Quebracho de Acero» el rasguido usaba tres cuerdas; hecho: seis cuerdas y bajo tapado.
 - **Chacarera** (Tajan, UNLP; no es sobre chamamé): 6/8 agudo y 3/4 grave a la vez; el peso cae en la segunda y tercera negra. La mano sube y baja siempre, aunque no toque: las variantes nacen de qué golpe suena. [leída en parte] (https://jornadassecyt.fba.unlp.edu.ar/Jidap_pdf/eje_3/Tajan.pdf)
   - Alternar la dirección del rasguido en ese vaivén, en lugar de sortearla.
 - **Muestras:** rotar tomas distintas de la misma nota; variar la fuerza dentro del acorde, con cuidado de no exagerar el azar. [resumen] (https://plugin-alliance.com/en/blog/blogpost/items/5-tips-to-make-virtual-guitars-sound-real.html)
@@ -66,16 +66,26 @@ La simulación usa las muestras y el compresor reales, con una cantidad de sonid
 
 La reverberación también se puede **sintetizar por código**, como ya se hizo para la música: sin licencias y pesa casi nada.
 
-## 7. Plan, de más a menos efecto por esfuerzo
+## 7. Hecho y pendiente
 
-1. **Sacar la distorsión:** margen a la entrada, limitador rápido y tope suave a la salida. Con la cadena candidata, el combate pleno pasa de 5,6 % a 0 % recortado. Suena más bajo (rms −17 contra −7): hay que ajustar el nivel hacia −18 LUFS y escucharlo.
-2. **Emparejar voces:** todas a −17,4 LUFS. Lo de Formosa sube 3 dB.
-3. **Distancia creíble:** demora por velocidad del sonido y chasquido de bala antes del estampido.
-4. **Colas por ambiente:** abierto, calle, trinchera, interior; una sola reverberación compartida por escena para cuidar el teléfono.
-5. **Más variantes de disparo**, versión cercana y lejana, con la biblioteca CC0.
-6. **Prioridades en combate:** lo fuerte y cercano aparta a lo demás por un instante.
-7. **Guitarra:** seis cuerdas, bajo tapado y vaivén de la mano; rehacer los temas.
-8. **Opción de mono** en Ajustes.
+**Hecho** (23/12/2026). Audio real de cuatro partidas jugadas por el bot, unos 27 s cada una:
+
+| Misión | Recorte antes | Ahora | Pico antes | Ahora | LUFS antes | Ahora |
+|---|---|---|---|---|---|---|
+| Plata 2 | 7,97 % | 0 % | +10,0 | −2,7 | −3,1 | −14,1 |
+| Formosa 1 (fase 2) | 0,09 % | 0 % | +3,8 | −3,7 | −8,5 | −17,6 |
+| Formosa 4 | 0,07 % | 0 % | +3,2 | −3,7 | −8,6 | −16,8 |
+| Formosa 6 (fase 1) | 0,15 % | 0 % | +3,5 | −3,9 | −8,4 | −16,6 |
+
+Las partidas no son idénticas entre sí: sirven para ver el orden de magnitud. Plata 2 queda más fuerte por los cañones del buque.
+
+- **Salida** (`salida`, `src/70_audio.js`): margen, limitador rápido y tope suave. Ningún efecto pasa de 1,6 veces un tiro cercano.
+- **Voces** (`tools/nivela_voces.py` → `src/69b_voces_nivel.js`): 398 medidas, 247 corregidas al reproducir; de −24,7…−15,9 a −17,7…−17,0 LUFS. Los audios no se tocaron. Al hablar, los efectos bajan unos 4 dB. Con voces nuevas, volver a correrlo.
+- **Eco** (`src/69c_lugares.js`): ocho lugares sintetizados, una sola reverberación. `pasoOido` elige según techo y paredes. Lejos se oye más eco que tiro.
+- **Distancia:** el sonido tarda lo que tarda (343 m/s, tope 1,2 s) y las balas que pasan cerca chasquean antes que el estampido.
+- **Música** (`tools/toca.py`, `tools/zamba.py`): rasguido de seis cuerdas con vaivén, bajos tapados en las tres negras (combate), enlaces de bajo entre frases (menú), muestras alternadas y dos guitarras separadas. Melodías, acordes y tiempos, iguales.
+
+**Pendiente:** más variantes de disparo y tomas lejanas con la biblioteca CC0; prioridades entre sonidos; opción de mono.
 
 ## 8. Escuchar
 
