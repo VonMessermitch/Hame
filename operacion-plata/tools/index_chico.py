@@ -4,6 +4,14 @@
 import base64, gzip, json, re, sys
 t = open(sys.argv[1], encoding='utf-8').read(); L = re.findall(r'<script>(.*?)</script>\n?', t, re.S); i = t.index('<script>'); fin = t.rindex('</script>') + 9
 assert re.sub(r'<script>.*?</script>\n?', '', t[i:fin], flags=re.S).strip() == ''   # el código está todo junto, al final
-z = base64.b64encode(gzip.compress(json.dumps([s.replace('<\\/script', '</script') for s in L]).encode(), 9, mtime=0)).decode()
-c = '<script type="text/plain" id="d_cod">' + z + '</script>\n<script>(async()=>{const e=document.getElementById("d_cod"),b=Uint8Array.from(atob(e.textContent),c=>c.charCodeAt(0));e.remove();const L=JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text());for(const s of L){const q=document.createElement("script");q.textContent=s;document.body.appendChild(q)}if(document.readyState==="complete")dispatchEvent(new Event("load"))})()</script>'
-s = t[:i] + c + t[fin:]; open(sys.argv[2], 'w', encoding='utf-8').write(s); print('%.2f MB' % (len(s.encode()) / 1048576), len(L), 'bloques')
+# las animaciones (q:'…' de 39_nivel17.js y "q":"…" de los movimientos) son enteros de 16 bits en base64: van aparte, como diferencias entre cuadros y con los bytes separados, y al abrir vuelven a ser el mismo texto
+import struct
+MV = []
+def saca(m, paso):
+    b = base64.b64decode(m.group(2)); assert base64.b64encode(b).decode() == m.group(2) and len(b) % 2 == 0; a = struct.unpack('<%dh' % (len(b) // 2), b); n = len(a) // paso; assert n * paso == len(a)
+    v = [((a[f * paso + k] - (a[(f - 1) * paso + k] if f else 0) + 32768) % 65536) - 32768 for k in range(paso) for f in range(n)]; MV.append((paso, n, [(x << 1 ^ x >> 31) & 65535 for x in v])); return m.group(1) + '@%d@' % (len(MV) - 1) + m.group(3)
+L = [s.replace('<\\/script', '</script') for s in L]; assert not re.search(r'@\d+@', ''.join(L)); L = [re.sub(r'("q":")([A-Za-z0-9+/=]{2000,})(")', lambda m: saca(m, 76), re.sub(r"(q:')([A-Za-z0-9+/=]{200,})(')", lambda m: saca(m, 88), s)) for s in L]
+todo = [x for m in MV for x in m[2]]; mov = bytes(x & 255 for x in todo) + bytes(x >> 8 for x in todo)
+z = base64.b64encode(gzip.compress(json.dumps([L, [m[:2] for m in MV]]).encode(), 9, mtime=0)).decode(); zm = base64.b64encode(gzip.compress(mov, 9, mtime=0)).decode()
+c = '<script type="text/plain" id="d_cod">' + z + '</script>\n<script type="text/plain" id="d_mov">' + zm + '</script>\n<script>(async()=>{const ab=async(i)=>{const e=document.getElementById(i),b=Uint8Array.from(atob(e.textContent),c=>c.charCodeAt(0));e.remove();return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip")))};const [L,M]=JSON.parse(await(await ab("d_cod")).text()),B=new Uint8Array(await(await ab("d_mov")).arrayBuffer()),N=B.length/2;let o=0;const Q=M.map(([p,n])=>{const a=new Int16Array(p*n);for(let k=0;k<p;k++){let v=0;for(let f=0;f<n;f++,o++){const z=B[o]|B[N+o]<<8;v=v+(z>>>1^-(z&1))<<16>>16;a[f*p+k]=v}}const u=new Uint8Array(a.buffer);let s="";for(let i=0;i<u.length;i+=8190)s+=btoa(String.fromCharCode.apply(null,u.subarray(i,i+8190)));return s});for(const s of L){const q=document.createElement("script");q.textContent=s.replace(/@(\\d+)@/g,(m,i)=>Q[i]);document.body.appendChild(q)}if(document.readyState==="complete")dispatchEvent(new Event("load"))})()</script>'
+s = t[:i] + c + t[fin:]; open(sys.argv[2], 'w', encoding='utf-8').write(s); print('%.2f MB' % (len(s.encode()) / 1048576), len(L), 'bloques', len(MV), 'movimientos')

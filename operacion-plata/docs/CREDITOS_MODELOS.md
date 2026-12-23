@@ -128,3 +128,6 @@ Las tres texturas de `modelos/skin_arg_*.jpg` (soldado 1, soldado 2 y oficial) s
 
 ## Calidad de las texturas
 Los modelos van con toda la malla y las texturas que publicó cada autor en calidad alta. Media y baja usan copias de hasta 1024 px (`modelos/media/`). En alta, si una misión pasa el tope de memoria de video, el juego achica primero las texturas más grandes.
+
+## Movimientos libres
+`src/38b_movimientos_libres.js` sale de «Universal Animation Library» 1 y 2, de Quaternius (CC0, dominio público): paso relajado, agachado, pique, golpes, dos muertes y lanzamiento. Lo genera `tools/movimientos_libres.cjs`. Por ahora los usan los soldados argentinos, que además llevan el cuerpo reproporcionado de `src/40b_proporcion.js`.
