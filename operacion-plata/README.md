@@ -57,3 +57,7 @@ Están en el menú del juego (`CREDITOS`, en `src/80_ui.js`) y en `../docs/CREDI
 - **Bayoneta**: clips `calar`, `guardia`, `avance_guardia`, `carga`, `estocada`, `estocada_corta` y `parada` del nivel 17 (`tools/nivel17.cjs`). `calarEn` (`40_soldados.js`) la pasa de la vaina a la mano y a la boca; la vaina vacía (`vaina3`) queda en el cinto. El jugador también la cala sin munición de fusil, y el disparo pasa a ser la estocada.
 - **Cápsulas por hueso** (`CAPSU`, `rayoGente` en `60_jugador.js`): 16 por soldado, con zonas de pierna, torso, cabeza y brazo. Las usan el jugador, la torreta y los NPC.
 - **Casco de la lancha** (`CASCO`, `rayoBotes` en `85_mapas.js`): planchas en coordenadas del bote, así siguen el cabeceo. `rebota` (`45_ia.js`) desvía la bala en metal, y en piedra de refilón. La IA ve a través del casco (`ve`), pero no le entran las balas.
+
+## Coberturas y ruinas (sexta tanda)
+
+Diez piezas de una sola generación de Tripo (`assets/plancha/`, hechas con `tools/plancha.py`; originales en `recursos/ruinas/`): escombros, adoquines, carga, carro volcado, bolsas en arco, muebles, erizo, esquina y muro rotos, y silla. Comparten la textura `t42`. En `plancha.json`, `col` son las cajas de choque que siguen la forma y `cub` las coberturas que usa la IA; con `O.mod('r_…', x, y, z, giro, 1, { col: 1, cub: 1 })` se aplican solas. `TIPOR` (`20_mundo.js`) dice de qué material suena cada una. Los puestos de cobertura que quedan dentro de otra pieza se descartan en `hacerNav`.

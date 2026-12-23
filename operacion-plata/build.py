@@ -9,8 +9,12 @@ B = rb(A + '/assets/modelos.bin'); B += b'\0' * (-len(B) % 12); C = json.loads(r
 for M in C3.values():
     for q in M['p']:
         for m in q['m']: m.update({k: m[k] + len(B) for k in 'PNCIU' if k in m})
-d = S('id="d_bin"', gz(B + rb(A + '/assets/armas/armas.bin'))) + S('id="d_cab"', gz(json.dumps({**C, **C3}, separators=(',', ':')).encode()))
-for f in sorted(glob.glob(A + '/assets/tex/t*.jpg') + glob.glob(A + '/assets/armas/t*.jpg')): d += S('data-tex="%s"' % re.findall(r't(\d+)\.jpg', f)[0], b64(rb(f)))
+B2 = B + rb(A + '/assets/armas/armas.bin'); B2 += b'\0' * (-len(B2) % 12); C4 = json.loads(r(A + '/assets/plancha/plancha.json'))   # coberturas y ruinas (tools/plancha.py)
+for M in C4.values():
+    for q in M['p']:
+        for m in q['m']: m.update({k: m[k] + len(B2) for k in 'PNCIU' if k in m})
+d = S('id="d_bin"', gz(B2 + rb(A + '/assets/plancha/plancha.bin'))) + S('id="d_cab"', gz(json.dumps({**C, **C3, **C4}, separators=(',', ':')).encode()))
+for f in sorted(glob.glob(A + '/assets/tex/t*.jpg') + glob.glob(A + '/assets/armas/t*.jpg') + glob.glob(A + '/assets/plancha/t*.jpg')): d += S('data-tex="%s"' % re.findall(r't(\d+)\.jpg', f)[0], b64(rb(f)))
 d += S('id="glb_brazos_fp"', gz(rb(H + '/veil-below/assets/brazos_fp.glb')))
 for k, c in (('', 'snd'), ('v_', 'voz')):
     for f in sorted(glob.glob(A + '/%s/*.mp3' % c)): d += S('data-snd="%s%s"' % (k, os.path.basename(f)[:-4]), b64(rb(f)))
