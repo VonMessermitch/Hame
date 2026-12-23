@@ -115,7 +115,7 @@ def cuarto(sem, seg):   # pieza chica de madera: rebotes cortos y cola apagada
     for d, g in ((.007, .5), (.0113, .4), (.0171, .33), (.0239, .25)): h[int((d + r.uniform(0, .002)) * S)] += g
     return h
 def mezcla(p, n, seg, hum):
-    P = {'guitarra': (1.0, -.28), 'acordeon': (1.3, .30), 'caja': (1.0, .05)}; L = np.zeros(n); R = np.zeros(n)
+    P = {'guitarra': (1.0, -.28), 'acordeon': (1.3, .30), 'caja': (1.0, .05), 'chas': (1.0, -.28)}; L = np.zeros(n); R = np.zeros(n)
     for k, (g, pan) in P.items():
         if k in p: L += p[k][:n] * g * np.cos((pan + 1) * np.pi / 4); R += p[k][:n] * g * np.sin((pan + 1) * np.pi / 4)
     M = np.stack([L + hum * fftconvolve(.7 * L + .3 * R, cuarto(3, seg))[:n], R + hum * fftconvolve(.3 * L + .7 * R, cuarto(4, seg))[:n]]); return sosfilt(butter(2, 55, 'high', fs=S, output='sos'), M)

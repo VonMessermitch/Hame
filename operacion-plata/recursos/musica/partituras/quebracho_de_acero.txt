@@ -1,0 +1,47 @@
+TITULO: Quebracho de Acero
+RITMO: Chamamé-marcha en 6/8 con cortes de tango (3+3 / 2+2+2)
+TONO: Dm
+CORCHEAS_POR_MINUTO: 198
+CARACTER: Asalto frenético y sombrío entre esteros y monte; el acordeón suena a marcha de hierro mientras la guitarra rasguea fuego litoraleño.
+PATRON_GUITARRA: 1: bajo martillado (staccato), 2: rasguido seco hacia abajo, 3: apagado percusivo (chasquido), 4: bajo cromático alternado, 5: rasguido acentuado (hemiola 3/4), 6: cuerda pulsada aguda
+
+[INTRO] 1 | Dm | G: D3:1 A2:1 D3:1 A2:1 D3:1 A2:1 | A: R:6 | mp
+[INTRO] 2 | Dm | G: D3:1 F3:1 A3:1 D4:1 A3:1 F3:1 | A: R:6 | mp
+[INTRO] 3 | Eb | G: Eb3:1 G3:1 Bb3:1 Eb4:1 Bb3:1 G3:1 | A: D4:2 Eb4:2 F#4:2 | mf
+[INTRO] 4 | A7 | G: A2:1 E3:1 A3:1 C#4:1 E4:2 | A: G4:2 F4:2 E4:2 | mf
+[ESTROFA] 5 | Dm | G: D3:1 A3:1 D4:1 F4:1 E4:1 D4:1 | A: F4:2 D4:1 A4:3 | mf
+[ESTROFA] 6 | Gm | G: G3:1 Bb3:1 D4:2 G4:2 | A: Bb4:2 A4:1 G4:3 | mf
+[ESTROFA] 7 | A7 | G: A2:1 E3:1 C#4:2 E4:2 | A: G4:2 F4:1 E4:3 | mf
+[ESTROFA] 8 | Dm | G: D3:1 A3:1 D4:2 F4:2 | A: F4:3 D4:1 R:2 | mf
+[ESTROFA] 9 | Dm:3 D7:3 | G: D3:1 F3:1 A3:1 D4:1 F#4:1 A4:1 | A: F4:3 F#4:3 | mf
+[ESTROFA] 10 | Gm | G: G3:1 D4:1 Bb4:2 A4:2 | A: G4:2 Bb4:2 D5:2 | f
+[ESTROFA] 11 | Eb | G: Eb3:1 Bb3:1 G4:2 Eb4:2 | A: Bb4:2 G4:2 Eb4:2 | f
+[ESTROFA] 12 | A7 | G: A2:1 E3:1 C#4:2 A3:2 | A: E5:2 C#5:2 A4:2 | f
+[ESTROFA 2] 13 | Dm | G: D4:1 F4:1 A4:1 D5:1 A4:1 F4:1 | A: F4:2 A4:2 D5:2 | f
+[ESTROFA 2] 14 | C | G: C4:1 E4:1 G4:1 C5:1 G4:1 E4:1 | A: E5:2 C5:2 G4:2 | f
+[ESTROFA 2] 15 | Bb | G: Bb3:1 D4:1 F4:1 Bb4:1 F4:1 D4:1 | A: D5:2 Bb4:2 F4:2 | f
+[ESTROFA 2] 16 | A7 | G: A3:1 C#4:1 E4:1 A4:1 G4:1 E4:1 | A: C#5:3 E5:3 | f
+[ESTROFA 2] 17 | Dm | G: D4:2 A3:2 F4:2 | A: D5:2 C#5:1 D5:1 F5:2 | f
+[ESTROFA 2] 18 | Gm | G: G4:2 D4:2 Bb4:2 | A: Bb4:2 D5:2 G5:2 | f
+[ESTROFA 2] 19 | E7 | G: E4:2 G#4:2 B4:2 | A: E5:2 D5:2 B4:2 | f
+[ESTROFA 2] 20 | A7 | G: A4:2 G4:2 E4:2 | A: C#5:3 A4:3 | f
+[ESTRIBILLO] 21 | Dm | G: D3:1 A3:1 D4:1 F4:1 A4:1 D5:1 | A: D5+F5:3 A4+D5:3 | f
+[ESTRIBILLO] 22 | Gm | G: G3:1 D4:1 G4:1 Bb4:1 D5:1 G5:1 | A: Bb4+D5:3 G4+Bb4:3 | f
+[ESTRIBILLO] 23 | Eb | G: Eb3:1 Bb3:1 Eb4:1 G4:1 Bb4:1 Eb5:1 | A: G4+Bb4:3 Eb4+G4:3 | f
+[ESTRIBILLO] 24 | A7 | G: A2:1 E3:1 A3:1 C#4:1 E4:1 G4:1 | A: C#5+E5:3 A4+C#5:3 | f
+[ESTRIBILLO] 25 | Dm | G: D4:2 F4:2 A4:2 | A: F5:2 E5:1 D5:1 A4:2 | f
+[ESTRIBILLO] 26 | C7 | G: C4:2 E4:2 Bb4:2 | A: E5:2 C5:1 Bb4:1 G4:2 | f
+[ESTRIBILLO] 27 | F | G: F4:2 A4:2 C5:2 | A: F5:2 C5:2 A4:2 | f
+[ESTRIBILLO] 28 | A7 | G: A4:2 G4:2 E4:2 | A: E5:2 C#5:2 A4:2 | f
+[ESTRIBILLO] 29 | Dm:3 Bb:3 | G: D4:3 F4:3 | A: F5:2 D5:1 D5:2 Bb4:1 | f
+[ESTRIBILLO] 30 | Gm:3 Eb:3 | G: G4:3 Eb4:3 | A: G5:2 D5:1 Eb5:2 Bb4:1 | f
+[ESTRIBILLO] 31 | A7 | G: A3:1 C#4:1 E4:1 G4:1 E4:1 C#4:1 | A: E5:3 G5:3 | f
+[ESTRIBILLO] 32 | Dm | G: D4:2 F4:2 A4:2 | A: F5:4 R:2 | f
+[FINAL] 33 | Dm | G: D3:1 A2:1 D3:1 F3:1 A3:1 D4:1 | A: F4:3 D4:3 | mf
+[FINAL] 34 | Eb | G: Eb3:1 Bb2:1 Eb3:1 G3:1 Bb3:1 Eb4:1 | A: G4:3 Eb4:3 | mf
+[FINAL] 35 | A7 | G: A2:1 E3:1 A3:1 C#4:1 E4:1 G4:1 | A: E4:3 C#4:3 | mp
+[FINAL] 36 | Dm | G: D3:1 A2:1 D3:2 A2:2 | A: D4:6 | mp
+[FINAL] 37 | Gm | G: G2:1 D3:1 G3:2 D3:2 | A: Bb3:3 G3:3 | p
+[FINAL] 38 | A7 | G: A2:1 E3:1 A3:2 E3:2 | A: C#4:3 A3:3 | p
+[FINAL] 39 | Dm | G: D3:2 A2:2 D3:2 | A: D4:6 | pp
+[FINAL] 40 | Dm | G: D2+A2+D3:6 | A: R:6 | pp

@@ -42,3 +42,8 @@ Archivos: `luz_de_peumo.mp3`, `_guitarra.mp3`, `_acordeon.mp3` y `.json`. Mismas
 ## En el juego
 
 `refugio.mp3` y `.json` son «Una sola puerta» con una sola estrofa, la versión de la cinemática. `tools/musica.py` pasa los tres temas a `musica/`.
+
+## «Quebracho de Acero»
+
+Chamamé-marcha en re menor para los combates de Formosa (1:18). Partitura entregada por el autor del juego, en `partituras/quebracho_de_acero.txt`, tocada sin cambios. La guitarra lleva la sexta afinada en re. El chasquido apagado está hecho con las mismas muestras de guitarra más ruido de púa sintetizado.
+Archivos: `quebracho_de_acero.mp3`, `_guitarra.mp3`, `_acordeon.mp3` y `.json`. Mismas muestras CC0. En el juego: `src/71_pelea.js` decide cuándo suena.

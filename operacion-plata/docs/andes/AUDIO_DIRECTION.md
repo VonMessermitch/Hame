@@ -32,3 +32,7 @@ Cincuenta y cinco líneas con Fish Audio (`s2.1-pro-free`), solo con voces de la
 - **«Vigilia de Ceniza»** y **«Luz de Peumo»**: banda sonora del menú, una atrás de la otra (`SON.menu`). Las misiones conservan su música.
 - Van aparte en `musica/`. Sin conexión o abriendo el HTML suelto, la escena usa una copia liviana incluida y el menú vuelve al tema anterior.
 - Rehacer: `tools/zamba.py` y después `tools/musica.py CARPETA_WAV`.
+
+## Combate en Formosa
+
+«Quebracho de Acero» entra sola cuando hay tiroteo a menos de 75 m (`PELEA`, `src/71_pelea.js`). Intro, cuerpo en vuelta (compases 5 a 32) y, al apagarse los tiros, salto al [FINAL] en la barra siguiente. Tras unas dos vueltas cierra y descansa 40 s aunque siga la batalla. Baja con las voces y en las cinemáticas; no se pisa con la otra música. Solo en la campaña de Formosa. Sin conexión no suena.
