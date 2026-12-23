@@ -1,0 +1,32 @@
+{
+ "elenco": {
+  "sargento": ["Sargento", "2d177c284e074f768acbe350f6da809a", 0.96, 1.02],
+  "joven": ["Soldado joven", "2480ac96e4254720b79b088db3419b53", 1.03, 1.03],
+  "soldado": ["Soldado", "288cae61bf294cb8a3f165676e51470a", 1, 1.06],
+  "herido": ["Soldado herido", "32e871d6f0294c809419fa049f4806c6", 1, 1],
+  "bengala": ["Soldado", "80dcdf21f4d04cbb8d6699afa66bbc6d", 1.03, 1.05]
+ },
+ "lineas": {
+  "t01": ["joven", "Sargento... ¿cree que sobreviviremos?", "[nervous, scared, low voice]"],
+  "t02": ["sargento", "Muchacho... sobreviví a tres matrimonios.", "[gruff, dry, low voice]"],
+  "t03": ["sargento", "¡Que alguien levante esa maldita bandera!", "[shouting, hoarse, angry]"],
+  "t04": ["soldado", "¡Señor, estamos perdiendo hombres!", "[shouting, desperate]"],
+  "t05": ["sargento", "Entonces que por lo menos la fotografía salga bien.", "[gruff, dry, tired]"],
+  "t06": ["sargento", "Tengo una pregunta para ti, Fritz.", "[low, menacing, slow]"],
+  "t07": ["sargento", "¿Te sientes afortunado?", "[low, menacing, slow]"],
+  "t08": ["sargento", "Mala respuesta.", "[low, dry, cold]"],
+  "t09": ["joven", "¿Cómo sabe dónde está?", "[whispering, tense]"],
+  "t10": ["sargento", "Porque los hombres malos siempre eligen una ventana bonita.", "[gruff, low, dry]"],
+  "t11": ["herido", "Sargento... no puedo seguir.", "[exhausted, in pain, weak]"],
+  "t12": ["sargento", "Nadie puede, muchacho. Algunos simplemente siguen caminando.", "[gruff, tired, tender]"],
+  "t13": ["sargento", "¿Qué demonios haces?", "[gruff, irritated]"],
+  "t14": ["bengala", "Pensé que era una buena idea.", "[embarrassed]"],
+  "t15": ["sargento", "Por eso perdimos la guerra en Detroit.", "[gruff, disgusted, dry]"],
+  "t16": ["joven", "¿Y ahora qué hacemos?", "[tired, quiet]"],
+  "t17": ["sargento", "Volvemos a casa.", "[gruff, tired, calm]"],
+  "t18": ["joven", "¿Y después?", "[quiet]"],
+  "t19": ["sargento", "Después hacemos una película. Que la gente crea que fuimos héroes.", "[gruff, calm, bitter]"],
+  "t20": ["soldado", "¿Y quién va a interpretarlo?", "[curious]"],
+  "t21": ["sargento", "Yo... obviamente.", "[gruff, very dry, smug]"]
+ }
+}
