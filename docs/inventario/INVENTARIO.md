@@ -1,6 +1,6 @@
 # Inventario maestro de recursos
 
-182 entradas. Pedí por código (por ejemplo: «usá P04, A01 y B09»). Se regenera con `python3 docs/inventario/generar.py`.
+214 entradas. Pedí por código (por ejemplo: «usá P04, A01 y B09»). Se regenera con `python3 docs/inventario/generar.py`.
 
 Estados: **Listo** (propio o de uso libre) · **Dar crédito** (CC-BY, hay que mostrar al autor; ver `docs/CREDITOS_MODELOS.md`) · **Licencia por aclarar** (sin licencia registrada en el repo o con condiciones; no publicar ni vender sin revisarla) · **No comercial**.
 
@@ -263,6 +263,45 @@ Las del juego son por código y sirven para cualquier soldado del motor.
 | S10 | Pasos, impactos y recarga | 24 archivos de los ejemplos de Yuka | `yuka-aethrion-/examples/playground/*/audio/` | Licencia por aclarar |
 | S11 | Música «Project Utopia» | Ambiente en bucle, dominio público | `three.js-mix-aethrion/examples/sounds/Project_Utopia.ogg` | Listo |
 | S12 | Otras dos canciones | Skullbeatz y larrylarrybb | `three.js-mix-aethrion/examples/sounds/` | No comercial |
+
+## O · Montevideo 1938 (Operación Plata)
+
+Hechos para Operación Plata, en GLB con sus animaciones. Se cargan con recursos/montevideo/montevideo_kit.js. El caballo, el Crossley, el Vickers, la lancha y el acorazado son mallas que ya estaban, con animación nueva.
+
+| Código | Recurso | Detalle | Acceso | Estado |
+|---|---|---|---|---|
+| O01 | Citroën-Kégresse P-28 N.º 1 | 6.672 tri · rodar, direccion, torreta, disparo, destruido | `Hame/assets/models/montevideo/p28_1.glb` | Listo |
+| O02 | Citroën-Kégresse P-28 N.º 2 | 6.672 tri · rodar, direccion, torreta, disparo, destruido | `Hame/assets/models/montevideo/p28_2.glb` | Listo |
+| O03 | Citroën-Kégresse P-28 N.º 3 | 6.672 tri · rodar, direccion, torreta, disparo, destruido | `Hame/assets/models/montevideo/p28_3.glb` | Listo |
+| O04 | Tranvía montevideano | 1.108 tri · rodar | `Hame/assets/models/montevideo/tranvia.glb` | Listo |
+| O05 | Tranvía quemado | 1.108 tri · rodar | `Hame/assets/models/montevideo/tranvia_quemado.glb` | Listo |
+| O06 | Auto civil azul | 1.132 tri · rodar | `Hame/assets/models/montevideo/auto_azul.glb` | Listo |
+| O07 | Auto civil bordó | 1.132 tri · rodar | `Hame/assets/models/montevideo/auto_bordo.glb` | Listo |
+| O08 | Auto civil verde | 1.132 tri · rodar | `Hame/assets/models/montevideo/auto_verde.glb` | Listo |
+| O09 | Bandera argentina con asta | 304 tri · ondear, izar, arriar | `Hame/assets/models/montevideo/bandera_arg.glb` | Listo |
+| O10 | Bandera uruguaya con asta | 304 tri · ondear, izar, arriar | `Hame/assets/models/montevideo/bandera_uru.glb` | Listo |
+| O11 | Lámpara de bodega | 244 tri · mecer | `Hame/assets/models/montevideo/lampara_bodega.glb` | Listo |
+| O12 | Medalla y foto | 82 tri · girar | `Hame/assets/models/montevideo/medalla.glb` | Listo |
+| O13 | Edificio de dos plantas | 262 tri | `Hame/assets/models/montevideo/edificio_colonial.glb` | Listo |
+| O14 | Edificio con comercio | 194 tri | `Hame/assets/models/montevideo/edificio_comercio.glb` | Listo |
+| O15 | Edificio de tres plantas | 530 tri | `Hame/assets/models/montevideo/edificio_italiano_3.glb` | Listo |
+| O16 | Edificio art déco | 262 tri | `Hame/assets/models/montevideo/edificio_deco.glb` | Listo |
+| O17 | Edificio art déco alto | 274 tri | `Hame/assets/models/montevideo/edificio_deco_alto.glb` | Listo |
+| O18 | Edificio de renta | 770 tri | `Hame/assets/models/montevideo/edificio_bloque.glb` | Listo |
+| O19 | Edificio dañado | 434 tri | `Hame/assets/models/montevideo/edificio_danado.glb` | Listo |
+| O20 | Edificio muy dañado | 302 tri | `Hame/assets/models/montevideo/edificio_ruinoso.glb` | Listo |
+| O21 | Casa con planta baja abierta | 662 tri | `Hame/assets/models/montevideo/edificio_interior.glb` | Listo |
+| O22 | Palacio de Gobierno | 4.134 tri | `Hame/assets/models/montevideo/palacio_estevez.glb` | Listo |
+| O23 | Cochera de tranvías | 2.880 tri | `Hame/assets/models/montevideo/cochera_tranvias.glb` | Listo |
+| O24 | Tramo de rambla | 48 tri | `Hame/assets/models/montevideo/rambla_tramo.glb` | Listo |
+| O25 | Tramo de avenida con rieles | 84 tri | `Hame/assets/models/montevideo/calle_tramo.glb` | Listo |
+| O26 | Muro de ladrillo con portón | 24 tri | `Hame/assets/models/montevideo/muro_ladrillo.glb` | Listo |
+| O27 | Estatua ecuestre | 3.704 tri | `Hame/assets/models/montevideo/estatua_ecuestre.glb` | Dar crédito |
+| O28 | Caballo con cuatro aires | 2.580 tri · quieto, paso, trote, galope | `Hame/assets/models/montevideo/caballo_animado.glb` | Listo |
+| O29 | Crossley uruguayo | 3.284 tri · torreta, disparo, direccion | `Hame/assets/models/montevideo/crossley.glb` | Listo |
+| O30 | Vickers liviano uruguayo | 3.134 tri · torreta, disparo | `Hame/assets/models/montevideo/vickers.glb` | Listo |
+| O31 | Lancha de desembarco | 1.248 tri · abrir rampa, oleaje | `Hame/assets/models/montevideo/lancha_desembarco.glb` | Listo |
+| O32 | Acorazado (Rivadavia y Moreno) | 25.186 tri · salva, apuntar | `Hame/assets/models/montevideo/acorazado.glb` | Listo |
 
 ## H · Herramientas para crear lo que falte
 

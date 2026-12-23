@@ -1,5 +1,5 @@
 {
- "total": 182,
+ "total": 214,
  "estados": {
   "ok": "Listo",
   "cc": "Dar crédito",
@@ -1334,6 +1334,237 @@
      "detalle": "Skullbeatz y larrylarrybb",
      "ruta": "three.js-mix-aethrion/examples/sounds/",
      "estado": "nc"
+    }
+   ]
+  },
+  {
+   "pre": "O",
+   "nombre": "Montevideo 1938 (Operación Plata)",
+   "nota": "Hechos para Operación Plata, en GLB con sus animaciones. Se cargan con recursos/montevideo/montevideo_kit.js. El caballo, el Crossley, el Vickers, la lancha y el acorazado son mallas que ya estaban, con animación nueva.",
+   "items": [
+    {
+     "id": "O01",
+     "nombre": "Citroën-Kégresse P-28 N.º 1",
+     "detalle": "6.672 tri · rodar, direccion, torreta, disparo, destruido",
+     "ruta": "Hame/assets/models/montevideo/p28_1.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O02",
+     "nombre": "Citroën-Kégresse P-28 N.º 2",
+     "detalle": "6.672 tri · rodar, direccion, torreta, disparo, destruido",
+     "ruta": "Hame/assets/models/montevideo/p28_2.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O03",
+     "nombre": "Citroën-Kégresse P-28 N.º 3",
+     "detalle": "6.672 tri · rodar, direccion, torreta, disparo, destruido",
+     "ruta": "Hame/assets/models/montevideo/p28_3.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O04",
+     "nombre": "Tranvía montevideano",
+     "detalle": "1.108 tri · rodar",
+     "ruta": "Hame/assets/models/montevideo/tranvia.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O05",
+     "nombre": "Tranvía quemado",
+     "detalle": "1.108 tri · rodar",
+     "ruta": "Hame/assets/models/montevideo/tranvia_quemado.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O06",
+     "nombre": "Auto civil azul",
+     "detalle": "1.132 tri · rodar",
+     "ruta": "Hame/assets/models/montevideo/auto_azul.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O07",
+     "nombre": "Auto civil bordó",
+     "detalle": "1.132 tri · rodar",
+     "ruta": "Hame/assets/models/montevideo/auto_bordo.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O08",
+     "nombre": "Auto civil verde",
+     "detalle": "1.132 tri · rodar",
+     "ruta": "Hame/assets/models/montevideo/auto_verde.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O09",
+     "nombre": "Bandera argentina con asta",
+     "detalle": "304 tri · ondear, izar, arriar",
+     "ruta": "Hame/assets/models/montevideo/bandera_arg.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O10",
+     "nombre": "Bandera uruguaya con asta",
+     "detalle": "304 tri · ondear, izar, arriar",
+     "ruta": "Hame/assets/models/montevideo/bandera_uru.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O11",
+     "nombre": "Lámpara de bodega",
+     "detalle": "244 tri · mecer",
+     "ruta": "Hame/assets/models/montevideo/lampara_bodega.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O12",
+     "nombre": "Medalla y foto",
+     "detalle": "82 tri · girar",
+     "ruta": "Hame/assets/models/montevideo/medalla.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O13",
+     "nombre": "Edificio de dos plantas",
+     "detalle": "262 tri",
+     "ruta": "Hame/assets/models/montevideo/edificio_colonial.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O14",
+     "nombre": "Edificio con comercio",
+     "detalle": "194 tri",
+     "ruta": "Hame/assets/models/montevideo/edificio_comercio.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O15",
+     "nombre": "Edificio de tres plantas",
+     "detalle": "530 tri",
+     "ruta": "Hame/assets/models/montevideo/edificio_italiano_3.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O16",
+     "nombre": "Edificio art déco",
+     "detalle": "262 tri",
+     "ruta": "Hame/assets/models/montevideo/edificio_deco.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O17",
+     "nombre": "Edificio art déco alto",
+     "detalle": "274 tri",
+     "ruta": "Hame/assets/models/montevideo/edificio_deco_alto.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O18",
+     "nombre": "Edificio de renta",
+     "detalle": "770 tri",
+     "ruta": "Hame/assets/models/montevideo/edificio_bloque.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O19",
+     "nombre": "Edificio dañado",
+     "detalle": "434 tri",
+     "ruta": "Hame/assets/models/montevideo/edificio_danado.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O20",
+     "nombre": "Edificio muy dañado",
+     "detalle": "302 tri",
+     "ruta": "Hame/assets/models/montevideo/edificio_ruinoso.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O21",
+     "nombre": "Casa con planta baja abierta",
+     "detalle": "662 tri",
+     "ruta": "Hame/assets/models/montevideo/edificio_interior.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O22",
+     "nombre": "Palacio de Gobierno",
+     "detalle": "4.134 tri",
+     "ruta": "Hame/assets/models/montevideo/palacio_estevez.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O23",
+     "nombre": "Cochera de tranvías",
+     "detalle": "2.880 tri",
+     "ruta": "Hame/assets/models/montevideo/cochera_tranvias.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O24",
+     "nombre": "Tramo de rambla",
+     "detalle": "48 tri",
+     "ruta": "Hame/assets/models/montevideo/rambla_tramo.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O25",
+     "nombre": "Tramo de avenida con rieles",
+     "detalle": "84 tri",
+     "ruta": "Hame/assets/models/montevideo/calle_tramo.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O26",
+     "nombre": "Muro de ladrillo con portón",
+     "detalle": "24 tri",
+     "ruta": "Hame/assets/models/montevideo/muro_ladrillo.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O27",
+     "nombre": "Estatua ecuestre",
+     "detalle": "3.704 tri",
+     "ruta": "Hame/assets/models/montevideo/estatua_ecuestre.glb",
+     "estado": "cc"
+    },
+    {
+     "id": "O28",
+     "nombre": "Caballo con cuatro aires",
+     "detalle": "2.580 tri · quieto, paso, trote, galope",
+     "ruta": "Hame/assets/models/montevideo/caballo_animado.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O29",
+     "nombre": "Crossley uruguayo",
+     "detalle": "3.284 tri · torreta, disparo, direccion",
+     "ruta": "Hame/assets/models/montevideo/crossley.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O30",
+     "nombre": "Vickers liviano uruguayo",
+     "detalle": "3.134 tri · torreta, disparo",
+     "ruta": "Hame/assets/models/montevideo/vickers.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O31",
+     "nombre": "Lancha de desembarco",
+     "detalle": "1.248 tri · abrir rampa, oleaje",
+     "ruta": "Hame/assets/models/montevideo/lancha_desembarco.glb",
+     "estado": "ok"
+    },
+    {
+     "id": "O32",
+     "nombre": "Acorazado (Rivadavia y Moreno)",
+     "detalle": "25.186 tri · salva, apuntar",
+     "ruta": "Hame/assets/models/montevideo/acorazado.glb",
+     "estado": "ok"
     }
    ]
   },

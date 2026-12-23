@@ -222,6 +222,9 @@ sec('S', 'Sonido y voces', '', [
  ('Música «Project Utopia»', 'Ambiente en bucle, dominio público', G+'sounds/Project_Utopia.ogg', 'ok'),
  ('Otras dos canciones', 'Skullbeatz y larrylarrybb', G+'sounds/', 'nc'),
 ])
+_mv = json.loads((AQ.parents[1] / 'assets/models/montevideo/montevideo.json').read_text())
+sec('O', 'Montevideo 1938 (Operación Plata)', 'Hechos para Operación Plata, en GLB con sus animaciones. Se cargan con recursos/montevideo/montevideo_kit.js. El caballo, el Crossley, el Vickers, la lancha y el acorazado son mallas que ya estaban, con animación nueva.', [
+ (i['nombre'], f"{i['tri']:,}".replace(',', '.') + ' tri' + (' · ' + ', '.join(c.replace('_', ' ') for c in i['clips']) if i['clips'] else ''), M+'montevideo/'+i['archivo'], 'cc' if i.get('credito') else 'ok') for i in _mv.values()])
 sec('H', 'Herramientas para crear lo que falte', 'Conexiones de esta sesión. Generar gasta créditos de tu cuenta.', [
  ('Tripo Studio', 'Texto o imagen a 3D, huesos y animación. Hay 6 modelos en tu cuenta', 'conector Tripo', 'ok'),
  ('Meshy', 'Modelos, texturas, huesos. No probé si tu cuenta está conectada', 'skill meshy-3d-generation', 'ok'),

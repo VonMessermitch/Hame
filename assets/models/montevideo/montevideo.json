@@ -1,0 +1,517 @@
+{
+ "p28_1": {
+  "archivo": "p28_1.glb",
+  "tri": 6672,
+  "medida": [
+   1.89,
+   2.29,
+   4.25
+  ],
+  "clips": [
+   "rodar",
+   "direccion",
+   "torreta",
+   "disparo",
+   "destruido"
+  ],
+  "nombre": "Citroën-Kégresse P-28 N.º 1",
+  "grupo": "nuevo",
+  "nota": "Guardia Metropolitana. Torreta, arma, dirección, rodillo y tren Kégresse por separado",
+  "vel": 2.91,
+  "kb": 396
+ },
+ "p28_2": {
+  "archivo": "p28_2.glb",
+  "tri": 6672,
+  "medida": [
+   1.89,
+   2.29,
+   4.25
+  ],
+  "clips": [
+   "rodar",
+   "direccion",
+   "torreta",
+   "disparo",
+   "destruido"
+  ],
+  "nombre": "Citroën-Kégresse P-28 N.º 2",
+  "grupo": "nuevo",
+  "nota": "Guardia Metropolitana. Torreta, arma, dirección, rodillo y tren Kégresse por separado",
+  "vel": 2.91,
+  "kb": 396
+ },
+ "p28_3": {
+  "archivo": "p28_3.glb",
+  "tri": 6672,
+  "medida": [
+   1.89,
+   2.29,
+   4.25
+  ],
+  "clips": [
+   "rodar",
+   "direccion",
+   "torreta",
+   "disparo",
+   "destruido"
+  ],
+  "nombre": "Citroën-Kégresse P-28 N.º 3",
+  "grupo": "nuevo",
+  "nota": "Guardia Metropolitana. Torreta, arma, dirección, rodillo y tren Kégresse por separado",
+  "vel": 2.91,
+  "kb": 397
+ },
+ "tranvia": {
+  "archivo": "tranvia.glb",
+  "tri": 1108,
+  "medida": [
+   2.5,
+   4.8,
+   10.4
+  ],
+  "clips": [
+   "rodar"
+  ],
+  "vel": 3.59,
+  "nombre": "Tranvía montevideano",
+  "grupo": "nuevo",
+  "nota": "De dos frentes, con trole. Verde y crema",
+  "kb": 79
+ },
+ "tranvia_quemado": {
+  "archivo": "tranvia_quemado.glb",
+  "tri": 1108,
+  "medida": [
+   2.5,
+   4.8,
+   10.4
+  ],
+  "clips": [
+   "rodar"
+  ],
+  "vel": 3.59,
+  "nombre": "Tranvía quemado",
+  "grupo": "nuevo",
+  "nota": "El mismo coche, carbonizado",
+  "kb": 79
+ },
+ "auto_azul": {
+  "archivo": "auto_azul.glb",
+  "tri": 1132,
+  "medida": [
+   1.74,
+   1.6,
+   3.83
+  ],
+  "clips": [
+   "rodar"
+  ],
+  "vel": 4.89,
+  "nombre": "Auto civil azul",
+  "grupo": "nuevo",
+  "nota": "Sedán de los años treinta",
+  "kb": 67
+ },
+ "auto_bordo": {
+  "archivo": "auto_bordo.glb",
+  "tri": 1132,
+  "medida": [
+   1.74,
+   1.6,
+   3.83
+  ],
+  "clips": [
+   "rodar"
+  ],
+  "vel": 4.89,
+  "nombre": "Auto civil bordó",
+  "grupo": "nuevo",
+  "nota": "Sedán de los años treinta",
+  "kb": 67
+ },
+ "auto_verde": {
+  "archivo": "auto_verde.glb",
+  "tri": 1132,
+  "medida": [
+   1.74,
+   1.6,
+   3.83
+  ],
+  "clips": [
+   "rodar"
+  ],
+  "vel": 4.89,
+  "nombre": "Auto civil verde",
+  "grupo": "nuevo",
+  "nota": "Sedán de los años treinta",
+  "kb": 67
+ },
+ "bandera_arg": {
+  "archivo": "bandera_arg.glb",
+  "tri": 304,
+  "medida": [
+   2.77,
+   7.01,
+   0.22
+  ],
+  "clips": [
+   "ondear",
+   "izar",
+   "arriar"
+  ],
+  "nombre": "Bandera argentina con asta",
+  "grupo": "nuevo",
+  "nota": "Asta de 6,8 m",
+  "kb": 17
+ },
+ "bandera_uru": {
+  "archivo": "bandera_uru.glb",
+  "tri": 304,
+  "medida": [
+   2.77,
+   7.01,
+   0.22
+  ],
+  "clips": [
+   "ondear",
+   "izar",
+   "arriar"
+  ],
+  "nombre": "Bandera uruguaya con asta",
+  "grupo": "nuevo",
+  "nota": "Asta de 6,8 m",
+  "kb": 20
+ },
+ "lampara_bodega": {
+  "archivo": "lampara_bodega.glb",
+  "tri": 244,
+  "medida": [
+   0.32,
+   0.74,
+   0.34
+  ],
+  "clips": [
+   "mecer"
+  ],
+  "nombre": "Lámpara de bodega",
+  "grupo": "nuevo",
+  "nota": "Colgante; se mece con el oleaje",
+  "kb": 11
+ },
+ "medalla": {
+  "archivo": "medalla.glb",
+  "tri": 82,
+  "medida": [
+   0.17,
+   0.13,
+   0.07
+  ],
+  "clips": [
+   "girar"
+  ],
+  "nombre": "Medalla y foto",
+  "grupo": "nuevo",
+  "nota": "Lo que guarda el cabo en el prólogo",
+  "kb": 11
+ },
+ "edificio_colonial": {
+  "archivo": "edificio_colonial.glb",
+  "tri": 262,
+  "medida": [
+   12.42,
+   9.95,
+   10.94
+  ],
+  "clips": [],
+  "nombre": "Edificio de dos plantas",
+  "grupo": "arquitectura",
+  "nota": "Fachada hacia +Z. Se puede poner en fila",
+  "kb": 241
+ },
+ "edificio_comercio": {
+  "archivo": "edificio_comercio.glb",
+  "tri": 194,
+  "medida": [
+   12.42,
+   9.8,
+   10.94
+  ],
+  "clips": [],
+  "nombre": "Edificio con comercio",
+  "grupo": "arquitectura",
+  "nota": "Fachada hacia +Z. Se puede poner en fila",
+  "kb": 237
+ },
+ "edificio_italiano_3": {
+  "archivo": "edificio_italiano_3.glb",
+  "tri": 530,
+  "medida": [
+   12.42,
+   12.15,
+   11.43
+  ],
+  "clips": [],
+  "nombre": "Edificio de tres plantas",
+  "grupo": "arquitectura",
+  "nota": "Fachada hacia +Z. Se puede poner en fila",
+  "kb": 260
+ },
+ "edificio_deco": {
+  "archivo": "edificio_deco.glb",
+  "tri": 262,
+  "medida": [
+   12.1,
+   13.5,
+   10.81
+  ],
+  "clips": [],
+  "nombre": "Edificio art déco",
+  "grupo": "arquitectura",
+  "nota": "Fachada hacia +Z. Se puede poner en fila",
+  "kb": 242
+ },
+ "edificio_deco_alto": {
+  "archivo": "edificio_deco_alto.glb",
+  "tri": 274,
+  "medida": [
+   13.1,
+   20.5,
+   11.31
+  ],
+  "clips": [],
+  "nombre": "Edificio art déco alto",
+  "grupo": "arquitectura",
+  "nota": "Fachada hacia +Z. Se puede poner en fila",
+  "kb": 244
+ },
+ "edificio_bloque": {
+  "archivo": "edificio_bloque.glb",
+  "tri": 770,
+  "medida": [
+   15.42,
+   16.95,
+   11.93
+  ],
+  "clips": [],
+  "nombre": "Edificio de renta",
+  "grupo": "arquitectura",
+  "nota": "Fachada hacia +Z. Se puede poner en fila",
+  "kb": 277
+ },
+ "edificio_danado": {
+  "archivo": "edificio_danado.glb",
+  "tri": 434,
+  "medida": [
+   12.42,
+   13.3,
+   11.43
+  ],
+  "clips": [],
+  "nombre": "Edificio dañado",
+  "grupo": "arquitectura",
+  "nota": "Fachada hacia +Z. Se puede poner en fila",
+  "kb": 254
+ },
+ "edificio_ruinoso": {
+  "archivo": "edificio_ruinoso.glb",
+  "tri": 302,
+  "medida": [
+   12.42,
+   9.8,
+   11.43
+  ],
+  "clips": [],
+  "nombre": "Edificio muy dañado",
+  "grupo": "arquitectura",
+  "nota": "Fachada hacia +Z. Se puede poner en fila",
+  "kb": 245
+ },
+ "edificio_interior": {
+  "archivo": "edificio_interior.glb",
+  "tri": 662,
+  "medida": [
+   12.42,
+   13.3,
+   10.94
+  ],
+  "clips": [],
+  "nombre": "Casa con planta baja abierta",
+  "grupo": "arquitectura",
+  "nota": "Dos ambientes, puertas y ventanas por donde se entra y se dispara",
+  "kb": 293
+ },
+ "palacio_estevez": {
+  "archivo": "palacio_estevez.glb",
+  "tri": 4134,
+  "medida": [
+   36.8,
+   11.41,
+   27.7
+  ],
+  "clips": [],
+  "nombre": "Palacio de Gobierno",
+  "grupo": "arquitectura",
+  "nota": "Dos plantas recorribles, escalera, despacho, archivos, pórtico y balcón",
+  "kb": 354
+ },
+ "cochera_tranvias": {
+  "archivo": "cochera_tranvias.glb",
+  "tri": 2880,
+  "medida": [
+   49.5,
+   6.82,
+   46
+  ],
+  "clips": [],
+  "nombre": "Cochera de tranvías",
+  "grupo": "arquitectura",
+  "nota": "Techo en diente de sierra, cuatro portones, tres tranvías adentro. Cajas y barriles del inventario",
+  "kb": 248
+ },
+ "rambla_tramo": {
+  "archivo": "rambla_tramo.glb",
+  "tri": 48,
+  "medida": [
+   12,
+   4.54,
+   13.33
+  ],
+  "clips": [],
+  "nombre": "Tramo de rambla",
+  "grupo": "arquitectura",
+  "nota": "12 m, repetible en X. Muro, remate, vereda y calzada",
+  "kb": 36
+ },
+ "calle_tramo": {
+  "archivo": "calle_tramo.glb",
+  "tri": 84,
+  "medida": [
+   18,
+   0.28,
+   12
+  ],
+  "clips": [],
+  "nombre": "Tramo de avenida con rieles",
+  "grupo": "arquitectura",
+  "nota": "12 m, repetible en Z. Adoquín, doble vía y veredas",
+  "kb": 39
+ },
+ "muro_ladrillo": {
+  "archivo": "muro_ladrillo.glb",
+  "tri": 24,
+  "medida": [
+   12,
+   2.6,
+   0.35
+  ],
+  "clips": [],
+  "nombre": "Muro de ladrillo con portón",
+  "grupo": "arquitectura",
+  "nota": "12 m de largo, 2,6 m de alto",
+  "kb": 12
+ },
+ "estatua_ecuestre": {
+  "archivo": "estatua_ecuestre.glb",
+  "tri": 3704,
+  "medida": [
+   7,
+   9.39,
+   9
+  ],
+  "clips": [],
+  "nombre": "Estatua ecuestre",
+  "grupo": "arquitectura",
+  "nota": "Pedestal nuevo. Caballo del inventario y soldado FPSC de Blush Bunny Girl (CC BY 4.0) en bronce",
+  "credito": 1,
+  "kb": 131
+ },
+ "caballo_animado": {
+  "archivo": "caballo_animado.glb",
+  "tri": 2580,
+  "medida": [
+   1.03,
+   2.36,
+   3.45
+  ],
+  "clips": [
+   "quieto",
+   "paso",
+   "trote",
+   "galope"
+  ],
+  "nombre": "Caballo con cuatro aires",
+  "grupo": "animado",
+  "nota": "Malla del inventario (caballo:bay). Animación de Operación Plata",
+  "kb": 148
+ },
+ "crossley": {
+  "archivo": "crossley.glb",
+  "tri": 3284,
+  "medida": [
+   2.48,
+   3.7,
+   5.6
+  ],
+  "clips": [
+   "torreta",
+   "disparo",
+   "direccion"
+  ],
+  "nombre": "Crossley uruguayo",
+  "grupo": "animado",
+  "nota": "Malla del inventario (blindado:E1), repintada. Clips nuevos",
+  "kb": 203
+ },
+ "vickers": {
+  "archivo": "vickers.glb",
+  "tri": 3134,
+  "medida": [
+   2.61,
+   2.51,
+   5.49
+  ],
+  "clips": [
+   "torreta",
+   "disparo"
+  ],
+  "nombre": "Vickers liviano uruguayo",
+  "grupo": "animado",
+  "nota": "Malla del inventario (blindado:E2), repintada. Clips nuevos",
+  "kb": 227
+ },
+ "lancha_desembarco": {
+  "archivo": "lancha_desembarco.glb",
+  "tri": 1248,
+  "medida": [
+   3.67,
+   2.92,
+   10.34
+  ],
+  "clips": [
+   "abrir_rampa",
+   "oleaje"
+  ],
+  "nombre": "Lancha de desembarco",
+  "grupo": "animado",
+  "nota": "Malla del inventario. Clips nuevos",
+  "kb": 88
+ },
+ "acorazado": {
+  "archivo": "acorazado.glb",
+  "tri": 25186,
+  "medida": [
+   27.69,
+   64.38,
+   173.42
+  ],
+  "clips": [
+   "salva",
+   "apuntar"
+  ],
+  "nombre": "Acorazado (Rivadavia y Moreno)",
+  "grupo": "animado",
+  "nota": "Malla del inventario. Clips nuevos",
+  "kb": 1705
+ }
+}

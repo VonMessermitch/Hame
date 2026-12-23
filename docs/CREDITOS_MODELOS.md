@@ -57,6 +57,8 @@ Se usa a través de `recursos/cascos/cascos_gw.js`: las mallas se reorientan, se
 |---|---|---|---|
 | `soldados_fpsc.glb` | [Character models from FPS Creator Classic](https://sketchfab.com/3d-models/character-models-from-fps-creator-classic-9d0fd232775a44ccaff45eee24439701) | [Blush Bunny Girl](https://sketchfab.com/Blush_Bunny_Girl) | CC-BY-4.0 |
 
+`assets/models/montevideo/estatua_ecuestre.glb` (el jinete) deriva de este mismo modelo y pide el mismo crédito.
+
 Convertido con `tools/personajes/convertir_fpsc.mjs` (centrado, escala, texturas 512 px; sin la calavera voladora). Se piela en tiempo de carga sobre el esqueleto de `mkSoldier` con `recursos/personajes/soldados_fpsc.js`.
 
 ## Armas en tercera persona (`assets/models/weapons/3p/`)
