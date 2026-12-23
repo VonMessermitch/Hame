@@ -115,7 +115,9 @@ Seis misiones que se eligen desde el menú. Operación Plata queda como estaba: 
 
 - **Vickers paraguaya** (`src/47_vickers.js`, `tools/ametralladora.cjs`): `nidoMG` la usa para `par` y `dis`; los demás bandos siguen con la MG 08. El servidor se arrodilla del lado del cajón y guía la cinta.
 - **Camión** (`src/51_camion.js`): arma el modelo al arrancar y reemplaza `CAB.camion`, también en Operación Plata. `v.p.toldo.visible = false` lo deja sin lona.
-- Ambos están como recurso en `recursos/formosa/`.
+- **Cañones** (`src/48_canon.js`, `tools/campana.cjs`): `piezaCanon(bando, x, z, yaw, o)` pone la pieza con apuntador, cargador y jefe; `o.pes` elige la pesada, `o.dest` da el blanco y `.tira(blanco, fn)` pide un disparo ya. `sitioCanon` va en el mapa, con bolsas y munición.
+- **Alambre y erizos:** `alambre(O, x, z, giro, rollos)` no corta el paso, pero deja avanzar al 38 % (`pua`), a los soldados y al jugador. `erizo(O, x, z)` es cobertura de metal.
+- Todos están como recurso en `recursos/formosa/`.
 
 ### Qué es histórico y qué no
 - **Con fuente:** la Gendarmería de Línea existía en Formosa hasta 1938; el uniforme paraguayo verde ka'a; Mauser y Vickers en manos paraguayas.

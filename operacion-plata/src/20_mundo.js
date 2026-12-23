@@ -4,7 +4,7 @@ const ESC = new T.Scene(), CAM = new T.PerspectiveCamera(68, 2, .05, 1400); let 
 const SOL = new T.DirectionalLight(0xffffff, .9), CIE = new T.HemisphereLight(0xffffff, 0x555044, .7); ESC.add(SOL, SOL.target, CIE, CAM);
 const MUN = { g: null, alt: () => 0, pl: 0, rej: new Map(), cajas: [], cub: [], lim: [-100, 100, -100, 100], anim: [], agua: null };
 const CEL = 6, kc = (x, z) => Math.floor(x / CEL) * 4096 + Math.floor(z / CEL);
-function limpiarMundo() { if (MUN.g) { liberar(MUN.g); ESC.remove(MUN.g); } MUN.g = new T.Group(); ESC.add(MUN.g); MUN.rej = new Map(); MUN.cajas = []; MUN.cub = []; MUN.anim = []; MUN.alt = () => 0; MUN.relieve = false; MUN.agua = null; MUN.nav = null; }
+function limpiarMundo() { if (MUN.g) { liberar(MUN.g); ESC.remove(MUN.g); } MUN.g = new T.Group(); ESC.add(MUN.g); MUN.rej = new Map(); MUN.cajas = []; MUN.cub = []; MUN.anim = []; MUN.pua = []; MUN.alt = () => 0; MUN.relieve = false; MUN.agua = null; MUN.nav = null; }
 /* de qué suena y salta cada pieza de la plancha de ruinas */ const TIPOR = { r_erizo: 'metal', r_bolsas: 'arena', r_muro: 'muro', r_esquina: 'muro', r_carga: 'madera', r_carro: 'madera', r_muebles: 'madera', r_silla: 'madera' };
 /* caja de colisión. o: {ray: 0 no frena balas, cub: 1 sirve de cobertura, piso: 0 no se pisa, mov: vehículo} */
 function caja(x, z, w, d, y0, y1, ry, o) { const b = Object.assign({ x, z, hw: w / 2, hd: d / 2, y0, y1, c: Math.cos(ry || 0), s: Math.sin(ry || 0), ray: 1, piso: 1 }, o); meter(b); MUN.cajas.push(b); if (b.cub) cubiertas(b); return b; }

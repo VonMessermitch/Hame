@@ -70,5 +70,69 @@
   "grupo": "formosa",
   "nota": "Arma de Janovich (CC BY 4.0), modificada. «boca» marca la punta del cañón",
   "kb": 628
+ },
+ "canon_campana": {
+  "archivo": "canon_campana.glb",
+  "tri": 3214,
+  "medida": [
+   1.79,
+   1.79,
+   5.31
+  ],
+  "clips": [
+   "rodar",
+   "elevacion",
+   "disparo"
+  ],
+  "nombre": "Cañón de campaña con escudo",
+  "grupo": "campana",
+  "nota": "De «WW1 Artillery», Lukas Bobor (CC BY 4.0), modificado",
+  "kb": 279
+ },
+ "canon_pesado": {
+  "archivo": "canon_pesado.glb",
+  "tri": 3600,
+  "medida": [
+   2.34,
+   1.75,
+   6.81
+  ],
+  "clips": [
+   "rodar",
+   "elevacion",
+   "disparo"
+  ],
+  "nombre": "Cañón pesado",
+  "grupo": "campana",
+  "nota": "De «WW1 Artillery», Lukas Bobor (CC BY 4.0), modificado",
+  "kb": 292
+ },
+ "erizo_acero": {
+  "archivo": "erizo_acero.glb",
+  "tri": 1074,
+  "medida": [
+   1.72,
+   1.42,
+   1.63
+  ],
+  "clips": [],
+  "nombre": "Erizo antitanque de acero",
+  "grupo": "campana",
+  "nota": "«Tank Trap», Killian_Delias (CC BY 4.0), modificado",
+  "kb": 93
+ },
+ "alambre_puas": {
+  "archivo": "alambre_puas.glb",
+  "tri": 2412,
+  "medida": [
+   8.58,
+   1.57,
+   1.4
+  ],
+  "clips": [],
+  "nombre": "Rollo de alambre de púas con estacas",
+  "grupo": "campana",
+  "nota": "«Barbed Wire», CliffUnderside (CC BY 4.0), rehecho liviano",
+  "kb": 69
  }
 }
