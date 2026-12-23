@@ -4209,12 +4209,19 @@ function estallido(x, y, z, r, tipo) { const s = r / 5, ag = tipo === 'agua', c 
 const GLB = {}, FP = { g: new T.Group(), R: null, L: null, arm: null, mats: [], p: {}, ap: 0, saca: 1 };
 const DEDOS = ['point', 'middle', 'ring', 'pink', 'thumb'], CARNE = .0085, PALMA = .020;
 function clonarPiel(o) { const c = o.clone(), A = [], B = []; o.traverse((n) => A.push(n)); c.traverse((n) => B.push(n)); A.forEach((n, i) => { if (n.isSkinnedMesh) { const s = n.skeleton.clone(); s.bones = n.skeleton.bones.map((h) => B[A.indexOf(h)]); B[i].bind(s, n.bindMatrix); } }); return c; }
+/* la malla termina en una tapa a 17 cm del codo: se prolonga la manga para que el corte nunca entre en cuadro */
+function alargarManga(m, l) {
+  const g = m.geometry, P = g.attributes.position; if (g.userData.larga) return; g.userData.larga = 1;
+  const s = l === 'R' ? 1 : -1, E = new T.Vector3(.221 * s, -.012, -.025), A = new T.Vector3(.164 * s, .05, .169).sub(E).normalize(), v = new T.Vector3();
+  for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); if (v.clone().sub(E).dot(A) > .12) { v.addScaledVector(A, .35); P.setXYZ(i, v.x, v.y, v.z); } }
+  P.needsUpdate = true;
+}
 function hacerBrazo(l) {
   const c = clonarPiel(GLB.brazos_fp), o = l === 'R' ? 'L' : 'R', H = {}; c.traverse((n) => { H[n.name.replace(/_0*\d+$/, '')] = n; }); c.children.slice().forEach((n) => { if (n.name.startsWith(o + '_') || n.name === 'malla_' + o || n.name === 'brazo_' + o) c.remove(n); });
   c.position.set(0, 0, 0); c.updateMatrixWorld(true); const hu = (n) => H[l + '_' + n], wp = (n) => new T.Vector3().setFromMatrixPosition(hu(n).matrixWorld), wq = (n) => { const q = new T.Quaternion(); n.matrixWorld.decompose(new T.Vector3(), q, new T.Vector3()); return q; };
   const W = wp('wrist'), F = wp('middle1').sub(W), S = wp('point1').sub(wp('pink1')).normalize(), fl = F.length(); F.normalize(); S.addScaledVector(F, -S.dot(F)).normalize(); const Nn = new T.Vector3().crossVectors(F, S); if (Nn.y > 0) Nn.negate();
   const C = W.clone().addScaledVector(F, fl * .98).addScaledVector(Nn, PALMA + .012), Z = F.clone().negate(), X = new T.Vector3().crossVectors(S, Z), m = new T.Matrix4().makeBasis(X, S, Z).setPosition(C).invert(), pv = new T.Group(), inn = new T.Group(); inn.applyMatrix4(m); inn.add(c); pv.add(inn);
-  pv.traverse((q) => { if (q.isMesh) { const v = q.material; q.material = new T.MeshPhongMaterial({ map: v.map, skinning: true, color: 0xb0a090, shininess: 8, specular: 0x181410 }); q.frustumCulled = false; FP.mats.push(q.material); } });
+  pv.traverse((q) => { if (q.isMesh) { alargarManga(q, l); const v = q.material; q.material = new T.MeshPhongMaterial({ map: v.map, skinning: true, color: 0xb0a090, shininess: 8, specular: 0x181410 }); q.frustumCulled = false; FP.mats.push(q.material); } });
   /* esqueleto de los dedos en el espacio de la palma, para calcular el cierre sin tocar la escena */
   const qm = new T.Quaternion().setFromRotationMatrix(m), D = {}; for (const d of DEDOS) { const b = [1, 2, 3].map((i) => hu(d + i)), p = [1, 2, 3].map((i) => wp(d + i).applyMatrix4(m)); p.push(p[2].clone().add(p[2].clone().sub(p[1]).multiplyScalar(.92))); D[d] = { b, p, Q: b.map((n) => qm.clone().multiply(wq(n))), Q0: qm.clone().multiply(wq(b[0].parent)) }; }
   /* antebrazo: gira en la muñeca para que el codo quede siempre abajo y fuera de cuadro */
