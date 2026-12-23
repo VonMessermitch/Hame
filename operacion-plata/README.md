@@ -126,6 +126,13 @@ Seis misiones que se eligen desde el menú. Operación Plata queda como estaba: 
 - **Sin confirmar:** qué regimiento de línea tenía a cargo la zona. Por eso el juego no nombra números de regimiento.
 - **Aproximado:** las demás armas paraguayas usan los modelos que ya había en el proyecto, no réplicas exactas.
 
+## La guerra de los Andes (tercera campaña, en construcción)
+Solo la misión I, «La última navegación». Historia, decisiones, investigación con etiquetas y pruebas: `docs/andes/`. Autores de los modelos: `docs/CREDITOS_MODELOS.md`.
+
+- **Código:** `src/13_andes_datos.js`, `src/92_andes_piezas.js`, `src/93_andes_mapas.js` y `src/94_andes.js`.
+- **Barco:** queda quieto y se inclina el mar (`MUN.ext`, `MAREA`, `olaM`). `golpeDeMar(voz, fn)` barre la cubierta.
+- **Decisiones** que pasan a la misión siguiente: `PROG.and`.
+
 ## Huesos de forma, arma blanca y vida de campaña
 - **47 huesos** (eran 34): `mn` mandíbula; `s*` hombro, `q*` codo, `n*` cadera y `o*` rodilla, que giran la mitad que su articulación para que el doblez no se aplaste; `v*` y `w*` faldones de adelante y de atrás. Las mallas se subdividen en los dobleces (~2.800 triángulos por cuerpo).
 - **188 clips** (eran 127), horneados con `tools/nivel17.cjs`: variantes de recarga, apoyos para apuntar, bípode, abastecimiento de la ametralladora, saltos de parapeto y el juego de sable. `reves`, `hachazo` y `zafra` son propios, escritos ahí mismo (`GOLPES`).
