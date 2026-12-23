@@ -3,12 +3,12 @@
 'use strict';
 const VARIA = (() => {
   const partes = (o) => { for (const k in o) o[k] = o[k].split(' '); return o; };
-  const V = partes({ mann: 'mann mann2 mann_b mann_c fusil2 fusil_wf', mann2: 'mann2 mann mann_b mann_c fusil2 fusil_wf', fusil: 'fusil fusil2 fusil_b fusil_wf', fusil2: 'fusil2 fusil fusil_b fusil_wf', pistola: 'pistola pistola_rev pistola_b pistola_wf', steyr: 'steyr pistola_rev pistola_wf',
+  const V = partes({ mann: 'fz_tiro1 fz_tiro2 mann mann2 mann_b mann_c', mann2: 'fz_tiro2 fz_tiro1 mann2 mann mann_b mann_c', fusil: 'fusil fusil2 fusil_b fusil_wf', fusil2: 'fusil2 fusil fusil_b fusil_wf', pistola: 'pistola pistola_rev pistola_b pistola_wf', steyr: 'steyr pistola_rev pistola_wf',
     mg_t: 'mg_t mg_c', mg_p: 'mg_p mg_b', mg_l: 'mg_l mg_d', t99: 't99 mg_d', mg: 'mg mg_wf mg_aire', fusiles: 'fusiles fusiles_b', subfusil: 'subfusil subfusil_sten subfusil_mp40 subfusil_ppsh subfusil_beretta subfusil_sten2',
     ex1: 'ex1 ex4 ex_wf', ex2: 'ex2 ex5 ex_wf', ex3: 'ex3 ex4 ex5 ex_wf', exg1: 'exg1 exg3 exg_wf', exg2: 'exg2 exg3 exg_wf', exl1: 'exl1 exl_flak', exl2: 'exl2 exl_obus', exl3: 'exl3 exl_flak exl_obus', exmetal: 'exmetal exmetal_b',
     tanque_tiro: 'tanque_tiro tanque_tiro_b tanque_tiro_c tanque_tiro_d tanque_tiro_e tanque_tiro_f', naval: 'naval naval_b naval_c naval_d naval_e', mort: 'mort mort_b mort_d', mort_c: 'mort_c mort_c_b', silbN: 'silbN silbN_b silbN_c', silbC: 'silbC silbC_b silbC_c',
     wz1: 'wz1 wz5 wz_wf', wz2: 'wz2 wz6', wz3: 'wz3 wz5 wz_wf', wz4: 'wz4 wz6', rebote: 'rebote rebote_b', blind: 'blind blind_b', carga: 'carga carga_b', avion: 'avion avion_b', trueno: 'trueno trueno_b trueno_c', silbM: 'silbM silbM_b', alarma: 'alarma alarma_b alarma_c', g_tira: 'g_tira g_tira_b g_tira_c',
-    rec_smg: 'rec_smg rec_smg_b rec_smg_c rec_smg_d', rec_pis: 'rec_pis rec_pis_b rec_pis_c rec_pis_d', papel: 'papel papel_b papel_c', equipo: 'equipo equipo_b equipo_c', tecla: 'tecla tecla_b tecla_m0 tecla_m1 tecla_m2', cerrojo: 'cerrojo1 cerrojo2 cerrojo3', vaina: 'vaina1 vaina2 vaina3 vaina4', escombro: 'escombro1 escombro2 escombro3 escombro4',
+    rec_smg: 'rec_smg rec_smg_b rec_smg_c rec_smg_d', rec_pis: 'rec_pis rec_pis_b rec_pis_c rec_pis_d', papel: 'papel papel_b papel_c', equipo: 'equipo equipo_b equipo_c', tecla: 'tecla tecla_b tecla_m0 tecla_m1 tecla_m2', cerrojo: 'fz_ciclo cerrojo1 cerrojo2 cerrojo3', vaina: 'fz_vaina vaina1 vaina2 vaina3 vaina4', escombro: 'escombro1 escombro2 escombro3 escombro4',
     imp_tierra: 'imp_tierra1 imp_tierra2 imp_tierra3 imp_tierra4', imp_piedra: 'imp_piedra1 imp_piedra2 imp_piedra3', imp_madera: 'imp_madera1 imp_madera2', imp_metal: 'imp_metal1 imp_metal2 blind_b', imp_carne: 'imp_carne' });
   /* el arma ajena a más de 70 m suena con su toma de lejos */
   const LEJOS = partes({ mann: 'fusil_lejos1 fusil_lejos2', mann2: 'fusil_lejos1 fusil_lejos2', fusil: 'fusil_lejos1 fusil_lejos2', fusil2: 'fusil_lejos1 fusil_lejos2', mg_t: 'mg_lejos mg_lejos_wf', mg_p: 'mg_lejos mg_lejos_wf', mg_l: 'mg_lejos mg_lejos_wf', mg: 'mg_lejos mg_lejos_wf', t99: 'mg_lejos mg_lejos_wf', subfusil: 'subfusil_lejos', pistola: 'pistola_lejos', steyr: 'pistola_lejos' });
@@ -19,7 +19,7 @@ const VARIA = (() => {
   const otra = (grupo, L) => { let l = L.filter(SON.hay); if (!l.length) return L[0]; if (l.length > 1) l = l.filter((n) => n !== ult[grupo]); return ult[grupo] = l[R() * l.length | 0]; };
   const piso = (x, z, y) => MUN.piso ? MUN.piso(x, z, y) : 'piedra';
   /* qué se pide de verdad cuando el juego pide n; d: distancia; propio: es del jugador */
-  const MIA = { mann: ['mann', 'mann2'], mann2: ['mann', 'mann2'] }, FIJA = /^(pistola|steyr|subfusil|rec_)/;   /* el arma del jugador suena siempre a la misma arma: solo cambia el tono */
+  const MIA = { mann: ['fz_tiro1', 'fz_tiro2'], mann2: ['fz_tiro1', 'fz_tiro2'] }, FIJA = /^(pistola|steyr|subfusil|rec_)/;   /* el arma del jugador suena siempre a la misma arma: solo cambia el tono */
   const elegir = (n, d, x, y, z, propio) => {
     if (propio) { if (MIA[n]) return otra('mia', MIA[n]); if (FIJA.test(n)) return n; }
     const p = PASO.exec(n); if (p) { const c = CAPS[JUEGO.cap], s = p[1] === 'tierra' && (c.c === 'formosa' || c.id === 'a3') ? 'pasto' : p[1]; return otra('paso', PASOS[s]); }
@@ -34,6 +34,7 @@ const VARIA = (() => {
   /* lo que llega un rato después */ const pend = [], luego = (s, fn) => pend.push([RELOJ + s, fn, JUEGO.cap]); const cuando = {};
   const cada = (k, s) => { if (RELOJ >= cuando[k] && RELOJ - cuando[k] < s) return false; cuando[k] = RELOJ; return true; };
   SON.en = (n, x, y, z, v, va) => { const C = CAM.position, d = hyp(x - C.x, y - C.y, z - C.z); en(elegir(n, d, x, y, z, 0), x, y, z, v, DISPARO.test(n) ? Math.max(va || 0, .045) : va);
+    if (d < 16 && /^(mann|fusil)2?$/.test(n) && cada('cerr', .4)) luego(.5, () => en(otra('cerrojo', V.cerrojo), x, y, z, .5, .06));   /* el cerrojo del que tiró cerca */
     if (d < 30 && /^ex[123g]/.test(n) && cada('esc', 1.5) && V.escombro.filter(SON.hay).length) luego(.45, () => en(otra('esc', V.escombro), x, y, z, .7, .1)); };
   SON.ui = (n, v, va) => ui(elegir(n, 0, JUG.x, JUG.y, JUG.z, 1), v, DISPARO.test(n) ? Math.max(va || 0, .035) : va);
   SON.lazo = (n, v, r) => lazo(R() < .5 && SON.hay(n + '_b') ? n + '_b' : n, v, r);
@@ -42,7 +43,7 @@ const VARIA = (() => {
   const duro = () => /piedra|metal|madera/.test(piso(JUG.x, JUG.z, JUG.y));
   /* después del tiro: cerrojo del Mannlicher, vaina que cae en piso duro y, al aire libre, la cola que vuelve de lejos */
   const tira = disparar; disparar = function () { const j = JUG, k = j.arma, antes = j.bal[k]; tira(); if (j.bal[k] !== antes - 1) return;
-    if (k === 'fusil') { if (j.bal[k]) luego(.42, () => { if (JUG.arma === 'fusil' && !JUG.recarga) suelto('cerrojo', .42); }); if (duro()) luego(1.05, () => suelto('vaina', .22));
+    if (k === 'fusil') { if (duro()) luego(1.05, () => suelto('vaina', .22));
       if (/campo|sierra|calle/.test(OIDO.n) && cada('cola', 2.5) && SON.hay('fusil_cola')) luego(.2, () => ui('fusil_cola', .16, .05)); }
     else if (duro() && cada('vaina', .45)) luego(.4, () => suelto('vaina', .18)); };
   const torreta = tiroTorreta; tiroTorreta = function (v) { torreta(v); if (cada('vaina_t', .5)) luego(.35, () => suelto('vaina', .2)); };

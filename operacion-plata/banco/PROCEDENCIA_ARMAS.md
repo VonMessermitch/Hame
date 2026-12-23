@@ -26,3 +26,6 @@ Lo arma `tools/banco_audio.py`. Recortes CC0 y síntesis: `tools/fuentes.py` -> 
 | FSL: Mosin Nagant M_21P (tomas 1 y 2) | The Free Firearm Sound Library | | CC0 según https://opengameart.org/content/the-free-firearm-sound-library | https://opengameart.org/sites/default/files/Prepared%20SFX%20Library.7z | mann_b, fusil_b |
 | FSL: 1917 B_24P | ídem | | CC0 | ídem | mann_c |
 | FSL: 1911 A_42P | ídem | | CC0 | ídem | pistola_b |
+
+## Fusil de cerrojo (`recursos/fusil_cerrojo/fz_*.mp3`)
+Recortados del video de referencia que aportó el dueño del proyecto. Uso personal, no redistribuir. Detalle en `recursos/fusil_cerrojo/README.md`.

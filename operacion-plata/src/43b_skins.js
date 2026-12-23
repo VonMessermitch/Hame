@@ -5,6 +5,7 @@ ORI_T.skins_arg = { f: 'skins_arg', skins: { 301: 'skin_arg_1', 302: 'skin_arg_2
 function ponSkin(q) { const t = TEX[q._sk.n]; q.map = t || q._sk.m; q._sk.u.value = t ? 1 : 0; }
 function cambiaSkins() { for (const id in PIEL) if (PIEL[id]._sk && PIEL[id]._sk.n) ponSkin(PIEL[id]); }
 async function bajaSkins(D) {
+  if (location.protocol === 'file:') throw Error('skins: abierto como archivo suelto, el navegador no deja usarlas en WebGL');   /* si no, quedan negras: sigue la textura propia */
   let mem = 0; await Promise.all(Object.keys(D.skins).map((k) => TEX[k] ? 0 : new Promise((ok, no) => { const i = new Image(); i.onload = () => { let m = i; if (CAL.v <= 1 && i.width > 1024) { m = document.createElement('canvas'); m.width = m.height = 1024; const x = m.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, 1024, 1024); } const t = new T.Texture(m); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; t.needsUpdate = true; TEX[k] = t; mem += m.width * m.height * 5.34; ok(); }; i.onerror = () => no(Error(D.skins[k])); i.src = 'modelos/' + D.skins[k] + '.jpg'; })));
   if (mem) ORI.mem[D.f] = mem; ORI.f[D.f] = ORI.f[D.f] || {}; cambiaSkins();
 }

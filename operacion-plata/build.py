@@ -30,6 +30,7 @@ for f in sorted(glob.glob(A + '/assets/tex/t*.jpg') + glob.glob(A + '/assets/arm
 d += S('id="d_media"', r(A + '/assets/media.json'))   # cuáles tienen copia a 1024 en modelos/media
 d += S('id="d_orig"', json.dumps({**json.loads(r(A + '/assets/originales.json')), **json.loads(r(A + '/assets/tripo.json'))}, separators=(',', ':')))   # modelos originales: escala y orientación; los GLB van aparte en modelos/
 d += S('id="glb_brazos_fp"', gz(rb(H + '/veil-below/assets/brazos_fp.glb')))
+for f in sorted(glob.glob(A + '/recursos/fusil_cerrojo/*.mp3')): d += S('data-snd="%s"' % os.path.basename(f)[:-4], b64(rb(f)))   # tools/fusil_audio.py
 for k, c in (('', 'snd'), ('v_', 'voz')):
     for f in sorted(glob.glob(A + '/%s/*.mp3' % c)): d += S('data-snd="%s%s"' % (k, os.path.basename(f)[:-4]), b64(rb(f)))
 esc = lambda t: t.replace('</script', '<\\/script')
