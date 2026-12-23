@@ -23,7 +23,7 @@ Teclado: WASD, ratón, Mayús corre, E usa, R recarga, C agacha, G granada, Q ar
 | Citroën-Kégresse P-28, edificios, tranvías, rambla, estación, Palacio | código (`src/25_arquitectura.js`, `src/85_mapas.js`) |
 
 ## Qué está condensado
-El documento de diseño pide entre 90 y 110 minutos; esta es una prueba corta de las mismas nueve secuencias. Las armas son las del inventario con nombres de época: el «Mauser» usa la malla del Lebel y el «Bergmann» la del Danuvia. El acorazado es un solo modelo para el Rivadavia y el Moreno.
+El documento de diseño pide entre 90 y 110 minutos; esta es una prueba corta de las mismas nueve secuencias. Las armas son las del inventario con nombres de época: el «Mauser» uruguayo usa la malla del Lebel y el «Bergmann» la del Danuvia. El acorazado es un solo modelo para el Rivadavia y el Moreno.
 
 ## Créditos
 Están en el menú del juego (`CREDITOS`, en `src/80_ui.js`) y en `../docs/CREDITOS_MODELOS.md`.
@@ -38,5 +38,9 @@ Están en el menú del juego (`CREDITOS`, en `src/80_ui.js`) y en `../docs/CREDI
 ## Animaciones del nivel 17, empuñe y coberturas (tercera tanda)
 - **Clips** (`src/39_nivel17.js`, generado por `node tools/nivel17.cjs`): 113 animaciones de la infantería del nivel 17 de Aethrion (`recursos/personajes/anim_soldado.js`) para fusil, subfusil, fusil ametrallador y pistola. `src/41_clips.js` las reproduce: `elegir` decide cuál toca y `gesto(e, 'sena_adelante')` lanza una suelta. Andando y corriendo, las piernas siguen siendo de la captura de movimiento.
 - **Empuñe:** en cada mano se apoya la palma (`PALM3`) sobre el punto del arma que marca el clip; muñeca y codo salen de ahí. Codo y muñeca se miden en la malla (`brazo3D`).
-- **Medidas de las armas** (`ESCA`, en `src/40_soldados.js`): las mismas en primera persona y en los soldados. Fusil 1,25 m, subfusil 0,86, pistola 0,31.
+- **Medidas de las armas** (`ESCA`, en `src/40_soldados.js`): las mismas en primera persona y en los soldados. Mannlicher 1,27 m, Mauser 1,25, Type 99 1,18, subfusil 0,86, C96 0,31, Steyr 0,21.
 - **Coberturas:** `cubiertas` marca los puntos de cada obstáculo y sus esquinas; `pasoCub` esconde, asoma o tira a ciegas; `turno` hace avanzar media sección mientras la otra tira (ideas de `v50/src/conquista_v50.js` y `src/v33_ai.js`). El jugador, agachado contra un parapeto, se asoma al apuntar (`cubreJug`, como en `src/v21.js`).
+
+## Armas argentinas (cuarta tanda)
+- **Modelos:** la infantería argentina lleva Mannlicher M95, Steyr M1912 y Type 99; el jugador, Mannlicher y Steyr en todos los capítulos. Los uruguayos siguen con Mauser, C96 y BAR. Salen de `assets/models/gai/` con `MESHOPT=… node tools/armas_arg.cjs`, que escribe `assets/armas/`; `build.py` los une al resto. `arma3(k, fac)` elige la variante `_a`.
+- **Disparos** (`tools/audio.py`): fusiles, pistolas y Type 99 usan el banco del proyecto (`src/v34_snd_data.js`, `src/v35_snd_data.js` y `assets/audio/processed/armas`), no Western Front. `TIRO.*.sndA` es el sonido argentino.

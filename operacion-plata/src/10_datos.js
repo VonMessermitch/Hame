@@ -1,8 +1,8 @@
 /* DATOS · armas, diálogos del guion (con sus voces) y capítulos */
 'use strict';
 const ARMAS = {
-  fusil: { n: 'Fusil Mauser 1909', pieza: 'fusil', cap: 5, res: 60, vel: 1.25, dano: 95, disp: .012, dispM: .0012, retro: 1, snd: ['fusil', 'fusil3'], rec: 3.1, alc: 400, fov: 42 },
-  pistola: { n: 'Pistola C96', pieza: 'pistola', cap: 10, res: 50, vel: .2, dano: 34, disp: .016, dispM: .005, retro: .5, snd: ['pistola'], rec: 2.3, alc: 90, fov: 54 },
+  fusil: { n: 'Fusil Mannlicher M95', pieza: 'fusil', cap: 5, res: 60, vel: 1.25, dano: 95, disp: .012, dispM: .0012, retro: 1, snd: ['mann', 'mann2'], rec: 3.1, alc: 400, fov: 42 },
+  pistola: { n: 'Pistola Steyr M1912', pieza: 'pistola', cap: 8, res: 48, vel: .2, dano: 34, disp: .016, dispM: .005, retro: .5, snd: ['steyr'], rec: 2.3, alc: 90, fov: 54 },
   subfusil: { n: 'Subfusil Bergmann', pieza: 'subfusil', cap: 32, res: 128, vel: .11, dano: 26, disp: .024, dispM: .009, retro: .34, auto: 1, snd: ['subfusil'], rec: 2.8, alc: 110, fov: 52 }
 };
 /* quién habla: [nombre, voz, velocidad, tono, radio] */

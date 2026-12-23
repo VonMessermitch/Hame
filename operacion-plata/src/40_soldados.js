@@ -64,13 +64,13 @@ function cuerpo(uni) {
   g.H = H; g.J = J; g.inn = inn; g.malla = m; return g;
 }
 /* armas de tercera persona: mano izquierda, y la boca medida en la propia malla (los vértices más adelantados del cañón) */
-const ARM3 = { fusil: ['fusil3', .45], subfusil: ['subfusil3', .3], fm: ['fusilametr3', .36], pistola: ['pistola3', .02] }, BOCAS = {};
+const ARM3 = { fusil: ['fusil3', .45], subfusil: ['subfusil3', .3], fm: ['fusilametr3', .36], pistola: ['pistola3', .02], /* las argentinas */ fusil_a: ['mannlicher3', .45], fm_a: ['type993', .36], pistola_a: ['steyr3', .02] }, BOCAS = {};
 function bocaDe(n, eje, parte) {   /* punta del cañón de un modelo en sus coordenadas; eje -1 mira a -z, +1 a +z */
   const id = n + (parte || ''); if (BOCAS[id]) return BOCAS[id]; const o = typeof n === 'string' ? modelo(n) : n, r = parte ? o.p[parte] : o; const P = o.position.clone(), Q = o.quaternion.clone(); o.position.set(0, 0, 0); o.quaternion.identity(); o.updateMatrixWorld(true); const M = r.matrixWorld.clone().invert(), v = new T.Vector3(), L = []; r.traverse((m) => { if (m.isMesh) { const a = m.geometry.attributes.position; for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld).applyMatrix4(M); L.push([v.x, v.y, v.z * eje]); } } }); o.position.copy(P); o.quaternion.copy(Q); o.updateMatrixWorld(true); let zm = -9; for (const q of L) zm = Math.max(zm, q[2]); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const q of L) if (q[2] > zm - .02) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); } const b = new T.Vector3((x0 + x1) / 2, (y0 + y1) / 2, zm * eje); if (typeof n === 'string') BOCAS[id] = b; return b;
 }
 /* medidas reales: los mismos metros en primera persona y en los soldados (el cuerpo se dibuja a KS; el arma lo compensa) */
-const ESCA = { fusil: 1.25 / 1.307, subfusil: .86 / .953, fm: .97, pistola: 1, mg: 1 };
-function arma3(k) { const o = modelo(ARM3[k][0]); o.scale.setScalar(o.esc = ESCA[k] / KS); o.largo = ARM3[k][1]; o.boca = bocaDe(ARM3[k][0], -1); return o; }
+const ESCA = { fusil: 1.25 / 1.307, subfusil: .86 / .953, fm: .97, pistola: 1, mg: 1, fusil_a: 1, fm_a: 1, pistola_a: 1 };
+function arma3(k, fac) { if (fac === 'arg' && ARM3[k + '_a']) k += '_a'; const o = modelo(ARM3[k][0]); o.scale.setScalar(o.esc = ESCA[k] / KS); o.largo = ARM3[k][1]; o.boca = bocaDe(ARM3[k][0], -1); return o; }
 
 /* ------------------------------------------------------------------ captura: 19 giros globales por cuadro */
 const MV = {}, NB = 19; for (const k in MOVS) { const m = MOVS[k], u = Uint8Array.from(atob(m.q), (c) => c.charCodeAt(0)), s = new Int16Array(u.buffer), q = new Float32Array(s.length); for (let i = 0; i < s.length; i += 4) { let l = hyp(s[i], s[i + 1], s[i + 2], s[i + 3]) || 1; const a = i - NB * 4; if (a >= 0 && s[i] * q[a] + s[i + 1] * q[a + 1] + s[i + 2] * q[a + 2] + s[i + 3] * q[a + 3] < 0) l = -l; for (let j = 0; j < 4; j++) q[i + j] = s[i + j] / l; } MV[k] = { d: m.d, v: m.v, n: m.n, h: m.h, q }; }

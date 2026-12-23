@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
 """Arma operacion-plata/index.html: un solo archivo, sin red. Uso: python3 operacion-plata/build.py"""
-import base64, gzip, glob, os, re
+import base64, gzip, glob, json, os, re
 A = os.path.dirname(os.path.abspath(__file__)); H = os.path.dirname(A)
 r = lambda p: open(p, encoding='utf-8').read(); rb = lambda p: open(p, 'rb').read(); b64 = lambda b: base64.b64encode(b).decode(); gz = lambda b: b64(gzip.compress(b, 9, mtime=0))
 S = lambda i, d: '<script type="text/plain" %s>%s</script>\n' % (i, d)
-d = S('id="d_bin"', gz(rb(A + '/assets/modelos.bin'))) + S('id="d_cab"', gz(rb(A + '/assets/modelos.json')))
-for f in sorted(glob.glob(A + '/assets/tex/t*.jpg')): d += S('data-tex="%s"' % re.findall(r't(\d+)\.jpg', f)[0], b64(rb(f)))
+# modelos del inventario + armas argentinas (tools/armas_arg.cjs): un solo binario, con los comienzos corridos
+B = rb(A + '/assets/modelos.bin'); B += b'\0' * (-len(B) % 12); C = json.loads(r(A + '/assets/modelos.json')); C3 = json.loads(r(A + '/assets/armas/armas.json'))
+for M in C3.values():
+    for q in M['p']:
+        for m in q['m']: m.update({k: m[k] + len(B) for k in 'PNCIU' if k in m})
+d = S('id="d_bin"', gz(B + rb(A + '/assets/armas/armas.bin'))) + S('id="d_cab"', gz(json.dumps({**C, **C3}, separators=(',', ':')).encode()))
+for f in sorted(glob.glob(A + '/assets/tex/t*.jpg') + glob.glob(A + '/assets/armas/t*.jpg')): d += S('data-tex="%s"' % re.findall(r't(\d+)\.jpg', f)[0], b64(rb(f)))
 d += S('id="glb_brazos_fp"', gz(rb(H + '/veil-below/assets/brazos_fp.glb')))
 for k, c in (('', 'snd'), ('v_', 'voz')):
     for f in sorted(glob.glob(A + '/%s/*.mp3' % c)): d += S('data-snd="%s%s"' % (k, os.path.basename(f)[:-4]), b64(rb(f)))
