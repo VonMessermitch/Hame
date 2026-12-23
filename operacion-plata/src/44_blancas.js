@@ -24,7 +24,7 @@ function saltar(e, x, z) {
 function pasoSalto(e, dt) { const s = e.salto; s.t += dt; const k = s.t / s.d, a = tramo(k, .1, .9); e.x = lerp(s.x0, s.x1, a); e.z = lerp(s.z0, s.z1, a); e.y = lerp(s.y0, s.y1, a) + s.h * tramo(k, s.s[0], s.s[1]) * (1 - tramo(k, s.s[2], s.s[3])); e.yaw += angD(e.yaw, s.yaw) * Math.min(1, dt * 12); e.vf = e.vl = 0; if (k >= 1) { e.salto = null; e.y = suelo(e.x, e.z, s.y1 + .1); if (e.lej < 25) SON.en(pisada(e.x, e.z, e.y), e.x, e.y, e.z, .35, .1); } }
 
 /* ------------------------------------------------------------------ tareas de campamento. e.modo 'acto' con e.act = {k, o objeto}: manos desde el pecho (p), pies de PLA, tronco y cabeza. El que está en algo lo deja al ver al enemigo */
-PLA.cava = [[-.2, -.2, -.5, 0], [.17, .24, .1, 0], .82, 0]; PLA.yace = [[-.12, -.02, -.35, 0], [.13, -.02, .35, 0], .925, 0];
+PLA.cava = [[-.2, -.2, -.5, 0], [.17, .24, .1, 0], .82, 0]; PLA.hamaca = [[-.09, .3, -.3, 0], [.1, .34, .3, 0], .9, 0]; PLA.yace = [[-.12, -.02, -.35, 0], [.13, -.02, .35, 0], .925, 0];
 const cil = (c, r, L) => [gC, c, 0, L / 2, 0, 0, 0, 0, r * 2, L, r * 2];
 const ACTO = {
   prismaticos: { lean: () => .03, hx: () => -.02, hy: (t) => Math.sin(t * .35) * .5, m: (t, p, R_, L_, h) => { R_.set(-.066, .06, .17).applyQuaternion(h).add(_V.c); L_.set(.066, .06, .17).applyQuaternion(h).add(_V.c); const y = .37; R_.y += y; L_.y += y; DED.R = DED.L = .8; }, o: (e) => { const g = meshU([[gC, 0x23241f, -.034, .125, .19, HP, 0, 0, .05, .13, .05], [gC, 0x23241f, .034, .125, .19, HP, 0, 0, .05, .13, .05], [gB, 0x2c2d27, 0, .125, .17, 0, 0, 0, .05, .02, .05]]); e.g.H.hd.add(g); return g; } },
@@ -35,6 +35,8 @@ const ACTO = {
   mate: { lean: (t, e) => (e.act.pies === 'sent' ? .12 : .02), hx: (t) => .12 * cebada(t), m: (t, p, R_, L_, h, e) => { const a = cebada(t), s = e.act.pies === 'sent'; p(R_, -.12, s ? -.28 : -.2, .3); R_.lerp(_s.C.set(-.05, -.13, .2).applyQuaternion(h).add(_V.c).addScaledVector(EJY, .33), a); s ? p(L_, .14, -.42, .32) : p(L_, .24, -.38, .06); DED.R = .8; }, o: (e) => { const g = modelo('f_mate'); e.g.inn.add(g); return g; }, recto: 1 },
   camilla: { lean: () => .06, hx: () => .08, m: (t, p, R_, L_) => { p(R_, -.27, -.5, .03); p(L_, .27, -.5, .03); DED.R = DED.L = 1; } },
   herido: { pies: 'yace', lean: (t) => Math.sin(t * 1.4) * .012, hx: (t) => -.1 + Math.sin(t * .5) * .06, hy: (t) => Math.sin(t * .31) * .35, m: (t, p, R_, L_) => { const r = Math.sin(t * 1.4) * .012; p(R_, -.02, -.24, .17 + r); p(L_, .27, -.46, .03); DED.R = .5; } },
+  /* dormido en la hamaca: el cuerpo dobla con la tela (tronco y piernas para arriba), brazos adentro. v: 0 manos en la panza · 1 un brazo cruzado al pecho · 2 brazos cruzados */
+  hamaca: { pies: 'hamaca', lean: (t) => .4 + Math.sin(t * 1.15) * .01, hx: () => .2, hy: (t, e) => [.35, -.4, .1][e.act.v || 0], m: (t, p, R_, L_, h, e) => { const v = e.act.v || 0, q = (o, x, y, z) => o.set(x, y, z).applyAxisAngle(_s.X.set(1, 0, 0), .4).add(_V.c); q(R_, v === 2 ? .11 : -.05, v ? -.06 : -.25, .19); q(L_, v === 2 ? -.1 : v ? .12 : .07, v === 2 ? -.12 : v ? -.3 : -.27, v === 2 ? .23 : .18); DED.R = DED.L = .45; } },
   opera: { lean: () => .24, hx: () => .28, hy: (t) => Math.sin(t * .4) * .1, m: (t, p, R_, L_, h) => { p(R_, -.1 + Math.sin(t * .7) * .015, -.24, .43 + Math.sin(t * 1.7) * .01); L_.set(.13, .1, .02).applyQuaternion(h).add(_V.c); L_.y += .34; DED.R = .5; DED.L = .6; } }
 };
 /* ciclos: palada 3,4 s (clava, levanta, tira al costado) · pitada 7 s · cebada 8 s */
@@ -42,7 +44,7 @@ const palada = (t) => { const k = t / 3.4 % 1; return { b: ida(k, 0, .22, .34, .
 function ponActo(e, k, o) {
   if (e.muerto) return e; if (e.act) quitaActo(e); const A = ACTO[k]; e.act = Object.assign({ k, t: 0 }, o); e.ap = e.ag = e.tum = 0; e.gesto = null; e.modo = 'acto'; e.nS = null; if (e.arma3 && !e.colgada && !e.sinArma) { if (blanca(e) || e.arma === 'pistola' || /cava|camilla|saco/.test(k) || e.act.pies === 'sent') { /* el arma queda apoyada */ e.sinArma = 1; e.act.sa = 1; } else { colgar(e); e.act.co = 1; } }
   if (A.o) { e.act.ob = A.o(e); if (A.palo) e.g.inn.add(e.act.ob); } if (e.act.pies === 'sent') { /* banquito de tronco */ const b = meshU([[gC, 0x7a6048, 0, .2, 0, 0, 0, 0, .4, .4, .4], [gC, 0xb89a70, 0, .405, 0, 0, 0, 0, .36, .02, .36]]); b.position.set(e.x - Math.sin(e.yaw) * .04, e.y, e.z - Math.cos(e.yaw) * .04); MUN.g.add(b); }
-  if (k === 'herido') { e.inm = e.rend = e.mudo = 1; e.sinSom = 1; e.g.inn.rotation.x = -HP; e.g.inn.position.set(0, .13 + (e.act.y || 0), .86); } return e;
+  if (k === 'herido' || k === 'hamaca') { e.inm = e.rend = e.mudo = 1; e.sinSom = 1; e.g.inn.rotation.x = -HP; e.g.inn.position.set(0, .13 + (e.act.y || 0), .86); } return e;
 }
 function quitaActo(e) { const q = e.act; if (!q) return; if (q.ob) q.ob.parent.remove(q.ob); if (q.co) descolgar(e); if (q.sa) e.sinArma = 0; e.act = null; e.modo = null; e.po = undefined; }
 /* camilleros: dos llevan al herido sobre f_camilla. c.ir(x, z, fn) los pone en marcha; al llegar la apoyan y vuelven a ser soldados */
