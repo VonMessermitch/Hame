@@ -28,3 +28,22 @@ function muerteCap(e, dt, t, c) {
   for (const i of [1, 2]) H['l' + i].position.set(L[i === 1 ? 'R' : 'L'].px, 0, 0).applyQuaternion(H.b.quaternion);
   formas(e, dt, 0, 0); soltarArma(e, dt, c === 7 ? -1 : 1); return 1;
 }
+/* la mochila apoya en el piso: si queda debajo del cuerpo se aplasta con el peso, levanta el torso y los brazos cuelgan a los costados */
+const _apV = nV(5), _apQ = nQ(4);
+function cajaMo(g, b) { const u = g.userData; if (u.cajaMo !== undefined) return u.cajaMo; const P = g.attributes.position, I = g.attributes.skinIndex.array, W = g.attributes.skinWeight.array, B = new T.Box3(), v = new T.Vector3(); let n = 0; for (let i = 0; i < P.count; i++) for (let j = 0; j < 4; j++) if (I[i * 4 + j] === b && W[i * 4 + j] > .5) { B.expandByPoint(v.fromBufferAttribute(P, i)); n++; } return u.cajaMo = n ? B : 0; }
+function girarMundo(h, q) { /* gira un hueso alrededor de ejes del mundo */ h.parent.getWorldQuaternion(_apQ[2]); _apQ[3].copy(_apQ[2]).invert(); h.quaternion.premultiply(_apQ[2]).premultiply(q).premultiply(_apQ[3]); }
+function apoyaMochila(e) {
+  const H = e.g.H, K = H.kit, m = K ? K.m : e.g.malla, B = K ? cajaMo(K.G.g1, EQB.indexOf('mo')) : cajaMo(CAB[e.g.nom].piel.nv ? e.g.malla.geometry : SINMO, IH.mo); if (!B) return; const iv = m.skeleton.boneInverses[K ? EQB.indexOf('mo') : IH.mo], [d, c, p, x] = _apV; let to = 0; H.mo.scale.z = 1;
+  for (let v = 0; v < 4; v++) {
+    H.mo.updateWorldMatrix(true, false); const y0 = e.g.matrixWorld.elements[13]; let bajo = 0, r = .3; d.setFromMatrixPosition(H.ch.matrixWorld); p.setFromMatrixPosition(H.es.matrixWorld); d.sub(p); d.y = 0; if (d.lengthSq() < 1e-4) return; d.normalize();
+    for (let i = 0; i < 8; i++) { c.set(i & 1 ? B.max.x : B.min.x, i & 2 ? B.max.y : B.min.y, i & 4 ? B.max.z : B.min.z).applyMatrix4(iv).applyMatrix4(H.mo.matrixWorld); const y = c.y - y0 + .04; if (y < bajo) { bajo = y; r = Math.max(.2, c.sub(p).dot(d)); } }
+    if (!v) { if (bajo > -.01) return; H.mo.scale.z = cl(1 + bajo * 2.6, .5, 1); continue; }
+    const a = Math.min(.42 - to, Math.asin(Math.min(.5, -bajo / r))); if (a < .01) break; to += a; x.crossVectors(d, EJY).normalize(); for (const [h, f] of [[H.es, .65], [H.ch, .35]]) { girarMundo(h, _apQ[0].setFromAxisAngle(x, a * f)); h.updateMatrixWorld(true); } H.pel.position.y += a * .06; for (const h of [H.aR, H.aL]) { girarMundo(h, _apQ[0].setFromAxisAngle(x, -a * 1.25)); } H.pel.updateMatrixWorld(true);
+  }
+}
+const SINMO = { userData: { cajaMo: 0 } };
+/* ningún brazo atraviesa el piso: el codo y la mano se quedan arriba girando desde el hombro y desde el codo */
+function apoyaBrazos(e) {
+  const H = e.g.H, y0 = e.g.position.y, [a, b, d, x] = _apV, sube = (h, largo, min) => { h.updateWorldMatrix(true, false); a.setFromMatrixPosition(h.matrixWorld); b.set(0, -largo, 0).applyMatrix4(h.matrixWorld); const f = y0 + min - b.y; if (f <= 0) return; d.copy(b).sub(a); const l = d.length(), v0 = Math.asin(cl(d.y / l, -1, 1)), v1 = Math.asin(cl((d.y + f) / l, -1, 1)); d.y = 0; if (d.lengthSq() < 1e-5) d.set(1, 0, 0); d.normalize(); x.crossVectors(d, EJY).normalize(); girarMundo(h, _apQ[0].setFromAxisAngle(x, Math.min(1.5, v1 - v0))); };
+  for (const k of ['R', 'L']) { const l = H.L[k]; sube(H['a' + k], l.lA, .05); sube(H['e' + k], l.lB, .045); sube(H['m' + k], .17, .025); }
+}

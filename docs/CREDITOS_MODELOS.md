@@ -99,3 +99,4 @@ Convertidos con `tools/armas/convertir_t11.py` (más `tools/armas/simplificar.mj
 
 - `assets/models/soldiers/praga_vetr.glb`, `praga_kryger.glb`, `praga_keller.glb`, `praga_equipo.glb`, `drunvak.glb`, `drunvak_equipo.glb`: generados con Tripo Studio (texto a 3D, HD v3.1) desde la cuenta del autor del proyecto. Esqueleto, pesos, retoques de textura y separación del equipo hechos en el repo con `tools/personajes/`.
 - `assets/models/formosa/` `mate`, `catre_campana`, `machete`, `carreta`, `radio_campana`, `horno_barro`, `tinaja`, `camilla`, `mesa_campana`, `sacos`, `cajon_abierto`, `fogon` y `operacion-plata/assets/plancha_formosa/`: una generación de Tripo Studio (imagen a 3D) desde la cuenta del autor del proyecto; separados y simplificados con `operacion-plata/tools/plancha.py`.
+- `assets/models/soldados/`: soldados de Operación Plata con esqueleto y movimientos. Autores y licencias de cada parte en `recursos/soldados/README.md`.

@@ -4,13 +4,17 @@
    Cada cuerpo corregido es una copia (nombre + 'p'): los bandos que siguen con el original no cambian */
 'use strict';
 const PROPO = { hombro: .86, tronco: .87, brazo: 1.09, ante: .85, grueso: .93, muslo: .93, rodilla: .53, cadera: .112 };
-function cuerposPropios(L) { for (const n of L) { const M = CAB[n], k = n + 'p'; if (CAB[k]) continue; CAB[k] = Object.assign({}, M, { piel: Object.assign({}, M.piel), J: JSON.parse(JSON.stringify(M.J)), prop: 1 }); LABIOS[k] = LABIOS[n]; if (VIEJO3[n]) VIEJO3[k] = 1; for (const S of [SKA]) if (S[n]) S[k] = S[n]; } return L.map((n) => n + 'p'); }
+/* los de bombacha (infantería uruguaya y paraguaya, marinería) traen el brazo corto y la espalda más ancha todavía */
+const PROPO_T = Object.assign({}, PROPO, { hombro: .81, tronco: .83, brazo: 1.2, ante: .98 }), propoDe = (n) => /Tommy|Soldier3p?$/.test(n) ? PROPO_T : PROPO;
+/* los chilenos ya vienen con medidas de persona: solo toman los movimientos */
+const conCopia = (n) => !/Chile/.test(n);
+function cuerposPropios(L) { for (const n of L) { const M = CAB[n], k = n + 'p'; if (!conCopia(n)) { M.J.prop = 1; continue; } if (CAB[k]) continue; CAB[k] = Object.assign({}, M, { piel: Object.assign({}, M.piel), J: JSON.parse(JSON.stringify(M.J)), prop: 1 }); LABIOS[k] = LABIOS[n]; if (VIEJO3[n]) VIEJO3[k] = 1; for (const S of [SKA]) if (S[n]) S[k] = S[n]; } return L.map((n) => conCopia(n) ? n + 'p' : n); }
 /* centro de una pierna a cierta altura, cortando la malla */
 function centroPierna(geo, k, y) {
   const P = geo.attributes.position, I = geo.index.array; let a = 9, b = -9; for (let t = 0; t < I.length; t += 3) for (let j = 0; j < 3; j++) { const p = I[t + j], q = I[t + (j + 1) % 3], ya = P.getY(p), yb = P.getY(q); if ((ya < y) === (yb < y)) continue; const x = lerp(P.getX(p), P.getX(q), (y - ya) / (yb - ya)); if ((x > 0) !== (k === 'L')) continue; a = Math.min(a, x); b = Math.max(b, x); } return (a + b) / 2;
 }
-function proporcion(geo, J) {
-  const F = PROPO, P = geo.attributes.position, SI = geo.attributes.skinIndex, SW = geo.attributes.skinWeight, V = (x, y, z) => new T.Vector3(x, y, z || 0), B = {}, U = {};
+function proporcion(geo, J, n) {
+  const F = propoDe(n), P = geo.attributes.position, SI = geo.attributes.skinIndex, SW = geo.attributes.skinWeight, V = (x, y, z) => new T.Vector3(x, y, z || 0), B = {}, U = {};
   for (const k of ['R', 'L']) {
     const n = k === 'R' ? 1 : 2, g = k === 'R' ? -1 : 1, s0 = V(J['sh' + k][0], J['sh' + k][1]), c0 = V(...J['co' + k]), m0 = V(...J['mu' + k]), s1 = s0.clone(); s1.x *= F.hombro;
     const c1 = c0.clone().sub(s0).multiplyScalar(F.brazo).add(s1), m1 = m0.clone().sub(c0).multiplyScalar(F.ante).add(c1);
@@ -26,4 +30,4 @@ function proporcion(geo, J) {
   for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); o.set(0, 0, 0); for (let j = 0; j < 4; j++) { const w = SW.array[i * 4 + j]; if (w) o.addScaledVector((B[HUE[SI.array[i * 4 + j]]] || tr)(v), w); } P.setXYZ(i, o.x, o.y, o.z); }
   P.needsUpdate = true; for (const k in U) for (const h in U[k]) J[h + k] = U[k][h]; J.prop = 1;
 }
-for (const u of ['arg', 'arg_of', 'arg_med']) UNI[u].prop = 1;   /* la copia se arma con el primer soldado */
+const PROPIOS = /^(arg|uru|gua|tan|gen|par|dis|chi|mar)(_|$)/;   /* todos los uniformados; los civiles siguen con el original */
