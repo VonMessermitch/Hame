@@ -85,3 +85,12 @@ Diez piezas de una sola generación de Tripo (`assets/plancha/`, hechas con `too
 - **Huesos:** ocho del soldado y hasta cinco propios (`q0` a `q4`) que cuelgan como péndulos. La mochila va en `mo`.
 - **Costo:** una malla por soldado, 1.200 triángulos en promedio a menos de 15 m, 450 más lejos; no se dibuja a más de 80 m.
 - **Otros arreglos:** gorra y casco ya no se estiran cuerpo a tierra; en el capítulo 3 el P-28 propio no puede quedar inmovilizado.
+
+## Equipo uruguayo, primera persona, HUD y final (novena tanda)
+
+- **Kits uruguayos** (`src/42_equipo.js`, piezas en `assets/equipo_uru`, recursos en `recursos/equipo_uruguayo`): 38 variantes en doce funciones (`u_…`), también para la Guardia Republicana, la caballería y los tripulantes. `TINTE` guarda el cuero y la lona de cada ejército. `pelar` (`40_soldados.js`) saca al cargar la mochila, las bolsas y la pistolera inglesas que traían modeladas los cuerpos, y el correaje caqui pasa a cuero oscuro.
+- **Armas en primera persona** (`src/35_manos.js`): material físico con relieve y metal de los modelos originales (`tools/armas_fp.py` → `assets/armas_fp`, `FPMAT`), reflejo del cielo de cada mapa (`reflejos`), vainas servidas y mangas más finas que dejan libre la mira.
+- **Mauser C10/22**: pistola del jugador. Diez tiros, peine por arriba, 34 de daño. La infantería argentina conserva la Steyr.
+- **Palacio**: sillas de frente a su escritorio; escritorios con hueco y cajones, mesas con patas.
+- **Final** (`src/89_final.js`): el sargento se sienta, deja el subfusil, prende un cigarro y habla. La pose va en `e.es` (modo `escena` de `posar`). Voces `i10` a `i14`; suspiro, fósforo y silla los sintetiza `tools/final_audio.py`.
+- **HUD** (`src/80_ui.js`, `src/plantilla.html`): brújula con distancia, cartuchos dibujados, postura y cobertura, mira ligada a la dispersión, botones de 48 px como mínimo, tamaño, opacidad y modo zurdo.

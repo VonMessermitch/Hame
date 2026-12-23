@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Pasa assets/equipo a un GLB con una pieza por nodo:  python3 tools/equipo_glb.py SALIDA.glb   (necesita numpy)"""
+"""Pasa assets/equipo a un GLB con una pieza por nodo:  python3 tools/equipo_glb.py SALIDA.glb arg|uru   (necesita numpy)"""
 import json, os, struct, sys
 import numpy as np
-D = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'assets', 'equipo'); M = json.load(open(D + '/equipo.json')); B = open(D + '/equipo.bin', 'rb').read(); im = open(D + '/t43.jpg', 'rb').read()
+D = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'assets', 'equipo_uru' if sys.argv[2:] == ['uru'] else 'equipo'); M = json.load(open(D + '/equipo.json')); B = open(D + '/equipo.bin', 'rb').read(); im = open(D + ('/t44.jpg' if sys.argv[2:] == ['uru'] else '/t43.jpg'), 'rb').read()
 J = dict(asset=dict(version='2.0', generator='equipo_glb.py'), scene=0, scenes=[dict(nodes=[])], nodes=[], meshes=[], accessors=[], bufferViews=[], images=[dict(bufferView=0, mimeType='image/jpeg')], samplers=[dict(magFilter=9729, minFilter=9987)], textures=[dict(source=0, sampler=0)], materials=[dict(name='equipo', pbrMetallicRoughness=dict(baseColorTexture=dict(index=0), metallicFactor=0, roughnessFactor=.85))]); o = b''
 def v(b, t=None):
     global o

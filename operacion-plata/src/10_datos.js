@@ -2,7 +2,7 @@
 'use strict';
 const ARMAS = {
   fusil: { n: 'Fusil Mannlicher M95', pieza: 'fusil', cap: 5, res: 60, vel: 1.25, dano: 95, disp: .012, dispM: .0012, retro: 1, snd: ['mann', 'mann2'], rec: 3.1, alc: 400, fov: 42 },
-  pistola: { n: 'Pistola Steyr M1912', pieza: 'pistola', cap: 8, res: 24, vel: .2, dano: 34, disp: .016, dispM: .005, retro: .5, snd: ['steyr'], rec: 2.3, alc: 90, fov: 54 },
+  pistola: { n: 'Mauser C10/22', pieza: 'pistola', cap: 10, res: 30, vel: .2, dano: 34, disp: .016, dispM: .005, retro: .5, snd: ['pistola'], rec: 2.9, alc: 90, fov: 54 },
   subfusil: { n: 'Subfusil Bergmann', pieza: 'subfusil', cap: 32, res: 128, vel: .11, dano: 26, disp: .024, dispM: .009, retro: .34, auto: 1, snd: ['subfusil'], rec: 2.8, alc: 110, fov: 52 }
 };
 /* quién habla: [nombre, voz, velocidad, tono, radio] */
@@ -17,7 +17,8 @@ const VOCES = {
   e1: ['molina', 'Casa por casa. Nadie cruza una calle sin que lo cubran.'], e2: ['molina', 'Hay gente en ese edificio. Entren por la puerta del costado.'], e3: ['roldan', 'Llevo a este atrás. ¡Cúbranme!'], e4: ['ferreyra', '¡Carro gris en la calle lateral!'], e5: ['molina', 'Los fusiles no le hacen nada. ¡Granadas al tren de rodaje!'], e6: ['acosta', 'No tiren. Son civiles. ¡No tiren!'], e7: ['molina', 'La estación de tranvías es nuestra. Respiren un minuto.'],
   f1: ['jinete', '¿Es todo para Montevideo?'], f2: ['capitan', 'Todo lo que conseguimos reunir.'], f3: ['radio', 'Aquí Caballería del Litoral. Refuerzos en camino. La capital uruguaya continúa resistiendo.'], f4: ['capitan', '¡Emboscada! ¡Desmontar y al puente!'], f5: ['jinete', '¡Los Crossley al frente! ¡Que pasen los camiones!'], f6: ['capitan', 'El puente aguantó. Vamos, que nos esperan.'],
   h1: ['agente', 'No podemos detenerlos.'], h2: ['blanco', 'Entonces no abandonemos la posición.'], h3: ['radio', 'Número tres fuera de combate. Número dos, abandonado en la calle Colonia.'], h4: ['artillero', 'Me queda medio tambor. Retrocedo por la transversal.'], h5: ['blanco', 'Ya está. Que salgan los que puedan. Yo voy al final.'],
-  i1: ['teniente', 'Ese es el Palacio de Gobierno. La última posición.'], i2: ['molina', '¡Crucen la plaza de a dos! ¡Usen los tranvías!'], i3: ['molina', 'Me alcanzó. No es nada. Seguí vos.'], i4: ['ferreyra', 'Perdí la ametralladora. Sigo con pistola.'], i5: ['molina', 'Cabo, reúna a los hombres. Tenemos una última orden.'], i6: ['uruguayo', 'Los papeles ya no están. Y nosotros tampoco nos vamos a rendir en su nombre.'], i7: ['mando', 'Aquí mando de operaciones. Palacio de Gobierno bajo control. Se ha asegurado el objetivo principal.'], i8: ['molina', '¿Terminó?'], i9: ['cabo', 'No tengo idea, mi sargento.']
+  i1: ['teniente', 'Ese es el Palacio de Gobierno. La última posición.'], i2: ['molina', '¡Crucen la plaza de a dos! ¡Usen los tranvías!'], i3: ['molina', 'Me alcanzó. No es nada. Seguí vos.'], i4: ['ferreyra', 'Perdí la ametralladora. Sigo con pistola.'], i5: ['molina', 'Cabo, reúna a los hombres. Tenemos una última orden.'], i6: ['uruguayo', 'Los papeles ya no están. Y nosotros tampoco nos vamos a rendir en su nombre.'], i7: ['mando', 'Aquí mando de operaciones. Palacio de Gobierno bajo control. Se ha asegurado el objetivo principal.'], i8: ['molina', '¿Terminó?'], i9: ['cabo', 'No tengo idea, mi sargento.'],
+  i10: ['molina', 'Gracias, Virgencita de Luján.'], i11: ['molina', 'Pensé que no la contaba, esta, cabo.'], i12: ['molina', 'Pelear con nuestros hermanos, por la ambición de nuestro gobierno...'], i13: ['molina', 'Pero la patria llama, y hay que responder.'], i14: ['molina', 'Dios mío...']
 };
 const CAPS = [
   { t: 'Prólogo', h: '04:50', n: 'Lo que se guarda', d: 'Bodega del transporte, Río de la Plata' },
