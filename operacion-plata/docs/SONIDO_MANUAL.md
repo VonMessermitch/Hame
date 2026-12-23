@@ -85,7 +85,14 @@ Las partidas no son idénticas entre sí: sirven para ver el orden de magnitud. 
 - **Distancia:** el sonido tarda lo que tarda (343 m/s, tope 1,2 s) y las balas que pasan cerca chasquean antes que el estampido.
 - **Música** (`tools/toca.py`, `tools/zamba.py`): rasguido de seis cuerdas con vaivén, bajos tapados en las tres negras (combate), enlaces de bajo entre frases (menú), muestras alternadas y dos guitarras separadas. Melodías, acordes y tiempos, iguales.
 
-**Pendiente:** más variantes de disparo y tomas lejanas con la biblioteca CC0; prioridades entre sonidos; opción de mono.
+### Banco aparte, misiones y animales
+
+- **`sonidos/banco.json`** (3,4 MB, 212 sonidos): el juego lo baja al empezar; si no puede, suena lo de `snd/`. Se arma con `tools/banco_audio.py` (recortes) y después `tools/banco.py`. En un clon nuevo hay que correr los dos: `banco/_wf/` (Western Front) no se versiona suelto.
+- **Misiones** (`src/72_sonidos_mision.js`): variantes por arma, tomas lejanas a más de 70 m, cerrojo, vainas, impactos por material, pasos por superficie y detalles sueltos por misión (tabla `MIS`). El arma del jugador no cambia de identidad: solo varía el tono.
+- **Animales** (`src/97c_animales_son.js`, tabla `VOZB`): una voz cada 1,2 s como mucho, callados si alguien habla, reaccionan a tiros a menos de 45 m.
+- **Origen:** `banco/PROCEDENCIA_ARMAS.md` y `banco/PROCEDENCIA_ANIMALES.md`. Buena parte del banco del repo lleva etiquetas de juegos comerciales: el dueño lo usa para uso personal. Habría que reemplazarlo antes de distribuir el juego.
+
+**Pendiente:** prioridades entre sonidos; opción de mono.
 
 ## 8. Escuchar
 

@@ -1,7 +1,7 @@
 /* VOCES DE LOS ANIMALES · cada bicho suena cada tanto desde donde está, se calla si alguien habla y se asusta con los tiros. Muestras a_* del banco (tools/animales_audio.py) */
 'use strict';
 /* v: muestras · cada: segundos entre voces · d: hasta dónde se oye · g: volumen · s: probabilidad de contestar a un tiro cercano · m: qué dice asustado */
-const VOZB = (() => { const L = (n, k) => Array.from({ length: k }, (_, i) => 'a_' + n + (i + 1)), cab = [...L('bufa', 4), ...L('bufa', 4), 'a_caballo2']; return {
+const VOZB = (() => { const L = (n, k) => Array.from({ length: k }, (_, i) => 'a_' + n + (i + 1)), cab = [...L('bufa', 5), ...L('bufa', 5), 'a_caballo2']; return {
   k_vaca: { v: L('vaca', 4), cada: [14, 38], d: 75, g: .8, s: .35 }, k_oveja: { v: L('oveja', 5), cada: [9, 26], d: 60, g: .6, s: .5 }, k_perro: { v: L('perro', 4), cada: [12, 30], d: 80, g: .75, s: .8, m: ['a_perro1', 'a_perro4', 'a_grune'] },
   k_caballo: { v: cab, cada: [12, 32], d: 50, g: .6, s: .6, m: L('caballo', 3) }, k_carpincho: { v: L('carpincho', 3), cada: [10, 24], d: 26, g: .55, s: 0 }, k_yacare: { v: L('yacare', 2), cada: [22, 50], d: 38, g: .7, s: 0 },
   c_pinguino: { v: L('pinguino', 4), cada: [10, 28], d: 60, g: .55, s: .3 }, c_foca: { v: L('foca', 4), cada: [9, 24], d: 80, g: .75, s: .3 }, gaviota: { v: L('gaviota', 4), cada: [9, 24], d: 90, g: .5, s: .25 }, c_orca: { v: ['a_orca1'], cada: [4, 4], d: 110, g: 1, s: 0 } }; })();

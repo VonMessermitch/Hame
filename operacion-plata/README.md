@@ -3,7 +3,7 @@
 FPS de historia alternativa para Android en horizontal. Montevideo, 18 de septiembre de 1938. Se juega con `index.html` solo, sin red. Si al lado está la carpeta `modelos/` y se abre desde un servidor (por ejemplo `python3 -m http.server`), usa los modelos originales con toda su calidad; si no, unas copias livianas.
 
 - **Armar:** `python3 operacion-plata/build.py`
-- **Sonidos:** `python3 operacion-plata/tools/audio.py` (necesita ffmpeg; `snd/` no está en git)
+- **Sonidos:** `python3 operacion-plata/tools/audio.py` (necesita ffmpeg; `snd/` no está en git), `python3 -I operacion-plata/tools/animales_audio.py` (galope y relincho), `tools/banco_audio.py` y `tools/banco.py` (banco aparte)
 - **Copia con tope de 32 MB por archivo:** `python3 operacion-plata/tools/index_chico.py index.html SALIDA.html`
 - **Voces:** `python3 operacion-plata/tools/voces.py CARPETA_KOKORO` (Formosa); `tools/voces_fish.py PREFIJO` (Plata y Andes)
 - **Modelos:** `node operacion-plata/tools/hornear.cjs` vuelve a hornear el inventario 3D en `assets/`
