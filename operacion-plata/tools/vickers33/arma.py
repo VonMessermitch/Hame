@@ -1,7 +1,8 @@
 """Vickers M1933 de Jonas Prunskus (CC-BY 4.0) -> modelos/vickers33.glb: la malla entera, separada en casco, torreta, arma, ruedas y un eslabón de oruga para poder animarla; texturas de 4096 del autor en JPG. El escudo lituano y la matrícula se cambian por los argentinos."""
 import json,struct,io,sys,numpy as np
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
-L='/tmp/claude-0/s/849701776613/scratchpad/op/lit/'; OUT=sys.argv[1]
+L=os.environ.get('VK_FUENTE','fuente/')  # carpeta con el original descomprimido
+L=L.rstrip('/')+'/'; OUT=sys.argv[1]
 d=np.load(L+'m.npz'); P,N,U,F,fc=d['P'].astype(float),d['N'].astype(float),d['U'].astype('<f4'),d['F'],d['fc']; P[:,0]-=(-.97340916+.92854572)/2; K=3.62/(P[:,2].max()-P[:,2].min())
 nc=fc.max()+1; T=np.bincount(fc,minlength=nc); lo=np.full((nc,3),9.);hi=-lo; np.minimum.at(lo,fc,P[F].min(1)); np.maximum.at(hi,fc,P[F].max(1)); c=(lo+hi)/2; s=hi-lo; ax=np.abs(c[:,0])
 lk=(T==220)&(s[:,0]>.25)&(s[:,0]<.28)&(ax>.75); g=np.full(nc,'casco',object); rest=~lk

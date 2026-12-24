@@ -165,3 +165,10 @@ Todos de Sketchfab, CC BY 4.0. Cambios: texturas llevadas a 2048 px como máximo
 | `m_motor`, `m_orugas` (solo dentro de `sonidos/banco.json`) | `tank_engine_loop_01`, `tank_tracks_loop_01`, Western Front Sound Sampler | uso dentro del juego |
 
 Los arma `tools/lazos_audio.py`; las tomas de clima recortadas están en `banco/fuentes/clima/`.
+
+## Blindado argentino (Plata, capítulo VI)
+| Uso | Modelo original | Autor | Licencia |
+|---|---|---|---|
+| Vickers del Ejército Argentino (`modelos/vickers33.glb`) | [Vickers M1933](https://sketchfab.com/3d-models/vickers-m1933-af01a2296b6b448aa3c83c5554b59c62) | Jonas Prunskus (JPrun) | CC BY 4.0 |
+
+El original es la variante de exportación lituana, muy parecida a la argentina. Cambios: repintado, chapa «E.A. 7», piezas separadas para animar torreta, ametralladora, ruedas y orugas (`tools/vickers33/`).

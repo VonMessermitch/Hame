@@ -1,5 +1,5 @@
 import json,numpy as np,sys
-D='/tmp/claude-0/s/849701776613/scratchpad/op/lit/vz/'
+D=__import__('os').environ.get('VK_FUENTE','fuente').rstrip('/')+'/vz/'
 g=json.load(open(D+'scene.gltf')); B=open(D+'scene.bin','rb').read()
 def acc(i):
     a=g['accessors'][i]; v=g['bufferViews'][a['bufferView']]; t={5126:'<f4',5125:'<u4',5123:'<u2'}[a['componentType']]; n={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4}[a['type']]; o=v.get('byteOffset',0)+a.get('byteOffset',0); s=v.get('byteStride',0); z=np.dtype(t).itemsize*n
@@ -24,7 +24,7 @@ print('bbox',P.min(0),P.max(0))
 _,id=np.unique(np.round(P,4),axis=0,return_inverse=True); id=id.ravel()
 from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
 G=id[F]; k=id.max()+1; e=np.vstack([G[:,:2],G[:,1:]]); nc,l=connected_components(coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),(k,k)),directed=False); fc=l[G[:,0]]
-np.savez('/tmp/claude-0/s/849701776613/scratchpad/op/lit/m.npz',P=P,N=N,U=U,F=F,fc=fc); print('comp',nc)
+np.savez(D+'../m.npz',P=P,N=N,U=U,F=F,fc=fc); print('comp',nc)
 import collections
 o=np.argsort(-np.bincount(fc))
 for c in o[:400:1]:

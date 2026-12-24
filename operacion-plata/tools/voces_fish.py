@@ -18,6 +18,8 @@ ELENCO = {
   'barrientos': ['4baaa0cb25de4fe2b5ad3c3a1d43f842', 1.04, 1.03], 'rosario': ['dc8fa9b3b05d43028e8a4699389ccaa5', .92, .95],   # Punta Arenas
   # Chillán
   'eulogio': ['95673f23c32349e6b92a9a23fd13b9fc', .95, .94], 'hortensia': ['dc8fa9b3b05d43028e8a4699389ccaa5', .9, .97], 'inostroza': ['e3c04210c98a419890a7ca178a32759e', .96, 1.03], 'peralta': ['32e871d6f0294c809419fa049f4806c6', 1, .97], 'perdido': ['9402c5fc35e7485988ce0aafa28d02c6', 1.05, 1.1],
+  # Caballería blindada (Plata VI)
+  'baigorria': ['8ab09ce58d2f47bebea3f4a2934354d9', .98, 1.05], 'vera': ['b21ae6bad5bc448982953847338db8bf', 1.02, 1.05], 'ojeda': ['4baaa0cb25de4fe2b5ad3c3a1d43f842', .97, 1.05], 'duarte': ['2538193f105e44e6adaeca5f5904cbad', 1, 1.05], 'bateria': ['51c155adf9284ef395af2164adb8baf2', .97, 1.05],
   # Operación Plata
   'molina': ['34eb9fada5c04d70a7ea76774b40ab99', 1, 1.03], 'cabo': ['8782741702f24e89875ba134142bb420', 1, 1.03], 'ferreyra': ['288cae61bf294cb8a3f165676e51470a', 1, 1.05], 'acosta': ['32e871d6f0294c809419fa049f4806c6', .95, 1.05], 'benitez': ['80dcdf21f4d04cbb8d6699afa66bbc6d', 1.03, 1.06],
   'radista': ['aff6cbb6bddc4fb88e5330e9ce7692ab', 1, 1.08], 'roldan': ['583ef31df7be440582a44c21432b79c8', 1, 1.04], 'teniente': ['53ac6dc4ad314fed88aa28732ad9c87d', 1, 1.06], 'blanco': ['50430162ac80444da1bba4f9c4f0a75f', 1, 1], 'agente': ['a010ed18889c479998743f5145e9c18d', 1, 1.06], 'artillero': ['b161eed6702940ab91c1bd9d5347aaf4', 1, 1.06],
@@ -42,11 +44,12 @@ def graba(i, q, t, to, Q, rehacer):
     o = '%s/voz/%s.mp3' % (A, i)
     if os.path.exists(o) and not rehacer: return i, 'ya estaba'
     if q not in ELENCO: return i, 'sin elenco: ' + q
+    rad = len(Q) > 4 or '[radio' in to; to = to.replace('[radio, ', '[')   # «radio» en el tono: esa línea sale por el transmisor
     v, tono, vel = ELENCO[q]; tmp = tempfile.mktemp('.mp3')
     if not pide(v, (to + ' ' if to else '') + t, vel, tmp): return i, 'SIN VOZ'
     f = 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.12,areverse'
     if tono != 1: f += ',asetrate=%d,aresample=44100,atempo=%.4f' % (int(44100 * tono), 1 / tono)
-    f += ',highpass=f=420,lowpass=f=2700,volume=1.5,acrusher=bits=9:mix=0.25' if len(Q) > 4 else ',highpass=f=70'
+    f += ',highpass=f=420,lowpass=f=2700,volume=1.5,acrusher=bits=9:mix=0.25' if rad else ',highpass=f=70'
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp, '-af', f + ',loudnorm=I=-17:TP=-1.5:LRA=9', '-ac', '1', '-ar', '24000', '-b:a', '40k', o], check=True); os.remove(tmp)
     return i, round(float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', o])), 1)
 if __name__ == '__main__':
