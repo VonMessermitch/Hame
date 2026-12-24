@@ -31,7 +31,7 @@ function muerteCap(e, dt, t, c) {
 /* la mochila apoya en el piso: si queda debajo del cuerpo se aplasta con el peso, levanta el torso y los brazos cuelgan a los costados */
 const _apV = nV(5), _apQ = nQ(4);
 function cajaMo(g, b) { const u = g.userData; if (u.cajaMo !== undefined) return u.cajaMo; const P = g.attributes.position, I = g.attributes.skinIndex.array, W = g.attributes.skinWeight.array, B = new T.Box3(), v = new T.Vector3(); let n = 0; for (let i = 0; i < P.count; i++) for (let j = 0; j < 4; j++) if (I[i * 4 + j] === b && W[i * 4 + j] > .5) { B.expandByPoint(v.fromBufferAttribute(P, i)); n++; } return u.cajaMo = n ? B : 0; }
-function girarMundo(h, q) { /* gira un hueso alrededor de ejes del mundo */ h.parent.getWorldQuaternion(_apQ[2]); _apQ[3].copy(_apQ[2]).invert(); h.quaternion.premultiply(_apQ[2]).premultiply(q).premultiply(_apQ[3]); }
+function girarMundo(h, q) { /* gira un hueso alrededor de ejes del mundo. El giro del padre se arma multiplicando los de la cadena: sacarlo de la matriz fallaba, porque cada soldado tiene su alto y su ancho (escala despareja) y el resultado salía sin normalizar: hasta un 8 % de hueso deformado */ const P = _apQ[2].copy(h.parent.quaternion); for (let o = h.parent.parent; o; o = o.parent) P.premultiply(o.quaternion); _apQ[3].copy(P).invert(); h.quaternion.premultiply(P).premultiply(q).premultiply(_apQ[3]).normalize(); }
 function apoyaMochila(e) {
   const H = e.g.H, K = H.kit, m = K ? K.m : e.g.malla, B = K ? cajaMo(K.G.g1, EQB.indexOf('mo')) : cajaMo(CAB[e.g.nom].piel.nv ? e.g.malla.geometry : SINMO, IH.mo); if (!B) return; const iv = m.skeleton.boneInverses[K ? EQB.indexOf('mo') : IH.mo], [d, c, p, x] = _apV; let to = 0; H.mo.scale.z = 1;
   for (let v = 0; v < 4; v++) {
