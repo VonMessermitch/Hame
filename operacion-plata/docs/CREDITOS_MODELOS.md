@@ -172,3 +172,11 @@ Los arma `tools/lazos_audio.py`; las tomas de clima recortadas están en `banco/
 | Vickers del Ejército Argentino (`modelos/vickers33.glb`) | [Vickers M1933](https://sketchfab.com/3d-models/vickers-m1933-af01a2296b6b448aa3c83c5554b59c62) | Jonas Prunskus (JPrun) | CC BY 4.0 |
 
 El original es la variante de exportación lituana, muy parecida a la argentina. Cambios: repintado, chapa «E.A. 7», piezas separadas para animar torreta, ametralladora, ruedas y orugas (`tools/vickers33/`).
+
+## Armas uruguayas de 1938 (Plata)
+| Uso | Modelo original | Autor | Licencia |
+|---|---|---|---|
+| Mauser modelo 1908 (`modelos/gewehr98.glb`) | [Gewehr 98 (ww1)](https://sketchfab.com/3d-models/387295724d4d40c3867098e096a63318) | janovich3D | CC BY 4.0 |
+| ZB vz. 30 (`modelos/zb26.glb`) | [ZB-26 (Low-Poly)](https://sketchfab.com/3d-models/72aa3c8d5464495da4df6bb42adb24a0) | GoldbergR | CC BY 4.0 |
+
+Son los equivalentes más cercanos con licencia libre: el Mauser 1908 es de la familia del 98 y la vz. 30 deriva de la 26. La Colt 1895, la Astra 400, las cargas de demolición y el recado de la caballería están hechos por código.

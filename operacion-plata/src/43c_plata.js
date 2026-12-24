@@ -71,7 +71,7 @@ function plFuncion(e, D) {
   } else if (rol === 'sargento') { /* manta arrollada, baja, sobre los riñones */ if (!mochila) plCuelga(e, 'es', 'g_manta', 0, 1.13 - YES, plEspalda(n, 1.13) - .07, 0, { l: 70, s: .85 });
   } else if (rol === 'oficial') { /* portaplanos contra la cadera */ plCuelga(e, 'es', 'g_planos', J.coL && J.coL[0] < 0 ? -.215 : .215, .97 - YES, -.06, (J.coL && J.coL[0] < 0 ? -1 : 1) * 1.35, { rx: -.08, l: 45 });
   } else if (rol === 'enlace') { /* bolso de partes a la espalda, brazal liso */ plCuelga(e, 'es', 'g_bolso', .02, 1.02 - YES, plEspalda(n, 1.02) - .075, PI, { l: 60 }); plBrazal(e, 'L', -.15, .07, uru ? 0x3a62a8 : 0x8ab8dc);
-  } else if (!uru || e.uni === 'uru') { /* la tropa: cada uno carga lo suyo distinto. En calidad baja, nada de adornos */
+  } else if (!uru || e.uni === 'uru' || e.uni === 'uru_py') { /* la tropa: cada uno carga lo suyo distinto. En calidad baja, nada de adornos */
     if (CAL.v < 1) return; const q = v(21);
     if (q < .3 && mochila) plCuelga(e, 'ch', 'g_manta', 0, Y(1.59), z(1.5) - .12, 0, { s: .84, l: 45 });
     else if (q < .46 && !mochila) plCuelga(e, 'ch', uru ? 'g_mochila_u' : 'g_mochila_a', 0, Y(uru ? 1.33 : 1.3), z(1.32) - (uru ? .1 : .13), 0, { s: uru ? .82 : .8, l: 50 });

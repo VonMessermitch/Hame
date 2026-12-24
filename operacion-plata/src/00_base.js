@@ -17,7 +17,7 @@ const MOD = {}, TEX = [], MAT = {}; let CAB = null, BIN = null;
 const texto = (id) => { const e = document.getElementById(id), t = e.textContent.trim(); e.remove(); return t; };
 async function inflar(id) { const b = atob(texto(id)), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }
 async function cargarModelos(av) {
-  BIN = await inflar('d_bin'); CAB = JSON.parse(new TextDecoder().decode(await inflar('d_cab'))); av(.2);
+  BIN = await inflar('d_bin'); CAB = JSON.parse(new TextDecoder().decode(await inflar('d_cab'))); /* de lejos (o sin el archivo) la copia liviana del Mauser 1908 y de la ZB es la del Mauser corto y la Madsen: comparten empuñadura */ CAB.m_mau08 = CAB.mauser3; CAB.m_zb30 = CAB.q_madsen; av(.2);
   const L = [...document.querySelectorAll('script[data-tex]')]; await Promise.all(L.map((s) => new Promise((ok, no) => { const i = new Image(); i.onload = () => { const t = new T.Texture(i); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; t.needsUpdate = true; TEX[+s.dataset.tex] = t; s.remove(); ok(); }; i.onerror = no; i.src = 'data:image/' + (s.dataset.m || 'jpeg') + ';base64,' + s.textContent.trim(); }))); av(.35);
 }
 function geoDe(m) {   /* descuantiza una malla */
