@@ -43,7 +43,7 @@ function torretaVk34(v, dt, jug) {
   if (tx !== undefined) { Q = hyp(tx - gx, tz - gz); ty = angD(v.yaw, Math.atan2(tx - gx, tz - gz)); tp = Math.atan2(tyy - gy, Q); } else if (jug) ty = angD(v.yaw, JUG.camY + PI);
   const gy_ = v.giro * D.gi, da = angD(v.turY, ty), tope = jug ? .95 : .62, od = cl(da * 5 - gy_, -tope, tope); v.tv = (v.tv || 0) + cl(od - (v.tv || 0), -dt * 2.6, dt * 2.6); v.turY = angD(0, v.turY + v.tv * dt);
   tp = A.rec > 0 ? .16 : cl(tp + (v.cab || 0) * Math.cos(v.turY) + S.p * Math.cos(v.turY), -.2, .5); v.gunP += cl((tp - v.gunP) * Math.min(1, dt * 8), -dt * .9, dt * .9);
-  v.cal = (v.cal || 0) * Math.exp(-dt * 1.4); v.sig = .0042 + av * .0009 + Math.abs(v.tv) * .005 + (Math.abs(S.vp) + Math.abs(S.vr)) * .01 + v.cal; v.rT = Math.max((v.rT || 0) - dt, -dt); v.cdT -= dt; if (v.gRet) { v.gRet *= Math.exp(-dt * 26); if (v.gz === undefined) v.gz = v.gun.position.z; v.gun.position.z = v.gz - v.gRet * .02; }
+  v.cal = (v.cal || 0) * Math.exp(-dt * 1.4); v.sig = .0038 + av * .0014 + Math.abs(v.tv) * .005 + (Math.abs(S.vp) + Math.abs(S.vr)) * .01 + v.cal; v.rT = Math.max((v.rT || 0) - dt, -dt); v.cdT -= dt; if (v.gRet) { v.gRet *= Math.exp(-dt * 26); if (v.gz === undefined) v.gz = v.gun.position.z; v.gun.position.z = v.gz - v.gRet * .02; }
   if (v.mudo || A.rec > 0 || A.b <= 0 || (man ? !JUG.fuego : !b)) return; const er = Math.abs(da); if (er > (v.raf > 0 ? .1 : .05)) { if (er > .2) v.raf = 0; return; }
   if (!man) { if (v.raf <= 0) { if (v.cdT > 0) return; v.raf = 9 + R() * 10 | 0; } } if (v.rT > 0) return;
   if (!jug && b && tapaAmigo(v, gx, gy, gz, tx, tyy, tz)) { v.raf = 0; v.cdT = .35; return; }
