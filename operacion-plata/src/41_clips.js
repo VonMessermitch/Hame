@@ -9,6 +9,17 @@ for (const k in N17) {
   for (let f = 0; f < m.n; f++) { const o = f * NC, i = f * 88; for (let j = 0; j < 64; j++) F[o + j] = s[i + j] / 32767; for (let j = 64; j < 88; j++) F[o + j] = s[i + j] / 8192; F[o + 88] = a; }
   CN[k] = { c: m.c, d: m.d, n: m.n, F };
 }
+/* agachado tras la cobertura baja el fusil quedaba acostado hacia atrás, con el caño asomando por la espalda y la mano izquierda metida en la panza: se lo para adelante del
+   pecho, con las dos manos. d: hacia dónde mira la boca · w: lugar del arma respecto del pecho */
+const reacomoda = (id, d, w) => {
+  const c = CN[id]; if (!c || c.re) return; c.re = 1; const F = c.F, q = new T.Quaternion(), v = new T.Vector3(), g = (f, i) => q.set(F[f + i], F[f + i + 1], F[f + i + 2], F[f + i + 3]), R_ = new T.Quaternion().setFromUnitVectors(v.set(0, 0, -1).applyQuaternion(g(0, 60)), new T.Vector3(...d).normalize()), w0 = [F[67], F[68], F[69]];
+  for (let k = 0; k < c.n; k++) { const f = k * NC; for (const i of [20, 32, 60]) { g(f, i).premultiply(R_); F[f + i] = q.x; F[f + i + 1] = q.y; F[f + i + 2] = q.z; F[f + i + 3] = q.w; } v.set(F[f + 67] - w0[0], F[f + 68] - w0[1], F[f + 69] - w0[2]).applyQuaternion(R_); F[f + 67] = w[0] + v.x; F[f + 68] = w[1] + v.y; F[f + 69] = w[2] + v.z; }
+};
+reacomoda('fusil.cub_bajo', [.3, .92, .2], [-.2, -.12, .3]); reacomoda('mg.cub_bajo', [.28, .93, .18], [-.19, -.14, .3]);
+/* poses quietas con un salto de 20 cm del arma a mitad del ciclo (la metía en el cuerpo): brazos y arma quedan como en el primer cuadro; respira el tronco */
+for (const id of ['fusil.cub_bajo_esp', 'smg.cub_bajo', 'smg.cub_bajo_esp']) if (CN[id]) { const F = CN[id].F; for (let f = NC; f < F.length; f += NC) for (const i of [12, 60, 67, 76]) F.copyWithin(f + i, i, i === 12 ? 36 : i === 60 ? 64 : i === 67 ? 70 : 88); }
+/* culatazos: el arma daba media vuelta en un solo cuadro de la captura; se reparte en los vecinos sin tocar el principio ni el final */
+for (const id of ['fusil.culatazo', 'fusil.culatazo_v', 'fusil.combo']) if (CN[id]) { const c = CN[id]; for (let v = 0; v < 2; v++) { const G = c.F.slice(), t = new Float32Array(NC); for (let k = 1; k < c.n - 1; k++) { mezF(t, G, (k - 1) * NC, G, (k + 1) * NC, .5); mezF(c.F.subarray(k * NC, k * NC + NC), G, k * NC, t, 0, .5); } } }
 const hayC = (tp, n) => CN[tp + '.' + n] ? tp + '.' + n : tp === 'sable' && CN['pistola.' + n] ? 'pistola.' + n : CN['fusil.' + n] ? 'fusil.' + n : null;
 /* mezcla de dos cuadros: O = A + (B - A)·k, con los giros por el camino corto */
 function mezF(O, A, ia, B, ib, k) {
@@ -49,7 +60,7 @@ function elegir(e, v, mv) {
   if (e.gesto) { const g = e.gesto; if (ap && !g.f || e.rec > 0 || e.tum) e.gesto = null; else { up = g.n; tu = g.t; if (mv < .4 && !ag && !c || g.f) { lo = up; tl = tu; } } }
   E[0] = lo; E[1] = up; E[2] = tl; E[3] = tu; return E;
 }
-function gesto(e, n, f) { if (e.muerto || e.modo || !e.arma || e.sinArma || e.colgada) return; const id = hayC(TIPO[e.arma], n); if (id) e.gesto = { n, t: 0, d: CN[id].d, f }; }
+function gesto(e, n, f) { if (e.muerto || e.modo || !e.arma || e.sinArma || e.colgada) return; const id = hayC(TIPO[e.arma], n); if (id) { /* repetir el mismo gesto también funde: si no, el brazo saltaba al primer cuadro */ if (e.gesto && e.gesto.n === n) e.nu = null; e.gesto = { n, t: 0, d: CN[id].d, f }; } }
 /* avanza la capa y devuelve el cuadro del soldado; al cambiar de clip funde desde la pose en que estaba */
 function capa(e, dt, v, mv) {
   const tp = TIPO[e.arma] || 'fusil', E = elegir(e, v, mv), lo = hayC(tp, E[0]) || hayC(tp, 'idle'), up = hayC(tp, E[1]) || hayC(tp, 'idle'); if (e.gesto) { e.gesto.t += dt; if (e.gesto.t > e.gesto.d) e.gesto = null; }

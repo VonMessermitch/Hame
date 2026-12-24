@@ -33,10 +33,11 @@ const VARIA = (() => {
   const en = SON.en, ui = SON.ui, lazo = SON.lazo;
   /* lo que llega un rato después */ const pend = [], luego = (s, fn) => pend.push([RELOJ + s, fn, JUEGO.cap]); const cuando = {};
   const cada = (k, s) => { if (RELOJ >= cuando[k] && RELOJ - cuando[k] < s) return false; cuando[k] = RELOJ; return true; };
-  SON.en = (n, x, y, z, v, va) => { const C = CAM.position, d = hyp(x - C.x, y - C.y, z - C.z); en(elegir(n, d, x, y, z, 0), x, y, z, v, DISPARO.test(n) ? Math.max(va || 0, .045) : va);
+  /* piso mojado y sin techo arriba: la pisada chapotea */ const charco = (n, v, fn) => { if (/^(tierra|piedra)[1-9]$/.test(n) && typeof CLIMA !== 'undefined' && CLIMA.moja > .4 && CLIMA.dentro < .5 && R() < CLIMA.moja * .8 && PASOS.vadeo.some(SON.hay)) fn(otra('charco', PASOS.vadeo), (v === undefined ? .6 : v) * CLIMA.moja * .7); };
+  SON.en = (n, x, y, z, v, va) => { const C = CAM.position, d = hyp(x - C.x, y - C.y, z - C.z); if (d < 22) charco(n, v, (m, w) => en(m, x, y, z, w, .2)); en(elegir(n, d, x, y, z, 0), x, y, z, v, DISPARO.test(n) ? Math.max(va || 0, .045) : va);
     if (d < 16 && /^(mann|fusil)2?$/.test(n) && cada('cerr', .4)) luego(.5, () => en(otra('cerrojo', V.cerrojo), x, y, z, .5, .06));   /* el cerrojo del que tiró cerca */
     if (d < 30 && /^ex[123g]/.test(n) && cada('esc', 1.5) && V.escombro.filter(SON.hay).length) luego(.45, () => en(otra('esc', V.escombro), x, y, z, .7, .1)); };
-  SON.ui = (n, v, va) => ui(elegir(n, 0, JUG.x, JUG.y, JUG.z, 1), v, DISPARO.test(n) ? Math.max(va || 0, .035) : va);
+  SON.ui = (n, v, va) => (charco(n, v, (m, w) => ui(m, w, .2)), ui)(elegir(n, 0, JUG.x, JUG.y, JUG.z, 1), v, DISPARO.test(n) ? Math.max(va || 0, .035) : va);
   SON.lazo = (n, v, r) => lazo(R() < .5 && SON.hay(n + '_b') ? n + '_b' : n, v, r);
 
   const suelto = (n, v) => { if (V[n].some(SON.hay)) ui(otra(n, V[n]), v, .06); };

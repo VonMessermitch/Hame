@@ -19,7 +19,7 @@ function andarDe(e, v, base, atras) {
 const corridaDe = (e, base) => e.corre && MV[e.corre] || corridaRol(e) || e.g.J.prop && MV[POZO_CORRE[(e.id || 0) % POZO_CORRE.length]] || base;
 /* cambio de andar sin salto: el anterior se apaga en un tercio de segundo */
 function andar(e, c, dt, O, h) {
-  if (e.anA !== c) { if (e.anA) { e.anB = e.anA; e.anK = 1; } e.anA = c; } muestra(c, e.fase, O, h); if (e.anK > 0) { e.anK = Math.max(0, e.anK - dt * 3); const k = e.anK * e.anK * (3 - 2 * e.anK); muestra(e.anB, e.fase, CA0, _ch); mezcla(O, CA0, k); h.lerp(_ch, k); }
+  const L = e.g.H.L; if (e.anA !== c) { if (e.anA) { e.anB = e.anA; e.anK = 1; } e.anA = c; } muestra(c, e.fase, O, h); ALZ.y = alzaEn(c, L, e.fase); if (e.anK > 0) { e.anK = Math.max(0, e.anK - dt * 3); const k = e.anK * e.anK * (3 - 2 * e.anK); muestra(e.anB, e.fase, CA0, _ch); mezcla(O, CA0, k); h.lerp(_ch, k); ALZ.y = lerp(ALZ.y, alzaEn(e.anB, L, e.fase), k); }
 }
 /* ---------- pies que no patinan ---------- */
 /* zancada: camino por ciclo (en largos de pierna) medido en el pie que apoya, con las piernas de este esqueleto; la velocidad que trae la captura es la de otra persona */
@@ -29,11 +29,38 @@ function zancada(c, L) {
   for (let j = 0; j <= N; j++) { muestra(c, j / N, _paQ, _paH); const y = []; for (let i = 0; i < 2; i++) { const l = L[i ? 'L' : 'R'], n = i ? 5 : 9; v.set(0, -l.c, 0).applyQuaternion(_paQ[n]).add(w.set(0, -l.d, 0).applyQuaternion(_paQ[n + 1])); let m = 9, z = 0; for (const q of [-.08, .14]) { w.set(0, -TOB, q).applyQuaternion(_paQ[n + 2]); if (v.y + w.y < m) { m = v.y + w.y; } } w.set(0, -TOB, .08).applyQuaternion(_paQ[n + 2]); z = v.z + w.z; y.push([m, z]); } const b = Math.min(y[0][0], y[1][0]); for (let i = 0; i < 2; i++) S[i].push([y[i][0] - b + _paH.y * 0, y[i][1]]); }
   const D = []; for (const s of S) for (let j = 0; j < N; j++) if (s[j][0] < .012 && s[j + 1][0] < .012) D.push((s[j][1] - s[j + 1][1]) * N / LP); D.sort((a, b) => a - b); const base = Math.abs(c.v * c.d), a = D.length ? D.slice(D.length * .25 | 0, Math.ceil(D.length * .75)) : [], r = Math.abs(a.reduce((x, y) => x + y, 0) / (a.length || 1)); return c.zn[K] = r > base * .6 && r < base * 1.7 || base < .1 && r > .1 ? r : base || 1;
 }
+/* altura de la cadera a lo largo del paso, para las piernas de este esqueleto. Apoyar siempre el pie más bajo hacía saltar la cadera 7 cm en un cuadro cada vez
+   que cambiaba el pie de apoyo (más de 20 g corriendo); acá se ajusta una curva de dos ondas por ciclo, que en el apoyo pesa entera y en el aire casi nada */
+const DE_PIE = { quieto: 1, senala: 1, cura: 1, manos: 1, acto: 1, radio: 1 };   /* modos en los que se está parado en el piso */
+const ALZ = { y: 0, h: [0, 0] }, N_ALZ = 48;
+function alzaDe(c, L) {
+  const K = L.R.gen = L.R.gen || (L.R.c / L.R.d).toFixed(2); c.al = c.al || {}; if (c.al[K]) return c.al[K]; const N = N_ALZ, LP = L.R.c + L.R.d, y = [], w = [], p = new Float32Array(N), v = _paV[0], u = _paV[1];
+  for (let j = 0; j < N; j++) { muestra(c, j / N, _paQ, _paH); let m = 9; for (let i = 0; i < 2; i++) { const l = L[i ? 'L' : 'R'], n = i ? 5 : 9; v.set(0, -l.c, 0).applyQuaternion(_paQ[n]).add(u.set(0, -l.d, 0).applyQuaternion(_paQ[n + 1])); m = Math.min(m, suelaDe(v, _paQ[n + 2])); } const h = _paH.y * LP; y.push(h - m - TOB * 0); w.push(Math.max(.08, Math.exp(-h / .012))); p[j] = y[j]; }
+  for (let v_ = 0; v_ < 24; v_++) { const q = y.map((a, j) => a * w[j] + p[j] * (1 - w[j])); p.fill(0); for (let h = 0; h < 3; h++) { let A = 0, B = 0; for (let j = 0; j < N; j++) { const a = 2 * PI * h * j / N; A += q[j] * Math.cos(a); B += q[j] * Math.sin(a); } A *= (h ? 2 : 1) / N; B *= 2 / N; for (let j = 0; j < N; j++) { const a = 2 * PI * h * j / N; p[j] += A * Math.cos(a) + (h ? B * Math.sin(a) : 0); } } }
+  return c.al[K] = p;
+}
+function alzaEn(c, L, f) { const p = alzaDe(c, L), x = (((f % 1) + 1) % 1) * N_ALZ, i = x | 0; return lerp(p[i % N_ALZ], p[(i + 1) % N_ALZ], x - i); }
+/* lo más bajo de la suela (talón o punta) con el tobillo en P y el pie girado qf */
+const _suV = new T.Vector3(); function suelaDe(P, qf) { return P.y + Math.min(_suV.set(0, -TOB, -.08).applyQuaternion(qf).y, _suV.set(0, -TOB, .14).applyQuaternion(qf).y); }
+/* parado: cada planta queda donde está aunque el cuerpo gire, apunte o cambie de postura; cuando el lugar que le toca queda lejos, da un paso, de a un pie */
+const _plV = new T.Vector3(), _plQ = new T.Quaternion(), _plR = new T.Quaternion();
+function plantaPie(e, i, P, qf, dt) {
+  const F = e.pieF || (e.pieF = [{ x: 0, z: 0 }, { x: 0, z: 0 }]), f = F[i], o = F[1 - i], s = Math.sin(e.yaw), c = Math.cos(e.yaw), X = e.x + (P.x * c + P.z * s) * KS, Z = e.z + (-P.x * s + P.z * c) * KS, qw = _plQ.setFromAxisAngle(EJY, e.yaw).multiply(qf);
+  if (f.q === undefined || hyp(X - f.wx, Z - f.wz) > 1.1) { /* recién frena: planta donde lo dejó el paso */ f.q = f.q || new T.Quaternion(); f.q0 = f.q0 || new T.Quaternion(); f.wx = X + (f.X !== undefined ? f.x : 0); f.wz = Z + (f.X !== undefined ? f.z : 0); f.q.copy(qw); f.k = 1; f.y = P.y; } f.X = undefined; f.x = f.z = 0;
+  const d = hyp(X - f.wx, Z - f.wz), a = f.q.angleTo(qw); if (f.k >= 1 && (!(o.k < 1) || d > .3) && (d > .1 || a > .38 || (f.ocio = d > .03 || a > .12 ? (f.ocio || 0) + dt : 0) > 1.1)) { f.k = 0; f.sx = f.wx; f.sz = f.wz; f.q0.copy(f.q); f.al = cl(.03 + d * .16, .035, .085); f.ocio = 0; }
+  let up = 0; if (f.k < 1) { f.k = Math.min(1, f.k + dt / (e.sup > .5 || d > .3 ? .2 : .29)); const k = tramo(f.k, .1, .92); f.wx = lerp(f.sx, X, k); f.wz = lerp(f.sz, Z, k); f.q.copy(f.q0).slerp(qw, k); up = Math.sin(Math.pow(f.k, .75) * PI) * f.al; }
+  const x = (f.wx - e.x) / KS, z = (f.wz - e.z) / KS; P.x = x * c - z * s; P.z = x * s + z * c; P.y += up; qf.copy(_plR.setFromAxisAngle(EJY, -e.yaw)).multiply(f.q);
+}
+/* arranca: lo que la planta estaba corrida pasa al andar, que lo devuelve en el aire */
+function sueltaPie(e, i, P) {
+  const f = e.pieF && e.pieF[i]; if (!f || f.wx === undefined || f.X !== undefined) return; const s = Math.sin(e.yaw), c = Math.cos(e.yaw); f.x = cl(f.wx - e.x - (P.x * c + P.z * s) * KS, -TOPE_PIE, TOPE_PIE); f.z = cl(f.wz - e.z - (-P.x * s + P.z * c) * KS, -TOPE_PIE, TOPE_PIE); f.wx = f.q = undefined;
+}
 /* clavo: mientras la planta toca, el pie se queda donde pisó; al despegar, lo corrido se devuelve en el aire. P: tobillo (cadera del cuerpo), qf: giro del pie, h: alto de la suela */
 const TOPE_PIE = .3;
 function clavaPie(e, i, P, qf, h, dt, w) {
   const F = e.pieF || (e.pieF = [{ x: 0, z: 0 }, { x: 0, z: 0 }]), f = F[i], b = _paV[2].set(0, -TOB, .08).applyQuaternion(qf).add(P), s = Math.sin(e.yaw), c = Math.cos(e.yaw), X = e.x + (b.x * c + b.z * s) * KS, Z = e.z + (-b.x * s + b.z * c) * KS, V = Math.max(.8, hyp(e.vf, e.vl), e.vT || 0), sp = f.X === undefined || dt <= 0 ? 9 : hyp(X - f.X, Z - f.Z) / dt / V, k = w * (1 - tramo(h, .015, .055)) * (1 - tramo(sp, .55, 1.15)); /* en el aire el pie va más rápido que el cuerpo; apoyado, casi quieto */
   if (f.X !== undefined && dt > 0) { const dx = X - f.X, dz = Z - f.Z; if (hyp(dx, dz) < .7) { f.x -= dx * k; f.z -= dz * k; } else f.x = f.z = 0; const g = Math.exp(-dt * 13 * (1 - k)); f.x *= g; f.z *= g; const l = hyp(f.x, f.z); if (l > TOPE_PIE) { f.x *= TOPE_PIE / l; f.z *= TOPE_PIE / l; } } f.X = X; f.Z = Z;
+  /* el que pasa adelante no roza el piso: algunas capturas lo llevan a menos de un centímetro */ f.va = (f.va || 0) + ((sp > 1.1 && sp < 9 ? 1 : 0) - (f.va || 0)) * (1 - Math.exp(-dt * 22)); if (h < .034) P.y += (.034 - h) * f.va * w;
   const x = f.x / KS, z = f.z / KS; P.x += x * c - z * s; P.z += x * s + z * c;
 }
 /* ---------- cuerpo entero ---------- */
@@ -43,7 +70,7 @@ function leeToma(c, f, esp, O, h) { if (c.m || c.b) muestra(c, f, O, h); else un
 function rumboQ(q) { const d = _toV[0].set(0, 0, 1).applyQuaternion(q); if (hyp(d.x, d.z) < .5) { const s = d.y < 0 ? 1 : -1; d.set(0, 1, 0).applyQuaternion(q).multiplyScalar(s); } return Math.atan2(d.x, d.z); }
 const fotoPose = (e) => { const H = e.g.H, o = { p: H.pel.position.clone() }; for (const k of HMU) o[k] = H[k].quaternion.clone(); return o; };
 function hacer(e, n, o) {
-  const c = tomaDe(n); o = o || {}; if (!c || e.muerto) { if (o.fin) o.fin(); return null; } const ant = e.toma, q = { n, c, t: (o.desde || 0) * c.d, vel: o.vel || 1, bu: o.bucle || c.m || c.b ? 1 : 0, seg: o.seg || (o.bucle ? 1e9 : c.m || c.b ? o.metros ? 1e9 : c.d : 0), metros: o.metros, esp: o.espejo ? 1 : 0, fu: o.funde === undefined ? .25 : o.funde, hasta: o.hasta || 1, sigue: o.sigue, fin: o.fin, arma: o.arma, quieto: o.quieto, libre: o.libre, T: 0, an: 0, mq: ant && ant.mq2 || fotoPose(e), ox: 0, oz: 0 };
+  const c = tomaDe(n); o = o || {}; if (!c || e.muerto) { if (o.fin) o.fin(); return null; } const ant = e.toma, q = { n, c, t: (o.desde || 0) * c.d, vel: o.vel || 1, bu: o.bucle || c.m || c.b ? 1 : 0, seg: o.seg || (o.bucle ? 1e9 : c.m || c.b ? o.metros ? 1e9 : c.d : 0), metros: o.metros, esp: o.espejo ? 1 : 0, fu: o.funde === undefined ? .25 : o.funde, hasta: o.hasta || 1, sigue: o.sigue, fin: o.fin, arma: o.arma, quieto: o.quieto, libre: o.libre, gira: o.gira, T: 0, an: 0, mq: ant && ant.mq2 || fotoPose(e), ox: 0, oz: 0 };
   leeToma(c, q.t / c.d, q.esp, CA1, _ch); q.ox = _ch.x; q.oz = _ch.z; q.yaw = e.yaw; e.toma = q; e.ruta = null; e.dx = undefined; e.raf = 0; e.ap = 0; e.vf = e.vl = 0; e.golpe = 0; if (e.cub && !o.quieto) { e.cub.oc = null; e.cub = null; } return q;
 }
 /* corta la toma; la pose de salida se funde con lo que siga */
@@ -53,7 +80,7 @@ function dejaToma(e) {
   if (q.sigue && q.sigue.length) { const [a, b] = Array.isArray(q.sigue[0]) ? q.sigue[0] : [q.sigue[0]]; const z = hacer(e, a, Object.assign({ espejo: q.esp, funde: .2, sigue: q.sigue.slice(1), fin: f }, b)); if (z) { z.mq = s; z.ocio = q.ocio; e.salK = 0; } } else if (f) f(e);
 }
 function pasoToma(e, dt) {
-  const q = e.toma, m = q.c, LP = (e.g.H.L.R.c + e.g.H.L.R.d) * KS, s = Math.sin(e.yaw), c = Math.cos(e.yaw); q.T += dt; q.t += dt * q.vel; let dx = 0, dz = 0;
+  const q = e.toma, m = q.c, LP = (e.g.H.L.R.c + e.g.H.L.R.d) * KS, s = Math.sin(e.yaw), c = Math.cos(e.yaw); if (q.gira !== undefined) e.yaw += cl(angD(e.yaw, q.gira), -dt * 9, dt * 9); /* encara girando, no de un salto */ q.T += dt; q.t += dt * q.vel; let dx = 0, dz = 0;
   if (!q.quieto) { if (m.v && q.bu) { const d = zancada(m, e.g.H.L) / m.d * q.vel * LP * dt * (/^a_/.test(q.n) ? -1 : 1); dx = s * d; dz = c * d; q.an += Math.abs(d); } else if (!q.bu) { leeToma(m, cl(q.t / m.d, 0, q.hasta), q.esp, CA1, _ch); const X = (_ch.x - q.ox) * LP, Z = (_ch.z - q.oz) * LP; q.ox = _ch.x; q.oz = _ch.z; dx = X * c + Z * s; dz = -X * s + Z * c; } }
   if ((dx || dz) && !e.en) { e.x += dx; e.z += dz; if (!q.libre) empuja(e, .33, 1.6); } if (!e.en && e.yF === undefined) { const y = suelo(e.x, e.z, e.y + .1); e.y = y > e.y ? Math.min(y, e.y + dt * 5) : Math.max(y, e.y - dt * 8); }
   if (m.m && e.lej < 14) { const p = Math.floor(q.t / m.d * 2); if (p !== e.pU) { e.pU = p; SON.en(pisada(e.x, e.z, e.y), e.x, e.y, e.z, .2, .12); } }
@@ -68,7 +95,7 @@ function poseToma(e, dt) {
   const al_ = [9, 9]; const P = _toV[2].set(q.quieto || !q.bu ? 0 : h.x * LP, 0, q.quieto || !q.bu ? 0 : h.z * LP); let pie = 9, otro = 9; const v = _toV[3], w = _toV[4];
   for (const [n, s] of [[1, 'R'], [2, 'L']]) { const l = L[s]; v.set(l.px, 0, 0).applyQuaternion(Q.b); v.add(w.set(0, -l.c, 0).applyQuaternion(Q['l' + n])); otro = Math.min(otro, v.y - .07); v.add(w.set(0, -l.d, 0).applyQuaternion(Q['k' + n])); for (const z of [-.08, .14]) al_[n - 1] = Math.min(al_[n - 1], v.y + w.set(0, -TOB, z).applyQuaternion(Q['p' + n]).y); pie = Math.min(pie, al_[n - 1]); }
   { const tr = _toV[5].set(0, YES - HIP, 0).applyQuaternion(Q.b); tr.add(w.set(0, CHY - YES, 0).applyQuaternion(Q.es)); otro = Math.min(otro, -.1, tr.y - .13, tr.y + w.set(0, .46, .02).applyQuaternion(Q.ch).y - .1); for (const s of ['R', 'L']) { const l = L[s]; v.copy(l.cl).add(l.s).applyQuaternion(Q.ch).add(tr); v.add(w.set(0, -l.lA, 0).applyQuaternion(Q['a' + s])); otro = Math.min(otro, v.y - .05); v.add(w.set(0, -l.lB, 0).applyQuaternion(Q['e' + s])); otro = Math.min(otro, v.y - .035); } }
-  if (m.m) P.y = -pie + h.y * LP; else { P.y = h.y * .863 + .1 * cl(1 - h.y, 0, 1); const b = Math.min(pie, otro) + P.y; if (b < 0) P.y -= b; else if (h.y > .75 && b < .07) P.y -= b; }
+  if (m.m) P.y = -pie + h.y * LP; else { P.y = h.y * .863 + .1 * cl(1 - h.y, 0, 1); const b = Math.min(pie, otro) + P.y; if (b < 0) P.y -= b; else if (h.y > .6) P.y -= b * tramo(h.y, .6, .78) * (1 - tramo(b, .05, .11)); }
   if (m.m && m.v && !q.quieto && !e.en && dt > 0) { /* en marcha, el pie de apoyo también se clava */ e.vT = zancada(m, L) / m.d * q.vel * LP * KS; for (const [n, s] of [[1, 'R'], [2, 'L']]) { const l = L[s], S = _V.s.set(l.px, 0, 0).applyQuaternion(Q.b).add(P), D = _V.p.set(0, -l.c, 0).applyQuaternion(Q['l' + n]).add(S), po = _V.o.set(0, 0, 1).applyQuaternion(Q['l' + n]); D.add(w.set(0, -l.d, 0).applyQuaternion(Q['k' + n])); const x = D.x, z = D.z; clavaPie(e, n - 1, D, Q['p' + n], al_[n - 1] - pie + h.y * LP, dt, k); if (hyp(D.x - x, D.z - z) > .002) dosHuesos(S, D, l.c, l.d, po, Q['l' + n], Q['k' + n], 1); } e.vT = 0; }
   H.pel.position.copy(q.mq.p).lerp(P, k); e.g.inn.rotation.set(0, 0, 0); e.g.inn.position.y = 0; for (const n of HMU) { const x = _toQ[1]; if (PADRE[n]) x.copy(Q[PADRE[n]]).invert().multiply(Q[n]); else x.copy(Q[n]); H[n].quaternion.copy(q.mq[n]).slerp(x, k); }
   for (const i of [1, 2]) H['l' + i].position.set(L[i === 1 ? 'R' : 'L'].px, 0, 0).applyQuaternion(H.b.quaternion); for (const n of ['rR', 'rL']) H[n].quaternion.slerp(_toQ[1].identity(), Math.min(1, dt * 6));
