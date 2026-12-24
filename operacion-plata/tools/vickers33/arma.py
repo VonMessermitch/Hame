@@ -1,5 +1,5 @@
 """Vickers M1933 de Jonas Prunskus (CC-BY 4.0) -> modelos/vickers33.glb: la malla entera, separada en casco, torreta, arma, ruedas y un eslabón de oruga para poder animarla; texturas de 4096 del autor en JPG. El escudo lituano y la matrícula se cambian por los argentinos."""
-import json,struct,io,sys,numpy as np
+import os,json,struct,io,sys,numpy as np
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 L=os.environ.get('VK_FUENTE','fuente/')  # carpeta con el original descomprimido
 L=L.rstrip('/')+'/'; OUT=sys.argv[1]
