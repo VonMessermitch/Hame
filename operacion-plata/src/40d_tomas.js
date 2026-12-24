@@ -7,8 +7,15 @@
 const TOMAS = {}, tomaDe = (n) => TOMAS[n] || MV[n];
 const decMov = (m) => { const u = Uint8Array.from(atob(m.q), (c) => c.charCodeAt(0)), s = new Int16Array(u.buffer), q = new Float32Array(s.length); for (let i = 0; i < s.length; i += 4) { let l = hyp(s[i], s[i + 1], s[i + 2], s[i + 3]) || 1; const a = i - NB * 4; if (a >= 0 && s[i] * q[a] + s[i + 1] * q[a + 1] + s[i + 2] * q[a + 2] + s[i + 3] * q[a + 3] < 0) l = -l; for (let j = 0; j < 4; j++) q[i + j] = s[i + j] / l; } return { d: m.d, v: m.v, n: m.n, h: m.h, q, b: m.b, m: m.b === undefined ? 1 : 0 }; };
 for (const n of ['quieto', 'quieto2', 'paso', 'paso2', 'paso3', 'carrera', 'carrera2', 'pique', 'agachado']) MV[n].m = 1;   /* las de siempre también son cíclicas */
+/* bisagra de la rodilla: los clips de Quaternius traen el muslo girado sobre sí mismo hasta 55° respecto del plano en que dobla la rodilla, y la malla se retorcía de costado. Se gira cada tramo
+   alrededor de su propio largo hasta que la bisagra quede en el eje X: no se mueve ni la rodilla ni el pie. Con la pierna casi estirada manda el giro que traía. Una sola vez, al cargar */
+function bisagra(c) {
+  const [A, B, G] = nQ(3), [a, b, x, y, z, _v] = nV(6), M = new T.Matrix4(), q = c.q, lee = (o, n) => o.set(q[n], q[n + 1], q[n + 2], q[n + 3]), pon = (o, n) => { const s = o.x * q[n] + o.y * q[n + 1] + o.z * q[n + 2] + o.w * q[n + 3] < 0 ? -1 : 1; q[n] = o.x * s; q[n + 1] = o.y * s; q[n + 2] = o.z * s; q[n + 3] = o.w * s; };
+  for (const [u, w] of [[5, 6], [9, 10]]) { for (let f = 0; f < c.n; f++) { const i = (f * NB + u) * 4, j = (f * NB + w) * 4; lee(A, i); lee(B, j); a.set(0, -1, 0).applyQuaternion(A); b.set(0, -1, 0).applyQuaternion(B); x.crossVectors(a, b); y.set(1, 0, 0).applyQuaternion(A); if (x.dot(y) < 0) continue; x.addScaledVector(y, .1); for (const [Q, d, n] of [[A, a, i], [B, b, j]]) { y.copy(d).negate(); z.copy(x).addScaledVector(y, -x.dot(y)).normalize(); G.setFromRotationMatrix(M.makeBasis(z, y, _v.crossVectors(z, y))); pon(G, n); } } }
+  return c;
+}
 const CAPTURAS = { libres: 0, privadas: 0, listo: null };
-CAPTURAS.listo = Promise.all(['libres', 'privadas'].map((k) => fetch('movs/capturas_' + k + '.json').then((r) => { if (!r.ok) throw 0; return r.json(); }).then((o) => { for (const n in o.M) MV[n] = decMov(o.M[n]); for (const n in o.C) TOMAS[n] = decMov(o.C[n]); CAPTURAS[k] = Object.keys(o.M).length + Object.keys(o.C).length; }).catch(() => 0)));
+CAPTURAS.listo = Promise.all(['libres', 'privadas'].map((k) => fetch('movs/capturas_' + k + '.json').then((r) => { if (!r.ok) throw 0; return r.json(); }).then((o) => { for (const n in o.M) MV[n] = bisagra(decMov(o.M[n])); for (const n in o.C) TOMAS[n] = bisagra(decMov(o.C[n])); CAPTURAS[k] = Object.keys(o.M).length + Object.keys(o.C).length; }).catch(() => 0)));
 /* ---------- maneras de andar ---------- */
 const POZO_PASO = [0, 'l_camina', 'p_pesado', 0, 'l_camina2', 'p_orgulloso', 0, 'l_camina3', 'p_neutro', 'p_bolsillos'], POZO_CORRE = [0, 'l_corre', 'l_corre2', 0, 'l_trota', 'l_corre2', 'l_corre'], CON_BRAZOS = /^p_(manos_atras|jarra|cruzado|bolsillos|viejo|abatido|oscuridad|borracho|baston|contento|enojado|hombros|canchero|cubierto|asalto|marcha)$/;
 /* qué andar le toca: el que pidió un guion (e.paso), el del herido, el del que anda bajo fuego o el suyo propio */
