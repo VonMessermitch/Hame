@@ -13,7 +13,7 @@ function pucho(e) {
     mano() { const [p, d] = DEDOS_[cara]; H.mL.add(g); g.quaternion.setFromUnitVectors(EJY, d); g.position.copy(p).addScaledVector(d, .014); es.tL.eje = d; g.visible = true; q.en = 'L'; },   /* entre índice y mayor: filtro del lado de la palma, brasa por fuera */
     boca() { H.hd.add(g); g.quaternion.setFromUnitVectors(EJY, DIR_PUCHO); g.position.copy(B).addScaledVector(DIR_PUCHO, .029); q.en = 'boca'; },
     punta: () => mundoDe(brasa, 0, 0, 0), labios: () => mundoDe(H.hd, B.x, B.y, B.z), chupa: (v) => brasa.material.emissive.setRGB(v, .32 * v, .06 * v),
-    exhala(k) { const a = mundoDe(H.hd, B.x, B.y, B.z + .015), d = mundoDe(H.hd, B.x, B.y - .06, B.z + .5).sub(a).normalize(); for (let i = 0; i < 2; i++) FX.h.pon(a.x, a.y, a.z, d.x * .5 * k + (R() - .5) * .09, d.y * .3 * k + R() * .05, d.z * .5 * k + (R() - .5) * .09, 1.5, .02, .2, 0xc9ccd0, .085, 0, 0); },
+    exhala(k) { const a = mundoDe(H.hd, B.x, B.y, B.z + .015), d = mundoDe(H.hd, B.x, B.y - .06, B.z + .5).sub(a).normalize(); for (let i = 0; i < 1; i++) FX.h.pon(a.x, a.y, a.z, d.x * .5 * k + (R() - .5) * .09, d.y * .3 * k + R() * .05, d.z * .5 * k + (R() - .5) * .09, 1.4, .015, .15, 0xc9ccd0, .08, 0, 0); },
     paso(dt) { if (q.en === 'L') q.filtro.copy(H.mL.worldToLocal(mundoDe(g, 0, -.032, 0))); if (q.on && g.visible && (t -= dt) <= 0) { t = .09; const a = q.punta(); FX.h.pon(a.x, a.y, a.z, (R() - .5) * .03, .16, (R() - .5) * .03, 2.2, .008, .07, 0xc9ccd0, .2, 0, 0); } } };
   es.tL.p = q.labios; es.tL.f = q.filtro; es.tL.boca = 1; return q;
 }
