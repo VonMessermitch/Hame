@@ -1,0 +1,83 @@
+/* TOMAS · capturas de cuerpo entero y maneras de andar, en archivos aparte que se bajan al arrancar (los hornea tools/captura_hornea.py):
+     movs/capturas_libres.json    100STYLE (CC BY 4.0) y Quaternius (CC0)
+     movs/capturas_privadas.json  LAFAN1 (uso personal): no está en el repositorio. Si falta, el juego usa lo que haya
+   hacer(e, 'cae_atras', { vel, bucle, seg, metros, espejo, funde, sigue, fin }) reproduce una toma en un soldado; tomaDe('x') dice si existe.
+   Mientras dura, la toma manda: el cuerpo se desplaza de verdad (e.x, e.z, e.yaw) y la IA espera. La muerte la interrumpe. */
+'use strict';
+const TOMAS = {}, tomaDe = (n) => TOMAS[n] || MV[n];
+const decMov = (m) => { const u = Uint8Array.from(atob(m.q), (c) => c.charCodeAt(0)), s = new Int16Array(u.buffer), q = new Float32Array(s.length); for (let i = 0; i < s.length; i += 4) { let l = hyp(s[i], s[i + 1], s[i + 2], s[i + 3]) || 1; const a = i - NB * 4; if (a >= 0 && s[i] * q[a] + s[i + 1] * q[a + 1] + s[i + 2] * q[a + 2] + s[i + 3] * q[a + 3] < 0) l = -l; for (let j = 0; j < 4; j++) q[i + j] = s[i + j] / l; } return { d: m.d, v: m.v, n: m.n, h: m.h, q, b: m.b, m: m.b === undefined ? 1 : 0 }; };
+for (const n of ['quieto', 'quieto2', 'paso', 'paso2', 'paso3', 'carrera', 'carrera2', 'pique', 'agachado']) MV[n].m = 1;   /* las de siempre también son cíclicas */
+const CAPTURAS = { libres: 0, privadas: 0, listo: null };
+CAPTURAS.listo = Promise.all(['libres', 'privadas'].map((k) => fetch('movs/capturas_' + k + '.json').then((r) => { if (!r.ok) throw 0; return r.json(); }).then((o) => { for (const n in o.M) MV[n] = decMov(o.M[n]); for (const n in o.C) TOMAS[n] = decMov(o.C[n]); CAPTURAS[k] = Object.keys(o.M).length + Object.keys(o.C).length; }).catch(() => 0)));
+/* ---------- maneras de andar ---------- */
+const POZO_PASO = [0, 'l_camina', 'p_pesado', 0, 'l_camina2', 'p_orgulloso', 0, 'l_camina3', 'p_neutro', 'p_bolsillos'], POZO_CORRE = [0, 'l_corre', 'l_corre2', 0, 'l_trota', 'l_corre2', 'l_corre'], CON_BRAZOS = /^p_(manos_atras|jarra|cruzado|bolsillos|viejo|abatido|oscuridad|borracho|baston|contento|enojado|hombros|canchero|cubierto|asalto|marcha)$/;
+/* qué andar le toca: el que pidió un guion (e.paso), el del herido, el del que anda bajo fuego o el suyo propio */
+function andarDe(e, v, base, atras) {
+  if (e.paso && MV[e.paso]) return MV[e.paso]; if (!e.g.J.prop) return base; let n = 0;
+  if (atras) n = 'a_neutro'; else if (e.hp < e.hpM * .42 && !e.inm) n = v > 1.05 ? 'c_rengo' : e.id % 2 ? 'p_rengo_i' : 'p_rengo_d'; else if (e.sup > .7) n = e.id % 2 ? 'p_seguido' : 'p_encorvado'; else if (/_of$/.test(e.uni) && !e.obj) n = v < 1.2 ? 'p_manos_atras' : 'p_orgulloso'; else n = POZO_PASO[(e.id || 0) % POZO_PASO.length]; return n && MV[n] || base;
+}
+const corridaDe = (e, base) => e.corre && MV[e.corre] || e.g.J.prop && MV[POZO_CORRE[(e.id || 0) % POZO_CORRE.length]] || base;
+/* cambio de andar sin salto: el anterior se apaga en un tercio de segundo */
+function andar(e, c, dt, O, h) {
+  if (e.anA !== c) { if (e.anA) { e.anB = e.anA; e.anK = 1; } e.anA = c; } muestra(c, e.fase, O, h); if (e.anK > 0) { e.anK = Math.max(0, e.anK - dt * 3); const k = e.anK * e.anK * (3 - 2 * e.anK); muestra(e.anB, e.fase, CA0, _ch); mezcla(O, CA0, k); h.lerp(_ch, k); }
+}
+/* ---------- cuerpo entero ---------- */
+const _toQ = nQ(6), _toV = nV(8), PAR_ESP = [[5, 9], [6, 10], [7, 11], [8, 12], [13, 16], [14, 17], [15, 18]], DE_PEL = ['b', 'l1', 'l2'], PADRE = { b: 0, es: 'b', ch: 'es', cu: 'ch', hd: 'cu', cR: 'ch', aR: 'cR', eR: 'aR', mR: 'eR', cL: 'ch', aL: 'cL', eL: 'aL', mL: 'eL', l1: 0, k1: 'l1', p1: 'k1', d1: 'p1', l2: 0, k2: 'l2', p2: 'k2', d2: 'p2' };
+function leeToma(c, f, esp, O, h) { if (c.m || c.b) muestra(c, f, O, h); else unaVez(c, f, O, h); if (!esp) return; h.x = -h.x; for (const [a, b] of PAR_ESP) { _toQ[0].copy(O[a]); O[a].copy(O[b]); O[b].copy(_toQ[0]); } for (const q of O) q.set(q.x, -q.y, -q.z, q.w); }
+/* rumbo de la cadera; acostado, manda la cabeza (igual que al hornear) */
+function rumboQ(q) { const d = _toV[0].set(0, 0, 1).applyQuaternion(q); if (hyp(d.x, d.z) < .5) { const s = d.y < 0 ? 1 : -1; d.set(0, 1, 0).applyQuaternion(q).multiplyScalar(s); } return Math.atan2(d.x, d.z); }
+const fotoPose = (e) => { const H = e.g.H, o = { p: H.pel.position.clone() }; for (const k of HMU) o[k] = H[k].quaternion.clone(); return o; };
+function hacer(e, n, o) {
+  const c = tomaDe(n); o = o || {}; if (!c || e.muerto) { if (o.fin) o.fin(); return null; } const ant = e.toma, q = { n, c, t: (o.desde || 0) * c.d, vel: o.vel || 1, bu: o.bucle || c.m || c.b ? 1 : 0, seg: o.seg || (o.bucle ? 1e9 : c.m || c.b ? o.metros ? 1e9 : c.d : 0), metros: o.metros, esp: o.espejo ? 1 : 0, fu: o.funde === undefined ? .25 : o.funde, hasta: o.hasta || 1, sigue: o.sigue, fin: o.fin, arma: o.arma, quieto: o.quieto, libre: o.libre, T: 0, an: 0, mq: ant && ant.mq2 || fotoPose(e), ox: 0, oz: 0 };
+  leeToma(c, q.t / c.d, q.esp, CA1, _ch); q.ox = _ch.x; q.oz = _ch.z; q.yaw = e.yaw; e.toma = q; e.ruta = null; e.dx = undefined; e.raf = 0; e.ap = 0; e.vf = e.vl = 0; e.golpe = 0; if (e.cub && !o.quieto) { e.cub.oc = null; e.cub = null; } return q;
+}
+/* corta la toma; la pose de salida se funde con lo que siga */
+function dejaToma(e) {
+  const q = e.toma; if (!q) return; const m = q.c; let y = 0; if (!m.m && !q.quieto) { leeToma(m, q.bu ? q.t / m.d : cl(q.t / m.d, 0, q.hasta), q.esp, CA1, _ch); y = rumboQ(CA1[0]); }
+  const s = fotoPose(e), g = _toQ[1].setFromAxisAngle(EJY, -y); for (const k of DE_PEL) s[k].premultiply(g); s.p.applyQuaternion(g); e.yaw += y; e.g.rotation.y = e.yaw; e.toma = null; e.sal = s; e.salK = 1; const f = q.fin;
+  if (q.sigue && q.sigue.length) { const [a, b] = Array.isArray(q.sigue[0]) ? q.sigue[0] : [q.sigue[0]]; const z = hacer(e, a, Object.assign({ espejo: q.esp, funde: .2, sigue: q.sigue.slice(1), fin: f }, b)); if (z) { z.mq = s; z.ocio = q.ocio; e.salK = 0; } } else if (f) f(e);
+}
+function pasoToma(e, dt) {
+  const q = e.toma, m = q.c, LP = (e.g.H.L.R.c + e.g.H.L.R.d) * KS, s = Math.sin(e.yaw), c = Math.cos(e.yaw); q.T += dt; q.t += dt * q.vel; let dx = 0, dz = 0;
+  if (!q.quieto) { if (m.v && q.bu) { const d = m.v * q.vel * LP * dt * (/^a_/.test(q.n) ? -1 : 1); dx = s * d; dz = c * d; q.an += Math.abs(d); } else if (!q.bu) { leeToma(m, cl(q.t / m.d, 0, q.hasta), q.esp, CA1, _ch); const X = (_ch.x - q.ox) * LP, Z = (_ch.z - q.oz) * LP; q.ox = _ch.x; q.oz = _ch.z; dx = X * c + Z * s; dz = -X * s + Z * c; } }
+  if ((dx || dz) && !e.en) { e.x += dx; e.z += dz; if (!q.libre) empuja(e, .33, 1.6); } if (!e.en && e.yF === undefined) { const y = suelo(e.x, e.z, e.y + .1); e.y = y > e.y ? Math.min(y, e.y + dt * 5) : Math.max(y, e.y - dt * 8); }
+  if (m.m && e.lej < 14) { const p = Math.floor(q.t / m.d * 2); if (p !== e.pU) { e.pU = p; SON.en(pisada(e.x, e.z, e.y), e.x, e.y, e.z, .2, .12); } }
+  return q.bu ? q.T >= q.seg || q.metros && q.an >= q.metros : q.t >= m.d * q.hasta;
+}
+function poseToma(e, dt) {
+  const q = e.toma, m = q.c, H = e.g.H, L = H.L, Q = GQ, k = q.fu > 0 ? tramo(q.T, 0, q.fu) : 1, h = _ch; leeToma(m, q.bu ? q.t / m.d : cl(q.t / m.d, 0, q.hasta), q.esp, CA1, h); const LP = L.R.c + L.R.d;
+  Q.b.copy(CA1[0]); Q.ch.copy(CA1[2]); Q.es.copy(Q.b).slerp(Q.ch, .5); Q.hd.copy(CA1[4]); Q.cu.copy(Q.ch).slerp(Q.hd, .5); for (const [a, i] of [['l2', 5], ['k2', 6], ['p2', 7], ['d2', 8], ['l1', 9], ['k1', 10], ['p1', 11], ['d1', 12]]) Q[a].copy(CA1[i]);
+  if (e.miraT) { /* que la cabeza busque a alguien durante la toma */ const a = cl(angD(e.yaw + rumboQ(Q.hd), Math.atan2(e.miraT.x - e.x, e.miraT.z - e.z)), -1, 1); Q.hd.premultiply(_toQ[2].setFromAxisAngle(EJY, a * .8)); Q.cu.copy(Q.ch).slerp(Q.hd, .5); }
+  for (const [s, i, g] of [['L', 14, HP], ['R', 17, -HP]]) { const al = _toQ[0].setFromAxisAngle(_toV[1].set(0, 0, 1), g); Q['c' + s].copy(Q.ch); Q['a' + s].copy(CA1[i]).multiply(al); Q['e' + s].copy(CA1[i + 1]).multiply(al); Q['m' + s].copy(Q['e' + s]); }
+  /* altura: lo más bajo del cuerpo apoya en el piso */
+  const P = _toV[2].set(q.quieto || !q.bu ? 0 : h.x * LP, 0, q.quieto || !q.bu ? 0 : h.z * LP); let pie = 9, otro = 9; const v = _toV[3], w = _toV[4];
+  for (const [n, s] of [[1, 'R'], [2, 'L']]) { const l = L[s]; v.set(l.px, 0, 0).applyQuaternion(Q.b); v.add(w.set(0, -l.c, 0).applyQuaternion(Q['l' + n])); otro = Math.min(otro, v.y - .07); v.add(w.set(0, -l.d, 0).applyQuaternion(Q['k' + n])); for (const z of [-.08, .14]) pie = Math.min(pie, v.y + w.set(0, -TOB, z).applyQuaternion(Q['p' + n]).y); }
+  { const tr = _toV[5].set(0, YES - HIP, 0).applyQuaternion(Q.b); tr.add(w.set(0, CHY - YES, 0).applyQuaternion(Q.es)); otro = Math.min(otro, -.1, tr.y - .13, tr.y + w.set(0, .46, .02).applyQuaternion(Q.ch).y - .1); for (const s of ['R', 'L']) { const l = L[s]; v.copy(l.cl).add(l.s).applyQuaternion(Q.ch).add(tr); v.add(w.set(0, -l.lA, 0).applyQuaternion(Q['a' + s])); otro = Math.min(otro, v.y - .05); v.add(w.set(0, -l.lB, 0).applyQuaternion(Q['e' + s])); otro = Math.min(otro, v.y - .035); } }
+  if (m.m) P.y = -pie + h.y * LP; else { P.y = h.y * .863 + .1 * cl(1 - h.y, 0, 1); const b = Math.min(pie, otro) + P.y; if (b < 0) P.y -= b; else if (h.y > .75 && b < .07) P.y -= b; }
+  H.pel.position.copy(q.mq.p).lerp(P, k); e.g.inn.rotation.set(0, 0, 0); e.g.inn.position.y = 0; for (const n of HMU) { const x = _toQ[1]; if (PADRE[n]) x.copy(Q[PADRE[n]]).invert().multiply(Q[n]); else x.copy(Q[n]); H[n].quaternion.copy(q.mq[n]).slerp(x, k); }
+  for (const i of [1, 2]) H['l' + i].position.set(L[i === 1 ? 'R' : 'L'].px, 0, 0).applyQuaternion(H.b.quaternion); for (const n of ['rR', 'rL']) H[n].quaternion.slerp(_toQ[1].identity(), Math.min(1, dt * 6));
+  formas(e, dt, 0, 0); if (H.kit) pasoKit(e, dt, 0, 0, h.y < .5 ? 1 : 0); if (h.y < .45 && e.lej < 40) { apoyaMochila(e); apoyaBrazos(e); }
+  const W = e.arma3; if (W && !e.colgada) { /* el fusil en la derecha, por el centro, apuntando adelante */ W.visible = q.arma !== 0; if (W.visible) { H.mR.updateWorldMatrix(true, false); const G = EMP[e.arma] || EMP.fusil, f = e.arma === 'pistola' ? 0 : .45, a = _toV[6].copy(PALM3.R).applyMatrix4(H.mR.matrixWorld); e.g.inn.worldToLocal(a); const y = rumboQ(q.esp ? CA1[0] : CA1[0]), ti = _toQ[3].setFromAxisAngle(EJY, y + PI + .12), g = _toV[7].copy(G.R).lerp(G.L, f).multiplyScalar(W.scale.x); ti.multiply(_toQ[4].setFromAxisAngle(_toV[1].set(1, 0, 0), h.y > .8 ? -.12 : 0)); if (h.y < .5) ti.multiply(_toQ[4].setFromAxisAngle(_toV[1].set(0, 0, 1), HP * .9)); g.applyQuaternion(ti); a.sub(g); a.y = Math.max(a.y, .06); const j = k >= 1 ? 1 - Math.exp(-dt * 18) : k; W.position.lerp(a, j); W.quaternion.slerp(ti, j); } }
+}
+/* al volver de una toma, la pose de siempre entra de a poco */
+function salidaToma(e, dt) { e.salK = Math.max(0, e.salK - dt * 2.8); const k = e.salK * e.salK * (3 - 2 * e.salK), H = e.g.H; if (k <= 0) { e.sal = null; return; } for (const n of HMU) H[n].quaternion.slerp(e.sal[n], k); H.pel.position.lerp(e.sal.p, k); for (const i of [1, 2]) H['l' + i].position.set(H.L[i === 1 ? 'R' : 'L'].px, 0, 0).applyQuaternion(H.b.quaternion); }
+/* ---------- qué hace el juego con esto ---------- */
+const azar = (L) => { const M = L.filter((n) => TOMAS[n]); return M.length ? M[Math.random() * M.length | 0] : null; };
+const libreToma = (e) => !e.toma && !e.muerto && e.g.J.prop && !e.modo && !e.en && !e.montura && !e.mg && !e.mort && !e.salto && !e.cargMG && !e.fijo && e.yF === undefined && !(e.tuS > .3) && !e.atq && !e.mudo && !e.balc && !e.colgada && !(e.cala > 0);
+/* golpe que no mata: la onda expansiva lo voltea y se levanta; una bala corriendo lo hace tropezar */
+function tumba(e, d, o) {
+  if (!libreToma(e)) return; const f = Math.sin(e.yaw) * (o.dx || 0) + Math.cos(e.yaw) * (o.dz || 0), corre = e.vf > 2.6, op = { espejo: R() < .5, vel: 1.12, funde: .12 }; let n = null;
+  if (o.expl) { if (d < 12) return; n = corre && f > -.3 ? azar(['cae_corriendo2', 'cae_corriendo3', 'voltereta2']) : f > .35 ? azar(['cae_frente', 'cae_frente2', 'cae_frente3', 'empujado_cae']) : f < -.35 ? azar(['cae_atras', 'cae_atras2', 'cae_atras3', 'cae_atras4']) : azar(['cae_lado', 'cae_lado2', 'cae_girando']); }
+  else if (corre && R() < .3) n = azar(['tropieza', 'tropieza2', 'tropieza3', 'tropieza4', 'pozo']); else if (!corre && !e.ap && d > 20 && R() < .16) n = azar(['rodilla', 'empujado2', 'resbala2']);
+  if (!n) return; hacer(e, n, op); if (e.lej < 45) SON.en('caida', e.x, e.y + .3, e.z, .45);
+}
+/* muertes de más: [toma, velocidad, segundo en que queda tendido] */
+Object.assign(MUC, { 8: ['cae_frente', 1.1, 2.35], 9: ['cae_frente4', 1.1, 2.05], 10: ['cae_atras', 1.1, 2.3], 11: ['cae_atras2', 1.15, 2.4], 12: ['cae_atras4', 1.1, 2.3], 13: ['cae_lado', 1.15, 2.6], 14: ['desploma', 1.15, 2.6], 15: ['cae_corriendo', 1.2, 2.75], 16: ['cae_girando', 1.1, 2.0], 17: ['cae_frente2', 1.05, 1.75], 18: ['agoniza', 1.7, 4.2] });
+function muerteToma(e, o, c) { const f = Math.sin(e.yaw) * (o.dx || 0) + Math.cos(e.yaw) * (o.dz || 0), L = (o.expl ? [16, 13, 15, 11] : e.vf > 2.6 ? [15, 15, 17, 8] : f > .3 ? [8, 9, 17, 14] : f < -.3 ? [10, 11, 12, 13] : [13, 14, 18, 16]).filter((n) => TOMAS[MUC[n][0]]); if (!L.length || R() < .3) return c; e.mEsp = R() < .5; return L[R() * L.length | 0]; }
+/* descanso: el que está de guardia sin novedad se sienta un rato, se estira o apoya la rodilla. Con alarma se levanta enseguida */
+const OCIOS = [['sienta_piso2', ['sentado_piso2', { seg: 14 }], 'alza_piso2'], ['sienta_piso3', ['sentado_piso3', { seg: 18 }], 'alza_piso3'], ['abraza_rodillas', ['rodillas', { seg: 16 }], 'alza_rodillas'], ['estira'], ['arrodilla2']], ALZAS = { sienta_piso2: 'alza_piso2', sentado_piso2: 'alza_piso2', sienta_piso3: 'alza_piso3', sentado_piso3: 'alza_piso3', abraza_rodillas: 'alza_rodillas', rodillas: 'alza_rodillas' };
+function ocio(e) {
+  if (e.toma || e.obj || e.sup > .02 || e.vf > .05 || e.ruta || e.b === JUG.b || !e.orden || e.orden.t !== 'def' || e.cub || e.gesto || !libreToma(e) || !TOMAS.sienta_piso2 || JUG.st === 'cine') { e.ocT = RELOJ + ra(6, 22); return; } if (e.ocT === undefined) e.ocT = RELOJ + ra(3, 16); if (RELOJ < e.ocT || e.lej > 90) return; e.ocT = RELOJ + ra(25, 60); if (e.id % 3 === 0) return;
+  const L = OCIOS[/_of$/.test(e.uni) ? 3 : R() * OCIOS.length | 0], q = hacer(e, L[0], { espejo: R() < .5, sigue: L.slice(1), quieto: 0 }); if (q) q.ocio = 1;
+}
+function ocioAlerta(e, dt) { e.tT -= dt; if (e.tT <= 0) { const q = e.toma; pensar(e); e.ruta = null; e.dx = undefined; e.toma = q; } if (!(e.obj || e.sup > .25)) return; const n = ALZAS[e.toma.n]; e.toma.sigue = null; if (!n) { dejaToma(e); return; } const s = fotoPose(e), z = hacer(e, n, { espejo: e.toma.esp, vel: 1.9, funde: .2 }); if (z) z.mq = s; }

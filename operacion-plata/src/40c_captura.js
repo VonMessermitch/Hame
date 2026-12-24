@@ -18,9 +18,9 @@ function lanzaCap(e, k, nR, C, qc, conArma, hR) {
 }
 /* caída entera del clip: 6 = se desploma, 7 = lo voltea el golpe */
 const MUC = { 6: ['muerte', 1.35], 7: ['g_empuje', 1] };
-function caidaCap(e, o, c) { if (e.balc) return c; if (o.expl) return R() < .6 ? 7 : 3; if (c === 0) return R() < .5 ? 7 : 0; if (c === 4 || c === 2) return R() < .6 ? 6 : c; return c; }
+function caidaCap(e, o, c) { if (e.balc) return c; { const n = muerteToma(e, o, c); if (n > 7) return n; } if (o.expl) return R() < .6 ? 7 : 3; if (c === 0) return R() < .5 ? 7 : 0; if (c === 4 || c === 2) return R() < .6 ? 6 : c; return c; }
 function muerteCap(e, dt, t, c) {
-  const M = MUC[c]; if (!M) return 0; const m = MV[M[0]], H = e.g.H, L = H.L, Q = GQ, k = tramo(t, 0, .2); unaVez(m, t * M[1] / m.d, CA1, _ch);
+  const M = MUC[c], m = M && tomaDe(M[0]); if (!m) return 0; const H = e.g.H, L = H.L, Q = GQ, k = tramo(t, 0, .2); leeToma(m, Math.min(t * M[1], M[2] || m.d) / m.d, e.mEsp && c > 7, CA1, _ch);
   Q.b.copy(CA1[0]); Q.ch.copy(CA1[2]); Q.es.copy(Q.b).slerp(Q.ch, .5); Q.hd.copy(CA1[4]); Q.cu.copy(Q.ch).slerp(Q.hd, .5); for (const [a, i] of [['l2', 5], ['k2', 6], ['p2', 7], ['d2', 8], ['l1', 9], ['k1', 10], ['p1', 11], ['d1', 12]]) Q[a].copy(CA1[i]);
   for (const [s, i, g] of [['L', 14, HP], ['R', 17, -HP]]) { const al = _cq[0].setFromAxisAngle(_cv[0].set(0, 0, 1), g); Q['c' + s].copy(Q.ch); Q['a' + s].copy(CA1[i]).multiply(al); Q['e' + s].copy(CA1[i + 1]).multiply(al); Q['m' + s].copy(Q['e' + s]); }
   const LP = L.R.c + L.R.d, y = _ch.y * .863 + .1 * cl(1 - _ch.y, 0, 1); H.pel.position.set(lerp(e.mp.x, _ch.x * LP, k), lerp(e.mp.y, y, k), lerp(e.mp.z, _ch.z * LP, k)); e.g.inn.rotation.set(0, 0, 0); e.g.inn.position.y = 0;

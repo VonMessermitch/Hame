@@ -3,3 +3,6 @@ snd/*.mp3
 
 # recortes de Western Front: solo dentro del paquete del juego (tools/banco_audio.py)
 banco/_wf/
+
+# LAFAN1 (CC BY-NC-ND): uso personal, solo dentro del paquete propio. Se regenera con tools/captura_hornea.py
+movs/capturas_privadas.json

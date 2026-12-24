@@ -11,6 +11,7 @@ FPS de historia alternativa para Android en horizontal. Montevideo, 18 de septie
 - **Exportar los soldados:** `node operacion-plata/tools/exportar_soldados.cjs`, con esqueleto y movimientos (ver `recursos/soldados/`)
 - **Código:** `src/`, en orden numérico. Los nueve capítulos están en `src/90_capitulos.js`; los mapas, en `src/85_mapas.js`.
 - **Fichas para Tripo:** `docs/TRIPO.md`
+- **Animaciones de captura (lista, uso en cine, licencias):** `docs/ANIMACIONES.md`
 
 Teclado: WASD, ratón, Mayús corre, E usa, R recarga, C agacha, G granada, Q arma, V cámara, P pausa.
 
