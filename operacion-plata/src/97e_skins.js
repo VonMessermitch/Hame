@@ -3,3 +3,5 @@
 for (const k in PIDE) PIDE[k] = Array.isArray(PIDE[k][0]) ? PIDE[k].map((x) => [...x, 'skins_arg']) : [...PIDE[k], 'skins_arg'];
 /* marinería: las misiones embarcadas y las que traen marineros a tierra */
 for (const k of ['a1', 'a2', 'a3', 'a4']) PIDE[k] = Array.isArray(PIDE[k][0]) ? PIDE[k].map((x) => [...x, 'skins_mar']) : [...PIDE[k], 'skins_mar'];
+
+PIDE.a4.push('k_caballo');   /* mulas de carga (92b_mulas.js) */

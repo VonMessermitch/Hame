@@ -32,3 +32,5 @@ Don Anselmo, farero argentino, y Barría, puestero chileno: levantaron juntos el
 
 ## Punta Arenas
 Subteniente Valdivia, cabo Cárcamo, Mella (telegrafista, el «PQ» de la misión II), conscripto Barrientos (la bandera la cosieron las niñas de la escuela y la terminaron con lana) y doña Rosario, viuda, que no se va. El jugador es Baltazar Oyarzún. Todos FICTICIOS. El diálogo de la bandera es el del documento, textual.
+
+Luque, ametralladorista, y su caballo Moro (FICTICIOS). El nombre es un guiño al moro de Martín Fierro. Diálogos x6a a x6m; los cuatro primeros son los del documento.

@@ -14,6 +14,7 @@ ELENCO = {
   'otero': ['8782741702f24e89875ba134142bb420', .95, 1], 'mellaR': ['e3c04210c98a419890a7ca178a32759e', 1, 1],
   # Los hombres del fin del mundo
   'rios': ['dc8fa9b3b05d43028e8a4699389ccaa5', 1, 1.06], 'elena': ['db7db8ac290d4b3d8936127e632dbb7d', 1, 1.02], 'anselmo': ['170c0525573749bd8ff7c923a695c1c4', .97, .98], 'barria': ['2d177c284e074f768acbe350f6da809a', .92, .95], 'carcamo': ['8782741702f24e89875ba134142bb420', 1.03, 1.04], 'quirogaJ': ['8ab09ce58d2f47bebea3f4a2934354d9', 1, 1.03],
+  'luque': ['e2c99cee8c294d228aea96d8fc97128c', 1, 1],
   'barrientos': ['4baaa0cb25de4fe2b5ad3c3a1d43f842', 1.04, 1.03], 'rosario': ['dc8fa9b3b05d43028e8a4699389ccaa5', .92, .95],   # Punta Arenas
   # Operación Plata
   'molina': ['34eb9fada5c04d70a7ea76774b40ab99', 1, 1.03], 'cabo': ['8782741702f24e89875ba134142bb420', 1, 1.03], 'ferreyra': ['288cae61bf294cb8a3f165676e51470a', 1, 1.05], 'acosta': ['32e871d6f0294c809419fa049f4806c6', .95, 1.05], 'benitez': ['80dcdf21f4d04cbb8d6699afa66bbc6d', 1.03, 1.06],

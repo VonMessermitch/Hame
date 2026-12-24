@@ -77,3 +77,9 @@ Toda la misión es FICTICIA: la estancia, el cabo, los personajes y el combate. 
 | 5 Final | Con el trineo, Huenchumil y Soria tocan «Una sola puerta» en el refugio (`src/95b_refugio_musica.js`); con las otras dos, el alba donde quedaron |
 
 Si Mateo se quebró el brazo en la 1, en la 3 es uno de los heridos del galpón y su lugar lo toma el conscripto Britos.
+
+## Misión 4: la columna y Moro (`src/94q_columna.js`, `src/92b_mulas.js`)
+
+- **Apertura** (la del documento, con su diálogo textual): negro, viento, una hebilla, un caballo que resopla; la cámara sale de atrás de una roca y la columna de hombres y mulas cruza la ladera; uno resbala y otro lo agarra.
+- **Moro**, el caballo de Luque, acompaña al jugador desde el campamento. En el temporal se quiebra una mano. Se corta la carga, que queda en la nieve, y el jugador decide: taparlo con la manta o un tiro (en negro, sin mostrarlo). Se guarda en `moro` y cambia el cierre de la misión.
+- Si el modelo del caballo no se pudo bajar, la escena de Moro no se juega y el cierre no lo nombra.

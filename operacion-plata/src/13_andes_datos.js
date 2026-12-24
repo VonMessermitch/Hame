@@ -2,6 +2,7 @@
    La guerra, los personajes, los buques y las órdenes son ficticios (docs/andes/HISTORICAL_RESEARCH.md separa lo verificado de lo inventado). */
 'use strict';
 Object.assign(QUIEN, {
+  luque: ['Luque', 'em_alex', 1.04, 1],
   bazan: ['Bazán', 'em_alex', 1.03, 1.12], lezica: ['Contramaestre Lezica', 'em_santa', 1.08, .88], guardia: ['Oficial de guardia', 'em_alex', 1, .9], vigia: ['Vigía', 'em_alex', 1.12, 1.16], megaf: ['Megáfono', 'em_santa', 1.02, .95, 1],
   ferreyraJ: ['Teniente Ferreyra', 'em_alex', .98, .97], soria: ['Sargento Soria', 'em_santa', .94, .87], mateo: ['Cabo Mateo Ledesma', 'em_alex', .98, 1.08], valdivia: ['Subteniente Valdivia', 'em_alex', .97, 1.02], mella: ['Cabo Mella, telegrafista', 'em_santa', 1.02, 1.1],
   britos: ['Conscripto Britos', 'em_alex', 1.05, 1.14], quirogaR: ['Capitán Quiroga, por teléfono', 'em_santa', 1, .93, 1], arancibia: ['Capitán Arancibia', 'em_santa', .98, .92], huenchumil: ['Sargento Huenchumil', 'em_santa', .92, .84], pardo: ['Conscripto Pardo', 'em_alex', 1, 1.18], otero: ['Suboficial Otero, radiotelegrafista', 'em_santa', .96, .95], mellaR: ['Voz en la radio', 'em_santa', 1.02, 1.1, 1],
@@ -179,6 +180,10 @@ Object.assign(VOCES, {
   z4z: ['quirogaJ', 'A la cordillera, Ferreyra. Y haga memoria de esto, que allá arriba no va a haber enfermera.', '[grave, tired]'],
   z5a: ['anselmo', '¿Lo arreglamos, Barría?', '[old man, quiet]'],
   z5b: ['barria', 'Dejémosle un pedazo abierto. Por las ovejas.', '[old man, quiet, warm]'],
+  x6a: ['soria', '¿Usted cree que del otro lado hay algo mejor, mi teniente?', '[quiet, tired, walking]'], x6b: ['ferreyraJ', 'Hay un camino.', '[quiet, dry]'], x6c: ['soria', 'No le pregunté por el camino.', '[quiet, sad]'], x6d: ['ferreyraJ', '¡No se separen! ¡El que se queda atrás, se queda solo!', '[shouting over the wind]'],
+  x6e: ['luque', '¡Moro! ¡Arriba, Moro! ¡Arriba!', '[shouting, desperate]'], x6f: ['soria', 'Se quebró la mano, Luque. Hay una piedra abajo de la nieve.', '[low voice, grave]'], x6g: ['luque', 'Lo llevo despacio, de tiro. Él a mí nunca me dejó.', '[pleading, holding back tears]'],
+  x6h: ['ferreyraJ', 'Corten las cinchas. Lo que no entre en una mochila, se queda acá.', '[firm, over the wind]'], x6i: ['soria', 'No lo puedo salvar a él y salvarlos a ustedes. Las dos cosas no me alcanzan, hijo.', '[quiet, sad, firm]'], x6j: ['luque', 'Entonces hágalo usted, marinero. Yo no puedo.', '[broken voice, quiet]'],
+  x6k: ['luque', 'Tapado, por lo menos. Que no tenga frío.', '[broken voice, tender]'], x6l: ['luque', 'Gracias, marinero. No me diga nada.', '[broken voice, very quiet]'], x6m: ['soria', 'Vamos. Agárrese de mi correaje, y no mire para atrás.', '[quiet, fatherly]'],
   /* IV · La nieve no perdona. El tercer dato es la indicación de tono para la grabación (tools/voces_fish.py) */
   x4a: ['ferreyraJ', 'Vera, usted que es de la Marina: ¿alguna vez tendió línea con este frío?', '[out of breath, tired]'], x4b: ['soria', 'En el barco se queja del agua, y acá se va a quejar de la nieve. Es agua más quieta, nada más.', '[dry humor, tired]'],
   x4c: ['mateo', 'En Corrientes esto lo venden en vasito, con jarabe.', '[joking, shivering]'], x4c2: ['britos', 'En Corrientes esto lo venden en vasito, con jarabe.', '[joking, shivering]'],

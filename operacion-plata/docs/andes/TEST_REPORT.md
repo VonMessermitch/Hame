@@ -45,3 +45,6 @@ Hechas con un jugador automático y capturas, en Chromium.
 
 ## Punta Arenas y skins de marina
 Un bot que camina por la malla de navegación recorrió la misión III de la fase 0 a la 4 y llegó al cierre por las dos ramas del depósito, con diálogos y sin las cinemáticas largas. Encontró una puerta demasiado angosta y un marcador mal puesto, ya corregidos. Tiene vida infinita y no apunta: no mide la dificultad. Las 20 misiones corren un tramo sin errores ni NaN. Sin probar en un teléfono.
+
+## Misión IV con la columna
+El bot la jugó entera, con la escena de Moro, y llegó al cierre del trineo. Las dos decisiones por Moro se probaron por separado. Los cascos resbalan unos 3 mm por cuadro al apoyar. La toma más cargada dibuja unos 375.000 triángulos: falta medirla en un teléfono.
