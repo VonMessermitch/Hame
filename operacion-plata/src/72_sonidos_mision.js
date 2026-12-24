@@ -23,6 +23,7 @@ const VARIA = (() => {
   const elegir = (n, d, x, y, z, propio) => {
     if (propio) { if (MIA[n]) return otra('mia', MIA[n]); if (FIJA.test(n)) return n; }
     const p = PASO.exec(n); if (p) { const c = CAPS[JUEGO.cap], s = p[1] === 'tierra' && (c.c === 'formosa' || c.id === 'a3') ? 'pasto' : p[1]; return otra('paso', PASOS[s]); }
+    if (n === 'motor' && SON.hay('m_motor')) return 'm_motor'; if (n === 'tanque' && SON.hay('m_tanque')) return 'm_tanque';
     if (n === 'caida') { if (MUN.agua && y < nivelMar(x, z) + .3 && MUN.alt(x, z) < nivelMar(x, z) - .15 && SON.hay('caida_agua')) return 'caida_agua'; const s = piso(x, z, y), m = 'caida_' + (s === 'tierra' ? 'pasto' : s); return R() < .7 && SON.hay(m) ? m : n; }
     if (d > 70 && LEJOS[n] && LEJOS[n].filter(SON.hay).length) return otra('l_' + n, LEJOS[n]);
     if (!propio && /^rec_[abc]$/.test(n)) return otra(n, [n, n + '_v']);   /* las de los demás y las de los blindados: también las de tambor */
@@ -38,7 +39,8 @@ const VARIA = (() => {
     if (d < 16 && /^(mann|fusil)2?$/.test(n) && cada('cerr', .4)) luego(.5, () => en(otra('cerrojo', V.cerrojo), x, y, z, .5, .06));   /* el cerrojo del que tiró cerca */
     if (d < 30 && /^ex[123g]/.test(n) && cada('esc', 1.5) && V.escombro.filter(SON.hay).length) luego(.45, () => en(otra('esc', V.escombro), x, y, z, .7, .1)); };
   SON.ui = (n, v, va) => (charco(n, v, (m, w) => ui(m, w, .2)), ui)(elegir(n, 0, JUG.x, JUG.y, JUG.z, 1), v, DISPARO.test(n) ? Math.max(va || 0, .035) : va);
-  SON.lazo = (n, v, r) => lazo(R() < .5 && SON.hay(n + '_b') ? n + '_b' : n, v, r);
+  const LIMPIO = { motor: 'm_motor', tanque: 'm_tanque' };   /* las grabaciones a su tono natural; si el banco no bajó, las de siempre */
+  SON.lazo = (n, v, r) => LIMPIO[n] && SON.hay(LIMPIO[n]) ? lazo(LIMPIO[n], v, r) : lazo(R() < .5 && SON.hay(n + '_b') ? n + '_b' : n, v, r);
 
   const suelto = (n, v) => { if (V[n].some(SON.hay)) ui(otra(n, V[n]), v, .06); };
   const duro = () => /piedra|metal|madera/.test(piso(JUG.x, JUG.z, JUG.y));

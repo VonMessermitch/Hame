@@ -8133,7 +8133,7 @@ function pasoVeh(dt) {
     if (D.fis) suspension(v, dt); else { const s = Math.sin(v.yaw), c = Math.cos(v.yaw), a = D.l * .36, yF = suelo(v.x + s * a, v.z + c * a, v.y), yB = suelo(v.x - s * a, v.z - c * a, v.y), y = (yF + yB) / 2; v.y += (y - v.y) * Math.min(1, dt * 10); v.cab = (v.cab || 0) + (Math.atan2(yB - yF, a * 2) - (v.cab || 0)) * Math.min(1, dt * 8); v.vib = Math.sin(RELOJ * 31) * .004 * (v.est === 'abandonado' ? 0 : 1); /* carrocería colgada: se hinca al frenar, se sienta al arrancar, se vuelca en la curva y salta con el cañón */ const q = v.sp || (v.sp = { p: 0, vp: 0, r: 0, vr: 0, vA: v.v }), h_ = Math.min(dt, .04), ax = cl((v.v - q.vA) / Math.max(dt, .001), -8, 8); q.vA = v.v; q.vp += ((-ax * (D.liviano ? .012 : .007) - q.p) * 60 - q.vp * 5) * h_; q.p += q.vp * h_; q.vr += ((-v.giro * v.v * (D.liviano ? .006 : .002) - q.r) * 70 - q.vr * 6) * h_; q.r += q.vr * h_; q.p = cl(q.p, -.09, .09); q.r = cl(q.r, -.09, .09); v.g.position.set(v.x, v.y + v.vib, v.z); v.g.rotation.set(v.cab + q.p, v.yaw, q.r, 'YXZ'); } v.som.position.set(v.x, v.y + .03, v.z); v.som.rotation.y = v.yaw;
     const dv = v.v * dt; for (const r of v.rued) r.rotation.x += dv / (r.r || .4); for (const d of v.dir) d.rotation.y = v.giro * .5; if (v.p.mo) { /* cada oruga corre lo suyo: en la curva la de afuera va más rápido */ const q = D.fis ? v.sus.gy * .74 * dt : 0; v.p.mo.offset.y -= (dv - q) / .42; if (v.p.mo2) v.p.mo2.offset.y -= (dv + q) / .42; } vidaVeh(v, dt, jug); if (v.hum) { v.hT = (v.hT || 0) - dt; if (v.hT <= 0) { v.hT = .22; FX.h.pon(v.x - Math.sin(v.yaw) * D.l * .3, v.y + D.h * .7, v.z - Math.cos(v.yaw) * D.l * .3, (R() - .5) * .6, 1.6, (R() - .5) * .6, 2.6, .4, 2, v.est === 'inmovil' ? 0x2a2826 : 0x77736c, .5); } }
     if (v.est !== 'abandonado' && D.tur) { buscaBlanco(v, dt, jug); if (D.fis) torretaP28(v, dt, jug); else tirador(v, dt, jug); } else if (v.est === 'abandonado') v.gunP += (-.12 - v.gunP) * dt; if (v.tur) { v.tur.rotation.y = v.turY; if (v.gun) v.gun.rotation.x = -v.gunP; }
-    /* motor */ const dc = hyp(v.x - CAM.position.x, v.z - CAM.position.z); if (v.est !== 'abandonado') { if (!v.lz && dc < 90) v.lz = SON.lazo(D.snd, 0, 1); if (v.lz) { SON.pon(v.lz, D.vol * (jug ? .8 : 1) * cl(1 - dc / 90, 0, 1) * (.5 + .5 * Math.abs(v.v) / D.v), D.fis ? .8 + (v.sus.cam > 0 ? .1 : .62 * cl(Math.abs(v.v) / Math.min(CAMB[v.sus.m][1], 11.5), 0, 1)) + v.sus.gas * .1 : .72 + Math.abs(v.v) / D.v * .6 + (v.liviano ? .15 : 0), v.x, v.z); if (dc > 100) { SON.para(v.lz); v.lz = null; } } } else if (v.lz) { SON.para(v.lz); v.lz = null; }
+    /* motor */ const dc = hyp(v.x - CAM.position.x, v.z - CAM.position.z); if (v.est !== 'abandonado') { if (!v.lz && dc < 90) v.lz = SON.lazo(D.snd, 0, 1); if (v.lz) { SON.pon(v.lz, D.vol * (jug ? .8 : 1) * cl(1 - dc / 90, 0, 1) * (.5 + .5 * Math.abs(v.v) / D.v), D.fis ? .88 + (v.sus.cam > 0 ? .05 : .34 * cl(Math.abs(v.v) / Math.min(CAMB[v.sus.m][1], 11.5), 0, 1)) + v.sus.gas * .06 : .86 + Math.abs(v.v) / D.v * .28 + (v.liviano ? .05 : 0), v.x, v.z); if (dc > 100) { SON.para(v.lz); v.lz = null; } } } else if (v.lz) { SON.para(v.lz); v.lz = null; }
   }
 }
 /* tirador autónomo: busca, gira la torreta y dispara mientras el vehículo siga operativo */
@@ -8581,7 +8581,7 @@ function pasoOido(dt) {
 }
 
 /* dB que el juego suma al decodificar cada sonido de banco/ para igualar a la muestra que acompaña (lo escribe tools/banco_audio.py) */
-const SON_DB = {mann_b: 10.7, mann_c: 12.2, fusil_b: 10.1, fusil_lejos1: 5.8, fusil_lejos2: 4.8, fusil_cola: 5.1, mg_b: 2.5, mg_c: 4.3, mg_d: 4.9, mg_lejos: 0.5, subfusil_sten: 4.5, subfusil_mp40: 5.9, subfusil_ppsh: 4.8, subfusil_beretta: 4.7, subfusil_lejos: 5.1, pistola_rev: 3.2, pistola_b: 6.4, pistola_lejos: 1.3, tanque_tiro_b: 0.6, naval_b: 1.9, naval_c: 1.3, mort_b: 1.2, ex4: 5.7, ex5: 4.3, exg3: 4.7, silbN_b: 0.6, silbC_b: 1.4, wz5: 0.8, wz6: 0.8, imp_tierra1: 1.5, imp_piedra1: 0.7, imp_tierra2: 1.5, imp_piedra2: 1.3, imp_tierra3: 2, imp_piedra3: 0.5, imp_madera1: 1.4, imp_madera2: 1.9, imp_metal1: 2.4, caida_pasto: 1.4, caida_piedra: 0.7, g_tira_b: 0.6, g_tira_c: 0.5, rec_smg_b: 4.1, rec_smg_c: 4.6, rec_smg_d: 5.7, rec_pis_b: 2.5, rec_pis_c: 3.5, rec_pis_d: 4.3, cerrojo1: 1.6, vaina1: 0.9, cerrojo2: 0.7, vaina3: 1.7, papel_b: 1.2, papel_c: 0.5, equipo_c: 2.1, tecla_b: 3, d_alicate: 1.4, d_pala: 0.5, d_gota: 0.5, d_escotilla: 0.7, cr_madera2: 1.3, lluvia_b: 0.6, trueno_b: 0.7, alarma_b: 0.5, fusil_wf: 9.1, pistola_wf: 7.1, mg_wf: 3.8, mg_aire: 2.6, mg_lejos_wf: 0.9, fusiles_b: 0.8, ex_wf: 7, exg_wf: 5.7, exl_flak: 2.8, exl_obus: 0.7, exmetal_b: 4.4, tanque_tiro_e: 1.5, tanque_tiro_f: 0.9, naval_d: 4, naval_e: 2.5, mort_d: 3.9, silbN_c: 0.5, silbC_c: 3.4, wz_wf: 1.9, rebote_b: 1.5, blind_b: 0.8, imp_tierra4: 2, carga_b: 3.1, avion_b: 0.5, escombro3: 0.7, d_alondra: 0.5, d_puerta2: 0.5, d_acero: 0.6, madera4: 2.7, vadeo3: 3.2, blando1: 0.5, madera5: 2, vadeo4: 2.5, madera6: 2.2, vadeo5: 2.9, tierra4: 0.5, piedra5: 0.5, tierra5: 0.5, piedra6: 0.6, tierra7: 0.5, vaina4: 0.5, subfusil_sten2: 7.4, cerrojo_smg: 0.8, imp_carne: 2.1, imp_metal2: 2.3, escombro4: 0.5, trueno_c: 0.5, alarma_c: 1.4, silbM_b: 2.3, tecla_m0: 2.6, tecla_m1: 2, tecla_m2: 4.6};
+const SON_DB = {mann_b: 9, mann_c: 9.1, fusil_b: 10.5, fusil_lejos1: 5.8, fusil_lejos2: 4.8, fusil_cola: 5.1, mg_b: 2.5, mg_c: 4.3, mg_d: 4.9, mg_lejos: 0.5, subfusil_sten: 4.5, subfusil_mp40: 5.9, subfusil_ppsh: 4.8, subfusil_beretta: 4.7, subfusil_lejos: 5.1, pistola_rev: 3.2, pistola_b: 9, pistola_lejos: 1.3, tanque_tiro_b: 0.6, naval_b: 1.9, naval_c: 1.3, mort_b: 1.2, ex4: 5.7, ex5: 4.3, exg3: 4.7, silbN_b: 0.6, silbC_b: 1.4, wz5: 0.8, wz6: 0.8, imp_tierra1: 1.5, imp_piedra1: 0.7, imp_tierra2: 1.5, imp_piedra2: 1.3, imp_tierra3: 2, imp_piedra3: 0.5, imp_madera1: 1.4, imp_madera2: 2, imp_metal1: 2.4, caida_pasto: 1.4, caida_piedra: 0.7, g_tira_b: 0.6, g_tira_c: 0.5, rec_smg_b: 4.1, rec_smg_c: 4.6, rec_smg_d: 5.7, rec_pis_b: 2.5, rec_pis_c: 3.5, rec_pis_d: 4.3, cerrojo1: 2.1, vaina1: 0.9, cerrojo2: 0.7, vaina3: 1.7, papel_b: 1.2, papel_c: 0.5, equipo_c: 2.1, tecla_b: 3, d_alicate: 1.4, d_pala: 0.5, d_gota: 0.5, d_escotilla: 0.7, cr_madera2: 1.3, lluvia_b: 0.6, trueno_b: 0.7, alarma_b: 0.5, fusil_wf: 8.7, pistola_wf: 7.1, mg_wf: 3.8, mg_aire: 2.6, mg_lejos_wf: 0.9, fusiles_b: 0.8, ex_wf: 7.6, exg_wf: 5.8, exl_flak: 2.8, exl_obus: 0.7, exmetal_b: 4.5, tanque_tiro_e: 1.6, tanque_tiro_f: 0.9, naval_d: 4, naval_e: 2.7, mort_d: 4.3, silbN_c: 0.5, silbC_c: 3.4, wz_wf: 2.8, rebote_b: 1.5, blind_b: 0.9, imp_tierra4: 2.5, carga_b: 3.1, avion_b: 0.5, escombro3: 0.7, d_alondra: 0.5, d_puerta2: 0.5, d_acero: 0.6, madera4: 2.7, vadeo3: 3.2, blando1: 0.5, madera5: 2.2, vadeo4: 2.5, madera6: 2, vadeo5: 3.2, tierra4: 0.5, piedra5: 0.5, tierra5: 0.5, piedra6: 0.6, tierra7: 0.5, vaina4: 0.5, subfusil_sten2: 7.4, cerrojo_smg: 0.8, imp_carne: 2.1, imp_metal2: 2.3, escombro4: 0.5, trueno_c: 0.5, alarma_c: 1.4, silbM_b: 2.3, tecla_m0: 2.6, tecla_m1: 2, tecla_m2: 4.6};
 
 /* dB de los efectos hechos con MOSS (lo escribe tools/moss_audio.py) */
 Object.assign(SON_DB, {d_rampa: 0.4, imp_agua1: 0.8, imp_agua2: 1.2, caida_agua: 0.4, imp_vidrio1: 0.4, imp_vidrio2: 0.3, bayo1: 3.1, bayo2: 0.4});
@@ -8589,17 +8589,18 @@ Object.assign(SON_DB, {d_rampa: 0.4, imp_agua1: 0.8, imp_agua2: 1.2, caida_agua:
 /* SONIDO · muestras del repositorio con distancia, paneo, filtro de aire, límite de voces y bucles sin corte */
 const SON = (() => {
   const FX_N = .76;   /* efectos 2,4 dB abajo de las voces: menos apretado el limitador y se entienden las órdenes */
-  let C = null, M, E, VZ, MU, EF, EV; const B = {}, crudo = {}, S = {}; let voces = 0, mus = null; const ult = {}, LAZOS = new Set(['lluvia', 'motor', 'tanque', 'galope', 'olas', 'viento', 'fuego', 'voces', 'tropel', 'grillos', 'lluvia_b', 'voces_b', 'grillos_b', 'galope_b', 'motor_b', 'tanque_b']); let amb = {};
+  let C = null, M, E, VZ, MU, EF, EV; const B = {}, crudo = {}, S = {}; let voces = 0, mus = null; const ult = {}, LAZOS = new Set(['lluvia', 'motor', 'tanque', 'galope', 'olas', 'viento', 'fuego', 'voces', 'tropel', 'grillos', 'lluvia_b', 'voces_b', 'grillos_b', 'galope_b', 'motor_b', 'tanque_b', 'm_motor', 'm_tanque', 'm_orugas', 'w_viento', 'w_viento2', 'w_agua', 'w_techo']); let amb = {};
   document.querySelectorAll('script[data-snd]').forEach((s) => { crudo[s.dataset.snd] = s.textContent.trim(); s.remove(); }); if (window.VOCES) { Object.assign(crudo, window.VOCES); window.VOCES = null; }   /* copia de tools/index_chico.py: las voces van aparte, en voces.js */
   S.alAbrir = [];   /* lo que conviene preparar mientras carga y no en pleno combate */
   const dec = (n, fn) => { if (B[n]) return fn && fn(B[n]); const c = crudo[n]; if (!c || !C) return; if (c.w) { fn && c.w.push(fn); return; } const w = crudo[n] = { w: fn ? [fn] : [] }; const b = atob(c), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); C.decodeAudioData(u.buffer, (a) => { if (typeof SON_DB !== 'undefined' && SON_DB[n]) { /* banco/: se guardan sin picos; acá recuperan su nivel */ const k = 10 ** (SON_DB[n] / 20); for (let c = 0; c < a.numberOfChannels; c++) { const x = a.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] *= k; } } if (LAZOS.has(n)) { /* fundido de la cola con el principio: el bucle no chasquea */ const f = Math.min(a.length >> 2, a.sampleRate * .6 | 0), L = a.length - f - 2400, o = C.createBuffer(1, L, a.sampleRate), x = a.getChannelData(0), y = o.getChannelData(0); for (let i = 0; i < L; i++) y[i] = x[i + 1200]; for (let i = 0; i < f; i++) { const k = i / f; y[i] = x[i + 1200] * Math.sqrt(k) + x[i + 1200 + L] * Math.sqrt(1 - k); } a = o; } B[n] = a; w.w.forEach((q) => q(a)); }, () => { }); };
   S.abrir = () => { if (C) { if (C.state === 'suspended') C.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { C = new A(); } catch (e) { return; } salida(); E = C.createGain(); VZ = C.createGain(); MU = C.createGain(); /* efectos: filtro del lugar donde uno está metido → hueco a la altura de la voz */ EF = C.createBiquadFilter(); EF.type = 'lowpass'; EF.frequency.value = 20000; EF.Q.value = .4; EV = C.createBiquadFilter(); EV.type = 'peaking'; EV.frequency.value = 1700; EV.Q.value = .8; EV.gain.value = 0; E.connect(EF); EF.connect(EV); EV.connect(M); for (const g of [VZ, MU]) g.connect(M); RV = C.createGain(); RV.gain.value = .05; VZ.connect(RV); RV.connect(RI); S.vol(); S.alAbrir.forEach((f, i) => setTimeout(f, 200 + i * 900, C)); Object.keys(crudo).filter((n) => !n.startsWith('v_') && n !== 'musica' && n !== 'refugio').forEach((n, i) => setTimeout(() => dec(n), 30 * i)); if (meQ) S.menu(true); banco(); };
   /* banco aparte (sonidos/banco.json, lo arma tools/banco.py): variantes y animales. Si no se puede bajar, S.hay() dice que no y todo suena como siempre */
-  let bcQ = 0; const banco = () => { if (bcQ) return; bcQ = 1; fetch('sonidos/banco.json').then((r) => { if (!r.ok) throw 0; return r.json(); }).then((o) => { for (const n in o) if (!crudo[n]) crudo[n] = o[n]; S.banco = Object.keys(o).length; }).catch(() => { bcQ = 0; }); };
+  let bcQ = 0; const banco = () => { if (bcQ) return; bcQ = 1; fetch('sonidos/banco.json').then((r) => { if (!r.ok) throw 0; return r.json(); }).then((o) => { for (const n in o) if (!crudo[n]) crudo[n] = o[n]; S.banco = Object.keys(o).length; ['m_motor', 'm_tanque', 'm_orugas', 'w_viento', 'w_viento2', 'w_agua', 'w_techo'].forEach((n, i) => setTimeout(() => S.hay(n), 60 * i)); }).catch(() => { bcQ = 0; }); };
   S.hay = (n) => { if (B[n]) return true; if (crudo[n]) dec(n); return false; };   /* true si ya está listo; si no, lo va preparando */
+  S.muestra = (n) => S.hay(n) ? B[n] : null;
   S.una = (L, si) => { const l = L.filter(S.hay); return l.length ? l[R() * l.length | 0] : si; };   /* una variante al azar de las que estén listas; si no hay, la de siempre */
   /* salida: margen, limitador rápido y tope suave a -1 dB. Nada llega recortado */
-  let RI, RC, RG, RV; const salida = () => { M = C.createGain(); M.gain.value = .16; const l = C.createDynamicsCompressor(), p = C.createGain(), w = C.createWaveShaper(), N = 4097, c = new Float32Array(N); l.threshold.value = -12; l.knee.value = 8; l.ratio.value = 6; l.attack.value = .002; l.release.value = .2; p.gain.value = .25; for (let i = 0; i < N; i++) { const x = (i / (N - 1) * 2 - 1) * 4, a = Math.abs(x); c[i] = Math.sign(x) * (a < .6 ? a : .6 + .28 * Math.tanh((a - .6) / .28)); } w.curve = c; M.connect(l); l.connect(p); p.connect(w); w.connect(C.destination);
+  let RI, RC, RG, RV; const salida = () => { M = C.createGain(); M.gain.value = .16; const l = C.createDynamicsCompressor(), p = C.createGain(), w = C.createWaveShaper(), N = 4097, c = new Float32Array(N); l.threshold.value = -12; l.knee.value = 8; l.ratio.value = 6; l.attack.value = .002; l.release.value = .2; p.gain.value = .25; for (let i = 0; i < N; i++) { const x = (i / (N - 1) * 2 - 1) * 4, a = Math.abs(x); c[i] = Math.sign(x) * (a < .6 ? a : .6 + .28 * Math.tanh((a - .6) / .28)); } w.curve = c; /* abajo de 65 Hz el parlante del teléfono no suena: solo zumba y ensucia lo demás */ const h1 = C.createBiquadFilter(), h2 = C.createBiquadFilter(); h1.type = h2.type = 'highpass'; h1.frequency.value = h2.frequency.value = 65; h1.Q.value = -2.3; h2.Q.value = 2.3; M.connect(h1); h1.connect(h2); h2.connect(l); l.connect(p); p.connect(w); w.connect(C.destination);
     /* eco: una sola sala para todo, así el teléfono no sufre */ RI = C.createGain(); RC = C.createConvolver(); RG = C.createGain(); RC.normalize = false; RI.connect(RC); RC.connect(RG); RG.connect(M); S.lugar(OIDO.n); };
   const salas = {}; let sala = ''; S.lugar = (n) => { if (!C || n === sala) return; const ya = !sala; sala = S.sala = n; const b = salas[n] || (salas[n] = respuesta(C, n, !AJ.cal)), g = RG.gain, t = C.currentTime, pon = () => { if (sala !== n) return; RC.buffer = b; g.setTargetAtTime(LUGARES[n].v * AJ.vol, C.currentTime, .05); if (RV) RV.gain.setTargetAtTime(/cuarto|nave|chapa/.test(n) ? .22 : .05, C.currentTime, .1); }; if (ya) { g.value = 0; pon(); } else { g.setTargetAtTime(0, t, .05); setTimeout(pon, 220); } };
   S.vol = () => { if (!C) return; E.gain.value = AJ.vol * FX_N; VZ.gain.value = AJ.voz * 2.3; MU.gain.value = AJ.musica * 1; RG.gain.setTargetAtTime(LUGARES[sala].v * AJ.vol, C.currentTime, .1); };
@@ -8609,7 +8610,7 @@ const SON = (() => {
   const toca = (n, v, r, pan, lp, dest, eco, tarda) => dec(n, (b) => { if (!isFinite(v + r + (pan || 0))) return; /* un número roto en un AudioParam tira el cuadro entero */ if (dest === undefined) { if (!cabe(n, v)) return; if (S.hablando && /^(ex|exl|exg|naval|tanque_tiro|mort)/.test(n)) v *= .65; /* la orden se entiende aunque reviente algo */ } const s = C.createBufferSource(), g = C.createGain(); s.buffer = b; s.playbackRate.value = r; g.gain.value = v; let o = s; if (lp && lp < 9000) { const f = C.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; o.connect(f); o = f; } o.connect(g); if (pan && C.createStereoPanner) { const p = C.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(dest || E); } else g.connect(dest || E); voces++; por[n] = (por[n] || 0) + 1; s.onended = () => { voces--; por[n]--; }; if (eco && dest === undefined) { const q = C.createGain(); q.gain.value = eco; g.connect(q); q.connect(RI); } s.start(tarda ? C.currentTime + tarda : 0); });
   const paneo = (x, z) => { const dx = x - CAM.position.x, dz = z - CAM.position.z, d = hyp(dx, dz) || 1, a = CAM.rotation.y; return cl((dx * Math.cos(a) - dz * Math.sin(a)) / d, -1, 1) * Math.min(.8, d / 6); };
   S.en = (n, x, y, z, v, va) => { if (!C || C.state !== 'running') return; const t = C.currentTime; if (ult[n] && t - ult[n] < .035) return; ult[n] = t; const d = hyp(x - CAM.position.x, y - CAM.position.y, z - CAM.position.z), g0 = (v || 1) / (1 + d / 16) * (d > 260 ? .6 : 1), g = g0 > 1 ? 1 + .6 * (1 - Math.exp(1 - g0)) : g0; if (g < .012) return; toca(n, g, 1 + (R() - .5) * 2 * (va || .04), paneo(x, z), 16000 / (1 + d / 34), undefined, (FUERTE.test(n) ? .55 : .3) + Math.min(.9, d / 70), d > 6 ? Math.min(1.2, d / 343) : 0); if (AJ.cal && OIDO.n === 'calle' && d < 55 && g > .12 && voces < 18 && FUERTE.test(n)) toca(n, g * .2, 1 - R() * .03, -paneo(x, z), 2100, undefined, .2, .085 + R() * .07 + d / 343); };   /* lejos: más eco que sonido directo, y llega tarde */
-  /* el chasquido de la bala supersónica: una onda en N y su silbido. Llega antes que el estampido */ let cq = null; S.chasquido = (x, y, z, v) => { if (!C || C.state !== 'running') return; const t = C.currentTime; if (ult.cq_ && t - ult.cq_ < .05) return; ult.cq_ = t; if (!cq) { const n = C.sampleRate * .06 | 0, k = C.sampleRate * .0004 | 0; cq = C.createBuffer(1, n, C.sampleRate); const q = cq.getChannelData(0); for (let i = 0; i < n; i++) q[i] = (i < k ? 1 - 2 * i / k : 0) + (R() * 2 - 1) * .38 * Math.exp(-i / C.sampleRate * 95); } const s = C.createBufferSource(), g = C.createGain(), f = C.createBiquadFilter(), e = C.createGain(); s.buffer = cq; s.playbackRate.value = .85 + R() * .3; f.type = 'highpass'; f.frequency.value = 900; g.gain.value = v; e.gain.value = .6; s.connect(f); f.connect(g); if (C.createStereoPanner) { const p = C.createStereoPanner(); p.pan.value = paneo(x, z); g.connect(p); p.connect(E); } else g.connect(E); g.connect(e); e.connect(RI); s.start(); };
+  /* el chasquido de la bala que pasa cerca: tomas grabadas. Llega antes que el estampido */ S.chasquido = (x, y, z, v) => { if (!C || C.state !== 'running') return; const t = C.currentTime; if (ult.cq_ && t - ult.cq_ < .05) return; ult.cq_ = t; toca(S.una(['wz5', 'wz6', 'wz_wf'], 'wz1'), v * 1.1, 1.02 + R() * .16, paneo(x, z), 0, undefined, .5); };
   S.ui = (n, v, va) => { if (C && C.state === 'running') toca(n, v === undefined ? .6 : v, 1 + (R() - .5) * 2 * (va || 0), 0, 0, undefined, FUERTE.test(n) ? .6 : 0); };
   S.lazo = (n, v, r) => { const h = { v: v || 0 }; if (!C) return h; dec(n, (b) => { if (h.fin) return; const s = h.s = C.createBufferSource(), g = h.g = C.createGain(); s.buffer = b; s.loop = true; s.playbackRate.value = r || 1; g.gain.value = h.v; h.p = C.createStereoPanner ? C.createStereoPanner() : null; s.connect(g); if (h.p) { g.connect(h.p); h.p.connect(E); } else g.connect(E); s.start(0, R() * b.duration); }); return h; };
   S.pon = (h, v, r, x, z) => { h.v = v; if (!h.g) return; const t = C.currentTime; h.g.gain.setTargetAtTime(v, t, .12); if (r) h.s.playbackRate.setTargetAtTime(r, t, .15); if (h.p && x !== undefined) h.p.pan.setTargetAtTime(paneo(x, z), t, .1); };
@@ -8640,8 +8641,8 @@ const SON = (() => {
   S.sinte = (b, x, y, z, v, r) => { if (!C || C.state !== 'running') return; const d = hyp(x - CAM.position.x, y - CAM.position.y, z - CAM.position.z), g = v / (1 + d / 10); if (g < .012 || voces > (CUPO[AJ.cal] || 28)) return; const s = C.createBufferSource(), q = C.createGain(); s.buffer = b; s.playbackRate.value = r || 1; q.gain.value = g; s.connect(q); if (C.createStereoPanner) { const p = C.createStereoPanner(); p.pan.value = paneo(x, z); q.connect(p); p.connect(E); } else q.connect(E); voces++; s.onended = () => { voces--; }; s.start(); };
   /* lo que se oye desde adentro de algo (chapa, casco): hz de corte; 20000 es a la intemperie */ let intQ = 0;
   S.interior = (hz) => { if (!C || Math.abs(hz - (intQ || 20000)) < 100) return; intQ = hz; EF.frequency.setTargetAtTime(hz, C.currentTime, .15); };
-  /* reventó cerca: el mundo se tapa un momento y queda un pitido fino que se va solo */
-  S.zumbido = (k) => { if (!C || C.state !== 'running') return; const t = C.currentTime, o = C.createOscillator(), g = C.createGain(); o.frequency.value = 3900 + R() * 500; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.22 * k * AJ.vol, t + .05); g.gain.setTargetAtTime(0, t + .5, .7); o.connect(g); g.connect(M); o.start(t); o.stop(t + 3.6); EF.frequency.cancelScheduledValues(t); EF.frequency.setValueAtTime(1900 - 1200 * k, t + .03); EF.frequency.setTargetAtTime(intQ || 20000, t + .35 + .4 * k, .8); };
+  /* reventó cerca: el mundo se tapa un momento y se destapa de a poco (sin pitido: sonaba a falla) */
+  S.zumbido = (k) => { if (!C || C.state !== 'running') return; const t = C.currentTime; EF.frequency.cancelScheduledValues(t); EF.frequency.setValueAtTime(1900 - 1200 * k, t + .03); EF.frequency.setTargetAtTime(intQ || 20000, t + .35 + .4 * k, .8); };
   S.pausa = (p) => { if (C) p ? C.suspend() : C.resume(); }; S.estado = () => C ? C.state + ' ' + Object.keys(B).length : 'no'; return S;
 })();
 
@@ -8673,24 +8674,11 @@ const MEZCLA = (() => {
     { art: .45, fus: .45, mg: .35, mar: 0, lp: 1900, det_s: [7, 15], det: [['d_fuego', .14], ['d_derrumbe', .13], ['escombro3', .1], ['a_perro1', .07], ['campana_lejos', .09], ['d_alambre', .08]] },
     { art: .6, fus: .7, mg: .6, mar: .15, lp: 2100, det_s: [8, 16], det: [['campana_lejos', .13], ['d_fuego', .09], ['escombro1', .09], ['d_tiroteo', .1], ['voces_b', .06]], f: [{}, { art: .45 }, { art: .12, fus: .1, mg: 0, mar: 0, det: [['d_papeles', .1], ['cr_madera2', .12], ['campana_lejos', .08]] }] }
   ];
-  /* sonidos hechos por código: oruga, rueda sobre adoquín, chapas que vibran, agua contra el casco, motor pesado, chapoteo, arena */
-  const SR = 22050, hecho = {};
-  const lazo_ = (C_, seg, f) => { const N = SR * seg | 0, b = C_.createBuffer(1, N, SR), y = b.getChannelData(0), golpe = (i0, n, v, d, fr, r) => { for (let i = 0; i < n; i++) { const t = i / SR; y[(i0 + i) % N] += v * Math.exp(-t * d) * Math.min(1, i / 12) * (fr ? Math.sin(6.2832 * fr * t) * (1 - r) + (Math.random() * 2 - 1) * r : Math.random() * 2 - 1); } }; f(golpe, N, y); let p = 0; for (let i = 0; i < N; i++) p = Math.max(p, Math.abs(y[i])); for (let i = 0; i < N; i++) y[i] *= .7 / (p || 1); return b; };
-  const HACE = {
-    oruga: (C_) => lazo_(C_, 2, (g, N) => { for (let k = 0; k < 22; k++) { const i = (k + ra(-.12, .12)) * N / 22 + N | 0; g(i, SR * .08 | 0, ra(.6, 1), 55, ra(260, 420), .5); g(i + (SR * .022 | 0), SR * .05 | 0, ra(.2, .45), 90, ra(1300, 2100), .3); } for (let k = 0; k < 5; k++) g(Math.random() * N | 0, SR * .35 | 0, .12, 7, ra(900, 1400), .15); }),
-    rueda: (C_) => lazo_(C_, 2.6, (g, N) => { for (let k = 0; k < 90; k++) g(Math.random() * N | 0, SR * .04 | 0, Math.random() ** 1.5, 120, ra(90, 260), .7); }),
-    chapas: (C_) => lazo_(C_, 3.1, (g, N) => { for (let k = 0; k < 64; k++) g(Math.random() * N | 0, SR * .1 | 0, Math.random() ** 2, ra(40, 90), ra(480, 2600), .35); }),
-    agua: (C_) => lazo_(C_, 6.4, (g, N, y) => { for (let k = 0; k < 11; k++) { const i0 = (k + ra(-.3, .3)) * N / 11 + N | 0, n = SR * ra(.18, .5) | 0, v = ra(.35, 1); let a = 0; for (let i = 0; i < n; i++) { a += (Math.random() * 2 - 1 - a) * (.1 + .25 * Math.exp(-i / SR * 14)); y[(i0 + i) % N] += a * v * Math.sin(PI * i / n) ** .6 * Math.exp(-i / n * 2.5); } g(i0, SR * .09 | 0, v * .5, 45, ra(70, 120), .2); } }),
-    diesel: (C_) => lazo_(C_, 2, (g, N) => { for (let k = 0; k < 27; k++) g(k * N / 27 | 0, SR * .11 | 0, k % 3 ? .65 : 1, 32, 46 + (k % 3) * 9, .22); }),
-    plip: (C_) => lazo_(C_, .4, (g) => { g(0, SR * .05 | 0, 1, 90, 0, 0); for (let k = 0; k < 7; k++) g(SR * ra(.03, .25) | 0, SR * .02 | 0, ra(.15, .5), 220, ra(1100, 2900), .1); }),
-    arenazo: (C_) => lazo_(C_, .35, (g) => { g(0, SR * .04 | 0, 1, 110, 0, 0); for (let k = 0; k < 60; k++) g(SR * ra(.01, .2) | 0, SR * .006 | 0, ra(.05, .35), 600, 0, 0); })
-  };
-  const haz = (C_, n) => { if (!hecho[n] || hecho[n].de !== C_) { hecho[n] = HACE[n](C_); hecho[n].de = C_; } return hecho[n]; }, buf = (n) => { const q = SON.nodo(); return q ? haz(q.C, n) : null; };
-  SON.alAbrir.push((C_) => Object.keys(HACE).forEach((n, i) => setTimeout(() => haz(C_, n), i * 90)));
+  /* orugas, motor por dentro y agua contra el casco: grabaciones (tools/lazos_audio.py). Antes se hacían por código y en el teléfono zumbaban */
   /* bucles propios: se crean al sonar y se sueltan si callan */
   const L = {};
   const rueda = (k, n, v, rate, x, z, lp) => { const q = SON.nodo(); let h = L[k]; if (!q) return; if (v < .004) { if (h) { h.g.gain.setTargetAtTime(0, q.C.currentTime, .15); if (!h.mudo) h.mudo = RELOJ; else if (RELOJ - h.mudo > 1.5 || RELOJ < h.mudo) { try { h.s.stop(); } catch (e) { } h.g.disconnect(); delete L[k]; } } return; }
-    const t = q.C.currentTime; if (!h) { h = L[k] = { s: q.C.createBufferSource(), f: q.C.createBiquadFilter(), g: q.C.createGain(), p: q.C.createStereoPanner ? q.C.createStereoPanner() : null, mudo: 0 }; h.s.buffer = buf(n); h.s.loop = true; h.f.type = 'lowpass'; h.g.gain.value = 0; h.s.connect(h.f); h.f.connect(h.g); if (h.p) { h.g.connect(h.p); h.p.connect(q.E); } else h.g.connect(q.E); h.s.start(0, Math.random() * h.s.buffer.duration); }
+    const t = q.C.currentTime; if (!h) { const b = SON.muestra(n); if (!b) return; h = L[k] = { s: q.C.createBufferSource(), f: q.C.createBiquadFilter(), g: q.C.createGain(), p: q.C.createStereoPanner ? q.C.createStereoPanner() : null, mudo: 0 }; h.s.buffer = b; h.s.loop = true; h.f.type = 'lowpass'; h.g.gain.value = 0; h.s.connect(h.f); h.f.connect(h.g); if (h.p) { h.g.connect(h.p); h.p.connect(q.E); } else h.g.connect(q.E); h.s.start(0, Math.random() * h.s.buffer.duration); }
     h.mudo = 0; h.g.gain.setTargetAtTime(v, t, .12); h.s.playbackRate.setTargetAtTime(rate, t, .15); h.f.frequency.setTargetAtTime(lp || 12000, t, .2); if (h.p) h.p.pan.setTargetAtTime(x === undefined ? 0 : SON.paneo(x, z), t, .1); };
   M.parar = () => { for (const k in L) { try { L[k].s.stop(); L[k].g.disconnect(); } catch (e) { } delete L[k]; } M.golpe = M.k = 0; M.cap = -1; };
 
@@ -8712,9 +8700,9 @@ const MEZCLA = (() => {
   const ORUGA = /^(tanque|vickers)$/; let v1 = null, v2 = null;
   const rodados = () => {
     let a = null, b = null, da = 55, db = 55; for (const v of VEH) { if (v.est === 'abandonado' || v.hp <= 0 || Math.abs(v.v || 0) < .25) continue; const d = hyp(v.x - CAM.position.x, v.z - CAM.position.z); if (d < da) { b = a; db = da; a = v; da = d; } else if (d < db) { b = v; db = d; } } v1 = a; v2 = b;
-    for (let i = 0; i < 2; i++) { const v = i ? v2 : v1, d = i ? db : da, adentro = v && JUG.veh === v && JUG.st === 'veh', tr = v && ORUGA.test(v.tipo), k = v ? cl(Math.abs(v.v) / 6, 0, 1) : 0;
-      rueda('oru' + i, 'oruga', tr ? (.25 + .75 * k) * 1.1 / (1 + d / 9) : 0, .6 + k * .9, v && v.x, v && v.z, 9000 / (1 + d / 18));
-      rueda('rue' + i, 'rueda', v && !tr ? k * (adentro ? .65 : .8 / (1 + d / 7)) : 0, .7 + k * .8, adentro ? undefined : v && v.x, v && v.z, adentro ? 900 : 5000 / (1 + d / 20)); }
+    for (let i = 0; i < 2; i++) { const v = i ? v2 : v1, d = i ? db : da, tr = v && ORUGA.test(v.tipo), k = v ? cl(Math.abs(v.v) / 6, 0, 1) : 0;
+      rueda('oru' + i, 'm_orugas', tr ? (.25 + .75 * k) * .9 / (1 + d / 9) : 0, .85 + k * .3, v && v.x, v && v.z, 9000 / (1 + d / 18));
+    }
   };
 
   /* ---------------- por dentro: el casco del P-28 y la lancha */
@@ -8722,11 +8710,11 @@ const MEZCLA = (() => {
   const dentro = () => {
     const veh = JUG.st === 'veh', v = JUG.veh, k = veh && v ? cl(Math.abs(v.v || 0) / 9, 0, 1) : 0;
     SON.interior(veh ? 3400 : SON.sordo ? 1400 : 20000);
-    rueda('casco', 'chapas', veh ? .1 + .55 * k : 0, .8 + k * .5, undefined, 0, 3600);
-    rueda('motorin', 'diesel', veh ? .3 + .25 * k : 0, .9 + k * 1.1, undefined, 0, 420);
+    rueda('casco', 'm_orugas', veh ? .5 * k : 0, .8 + k * .2, undefined, 0, 1500);
+    rueda('motorin', 'm_motor', veh ? .5 + .4 * k : 0, .86 + k * .3, undefined, 0, 1100);
     const lan = JUG.st === 'lancha', prox = lan ? tramo(-JUG.z, -200, -20) : 0;
-    rueda('agua', 'agua', lan ? .75 : 0, .95, undefined, 0, 5200);
-    rueda('diesel', 'diesel', lan ? .5 * (JUG.z < 24 && JUG.z > 14 ? .25 : 1) : 0, 1.05, undefined, 0, 320);   /* a metros de la playa el motor afloja: silencio antes de la rampa */
+    rueda('agua', 'w_agua', lan ? 1.5 : 0, 1, undefined, 0, 9000);
+    rueda('diesel', 'm_motor', lan ? .85 * (JUG.z < 24 && JUG.z > 14 ? .25 : 1) : 0, .9, undefined, 0, 1600);   /* a metros de la playa el motor afloja: silencio antes de la rampa */
     if (lan) { if (toca('cruje', 3.4)) { const q = R() < .6 ? 'cr_chapa' + (1 + (R() * 3 | 0)) : 'd_cadena'; if (SON.hay(q)) SON.ui(q, .14, .08); }
       /* las balas que dan en la rampa: cada vez más seguido */ if (prox > .35 && JUG.z > 22 && toca('rampa', 2.8 - prox * 2)) { const b = una('imp_metal1', 'imp_metal2', 'blind', 'blind_b'), x = CAM.position.x + ra(-2, 2), z = CAM.position.z - ra(1.5, 3); SON.en(b, x, CAM.position.y - .3, z, .5 + .3 * prox, .15); if (R() < .3) SON.dir(una('rebote', 'rebote_b'), ra(-1.2, 1.2), .16, 7000, .06); } }
     /* recarga del subfusil terminada: el cerrojo al frente */ if (rec > 0 && !JUG.recarga && JUG.arma === 'subfusil' && SON.hay('cerrojo_smg')) SON.ui('cerrojo_smg', .35, .04); rec = JUG.recarga;
@@ -8753,10 +8741,9 @@ const MEZCLA = (() => {
     if (d < Math.max(7, r * 1.6) && JUG.st !== 'cine') { const k = cl(1.15 - d / Math.max(9, r * 2), .2, 1) * (JUG.st === 'veh' ? .5 : 1); M.golpe = Math.max(M.golpe, k); if (k > .45 && (RELOJ - zT > 9 || RELOJ < zT)) { zT = RELOJ; SON.zumbido(k); } } };
   /* balazos contra el casco que uno ocupa */
   const chapa_ = danoVeh; danoVeh = function (v, d, tp, x, y, z, por) { chapa_(v, d, tp, x, y, z, por); if (v !== JUG.veh || JUG.st !== 'veh' && JUG.st !== 'torreta') return; if (tp === 'bala') { if (RELOJ - chq > .11 || RELOJ < chq) { chq = RELOJ; SON.ui(una('imp_metal1', 'imp_metal2', 'blind', 'blind_b'), ra(.3, .55), .2); } } else if (RELOJ - golpeV > .6 || RELOJ < golpeV) { golpeV = RELOJ; SON.ui(una('exmetal', 'exmetal_b'), .8, .08); } };
-  /* agua y arena tienen su propio golpe; la piedra y el metal a veces devuelven la bala silbando */
+  /* el golpe en agua y tierra lo pone 72_sonidos_mision.js; la piedra y el metal a veces devuelven la bala silbando */
   let im = 0, rb = 0; const pega = impacto; impacto = function (x, y, z, n, tipo, k) { pega(x, y, z, n, tipo, k); if (RELOJ - im < .07 && RELOJ >= im) return; const dx = x - CAM.position.x, dz = z - CAM.position.z; if (dx * dx + dz * dz > 900) return; im = RELOJ;
-    if (tipo === 'agua' || tipo === 'arena') { const b = buf(tipo === 'agua' ? 'plip' : 'arenazo'); if (b) SON.sinte(b, x, y, z, tipo === 'agua' ? 1.3 : .8, ra(.75, 1.3)); }
-    else if ((RELOJ - rb > 1.6 || RELOJ < rb) && R() < .12) { rb = RELOJ; SON.en(una('rebote', 'rebote_b'), x, y, z, .55, .18); } };
+    if (tipo !== 'agua' && tipo !== 'arena' && (RELOJ - rb > 1.6 || RELOJ < rb) && R() < .12) { rb = RELOJ; SON.en(una('rebote', 'rebote_b'), x, y, z, .55, .18); } };
   const oido = pasoOido; pasoOido = function (dt) { oido(dt); M.paso(dt); };
   const callar = SON.callar; SON.callar = () => { callar(); M.parar(); };
   return M;
@@ -8786,6 +8773,7 @@ const VARIA = (() => {
   const elegir = (n, d, x, y, z, propio) => {
     if (propio) { if (MIA[n]) return otra('mia', MIA[n]); if (FIJA.test(n)) return n; }
     const p = PASO.exec(n); if (p) { const c = CAPS[JUEGO.cap], s = p[1] === 'tierra' && (c.c === 'formosa' || c.id === 'a3') ? 'pasto' : p[1]; return otra('paso', PASOS[s]); }
+    if (n === 'motor' && SON.hay('m_motor')) return 'm_motor'; if (n === 'tanque' && SON.hay('m_tanque')) return 'm_tanque';
     if (n === 'caida') { if (MUN.agua && y < nivelMar(x, z) + .3 && MUN.alt(x, z) < nivelMar(x, z) - .15 && SON.hay('caida_agua')) return 'caida_agua'; const s = piso(x, z, y), m = 'caida_' + (s === 'tierra' ? 'pasto' : s); return R() < .7 && SON.hay(m) ? m : n; }
     if (d > 70 && LEJOS[n] && LEJOS[n].filter(SON.hay).length) return otra('l_' + n, LEJOS[n]);
     if (!propio && /^rec_[abc]$/.test(n)) return otra(n, [n, n + '_v']);   /* las de los demás y las de los blindados: también las de tambor */
@@ -8801,7 +8789,8 @@ const VARIA = (() => {
     if (d < 16 && /^(mann|fusil)2?$/.test(n) && cada('cerr', .4)) luego(.5, () => en(otra('cerrojo', V.cerrojo), x, y, z, .5, .06));   /* el cerrojo del que tiró cerca */
     if (d < 30 && /^ex[123g]/.test(n) && cada('esc', 1.5) && V.escombro.filter(SON.hay).length) luego(.45, () => en(otra('esc', V.escombro), x, y, z, .7, .1)); };
   SON.ui = (n, v, va) => (charco(n, v, (m, w) => ui(m, w, .2)), ui)(elegir(n, 0, JUG.x, JUG.y, JUG.z, 1), v, DISPARO.test(n) ? Math.max(va || 0, .035) : va);
-  SON.lazo = (n, v, r) => lazo(R() < .5 && SON.hay(n + '_b') ? n + '_b' : n, v, r);
+  const LIMPIO = { motor: 'm_motor', tanque: 'm_tanque' };   /* las grabaciones a su tono natural; si el banco no bajó, las de siempre */
+  SON.lazo = (n, v, r) => LIMPIO[n] && SON.hay(LIMPIO[n]) ? lazo(LIMPIO[n], v, r) : lazo(R() < .5 && SON.hay(n + '_b') ? n + '_b' : n, v, r);
 
   const suelto = (n, v) => { if (V[n].some(SON.hay)) ui(otra(n, V[n]), v, .06); };
   const duro = () => /piedra|metal|madera/.test(piso(JUG.x, JUG.z, JUG.y));
@@ -8851,7 +8840,7 @@ const VARIA = (() => {
   return { elegir, V, LEJOS, PASOS, MIS };
 })();
 
-/* VIENTO Y CLIMA QUE SE OYE · capas hechas por código (no hay tramo que se repita a la vista del oído) más las muestras del banco.
+/* VIENTO Y CLIMA QUE SE OYE · grabaciones: una tormenta de verdad, lluvia sobre techo y las muestras del banco (tools/lazos_audio.py). Nada se genera por código.
    Lee CLIMA (31_clima.js): vel en m/s con la ráfaga, vx/vz, raf, lluvia, nieve, tierra, tor y dentro. Sin CLIMA, la campaña del Plata usa su propio viento por capítulo y las demás quedan como estaban. */
 const VIENTO = (() => {
   const V = { w: 0, raf: 0, lluvia: 0, nieve: 0, tierra: 0, capas: {}, propio: 0, ov: null };
@@ -8859,34 +8848,17 @@ const VIENTO = (() => {
   const PLATA = [[.22, 0, .1], [.55, 0, .6], [.45, 0, .3], [.3, .15, .15], [.32, .1, .2], [.34, .1, .2], [.48, .8, .35], [.52, .15, .25], [.5, .1, .8]];
   /* cuánto entra del viento según dónde está uno: [volumen, corte del filtro, rendijas] */
   const SITIO = { campo: [1, 18000, .5], sierra: [1.1, 18000, .6], agua: [1, 16000, .7], calle: [.85, 9000, 1], zanja: [.6, 3200, .6], nave: [.34, 1100, .9], cuarto: [.24, 700, 1], chapa: [.3, 520, .8] };
-  const SR = 22050;
-  /* ruido con color, con la cola fundida en el principio: el bucle no tiene costura */
-  const ruido = (C, seg, color) => { const N = SR * seg | 0, F = SR / 2 | 0, x = new Float32Array(N + F), b = C.createBuffer(1, N, SR), y = b.getChannelData(0); let a = 0, p0 = 0, p1 = 0, p2 = 0, e = 0;
-    for (let i = 0; i < N + F; i++) { const w = Math.random() * 2 - 1; if (color === 'grave') { a = (a + .02 * w) / 1.02; x[i] = a; } else if (color === 'rosa') { p0 = .99765 * p0 + w * .099; p1 = .963 * p1 + w * .2965; p2 = .57 * p2 + w * 1.0527; x[i] = p0 + p1 + p2 + w * .1848; } else x[i] = w; }
-    for (let i = 0; i < N; i++) y[i] = x[i]; for (let i = 0; i < F; i++) { const k = i / F; y[i] = x[i] * Math.sqrt(k) + x[N + i] * Math.sqrt(1 - k); }
-    for (let i = 0; i < N; i++) e += y[i] * y[i]; const g = .25 / Math.sqrt(e / N); for (let i = 0; i < N; i++) y[i] = cl(y[i] * g, -1, 1); return b; };
-  /* golpecitos sueltos puestos en círculo (el que cae al final sigue al principio): gotas, granos de arena, lona que pega */
-  const granos = (C, seg, n, f) => { const N = SR * seg | 0, b = C.createBuffer(1, N, SR), y = b.getChannelData(0); for (let k = 0; k < n; k++) { const i0 = Math.random() * N | 0, q = f(); for (let i = 0; i < q.n; i++) { const t = i / SR; y[(i0 + i) % N] += q.v * Math.exp(-t * q.d) * (q.f ? Math.sin(6.2832 * q.f * t) * (1 - q.r) + (Math.random() * 2 - 1) * q.r : Math.random() * 2 - 1) * Math.min(1, i / (q.a || 8)); } } let p = 0; for (let i = 0; i < N; i++) p = Math.max(p, Math.abs(y[i])); for (let i = 0; i < N; i++) y[i] *= .8 / (p || 1); return b; };
-  const HECHO = {
-    grave: (C) => ruido(C, 9, 'grave'), rosa: (C) => ruido(C, 7, 'rosa'), blanco: (C) => ruido(C, 5, 'blanco'),
-    lona: (C) => granos(C, 7.3, 46, () => ({ n: SR * ra(.05, .16) | 0, v: ra(.25, 1), d: ra(22, 60), a: ra(60, 400) | 0 })),
-    arena: (C) => granos(C, 4.1, 1500, () => ({ n: SR * .012 | 0, v: Math.random() ** 3, d: ra(350, 900), f: ra(1800, 5200), r: .6 })),
-    gotas: (C) => granos(C, 5.3, 2600, () => ({ n: SR * .02 | 0, v: Math.random() ** 2.4, d: ra(220, 700), a: 3 })),
-    chapa: (C) => granos(C, 6.1, 420, () => ({ n: SR * .09 | 0, v: Math.random() ** 1.8, d: ra(45, 110), f: ra(750, 3400), r: .25, a: 3 })),
-    casco: (C) => granos(C, 5.7, 300, () => ({ n: SR * .14 | 0, v: Math.random() ** 1.6, d: ra(28, 70), f: ra(170, 620), r: .2, a: 6 }))
-  };
-  const bufs = {}; let bus = null, filtro = null, de = null;
-  const red = (C, E) => { if (de === C) return; if (de) for (const k in bufs) delete bufs[k]; de = C; bus = C.createGain(); filtro = C.createBiquadFilter(); filtro.type = 'lowpass'; filtro.Q.value = .3; filtro.frequency.value = 18000; bus.connect(filtro); filtro.connect(E); for (const k in V.capas) delete V.capas[k]; };
-  const buf = (C, n) => bufs[n] || (bufs[n] = HECHO[n](C));
+  let bus = null, filtro = null, de = null;
+  const red = (C, E) => { if (de === C) return; de = C; bus = C.createGain(); filtro = C.createBiquadFilter(); filtro.type = 'lowpass'; filtro.Q.value = .3; filtro.frequency.value = 18000; bus.connect(filtro); filtro.connect(E); for (const k in V.capas) delete V.capas[k]; };
   /* capa: nombre → buffer + filtro + volumen + paneo. Se crea cuando hace falta y se apaga sola si queda muda */
-  const capa = (C, nom, b, tipo, fr, q) => { const s = C.createBufferSource(), f = tipo ? C.createBiquadFilter() : null, g = C.createGain(), p = C.createStereoPanner ? C.createStereoPanner() : null; s.buffer = buf(C, b); s.loop = true; g.gain.value = 0; let o = s; if (f) { f.type = tipo; f.frequency.value = fr; f.Q.value = q || .7; s.connect(f); o = f; } o.connect(g); if (p) { g.connect(p); p.connect(bus); } else g.connect(bus); s.start(0, Math.random() * s.buffer.duration); return V.capas[nom] = { s, f, g, p, mudo: 0 }; };
+  const capa = (C, nom, b, tipo, fr, q) => { const s = C.createBufferSource(), f = tipo ? C.createBiquadFilter() : null, g = C.createGain(), p = C.createStereoPanner ? C.createStereoPanner() : null; s.buffer = b; s.loop = true; g.gain.value = 0; let o = s; if (f) { f.type = tipo; f.frequency.value = fr; f.Q.value = q || .7; s.connect(f); o = f; } o.connect(g); if (p) { g.connect(p); p.connect(bus); } else g.connect(bus); s.start(0, Math.random() * s.buffer.duration); return V.capas[nom] = { s, f, g, p, mudo: 0 }; };
   let ahora = 0;
-  let nuevas = 0; const pon = (nom, v, b, tipo, fr, q, pan, rate, suave) => { const n = SON.nodo(); if (!n) return; let c = V.capas[nom]; if (v < .004) { if (!c) return; if (!c.mudo) { c.mudo = RELOJ; c.g.gain.setTargetAtTime(0, ahora, .4); } else if (RELOJ - c.mudo > 3 || RELOJ < c.mudo) { try { c.s.stop(); } catch (e) { } c.g.disconnect(); delete V.capas[nom]; } return; }
-    if (!c) { if (nuevas++) return; /* una capa nueva por vez: hacer el ruido no traba el cuadro */ c = capa(n.C, nom, b, tipo, fr, q); } c.mudo = 0; const s = suave || .18; c.g.gain.setTargetAtTime(v, ahora, s); if (c.f && fr) c.f.frequency.setTargetAtTime(fr, ahora, s); if (c.p && pan !== undefined) c.p.pan.setTargetAtTime(pan, ahora, .3); if (rate) c.s.playbackRate.setTargetAtTime(rate, ahora, .3); };
+  const pon = (nom, v, b, tipo, fr, q, pan, rate, suave) => { const n = SON.nodo(); if (!n) return; let c = V.capas[nom]; if (v < .004) { if (!c) return; if (!c.mudo) { c.mudo = RELOJ; c.g.gain.setTargetAtTime(0, ahora, .4); } else if (RELOJ - c.mudo > 3 || RELOJ < c.mudo) { try { c.s.stop(); } catch (e) { } c.g.disconnect(); delete V.capas[nom]; } return; }
+    if (!c) { const m = SON.muestra(b); if (!m) return; c = capa(n.C, nom, m, tipo, fr, q); } c.mudo = 0; const s = suave || .18; c.g.gain.setTargetAtTime(v, ahora, s); if (c.f && fr) c.f.frequency.setTargetAtTime(fr, ahora, s); if (c.p && pan !== undefined) c.p.pan.setTargetAtTime(pan, ahora, .3); if (rate) c.s.playbackRate.setTargetAtTime(rate, ahora, .3); };
   V.parar = () => { for (const k in V.capas) { const c = V.capas[k]; try { c.s.stop(); c.g.disconnect(); } catch (e) { } delete V.capas[k]; } V.w = V.raf = 0; SON.pesa('viento', 1); };
-  let t = 0, sil = 1200, rafT = 0, rafQ = 0, arriba = 0, crujido = 3, rumbo = 0, fase = 0;
+  let t = 0, rafQ = 0, arriba = 0, crujido = 3, rumbo = 0, fase = 0;
   const paso_ = (dt) => {
-    if ((t -= dt) > 0) return; t = .09; const n = SON.nodo(); if (!n) return; ahora = n.C.currentTime; nuevas = 0;
+    if ((t -= dt) > 0) return; t = .09; const n = SON.nodo(); if (!n) return; ahora = n.C.currentTime;
     const hay = typeof CLIMA !== 'undefined' && CLIMA, cap = CAPS[JUEGO.cap], plata = !cap.c && !cap.id, P = plata ? PLATA[JUEGO.cap] : null; if (!hay && !P) { V.parar(); return; } red(n.C, n.E);
     let vx, vz, raf, tor = 0, techado = 0; if (hay) { vx = CLIMA.vx || 0; vz = CLIMA.vz || 0; raf = CLIMA.raf || 0; tor = CLIMA.tor || 0; techado = CLIMA.dentro || 0; V.lluvia = CLIMA.lluvia || 0; V.nieve = CLIMA.nieve || 0; V.tierra = CLIMA.tierra || 0; }
     else { /* rachas propias: dos vaivenes lentos que casi nunca coinciden */ fase += .09; raf = cl(Math.sin(fase * .41) * .55 + Math.sin(fase * .173 + 2) * .55 + Math.sin(fase * 1.31) * .12, 0, 1); vx = 2.4 + P[0] * 3; vz = 1.6; V.lluvia = V.nieve = V.tierra = 0; }
@@ -8897,27 +8869,17 @@ const VIENTO = (() => {
     /* de dónde viene, respecto de la cámara */
     const vn = vel || 1, pan = vel > .1 ? SON.paneo(CAM.position.x - vx / vn * 40, CAM.position.z - vz / vn * 40) : 0; rumbo = Math.atan2(-vx, vz);
     const g = .3 + .7 * W, alta = AJ.cal > 0;
-    pon('grave', W * W * 1.5 + W * .35, 'grave', 'lowpass', 110 + 330 * W, .6, pan * .3, 1);
-    pon('cuerpo', W * (.3 + raf * .45), 'rosa', 'bandpass', 300 + 480 * W + 140 * Math.sin(ahora * .7), .75, pan * .75, .9 + raf * .15);
-    /* silbido por cables, jarcias y rendijas: angosto, y el tono sube con la ráfaga (cambia despacio, como el de verdad) */
-    const si = Math.max(0, W - .42) * rend; if ((rafT -= .09) < 0) { rafT = ra(.5, 1.6); sil = ra(820, 1350) * (1 + raf * .45); }
-    pon('silbo', si * si * 1.7, 'rosa', 'bandpass', sil, 26, cl(pan + .45, -1, 1), 1.07, .5); if (alta) pon('silbo2', si * si * .8 * (1 - raf * .5), 'blanco', 'bandpass', sil * 1.62, 38, cl(pan - .5, -1, 1), .93, .8);
-    /* hojas y pasto: el revoloteo es azar en el volumen */
-    const ho = P ? P[1] : OIDO.n === 'campo' ? .5 : .15; pon('hojas', alta ? ho * g * W * (.25 + Math.random() * .75) * .8 : ho * W * .4, 'blanco', 'highpass', 2600 + raf * 900, .5, pan * .5, 1.1, .08);
-    /* lona, banderas y capotes */
-    const lo = P ? P[2] : .2; pon('lona', lo * Math.max(0, W - .2) * 1.7, 'lona', 'lowpass', 900 + 900 * raf, .7, cl(-pan * .6 + .25, -1, 1), .75 + W * .55);
-    /* tierra que vuela y pega contra la chapa */
-    const ti = V.tierra * (.35 + W); pon('arena', ti * .8, 'arena', 'highpass', 1200, .5, pan, .8 + W * .4); pon('arena_c', casco ? ti * .7 : 0, 'arena', 'bandpass', 2400, 2, -pan, 1.3);
-    /* ventisca: cuchillada aguda que va y viene con la ráfaga */
-    const ni = V.nieve * W; pon('ventisca', ni * (.35 + raf * .9), 'blanco', 'bandpass', 1500 + raf * 1600 + 300 * Math.sin(ahora * 1.7), 1.4, pan, 1, .25);
+    /* el cuerpo del viento: dos tramos de la misma tormenta, uno a cada lado; con la ráfaga entra más y se abre */
+    pon('viento_a', W * (.55 + raf * .5) * 1.5, 'w_viento', 'lowpass', 900 + 5200 * W, .4, cl(pan * .6 - .3, -1, 1), .97 + raf * .06, .4);
+    pon('viento_b', W * (.35 + raf * .75) * 1.3, 'w_viento2', 'lowpass', 700 + 6000 * W, .4, cl(pan * .6 + .35, -1, 1), 1.02, .5);
+    /* hojas, pasto y tierra que corre: el soplido agudo de la muestra de viento */
+    const ho = P ? P[1] : OIDO.n === 'campo' ? .5 : .15, ti = V.tierra * (.35 + W); pon('hojas', alta ? ho * g * W * .5 + ti * .25 : 0, 'viento', 'highpass', 1900 + raf * 500, .5, pan * .5, 1, .5);
+    /* ventisca: la misma, más abierta, va y viene con la ráfaga */
+    pon('ventisca', V.nieve * W * (.3 + raf * .7), 'viento', 'highpass', 700, .5, pan, .94, .4);
     /* lluvia: sobre la calle o el pasto; sobre chapa; y desde adentro del casco, que retumba */
     const ll = V.lluvia, techo = OIDO.n === 'cuarto' || OIDO.n === 'nave';
-    pon('ll_aire', casco ? 0 : ll * (techo ? .25 : .9), 'rosa', 'highpass', techo ? 400 : 1300, .5, pan * .3, 1.2, .5);
-    pon('ll_piso', casco ? 0 : ll * (techo ? .3 : .75), 'gotas', 'lowpass', techo ? 1600 : 7500, .5, -pan * .3, 1, .5);
-    pon('ll_chapa', ll * (OIDO.n === 'chapa' || JUG.st === 'lancha' || JUG.st === 'torreta' ? .8 : OIDO.n === 'calle' ? .12 : 0), 'chapa', null, 0, 0, .35, 1, .5);
-    pon('ll_casco', casco ? ll * 1.3 : 0, 'casco', null, 0, 0, 0, 1, .3);
-    /* la muestra de lluvia del juego acompaña si el capítulo no la puso ya */
-    if (ll > .05 && !SON.enAmbiente('lluvia') && SON.hay('lluvia')) { if (!V.llu) V.llu = SON.lazo('lluvia', 0, 1); SON.pon(V.llu, ll * (casco ? .08 : techo ? .12 : .3)); } else if (V.llu) { SON.para(V.llu); V.llu = null; }
+    pon('lluvia', SON.enAmbiente('lluvia') ? 0 : ll * (casco ? .1 : techo ? .15 : .6), 'lluvia', null, 0, 0, 0, 1, .5);
+    pon('ll_techo', ll * (casco ? .7 : techo || OIDO.n === 'chapa' || JUG.st === 'lancha' || JUG.st === 'torreta' ? .55 : OIDO.n === 'calle' ? .15 : 0), 'w_techo', 'lowpass', casco ? 900 : techo ? 2600 : 9000, .5, .2, 1, .5);
     /* la muestra de viento del capítulo respira con las rachas */
     SON.pesa('viento', .45 + raf * .9 + W * .3);
     /* al levantarse una ráfaga: el soplido del banco, desde donde viene; y después crujen cosas */
@@ -8926,9 +8888,8 @@ const VIENTO = (() => {
     if (V.tierra > .25 && raf > .5 && R() < .06 && SON.hay('escombro4')) SON.dir('escombro4', rumbo, V.tierra * .08, 3000);
   };
   const oido = pasoOido; pasoOido = function (dt) { oido(dt); paso_(dt); };
-  const callar = SON.callar; SON.callar = () => { callar(); V.parar(); if (V.llu) { SON.para(V.llu); V.llu = null; } };
-  SON.alAbrir.push((C) => Object.keys(HECHO).forEach((n, i) => setTimeout(() => buf(C, n), i * 90)));
-  V.buf = buf; return V;
+  const callar = SON.callar; SON.callar = () => { callar(); V.parar(); };
+  return V;
 })();
 
 /* INTERFAZ · mandos táctiles, brújula, objetivo, subtítulos, menú de capítulos, pausa y ajustes */

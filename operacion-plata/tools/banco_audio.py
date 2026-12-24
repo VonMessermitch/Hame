@@ -105,8 +105,9 @@ for n, (x, ref) in S.items():
     else: obj, tope = ref, -1.0
     o = A + '/banco/%s%s.mp3' % ('_wf/' if n in WF else '', n); k = 0
     while True:   # si el pico, ya sumado lo que pone el juego, supera al de la muestra que acompaña, se satura un poco más (como vienen los disparos del repositorio)
-        y = x if not k else np.tanh(x / np.abs(x).max() * k); L, p, db = guarda(y, o, obj, lz, 32 if lz else 64); k = k * 1.6 or 1.6
-        if p + db <= max(tope, -1.0) + 1.5 or k > 60: break
+        y = x if not k else np.tanh(x / np.abs(x).max() * k); L, p, db = guarda(y, o, obj, lz, 32 if lz else 64); k = k * 1.5 or 1.5
+        if p + db <= max(tope, -1.0) + 1.5 or k > 2.3: break   # nunca más de 2,3: con 40-70 el Mauser quedaba hecho una onda cuadrada; el pico que sobre lo toma el limitador de salida
+    if isinstance(ref, str): db = round(min(db, max(tope, -1.0) + 3 - p), 1)   # tampoco se empuja contra el limitador: preferible un poco más bajo que aplastar toda la mezcla
     DB[n] = db; total += os.path.getsize(o); tabla.append((n, ref, round(obj, 1), L, db, round(L + db, 1), p, round(p + db, 1), round(tope, 1)))
 open(A + '/src/69d_sonidos_nivel.js', 'w').write("/* dB que el juego suma al decodificar cada sonido de banco/ para igualar a la muestra que acompaña (lo escribe tools/banco_audio.py) */\n'use strict';\nconst SON_DB = {" + ', '.join('%s: %g' % (n, v) for n, v in DB.items() if abs(v) >= .5) + '};\n')
 print('nombre | acompaña | objetivo | archivo | +juego | resultado | pico archivo | pico en juego | pico de la compañera')

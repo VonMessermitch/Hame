@@ -152,3 +152,15 @@ Todos de Sketchfab, CC BY 4.0. Cambios: texturas llevadas a 2048 px como máximo
 ## Voces y efectos generados
 - **Voces del desembarco y su prólogo** (`voz/` p1–p5, b1–b5, c1–c12, r1–r7): Chatterbox Multilingual (Resemble AI, licencia MIT). El timbre y el acento salen de grabaciones argentinas de [OpenSLR 61](https://www.openslr.org/61/) (Google, CC BY-SA 4.0). Las anteriores, de Fish Audio, están en `voz/fish/`.
 - **Efectos** `banco/` que lista `tools/moss_audio.py`: MOSS-SoundEffect v2.0 (OpenMOSS, Apache 2.0).
+
+## Sonido de clima y vehículos (reemplaza a lo que se hacía por código)
+
+| Archivo | Fuente | Licencia |
+|---|---|---|
+| `banco/w_viento.mp3`, `w_viento2.mp3` | [Storm Arwen 2022](https://opengameart.org/node/151172), OpenGameArt | CC0 |
+| `banco/w_agua.mp3` | [Sea and river wave sounds](https://opengameart.org/content/sea-and-river-wave-sounds) (río Vístula), OpenGameArt | CC0 |
+| `banco/w_techo.mp3` | [Rain gutter loop](https://opengameart.org/content/rain-gutter-loop), OpenGameArt | CC0 |
+| `banco/m_tanque.mp3` | grabación del repositorio `movimientotanque.wav`, a su tono natural | propia |
+| `m_motor`, `m_orugas` (solo dentro de `sonidos/banco.json`) | `tank_engine_loop_01`, `tank_tracks_loop_01`, Western Front Sound Sampler | uso dentro del juego |
+
+Los arma `tools/lazos_audio.py`; las tomas de clima recortadas están en `banco/fuentes/clima/`.
