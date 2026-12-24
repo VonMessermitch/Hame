@@ -8,7 +8,7 @@ No quedó perfecto: en las peleas todavía hay latigazos de brazos (bajaron cerc
 
 ## Cómo está armado
 
-- **Soldados.** 53 huesos (`HUE`, `src/40_soldados.js`). No usan AnimationMixer: `posar()` calcula la pose en cada cuadro. Los huesos apuntan a −Y; la rodilla dobla en +X y el codo en −X. En las piernas, 1 es la derecha y 2 la izquierda.
+- **Soldados.** 63 huesos (`HUE`, `src/40_soldados.js`): los 53 de siempre, con el mismo número, y 10 de la cara al final. Con más de 64 la textura de matrices se cuadruplica. No usan AnimationMixer: `posar()` calcula la pose en cada cuadro. Los huesos apuntan a −Y; la rodilla dobla en +X y el codo en −X. En las piernas, 1 es la derecha y 2 la izquierda.
 - **Orden de una pose.** Marcha o clip → cadera → piernas (`dosHuesos`) → pie clavado (`clavaPie`, `plantaPie`) → torso → brazos llevados por el arma (`brazos`) → brazos fuera del torso (`libraBrazos`).
 - **Tomas de cuerpo entero.** `poseToma` (`src/40d_tomas.js`). **Caídos:** `munieco` (`src/41b_peso.js`).
 - **Primera persona.** Dos manos de 19 huesos y 2.123 vértices cada una (`src/35_manos.js`).
@@ -87,6 +87,29 @@ En los caídos la mejora se mide, pero en la lámina casi no se ve.
 ### Probado y descartado
 
 Apoyar el pie de los caídos girando el tobillo: subía la patinada media de 42 a 100 cm/s y las suelas se hundían más. Se revirtió.
+
+## Cara: párpados y comisuras
+
+`src/40e_cara.js`. Los ojos están pintados en la textura y no se tocan. En los cuerpos livianos hay entre 0 y 10 vértices en la zona de los ojos, así que no se puede cerrar el ojo deformando la cara: cada uno lleva encima una piel fina que toma el color de la propia cara. Abierta está plegada en una línea y no dibuja nada; al cerrar baja siguiendo el relieve. El borde de abajo sube un poco y cierra contra las pestañas.
+
+```
+e.cara = { par: 0..1,   // cierre de los dos ojos
+           gui: -1..1,  // guiño: -1 ojo derecho del soldado, 1 izquierdo
+           com: -1..1,  // comisuras: -1 abajo, 1 arriba
+           auto: 0 }    // apaga el parpadeo y el cierre de muertos y dormidos
+```
+
+- Todo es opcional. Sin `e.cara`, el soldado parpadea solo: cada 2 a 6 s, 0,15 s (0,32 s y párpado algo caído con `e.cansado`). Con `auto` encendido manda el mayor entre el parpadeo y `par`.
+- Muertos y dormidos en hamaca cierran los ojos a cualquier distancia. El resto se mueve hasta 14 m, más lejos con teleobjetivo.
+- El parpadeo sale de `e.id` y `RELOJ`. Los huesos nuevos tampoco piden azar a `Math.random` (Three lo usa para nombrar objetos): la secuencia del grabador de cine queda igual.
+- **Cejas: no hay.** Faltan vértices para moverlas sin arrastrar el ojo pintado, y en muchos cuerpos las tapa el casco o la visera. `e.cara.ceja` no hace nada.
+- Los contornos de los ojos (`OJO_CARA`) se midieron a mano sobre cada textura, en milímetros. Si cambia una cara, hay que volver a medir.
+- Cómo quedan cerrados: muy bien en `s_Soldier3/6/14/16` con sus skins; bien en `s_Soldier9/13`, `s_Tommy1/5`, `s_Thug1/5` y `s_Mujer`; regular en `s_Tommy3` y en los chilenos, donde el contorno se nota en primer plano porque la sombra de los ojos viene pintada.
+- Pendiente de antes: al abrir mucho la boca, a `s_Soldier9/13` y `s_Tommy1/3/5` se les ven dientes de piel sobre el hueco.
+
+`node tools/lamina_cara.cjs salida.png '{"cu":["s_Soldier14"],"est":["abierto","medio","cerrado","habla"],"v":["frente","tres"]}'`
+
+![Abierto, medio, cerrado y hablando](rig/parpados.jpg)
 
 ## Pendiente
 
