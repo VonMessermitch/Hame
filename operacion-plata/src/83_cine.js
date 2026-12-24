@@ -31,7 +31,7 @@ const CINE = (() => {
   C.paso = (dt) => {
     /* en el menú la vista de fondo va sin franjas */ if (C.on !== JUEGO.on) { C.on = JUEGO.on; C.franjas(C.on); } if (eA > 0) { eA = Math.max(0, eA - dt * eV); lz.style.opacity = eA * eA * (3 - 2 * eA); } if (dA > 0) { dA = Math.max(0, dA - dt * dV); de.style.opacity = dA; } if (roT > 0 && (roT -= dt) <= 0) ro.classList.remove('si');
     for (const e of C.act) { /* mirada: la cabeza busca el punto, y el tronco ayuda si queda muy al costado */ const s = e.es; if (!s || !s.a) continue; const p = punto(s.a, P), y = angD(e.yaw, Math.atan2(p.x - e.x, p.z - e.z)), q = 1 - Math.exp(-dt * 5), h = hyp(p.x - e.x, p.z - e.z) || .1, k = cl(y, -1.75, 1.75); s.tw += (cl(k * .4, -.55, .55) - s.tw) * q * .7; s.hy += (cl(k, -1.25, 1.25) - s.hy) * q; s.hx += (cl(Math.atan2(e.y + 1.55 - (s.s || 0) * .32 - p.y, h) + (s.cab || 0), -.5, .75) - s.hx) * q; }
-    if (C.t && JUG.st === 'cine') { aplica(C.t, dt); sacude(); }
+    if (C.t && JUG.st === 'cine') { aplica(C.t, dt); sacudeCam(); }
   };
   /* escena que se puede saltar. «fin(saltada)» deja a cada uno en su lugar, se haya visto entera o no */
   C.escena = function* (g, fin, negro) {
