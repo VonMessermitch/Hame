@@ -145,7 +145,7 @@ Seis misiones que se eligen desde el menú. Operación Plata queda como estaba: 
 - **Aproximado:** las demás armas paraguayas usan los modelos que ya había en el proyecto, no réplicas exactas.
 
 ## La guerra de los Andes (tercera campaña, en construcción)
-Hechas las misiones I a IV; la III, «Los hombres del fin del mundo», está en `src/94z_estancia.js`. Historia, decisiones, investigación con etiquetas y pruebas: `docs/andes/`. Autores de los modelos: `docs/CREDITOS_MODELOS.md`.
+Hechas las misiones I a IV; la III, «Los hombres del fin del mundo» (Punta Arenas, lado chileno), está en `src/94p_magallanes.js`; «La estancia» (`src/94z_estancia.js`) quedó como episodio argentino aparte. Historia, decisiones, investigación con etiquetas y pruebas: `docs/andes/`. Autores de los modelos: `docs/CREDITOS_MODELOS.md`.
 
 - **Código:** `src/13_andes_datos.js`, `src/92_andes_piezas.js`, `src/93_andes_mapas.js` y `src/94_andes.js`.
 - **Barco:** queda quieto y se inclina el mar (`MUN.ext`, `MAREA`, `olaM`). `golpeDeMar(voz, fn)` barre la cubierta.

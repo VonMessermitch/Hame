@@ -53,7 +53,7 @@ function pasoTac(dt) {
     if (s) { G.ux = s.obj.x; G.uz = s.obj.z; if (!G.cT || RELOJ - G.cT > 20) G.c0 = RELOJ; G.cT = RELOJ; for (const q of V) if (!q.obj && hyp(q.x - s.x, q.z - s.z) < 26) { q.ox = G.ux; q.oz = G.uz; q.objT = RELOJ; } }
     /* herido: se rinde, o un compañero se queda con él */ for (const e of V) if (e.hp < 55 && !e.pr && !e.fijo && !e.inm) { e.pr = 1; const c = V.find((q) => q !== e && !q.fijo && !q.inm && hyp(q.x - e.x, q.z - e.z) < 11), k = R(); if (c && k < .4 && !G.que) { G.que = 1; seQueda(e, c); } else if (k < .6) { let d = 1e9; for (const q of ENT) if (q.b === 'A' && !q.muerto) d = Math.min(d, hyp(q.x - e.x, q.z - e.z)); d = Math.min(d, hyp(JUG.x - e.x, JUG.z - e.z)); if (d < 26) rinde(e); } }
     if (G.ret) continue; const con = G.cT && RELOJ - G.cT < 12;
-    if (V.length <= Math.max(1, G.n * .25) && G.cT && !G.firme) { G.ret = 1; const q = MUN.retira.U; for (const e of V) e.orden = { t: 'ret', x: q[0] + ra(-6, 6), z: q[1] }; continue; }
+    if (V.length <= Math.max(1, G.n * .25) && G.cT && !G.firme) { G.ret = 1; const q = MUN.retira[V[0].b] || MUN.retira.U; for (const e of V) e.orden = { t: 'ret', x: q[0] + ra(-6, 6), z: q[1] }; continue; }
     if (V.length <= G.n / 2 && !G.re && con) { G.re = 1; G.fl = 9; G.rT = RELOJ; const b = G.base || [cx, cz - 10]; for (const e of V) ordT(e, b[0] + ra(-3, 3), b[1] + ra(-2, 2), 5); continue; }
     if (G.re === 1 && RELOJ - G.rT > 13) { G.re = 2; for (const e of V) ordT(e, G.ux + ra(-6, 6), G.uz - 12, 9); }
     if (G.ronda && !G.cT) { const p = G.ronda[G.ri % G.ronda.length]; if (V.every((e) => hyp(e.x - p[0], e.z - p[1]) < 7)) G.ri++; const q = G.ronda[G.ri % G.ronda.length]; V.forEach((e, i) => { if (!e.orden || e.orden.px !== q) { ordT(e, q[0] - Math.sin(i) * .6, q[1] + i * 1.6, 2); e.orden.px = q; } }); continue; }
@@ -156,3 +156,5 @@ GUION.push({ mapa(f) { mapaNieve(f === 5 && AND().nieve !== 'trineo' ? 6 : f); }
   }
   if (SEC[1] === undefined) secu(1); secu(2, !helo); D.nieveHecha = 1; guardar(); yield* cierreF(txt);
 } });
+/* los guiones van en el orden de CAPS: la estancia, que se carga antes, pasa al final */
+GUION.push(GUION.splice(AND4, 1)[0]);

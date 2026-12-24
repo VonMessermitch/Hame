@@ -29,3 +29,6 @@ Se suma el suboficial Otero, radiotelegrafista (FICTICIO). La voz de la radio es
 
 ## Misión 3 (todos FICTICIOS)
 Don Anselmo, farero argentino, y Barría, puestero chileno: levantaron juntos el alambrado y toman mate por arriba desde hace veintiséis años. La doctora Ríos pide las cosas una sola vez. Elena Riquelme trabajaba en la estancia cuando empezó la guerra. El cabo Cárcamo la reconoce y ordena el alto el fuego. Quiroga aparece en persona.
+
+## Punta Arenas
+Subteniente Valdivia, cabo Cárcamo, Mella (telegrafista, el «PQ» de la misión II), conscripto Barrientos (la bandera la cosieron las niñas de la escuela y la terminaron con lana) y doña Rosario, viuda, que no se va. El jugador es Baltazar Oyarzún. Todos FICTICIOS. El diálogo de la bandera es el del documento, textual.

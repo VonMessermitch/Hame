@@ -6,7 +6,7 @@ const HUE = ['b', 'es', 'ch', 'cu', 'hd', 'cR', 'aR', 'eR', 'mR', 'gR', 'cL', 'a
 const KS = .93, HIP = .93, YES = 1.05, CHY = 1.22, ROD = .5, TOB = .1, ZTB = -.07, ZPU = .07;   /* alturas del esqueleto en la malla de 1,96 */
 /* uniforme: cuerpo, tela, fuerza de la tela, casco (y color del casco) */
 /* sk: textura propia de cada cuerpo (src/43b_skins.js); trae el color definitivo y no se tiñe */
-const SKA = { s_Soldier14: 301, s_Soldier16: 302, s_Soldier6: 303 };
+const SKA = { s_Soldier14: 301, s_Soldier16: 302, s_Soldier6: 303 }, SKM = { s_Soldier3: 304, s_Soldier14: 305, s_Soldier6: 306 };   /* ejército y marina */
 const UNI = {
   arg: { bay: 1, c: ['s_Soldier14', 's_Soldier16'], t: 0x64664a, k: .86, sk: SKA }, arg_of: { c: ['s_Soldier6'], t: 0x686a4e, k: .86, sk: SKA }, arg_med: { c: ['s_Soldier14', 's_Soldier16'], t: 0x64664a, k: .86, sk: SKA },
   uru: { bay: 1, c: ['s_Tommy1', 's_Tommy5'], t: 0x7f8a98, k: .78, h: 'adrian', hc: 0x5e6c7e }, uru_of: { c: ['s_Soldier3'], t: 0x7f8a98, k: .7 }, uru_med: { c: ['s_Tommy3', 's_Tommy1'], t: 0x7f8a98, k: .78, h: 'adrian', hc: 0x5e6c7e }, uru_cab: { bay: 1, c: ['s_Soldier3'], t: 0x8c8260, k: .7 },

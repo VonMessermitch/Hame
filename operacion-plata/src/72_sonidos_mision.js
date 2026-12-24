@@ -63,6 +63,7 @@ const VARIA = (() => {
     f1: P(9, 18, viento, ['d_rio', .2], equipo, madera, ave, tel), f2: P(8, 16, ['d_rio', .24], viento, art, equipo, alambre, ave), f3: P(9, 18, viento, art, art, tiros, equipo, alambre),
     f4: P(9, 18, art, madera, puerta, fuego, tiros, tel), f5: P(10, 20, viento, art, madera, equipo, tiros, alambre), f6: P(11, 22, viento, campana, ['d_rio', .2], art, ave),
     a1: P(7, 15, chapa, chapa, ['d_agua', .2], ...barco), a2: P(7, 15, chapa, chapa, ['d_gota', .2], ['d_bengala', .14], ...barco),
+    a3p: P(9, 18, viento, viento, campana, madera, puerta, art, fuego, ave, tel),
     a3: P(9, 19, viento, viento, madera, equipo, puerta, art, ave, tel, alambre, ['d_bengala', .14]), a4: P(7, 14, viento, viento, viento, madera, art) };
   let cap = -1, prox = 0, revisa = 0;
   const paso_ = () => {

@@ -39,7 +39,23 @@
 
 El texto original del usuario para esta misión llegó cortado; lo que falta se completó acá y es FICTICIO.
 
-## Misión 3, fase por fase (`src/94z_estancia.js`)
+## Misión 3, «Los hombres del fin del mundo» (`src/94p_magallanes.js`)
+
+Punta Arenas, lado chileno. Se juega con el soldado Baltazar Oyarzún, del Destacamento Magallanes, según el documento completo de la campaña. El Destacamento existió; el desembarco, las calles, los personajes y las órdenes son FICTICIOS.
+
+| Fase | Qué pasa |
+|---|---|
+| 0 La orden (04:50) | Golpear puertas, tender el hilo al cerro y llevar munición a la plaza, en cualquier orden. Luces en el estrecho. |
+| 1 La evacuación (08:20) | Tres grupos de vecinos hasta el camino del cerro, bajo fuego naval y con lanchas en la costanera. Al empalmar la línea, la batería del cerro responde. |
+| 2 La bandera (10:10) | Valdivia retira la ametralladora de la plaza; Barrientos pregunta por la bandera. Se carga la máquina hasta el camino y se cubre al último camión. Arriar la bandera es optativo. |
+| 3 El depósito (11:30) | Bajar entre patrullas. Quemar el pan del invierno, como dice la orden, o dejarle la llave a doña Rosario. |
+| 4 Cerrar la estación (17:40) | Mella corta el hilo. Vista muda del pueblo; el cierre cambia con las dos decisiones. |
+
+Decisiones guardadas: `bandera` y `deposito`. Lee `mella` (misión II). **Ninguna misión posterior usa todavía `bandera` ni `deposito`.**
+
+## Episodio argentino «La estancia», fase por fase (`src/94z_estancia.js`)
+
+Era la misión 3 cuando el documento estaba cortado. Se elige en el menú y no se encadena con la IV.
 | Fase | Qué pasa |
 |---|---|
 | 0 El desembarco | 06:40. A remo hasta Cabo Manso; varar el bote, bajar el cajón y el teléfono; el farero Anselmo |

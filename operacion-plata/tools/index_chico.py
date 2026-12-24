@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Copia de index.html para lugares con tope de 32 MB por archivo: los <script> de código van en gzip y se abren al cargar. Datos, texturas y voces quedan iguales.
+"""Copia de index.html para lugares con tope de 32 MB por archivo: los <script> de código van en gzip y se abren al cargar. Datos y texturas quedan iguales; las voces pasan, sin recomprimir, a voces.js al lado de la salida.
    Uso: python3 tools/index_chico.py index.html SALIDA.html"""
 import base64, gzip, json, re, sys
-t = open(sys.argv[1], encoding='utf-8').read(); L = re.findall(r'<script>(.*?)</script>\n?', t, re.S); i = t.index('<script>'); fin = t.rindex('</script>') + 9
+t = open(sys.argv[1], encoding='utf-8').read(); VO = {}
+def voz(m): VO[m.group(1)] = m.group(2).strip(); return ''
+t = re.sub(r'<script type="text/plain" data-snd="(v_[^"]+)">(.*?)</script>\n?', voz, t, flags=re.S); assert VO; L = re.findall(r'<script>(.*?)</script>\n?', t, re.S); i = t.index('<script>'); fin = t.rindex('</script>') + 9
 assert re.sub(r'<script>.*?</script>\n?', '', t[i:fin], flags=re.S).strip() == ''   # el código está todo junto, al final
 # las animaciones (q:'…' de 39_nivel17.js y "q":"…" de los movimientos) son enteros de 16 bits en base64: van aparte, como diferencias entre cuadros y con los bytes separados, y al abrir vuelven a ser el mismo texto
 import struct
@@ -14,4 +16,4 @@ L = [s.replace('<\\/script', '</script') for s in L]; assert not re.search(r'@\d
 todo = [x for m in MV for x in m[2]]; mov = bytes(x & 255 for x in todo) + bytes(x >> 8 for x in todo)
 z = base64.b64encode(gzip.compress(json.dumps([L, [m[:2] for m in MV]]).encode(), 9, mtime=0)).decode(); zm = base64.b64encode(gzip.compress(mov, 9, mtime=0)).decode()
 c = '<script type="text/plain" id="d_cod">' + z + '</script>\n<script type="text/plain" id="d_mov">' + zm + '</script>\n<script>(async()=>{const ab=async(i)=>{const e=document.getElementById(i),b=Uint8Array.from(atob(e.textContent),c=>c.charCodeAt(0));e.remove();return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip")))};const [L,M]=JSON.parse(await(await ab("d_cod")).text()),B=new Uint8Array(await(await ab("d_mov")).arrayBuffer()),N=B.length/2;let o=0;const Q=M.map(([p,n])=>{const a=new Int16Array(p*n);for(let k=0;k<p;k++){let v=0;for(let f=0;f<n;f++,o++){const z=B[o]|B[N+o]<<8;v=v+(z>>>1^-(z&1))<<16>>16;a[f*p+k]=v}}const u=new Uint8Array(a.buffer);let s="";for(let i=0;i<u.length;i+=8190)s+=btoa(String.fromCharCode.apply(null,u.subarray(i,i+8190)));return s});for(const s of L){const q=document.createElement("script");q.textContent=s.replace(/@(\\d+)@/g,(m,i)=>Q[i]);document.body.appendChild(q)}if(document.readyState==="complete")dispatchEvent(new Event("load"))})()</script>'
-s = t[:i] + c + t[fin:]; open(sys.argv[2], 'w', encoding='utf-8').write(s); print('%.2f MB' % (len(s.encode()) / 1048576), len(L), 'bloques', len(MV), 'movimientos')
+s = t[:i] + '<script src="voces.js"></script>\n' + c + t[fin:]; import os; pv = os.path.join(os.path.dirname(sys.argv[2]), 'voces.js'); open(pv, 'w').write('window.VOCES=' + json.dumps(VO, separators=(',', ':')) + ';'); print('voces.js %.2f MB' % (os.path.getsize(pv) / 1048576), len(VO), 'voces'); open(sys.argv[2], 'w', encoding='utf-8').write(s); print('%.2f MB' % (len(s.encode()) / 1048576), len(L), 'bloques', len(MV), 'movimientos')

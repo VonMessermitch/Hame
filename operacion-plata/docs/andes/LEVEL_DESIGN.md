@@ -19,3 +19,6 @@ El barco está quieto y el canal se mueve: tramos de 60 m con dos laderas que si
 
 ## Misión 3
 Un solo mapa para las cinco fases, de sur a norte: mar, playa, barranca, casco de la estancia y corral; al oeste, el alambrado, que es la frontera. Las ovejas huyen de quien se arrima, y el juego les inclina la huida hacia la manga para que arrearlas no canse. El fuego avanza de este a oeste: la puerta norte y la del sur quedan libres hasta el final. Límite para sacar a los heridos: unos 145 segundos.
+
+## Misión 3: Punta Arenas
+Un mapa para las cinco fases: estrecho y muelle al sur, costanera, plaza con iglesia y asta al oeste, depósito al este, calle del medio y cerro al norte. Se puede entrar al telégrafo, al depósito y a las casas; los patios del este rodean la calle principal.

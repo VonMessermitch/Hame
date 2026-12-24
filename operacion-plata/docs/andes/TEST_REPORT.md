@@ -42,3 +42,6 @@ Hechas con un jugador automático y capturas, en Chromium.
 - Abierta como archivo suelto (`file://`): las fases 3 y 4 corren con las copias livianas.
 - Partidas guardadas: formato 3. La misión IV pasa del lugar 17 al 18, también desde los formatos viejos.
 - Sin probar: teléfono real, voces de oído, dificultad con una persona.
+
+## Punta Arenas y skins de marina
+Un bot que camina por la malla de navegación recorrió la misión III de la fase 0 a la 4 y llegó al cierre por las dos ramas del depósito, con diálogos y sin las cinemáticas largas. Encontró una puerta demasiado angosta y un marcador mal puesto, ya corregidos. Tiene vida infinita y no apunta: no mide la dificultad. Las 20 misiones corren un tramo sin errores ni NaN. Sin probar en un teléfono.
