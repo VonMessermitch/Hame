@@ -81,6 +81,7 @@ Archivos tal como los publicó cada autor, sin tocar un byte. El juego solo los 
 | capilla.glb | [Low Poly Portuguese Chapel](https://sketchfab.com/3d-models/low-poly-portuguese-chapel-657c8affcf5e4df2826c5762ef1b2def) | AlexFerrart3D | CC BY 4.0 | Capilla |
 | local.glb | [Brick Shop Building · Lowpoly](https://sketchfab.com/3d-models/brick-shop-building-lowpoly-548d4a0e62b54efcab4483fb6d0c3611) | Frid.blend | CC BY 4.0 | Local de dos plantas |
 | botiquin.glb | [Vintage First Aid Kit](https://sketchfab.com/3d-models/vintage-first-aid-kit-e325557d18ba4bf091b2ea430f6e5ba1) | TheThorns | CC BY 4.0 | Botiquín |
+| bt5.glb | [БТ-5](https://sketchfab.com/3d-models/5-a1db0d4a0bea4653b090766de9e562d5) | Call_ada | CC BY 4.0 | Tanques de «La quinta copa» (color a 2048, relieve y brillo a 1024) |
 | tanque_agua.glb | [Water Tower](https://sketchfab.com/3d-models/water-tower-0b5af9b63f2e40b9a25596efee992773) | Geoffrey The Purple Engine | CC BY 4.0 | Tanque de agua |
 
 ### Cuarta tanda, diciembre de 2026

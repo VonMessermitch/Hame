@@ -1,0 +1,1 @@
+colorchannelmixer=.9:.08:.02:0:.05:.9:.05:0:.04:.1:.86:0,eq=contrast=1.08:brightness=-.01:saturation=.86,curves=r='0/.015 .5/.5 1/.98':b='0/.03 .5/.5 1/.95',noise=alls=6:allf=t
