@@ -1,0 +1,125 @@
+# Esqueletos y animación: auditoría y arreglos
+
+## En pocas palabras
+
+Los modelos y sus huesos estaban bien hechos. Lo que fallaba era el código que los mueve: la mano no respetaba el giro con que cada animación agarra el arma, el codo y el muslo a veces daban media vuelta en un cuadro, la rodilla de los caídos podía doblarse al revés y algunas capturas traían las piernas torcidas de costado. Eso se corrigió sin cambiar modelos, caras, pesos, nombres, jerarquía ni clips. Las manos en primera persona no se tocaron.
+
+No quedó perfecto: en las peleas todavía hay latigazos de brazos (bajaron cerca de un tercio) y los caídos siguen hundiendo un poco las suelas. Está detallado abajo.
+
+## Cómo está armado
+
+- **Soldados.** 53 huesos (`HUE`, `src/40_soldados.js`). No usan AnimationMixer: `posar()` calcula la pose en cada cuadro. Los huesos apuntan a −Y; la rodilla dobla en +X y el codo en −X. En las piernas, 1 es la derecha y 2 la izquierda.
+- **Orden de una pose.** Marcha o clip → cadera → piernas (`dosHuesos`) → pie clavado (`clavaPie`, `plantaPie`) → torso → brazos llevados por el arma (`brazos`) → brazos fuera del torso (`libraBrazos`).
+- **Tomas de cuerpo entero.** `poseToma` (`src/40d_tomas.js`). **Caídos:** `munieco` (`src/41b_peso.js`).
+- **Primera persona.** Dos manos de 19 huesos y 2.123 vértices cada una (`src/35_manos.js`).
+
+## Inventario
+
+Completo en `docs/rig/inventario.json`: huesos, pivotes, largos, pesos, y duración, bucle y saltos de cada clip.
+
+| | Cantidad | Resultado |
+|---|---|---|
+| Mallas de soldado revisadas | 49 entradas, 34 uniformes | Pesos, índices, matrices y huesos sin fallas |
+| Marchas / tomas / clips de nivel 17 | 70 / 157 / 188 | Sin NaN, sin giros mal normalizados, ninguno falta |
+| Manos en primera persona | 2 | Pesos, índices y matrices sin fallas. Sin cambios |
+
+- El uniforme `sal` no se pudo medir: su modelo no estaba cargado durante la prueba.
+- **Caballos, mulas y demás animales no se auditaron.**
+- Pliegues: al doblar rodilla, codo, cadera, hombro, tobillo y muñeca se midió cuánto grosor conserva la malla. La mediana queda entre 0,90 y 1,13. El peor vértice baja a 0,55 (rodilla uruguaya a 110°) y a 0,62 (codo argentino a 110°). No alcanza para justificar un cambio de pesos.
+
+![Pivotes](rig/pivotes.jpg)
+
+## Fallos, por impacto
+
+Causas del manual: A pivote o pose de base, B pesos, C clip o adaptación del clip, D código en ejecución, E exportación.
+
+| # | Fallo | Causa |
+|---|---|---|
+| 1 | Manos giradas respecto del empuñe: la muñeca tenía un tope único que se gastaba en la torsión | D |
+| 2 | Codo y muslo que daban media vuelta en un cuadro cuando el plano del IK quedaba indefinido | D |
+| 3 | Rodilla al revés en los caídos (hasta 128 cuadros seguidos) | D |
+| 4 | Huesos deformados hasta un 8 %: `girarMundo` leía el giro de una matriz con escala despareja | D |
+| 5 | Muslo torcido hasta 56° en capturas adaptadas de otro esqueleto | C |
+| 6 | Sacudón de cadera y patinada en marchas usadas dentro de cinemáticas | D |
+
+No se encontraron fallos de tipo A, B ni E que justificaran tocar los modelos.
+
+## Antes y después
+
+Medido con `tools/auditoria_rig.cjs`: mismo azar, paso fijo de 1/30 s y piso parejo. Son promedios de cada grupo; donde dice p95, el promedio de los p95.
+
+| Medida | Antes | Después |
+|---|---|---|
+| Mano izquierda girada del empuñe, estados de juego | 39,6° | 4,9° |
+| Mano derecha girada del empuñe, estados de juego | 11,2° | 2,4° |
+| Saltos de un cuadro por prueba, estados de juego | 2,14 | 0,86 |
+| Rodilla al revés en caídos, cuadros por caída | 14,9 | 0 |
+| Rodilla de costado en caídos, p95 | 16,5° | 1,1° |
+| Rodilla de costado en tomas, p95 | 10,2° | 1,5° |
+| Hueso deformado, peor caso | 8,3 % | 0 |
+| Pie que patina en marchas, p95 | 57,7 cm/s | 26,3 cm/s |
+| Sacudón de cadera en `l_pique` | 12,8 g | 1,9 g |
+
+**En peleas reales** (18 peleas, misiones 5, 8 y 12 con 6 semillas, unos 39.000 cuadros por versión), saltos por soldado y por minuto:
+
+| | Antes | Después |
+|---|---|---|
+| Brazos | 62,1 | 42,1 |
+| Muslos | 9,2 | 1,5 |
+| Rodillas | 5,2 | 5,8 (sin mejora) |
+
+Hay que comparar siempre muchas peleas: cualquier cambio desvía la acción y una sola corrida engaña. La misión 5 sola llegó a dar 85 → 129 con un guion de prueba y 94 → 63 con otro.
+
+**Costo por soldado y cuadro:** 0,031 → 0,032 ms quieto; 0,036 → 0,036 caminando; 0,039 → 0,040 corriendo; 0,028 → 0,027 apuntando. Está dentro del ruido. Medido en computadora, no en un teléfono.
+
+![Manos, arriba antes y abajo después](rig/manos_antes_despues.jpg)
+![Piernas y caídos, arriba antes y abajo después](rig/piernas_antes_despues.jpg)
+
+En los caídos la mejora se mide, pero en la lámina casi no se ve.
+
+### Lo que empeoró
+
+- **Muñeca más torcida:** p95 de 55° a 87° en estados de juego, hasta 158° de costado con subfusil. Es el giro que piden los clips y que antes se recortaba. En las láminas miradas no se ve la malla colapsada.
+- **Mano izquierda al arma:** p95 de 0,03 a 0,16 cm; peor caso 4 cm, recargando agachado con el uniforme uruguayo.
+- **Brazo dentro del cuerpo:** p95 de 0,23 a 0,34 cm; peor caso 4,5 cm, ametralladora al agacharse y levantarse.
+- **`l_corre2` y `l_pique` como toma:** patinan más al apoyar (media de 7 a 55 y de 15 a 53 cm/s). No afecta a la carrera normal, que va por otro camino.
+
+### Probado y descartado
+
+Apoyar el pie de los caídos girando el tobillo: subía la patinada media de 42 a 100 cm/s y las suelas se hundían más. Se revirtió.
+
+## Pendiente
+
+- **Por código:** latigazos de brazos al pasar de una cobertura a otra (el arma cruza de lado en unos 5 cuadros); suelas de los caídos hundidas (p95 4,7 cm); transición de recarga de la ametralladora; auditoría de animales.
+- **En Blender u otro editor:** codos torcidos en las capturas (26° de media); gestos con giros de más de 90° entre cuadros (`culatazo`, `corte_*`, señas), que piden más cuadros; anillos extra en rodilla y codo si se quieren pliegues más limpios.
+
+## Herramientas
+
+Desde la carpeta del juego, con playwright instalado:
+
+```
+node tools/auditoria_rig.cjs --salida antes.json                    # todo, unos 15 s
+node tools/auditoria_rig.cjs --salida despues.json --contra antes.json
+node tools/auditoria_rig.cjs peleas                                 # 18 peleas con semillas distintas
+node tools/lamina_rig.cjs salida.jpg '{"esc":"costado","arma":"fm","t":[1,2],"v":["frente","lado","arriba"],"huesos":1}'
+```
+
+La auditoría sale con código 1 si hay NaN, pesos, matrices o huesos rotos, o clips que faltan. Los demás números son para comparar, no tienen un límite que haga fallar la prueba.
+
+**Visor:** abrir el juego con `?d=rig`, o con `?d` y la tecla H. Blanco, huesos; rojo, verde y azul, ejes; amarillo, hacia dónde apunta codo o rodilla; celeste, línea del IK; cruz en la suela, verde apoyada, gris en el aire, roja hundida. Sin `?d` no se crea nada.
+
+![Visor](rig/visor.jpg)
+
+## Cómo volver atrás
+
+Un commit por causa. `git revert <commit>`, del más nuevo al más viejo, y después `python3 build.py`.
+
+| Commit | Qué hace |
+|---|---|
+| `ead62ba` | Plano firme de la rodilla (usa lo de `e2b3c0a`: revertir este primero) |
+| `df2100a` | Visor |
+| `73f4fad` | Cadera pareja en marchas usadas como toma |
+| `f9eb839` | Bisagra de la rodilla en las capturas |
+| `d37f5dc` | Caídos y giros normalizados |
+| `e2b3c0a` | Codo, muñeca y señas |
+| `1435113` | Herramientas de auditoría |
