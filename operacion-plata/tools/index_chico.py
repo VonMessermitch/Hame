@@ -4,6 +4,7 @@
 import base64, gzip, json, re, sys
 t = open(sys.argv[1], encoding='utf-8').read(); VO = {}
 def voz(m): VO[m.group(1)] = m.group(2).strip(); return ''
+t = re.sub(r'(id="d_media">)[^<]*', r'\1[]', t)   # en el artefacto no van las copias de modelos/media
 t = re.sub(r'<script type="text/plain" data-snd="(v_[^"]+)">(.*?)</script>\n?', voz, t, flags=re.S); assert VO; L = re.findall(r'<script>(.*?)</script>\n?', t, re.S); i = t.index('<script>'); fin = t.rindex('</script>') + 9
 assert re.sub(r'<script>.*?</script>\n?', '', t[i:fin], flags=re.S).strip() == ''   # el código está todo junto, al final
 # las animaciones (q:'…' de 39_nivel17.js y "q":"…" de los movimientos) son enteros de 16 bits en base64: van aparte, como diferencias entre cuadros y con los bytes separados, y al abrir vuelven a ser el mismo texto
