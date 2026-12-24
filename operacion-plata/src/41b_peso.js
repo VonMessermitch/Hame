@@ -87,7 +87,13 @@ function munieco(e, dt) {
   /* de los puntos a los huesos: el giro propio de la captura se conserva, cambia para dónde va cada tramo */
   H.pel.position.copy(e.g.inn.worldToLocal(_wv[12].copy(M.p[0]))); H.pel.updateMatrixWorld(true); const D = { de: _wv[13], a: null };
   for (const [k, , j, tope] of MU_A) { const [hb, y, z] = MU_P[j]; H[hb].updateWorldMatrix(true, false); D.de.set(0, y, z).applyMatrix4(H[hb].matrixWorld); D.a = M.p[j]; apuntaH(H[k], D, tope); if (k === 'b') for (const i of [1, 2]) H['l' + i].position.set(H.L[i === 1 ? 'R' : 'L'].px, 0, 0).applyQuaternion(H.b.quaternion); }
-  medios(H);
+  for (const i of [1, 2]) piernaSana(H, i, H.L[i === 1 ? 'R' : 'L']); medios(H);
+}
+/* al acomodarse al piso la rodilla no se dobla al revés: el tobillo queda donde está y la rodilla pasa para adelante; el muslo gira sobre sí para que la bisagra quede en su plano */
+const _psl = nQ(2);
+function piernaSana(H, i, l) {
+  const h = H['l' + i], k = H['k' + i], p = H['p' + i], [A, B] = _psl; A.copy(h.quaternion); B.copy(A).multiply(k.quaternion); const K = _wv[9].set(0, -l.c, 0).applyQuaternion(A), P = _wv[10].set(0, -l.d, 0).applyQuaternion(B).add(K), z = _wv[11].set(0, 0, 1).applyQuaternion(A), L2 = P.lengthSq(), u = K.dot(P) / Math.max(1e-6, L2); if (L2 < .05) return; /* talón contra el glúteo: no hay plano que leer */ K.addScaledVector(P, -u); const f = K.dot(z); if (f < 0) K.addScaledVector(z, -2 * f); K.addScaledVector(z, .03);
+  p.quaternion.premultiply(B); dosHuesos(_wv[8].set(0, 0, 0), P, l.c, l.d, K, A, B, 1); h.quaternion.copy(A); k.quaternion.copy(A.invert()).multiply(B); p.quaternion.premultiply(B.invert());
 }
 
 /* ------------------------------------------------------------------ lo que se suelta */
