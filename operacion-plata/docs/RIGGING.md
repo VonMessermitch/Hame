@@ -50,9 +50,9 @@ Medido con `tools/auditoria_rig.cjs`: mismo azar, paso fijo de 1/30 s y piso par
 
 | Medida | Antes | Después |
 |---|---|---|
-| Mano izquierda girada del empuñe, estados de juego | 39,6° | 4,9° |
-| Mano derecha girada del empuñe, estados de juego | 11,2° | 2,4° |
-| Saltos de un cuadro por prueba, estados de juego | 2,14 | 0,86 |
+| Mano izquierda girada del empuñe, estados de juego | 39,6° | 9,7° |
+| Mano derecha girada del empuñe, estados de juego | 11,2° | 3,0° |
+| Saltos de un cuadro por prueba, estados de juego | 2,14 | 0,85 |
 | Rodilla al revés en caídos, cuadros por caída | 14,9 | 0 |
 | Rodilla de costado en caídos, p95 | 16,5° | 1,1° |
 | Rodilla de costado en tomas, p95 | 10,2° | 1,5° |
@@ -64,24 +64,24 @@ Medido con `tools/auditoria_rig.cjs`: mismo azar, paso fijo de 1/30 s y piso par
 
 | | Antes | Después |
 |---|---|---|
-| Brazos | 62,1 | 42,1 |
-| Muslos | 9,2 | 1,5 |
-| Rodillas | 5,2 | 5,8 (sin mejora) |
+| Brazos | 62,1 | 37,1 |
+| Muslos | 9,2 | 1,7 |
+| Rodillas | 5,2 | 5,3 (sin mejora) |
 
 Hay que comparar siempre muchas peleas: cualquier cambio desvía la acción y una sola corrida engaña. La misión 5 sola llegó a dar 85 → 129 con un guion de prueba y 94 → 63 con otro.
 
 **Costo por soldado y cuadro:** 0,031 → 0,032 ms quieto; 0,036 → 0,036 caminando; 0,039 → 0,040 corriendo; 0,028 → 0,027 apuntando. Está dentro del ruido. Medido en computadora, no en un teléfono.
 
-![Manos, arriba antes y abajo después](rig/manos_antes_despues.jpg)
+![Manos, por pares: antes a la izquierda y después a la derecha](rig/manos_antes_despues.jpg)
 ![Piernas y caídos, arriba antes y abajo después](rig/piernas_antes_despues.jpg)
 
 En los caídos la mejora se mide, pero en la lámina casi no se ve.
 
 ### Lo que empeoró
 
-- **Muñeca más torcida:** p95 de 55° a 87° en estados de juego, hasta 158° de costado con subfusil. Es el giro que piden los clips y que antes se recortaba. En las láminas miradas no se ve la malla colapsada.
-- **Mano izquierda al arma:** p95 de 0,03 a 0,16 cm; peor caso 4 cm, recargando agachado con el uniforme uruguayo.
-- **Brazo dentro del cuerpo:** p95 de 0,23 a 0,34 cm; peor caso 4,5 cm, ametralladora al agacharse y levantarse.
+- **Muñeca más torcida:** p95 de 55° a 68° en estados de juego, con un máximo de 123°. Es el giro que piden los clips y que antes se recortaba. Una primera versión llegaba a 158° y estrangulaba el puño de la manga izquierda (de costado con subfusil): se bajó el tope de torsión y el codo toma una parte mayor del giro.
+- **Mano izquierda al arma:** p95 de 0,03 a 0,11 cm; peor caso 3,9 cm, recargando agachado con el uniforme uruguayo.
+- **Brazo dentro del cuerpo:** p95 de 0,23 a 0,35 cm; peor caso 5,3 cm, ametralladora al agacharse y levantarse.
 - **`l_corre2` y `l_pique` como toma:** patinan más al apoyar (media de 7 a 55 y de 15 a 53 cm/s). No afecta a la carrera normal, que va por otro camino.
 
 ### Probado y descartado

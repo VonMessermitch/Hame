@@ -242,7 +242,7 @@ function poloFirme(e, i, S, X, po, qc, dt) {
 /* muñeca: el giro de la mano respecto del antebrazo se parte en torsión (la reparte el antebrazo) y quiebre, cada uno con su tope. El tope único de antes gastaba el margen en la torsión y,
    al pasar la media vuelta, la mano daba un latigazo de un lado al otro. La torsión se cuenta desde el medio del recorrido de cada mano, medido en los clips: derecha −40°, izquierda +40° */
 const SENA_FK = /\.(sena_|conmigo|avisar)/;
-const TOR_MED = .7, TOR_TOPE = 1.75, QUI_TOPE = 1.05, GIRO_MANO = 15, _lm = nQ(3);
+const TOR_MED = .7, TOR_TOPE = 1.3, QUI_TOPE = 1.05, GIRO_MANO = 15, _lm = nQ(3);
 function giroMano(q, i) { let t = 2 * Math.atan2(q.y, q.w); const c = i ? TOR_MED : -TOR_MED; if (t - c > PI) t -= 2 * PI; else if (t - c < -PI) t += 2 * PI; if (t - c < -PI) t += 2 * PI; return t; }
 function limitaMano(E, h, i, t0, dt) {   /* t0: torsión que traía, para que no gire más de GIRO_MANO por segundo */
   const [r, tw, sw] = _lm; r.copy(E).invert().multiply(h); const l = hyp(r.y, r.w); if (l < 1e-3) return 0; tw.set(0, r.y / l, 0, r.w / l); const t = giroMano(r, i), c = i ? TOR_MED : -TOR_MED, v = t0 === undefined || dt > .4 ? 9 : GIRO_MANO * dt, t2 = cl(cl(t, c - TOR_TOPE, c + TOR_TOPE), t0 - v || -9, t0 + v || 9); sw.copy(r).multiply(_lm[0].copy(tw).invert()); const a = 2 * Math.acos(Math.min(1, Math.abs(sw.w))); if (t2 === t && a <= QUI_TOPE) return 0;
@@ -304,7 +304,7 @@ function brazos(e, dt, o) {
       M_.copy(_mq[0]); X.copy(P).sub(_V.m2.copy(PALM3[kL]).applyQuaternion(M_)); dosHuesos(S, X, l.lA, l.lB, po, Q['a' + kL], E_, 0);
     } else { poloFirme(e, i, S, X, po, qc, dt); dosHuesos(S, X, l.lA, l.lB, po, Q['a' + kL], E_, 0); M_.copy(E_); if (h && g > 0) { limitaMano(E_, _mq[0].copy(h), i, t0, dt); M_.slerp(_mq[0], g); } }
     if (mo === 'escena') e.es['q' + kL].copy(M_);   /* Q es de todos los soldados: el guion guarda el suyo */
-    /* giro de la mano: casi todo lo lleva el hueso de giro, así el codo no se retuerce */ _Q[6].copy(E_).invert().multiply(M_); const tor = TC[i] = giroMano(_Q[6], i); E_.multiply(_Q[4].setFromAxisAngle(EJY, tor * .15)); Q['r' + kL].copy(E_).multiply(_Q[4].setFromAxisAngle(EJY, tor * .62));
+    /* giro de la mano: casi todo lo lleva el hueso de giro, así el codo no se retuerce */ _Q[6].copy(E_).invert().multiply(M_); const tor = TC[i] = giroMano(_Q[6], i); /* si la torsión es mucha, el codo toma una parte mayor: todo junto en el antebrazo estrangulaba el puño de la manga */ const tc = tor * (.15 + .2 * tramo(Math.abs(tor), .9, 1.9)); E_.multiply(_Q[4].setFromAxisAngle(EJY, tc)); Q['r' + kL].copy(E_).multiply(_Q[4].setFromAxisAngle(EJY, tor * .77 - tc));
     /* dedos: el índice derecho va estirado sobre el guardamonte y entra al gatillo al apuntar */ const se = i ? 0 : IND, sg = i ? -1 : 1, A = lerp((DED[kL] - .3) * 2.1, 1.3, se), ga = !i && conArma && cR > .5 && !(e.rec > 0) && !(e.cala > .3 && e.cala < 1.8); H['g' + kL].rotation.z = sg * A * .42; H['f' + kL].rotation.z = sg * A * .5; H['i' + kL].rotation.z = sg * (ga ? lerp(.1, .45, ap) : A * .4 * (1 - se)); H['j' + kL].rotation.z = sg * (ga ? lerp(.12, .75, ap) : A * .48 * (1 - se)); H['t' + kL].rotation.set(A * .2, 0, sg * A * .45);
   }
 }
