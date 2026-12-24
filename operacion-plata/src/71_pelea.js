@@ -53,8 +53,8 @@ const MEZCLA = (() => {
   const una = (...n) => SON.una(n, n[0]), cerca = () => ra(-.55, .55);
   const lejos = (P, k) => {
     const lp = P.lp, a = cerca();
-    if (P.art && toca('art', 9 / (P.art + .15))) { const v = (.1 + .2 * R()) * k; SON.dir(una('art_lejos1', 'art_lejos2', 'art_lejos3'), a, v, lp * .5, 0, ra(.8, 1.1)); if (R() < .4) SON.dir(una('art_lejos2', 'art_lejos3', 'art_lejos1'), a + ra(-.3, .3), v * .6, lp * .4, ra(.5, 1.4), ra(.75, .95)); }
-    if (P.mar && toca('mar', 14 / (P.mar + .2))) { const b = PI + ra(-.5, .5), n = 1 + (R() * 3 | 0); for (let i = 0; i < n; i++) SON.dir(una('naval', 'naval_b', 'naval_c', 'naval_d', 'naval_e'), b + i * .08, .16 * k * P.mar, 900, i * ra(.35, .7)); }
+    if (P.art && !(typeof BATALLA !== 'undefined' && BATALLA.truena) && toca('art', 9 / (P.art + .15))) { const v = (.1 + .2 * R()) * k; SON.dir(una('art_lejos1', 'art_lejos2', 'art_lejos3'), a, v, lp * .5, 0, ra(.8, 1.1)); if (R() < .4) SON.dir(una('art_lejos2', 'art_lejos3', 'art_lejos1'), a + ra(-.3, .3), v * .6, lp * .4, ra(.5, 1.4), ra(.75, .95)); }
+    if (P.mar && !(typeof BATALLA !== 'undefined' && BATALLA.truena) && toca('mar', 14 / (P.mar + .2))) { const b = PI + ra(-.5, .5), n = 1 + (R() * 3 | 0); for (let i = 0; i < n; i++) SON.dir(una('naval', 'naval_b', 'naval_c', 'naval_d', 'naval_e'), b + i * .08, .16 * k * P.mar, 900, i * ra(.35, .7)); }
     /* un tiroteo: uno abre, le contestan desde otro lado */
     if (P.fus && toca('fus', 6.5 / (P.fus + .2))) { const b = a + ra(.25, .7) * (R() < .5 ? -1 : 1), n = 2 + (R() * 4 * P.fus | 0); let t = 0; for (let i = 0; i < n; i++) { t += ra(.14, .7); SON.dir(una('fusil_lejos1', 'fusil_lejos2'), a, ra(.07, .14) * k, lp, t); } if (R() < .65) { t = ra(.5, 1.3); for (let i = 0; i < 1 + (R() * 3 | 0); i++) { t += ra(.2, .9); SON.dir(una('fusil_lejos2', 'fusil_lejos1'), b, ra(.05, .1) * k, lp * .7, t); } } }
     if (P.mg && toca('mg', 11 / (P.mg + .2))) { const b = cerca() * 1.4; SON.dir(una('mg_lejos', 'mg_lejos_wf'), b, ra(.08, .15) * k, lp); if (R() < .35) SON.dir(una('mg_lejos_wf', 'mg_lejos'), b, .08 * k, lp, ra(1.2, 2.2)); }
@@ -88,7 +88,7 @@ const MEZCLA = (() => {
   let t = 0, cine = 0;
   M.paso = (dt) => {
     M.golpe *= Math.exp(-dt / .7); if ((t -= dt) > 0) return; t = .1; if (!SON.nodo()) return;
-    const c = CAPS[JUEGO.cap], plata = !c.c && !c.id; rodados(); dentro(); if (!plata) return;
+    const c = CAPS[JUEGO.cap], plata = c.c === 'plata' && !c.id;   /* la campaña del Plata lleva c = 'plata' (12_formosa_datos.js) */ rodados(); dentro(); if (!plata) return;
     const base = C[JUEGO.cap], P = Object.assign({}, base, base.f && base.f[JUEGO.fase]);
     /* oleadas: la batalla crece y afloja; en los valles queda el viento y el lugar */
     const s = RELOJ * .13 + JUEGO.cap * 1.7, ola = cl(.62 + .55 * Math.sin(s) * Math.sin(s * .37 + 1), .12, 1.1);
