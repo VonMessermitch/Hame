@@ -65,9 +65,10 @@ function edificio(O, x, z, w, d, ry, o) {
   if (rs() < .6) bx(rsa(-hw * .4, hw * .4), H, rsa(-hd * .5, 0), 2.6, 2.3, 3, tin(.9)); if (rs() < .4) { const q = W(rsa(-hw * .5, hw * .5), 0, -hd * .4); O.forma(gC, q[0], y0 + H + 1.6, q[2], 1.7, 1.7, 1.7, 0x8a8880); for (const k of [-.5, .5]) O.caja(q[0] + k, y0 + H, q[2], .12, .9, .12, 0x555250); }
   if (!o.abierto) { caja(x, z, w, d, y0, y0 + H, ry, { tipo: 'muro' }); return; }
   /* planta baja abierta: se entra, se cruza y se dispara desde las ventanas */
-  caja(x, z, w, d, y0 + PB - .25, y0 + H, ry, { tipo: 'muro', piso: 0 }); bx(0, PB - .27, 0, w - .1, .04, d - .1, 0x9a9284); bx(0, .02, 0, w, .06, d, 0xffffff, { t: 'madera', m: 3 });
+  caja(x, z, w, d, y0 + PB - .25, y0 + H, ry, { tipo: 'muro', piso: 0 }); bx(0, PB - .27, 0, w - .1, .04, d - .1, 0x9a9284); bx(0, .02, 0, w, .06, d, 0xffffff, { t: 'madera', m: 1.1 });
   const pared = (a, b, L, eje, plano, col2) => { const N = Math.max(1, Math.round(L / 3)), bw = L / N; plano.split('').slice(0, N).concat(Array(Math.max(0, N - plano.length)).fill('m')).forEach((k, i) => { const u = -L / 2 + (i + .5) * bw, P = eje ? [a, u] : [u, b], ww = eje ? .3 : bw, dd = eje ? bw : .3, m = (y, h, du, L2) => { const e = eje ? [P[0], P[1] + (du || 0), .3, L2 || bw] : [P[0] + (du || 0), P[1], L2 || bw, .3]; bx(e[0], y, e[1], e[2], h, e[3], col2, { t: 'muro', m: 3, col: 1, tipo: 'muro', cub: y === 0 && h < 1.3 }); }; const hu = Math.min(bw - .8, 1.7), la = (bw - hu) / 2; if (k === 'm') m(0, PB - .25); else { m(0, PB - .25, -(hu + la) / 2, la); m(0, PB - .25, (hu + la) / 2, la); m(2.5, PB - 2.75, 0, hu); if (k === 'v') m(0, .95, 0, hu); } }); };
   const T_ = tin(.97), I_ = 0xc9bda4; pared(0, hd - .15, w, 0, o.pf || 'vpv', T_); pared(0, -hd + .15, w, 0, o.pt || 'mpv', T_); pared(-hw + .15, 0, d - .6, 1, o.pi || 'mmmm', T_); pared(hw - .15, 0, d - .6, 1, o.pd || 'mmmm', T_); if (d > 9) pared(0, 0, w - .6, 0, o.pm || 'pmm', I_);
+  if (fjCasa(x, y0, z, w, d, ry, PB, o)) return;   /* muebles, papel y marcos (26_forja_plata.js) */
   bx(-hw + 1.6, .05, hd * .5, 2.2, 1, .7, 0xffffff, { t: 'madera', col: 1, cub: 1 }); bx(hw - 1.4, .05, -hd * .45, .9, .8, 1.8, 0x9a7a54, { t: 'madera', col: 1, cub: 1 }); bx(hw - .7, .05, hd * .4, .5, 2, 1.6, 0x7a5c3e, { t: 'madera', col: 1 });
 }
 /* calle: calzada adoquinada, veredas y cordón */
