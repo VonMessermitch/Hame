@@ -6,3 +6,6 @@ banco/_wf/
 
 # LAFAN1 (CC BY-NC-ND): uso personal, solo dentro del paquete propio. Se regenera con tools/captura_hornea.py
 movs/capturas_privadas.json
+
+# voces clonadas de personas reales (con su permiso): solo dentro del paquete propio, nunca en el repositorio
+voz_privada/
