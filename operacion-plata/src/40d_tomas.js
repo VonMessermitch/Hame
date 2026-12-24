@@ -21,6 +21,21 @@ const corridaDe = (e, base) => e.corre && MV[e.corre] || e.g.J.prop && MV[POZO_C
 function andar(e, c, dt, O, h) {
   if (e.anA !== c) { if (e.anA) { e.anB = e.anA; e.anK = 1; } e.anA = c; } muestra(c, e.fase, O, h); if (e.anK > 0) { e.anK = Math.max(0, e.anK - dt * 3); const k = e.anK * e.anK * (3 - 2 * e.anK); muestra(e.anB, e.fase, CA0, _ch); mezcla(O, CA0, k); h.lerp(_ch, k); }
 }
+/* ---------- pies que no patinan ---------- */
+/* zancada: camino por ciclo (en largos de pierna) medido en el pie que apoya, con las piernas de este esqueleto; la velocidad que trae la captura es la de otra persona */
+const _paQ = nQ(NB), _paV = nV(4), _paH = new T.Vector3();
+function zancada(c, L) {
+  const K = L.R.gen = L.R.gen || (L.R.c / L.R.d).toFixed(2); c.zn = c.zn || {}; if (c.zn[K]) return c.zn[K]; const N = 48, LP = L.R.c + L.R.d, S = [[], []], v = _paV[0], w = _paV[1];
+  for (let j = 0; j <= N; j++) { muestra(c, j / N, _paQ, _paH); const y = []; for (let i = 0; i < 2; i++) { const l = L[i ? 'L' : 'R'], n = i ? 5 : 9; v.set(0, -l.c, 0).applyQuaternion(_paQ[n]).add(w.set(0, -l.d, 0).applyQuaternion(_paQ[n + 1])); let m = 9, z = 0; for (const q of [-.08, .14]) { w.set(0, -TOB, q).applyQuaternion(_paQ[n + 2]); if (v.y + w.y < m) { m = v.y + w.y; } } w.set(0, -TOB, .08).applyQuaternion(_paQ[n + 2]); z = v.z + w.z; y.push([m, z]); } const b = Math.min(y[0][0], y[1][0]); for (let i = 0; i < 2; i++) S[i].push([y[i][0] - b + _paH.y * 0, y[i][1]]); }
+  const D = []; for (const s of S) for (let j = 0; j < N; j++) if (s[j][0] < .012 && s[j + 1][0] < .012) D.push((s[j][1] - s[j + 1][1]) * N / LP); D.sort((a, b) => a - b); const base = Math.abs(c.v * c.d), a = D.length ? D.slice(D.length * .25 | 0, Math.ceil(D.length * .75)) : [], r = Math.abs(a.reduce((x, y) => x + y, 0) / (a.length || 1)); return c.zn[K] = r > base * .6 && r < base * 1.7 || base < .1 && r > .1 ? r : base || 1;
+}
+/* clavo: mientras la planta toca, el pie se queda donde pisó; al despegar, lo corrido se devuelve en el aire. P: tobillo (cadera del cuerpo), qf: giro del pie, h: alto de la suela */
+const TOPE_PIE = .3;
+function clavaPie(e, i, P, qf, h, dt, w) {
+  const F = e.pieF || (e.pieF = [{ x: 0, z: 0 }, { x: 0, z: 0 }]), f = F[i], b = _paV[2].set(0, -TOB, .08).applyQuaternion(qf).add(P), s = Math.sin(e.yaw), c = Math.cos(e.yaw), X = e.x + (b.x * c + b.z * s) * KS, Z = e.z + (-b.x * s + b.z * c) * KS, V = Math.max(.8, hyp(e.vf, e.vl), e.vT || 0), sp = f.X === undefined || dt <= 0 ? 9 : hyp(X - f.X, Z - f.Z) / dt / V, k = w * (1 - tramo(h, .015, .055)) * (1 - tramo(sp, .55, 1.15)); /* en el aire el pie va más rápido que el cuerpo; apoyado, casi quieto */
+  if (f.X !== undefined && dt > 0) { const dx = X - f.X, dz = Z - f.Z; if (hyp(dx, dz) < .7) { f.x -= dx * k; f.z -= dz * k; } else f.x = f.z = 0; const g = Math.exp(-dt * 13 * (1 - k)); f.x *= g; f.z *= g; const l = hyp(f.x, f.z); if (l > TOPE_PIE) { f.x *= TOPE_PIE / l; f.z *= TOPE_PIE / l; } } f.X = X; f.Z = Z;
+  const x = f.x / KS, z = f.z / KS; P.x += x * c - z * s; P.z += x * s + z * c;
+}
 /* ---------- cuerpo entero ---------- */
 const _toQ = nQ(6), _toV = nV(8), PAR_ESP = [[5, 9], [6, 10], [7, 11], [8, 12], [13, 16], [14, 17], [15, 18]], DE_PEL = ['b', 'l1', 'l2'], PADRE = { b: 0, es: 'b', ch: 'es', cu: 'ch', hd: 'cu', cR: 'ch', aR: 'cR', eR: 'aR', mR: 'eR', cL: 'ch', aL: 'cL', eL: 'aL', mL: 'eL', l1: 0, k1: 'l1', p1: 'k1', d1: 'p1', l2: 0, k2: 'l2', p2: 'k2', d2: 'p2' };
 function leeToma(c, f, esp, O, h) { if (c.m || c.b) muestra(c, f, O, h); else unaVez(c, f, O, h); if (!esp) return; h.x = -h.x; for (const [a, b] of PAR_ESP) { _toQ[0].copy(O[a]); O[a].copy(O[b]); O[b].copy(_toQ[0]); } for (const q of O) q.set(q.x, -q.y, -q.z, q.w); }
@@ -39,7 +54,7 @@ function dejaToma(e) {
 }
 function pasoToma(e, dt) {
   const q = e.toma, m = q.c, LP = (e.g.H.L.R.c + e.g.H.L.R.d) * KS, s = Math.sin(e.yaw), c = Math.cos(e.yaw); q.T += dt; q.t += dt * q.vel; let dx = 0, dz = 0;
-  if (!q.quieto) { if (m.v && q.bu) { const d = m.v * q.vel * LP * dt * (/^a_/.test(q.n) ? -1 : 1); dx = s * d; dz = c * d; q.an += Math.abs(d); } else if (!q.bu) { leeToma(m, cl(q.t / m.d, 0, q.hasta), q.esp, CA1, _ch); const X = (_ch.x - q.ox) * LP, Z = (_ch.z - q.oz) * LP; q.ox = _ch.x; q.oz = _ch.z; dx = X * c + Z * s; dz = -X * s + Z * c; } }
+  if (!q.quieto) { if (m.v && q.bu) { const d = zancada(m, e.g.H.L) / m.d * q.vel * LP * dt * (/^a_/.test(q.n) ? -1 : 1); dx = s * d; dz = c * d; q.an += Math.abs(d); } else if (!q.bu) { leeToma(m, cl(q.t / m.d, 0, q.hasta), q.esp, CA1, _ch); const X = (_ch.x - q.ox) * LP, Z = (_ch.z - q.oz) * LP; q.ox = _ch.x; q.oz = _ch.z; dx = X * c + Z * s; dz = -X * s + Z * c; } }
   if ((dx || dz) && !e.en) { e.x += dx; e.z += dz; if (!q.libre) empuja(e, .33, 1.6); } if (!e.en && e.yF === undefined) { const y = suelo(e.x, e.z, e.y + .1); e.y = y > e.y ? Math.min(y, e.y + dt * 5) : Math.max(y, e.y - dt * 8); }
   if (m.m && e.lej < 14) { const p = Math.floor(q.t / m.d * 2); if (p !== e.pU) { e.pU = p; SON.en(pisada(e.x, e.z, e.y), e.x, e.y, e.z, .2, .12); } }
   return q.bu ? q.T >= q.seg || q.metros && q.an >= q.metros : q.t >= m.d * q.hasta;
@@ -50,10 +65,11 @@ function poseToma(e, dt) {
   if (e.miraT) { /* que la cabeza busque a alguien durante la toma */ const a = cl(angD(e.yaw + rumboQ(Q.hd), Math.atan2(e.miraT.x - e.x, e.miraT.z - e.z)), -1, 1); Q.hd.premultiply(_toQ[2].setFromAxisAngle(EJY, a * .8)); Q.cu.copy(Q.ch).slerp(Q.hd, .5); }
   for (const [s, i, g] of [['L', 14, HP], ['R', 17, -HP]]) { const al = _toQ[0].setFromAxisAngle(_toV[1].set(0, 0, 1), g); Q['c' + s].copy(Q.ch); Q['a' + s].copy(CA1[i]).multiply(al); Q['e' + s].copy(CA1[i + 1]).multiply(al); Q['m' + s].copy(Q['e' + s]); }
   /* altura: lo más bajo del cuerpo apoya en el piso */
-  const P = _toV[2].set(q.quieto || !q.bu ? 0 : h.x * LP, 0, q.quieto || !q.bu ? 0 : h.z * LP); let pie = 9, otro = 9; const v = _toV[3], w = _toV[4];
-  for (const [n, s] of [[1, 'R'], [2, 'L']]) { const l = L[s]; v.set(l.px, 0, 0).applyQuaternion(Q.b); v.add(w.set(0, -l.c, 0).applyQuaternion(Q['l' + n])); otro = Math.min(otro, v.y - .07); v.add(w.set(0, -l.d, 0).applyQuaternion(Q['k' + n])); for (const z of [-.08, .14]) pie = Math.min(pie, v.y + w.set(0, -TOB, z).applyQuaternion(Q['p' + n]).y); }
+  const al_ = [9, 9]; const P = _toV[2].set(q.quieto || !q.bu ? 0 : h.x * LP, 0, q.quieto || !q.bu ? 0 : h.z * LP); let pie = 9, otro = 9; const v = _toV[3], w = _toV[4];
+  for (const [n, s] of [[1, 'R'], [2, 'L']]) { const l = L[s]; v.set(l.px, 0, 0).applyQuaternion(Q.b); v.add(w.set(0, -l.c, 0).applyQuaternion(Q['l' + n])); otro = Math.min(otro, v.y - .07); v.add(w.set(0, -l.d, 0).applyQuaternion(Q['k' + n])); for (const z of [-.08, .14]) al_[n - 1] = Math.min(al_[n - 1], v.y + w.set(0, -TOB, z).applyQuaternion(Q['p' + n]).y); pie = Math.min(pie, al_[n - 1]); }
   { const tr = _toV[5].set(0, YES - HIP, 0).applyQuaternion(Q.b); tr.add(w.set(0, CHY - YES, 0).applyQuaternion(Q.es)); otro = Math.min(otro, -.1, tr.y - .13, tr.y + w.set(0, .46, .02).applyQuaternion(Q.ch).y - .1); for (const s of ['R', 'L']) { const l = L[s]; v.copy(l.cl).add(l.s).applyQuaternion(Q.ch).add(tr); v.add(w.set(0, -l.lA, 0).applyQuaternion(Q['a' + s])); otro = Math.min(otro, v.y - .05); v.add(w.set(0, -l.lB, 0).applyQuaternion(Q['e' + s])); otro = Math.min(otro, v.y - .035); } }
   if (m.m) P.y = -pie + h.y * LP; else { P.y = h.y * .863 + .1 * cl(1 - h.y, 0, 1); const b = Math.min(pie, otro) + P.y; if (b < 0) P.y -= b; else if (h.y > .75 && b < .07) P.y -= b; }
+  if (m.m && m.v && !q.quieto && !e.en && dt > 0) { /* en marcha, el pie de apoyo también se clava */ e.vT = zancada(m, L) / m.d * q.vel * LP * KS; for (const [n, s] of [[1, 'R'], [2, 'L']]) { const l = L[s], S = _V.s.set(l.px, 0, 0).applyQuaternion(Q.b).add(P), D = _V.p.set(0, -l.c, 0).applyQuaternion(Q['l' + n]).add(S), po = _V.o.set(0, 0, 1).applyQuaternion(Q['l' + n]); D.add(w.set(0, -l.d, 0).applyQuaternion(Q['k' + n])); const x = D.x, z = D.z; clavaPie(e, n - 1, D, Q['p' + n], al_[n - 1] - pie + h.y * LP, dt, k); if (hyp(D.x - x, D.z - z) > .002) dosHuesos(S, D, l.c, l.d, po, Q['l' + n], Q['k' + n], 1); } e.vT = 0; }
   H.pel.position.copy(q.mq.p).lerp(P, k); e.g.inn.rotation.set(0, 0, 0); e.g.inn.position.y = 0; for (const n of HMU) { const x = _toQ[1]; if (PADRE[n]) x.copy(Q[PADRE[n]]).invert().multiply(Q[n]); else x.copy(Q[n]); H[n].quaternion.copy(q.mq[n]).slerp(x, k); }
   for (const i of [1, 2]) H['l' + i].position.set(L[i === 1 ? 'R' : 'L'].px, 0, 0).applyQuaternion(H.b.quaternion); for (const n of ['rR', 'rL']) H[n].quaternion.slerp(_toQ[1].identity(), Math.min(1, dt * 6));
   formas(e, dt, 0, 0); if (H.kit) pasoKit(e, dt, 0, 0, h.y < .5 ? 1 : 0); if (h.y < .45 && e.lej < 40) { apoyaMochila(e); apoyaBrazos(e); }

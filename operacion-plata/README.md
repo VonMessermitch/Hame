@@ -129,6 +129,10 @@ Seis misiones que se eligen desde el menú. Operación Plata queda como estaba: 
 - **Cambios chicos en el motor:** `MUN.lento` (barro y agua frenan), `MUN.tapa` (el juncal oculta a quien va agachado), `MUN.hondo` (no se camina por el lecho del río) y `esArg` (varias facciones usan el armamento argentino).
 
 - **Vickers paraguaya** (`src/47_vickers.js`, `tools/ametralladora.cjs`): `nidoMG` la usa para `par` y `dis`; los demás bandos siguen con la MG 08. El servidor se arrodilla del lado del cajón y guía la cinta.
+- **Lancha de desembarco** (`src/52b_lancha.js`): casco, rampa con cables, timón, motor y afuste hechos por código; reemplaza `CAB.lancha` con las mismas medidas. `superMar(x, z)` da la altura del mar tal como se dibuja; `flotaLancha`, `pasoEstela` y `salpicaLancha` mueven el casco, la estela y los rociones.
+- **Reparto de modelos** (`src/97f_reparto.js`): rincones armados (`RINCON`) y en qué mapa va cada uno (`REPARTO`). Si uno no encuentra lugar queda anotado en `MUN.repMal`.
+- **Cráteres** (`src/52c_crateres.js`): hunden `MUN.alt` y parten la malla del suelo solo donde hace falta, con su mismo material y textura. Se agregan en `HOYOS[mapa] = [x, z, radio]`; reemplazan a los modelos `q_crater` y `q_crater2`, que quedan en `modelos/`.
+- **Pies firmes** (`src/40d_tomas.js`): `zancada` mide el largo real del paso y `clavaPie` sostiene el pie apoyado en su lugar.
 - **Camión** (`src/51_camion.js`): arma el modelo al arrancar y reemplaza `CAB.camion`, también en Operación Plata. `v.p.toldo.visible = false` lo deja sin lona.
 - **Cañones** (`src/48_canon.js`, `tools/campana.cjs`): `piezaCanon(bando, x, z, yaw, o)` pone la pieza con apuntador, cargador y jefe; `o.pes` elige la pesada, `o.dest` da el blanco y `.tira(blanco, fn)` pide un disparo ya. `sitioCanon` va en el mapa, con bolsas y munición.
 - **Alambre y erizos:** `alambre(O, x, z, giro, rollos)` no corta el paso, pero deja avanzar al 38 % (`pua`), a los soldados y al jugador. `erizo(O, x, z)` es cobertura de metal.

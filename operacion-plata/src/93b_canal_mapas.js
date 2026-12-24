@@ -22,7 +22,7 @@ function ladera(k, m) {
 }
 /* piedras y árboles de un tramo; hay tres juegos que se repiten */
 function tramoCanal(k) {
-  const g = new T.Group(), O = new Obra(9999); for (const l of [-1, 1]) { for (let i = 0; i < 4; i++) O.mod('q_roca', l * (CAN.W + rsa(-1, 3)), -1.2, rsa(-28, 28), rs() * 6, rsa(1.2, 2.6)); if (l === (k % 2 ? 1 : -1)) { const m = modelo('c_paredon'); m.position.set(l * (CAN.W + 4), -4.6, rsa(-8, 8)); m.rotation.y = (l > 0 ? -HP : HP) + rsa(-.2, .2); m.scale.setScalar(1.25); g.add(m); } for (let i = 0; i < 6; i++) { const d = rsa(7, 24); O.mod(i % 2 ? 'q_abeto2' : 'q_conifera', l * (CAN.W + d), 7 + d * .66, rsa(-28, 28), rs() * 6, rsa(.42, .7), { tono: 0x9aa898 }); } }
+  const g = new T.Group(), O = new Obra(9999); for (const l of [-1, 1]) { for (let i = 0; i < 4; i++) O.mod('q_roca', l * (CAN.W + rsa(-1, 3)), -1.2, rsa(-28, 28), rs() * 6, rsa(1.2, 2.6)); if (l === (k % 2 ? 1 : -1)) { const m = modelo('c_paredon'); m.position.set(l * (CAN.W + 4), -4.6, rsa(-8, 8)); m.rotation.y = (l > 0 ? -HP : HP) + rsa(-.2, .2); m.scale.setScalar(1.25); g.add(m); } for (let i = 0; i < 6; i++) { const d = rsa(7, 24); O.mod(['q_conifera', 'q_abeto2', 'q_abeto1'][i % 3], l * (CAN.W + d), 7 + d * .66, rsa(-28, 28), rs() * 6, rsa(.42, .7), { tono: 0x9aa898 }); } }
   O.cierra(g); g.traverse((m) => { m.castShadow = m.receiveShadow = false; m._lz = 1; }); return g;
 }
 /* piedra de fiordo: vetas inclinadas, grietas y manchas; el color y la nieve los pone la ladera */
