@@ -7,6 +7,7 @@ Object.assign(QUIEN, {
   ferreyraJ: ['Teniente Ferreyra', 'em_alex', .98, .97], soria: ['Sargento Soria', 'em_santa', .94, .87], mateo: ['Cabo Mateo Ledesma', 'em_alex', .98, 1.08], valdivia: ['Subteniente Valdivia', 'em_alex', .97, 1.02], mella: ['Cabo Mella, telegrafista', 'em_santa', 1.02, 1.1],
   britos: ['Conscripto Britos', 'em_alex', 1.05, 1.14], quirogaR: ['Capitán Quiroga, por teléfono', 'em_santa', 1, .93, 1], arancibia: ['Capitán Arancibia', 'em_santa', .98, .92], huenchumil: ['Sargento Huenchumil', 'em_santa', .92, .84], pardo: ['Conscripto Pardo', 'em_alex', 1, 1.18], otero: ['Suboficial Otero, radiotelegrafista', 'em_santa', .96, .95], mellaR: ['Voz en la radio', 'em_santa', 1.02, 1.1, 1],
   rios: ['Doctora Ríos', 'ef_dora', .96, .98], elena: ['Elena Riquelme, enfermera', 'ef_dora', 1.05, 1], anselmo: ['Anselmo, el farero', 'em_santa', .9, .88], barria: ['Don Barría, puestero', 'em_santa', .94, .86], carcamo: ['Cabo Cárcamo', 'em_alex', 1, 1.04], quirogaJ: ['Capitán Quiroga', 'em_santa', 1, .95],
+  eulogio: ['Don Eulogio, relojero', 'em_santa', .9, .86], hortensia: ['Señora Hortensia', 'ef_dora', .94, .92], inostroza: ['Cabo Inostroza, sanitario', 'em_santa', 1, 1], peralta: ['Soldado Peralta', 'em_alex', .95, 1.06], perdido: ['Una voz', 'em_alex', 1.05, 1.12],
   barrientos: ['Conscripto Barrientos', 'em_alex', 1.06, 1.15], rosario: ['Doña Rosario', 'ef_dora', .92, .88]
 });
 Object.assign(VOCES, {
@@ -124,6 +125,64 @@ Object.assign(VOCES, {
   n5f: ['valdivia', 'Mande algo antes. Que salieron todos los que quisieron salir.', '[quiet, grave]'],
   n5g: ['carcamo', '¿Y ahora, mi teniente?', '[tired]'],
   n5h: ['valdivia', 'Al norte, cabo. A pie, hasta que se nos acabe el norte.', '[tired, dry humor, warm]'],
+  /* VIII · La ciudad de los puentes (Chillán, lado chileno) */
+  w1a: ['eulogio', 'Siete relojes les doy cuerda todos los días. Los dueños se fueron, pero cuando vuelvan van a querer saber qué hora es.', '[old man, dry humor, warm]'],
+  w1b: ['hortensia', 'Siéntense, que se enfría. El pan es de ayer, y la mermelada es de antes.', '[older woman, warm]'],
+  w1c: ['barrientos', 'Mi teniente, ¿en Chillán también se van a ir todos?', '[young, quiet]'],
+  w1d: ['valdivia', 'En Chillán hay más gente que camino, Barrientos.', '[quiet, tired]'],
+  w1e: ['carcamo', 'La calle Libertad está cortada: un tranvía y medio hotel. Por los patios se pasa. De patio en patio, como los gatos.', '[low voice, practical]'],
+  w1f: ['mella', 'Mi teniente, de la estación. El tren hospital sale a las diez, si alguien le cuida la vía.', '[serious, calm]'],
+  w1g: ['valdivia', '¿Y quién lo pide?', '[calm]'],
+  w1h: ['mella', 'La enfermera Riquelme. Dice que no lo pide. Que lo avisa.', '[slight smile]'],
+  w1i: ['eulogio', 'Tome. Es la llave del reloj de la estación. Si pasa por ahí, dele ocho vueltas. Ni una más.', '[old man, warm, serious]'],
+  w1j: ['inostroza', 'Me quedan seis vendas y un frasco de yodo, mi teniente. Se lo digo para que nadie se entusiasme.', '[dry, calm]'],
+  w1k: ['arancibia', '¡Valdivia! ¡Entraron por el oriente! ¡A la estación, y no se detenga por nada!', '[shouting, urgent]'],
+  w1l: ['hortensia', '¡Al suelo! ¡Al suelo todos, por Dios!', '[older woman, screaming]'],
+  w2a: ['valdivia', '¡Nadie por la calle! ¡Por los patios, pegados a la pared!', '[shouting orders]'],
+  w2b: ['carcamo', '¡Tiran del hotel! ¡Del segundo piso!', '[shouting, alarmed]'],
+  w2c: ['valdivia', '¡Gallardo, a esa ventana! ¡Que no asomen!', '[shouting orders]'],
+  w2d: ['valdivia', '¡Cárcamo, dé la vuelta por el fondo!', '[shouting orders]'],
+  w2e: ['hortensia', '¡No tiren! ¡Aquí no hay soldados! ¡Hay gente!', '[older woman, shouting, desperate]'],
+  w2f: ['valdivia', 'Salgan por atrás, de a uno. Hasta la estación no miren para ninguna parte.', '[firm, gentle]'],
+  w2g: ['perdido', '¡Sargento! ¡Sargento, no sé en qué calle estoy!', '[young, shouting, lost, scared]'],
+  w2h: ['barrientos', 'Ese está tan perdido como nosotros.', '[quiet, uneasy]'],
+  w2i: ['carcamo', '¡Dejaron el hotel! ¡Se van por la calle del fondo!', '[shouting, relieved]'],
+  w3a: ['barrientos', 'Mi teniente. Acá adentro hay uno.', '[whispering, tense]'],
+  w3b: ['peralta', 'No tire. No tengo con qué.', '[weak, in pain]'],
+  w3c: ['inostroza', 'Es la pierna. Con media hora mía, vive. Sin mí, no llega a las nueve.', '[quiet, professional]'],
+  w3d: ['peralta', 'Yo soy guarda de tren, señor. Pico boletos. Me llamo Peralta.', '[weak, in pain]'],
+  w3e: ['peralta', 'En el bolsillo tengo un papel que no es mío. Me lo dieron en la cordillera. Lo escribió uno de la vía, para una enfermera.', '[weak, slow]'],
+  w3f: ['arancibia', '¡Valdivia! ¡La estación! ¿Qué hace ahí parado?', '[shouting, impatient]'],
+  w3g: ['valdivia', 'Hay un herido, mi capitán.', '[firm, quiet]'],
+  w3h: ['arancibia', 'Hay treinta en ese tren. No me deje un sanitario en una casa. Es una orden.', '[grave, firm]'],
+  w3i: ['valdivia', 'Quédese con él, Inostroza. Cuando se pueda mover, me lo lleva a la estación.', '[quiet, resolute]'],
+  w3j: ['arancibia', 'Esto va al parte, Valdivia.', '[cold, low voice]'],
+  w3k: ['valdivia', 'Póngalo con mi nombre, mi capitán.', '[calm, firm]'],
+  w3l: ['valdivia', 'Vamos, Inostroza.', '[low, ashamed]'],
+  w3m: ['peralta', 'Está bien, señor. Está bien. Vayan.', '[weak, resigned]'],
+  w3n: ['inostroza', 'Le dejé la cantimplora. Era lo único que no hacía falta.', '[bitter, quiet]'],
+  w4a: ['elena', 'Treinta y uno. Catorce son de los otros. No me pregunte cuáles, que ya no me acuerdo.', '[tired, dry]'],
+  w4b: ['valdivia', '¿Cuánto le falta?', '[calm]'],
+  w4c: ['elena', 'Tres camillas y agua para la caldera. Con usted parado ahí, más.', '[brisk, tired]'],
+  w4d: ['carcamo', '¡Vienen por la calle Libertad! ¡Y por los talleres!', '[shouting, alarmed]'],
+  w4e: ['barrientos', 'Mi teniente... me dieron. No me duele. ¿Eso es malo?', '[young, shocked, weak]'],
+  w4f: ['inostroza', 'Quieto, cabro. Míreme a mí. Eso es.', '[calm, gentle]'],
+  w4g: ['barrientos', 'Ya puedo, mi teniente. Un poco torcido, pero puedo.', '[young, weak, brave]'],
+  w4h: ['elena', 'Démelo. La mano, no sé. A él, sí.', '[firm, quiet]'],
+  w4i: ['elena', '¡Están todos! ¡Sáquelo, maquinista! ¡Sáquelo ya!', '[shouting, urgent]'],
+  w4j: ['peralta', '¿Riquelme? Guía de carga, cuatrocientos trece. Hay que firmarla.', '[weak, smiling]'],
+  w4k: ['valdivia', 'Me lo dio uno que quedó en una casa. Es para usted.', '[quiet, heavy]'],
+  w4l: ['elena', '¿Quedó?', '[quiet]'],
+  w4m: ['valdivia', 'Quedó.', '[quiet, ashamed]'],
+  w5a: ['mateo', 'Guía de carga cuatrocientos trece. Mercadería: ninguna. Destinataria: Elena Riquelme. Al margen: acá arriba también hay una vía, tapada por la nieve. Cuando esto pase, la destapo yo.', '[quiet, warm, reading a letter slowly]'],
+  w5b: ['elena', 'Sigue escribiendo derechito.', '[quiet, moved]'],
+  w5c: ['arancibia', 'El parte dice que usted desobedeció. También dice que el tren salió. No sé cuál de las dos cosas van a leer.', '[tired, quiet, honest]'],
+  w5d: ['arancibia', 'Cumplió la orden. No me mire así, que la di yo.', '[tired, quiet, bitter]'],
+  w5e: ['eulogio', '¿Le dio las ocho vueltas?', '[old man, quiet]'],
+  w5f: ['valdivia', 'Ocho. Ni una más.', '[tired, warm]'],
+  w5g: ['valdivia', 'No llegué, don Eulogio.', '[tired, quiet]'],
+  w5h: ['eulogio', 'Entonces sabemos qué hora es. Ya es algo.', '[old man, warm, quiet]'],
+  w5i: ['eulogio', 'Entonces voy yo. El que vuelva va a preguntar.', '[old man, calm]'],
   /* episodio argentino · La estancia */
   z3a: ['soria', 'Tierra, Vera. Mírela bien, que después va a protestar igual.', '[dry humor, calm]'],
   z3b: ['ferreyraJ', 'Estancia La Constancia. Nos prestan un teléfono y un techo. Mañana sale un camión para la cordillera.', '[calm, over the wind]'],
@@ -144,12 +203,12 @@ Object.assign(VOCES, {
   z3p: ['barria', 'Este alambre lo pusimos él y yo, en el año doce. Para las ovejas. Ahora dicen que es la frontera.', '[old man, calm]'],
   z3q: ['anselmo', 'Veintiséis años tomando mate por arriba del alambre. Nunca le pregunté de qué lado estaba.', '[old man, calm]'],
   z3r: ['barria', '¡Eso! ¡Cierre nomás, que ya se cuentan solas!', '[old man, calling out, happy]'],
-  z3s: ['elena', 'A ver. Querida Rosa, dos puntos. ¿Qué le ponemos?', '[warm, quiet]'],
-  z3t: ['mateo', 'Que estoy bien. Que acá el agua no se queda quieta nunca.', '[quiet, shy]'],
-  z3u: ['elena', '¿Le pongo lo de la tormenta?', '[quiet]'],
-  z3u2: ['elena', '¿Le pongo lo del brazo?', '[quiet]'],
-  z3v: ['mateo', 'No. Eso no.', '[quiet]'],
-  z3w: ['elena', 'Esa carta que usted lleva en el bolsillo no es suya. Se nota por cómo la cuida.', '[gentle, quiet]'],
+  z3s: ['elena', 'Guía de carga cuatrocientos doce. Un cajón de manzanas. Y al margen, bien chiquito: ¿usted siempre escribe tan derechito?', '[warm, amused, quiet]'],
+  z3t: ['mateo', 'Era la única forma de que me contestara. Por las manzanas no contestaba nadie.', '[shy, smiling, quiet]'],
+  z3u: ['elena', 'Cuatro años de cartas, desde que el aluvión se llevó la vía. Y me viene a aparecer de uniforme.', '[quiet, tender, a bit hurt]'],
+  z3u2: ['elena', 'Cuatro años de cartas, desde que el aluvión se llevó la vía. Y me viene a aparecer de uniforme, y con un brazo roto.', '[quiet, tender, a bit hurt]'],
+  z3v: ['mateo', 'Yo arreglaba puentes para que usted pudiera cruzar, Elena. A mí nadie me avisó que era al revés.', '[quiet, sad]'],
+  z3w: ['elena', 'Y esa carta que lleva usted en el bolsillo no es suya, marinero. Se nota por cómo la cuida.', '[gentle, quiet]'],
   z3x: ['elena', 'Por el lado chileno sale correo el jueves. Si me la da, llega antes que la guerra.', '[gentle, quiet]'],
   z3y: ['elena', 'Ramón Bazán. Ya sé quién es. Salió una vez por la radio.', '[quiet, moved]'],
   z4a: ['anselmo', 'Hay gente en el alambre, teniente. Y no son ovejas.', '[old man, low voice, tense]'],
@@ -173,7 +232,7 @@ Object.assign(VOCES, {
   z4s: ['elena', 'Mis tres heridos salen ahora. Son cinco horas de carro. No sé si llegan solos.', '[worried, calm]'],
   z4t: ['rios', 'Si se va, me quedo yo sola con ocho. No lo digo para que la detengan. Lo digo para que lo sepan.', '[tired, honest]'],
   z4u: ['elena', 'Elija usted, marinero. A mí me necesitan de los dos lados.', '[quiet, resigned]'],
-  z4v: ['elena', 'Dígale a Mateo que la carta sale hoy.', '[warm, quiet]'],
+  z4v: ['elena', 'Dígale a Mateo que le escribo al margen. Él sabe.', '[warm, quiet]'],
   z4w: ['carcamo', 'Pase, señorita. Cuidado con el alambre.', '[gentle]'],
   z4x: ['elena', 'Cabo, llévelos usted. Y camine despacio, que no son bolsas.', '[firm, sad]'],
   z4y: ['carcamo', 'Despacio, señorita. Como si fueran mi hermano.', '[gentle]'],
@@ -191,6 +250,7 @@ Object.assign(VOCES, {
   x4f: ['soria', 'Acá está el corte. Mírelo bien.', '[serious]'], x4g: ['soria', 'El viento deshilacha. Esto es tenaza. Lo cortaron hoy.', '[low voice, tense]'], x4h: ['ferreyraJ', 'Y esas huellas no son nuestras. Doce hombres, en fila, pisando todos en la misma marca.', '[whispering, tense]'], x4i: ['soria', 'Gente de montaña, mi teniente. Saben caminar.', '[low voice, respectful]'], x4j: ['ferreyraJ', 'Se viene el temporal. ¡Al refugio, todos, y no se me separen!', '[shouting over the wind]'],
   x4k: ['soria', 'Alguien dejó leña cortada. En la montaña se deja leña para el que viene después.', '[warm, tired]'], x4l: ['ferreyraJ', 'Llame a Quiroga. Dígale que llegamos los cinco, y con los diez dedos.', '[relieved]'], x4m: ['quirogaR', 'Escuche, Ferreyra: el hito está más arriba, tapado de nieve. Nadie sabe bien de qué lado de la raya queda ese refugio.', '[official, serious]'], x4n: ['quirogaR', 'Aguanten hasta el alba. Y no me empiecen una guerra por una casilla de troncos.', '[official, worried]'],
   x4o: ['soria', 'Tiene un nombre tallado atrás. Segundo Manuel, mil novecientos treinta y uno.', '[curious, calm]'], x4p: ['mateo', '¿Quién trae una guitarra hasta acá arriba?', '[curious]'], x4p2: ['britos', '¿Quién trae una guitarra hasta acá arriba?', '[curious]'], x4q: ['soria', 'Uno que pensaba volver.', '[quiet, thoughtful]'],
+  x6n: ['mateo', 'Del otro lado de esta montaña hay una estación. Conozco la letra de la que llenaba las guías de carga.', '[quiet, by the fire, warm]'], x6o: ['soria', '¿Y la cara?', '[dry, amused, quiet]'], x6p: ['mateo', 'La cara también, mi sargento.', '[quiet, smiling]'], x6n2: ['britos', 'Mateo me dio un papel para una enfermera. Dice que si encuentro una vía, siga la vía.', '[quiet, by the fire]'],
   x4r: ['ferreyraJ', 'Silencio. Apaguen el farol. Hay una luz entre los pinos.', '[whispering, tense]'], x4s: ['arancibia', '¡A los del refugio! ¡Están en suelo chileno! ¡Salgan con las manos a la vista!', '[shouting from far away]'], x4t: ['ferreyraJ', '¡Este refugio es argentino! ¡Den la vuelta y nadie sale lastimado!', '[shouting]'], x4u: ['arancibia', '¡Teniente, con esta nieve ni usted ni yo sabemos dónde está la raya!', '[shouting, weary]'], x4v: ['ferreyraJ', 'Nadie tira. Nadie tira hasta que yo...', '[whispering, tense]'], x4w: ['soria', '¿Quién tiró? ¡¿Quién tiró?!', '[shouting, angry]'],
   x4x: ['ferreyraJ', '¡Cúbranse! ¡Nos rodean por los pinos y por el arroyo!', '[shouting, urgent]'], x4y: ['soria', '¡Vera, si se le duermen las manos, adentro, junto a la estufa!', '[shouting]'], x4z: ['ferreyraJ', '¡Tienen un fusil ametrallador en la casamata del portezuelo! ¡Mientras tire, no nos movemos!', '[shouting, urgent]'],
   x5a: ['ferreyraJ', 'El arroyo helado es rápido, pero nos ven. Por los pinos la nieve llega a la cintura. Elija usted, Vera, que va adelante.', '[tense, quick]'], x5b: ['soria', '¡Ese está tirando el fusil! ¡Alto el fuego sobre ese hombre!', '[shouting]'], x5c: ['arancibia', '¡Repliegue! ¡Compañía, repliegue! ¡Llévense a los heridos!', '[shouting orders]'],
@@ -200,12 +260,14 @@ Object.assign(VOCES, {
   x5o: ['huenchumil', 'Esa guitarra la hice yo. Coihue y ciprés. Antes de esto era carpintero.', '[warm, quiet]'], x5p: ['soria', 'Yo tallaba santos. En Formosa, para la capilla.', '[warm, quiet]'], x5q: ['huenchumil', 'Entonces usted sabe. La madera no es de ningún lado.', '[thoughtful, quiet]'], x5r: ['ferreyraJ', 'A la mañana cada uno sale por su puerta.', '[quiet]'], x5s: ['huenchumil', 'Tiene una sola puerta, mi teniente.', '[gentle, slight smile]'],
   x5t: ['soria', 'Vinieron a buscarlo. Hay huellas de seis, y vuelven cinco livianos y uno pesado.', '[quiet, reading tracks]'], x5u: ['ferreyraJ', 'Dejaron el farol prendido.', '[quiet, moved]'], x5v: ['ferreyraJ', 'Anótelo en el parte, Vera. Todo. También lo que no hicimos.', '[quiet, grave]']
 });
-CAMPS.andes = { t: 'La guerra de los Andes', s: 'Donde termina la tierra, comienza la guerra. Argentina y Chile, 1938. Historia ficticia. Están listas las misiones I a IV y un episodio aparte.' };
+CAMPS.andes = { t: 'La guerra de los Andes', s: 'Donde termina la tierra, comienza la guerra. Argentina y Chile, 1938. Historia ficticia. Están listas las misiones I a IV, la VIII y un episodio aparte.' };
 const AND0 = CAPS.length;
 CAPS.push({ c: 'andes', id: 'a1', t: 'Misión I', h: '02:10', n: 'La última navegación', d: 'Atlántico Sur, a la altura de Santa Cruz', p: 'Marinero Nicolás Vera', sec: ['Atender a los soldados mareados', 'Que el mar no te arrastre ni una vez', 'Hundir la mina con cinco tiros o menos'] });
 CAPS.push({ c: 'andes', id: 'a2', t: 'Misión II', h: '17:10', n: 'El canal de los fantasmas', d: 'Canales australes, a bordo del «Punta Quilla»', p: 'Marinero Nicolás Vera, auxiliar de radio', sec: ['Guiar al «San Julián» sin equivocar una señal', 'No tirar contra los que ya no pelean', 'Sacar del agua a los tres heridos'] });
 CAPS.push({ c: 'andes', id: 'a3p', t: 'Misión III', h: '04:50', n: 'Los hombres del fin del mundo', d: 'Punta Arenas, estrecho de Magallanes', p: 'Soldado Baltazar Oyarzún, Destacamento Magallanes', sec: ['Golpear en las cinco casas', 'Que ningún vecino caiga en la calle', 'Traer la bandera de la plaza'] });
 const AND4 = CAPS.length;
 CAPS.push({ c: 'andes', id: 'a4', t: 'Misión IV', h: '14:20', n: 'La nieve no perdona', d: 'Paso de las Ánimas, cordillera de Santa Cruz', p: 'Marinero Nicolás Vera, agregado a telégrafos', sec: ['Encontrar el nombre tallado en la guitarra', 'No herir a nadie que se rinde o cuida a un herido', 'No congelarte ni una vez'] });
+const AND8 = CAPS.length;
+CAPS.push({ c: 'andes', id: 'a8', t: 'Misión VIII', h: '06:30', n: 'La ciudad de los puentes', d: 'Chillán, valle central de Chile', p: 'Subteniente Tomás Valdivia', sec: ['Sacar de las casas a los tres grupos escondidos', 'Que ningún vecino caiga', 'Darle cuerda al reloj de la estación'] });
 /* fuera de la numeración: se elige en el menú y no se encadena con la IV */
 CAPS.push({ c: 'andes', id: 'a3', ep: 1, t: 'Episodio argentino', h: '06:40', n: 'La estancia', d: 'Cabo Manso, boca oriental del Estrecho', p: 'Marinero Nicolás Vera, agregado a telégrafos', sec: ['Meter las seis ovejas en el corral', 'Mandar la carta de Bazán', 'Sacar a todos los heridos en menos de dos minutos'] });

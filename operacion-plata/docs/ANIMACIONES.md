@@ -32,6 +32,14 @@ Opciones: `vel`, `espejo`, `bucle`, `seg`, `metros`, `desde` y `hasta` (0 a 1), 
 - Once muertes más, en espejo al azar.
 - Guardias sin novedad: se sientan, se estiran o apoyan la rodilla; con alarma se levantan enseguida.
 
+## Cuerpo, peso y repertorio
+
+- 53 huesos: a los anteriores se sumaron un tramo más de columna, uno de cuello y clavículas, movidos por la captura (`src/40_soldados.js`).
+- `src/41b_peso.js`: los brazos se apartan del cuerpo y del equipo, el tronco acusa la carga, los caídos se acomodan al terreno y el casco suelto rueda. Corrige solo cerca de la cámara (34 m; 20 m en calidad baja). `PESO.on = 0` lo apaga.
+- `src/41c_repertorio.js`: andar, correr y descansar según el rol; cuerpo a tierra, barrida a la cobertura, patadas y esquive de granadas; gestos al hablar.
+- `vida(e, 'baranda')` deja a alguien haciendo algo en bucle: `come`, `charla`, `cosecha`, `planta`, `riega`, `arregla`, `abre_baul`, `levanta_mesa`, `telefono`, `brazos_cruzados`… La pollera es rígida: las mujeres no se sientan ni se arrodillan.
+- `ponActo(e, 'lee')`: de pie, con un papel entre las manos.
+
 ## Lista
 
 **Marchas libres (48):** `a_agachado`, `a_apurado`, `a_neutro`, `a_seguido`, `c_agachado`, `c_apurado`, `c_contento`, `c_enojado`, `c_neutro`, `c_orgulloso`, `c_pesado`, `c_rengo`, `c_seguido`, `c_viejo`, `p_abatido`, `p_agachado`, `p_apurado`, `p_arrastra`, `p_asalto`, `p_baston`, `p_bolsillos`, `p_borracho`, `p_canchero`, `p_contento`, `p_cruzado`, `p_cubierto`, `p_echado_atras`, `p_encorvado`, `p_enojado`, `p_gentio`, `p_hombros`, `p_jarra`, `p_manos_atras`, `p_marcha`, `p_mira_arriba`, `p_neutro`, `p_orgulloso`, `p_oscuridad`, `p_pesado`, `p_piernas_abiertas`, `p_puntillas`, `p_rengo_d`, `p_rengo_i`, `p_seguido`, `p_sigilo`, `p_tieso`, `p_viejo`, `p_zancadas`

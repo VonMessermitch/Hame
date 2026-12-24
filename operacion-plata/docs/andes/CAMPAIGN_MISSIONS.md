@@ -53,6 +53,20 @@ Punta Arenas, lado chileno. Se juega con el soldado Baltazar Oyarzún, del Desta
 
 Decisiones guardadas: `bandera` y `deposito`. Lee `mella` (misión II). **Ninguna misión posterior usa todavía `bandera` ni `deposito`.**
 
+## Misión VIII, «La ciudad de los puentes» (`src/95r_chillan.js`)
+
+Chillán, lado chileno. Se juega con el subteniente Tomás Valdivia. La numeración es la del documento completo; las misiones V a VII todavía no están. Son FICTICIOS la batalla, los edificios, los personajes, el tren hospital y la voladura del puente. El trazado en damero y la estación al poniente son una condensación, no un plano. En la historia real, la ciudad fue destruida por el terremoto del 24 de enero de 1939 ([Memoria Chilena](https://www.memoriachilena.gob.cl/602/w3-article-3334.html)); el juego no lo menciona.
+
+| Fase | Qué pasa |
+|---|---|
+| 0 El desayuno (06:30) | Un tranvía parado, ropa tendida y un relojero que da cuerda a relojes ajenos. Mesa bajo el parrón. Don Eulogio entrega la llave del reloj de la estación. Caen los primeros proyectiles. |
+| 1 Los patios (07:10) | La calle Libertad está cortada: se avanza de patio en patio. Tres grupos escondidos (optativo). Dos órdenes de escuadra, en cualquier orden: Gallardo fija el hotel desde la imprenta y Cárcamo lo rodea. |
+| 2 La vivienda (08:05) | Un guarda de tren argentino herido, con una carta de Mateo para Elena. Arancibia ordena seguir. Se deja al sanitario o se obedece. |
+| 3 El tren hospital (09:20) | Agua para la caldera, reloj de la estación (optativo) y defensa de la avenida y la maestranza. Cae Barrientos: si el sanitario quedó con Peralta, llega con él y lo cura; si se obedeció, lo carga el jugador hasta el tren. El tren cruza el puente y los propios lo vuelan. |
+| 4 Después (18:20) | Arancibia, el relojero, la carta al margen de una guía y la calle vacía. |
+
+Decisión guardada: `chillan` = `sanitario` o `sigue`. **Ninguna misión posterior la usa todavía.**
+
 ## Episodio argentino «La estancia», fase por fase (`src/94z_estancia.js`)
 
 Era la misión 3 cuando el documento estaba cortado. Se elige en el menú y no se encadena con la IV.

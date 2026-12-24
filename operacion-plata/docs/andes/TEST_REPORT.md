@@ -48,3 +48,12 @@ Un bot que camina por la malla de navegación recorrió la misión III de la fas
 
 ## Misión IV con la columna
 El bot la jugó entera, con la escena de Moro, y llegó al cierre del trineo. Las dos decisiones por Moro se probaron por separado. Los cascos resbalan unos 3 mm por cuadro al apoyar. La toma más cargada dibuja unos 375.000 triángulos: falta medirla en un teléfono.
+
+## Misión VIII y el cuerpo nuevo
+- Bot: las cinco fases terminan con las dos decisiones, con y sin los objetivos optativos. Encontró tres puertas demasiado angostas para la navegación y dos marcadores mal puestos, ya corregidos. Tiene vida infinita y no apunta: no dice nada de la dificultad.
+- Las órdenes de escuadra se probaron sin que el bot tocara a los del hotel: con las dos dadas, el hotel se vacía en unos 30 segundos.
+- Los 21 capítulos corren sin errores en las fases 0 y 1.
+- Partidas guardadas: formato 5. La estancia pasa del lugar 19 al 20.
+- Brazos contra cuerpo y equipo: queda un roce de hasta 3 cm en el 9 % de los cuadros de la recarga del soldado chileno; en las demás poses medidas de esta pasada no se pasa el umbral de 1,2 cm.
+- Error grave encontrado y corregido: una subida anterior repetía un nombre global y el juego no arrancaba.
+- Sin probar: teléfono real, voces de oído, dificultad con una persona.

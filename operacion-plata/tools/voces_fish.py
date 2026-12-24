@@ -16,6 +16,8 @@ ELENCO = {
   'rios': ['dc8fa9b3b05d43028e8a4699389ccaa5', 1, 1.06], 'elena': ['db7db8ac290d4b3d8936127e632dbb7d', 1, 1.02], 'anselmo': ['170c0525573749bd8ff7c923a695c1c4', .97, .98], 'barria': ['2d177c284e074f768acbe350f6da809a', .92, .95], 'carcamo': ['8782741702f24e89875ba134142bb420', 1.03, 1.04], 'quirogaJ': ['8ab09ce58d2f47bebea3f4a2934354d9', 1, 1.03],
   'luque': ['e2c99cee8c294d228aea96d8fc97128c', 1, 1],
   'barrientos': ['4baaa0cb25de4fe2b5ad3c3a1d43f842', 1.04, 1.03], 'rosario': ['dc8fa9b3b05d43028e8a4699389ccaa5', .92, .95],   # Punta Arenas
+  # Chillán
+  'eulogio': ['95673f23c32349e6b92a9a23fd13b9fc', .95, .94], 'hortensia': ['dc8fa9b3b05d43028e8a4699389ccaa5', .9, .97], 'inostroza': ['e3c04210c98a419890a7ca178a32759e', .96, 1.03], 'peralta': ['32e871d6f0294c809419fa049f4806c6', 1, .97], 'perdido': ['9402c5fc35e7485988ce0aafa28d02c6', 1.05, 1.1],
   # Operación Plata
   'molina': ['34eb9fada5c04d70a7ea76774b40ab99', 1, 1.03], 'cabo': ['8782741702f24e89875ba134142bb420', 1, 1.03], 'ferreyra': ['288cae61bf294cb8a3f165676e51470a', 1, 1.05], 'acosta': ['32e871d6f0294c809419fa049f4806c6', .95, 1.05], 'benitez': ['80dcdf21f4d04cbb8d6699afa66bbc6d', 1.03, 1.06],
   'radista': ['aff6cbb6bddc4fb88e5330e9ce7692ab', 1, 1.08], 'roldan': ['583ef31df7be440582a44c21432b79c8', 1, 1.04], 'teniente': ['53ac6dc4ad314fed88aa28732ad9c87d', 1, 1.06], 'blanco': ['50430162ac80444da1bba4f9c4f0a75f', 1, 1], 'agente': ['a010ed18889c479998743f5145e9c18d', 1, 1.06], 'artillero': ['b161eed6702940ab91c1bd9d5347aaf4', 1, 1.06],
