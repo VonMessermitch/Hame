@@ -24,7 +24,7 @@ const RINCON = {
 /* [rincón, x, z, giro, { t: tono }]; b: animales [modelo, x, z, giro]; bosque: [modelo, cuántos, x0, x1, z0, z1] */
 const REPARTO = {
   playa: { L: [['mate', 33, -46, .4], ['mando', -20.5, -46.5, 0], ['campana', -52, -44, .5], ['campana', 6.5, -46.5, 0], ['amarra', -53, -3.5, .3], ['amarra', 47.5, -5, 1], ['bote', -47, -8.5, 1.1], ['bote', 56, -7, -.6]], bosque: [['q_mata', 14, -66, 66, -50, -44]] },
-  ciudad: { L: [['mate', 16, -72, .3], ['mando', 22, -88, 0], ['campana', 12.5, -82, HP], ['luz', 28, -72, 2.6], ['carro', 45, -62, 0], ['carro', -36, -1.5, PI], ['camilla', -47, -58, .2]] },
+  ciudad: { L: [['mate', 16, -72, .3], ['mando', 22, -88, 0], ['campana', 12.5, -82, HP], ['luz', 28, -72, 2.6], ['carro', 45, -70, 0] /* en -62 tapaba media calle del recorrido de los P-28 (cap. III) */, ['carro', -36, -1.5, PI], ['camilla', -47, -58, .2]] },
   puente: { L: [['rancho', 34, 116, 2.4], ['rancho', -48, -160, .6], ['carro', 26, 108, .3], ['carro', -32, -108, 2], ['agua', -36, 150, 0], ['agua', -30, -124, 1], ['mate', -26, 165, .3], ['mando', -14, 176, .3], ['campana', -33.5, -113, .5], ['luz', -23, -33, 0], ['luz', 24, 35, PI], ['mortero', 22, 62, PI]], bosque: [['q_alamo', 14, -66, -46, 90, 190], ['q_alamo', 12, 44, 66, -190, -90]] },
   plaza: { L: [['plano', -5, 38, .3], ['mate', 23, 28, .4], ['mando', -9, -36.8, 0], ['campana', 40, 22, HP], ['carro', -44, 24, HP], ['carro', 46, 52, -HP], ['camilla', 15, 40, .3]] },
   puesto: { L: [['mate', -20, 3, .4], ['campana', -1.5, 13.5, 0], ['mortero', -27, -9, 0], ['luz', 9, -22, 0], ['rancho', -52, 26, .7], ['carro', 36, 34, .5], ['agua', 31, 11, 0], ['capilla', 48, 42, -.5]], b: [['k_carpincho', -30, 0, 1], ['k_carpincho', -31.4, 0, 2]] },
