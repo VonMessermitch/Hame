@@ -7,7 +7,7 @@ const PROPO = { hombro: .86, tronco: .87, brazo: 1.09, ante: .85, grueso: .93, m
 /* los de bombacha (infantería uruguaya y paraguaya, marinería) traen el brazo corto y la espalda más ancha todavía */
 const PROPO_T = Object.assign({}, PROPO, { hombro: .81, tronco: .83, brazo: 1.2, ante: .98 }), propoDe = (n) => /Tommy|Soldier3p?$/.test(n) ? PROPO_T : PROPO;
 /* los chilenos ya vienen con medidas de persona: solo toman los movimientos */
-const conCopia = (n) => !/Chile/.test(n);
+const conCopia = (n) => !/Chile|Mujer|Thug/.test(n);
 function cuerposPropios(L) { for (const n of L) { const M = CAB[n], k = n + 'p'; if (!conCopia(n)) { M.J.prop = 1; continue; } if (CAB[k]) continue; CAB[k] = Object.assign({}, M, { piel: Object.assign({}, M.piel), J: JSON.parse(JSON.stringify(M.J)), prop: 1 }); LABIOS[k] = LABIOS[n]; if (VIEJO3[n]) VIEJO3[k] = 1; for (const S of [SKA, SKM]) if (S[n]) S[k] = S[n]; } return L.map((n) => conCopia(n) ? n + 'p' : n); }
 /* centro de una pierna a cierta altura, cortando la malla */
 function centroPierna(geo, k, y) {
@@ -30,4 +30,4 @@ function proporcion(geo, J, n) {
   for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); o.set(0, 0, 0); for (let j = 0; j < 4; j++) { const w = SW.array[i * 4 + j]; if (w) o.addScaledVector((B[HUE[SI.array[i * 4 + j]]] || tr)(v), w); } P.setXYZ(i, o.x, o.y, o.z); }
   P.needsUpdate = true; for (const k in U) for (const h in U[k]) J[h + k] = U[k][h]; J.prop = 1;
 }
-const PROPIOS = /^(arg|uru|gua|tan|gen|par|dis|chi|mar)(_|$)/;   /* todos los uniformados; los civiles siguen con el original */
+const PROPIOS = /^(arg|uru|gua|tan|gen|par|dis|chi|mar|civ|sal|pue|pub|her)(_|$)/;   /* todos; los civiles conservan sus medidas y toman los movimientos */
