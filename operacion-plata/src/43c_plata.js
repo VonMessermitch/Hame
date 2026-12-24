@@ -53,10 +53,10 @@ function plHerradura(n, lado) {
   const g = new T.TubeGeometry(new T.CatmullRomCurve3(P, true), 30, R_, 6, true); return _plB[k] = g;
 }
 /* cuelga un grupo de piezas [geo, color, x, y, z, rx, ry, rz, sx, sy, sz] de un hueso, en una sola malla */
-function plPon(e, hueso, L, lejos) { const m = meshU(L); m.geometry.propia = 1; /* limpiarMundo la suelta */ m.castShadow = false; m.receiveShadow = true; e.g.H[hueso].add(m); e.pl.cosas.push([m, lejos || 60]); return m; }
-function plPrenda(e, hueso, geo, col, x, y, z) { const m = new T.Mesh(geo, new T.MeshLambertMaterial({ color: col, side: T.DoubleSide })); m.position.set(x, y, z); m.castShadow = false; e.g.H[hueso].add(m); e.pl.cosas.push([m, 60]); return m; }
+function plPon(e, hueso, L, lejos) { const m = meshU(L); m.geometry.propia = 1; /* limpiarMundo la suelta */ m.castShadow = false; m.receiveShadow = true; m._lz = 1; /* si no, 22_luz le vuelve a prender la sombra: una pasada más por cantimplora */ e.g.H[hueso].add(m); e.pl.cosas.push([m, lejos || 60]); return m; }
+function plPrenda(e, hueso, geo, col, x, y, z) { const m = new T.Mesh(geo, new T.MeshLambertMaterial({ color: col, side: T.DoubleSide })); m.position.set(x, y, z); m.castShadow = false; m.receiveShadow = true; m._lz = 1; e.g.H[hueso].add(m); e.pl.cosas.push([m, 60]); return m; }
 /* banderín de señales y colas del brazal: flamean con el mismo viento que las banderas */
-function plBanderin(e, padre, x, y, z, w, h, k) { if (!LIENZO[k]) return; const b = bandera(k, w, h); b.material.emissive.setHex(0x222222); b.position.set(x, y, z); b.rotation.y = HP; padre.add(b); e.pl.flam.push(b); e.pl.cosas.push([b, 70]); return b; }
+function plBanderin(e, padre, x, y, z, w, h, k) { if (!LIENZO[k]) return; const b = bandera(k, w, h); b.material.emissive.setHex(0x222222); b._lz = 1; b.receiveShadow = true; b.position.set(x, y, z); b.rotation.y = HP; padre.add(b); e.pl.flam.push(b); e.pl.cosas.push([b, 70]); return b; }
 /* radio a la que está la manga, medido en la malla (para que el brazal abrace y no flote) */
 function plManga(n, J, lado) { const k = 'mg' + n + lado; if (_plB[k]) return _plB[k]; const a = J['sh' + lado], b = J['co' + lado], P = geoDe(CAB[n].piel).attributes.position, A = new T.Vector3(a[0], a[1], 0), d = new T.Vector3(b[0] - a[0], b[1] - a[1], b[2] || 0), l = d.length(), L = []; d.normalize();
   for (let i = 0; i < P.count; i++) { const q = _va.fromBufferAttribute(P, i).sub(A), t = q.dot(d) / l; if (t > .35 && t < .65) { const r = q.addScaledVector(d, -q.dot(d)).length(); if (r < .11) L.push(r); } } L.sort((x, y) => x - y); return _plB[k] = L.length ? L[L.length * .85 | 0] : .065; }
@@ -152,11 +152,11 @@ function plQuita(e) { const P = e.pl; for (const [m] of P.cosas) { m.parent && m
   /* después de la pose: cabeza ladeada o mirando a otro lado, espalda de viejo; el equipo se apaga de lejos y los trapos flamean */
   posar = function (e, dt) {
     p0(e, dt); const P = e.pl; if (!P || e.muerto) { if (P && !P.caido && e.mt > .7) { P.caido = 1; for (const [m] of P.cosas) m.visible = false; } return; }
-    const H = e.g.H, suelta = !e.obj && !e.ap;
+    const H = e.g.H, suelta = !e.obj && !e.ap && !(e.lej > 45);
     if (suelta && P.ladeo !== undefined) H.hd.quaternion.multiply(_plq.setFromAxisAngle(_plx.set(0, 0, 1), P.ladeo)).multiply(_plq.setFromAxisAngle(EJY, P.gira));
     if (P.viejo && !e.ag) { H.es.quaternion.multiply(_plq.setFromAxisAngle(_plx.set(1, 0, 0), .2)); H.ch.quaternion.multiply(_plq.setFromAxisAngle(_plx, .2)); H.hd.quaternion.multiply(_plq.setFromAxisAngle(_plx, -.3)); }
     PL_AGUA.value = CLIMA.moja || 0;
-    const l = e.lej === undefined ? 0 : e.lej, corta = CAL.v ? 1 : .6; for (const [m, d] of P.cosas) m.visible = l < d * corta;
+    const l = e.lej === undefined ? 0 : e.lej, corta = [.5, .75, 1][CAL.v]; for (const [m, d] of P.cosas) m.visible = l < d * corta;
     if (l < 45 && (P.k ^= 1)) { for (const b of P.flam) b.ondea(); if (P.capa) { const C = P.capa, A = C.m.geometry.attributes.position, t = CLIMA.fase, q = cl(CLIMA.vel / 7, .1, 1), mv = cl(hyp(e.vf, e.vl) / 3, 0, 1); for (let i = 0; i < A.count; i++) { const x = C.b[i * 3], k = (.26 - C.b[i * 3 + 1]) / .52; A.array[i * 3 + 2] = C.b[i * 3 + 2] - k * k * (q * (.07 + .04 * Math.sin(t * 5 + x * 14)) + mv * .12); } A.needsUpdate = true; } }
   };
 }

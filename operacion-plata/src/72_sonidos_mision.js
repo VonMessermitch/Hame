@@ -75,7 +75,7 @@ const VARIA = (() => {
     if (RELOJ >= revisa || RELOJ < revisa - 3) { /* precarga de la misión: cuando el banco baje, se van decodificando */ revisa = RELOJ + 2; const q = ['lluvia_b', 'voces_b', 'grillos_b', 'motor_b', 'tanque_b', 'avion_b', 'galope_b']; for (const [n] of m.L) q.push(...n.split(' ')); for (const k of ['cerrojo', 'vaina', 'escombro', 'imp_tierra', 'imp_piedra', 'imp_madera', 'imp_metal', 'imp_carne', 'silbM', 'wz1', 'wz2', 'rebote']) q.push(...V[k]); for (const a of JUG.armas) for (const k of ARMAS[a].snd) q.push(...V[k] || [], ...LEJOS[k] || []); q.forEach(SON.hay); }
     if (RELOJ < prox && prox - RELOJ < 30) return; prox = RELOJ + ra(m.min, m.max);
     if (RELOJ < VOZ.hasta + .5) { prox = RELOJ + 2; return; }   /* no se pisa a nadie que esté hablando */
-    const [lista, v] = m.L[R() * m.L.length | 0], l = lista.split(' '); if (!l.some(SON.hay)) return;
+    const [lista, v] = m.L[R() * m.L.length | 0], l = lista.split(' '); if (/art_/.test(lista) && typeof BATALLA !== 'undefined' && BATALLA.truena) return; /* la artillería ya la pone 86, con su fogonazo */ if (!l.some(SON.hay)) return;
     const a = R() * PI * 2, d = ra(7, 18), bajo = /cuarto|nave/.test(OIDO.n) && /art|viento|tiro|rafaga|alondra/.test(lista) ? .5 : 1;
     en(otra('det', l), CAM.position.x + Math.sin(a) * d, CAM.position.y, CAM.position.z + Math.cos(a) * d, v * bajo * (1 + d / 16), .05);
   };
