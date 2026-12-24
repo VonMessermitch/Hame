@@ -207,6 +207,7 @@ function posar(e, dt) {
       if (mv > .01) { const Pm = _s.B.copy(pies[i]); Pm.x += l.px; Pm.y += ALZ.h[i] - alS[i]; Pm.z += pz; Pm.x += sg * -.01; P.lerp(Pm, mv); qf.slerp(piQ[i], mv); po.lerp(poQ[i], mv); po.x += sg * ag * mv * .15; } { const su = suelaDe(P, qf); if (su < 0 && !(tu > .1)) P.y -= su; } if ((!mo || DE_PIE[mo] && !(AC && (e.act.k === 'herido' || e.act.k === 'hamaca' || e.act.pies === 'sent'))) && tu < .1 && (!e.en || mv > .4 && AC) && !e.salto && !(e.lej > 30) && dt > 0) { /* de lejos no se ve dónde pisa: no se gasta en clavar el pie */ if (mv > .4) { sueltaPie(e, i, P, qf); clavaPie(e, i, P, qf, ALZ.h[i], dt, tramo(mv, .4, .8)); } else plantaPie(e, i, P, qf, dt); } else if (e.pieF) { const f = e.pieF[i]; f.X = f.q = undefined; f.x = f.z = 0; } P.y += i ? e.dL : e.dR;
       if (tu) { const w = Math.sin(e.fase * 2 * PI + i * PI) * mv; P.lerp(_s.B.set(sg * (.24 + Math.max(0, w) * .1), .1, -1.08 + Math.max(0, w) * .3), tu); po.lerp(_s.B.set(sg * 1.2, -.5, .1), tu); eul(_Q[2], 1.35, sg * .5, 0); qf.slerp(_Q[2], tu); }
     }
+    poloFirme(e, 2 + i, S, P, po, Q.b, dt); /* la rodilla también: al cambiar de lado en la cobertura el muslo daba media vuelta en un cuadro */
     dosHuesos(S, P, l.c, l.d, po, Q['l' + n], Q['k' + n], 1);
     /* punta: se apoya cuando el talón sube */ _E.setFromQuaternion(qf, 'YXZ'); const pt = cl(_E.x, 0, 1.2) * (tu > .5 ? .3 : 1); Q['d' + n].copy(qf).multiply(_Q[2].setFromAxisAngle(_s.X.set(1, 0, 0), -pt * .85));
   }
@@ -234,7 +235,7 @@ const SR = nQ(NB), HR = new T.Vector3(), _V = { a: new T.Vector3(), c: new T.Vec
    lado al otro gira como mucho GIRO_CODO por segundo alrededor de la línea hombro–mano. Se guarda respecto del pecho. S hombro, X muñeca; corrige po */
 const GIRO_CODO = 11, _pf = { u: new T.Vector3(), d: new T.Vector3(), a: new T.Vector3(), n: new T.Vector3(), q: new T.Quaternion() };
 function poloFirme(e, i, S, X, po, qc, dt) {
-  const F = e.polC || (e.polC = [{ v: new T.Vector3(), u: new T.Vector3(), on: 0 }, { v: new T.Vector3(), u: new T.Vector3(), on: 0 }]), f = F[i], { u, d, a, n, q } = _pf; u.copy(X).sub(S); if (u.lengthSq() < 1e-6) return; u.normalize(); d.copy(po).normalize(); d.addScaledVector(u, -d.dot(u)); const m = d.length(); if (m > 1e-4) d.divideScalar(m);
+  const F = e.polC || (e.polC = [0, 1, 2, 3].map(() => ({ v: new T.Vector3(), u: new T.Vector3(), on: 0 }))), f = F[i], { u, d, a, n, q } = _pf; u.copy(X).sub(S); if (u.lengthSq() < 1e-6) return; u.normalize(); d.copy(po).normalize(); d.addScaledVector(u, -d.dot(u)); const m = d.length(); if (m > 1e-4) d.divideScalar(m);
   if (f.on && dt < .4) { /* el plano viaja con el brazo: gira lo mismo que giró la línea hombro–mano */ a.copy(f.v).applyQuaternion(qc); n.copy(f.u).applyQuaternion(qc); if (n.dot(u) > -.98) a.applyQuaternion(q.setFromUnitVectors(n, u)); a.addScaledVector(u, -a.dot(u)); if (a.lengthSq() > .01) { a.normalize(); n.crossVectors(u, a); const k = tramo(m, .015, .17), an = m > 1e-4 ? Math.atan2(d.dot(n), d.dot(a)) * k : 0, tope = GIRO_CODO * dt; d.copy(a).applyQuaternion(q.setFromAxisAngle(u, cl(an, -tope, tope))); } } else if (m <= 1e-4) return;
   f.on = 1; q.copy(qc).invert(); f.v.copy(d).applyQuaternion(q); f.u.copy(u).applyQuaternion(q); po.copy(d);
 }
