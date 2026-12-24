@@ -87,7 +87,7 @@ const MNEG_ = new T.MeshBasicMaterial({ color: 0x050505 });
 function hacerP28(num) {
   const G = new T.Group(), P = G.p = { raiz: G }, A = 0xb4b8b6, B = 0xa2a7a6, C = 0x8d9392, N = 0x23221f, F = 0x5c5f5e, ch = (L, pa) => { const m = new T.Mesh(unir(L), mat('c')); (pa || G).add(m); return m; }, g = (n, x, y, z, pa) => { const o = P[n] = new T.Group(); o.position.set(x, y, z); (pa || G).add(o); return o; };
   const uvC = (geo, k) => { const p = geo.attributes.position, n = geo.attributes.normal, u = geo.attributes.uv; for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)); u.setXY(i, (ax > .6 ? p.getZ(i) : p.getX(i)) / k + .5, (ay > .7 ? p.getZ(i) : p.getY(i)) / k); } return geo; };
-  const chap = (L, pa, k) => { const m = new T.Mesh(uvC(unir(L), k || .95), mat('chapa')); (pa || G).add(m); return m; };
+  const chap = (L, pa, k) => { const m = new T.Mesh(uvC(unir(L), k || .95), mat('rota')); (pa || G).add(m); return m; };
   /* casco: capó del motor en cuña, puesto de conducción inclinado, cámara de combate y cola */
   chap([[prisma([[.72, .72], [1.78, .72], [1.84, .86], [1.8, 1.1], [.72, 1.34]], .92, .8), A], [prisma([[-1.55, .66], [.76, .66], [.76, 1.3], [.42, 1.66], [-1.2, 1.7], [-1.62, 1.36]], 1.56, 1.24), B], [gB, C, 0, .6, .1, 0, 0, 0, 1.0, .16, 3.1], [prisma([[-1.6, .78], [-1.98, .82], [-1.94, 1.2], [-1.6, 1.34]], 1.2, 1.05), B]]);
   /* faldones sobre la oruga, guardabarros delanteros curvos y estribos */

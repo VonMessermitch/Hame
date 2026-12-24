@@ -133,3 +133,5 @@ Los modelos van con toda la malla y las texturas que publicó cada autor en cali
 `src/38b_movimientos_libres.js` sale de «Universal Animation Library» 1 y 2, de Quaternius (CC0, dominio público): paso relajado, agachado, pique, golpes, dos muertes y lanzamiento. Lo genera `tools/movimientos_libres.cjs`. Los usan todos los uniformados; salvo los chilenos, que ya venían con buenas medidas, llevan además el cuerpo reproporcionado de `src/40b_proporcion.js`. Los civiles siguen como estaban.
 
 Las de marina (`modelos/skin_mar_1.jpg`, `skin_mar_2.jpg`, `skin_mar_of.jpg`) también son propias del proyecto, sobre el mismo desplegado, a 2048 en todas las calidades.
+
+Texturas del entorno retocadas a mano por el autor (`modelos/tex_fachada.jpg`, `tex_adoquin.jpg`, `tex_chapa.jpg`; `tex_chapa_sana.jpg` es la misma sin los agujeros grandes): propias del proyecto, a 2048. Las corrige `tools/texturas_mano.py` y las pone `src/25b_texturas_mano.js`; si no se pueden bajar, sigue el dibujo por código.
