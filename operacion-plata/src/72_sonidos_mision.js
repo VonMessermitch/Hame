@@ -23,7 +23,7 @@ const VARIA = (() => {
   const elegir = (n, d, x, y, z, propio) => {
     if (propio) { if (MIA[n]) return otra('mia', MIA[n]); if (FIJA.test(n)) return n; }
     const p = PASO.exec(n); if (p) { const c = CAPS[JUEGO.cap], s = p[1] === 'tierra' && (c.c === 'formosa' || c.id === 'a3') ? 'pasto' : p[1]; return otra('paso', PASOS[s]); }
-    if (n === 'caida') { const s = piso(x, z, y), m = 'caida_' + (s === 'tierra' ? 'pasto' : s); return R() < .7 && SON.hay(m) ? m : n; }
+    if (n === 'caida') { if (MUN.agua && y < nivelMar(x, z) + .3 && MUN.alt(x, z) < nivelMar(x, z) - .15 && SON.hay('caida_agua')) return 'caida_agua'; const s = piso(x, z, y), m = 'caida_' + (s === 'tierra' ? 'pasto' : s); return R() < .7 && SON.hay(m) ? m : n; }
     if (d > 70 && LEJOS[n] && LEJOS[n].filter(SON.hay).length) return otra('l_' + n, LEJOS[n]);
     if (!propio && /^rec_[abc]$/.test(n)) return otra(n, [n, n + '_v']);   /* las de los demás y las de los blindados: también las de tambor */
     const L = V[n]; if (!L) return n;
@@ -63,8 +63,8 @@ const VARIA = (() => {
   const barco = [['d_vapor', .16], ['d_escotilla d_acero', .13], ['campana_barco', .15], ['d_cadena', .16]];
   const P = (min, max, ...L) => ({ min, max, L });
   const MIS = { p0: P(10, 20, madera, campana, puerta, art, ['d_papeles', .12]), p1: P(9, 18, madera, ['d_casco1 d_casco2', .3], ['d_agua', .2], campana, art, ['d_cadena', .14]), p2: P(8, 16, madera, ['d_agua', .18], art, art, tiros),
-    p3: P(10, 20, campana, puerta, madera, art, tiros), p4: P(9, 18, campana, ['d_tranvia', .16], madera, art, tiros, fuego, derrumbe), p5: P(8, 17, art, madera, fuego, campana, tiros, derrumbe), p6: P(9, 19, viento, viento, art, campana, ave),
-    p7: P(8, 16, art, ['d_bandera', .2], fuego, madera, campana, tiros, derrumbe), p8: P(9, 18, art, ['d_bandera', .2], fuego, madera, campana, tiros),
+    p3: P(10, 20, campana, puerta, madera, art, tiros), p4: P(9, 18, campana, madera, art, tiros, fuego, derrumbe), p5: P(8, 17, art, madera, fuego, campana, tiros, derrumbe), p6: P(9, 19, viento, viento, art, campana, ave),
+    p7: P(8, 16, art, fuego, madera, campana, tiros, derrumbe), p8: P(9, 18, art, fuego, madera, campana, tiros),
     f1: P(9, 18, viento, ['d_rio', .2], equipo, madera, ave, tel), f2: P(8, 16, ['d_rio', .24], viento, art, equipo, alambre, ave), f3: P(9, 18, viento, art, art, tiros, equipo, alambre),
     f4: P(9, 18, art, madera, puerta, fuego, tiros, tel), f5: P(10, 20, viento, art, madera, equipo, tiros, alambre), f6: P(11, 22, viento, campana, ['d_rio', .2], art, ave),
     a1: P(7, 15, chapa, chapa, ['d_agua', .2], ...barco), a2: P(7, 15, chapa, chapa, ['d_gota', .2], ['d_bengala', .14], ...barco),
@@ -77,7 +77,7 @@ const VARIA = (() => {
     for (let i = pend.length - 1; i >= 0; i--) { const [t, fn, c] = pend[i]; if (c !== JUEGO.cap || RELOJ < t - 5) pend.splice(i, 1); else if (RELOJ >= t) { pend.splice(i, 1); fn(); } }
     if (!JUEGO.on) return; const id = CAPS[JUEGO.cap].id || 'p' + JUEGO.cap, m = MIS[id]; if (!m) return;
     if (JUEGO.cap !== cap) { cap = JUEGO.cap; prox = RELOJ + 4; revisa = 0; }
-    if (RELOJ >= revisa || RELOJ < revisa - 3) { /* precarga de la misión: cuando el banco baje, se van decodificando */ revisa = RELOJ + 2; const q = ['lluvia_b', 'voces_b', 'grillos_b', 'motor_b', 'tanque_b', 'avion_b', 'galope_b']; for (const [n] of m.L) q.push(...n.split(' ')); for (const k of ['cerrojo', 'vaina', 'escombro', 'imp_tierra', 'imp_piedra', 'imp_madera', 'imp_metal', 'imp_carne', 'imp_agua', 'imp_vidrio', 'silbM', 'wz1', 'wz2', 'rebote']) q.push(...V[k]); for (const a of JUG.armas) for (const k of ARMAS[a].snd) q.push(...V[k] || [], ...LEJOS[k] || []); q.forEach(SON.hay); }
+    if (RELOJ >= revisa || RELOJ < revisa - 3) { /* precarga de la misión: cuando el banco baje, se van decodificando */ revisa = RELOJ + 2; const q = ['lluvia_b', 'voces_b', 'grillos_b', 'motor_b', 'tanque_b', 'avion_b', 'galope_b']; for (const [n] of m.L) q.push(...n.split(' ')); for (const k of ['cerrojo', 'vaina', 'escombro', 'imp_tierra', 'imp_piedra', 'imp_madera', 'imp_metal', 'imp_carne', 'imp_agua', 'imp_vidrio', 'silbM', 'wz1', 'wz2', 'rebote']) q.push(...V[k]); for (const a of JUG.armas) for (const k of ARMAS[a].snd) q.push(...V[k] || [], ...LEJOS[k] || []); q.push('caida_agua', 'bayo1', 'bayo2', 'd_rampa'); q.forEach(SON.hay); }
     if (RELOJ < prox && prox - RELOJ < 30) return; prox = RELOJ + ra(m.min, m.max);
     if (RELOJ < VOZ.hasta + .5) { prox = RELOJ + 2; return; }   /* no se pisa a nadie que esté hablando */
     const [lista, v] = m.L[R() * m.L.length | 0], l = lista.split(' '); if (/art_/.test(lista) && typeof BATALLA !== 'undefined' && BATALLA.truena) return; /* la artillería ya la pone 86, con su fogonazo */ if (!l.some(SON.hay)) return;

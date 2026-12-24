@@ -6,7 +6,7 @@ for i,(q,t,*_) in Ln.V.items():
     if i not in Ln.I: continue
     C=[(k,v) for k,v in L.items() if v['i']==i and v['e']>0]; g=Ln.I[i] in GR
     # primero que se entienda; después, en los gritos, la más aguda; en lo demás, un ritmo de habla normal (15 a 18 letras por segundo)
-    p=lambda v: min(v['e'],.99)*25+(min(v['f0'],230)/60 if g else 0)-abs(v['cps']-(17 if not g else 16))*.12
+    p=lambda v:  min(v['e'],.99)*25+(min(v['f0'],230)/60 if g else 0)-abs(v['cps']-(17 if not g else 16))*.12
     if not C: mal.append(i); continue
     k,v=max(C,key=lambda c:p(c[1])); print(i,q,k,v['e'],v['f0'],v['d'],v['cps'],v['t'])
     if v['e']<.86: mal.append(i)
