@@ -6727,6 +6727,168 @@ async function bajaSkins(D) {
 }
 function sueltaSkins(D) { const L = Object.keys(D.skins).map((k) => { const t = TEX[k]; delete TEX[k]; return t; }); cambiaSkins(); for (const t of L) t && t.dispose(); }
 
+/* PLATA · que en la campaña del Río de la Plata no haya dos iguales. Se monta encima de soldado() sin tocarlo: altura, tono de la tela, barro, sal, hollín,
+   sangre y agua por capítulo (material propio por soldado; las texturas de uniforme y las caras son las mismas), equipo que distingue cada función a 40 m,
+   y los civiles de verdad distintos: hombres, mujeres, viejos y chicos, con sombrero y bulto. Las otras campañas no pasan por acá */
+const plata = () => !!CAPS[JUEGO.cap] && CAPS[JUEGO.cap].c === 'plata' && !SALA.on;   /* la sala del menú muestra el uniforme tal cual */
+/* azar propio y repetible: no gasta rs() ni cambia el reparto de los mapas */
+const plAz = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7 + 9.3) * 43758.5453; return v - Math.floor(v); };
+/* lo que ensucia cada capítulo: m agua (0–1) y hasta qué altura de la malla · s sal · b barro o arena, su alto y su color · h hollín y polvo · g sangre (a cuántos) · v vendados */
+const PLD = [{}, { m: .8, mh: .72, s: 1 }, { m: .75, mh: .98, s: .6, b: 1.3, bh: .8, bc: 0xcdb384 }, { b: .35, bh: .4, bc: 0x8c7f6a, h: .25 }, { b: .4, bh: .45, bc: 0x857660, h: .45 }, { b: .45, bh: .5, bc: 0x8a7a64, h: .7, v: .08 },
+  { b: .55, bh: .55, bc: 0x8a724e, h: .4 }, { m: .55, mh: 1.25, b: .9, bh: .62, bc: 0x4c3a28, h: .5, g: .35, v: .28 }, { m: .25, mh: .9, b: .5, bh: .5, bc: 0x554434, h: .85, g: .55, v: .4 }];
+const PL_AGUA = { value: 0 };
+
+/* ------------------------------------------------ material propio: la misma textura (sigue a las skins cuando llegan), más desgaste pintado sobre la tela */
+const PL_F = `{float l=dot(diffuseColor.rgb,vec3(.3,.59,.11)),n=texture2D(plR,vPl.xy*1.7+vPl.z*1.3+plH.w).r,n2=texture2D(plR,vPl.zy*4.1+vPl.x*2.7+plH.w).g;
+float cara=smoothstep(plJ.x-.05,plJ.x+.01,vPl.y),mano=smoothstep(plJ.y-.04,plJ.y,abs(vPl.x)),m=(1.-cara)*(1.-mano);
+#ifdef PL_CIVIL
+float tor=m*step(.97,vPl.y),pie=smoothstep(.17,.2,vPl.y)*(1.-step(.97,vPl.y));float abre=step(0.,vPl.z)*step(abs(vPl.x),max(0.,vPl.y-1.12)*.2);
+float t=clamp(.42+l*1.15,.35,1.3);vec3 rop=mix(plS,plC,(1.-abre));diffuseColor.rgb=mix(diffuseColor.rgb,rop*t,tor);diffuseColor.rgb=mix(diffuseColor.rgb,plP*t,pie);
+diffuseColor.rgb*=1.-.6*m*(1.-smoothstep(.012,.022,abs(vPl.y-.975)));
+#endif
+diffuseColor.rgb*=mix(vec3(1.),plT,m);
+float y=vPl.y+(n-.5)*.34,agua=plW.x*(1.-smoothstep(plH.x-.08,plH.x+.08,y));agua=max(agua,plA*.55*(.55+n2*.45))*(1.-cara);diffuseColor.rgb*=1.-.44*agua;
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.6,.59,.55),plH.z*m*(1.-smoothstep(.0,.05,abs(y-plH.x-.05)))*smoothstep(.3,.7,n2)*.65);
+float ba=plW.y*(1.-smoothstep(plH.y-.22,plH.y+.14,vPl.y+(n-.5)*.55))*(.45+.75*n2)*(1.-mano);diffuseColor.rgb=mix(diffuseColor.rgb,plB*(.55+l*1.1)*(1.-.35*agua),clamp(ba,0.,.92));
+float ho=plW.z*smoothstep(.42,.72,n*.55+n2*.45)*m;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.06,.052,.045),ho*.62);
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.37,.3)*(.6+l),plW.z*smoothstep(1.22,1.56,vPl.y)*smoothstep(.3,.8,n)*.4*(1.-cara));
+float sa=plW.w*smoothstep(.66,.75,texture2D(plR,vPl.xy*2.3+plH.w*3.1).r)*step(.72,vPl.y)*(1.-cara);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.014,.01)*(.6+l),sa*.92);}
+`;
+function plMat(base, U, civil) {
+  const m = new T.MeshLambertMaterial({ skinning: true }); Object.defineProperty(m, 'map', { get: () => base.map, set() { } }); m.defines = Object.assign({}, base.defines, civil ? { PL_CIVIL: 1 } : {});
+  m.onBeforeCompile = (s) => { base.onBeforeCompile(s); Object.assign(s.uniforms, U, { plA: PL_AGUA, plR: { value: RUIDO } });
+    s.vertexShader = 'varying vec3 vPl;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPl=position;');
+    s.fragmentShader = 'uniform sampler2D plR;uniform vec4 plW,plH;uniform vec3 plT,plB,plC,plS,plP;uniform vec2 plJ;uniform float plA;varying vec3 vPl;\n' + s.fragmentShader.replace('#include <alphamap_fragment>', PL_F + '#include <alphamap_fragment>'); };
+  m.customProgramCacheKey = () => base.customProgramCacheKey() + (civil ? '_civ' : '_pl'); m.userData.plata = U; return m;
+}
+function plDesgaste(e, D, civil) {
+  const i = e.id, J = e.g.J, propio = e.n, v = (k) => plAz(i, k), claro = 1 + (v(1) - .5) * (propio ? .1 : .3), C = (h) => ({ value: new T.Color(h === undefined ? 0 : h) });
+  const U = { plW: { value: new T.Vector4((D.m || 0) * (.75 + v(2) * .25), (D.b || 0) * (.45 + v(3) * .75), (D.h || 0) * (.3 + v(4) * .9), !propio && !civil && v(5) < (D.g || 0) ? .9 : 0) },
+    plH: { value: new T.Vector4((D.mh || .5) + (v(6) - .5) * .28, (D.bh || .4) + (v(7) - .5) * .2, D.s ? D.s * (.5 + v(8) * .5) : 0, v(9)) },
+    plT: { value: new T.Vector3(claro * (1 + (v(10) - .5) * .1), claro, claro * (1 + (v(11) - .5) * .14)) }, plB: C(D.bc || 0x6a5a44), plC: C(civil && civil.c), plS: C(civil && civil.s), plP: C(civil && civil.p),
+    plJ: { value: new T.Vector2(J.neck[1] - .005, Math.abs((J.muL || J.haL || [.55])[0]) - .02) } };
+  e.g.malla.material = plMat(e.g.malla.material, U, !!civil);
+}
+
+/* ------------------------------------------------ equipo de silueta: se apoya en la espalda medida de cada cuerpo, así no flota ni se mete */
+const _plB = {};
+/* espalda (z de la tela, malla de 1,96) a cierta altura */
+function plEspalda(n, y) { const k = n + y; if (_plB[k] === undefined) { const h = pega(torsoDe(CAB[n]), 0, y, -.01, 0, 0, -1), h2 = pega(torsoDe(CAB[n]), .07, y, -.01, 0, 0, -1); _plB[k] = Math.min(h ? h.z : -.13, h2 ? h2.z : -.13); } return _plB[k]; }
+/* manta arrollada en herradura: un tubo que sigue el contorno del torso en un plano inclinado hacia un hombro */
+function plHerradura(n, lado) {
+  const k = n + lado; if (_plB[k]) return _plB[k]; const To = torsoDe(CAB[n]), P = [], d = new T.Vector3(-.5 * lado, .62, 0).normalize(), R_ = .038;
+  for (let i = 0; i < 28; i++) { const a = i / 28 * 2 * PI, x = d.x * Math.sin(a), y = d.y * Math.sin(a), z = Math.cos(a), h = pega(To, .01 * lado, 1.29, 0, x, y, z); if (h && h.t < .5) P.push(new T.Vector3(h.x + x * R_ * .9, h.y + y * R_ * .9 - CHY, h.z + z * R_ * .9)); }
+  const g = new T.TubeGeometry(new T.CatmullRomCurve3(P, true), 30, R_, 6, true); return _plB[k] = g;
+}
+/* cuelga un grupo de piezas [geo, color, x, y, z, rx, ry, rz, sx, sy, sz] de un hueso, en una sola malla */
+function plPon(e, hueso, L, lejos) { const m = meshU(L); m.geometry.propia = 1; /* limpiarMundo la suelta */ m.castShadow = false; m.receiveShadow = true; e.g.H[hueso].add(m); e.pl.cosas.push([m, lejos || 60]); return m; }
+function plPrenda(e, hueso, geo, col, x, y, z) { const m = new T.Mesh(geo, new T.MeshLambertMaterial({ color: col, side: T.DoubleSide })); m.position.set(x, y, z); m.castShadow = false; e.g.H[hueso].add(m); e.pl.cosas.push([m, 60]); return m; }
+/* banderín de señales y colas del brazal: flamean con el mismo viento que las banderas */
+function plBanderin(e, padre, x, y, z, w, h, k) { if (!LIENZO[k]) return; const b = bandera(k, w, h); b.material.emissive.setHex(0x222222); b.position.set(x, y, z); b.rotation.y = HP; padre.add(b); e.pl.flam.push(b); e.pl.cosas.push([b, 70]); return b; }
+/* radio a la que está la manga, medido en la malla (para que el brazal abrace y no flote) */
+function plManga(n, J, lado) { const k = 'mg' + n + lado; if (_plB[k]) return _plB[k]; const a = J['sh' + lado], b = J['co' + lado], P = geoDe(CAB[n].piel).attributes.position, A = new T.Vector3(a[0], a[1], 0), d = new T.Vector3(b[0] - a[0], b[1] - a[1], b[2] || 0), l = d.length(), L = []; d.normalize();
+  for (let i = 0; i < P.count; i++) { const q = _va.fromBufferAttribute(P, i).sub(A), t = q.dot(d) / l; if (t > .35 && t < .65) { const r = q.addScaledVector(d, -q.dot(d)).length(); if (r < .11) L.push(r); } } L.sort((x, y) => x - y); return _plB[k] = L.length ? L[L.length * .85 | 0] : .065; }
+const PLC = { manta: [0x6b6a5e, 0x7a6b4a, 0x55604a, 0x5d5348], mant_u: [0x4c5666, 0x5c6068, 0x454c55], hierro: 0x2a2b2c, palo: 0xb89a62, lona: 0xa99c7c, venda: 0xd9d2bc, cruz: 0xb02420, blanco: 0xe8e4d8 };
+function plFuncion(e, D) {
+  const n = e.g.nom, J = e.g.J, i = e.id, v = (k) => plAz(i, k), H = e.g.H, K = H.kit, uru = !esArg(e.fac), piezas = K ? KITS[K.id][K.vr].p.map((q) => q[0]).join() : '', mochila = /mochila/.test(piezas);
+  const z = (y) => plEspalda(n, y), Y = (y) => y - CHY, manta = () => elige2(uru ? PLC.mant_u : PLC.manta, v(20)), elige2 = (L, r) => L[r * L.length | 0], med = /_med$/.test(e.uni), of_ = /_of$/.test(e.uni), sent = /sent|timon|monta|banco|mort/.test(e.modo || '') || /_cab$|tan/.test(e.uni);
+  const rol = e.radio ? 'radista' : med ? 'sanitario' : e.n === 'Molina' || of_ && e.arma === 'subfusil' ? 'sargento' : of_ ? 'oficial' : e.arma === 'fm' || e.arma === 'mg' ? 'ametrallador' : !e.n && !sent && e.arma === 'fusil' && i % 9 === 4 ? 'enlace' : 'fusilero'; e.pl.rol = rol;
+  if (sent || !e.arma || !JUEGO.cap) return;   /* sin armas (escenas) y en la bodega, nada encima */
+  if (rol === 'ametrallador') { /* cañón de repuesto en su tubo, cruzado a la espalda: asoma sobre el hombro */ const zz = z(1.36) - (mochila ? .2 : .07), a = -.55; plPon(e, 'ch', [[gC6, PLC.hierro, 0, Y(1.4), zz, 0, 0, a, .082, .82, .082], [gC6, 0x6a5030, .217, Y(1.755), zz, 0, 0, a, .1, .09, .1], [gC6, 0x6a5030, -.214, Y(1.05), zz, 0, 0, a, .1, .07, .1]], 90);
+  } else if (rol === 'sanitario') { /* camilla arrollada de través y bolso blanco con la cruz */ const zz = z(1.36) - (mochila ? .22 : .08), a = .42, L = [];
+    for (const o of [-.045, .045]) L.push([gC6, 0x8a6a42, o, Y(1.42), zz, 0, 0, a, .038, 1.1, .038]); L.push([gC, PLC.lona, 0, Y(1.42), zz - .012, 0, 0, a, .15, .78, .1]); plPon(e, 'ch', L, 90);
+    const zb = plEspalda(n, 1.02) - .075; plPon(e, 'es', [[gB, PLC.blanco, -.13, 1.03 - YES, zb, 0, -.25, 0, .22, .19, .1], [gB, PLC.cruz, -.145, 1.03 - YES, zb - .052, 0, -.25, 0, .035, .12, .008], [gB, PLC.cruz, -.145, 1.03 - YES, zb - .052, 0, -.25, 0, .12, .035, .008]], 60);
+  } else if (rol === 'sargento') { plPon(e, 'ch', [[plHerradura(n, 1), uru ? 0x3f4650 : 0x857a58, 0, 0, 0, 0, 0, 0, 1, 1, 1]], 90);
+  } else if (rol === 'oficial') { /* capa corta de oficial: ensancha los hombros y vuela con el viento; por delante queda abierta */
+    const g = new T.CylinderGeometry(.19, .29, .52, 12, 4, true, PI - 1.25, 2.5); g.propia = 1; const zz = plEspalda(n, 1.36), m = plPrenda(e, 'ch', g, uru ? 0x3a414d : 0x555236, 0, Y(1.3), zz + .165); m.scale.set(1.16, 1, .8); e.pl.capa = { m, b: Float32Array.from(g.attributes.position.array) };
+    plPon(e, 'ch', [[gB, 0x4a2e18, 0, Y(1.545), zz - .02, -.5, 0, 0, .2, .025, .03]], 30);
+  } else if (rol === 'enlace') { /* portapliegos, tubo de planos y banderín de su bando en un asta corta */ const zz = z(1.34) - (mochila ? .2 : .06);
+    plPon(e, 'ch', [[gC6, 0x6a5030, .07, Y(1.55), zz, 0, 0, -.22, .03, .9, .03], [gC, 0x3c3024, -.05, Y(1.3), zz - .01, 0, 0, 1.05, .08, .42, .08], [gS, 0xc8a040, .17, Y(2.0), zz, 0, 0, 0, .045, .045, .045]], 80); plBanderin(e, H.ch, .172, Y(1.86), zz, .34, .24, uru ? 'b_uru' : 'b_arg');
+    const c = J.coL, a = J.shL, d = new T.Vector3(c[0] - a[0], c[1] - a[1], c[2] || 0).normalize(), r = plManga(n, J, 'L'); const b = plPrenda(e, 'aL', new T.CylinderGeometry(r + .006, r + .005, .075, 12, 1, true), uru ? 0x3a62a8 : 0x8ab8dc, 0, 0, 0); b.geometry.propia = 1; b.position.set(d.x * .12, d.y * .12, d.z * .12); b.quaternion.setFromUnitVectors(EJY, d.clone().negate()); plBanderin(e, H.aL, b.position.x + r + .012, b.position.y, b.position.z, .09, .06, uru ? 'b_uru' : 'b_arg');
+  } else if (!uru || e.uni === 'uru') { /* la tropa: cada uno carga lo suyo distinto. En calidad baja, nada de adornos */
+    if (CAL.v < 1) return; const q = v(21);
+    if (q < .3 && mochila) { const zz = z(1.5) - .12; plPon(e, 'ch', [[gC, manta(), 0, Y(1.6), zz, 0, 0, HP, .13, .36 + v(22) * .08, .12], [gB, 0x33241a, -.1, Y(1.6), zz, 0, 0, 0, .025, .136, .128], [gB, 0x33241a, .1, Y(1.6), zz, 0, 0, 0, .025, .136, .128]], 45); }
+    else if (q < .46) plPon(e, 'ch', [[plHerradura(n, v(23) < .5 ? 1 : -1), manta(), 0, 0, 0, 0, 0, 0, 1, 1, 1]], 45);
+    else if (q < .62 && !mochila) { const zz = z(1.32) - .075; plPon(e, 'ch', [[gC, manta(), .0, Y(1.3), zz, 0, 0, HP + (v(24) - .5) * .5, .15, .3, .13], [gC, 0x8a8c86, .11, Y(1.18), zz - .02, 0, 0, 0, .09, .11, .07]], 45); }
+    else if (q < .74) { /* pala de mango corto cruzada */ const zz = z(1.28) - (mochila ? .19 : .03), a = (v(25) - .5) * .9; plPon(e, 'ch', [[gC6, PLC.palo, 0, Y(1.33), zz, 0, 0, a, .032, .46, .032], [gB, PLC.hierro, Math.sin(a) * .27, Y(1.33) - Math.cos(a) * .27, zz, 0, 0, a, .15, .19, .022]], 45); }
+  }
+  /* vendajes de los últimos capítulos */
+  if (!e.n && v(30) < (D.v || 0)) { const L = v(31) < .5 ? 'R' : 'L';
+    if (v(32) < .55) { const c = J['co' + L], a = J['sh' + L], d = new T.Vector3(c[0] - a[0], c[1] - a[1], c[2] || 0).normalize(), r = plManga(n, J, L) + .007; const g = new T.CylinderGeometry(r, r * .95, .11, 10, 1, true); g.propia = 1; const m = plPrenda(e, 'a' + L, g, PLC.venda, d.x * .17, d.y * .17, d.z * .17); m.quaternion.setFromUnitVectors(EJY, d.clone().negate()); plPon(e, 'a' + L, [[gS, 0x7a140e, sgn(a[0]) * r * .9 + d.x * .17, d.y * .17, d.z * .17, 0, 0, 0, .025, .055, .045]], 25); }
+    else { const c = SG[n] || e.g.malla.geometry, cin = plCabeza(n, c, J); plPon(e, 'hd', [[gCh, PLC.venda, 0, cin.y, cin.z, -.25, 0, 0, cin.x, .045, cin.d], [gS, 0x7a140e, cin.x * .42, cin.y + .005, cin.z + cin.d * .2, 0, 0, 0, .012, .035, .05]], 30); }
+  }
+}
+/* ancho de la frente de cada cuerpo, para la venda */
+function plCabeza(n, geo, J) { const k = 'cb' + n; if (_plB[k]) return _plB[k]; const P = geo.attributes.position, y = J.neck[1] + .125; let x = 0, z0 = 9, z1 = -9; for (let i = 0; i < P.count; i++) if (Math.abs(P.getY(i) - y) < .03 && Math.abs(P.getX(i)) < .14) { x = Math.max(x, Math.abs(P.getX(i))); z0 = Math.min(z0, P.getZ(i)); z1 = Math.max(z1, P.getZ(i)); }
+  if (z1 < z0) return _plB[k] = { x: .2, y: .12, z: .01, d: .23 }; const hy = J.neck[1] - .03 + .07; return _plB[k] = { x: x * 2 + .008, y: y - hy, z: (z0 + z1) / 2 - .01, d: z1 - z0 + .008 }; }
+
+/* ------------------------------------------------ civiles: c saco o vestido · s camisa · p pantalón · t sombrero · b bulto · h estatura · w ancho */
+const PLCIV = [
+  { c: 0x5a4230, s: 0xd8d0bc, p: 0x3a3028, t: 'fieltro', tc: 0x3a2c20, b: 'valija', h: 1, w: 1 },
+  { muj: 1, c: 0x6a7a8e, s: 0x6a7a8e, pol: 0x46525e, pelo: 0x2e2018, t: 'panuelo', tc: 0x8a2e28, b: 'atado', h: 1, w: 1 },
+  { c: 0x55565a, s: 0xc8c2b0, p: 0x44423e, t: 'boina', tc: 0x20222a, h: .94, w: .98, viejo: 1 },
+  { c: 0xc9c3b2, s: 0xc9c3b2, p: 0x4a3c2c, t: 'gorra', tc: 0x5a4a36, h: .66, w: .64, chico: 1 },
+  { muj: 1, c: 0x2c2a2e, s: 0x2c2a2e, pol: 0x242228, pelo: 0x8a857c, b: 'valija', h: .92, w: 1.04, viejo: 1 },
+  { c: 0x3c4c5c, s: 0xb8b09a, p: 0x2e3440, t: 'boina', tc: 0x1c1a18, b: 'atado', h: 1.04, w: 1.02 },
+  { muj: 1, c: 0xc8b090, s: 0xc8b090, pol: 0x8a4a3a, pelo: 0x5a3a20, h: .63, w: .62, chico: 1 },
+  { c: 0x23252a, s: 0xd0ccc0, p: 0x23252a, t: 'fieltro', tc: 0x4a4640, h: .98, w: 1.14 },
+  { muj: 1, c: 0x6e7a58, s: 0x6e7a58, pol: 0x4c5240, pelo: 0x1c140e, b: 'valija', h: .97, w: .95 },
+  { c: 0x8a6c48, s: 0xd8d0bc, p: 0x55483a, t: 'fieltro', tc: 0x6a5a40, b: 'atado', h: 1.01, w: .96 },
+  { c: 0x6a2c28, s: 0x6a2c28, p: 0x35322e, t: 'gorra', tc: 0x2c3038, h: .97, w: 1.03 }
+];
+const PLCV = { n: 0, k: null };
+function plSombrero(e, q) {
+  const y = q.muj ? .2 : 0; if (q.t === 'fieltro') plPon(e, 'hd', [[gC, q.tc, 0, .265, .0, -.06, 0, 0, .225, .14, .262], [gC, 0x1a1612, 0, .222, .005, -.06, 0, 0, .232, .034, .268], [gC, q.tc, 0, .205, .01, -.06, 0, 0, .39, .016, .42]]);
+  else if (q.t === 'boina') plPon(e, 'hd', [[gS, q.tc, .015, .255, .0, -.12, 0, -.08, .285, .1, .3], [gS, q.tc, .015, .31, -.005, 0, 0, 0, .025, .045, .025]]);
+  else if (q.t === 'gorra') plPon(e, 'hd', [[gS2, q.tc, 0, .215, .005, -.08, 0, 0, .25, .17, .28], [gB, q.tc, 0, .222, .155, .1, 0, 0, .14, .016, .09]]);
+  else if (q.t === 'panuelo') plPon(e, 'hd', [[gS, q.tc, 0, .205, -.03, -.35, 0, 0, .226, .19, .262], [gK, q.tc, 0, .03, -.135, PI + .35, 0, 0, .15, .17, .04]]);
+}
+function plCivil(e, q) {
+  const H = e.g.H, s = q.h, n = e.g.nom;
+  if (q.muj) { mujer(e, { pol: q.pol, pelo: q.pelo, del: q.viejo ? 0x3a363c : 0xe8e4d8 }); }
+  e.g.scale.set((q.muj ? .95 : 1) * q.w, (q.muj ? .95 : 1) * s, (q.muj ? .95 : 1) * q.w); if (q.chico) H.hd.scale.setScalar(1.24);
+  plDesgaste(e, PLD[JUEGO.cap] || {}, q); if (q.t) plSombrero(e, q);
+  if (q.b === 'valija') { const m = plPon(e, 'mR', [[gB, 0x6a4626, 0, -.25, .01, 0, 0, 0, .12, .28, .42], [gB, 0x3a2616, 0, -.25, .01, 0, 0, 0, .128, .285, .05], [gB, 0x241a10, 0, -.085, .01, 0, 0, 0, .035, .05, .14]], 80); m.userData.mano = 1; }
+  else if (q.b === 'atado') { const zz = plEspalda(n, 1.34) - .11; plPon(e, 'ch', [[gS, q.viejo ? 0x6a5a48 : 0xa89a7c, .02, 1.34 - CHY, zz, 0, 0, .3, .36, .34, .25], [gK, 0x8a7c60, .13, 1.55 - CHY, zz, 0, 0, -.6, .1, .12, .08]], 80); }
+}
+
+/* ------------------------------------------------ enganches */
+const _plq = new T.Quaternion(), _plx = new T.Vector3();
+function plQuita(e) { const P = e.pl; for (const [m] of P.cosas) { m.parent && m.parent.remove(m); m.geometry.propia && m.geometry.dispose(); } P.cosas.length = 0; P.flam.length = 0; P.capa = null; }
+{ const s0 = soldado, p0 = posar, m0 = embarcar, r0 = ponerRadio, k0 = ponerKit;
+  /* si una dotación le cambia el correaje, lo suyo se vuelve a acomodar (la mochila de antes ya no está) */
+  ponerKit = function (e, id, vr) { const r = k0(e, id, vr); if (e.pl && e.pl.hecho && id) { plQuita(e); plFuncion(e, PLD[JUEGO.cap] || {}); } return r; };
+  soldado = function (uni, x, z, o) {
+    if (!plata()) return s0(uni, x, z, o); if (PLCV.k !== MUN.g) { PLCV.k = MUN.g; PLCV.n = 0; }   /* cada mapa vuelve a repartir los civiles desde el primero */
+    let q = null, u = uni;
+    if (uni === 'civ') { const k = PLCV.n++; q = PLCIV[k % PLCIV.length]; o = Object.assign({}, o); if (q.muj) { cuerpoMujer(); u = 'sal'; o.fac = 'civ'; }
+      /* parados esperando: fuera de la cuadrícula, en corrillos y mirando a cualquier lado */
+      if (o.modo === 'quieto') { const dx = (plAz(k, 3) - .5) * 1.9 + [-.9, .2, 1.3][k % 3] * (k / 3 | 0 ? .6 : 1), dz = (plAz(k, 4) - .5) * 2.4; if (libreEn(x + dx, z + dz, .35)) { x += dx; z += dz; } o.yaw = (plAz(k, 5) - .5) * 4.4; }
+    }
+    const e = s0(u, x, z, o); if (e.fac !== 'civ' && !/^(arg|uru|gua|tan)/.test(e.fac)) return e; e.pl = { cosas: [], flam: [], k: 0 };
+    if (q) { e.pl.viejo = q.viejo; e.pl.rol = 'civil'; plCivil(e, q); return e; }
+    if (e.fac === 'civ') return e;
+    const i = e.id, D = PLD[JUEGO.cap] || {}, v = (k) => plAz(i, k), quien = e.n ? .25 : 1;
+    const h = 1 + ((v(40) - .5) * .11) * quien, w = 1 + ((v(41) - .5) * .09) * quien; e.g.scale.set(w, h, w);
+    e.pl.ladeo = (v(42) - .5) * .17 * quien; e.pl.gira = (v(43) - .5) * .5 * quien;
+    if (e.g.H.casco) { e.g.H.casco.rotation.z = (v(44) - .5) * .22; e.g.H.casco.rotation.x += (v(45) - .6) * .14; }
+    plDesgaste(e, D); plFuncion(e, D); e.pl.hecho = 1; return e;
+  };
+  ponerRadio = function (e) { r0(e); if (e.pl) { plQuita(e); e.pl.rol = 'radista'; plBanderin(e, e.pack.an, 0, 1.06, 0, .2, .13, esArg(e.fac) ? 'b_arg' : 'b_uru'); } return e; };
+  /* en la lancha nadie está parado igual que el de al lado */
+  embarcar = function (L, E, n, o) { const antes = L.gente.length; m0(L, E, n, o); if (!plata()) return; for (let i = antes; i < L.gente.length; i++) { const p = L.gente[i]; if (p.pil) continue; const k = p.e.n ? .35 : 1; p.x += (plAz(p.e.id, 50) - .5) * .16 * k; p.z += (plAz(p.e.id, 51) - .5) * .24 * k; p.a += (plAz(p.e.id, 52) - .5) * .55 * k; } };
+  /* después de la pose: cabeza ladeada o mirando a otro lado, espalda de viejo; el equipo se apaga de lejos y los trapos flamean */
+  posar = function (e, dt) {
+    p0(e, dt); const P = e.pl; if (!P || e.muerto) { if (P && !P.caido && e.mt > .7) { P.caido = 1; for (const [m] of P.cosas) m.visible = false; } return; }
+    const H = e.g.H, suelta = !e.obj && !e.ap;
+    if (suelta && P.ladeo !== undefined) H.hd.quaternion.multiply(_plq.setFromAxisAngle(_plx.set(0, 0, 1), P.ladeo)).multiply(_plq.setFromAxisAngle(EJY, P.gira));
+    if (P.viejo && !e.ag) { H.es.quaternion.multiply(_plq.setFromAxisAngle(_plx.set(1, 0, 0), .2)); H.ch.quaternion.multiply(_plq.setFromAxisAngle(_plx, .2)); H.hd.quaternion.multiply(_plq.setFromAxisAngle(_plx, -.3)); }
+    PL_AGUA.value = CLIMA.moja || 0;
+    const l = e.lej === undefined ? 0 : e.lej, corta = CAL.v ? 1 : .6; for (const [m, d] of P.cosas) m.visible = l < d * corta;
+    if (l < 45 && (P.k ^= 1)) { for (const b of P.flam) b.ondea(); if (P.capa) { const C = P.capa, A = C.m.geometry.attributes.position, t = CLIMA.fase, q = cl(CLIMA.vel / 7, .1, 1), mv = cl(hyp(e.vf, e.vl) / 3, 0, 1); for (let i = 0; i < A.count; i++) { const x = C.b[i * 3], k = (.26 - C.b[i * 3 + 1]) / .52; A.array[i * 3 + 2] = C.b[i * 3 + 2] - k * k * (q * (.07 + .04 * Math.sin(t * 5 + x * 14)) + mv * .12); } A.needsUpdate = true; } }
+  };
+}
+
 /* ARMAS BLANCAS Y OFICIOS · machete y sable (en el cinto, al sacarlos y en el puño), saltos sobre los parapetos, tareas de campamento y camilleros.
    Los golpes son clips del banco del nivel 17 (39_nivel17.js, tipo sable); la pelea la decide 45_ia.js con ATQ. */
 const blanca = (e) => e.arma === 'machete' || e.arma === 'sable';
@@ -7136,24 +7298,25 @@ const TV = {
 };
 function vehiculo(tipo, x, z, yaw, o) {
   o = o || {}; const D = TV[tipo], g = tipo === 'p28' ? hacerP28(o.num) : modelo(D.m, o.tono), v = Object.assign({ esVeh: 1, id: _id++, tipo, D, g, p: g.p, x, z, y: suelo(x, z), yaw, v: 0, hp: D.hp, hpM: D.hp, est: 'ok', b: 'A', turY: 0, gunP: 0, cdT: ra(1, 3), raf: 0, via: null, vi: 0, liviano: D.liviano, rued: [], dir: [], ty: 0, gira: 0, giro: 0, balT: 0 }, o); g.scale.setScalar(D.s); if (tipo === 'p28') { v.rued = g.p.giran; v.dir = [g.p.dirI, g.p.dirD]; } else for (const k in g.p) { if (/^w0/.test(k)) v.rued.push(Object.assign(g.p[k], { r: k.startsWith('w045') ? .45 : .5 })); if (/^steer/.test(k)) v.dir.push(g.p[k]); }
-  if (D.fis) { v.sus = nuevaFis(); v.tam = nuevoTam(); } v.tur = g.p[D.tur]; v.gun = g.p[D.gun]; v.som = sombra(1); v.som.scale.set(D.w * 1.7, 1, D.l * 1.25); MUN.g.add(g, v.som); v.caja = caja(x, z, D.w, D.l, v.y, v.y + D.h * .86, yaw, { tipo: 'metal', veh: v, mov: 1 }); VEH.push(v); return v;
+  if (D.fis) { v.sus = nuevaFis(); v.tam = nuevoTam(); vesteP28(g); } v.tur = g.p[D.tur]; v.gun = g.p[D.gun]; v.som = sombra(1); v.som.scale.set(D.w * 1.7, 1, D.l * 1.25); MUN.g.add(g, v.som); v.caja = caja(x, z, D.w, D.l, v.y, v.y + D.h * .86, yaw, { tipo: 'metal', veh: v, mov: 1 }); VEH.push(v); return v;
 }
 function quitarVeh(v) { quitarCaja(v.caja); MUN.g.remove(v.g, v.som); v.fuera = 1; if (v.lz) { SON.para(v.lz); v.lz = null; } const i = VEH.indexOf(v); if (i >= 0) VEH.splice(i, 1); }
 function danoVeh(v, d, t, x, y, z, por) {
-  if (v.hp <= 0 || v.intocable) return; if (t === 'bala') d *= v.D.blin * .5; else if (t === 'expl') d *= v.D.blin > .6 ? 1.15 : .95; if (t === 'bala' && por === JUG && v.D.blin < .5) d = 0; if (v.minHp) d = Math.min(d, Math.max(0, v.hp - v.minHp)); v.hp -= d; v.ultD = RELOJ; if (t === 'expl') golpeSus(v, cl(d / 60, .2, 1.4)); if (t === 'expl' && por === JUG) UI.dio(v.hp <= 0 ? 1 : 0); if (v === JUG.veh) { FX.temb = Math.min(1, FX.temb + d * .012); UI.herida(.3); }
+  if (v.hp <= 0 || v.intocable) return; if (t === 'bala') d *= v.D.blin * .5; else if (t === 'expl') d *= v.D.blin > .6 ? 1.15 : .95; if (t === 'bala' && por === JUG && v.D.blin < .5) d = 0; if (v.minHp) d = Math.min(d, Math.max(0, v.hp - v.minHp)); v.hp -= d; v.ultD = RELOJ; if (d > 0 && x !== undefined) marcaVeh(v, x, y, z, t); if (t === 'expl') golpeSus(v, cl(d / 60, .2, 1.4)); if (t === 'expl' && por === JUG) UI.dio(v.hp <= 0 ? 1 : 0); if (v === JUG.veh) { FX.temb = Math.min(1, FX.temb + d * .012); UI.herida(.3); }
   if (v.hp < v.hpM * .5 && !v.hum) v.hum = 1; if (v.hp < v.hpM * .24 && v.est === 'ok' && v.liviano && v.tipo !== 'camion') { v.est = 'inmovil'; v.via = null; if (v.alInm) v.alInm(v); SON.en('exmetal', v.x, v.y, v.z, .6); } if (v.hp <= 0) destruir(v);
 }
 function destruir(v) { v.hp = 0; v.est = 'destruido'; estallido(v.x, v.y + 1, v.z, 8, 'dura'); SON.en('exmetal', v.x, v.y, v.z, 1.2); SON.en('ex2', v.x, v.y, v.z, .9); FX.temb = Math.min(1, FX.temb + 10 / (hyp(v.x - CAM.position.x, v.z - CAM.position.z) + 9)); v.g.traverse((m) => { if (m.isMesh) { const c = m.material.clone(); c.color.setHex(0x3a3633); m.material = c; } }); if (v.tur) { v.tur.rotation.z = .16; v.tur.position.y += .06; } v.humo = humareda(v.x, v.y + 1.5, v.z, 2, 1); v.caja.mov = 0; if (!v.caja.cub) { v.caja.cub = 1; cubiertas(v.caja); } if (v.alMorir) v.alMorir(v); if (v.lz) { SON.para(v.lz); v.lz = null; } }
 function pasoVeh(dt) {
   for (let i = VEH.length - 1; i >= 0; i--) { const v = VEH[i], D = v.D; if (v.est === 'destruido') continue; const jug = JUG.veh === v && JUG.st === 'veh'; let ac = 0, gi = 0; if (v.via !== v.viaA) { v.viaA = v.via; v.vi = 0; }
     if (jug) { ac = JUG.my; gi = -JUG.mx; if (v.est !== 'ok') ac = 0; }
-    else if (v.est === 'ok' && v.via && v.vi < v.via.length) { const w = v.via[v.vi], dx = w[0] - v.x, dz = w[1] - v.z, d = hyp(dx, dz), rev = w[2] === 'r', a = Math.atan2(dx, dz) + (rev ? PI : 0), da = angD(v.yaw, a); if (d < 2.6 || D.fis && d < 5.5 && Math.abs(da) > 1.2) v.vi++; else { gi = cl(da * 2, -1, 1) * (rev ? -1 : 1); ac = (Math.abs(da) > .9 ? .35 : 1) * (rev ? -.7 : 1); if (v.vi === v.via.length - 1 && d < 8 && !D.fis) ac *= .5; if (D.fis) { /* llega frenando y toma las curvas despacio */ const n = v.via[v.vi + 1], q = n ? Math.abs(angD(Math.atan2(dx, dz), Math.atan2(n[0] - w[0], n[1] - w[1]))) : 9, u = n ? q > .5 ? 3.6 : 20 : .8; v.lim = Math.min(Math.sqrt(u * u + 4.4 * Math.max(0, d - 2.2)), Math.abs(da) > .5 ? 3 : 20); } } if (v.obj && v.frena && RELOJ - v.objT < 1.5) ac = 0; /* no atropella */ const s = Math.sin(v.yaw), c = Math.cos(v.yaw), libre = (o) => { const x = o.x - v.x, z = o.z - v.z, f = (x * s + z * c) * (rev ? -1 : 1), l = Math.abs(x * c - z * s); return f < 0 || f > D.l * .5 + 3.4 + (D.fis ? v.v * v.v / 9 : 0) || l > D.w * .5 + .5; }; for (const e of ENT) if (!e.muerto && !e.en && !libre(e)) { if (enemigo(e.b, v.b)) continue; /* el propio se corre; si no puede, a los 5 s el carro sigue despacio y lo aparta */ v.blq = (v.blq || 0) + dt; if (!e.fijo && !e.montura) { const l = sgn((e.x - v.x) * c - (e.z - v.z) * s) * dt * 1.9; e.x += c * l; e.z -= s * l; empuja(e, .33, 1.6); } ac = v.blq > 5 ? ac * .35 : 0; } v.blq = Math.max(0, (v.blq || 0) - dt * .3); if (JUG.st === 'pie' && !libre(JUG)) ac = 0; for (const o of VEH) if (o !== v && !libre(o) && o.est !== 'destruido') { if (o.id > v.id || Math.abs(o.v) > .3) ac = 0; } }
-    const vm = D.v * (v.vk || 1) * (v.hum && !jug ? .8 : 1), vo = ac * (ac < 0 ? vm * .45 : vm); if (D.fis) marcha(v, jug ? vo : sgn(vo) * Math.min(Math.abs(vo), v.lim || 20), gi, dt, jug); else { v.v += cl(vo - v.v, -dt * (Math.abs(vo) < Math.abs(v.v) ? 9 : D.ac), dt * D.ac); v.giro += (gi - v.giro) * Math.min(1, dt * 5); const kv = cl(Math.abs(v.v) / 2.4, 0, 1); v.yaw += v.giro * D.gi * kv * sgn(v.v || 1) * dt * (1 - .35 * cl(Math.abs(v.v) / D.v, 0, 1)); } const ox = v.x, oz = v.z; v.x += Math.sin(v.yaw) * v.v * dt; v.z += Math.cos(v.yaw) * v.v * dt;
+    else if (v.est === 'ok' && (v.rod && v.rod.length || v.via && v.vi < v.via.length)) { const esq = v.rod && v.rod.length, w = esq ? v.rod[0] : v.via[v.vi], dx = w[0] - v.x, dz = w[1] - v.z, d = hyp(dx, dz), rev = w[2] === 'r', a = Math.atan2(dx, dz) + (rev ? PI : 0), da = angD(v.yaw, a); if (d < 2.6 || D.fis && d < 5.5 && Math.abs(da) > 1.2) { if (esq) v.rod.shift(); else v.vi++; } else { gi = cl(da * 2, -1, 1) * (rev ? -1 : 1); ac = (Math.abs(da) > .9 ? .35 : 1) * (rev ? -.7 : 1); if (!esq && v.vi === v.via.length - 1 && d < 8 && !D.fis) ac *= .5; if (D.fis && esq) v.lim = 3.2; else if (D.fis) { /* llega frenando y toma las curvas despacio */ const n = v.via[v.vi + 1], q = n ? Math.abs(angD(Math.atan2(dx, dz), Math.atan2(n[0] - w[0], n[1] - w[1]))) : 9, u = n ? q > .5 ? 3.6 : 20 : .8; v.lim = Math.min(Math.sqrt(u * u + 4.4 * Math.max(0, d - 2.2)), Math.abs(da) > .5 ? 3 : 20); } } if (!esq && v.obj && v.frena && RELOJ - v.objT < 1.5) ac = 0; /* no atropella */ const s = Math.sin(v.yaw), c = Math.cos(v.yaw), libre = (o) => { const x = o.x - v.x, z = o.z - v.z, f = (x * s + z * c) * (rev ? -1 : 1), l = Math.abs(x * c - z * s); return f < 0 || f > D.l * .5 + 3.4 + (D.fis ? v.v * v.v / 9 : 0) || l > D.w * .5 + .5; }; for (const e of ENT) if (!e.muerto && !e.en && !libre(e)) { if (enemigo(e.b, v.b)) continue; /* el propio se corre; si no puede, a los 5 s el carro sigue despacio y lo aparta */ v.blq = (v.blq || 0) + dt; if (!e.fijo && !e.montura) { const l = sgn((e.x - v.x) * c - (e.z - v.z) * s) * dt * 1.9; e.x += c * l; e.z -= s * l; empuja(e, .33, 1.6); } ac = v.blq > 5 ? ac * .35 : 0; } v.blq = Math.max(0, (v.blq || 0) - dt * .3); if (JUG.st === 'pie' && !libre(JUG)) ac = 0; ac *= transitoVeh(v, s * (rev ? -1 : 1), c * (rev ? -1 : 1), w, dt); if (v.atras > 0) { v.atras -= dt; ac = rev ? .6 : -.6; gi = v.atrasG; v.lim = 3; } }
+    if (jug) cedeVeh(v); const vm = D.v * (v.vk || 1) * (v.hum && !jug ? .8 : 1), vo = ac * (ac < 0 ? vm * .45 : vm); if (D.fis) marcha(v, jug ? vo : sgn(vo) * Math.min(Math.abs(vo), v.lim || 20), gi, dt, jug); else { v.v += cl(vo - v.v, -dt * (Math.abs(vo) < Math.abs(v.v) ? 9 : D.ac), dt * D.ac); v.giro += (gi - v.giro) * Math.min(1, dt * 5); const kv = cl(Math.abs(v.v) / 2.4, 0, 1); v.yaw += v.giro * D.gi * kv * sgn(v.v || 1) * dt * (1 - .35 * cl(Math.abs(v.v) / D.v, 0, 1)); } const ox = v.x, oz = v.z; v.x += Math.sin(v.yaw) * v.v * dt; v.z += Math.cos(v.yaw) * v.v * dt;
     if (Math.abs(v.v) > .05) { /* choque con tres círculos */ const s = Math.sin(v.yaw), c = Math.cos(v.yaw), r = D.w * .52, k = D.l * .5 - r; let px = 0, pz = 0, t = 0; if (jug || v.choca) for (const q of [-k, 0, k]) { const o = { x: v.x + s * q, z: v.z + c * q, y: v.y }; const X = o.x, Z = o.z; if (empuja(o, r, 1.6, v.caja)) { t = 1; if (hyp(o.x - X, o.z - Z) > hyp(px, pz)) { px = o.x - X; pz = o.z - Z; } } } if (t) { v.x += px; v.z += pz; if (Math.abs(v.v) > 3.5 && jug) { SON.en('blind', v.x, v.y, v.z, .5, .2); FX.temb = Math.min(1, FX.temb + .2); } if (D.fis && Math.abs(v.v) > 1.5 && !v.gP) { v.gP = .5; v.sus.vp += cl(v.v * .09, -.6, .6); } v.v *= Math.exp(-dt * 5); } v.gP = Math.max(0, (v.gP || 0) - dt);
       for (const e of ENT) if (!e.muerto && !e.en && Math.abs(v.v) > 1.5) { const x = e.x - v.x, z = e.z - v.z, f = x * s + z * c, l = x * c - z * s; if (Math.abs(f) < D.l * .5 + .3 && Math.abs(l) < D.w * .5 + .3) { if (enemigo(e.b, v.b)) herir(e, 200, { dx: s, dz: c, por: jug ? JUG : v }); else { const q = sgn(l) || 1; e.x += c * q * dt * 6; e.z -= s * q * dt * 6; e.sup += dt; } } } moverCaja(v.caja, v.x, v.z, v.yaw, v.y); }
+    if (!jug) separaVeh(v);
     /* apoyo: tres alturas para cabecear */
-    if (D.fis) suspension(v, dt); else { const s = Math.sin(v.yaw), c = Math.cos(v.yaw), a = D.l * .36, yF = suelo(v.x + s * a, v.z + c * a, v.y), yB = suelo(v.x - s * a, v.z - c * a, v.y), y = (yF + yB) / 2; v.y += (y - v.y) * Math.min(1, dt * 10); v.cab = (v.cab || 0) + (Math.atan2(yB - yF, a * 2) - (v.cab || 0)) * Math.min(1, dt * 8); v.vib = Math.sin(RELOJ * 31) * .004 * (v.est === 'abandonado' ? 0 : 1); v.g.position.set(v.x, v.y + v.vib, v.z); v.g.rotation.set(v.cab, v.yaw, -v.giro * v.v * .004, 'YXZ'); } v.som.position.set(v.x, v.y + .03, v.z); v.som.rotation.y = v.yaw;
-    const dv = v.v * dt; for (const r of v.rued) r.rotation.x += dv / (r.r || .4); for (const d of v.dir) d.rotation.y = v.giro * .5; if (v.p.mo) v.p.mo.offset.y -= dv / .42; if (v.hum) { v.hT = (v.hT || 0) - dt; if (v.hT <= 0) { v.hT = .22; FX.h.pon(v.x - Math.sin(v.yaw) * D.l * .3, v.y + D.h * .7, v.z - Math.cos(v.yaw) * D.l * .3, (R() - .5) * .6, 1.6, (R() - .5) * .6, 2.6, .4, 2, v.est === 'inmovil' ? 0x2a2826 : 0x77736c, .5); } } if (Math.abs(v.v) > 2 && MUN.tipoSuelo && R() < dt * 9) FX.h.pon(v.x - Math.sin(v.yaw) * D.l * .5, v.y + .2, v.z - Math.cos(v.yaw) * D.l * .5, (R() - .5), .5, (R() - .5), 1.3, .4, 1.6, 0x9a8f7a, .28);
+    if (D.fis) suspension(v, dt); else { const s = Math.sin(v.yaw), c = Math.cos(v.yaw), a = D.l * .36, yF = suelo(v.x + s * a, v.z + c * a, v.y), yB = suelo(v.x - s * a, v.z - c * a, v.y), y = (yF + yB) / 2; v.y += (y - v.y) * Math.min(1, dt * 10); v.cab = (v.cab || 0) + (Math.atan2(yB - yF, a * 2) - (v.cab || 0)) * Math.min(1, dt * 8); v.vib = Math.sin(RELOJ * 31) * .004 * (v.est === 'abandonado' ? 0 : 1); /* carrocería colgada: se hinca al frenar, se sienta al arrancar, se vuelca en la curva y salta con el cañón */ const q = v.sp || (v.sp = { p: 0, vp: 0, r: 0, vr: 0, vA: v.v }), h_ = Math.min(dt, .04), ax = cl((v.v - q.vA) / Math.max(dt, .001), -8, 8); q.vA = v.v; q.vp += ((-ax * (D.liviano ? .012 : .007) - q.p) * 60 - q.vp * 5) * h_; q.p += q.vp * h_; q.vr += ((-v.giro * v.v * (D.liviano ? .006 : .002) - q.r) * 70 - q.vr * 6) * h_; q.r += q.vr * h_; q.p = cl(q.p, -.09, .09); q.r = cl(q.r, -.09, .09); v.g.position.set(v.x, v.y + v.vib, v.z); v.g.rotation.set(v.cab + q.p, v.yaw, q.r, 'YXZ'); } v.som.position.set(v.x, v.y + .03, v.z); v.som.rotation.y = v.yaw;
+    const dv = v.v * dt; for (const r of v.rued) r.rotation.x += dv / (r.r || .4); for (const d of v.dir) d.rotation.y = v.giro * .5; if (v.p.mo) { /* cada oruga corre lo suyo: en la curva la de afuera va más rápido */ const q = D.fis ? v.sus.gy * .74 * dt : 0; v.p.mo.offset.y -= (dv - q) / .42; if (v.p.mo2) v.p.mo2.offset.y -= (dv + q) / .42; } vidaVeh(v, dt, jug); if (v.hum) { v.hT = (v.hT || 0) - dt; if (v.hT <= 0) { v.hT = .22; FX.h.pon(v.x - Math.sin(v.yaw) * D.l * .3, v.y + D.h * .7, v.z - Math.cos(v.yaw) * D.l * .3, (R() - .5) * .6, 1.6, (R() - .5) * .6, 2.6, .4, 2, v.est === 'inmovil' ? 0x2a2826 : 0x77736c, .5); } }
     if (v.est !== 'abandonado' && D.tur) { buscaBlanco(v, dt, jug); if (D.fis) torretaP28(v, dt, jug); else tirador(v, dt, jug); } else if (v.est === 'abandonado') v.gunP += (-.12 - v.gunP) * dt; if (v.tur) { v.tur.rotation.y = v.turY; if (v.gun) v.gun.rotation.x = -v.gunP; }
     /* motor */ const dc = hyp(v.x - CAM.position.x, v.z - CAM.position.z); if (v.est !== 'abandonado') { if (!v.lz && dc < 90) v.lz = SON.lazo(D.snd, 0, 1); if (v.lz) { SON.pon(v.lz, D.vol * (jug ? .8 : 1) * cl(1 - dc / 90, 0, 1) * (.5 + .5 * Math.abs(v.v) / D.v), D.fis ? .8 + (v.sus.cam > 0 ? .1 : .62 * cl(Math.abs(v.v) / Math.min(CAMB[v.sus.m][1], 11.5), 0, 1)) + v.sus.gas * .1 : .72 + Math.abs(v.v) / D.v * .6 + (v.liviano ? .15 : 0), v.x, v.z); if (dc > 100) { SON.para(v.lz); v.lz = null; } } } else if (v.lz) { SON.para(v.lz); v.lz = null; }
   }
@@ -7167,7 +7330,7 @@ function tirador(v, dt, jug) {
   const D = v.D;  const b = v.obj; let ty = 0, tp = 0; if (JUG.st === 'torreta' && JUG.veh === v) { v.turY = angD(v.yaw, JUG.yaw + PI) ; v.gunP = JUG.pit; return; } if (b && RELOJ - v.objT < 2.5) { const D_ = hyp(b.x - v.x, b.z - v.z), by = b === JUG ? CAM.position.y - .3 : b.esVeh ? b.y + 1.1 : pecho(b); ty = angD(v.yaw, Math.atan2(b.x - v.x, b.z - v.z)); tp = Math.atan2(by - (v.y + D.h * .85), D_); } else if (jug) { ty = angD(v.yaw, JUG.camY + PI); } v.turY += cl(angD(v.turY, ty), -dt * 1.5, dt * 1.5); v.gunP += (tp - v.gunP) * Math.min(1, dt * 5); v.cdT -= dt; if (v.gRet) { v.gRet *= Math.exp(-dt * 8); if (v.gun && v.gz === undefined) v.gz = v.gun.position.z; if (v.gun) v.gun.position.z = v.gz - v.gRet * .18; }
   if (jug && !JUG.fuego && !b || v.mudo) return; const listo = Math.abs(angD(v.turY, ty)) < .09; if (!b || !listo) { v.raf = 0; return; } const boc = bocaV(v, _vb); const ox = boc.x, oy = boc.y, oz = boc.z, bx = b.x, bz = b.z, by = b === JUG ? CAM.position.y - .3 : b.esVeh ? b.y + 1.1 : pecho(b), Q = hyp(bx - ox, bz - oz);
   if (D.arma === 'mg' || D.mg && !b.esVeh && v.alt) { if (v.raf > 0) { v.rT = (v.rT || 0) - dt; if (v.rT <= 0) { v.rT = .112; v.raf--; SON.en(D.mgS || 'mg_t', ox, oy, oz, jug ? 1 : .8, .03); tiroNPC(v, ox, oy, oz, bx, by, bz, cl(.5 - Q / 220, .1, .5) * (b === JUG ? .3 * DIF.k * (v.pj || 1) * (RELOJ - JUG.expT < 1.3 ? .3 : 1) : b.inm ? .1 : jug ? .75 : .42), jug ? 15 : 10, v.b, b); fogonazo(ox, oy, oz, (bx - ox) / Q, 0, (bz - oz) / Q, 1); } } else if (v.cdT <= 0) { v.raf = 9 + R() * 8 | 0; v.cdT = ra(1.3, 2.3) * (jug ? .6 : 1); v.alt = R() < .6; } }
-  else if (v.cdT <= 0) { v.cdT = ra(4.2, 6.2); v.alt = R() < .65; v.gRet = 1; const s = b.esVeh ? 1.7 : 3.2, fx = bx + ra(-s, s), fz = bz + ra(-s, s), dx = fx - ox, dy = by - .5 - oy, dz = fz - oz, L = hyp(dx, dy, dz), h = rayo(ox, oy, oz, dx / L, dy / L, dz / L, L, v.caja); fogonazo(ox, oy, oz, dx / L, dy / L, dz / L, 3); FX.h.pon(ox, oy, oz, dx / L * 3, .6, dz / L * 3, 1.6, .5, 2.4, 0xb8b0a4, .5, 0, 1); SON.en('tanque_tiro', ox, oy, oz, 1.1, .05); explota(ox + dx / L * h, oy + dy / L * h, oz + dz / L * h, 4.2, 85, v, v.b, { at: 70 }); }
+  else if (v.cdT <= 0) { v.cdT = ra(4.2, 6.2); v.alt = R() < .65; v.gRet = 1; golpeSus(v, .5, Math.cos(v.turY), Math.sin(v.turY)); const s = b.esVeh ? 1.7 : 3.2, fx = bx + ra(-s, s), fz = bz + ra(-s, s), dx = fx - ox, dy = by - .5 - oy, dz = fz - oz, L = hyp(dx, dy, dz), h = rayo(ox, oy, oz, dx / L, dy / L, dz / L, L, v.caja); fogonazo(ox, oy, oz, dx / L, dy / L, dz / L, 3); FX.h.pon(ox, oy, oz, dx / L * 3, .6, dz / L * 3, 1.6, .5, 2.4, 0xb8b0a4, .5, 0, 1); SON.en('tanque_tiro', ox, oy, oz, 1.1, .05); explota(ox + dx / L * h, oy + dy / L * h, oz + dz / L * h, 4.2, 85, v, v.b, { at: 70 }); }
 }
 const veV = (v, oy, x, y, z, no) => { const dx = x - v.x, dy = y - oy, dz = z - v.z, d = hyp(dx, dy, dz) || 1, a = v.caja.ray; v.caja.ray = 0; const r = rayo(v.x, oy, v.z, dx / d, dy / d, dz / d, d - .3, no) >= d - .31; v.caja.ray = a; return r; };
 /* ------------------------------------------------------------------ caballo con jinete */
@@ -7176,6 +7339,68 @@ function pasoCab(dt) {
   for (const h of CAB_) { let vo = 0, gi = 0; if (h === JUG.cab && JUG.st === 'cab') { vo = cl(JUG.my, -.3, 1) * (JUG.corre ? 11 : 6.5); gi = -JUG.mx; } else if (h.via && h.vi < h.via.length && !h.alto) { const w = h.via[h.vi], dx = w[0] - h.x, dz = w[1] - h.z, d = hyp(dx, dz); if (d < 2.5) h.vi++; else { gi = cl(angD(h.yaw, Math.atan2(dx, dz)) * 2, -1, 1); vo = h.vm || 6; } } h.v += cl(vo - h.v, -dt * 7, dt * 4); h.yaw += gi * dt * (1.6 - Math.abs(h.v) * .06) * (Math.abs(h.v) > .3 || h === JUG.cab ? 1 : .4); h.x += Math.sin(h.yaw) * h.v * dt; h.z += Math.cos(h.yaw) * h.v * dt; empuja(h, .75, 1.8); h.y += (suelo(h.x, h.z, h.y) - h.y) * Math.min(1, dt * 12); const gal = tramo(h.v, 4, 7), A = .12 + Math.abs(h.v) * .07; h.f = (h.f + dt * (h.v > .15 ? .8 + Math.abs(h.v) * .2 : 0)) % 1; const f = h.f * 2 * PI, k = Math.min(1, Math.abs(h.v) / 1.2), P = h.p, pi = (a, b, d, tr) => { const s = Math.sin(f + d), c = Math.cos(f + d); P[a].rotation.x = -s * A * k * (tr ? .9 : 1); P[b].rotation.x = Math.max(0, tr ? c : c) * (.5 + gal * .7) * k * (tr ? 1 : 1); }; const g2 = gal > .5; pi('g6', 'g7', 0); pi('g8', 'g9', g2 ? .7 : PI); pi('g10', 'g11', g2 ? PI : PI, 1); pi('g12', 'g13', g2 ? PI + .7 : 0, 1); const bo = Math.sin(f + 1) * (.02 + gal * .07) * k; h.by = bo; h.g.position.set(h.x, h.y + 1.36 * 0 + bo + (h.g.y0 || 0), h.z); h.g.rotation.set(Math.sin(f) * .06 * gal, h.yaw, 0, 'YXZ'); P.g1.rotation.x = .1 + Math.sin(f + .6) * .08 * k + Math.sin(RELOJ * .5 + h.x) * .05; if (P.g0) P.g0.rotation.x = -.2 * gal + Math.sin(RELOJ * 1.4 + h.z) * .05; h.som.position.set(h.x, h.y + .03, h.z); h.som.rotation.y = h.yaw;
     if (h.j && !h.j.muerto) { const e = h.j; e.x = h.x; e.z = h.z; e.y = h.y + .72 + bo; e.yaw = h.yaw; e.vf = h.v; e.g.position.set(h.x - Math.sin(h.yaw) * .05, h.y + .72 + bo, h.z - Math.cos(h.yaw) * .05); e.g.rotation.y = h.yaw; } const d = hyp(h.x - CAM.position.x, h.z - CAM.position.z); if (h.v > 3 && d < 40 && !h.lz) h.lz = SON.lazo('galope', 0, 1); if (h.lz) { SON.pon(h.lz, h.v > 3 ? .35 * cl(1 - d / 45, 0, 1) : 0, .8 + h.v * .03, h.x, h.z); if (h.v < 1 || d > 60) { SON.para(h.lz); h.lz = null; } } }
 }
+
+/* ------------------------------------------------------------------ tránsito: los carros no se atraviesan. El que anda rodea o espera, y el que está parado le hace lugar al del jugador */
+const huellaV = (o, ux, uz) => { const c = Math.abs(Math.sin(o.yaw) * ux + Math.cos(o.yaw) * uz), s = Math.sqrt(Math.max(0, 1 - c * c)); return [(c * o.D.l + s * o.D.w) * .5, (s * o.D.l + c * o.D.w) * .5]; };   /* medio largo y medio ancho vistos desde esa dirección */
+let _hueco = 0;
+/* el primer carro que tapa el camino en la dirección (ux, uz); deja en _hueco la luz que queda */
+function bloqueoVeh(v, ux, uz, alc) { let m = null; _hueco = 1e9; for (const o of VEH) { if (o === v || Math.abs(o.y - v.y) > 2.5) continue; const x = o.x - v.x, z = o.z - v.z, f = x * ux + z * uz; if (f <= 0 || f > alc + 8) continue; const h = huellaV(o, ux, uz), q = f - v.D.l * .5 - h[0]; if (q > alc || q >= _hueco || Math.abs(x * uz - z * ux) > v.D.w * .5 + h[1] + .2) continue; _hueco = q; m = o; } return m; }
+function libreVeh(v, x, z, salvo) { const p = { x, z, y: v.y }; if (empuja(p, v.D.w * .5, 1.6, v.caja) || Math.abs(p.x - x) + Math.abs(p.z - z) > .05) return false; for (const o of VEH) if (o !== v && o !== salvo && hyp(o.x - x, o.z - z) < (o.D.w + v.D.w) * .5 + .4) return false; return true; }
+/* dos puntos para pasar al costado; primero el lado en el que ya está */
+function rodeaVeh(v, o, ux, uz) { const rx = uz, rz = -ux, h = huellaV(o, ux, uz), sep = h[1] + v.D.w * .5 + 1, lado = sgn((v.x - o.x) * rx + (v.z - o.z) * rz) || 1; for (const s of [lado, -lado]) { const X = o.x + rx * s * sep, Z = o.z + rz * s * sep, A = [X - ux * h[0] * .6, Z - uz * h[0] * .6], B = [X + ux * (h[0] + v.D.l * .5 + 1), Z + uz * (h[0] + v.D.l * .5 + 1)]; if (libreVeh(v, A[0], A[1], o) && libreVeh(v, X, Z, o) && libreVeh(v, B[0], B[1], o)) { v.rod = [A, B]; return true; } } return false; }
+/* cuánto puede acelerar el que maneja solo: 1 camino libre, 0 espera */
+function transitoVeh(v, ux, uz, w, dt) {
+  const o = bloqueoVeh(v, ux, uz, 5 + (v.D.fis ? v.v * v.v / 9 : 0)); if (!o) { v.tb = 0; return 1; }
+  if (Math.abs(o.v) > .5) return _hueco < 2.6 ? 0 : .6;
+  v.tb = (v.tb || 0) + dt; /* plantado hace rato justo donde hay que llegar: llegó */ if (v.tb > 4 && !(v.rod && v.rod.length) && v.via && v.vi === v.via.length - 1 && hyp(w[0] - o.x, w[1] - o.z) < (o.D.l + v.D.l) * .5 + 1) { v.vi++; return 0; }
+  if (o === JUG.veh && v.tb < 2) return _hueco < 2.5 ? 0 : .5;
+  /* los camiones van en columna: detrás de un vivo se hace cola, no se lo pasa */ if (v.tipo === 'camion' && o.hp > 0 && o.est === 'ok' && o !== JUG.veh) return _hueco < 4 ? 0 : .5;
+  if (v.rod && v.rod.length) { if (_hueco < .5 && !(v.atras > 0)) { v.atras = 1.2; v.atrasG = 0; v.rod = null; } return .5; }
+  /* si el que tapa está vivo y plantado, primero se le pide que se corra; si tampoco puede, el que viene lo arrima al cordón de a poco: nadie queda trabado para siempre */ if (o.hp > 0 && o !== JUG.veh) { if (v.tb > 3) haceLugar(o, v, ux, uz); if (v.tb > 10) { const k = sgn((o.x - v.x) * uz - (o.z - v.z) * ux) || 1; o.x += uz * k * dt * 1.2; o.z -= ux * k * dt * 1.2; moverCaja(o.caja, o.x, o.z, o.yaw, o.y); } }
+  /* para doblar hace falta lugar: si está pegado, marcha atrás */ if (_hueco < 3) { v.atras = 1.6; v.atrasG = 0; return 0; } return rodeaVeh(v, o, ux, uz) ? .5 : _hueco < 4 ? 0 : .5;
+}
+/* ceder el paso: si el carro del jugador viene contra uno detenido, ése se corre hacia el cordón */
+function cedeVeh(j) {
+  if (Math.abs(JUG.my) < .3 && Math.abs(j.v) < .5) return; const k = sgn(j.v || JUG.my), ux = Math.sin(j.yaw) * k, uz = Math.cos(j.yaw) * k, o = bloqueoVeh(j, ux, uz, 7); if (o && !(o.via && o.vi < o.via.length)) haceLugar(o, j, ux, uz);
+}
+/* el carro o, detenido, se arrima a un costado para que pase j, que va hacia (ux, uz) */
+function haceLugar(o, j, ux, uz) {
+  if (o.est !== 'ok' || o.rod && o.rod.length || o.cedeT > RELOJ) return; o.cedeT = RELOJ + 2; const rx = uz, rz = -ux, lado = sgn((o.x - j.x) * rx + (o.z - j.z) * rz) || 1, fx = Math.sin(o.yaw), fz = Math.cos(o.yaw);
+  for (const s of [lado, -lado]) for (const a of [4, -4]) { const X = o.x + rx * s * 3.2 + ux * a, Z = o.z + rz * s * 3.2 + uz * a; if (libreVeh(o, X, Z, j) && libreVeh(o, o.x + rx * s * 1.8 + ux * a * .5, o.z + rz * s * 1.8 + uz * a * .5, j)) { o.rod = [(X - o.x) * fx + (Z - o.z) * fz < 0 ? [X, Z, 'r'] : [X, Z]]; return; } }
+}
+/* último recurso: dos cascos no ocupan el mismo lugar. Se corre el que no es del jugador ni está muerto; entre dos vivos, el más nuevo */
+function separaVeh(v) {
+  let t = 0; const r = v.D.w * .5, k = v.D.l * .5 - r; for (const o of VEH) { if (o === v || hyp(o.x - v.x, o.z - v.z) > (v.D.l + o.D.l) * .55 || Math.abs(o.y - v.y) > 2.5) continue; const quieto = Math.abs(o.v) < .1, yo = Math.abs(v.v) >= .1; if (!(o === JUG.veh || o.hp <= 0 || quieto && yo || quieto === !yo && o.id < v.id)) continue;
+    const s = Math.sin(v.yaw), c = Math.cos(v.yaw), os = Math.sin(o.yaw), oc = Math.cos(o.yaw), or = o.D.w * .5, ok = o.D.l * .5 - or; let m = 0, nx = 0, nz = 0; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const x = v.x + s * k * i - o.x - os * ok * j, z = v.z + c * k * i - o.z - oc * ok * j, d = hyp(x, z), p = r + or - d; if (p > m && d > .01) { m = p; nx = x / d; nz = z / d; } } if (m > 0) { v.x += nx * m; v.z += nz * m; t = 1; } }
+  if (t) { v.v *= .9; moverCaja(v.caja, v.x, v.z, v.yaw, v.y); }
+}
+/* ------------------------------------------------------------------ peso y vida: polvo o salpicadura, escape, incendio, dotación que abandona */
+function vidaVeh(v, dt, jug) {
+  const D = v.D, dc = hyp(v.x - CAM.position.x, v.z - CAM.position.z); if (dc > 90) return; const s = Math.sin(v.yaw), c = Math.cos(v.yaw), av = Math.abs(v.v), q = [.45, .75, 1][CAL.v], W = (a, b) => [v.x + c * a + s * b, v.z - s * a + c * b];
+  /* lo que levantan las ruedas y orugas, desde los dos lados de la cola (marcha atrás, desde la trompa) */ if (av > 1 && MUN.tipoSuelo && dc < 70 && R() < dt * (3 + av * 2.2) * q) { const k = R() < .5 ? -1 : 1, [x, z] = W(k * D.w * .42, -sgn(v.v) * D.l * .42), f = -v.v * .12;
+    if (CLIMA.moja > .4) for (let i = 0; i < 2; i++) FX.h.pon(x, v.y + .15, z, s * f + c * k * ra(.3, 1.2), ra(.8, 1.4 + av * .18), c * f - s * k * ra(.3, 1.2), ra(.35, .7), .08, ra(.35, .8), 0xc4ccce, .34, -7); else polvareda(x, v.y, z, .5 + Math.min(av, 8) * .09, 0, s * f, c * f); }
+  /* escape: tose en vacío y larga humo cuando tira; el viento se lo lleva */ if (v.est !== 'abandonado' && dc < 45) { const gas = D.fis ? v.sus.gas : cl(Math.abs(v.v - (v.eA === undefined ? v.v : v.eA)) / Math.max(dt, .001) / 2, 0, 1); v.eA = v.v; if (R() < dt * (2.5 + gas * 8 + av * .3) * q) { const [x, z] = D.fis ? W(.62, -2.1) : W(-D.w * .3, -D.l * .52); FX.h.pon(x, v.y + (D.fis ? .74 : .6), z, -s * .9 + ra(-.1, .1), .22, -c * .9 + ra(-.1, .1), 1.4, .07, .45 + gas * .45, v.hum ? 0x3c3a36 : 0x77746e, .2 + gas * .12, .25, .7); } }
+  /* averiado: primero echa humo, después prende en el motor y la dotación salta */
+  if (v.est === 'inmovil' || v.est === 'abandonado' && v.hum) { v.arde = (v.arde || 0) + dt; if (v.arde > 2.5 && D.liviano && !v.sinFuego && dc < 70 && R() < dt * cl((v.arde - 2.5) / 6, .15, 1) * 14 * q) { const [x, z] = W(ra(-.3, .3), (D.fis ? 1.25 : D.l * .32) + ra(-.25, .25)); const y = v.y + (D.fis ? 1.34 : D.h * .7); FX.f.pon(x, y, z, ra(-.2, .2), ra(.7, 1.6), ra(-.2, .2), ra(.35, .7), ra(.3, .55), .08, elige([0xff9030, 0xffb050, 0xe86020]), .8); if (R() < .25) FX.h.pon(x, y + .3, z, ra(-.2, .2), 1.4, ra(-.2, .2), 3, .25, 1.6, 0x242220, .45, 0, .3); } }
+  if (!v.sinTrip && (v.tipo === 'auto' || v.tipo === 'tanque') && (v.est === 'inmovil' || v.hp <= 0) && JUG.st !== 'cine') { v.sinTrip = 1; v.salta = RELOJ + 1.8; }
+  if (v.salta && RELOJ > v.salta) { v.salta = 0; abandonoVeh(v); }
+}
+/* el que sobrevive salta por el lado que no mira al jugador y sigue a pie, con la pistola */
+function abandonoVeh(v) { const c = Math.cos(v.yaw), s = Math.sin(v.yaw), k = -(sgn((JUG.x - v.x) * c - (JUG.z - v.z) * s) || 1); for (const q of [k, -k]) { const x = v.x + c * q * (v.D.w * .5 + .7), z = v.z - s * q * (v.D.w * .5 + .7); if (!libreVeh(v, x, z, v)) continue; const e = soldado(v.b === 'A' ? 'arg' : 'gua', x, z, { yaw: Math.atan2(c * q, -s * q), arma: 'pistola', hp: 55, orden: { t: 'def', x: x + c * q * 3, z: z - s * q * 3, r: 5 } }); e.sup = .8; SON.en('exmetal', x, v.y + 1.5, z, .3); return e; } }
+/* ------------------------------------------------------------------ impactos en la chapa: chispa donde pegó y la marca queda. Una sola malla instanciada por vehículo */
+const MARCAS_N = 14, _mRay = new T.Raycaster(), _mA = new T.Vector3(), _mB = new T.Vector3(), _mN = new T.Vector3(), _mM = new T.Matrix4(), _mQ = new T.Quaternion(), _mZ = new T.Vector3(0, 0, 1); let _mMat = null;
+function matMarca() { if (_mMat) return _mMat; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), G = x.createRadialGradient(32, 32, 2, 32, 32, 31); G.addColorStop(0, 'rgba(12,10,8,.95)'); G.addColorStop(.16, 'rgba(20,18,16,.9)'); G.addColorStop(.22, 'rgba(205,200,188,.95)'); G.addColorStop(.33, 'rgba(70,62,52,.6)'); G.addColorStop(1, 'rgba(30,26,22,0)'); x.fillStyle = G; x.fillRect(0, 0, 64, 64); x.strokeStyle = 'rgba(35,30,26,.6)'; for (let i = 0; i < 11; i++) { const a = i * 2.4, r = 12 + (i * 7) % 17; x.beginPath(); x.moveTo(32 + Math.cos(a) * 8, 32 + Math.sin(a) * 8); x.lineTo(32 + Math.cos(a) * r, 32 + Math.sin(a) * r); x.stroke(); }
+  return (_mMat = new T.MeshLambertMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); }
+function marcaVeh(v, x, y, z, t) {
+  if (RELOJ < v.mkT || hyp(v.x - CAM.position.x, v.z - CAM.position.z) > 45) return; v.mkT = RELOJ + .18; const base = v.p.casco || v.g, expl = t === 'expl';
+  /* rayo desde donde vino el golpe hasta el medio del casco: da la chapa exacta y su inclinación */ _mB.set(v.x, v.y + v.D.h * .45, v.z); _mA.set(x, y, z).sub(_mB); if (_mA.lengthSq() < .01) return; _mA.setLength(5); if (expl) { _mA.x += ra(-1, 1); _mA.y = Math.abs(_mA.y) * .3 + ra(-.2, .8); _mA.z += ra(-1, 1); } _mB.x += ra(-.25, .25); _mB.y += ra(-.3, .35); _mB.z += ra(-.25, .25); _mA.add(_mB); v.g.updateMatrixWorld(true); _mRay.set(_mA, _mN.copy(_mB).sub(_mA).normalize()); _mRay.far = 6;
+  const h = _mRay.intersectObject(v.g, true).find((q) => q.face && !q.object.isInstancedMesh && q.object.material && !q.object.material.transparent); if (!h) return; _mN.copy(h.face.normal).transformDirection(h.object.matrixWorld); if (_mN.dot(_mRay.ray.direction) > 0) _mN.negate();
+  if (!expl) { impacto(h.point.x, h.point.y, h.point.z, _mN, 'metal', .7); FX.f.pon(h.point.x + _mN.x * .05, h.point.y + _mN.y * .05, h.point.z + _mN.z * .05, 0, 0, 0, .08, .12, .22, 0xffe0a0, 1); }
+  /* lo que gira (torreta, ruedas) no lleva marca: quedaría flotando */ for (let o = h.object; o && o !== v.g; o = o.parent) if (o === v.tur || v.rued.includes(o)) return;
+  let M = v.marcas; if (!M) { M = v.marcas = new T.InstancedMesh(gQ, matMarca(), MARCAS_N); M.count = 0; M.n = 0; M.frustumCulled = false; base.add(M); base.updateMatrixWorld(true); }
+  _mQ.setFromUnitVectors(_mZ, _mN); const e = (expl ? ra(.55, .85) : ra(.14, .23)) / v.g.scale.x; _mM.compose(h.point.addScaledVector(_mN, .012), _mQ, _mB.set(e * v.g.scale.x, e * v.g.scale.x, e * v.g.scale.x)); _mM.premultiply(_mM2.copy(base.matrixWorld).invert()); M.setMatrixAt(M.n++ % MARCAS_N, _mM); M.count = Math.min(M.n, MARCAS_N); M.instanceMatrix.needsUpdate = true;
+}
+const _mM2 = new T.Matrix4();
 
 /* CAMIÓN DE TROPA · 1,5 t de los años treinta, hecho por código. Reemplaza en el inventario al modelo viejo (toldilla suelta, guardabarros flotando, caja tapada):
    mismas piezas móviles (steer_*, w05_*), mismos ejes y medidas, así la conducción, los asientos y los choques no cambian. Frente a +Z, volante a la derecha */
@@ -7256,7 +7481,8 @@ function suspension(v, dt) {
   v.g.position.set(v.x, v.y, v.z); v.g.rotation.set(v.cab, v.yaw, S.gr, 'YXZ'); P.casco.position.y = S.y - v.y + (v.est === 'abandonado' ? 0 : Math.sin(RELOJ * 31) * .003); P.casco.rotation.set(S.p - v.cab, 0, S.r - S.gr);
   const w = (n, q) => { P[n].position.y = .42 + cl(q - yF, -.06, .08); }; w('dirD', a); w('dirI', b);
 }
-function golpeSus(v, f) { const S = v.sus; if (!S) return; S.vp += (R() - .5) * 2 * f; S.vr += (R() - .5) * 2 * f; S.vy += f * .25; }
+/* dp, dr: hacia dónde empuja (un cañonazo levanta la trompa); sin ellos, al azar */
+function golpeSus(v, f, dp, dr) { const S = v.sus || v.sp; if (!S) return; const a = dp === undefined; S.vp += (a ? (R() - .5) * 2 : -dp) * f; S.vr += (a ? (R() - .5) * 2 : dr) * f; if (v.sus) S.vy += f * .25; }
 function cambiaTambor(v) { const A = v.tam; if (!A || A.rec > 0 || A.b >= 150 || A.r <= 0) return; A.rec = REC_T; A.s = 0; }
 /* un hombre solo gira la torreta, apunta y cambia los tambores */
 function torretaP28(v, dt, jug) {
@@ -7273,6 +7499,29 @@ function torretaP28(v, dt, jug) {
   v.rT += .08; A.b--; v.cal = Math.min(.012, v.cal + .0007); v.gRet = 1; S.vp -= .012 * ct; S.vr -= .008 * st; const B = bocaV(v, _vb), ox = B.x, oy = B.y, oz = B.z; SON.en(D.mgS, ox, oy, oz, jug ? 1 : .8, .03);
   if (man) { const e = v.gun.matrixWorld.elements, l = hyp(e[8], e[9], e[10]) || 1, X = e[8] / l, Y = e[9] / l, Z = e[10] / l; tiroNPC(v, ox, oy, oz, ox + X * 80, oy + Y * 80, oz + Z * 80, 0, 14, v.b, null); fogonazo(ox, oy, oz, X, Y, Z, 1); return; }
   const r = b.esVeh ? 1.1 : .38, w = v.sig * Q, p = (1 - Math.exp(-r * r / (2 * w * w))) * (b === JUG ? .12 * DIF.k * (v.pj || 1) * (RELOJ - JUG.expT < 1.3 ? .3 : 1) : b.inm ? .08 : jug ? .55 : .3); tiroNPC(v, ox, oy, oz, tx, tyy, tz, p, jug ? 13 : 8, v.b, b); fogonazo(ox, oy, oz, (tx - ox) / Q, 0, (tz - oz) / Q, 1); if (--v.raf <= 0) v.cdT = ra(1.2, 2.3) * (jug ? .65 : 1);
+}
+
+/* ------------------------------------------------------------------ lo que se ve de cerca: interior detrás de las puertas, vidrio y reflector en los faros, y una banda de rodado por lado */
+let _p28I = null, _p28F = null, _p28L = null;
+/* puesto de conducción visto por la puerta: casi todo en sombra, con la luz que entra por el vano */
+function matInterior() { if (_p28I) return _p28I; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), G = x.createLinearGradient(0, 0, 0, 128); G.addColorStop(0, '#22251f'); G.addColorStop(.45, '#585d4c'); G.addColorStop(1, '#2c2a22'); x.fillStyle = G; x.fillRect(0, 0, 128, 128); const r = (X, Y, w, h, k) => { x.fillStyle = k; x.fillRect(X, Y, w, h); }, o = (X, Y, a, k, l) => { x.beginPath(); x.arc(X, Y, a, 0, 7); if (l) { x.strokeStyle = k; x.lineWidth = l; x.stroke(); } else { x.fillStyle = k; x.fill(); } };
+  for (const X of [30, 96]) { r(X, 0, 7, 128, '#6a7058'); r(X + 7, 0, 3, 128, '#1c1e18'); for (let Y = 8; Y < 128; Y += 15) o(X + 3.5, Y, 1.8, '#a9ac94'); } r(0, 22, 128, 5, '#6a7058'); r(0, 27, 128, 2, '#1c1e18');
+  /* tambores de repuesto en su estante */ for (let i = 0; i < 3; i++) { o(46 + i * 19, 42, 9, '#2a2c2a'); o(46 + i * 19, 42, 9, '#8d8f84', 1.6); o(46 + i * 19, 42, 3, '#77796e'); } r(34, 52, 62, 3, '#8a8a72');
+  /* volante, columna, palanca */ o(44, 78, 20, '#121311', 5); o(44, 76, 20, '#6b6450', 1.5); x.strokeStyle = '#1a1b18'; x.lineWidth = 4; for (const a of [-1.57, .5, 2.6]) { x.beginPath(); x.moveTo(44, 78); x.lineTo(44 + Math.cos(a) * 19, 78 + Math.sin(a) * 19); x.stroke(); } o(44, 78, 4, '#9a8a58'); x.beginPath(); x.moveTo(68, 108); x.lineTo(76, 66); x.stroke(); o(76, 66, 4.5, '#8c7a50');
+  /* asiento de cuero y piso de chapa estriada */ r(72, 66, 34, 40, '#6a4426'); r(75, 69, 28, 34, '#7d5330'); for (let Y = 74; Y < 100; Y += 8) r(75, Y, 28, 1.5, '#4a2e18'); r(68, 106, 46, 8, '#553820'); r(0, 114, 128, 14, '#3a3b34'); for (let X = 2; X < 128; X += 9) r(X, 117, 5, 2, '#6c6d60');
+  { const S = x.createRadialGradient(64, 84, 26, 64, 70, 84); S.addColorStop(0, 'rgba(0,0,0,0)'); S.addColorStop(1, 'rgba(0,0,0,.72)'); x.fillStyle = S; x.fillRect(0, 0, 128, 128); }
+  const t = new T.CanvasTexture(c); return (_p28I = new T.MeshBasicMaterial({ map: t, color: 0xb8b4a8 })); }
+/* reflector: cromo en anillos, lámpara y un reflejo del cielo en el vidrio */
+function matFaro() { if (_p28F) return _p28F; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), G = x.createRadialGradient(32, 36, 2, 32, 32, 32); for (const [k, q] of [[0, '#fff6d2'], [.12, '#d8c98c'], [.2, '#4e5254'], [.42, '#b9c0c4'], [.55, '#5d6468'], [.72, '#a8b2b8'], [.9, '#3c4246'], [1, '#22262a']]) G.addColorStop(k, q); x.fillStyle = G; x.fillRect(0, 0, 64, 64); x.strokeStyle = 'rgba(30,34,38,.28)'; x.lineWidth = 1; for (let i = 8; i < 60; i += 7) { x.beginPath(); x.moveTo(i, 2); x.lineTo(i, 62); x.stroke(); } x.strokeStyle = 'rgba(235,244,255,.75)'; x.lineWidth = 3.5; x.lineCap = 'round'; x.beginPath(); x.arc(32, 32, 24, 3.6, 4.7); x.stroke(); x.fillStyle = '#e8f0ff'; x.beginPath(); x.arc(21, 19, 2.6, 0, 7); x.fill();
+  return (_p28F = new T.MeshLambertMaterial({ map: new T.CanvasTexture(c), emissive: 0x151512 })); }
+function vesteP28(G) {
+  const P = G.p, casco = P.casco;
+  for (const m of casco.children) if (m.isMesh && m.material === MNEG_) m.material = matInterior();
+  /* lentes de los faros sobre el disco liso, con su aro: las dos en una sola malla */
+  if (!_p28L) { const partes = []; for (const k of [-1, 1]) { const d = new T.CircleGeometry(.1, 18); d.translate(k * .54, 1.14, 1.722); partes.push(d); } const P_ = [], N = [], U = [], I = []; let n = 0; for (const d of partes) { P_.push(...d.attributes.position.array); N.push(...d.attributes.normal.array); U.push(...d.attributes.uv.array); for (const i of d.index.array) I.push(i + n); n += d.attributes.position.count; d.dispose(); } _p28L = new T.BufferGeometry(); _p28L.setAttribute('position', new T.Float32BufferAttribute(P_, 3)); _p28L.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); _p28L.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); _p28L.setIndex(I); }
+  casco.add(new T.Mesh(_p28L, matFaro()));
+  /* la segunda banda tiene su propia textura para correr distinto en las curvas */
+  const bandas = G.children.filter((m) => m.isMesh && m.material.map === P.mo); if (bandas.length === 2) { P.mo2 = P.mo.clone(); P.mo2.needsUpdate = true; bandas[1].material = bandas[1].material.clone(); bandas[1].material.map = P.mo2; }
 }
 
 /* LANCHA DE DESEMBARCO · casco hecho por código: proa ancha lanzada, pantoques, popa redondeada, rampa de chapa con mirillas y cables, motor bajo tapa, puesto del timonel y afuste de popa.
@@ -7333,7 +7582,7 @@ function superMar(x, z) {
 }
 /* flota sobre el agua dibujada: altura, cabeceo y rolido salen de proa, popa y bandas */
 function flotaLancha(b, dt) {
-  const s = Math.sin(b.yaw), c = Math.cos(b.yaw), h = (l, a) => superMar(b.x + s * l + c * a, b.z + c * l - s * a), k = b.lleg ? .15 : 1, p = h(3.6, 0), q = h(-3.6, 0), e = h(0, 1.5), d = h(0, -1.5), n = (p + q + e + d) / 4, w = 1 - Math.exp(-dt * 5), pl = tramo(b.v, .8, 3.4) * k; b.y = n * k + (b.lleg ? -.05 : -.02) - .05 * pl; b.pi = lerp(b.pi || 0, -Math.atan2(p - q, 7.2) * .85 * k - pl * .035 + Math.sin(RELOJ * 1.7 + b.x) * .012 * k, w); b.ro = lerp(b.ro || 0, Math.atan2(e - d, 3) * .7 * k + Math.sin(RELOJ * .9 + b.x * 2) * .022 * k, w); b.g.position.set(b.x, b.y, b.z); b.g.rotation.set(b.pi, b.yaw, b.ro, 'YXZ');
+  const s = Math.sin(b.yaw), c = Math.cos(b.yaw), h = (l, a) => superMar(b.x + s * l + c * a, b.z + c * l - s * a), k = b.lleg ? .15 : 1, p = h(3.6, 0), q = h(-3.6, 0), e = h(0, 1.5), d = h(0, -1.5), n = (p + q + e + d) / 4, w = 1 - Math.exp(-dt * 5), pl = tramo(b.v, .8, 3.4) * k; /* el viento la escora y las ráfagas la sacuden; en marcha cabecea contra cada ola */ const vl = CLIMA.vx * c - CLIMA.vz * s, ag = 1 + CLIMA.raf * 1.4; b.y = n * k + (b.lleg ? -.05 : -.02) - .05 * pl + Math.sin(RELOJ * 2.9 + b.x) * .035 * pl * ag; b.pi = lerp(b.pi || 0, -Math.atan2(p - q, 7.2) * 1.05 * k - pl * .035 + (Math.sin(RELOJ * 1.7 + b.x) * .012 + Math.sin(RELOJ * 2.9 + b.x) * .011 * pl) * ag * k, w); b.ro = lerp(b.ro || 0, Math.atan2(e - d, 3) * .7 * k + (Math.sin(RELOJ * .9 + b.x * 2) * .022 * ag - cl(vl, -12, 12) * .0032 * ag) * k, w); b.g.position.set(b.x, b.y, b.z); b.g.rotation.set(b.pi, b.yaw, b.ro, 'YXZ');
 }
 /* estela: abanico de espuma pegado al agua, que se abre hacia atrás */
 const EST_N = 14;
@@ -7348,6 +7597,7 @@ function pasoEstela(b, dt) {
 function salpicaLancha(b, dt) {
   const D = hyp(b.x - CAM.position.x, b.z - CAM.position.z); if (D > 160 || b.v < .6) return; const c1 = D < 45, n = b.v / 3.5 * dt * (c1 ? 34 : 9), T_ = c1 ? 1 : 1.8, m = b.g.matrixWorld, pon = (x, y, z, vx, vy, vz, t, a, e, col, al, g) => { const q = _lvA.set(x, y, z).applyMatrix4(m), v = _lvB.set(vx, vy, vz).applyQuaternion(b.g.quaternion); FX.h.pon(q.x, q.y, q.z, v.x, v.y, v.z, t, a * T_, e * T_, col, al, g, .4); };
   for (const k of [-1, 1]) { if (R() < n) pon(k * 1.62, .16, ra(2.6, 4.5), k * ra(.7, 1.9), ra(.7, 1.9), ra(-1.4, .4), ra(.5, .85), .1, ra(.35, .7), 0xdde4e4, .38, -4.5); if (R() < n * .5) pon(k * 1.72, .12, ra(-3, 2.5), k * ra(.2, .6), ra(.2, .7), -1, .6, .12, .5, 0xdde4e4, .26, -2.5); }
+  /* con viento, el agua de proa salta la borda y barre la cubierta de barlovento a sotavento */ if (c1 && CAL.v > 0 && R() < dt * (b.v * 1.2 + CLIMA.raf * 14)) { const vl = CLIMA.vx * Math.cos(b.yaw) - CLIMA.vz * Math.sin(b.yaw), k = vl > 0 ? -1 : 1; for (let i = 0; i < 7; i++) pon(k * ra(1.5, 1.85), ra(1.3, 1.9), ra(1.5, 4.6), -k * ra(.8, 2) * (.5 + Math.abs(vl) * .12), ra(.3, 1.4), ra(-2.4, -.8), ra(.5, .9), .025, ra(.12, .3), 0xe6ecee, .42, -4.5); }
   /* la proa que cae en la ola levanta agua */ if (c1 && b.pi > .045 && !(b.gol > RELOJ)) { b.gol = RELOJ + ra(1.6, 3); for (let i = 0; i < 14; i++) pon(ra(-1.6, 1.6), .3, 4.9, ra(-1.2, 1.2), ra(1.6, 3.2), ra(.4, 1.6), ra(.7, 1.1), .1, ra(.4, .8), 0xe2e8e8, .4, -5.5); if (D < 14) { SON.en('exagua', b.x, 0, b.z - 4, .14, .2); FX.temb = Math.max(FX.temb, .12); } }
   if (R() < n * .8) pon(ra(-.5, .5), .1, -5.3, ra(-.4, .4), ra(.4, .9), -1.3, .8, .2, .8, 0xe2e8e8, .34, -2.4); if (D < 90 && R() < dt * 5) pon(R() < .5 ? -.45 : .45, 1.02, -5.45, 0, .5, -.7, 1.7, .08, .7, 0x4c4a48, .24, .1);
 }
@@ -7393,7 +7643,7 @@ const JUG = { b: 'A', x: 0, y: 0, z: 0, yaw: 0, pit: 0, vx: 0, vz: 0, vy: 0, mx:
 const AJ = { sens: 1, vol: .9, voz: 1, cal: 1, dif: 1, asist: 1, musica: 1, sac: 0 };
 const USOS = []; const uso = (x, z, r, txt, fn, o) => { const u = Object.assign({ x, z, r, txt, fn }, o); USOS.push(u); return u; }, quitarUso = (u) => { const i = USOS.indexOf(u); if (i >= 0) USOS.splice(i, 1); };
 function equipar(L, gr, mult) { JUG.armas = L; for (const k of L) { JUG.bal[k] = ARMAS[k].cap; JUG.res[k] = Math.round(ARMAS[k].res * (mult || 1)); } JUG.arma = L[0]; JUG.bayT = JUG.esT = 0; JUG.gran = gr || 0; JUG.recarga = JUG.tiroT = JUG.lanza = 0; }
-function ponerJug(x, z, yaw, st, y) { Object.assign(JUG, { x, z, yaw, pit: 0, vx: 0, vz: 0, vy: 0, st: st || 'pie', veh: null, cab: null, agOn: 0, ag: 0, ap: 0, fuego: 0, mx: 0, my: 0, expT: RELOJ, sup: 0, rp: 0, ry: 0, cj: 0, cuT: 0 }); JUG.y = y !== undefined ? y : suelo(x, z, MUN.navY ? MUN.navY(x, z) + .3 : undefined); FP.g.visible = st === 'pie' || !st; UI.modo(); }
+function ponerJug(x, z, yaw, st, y) { /* un centímetro fuera de la grilla: con la cámara justo en un vértice del terreno algún dibujante recorta mal lo cercano */ x += .011; z += .013; Object.assign(JUG, { x, z, yaw, pit: 0, vx: 0, vz: 0, vy: 0, st: st || 'pie', veh: null, cab: null, agOn: 0, ag: 0, ap: 0, fuego: 0, mx: 0, my: 0, expT: RELOJ, sup: 0, rp: 0, ry: 0, cj: 0, cuT: 0 }); JUG.y = y !== undefined ? y : suelo(x, z, MUN.navY ? MUN.navY(x, z) + .3 : undefined); FP.g.visible = st === 'pie' || !st; UI.modo(); }
 function danoJug(d, x, z, por) {
   if (JUG.hp <= 0 || JUG.st === 'cine' || JUG.inv) return; if (JUG.st === 'veh') { danoVeh(JUG.veh, d * .3, 'bala', JUG.veh.x, 1, JUG.veh.z); return; } if (JUG.st === 'torreta' || JUG.st === 'cab') d *= .5; if (JUG.cubre && !JUG.asoma && x !== undefined && JUG.st === 'pie' && -((x - JUG.x) * JUG.cubre.nx + (z - JUG.z) * JUG.cubre.nz) > 0) d *= .35; JUG.hp -= d * [.55, .85, 1.25][AJ.dif]; JUG.danT = RELOJ; UI.herida(Math.min(1, .35 + d / 50)); if (x !== undefined) UI.golpeDe(Math.atan2(x - JUG.x, z - JUG.z)); FX.temb = Math.min(1, FX.temb + d * .006); SON.ui('dano', .5); if (JUG.hp <= 0) { JUG.hp = 0; JUG.muertes++; morir(); }
 }
@@ -7457,11 +7707,14 @@ function pasoJug(dt) {
 const fovA = (F, dt) => { const k = CAM.fov + (F - CAM.fov) * Math.min(1, dt * 12); if (Math.abs(k - CAM.fov) > .01) { CAM.fov = k; CAM.updateProjectionMatrix(); } };
 function sacudeCam() { const j = JUG; if (j.cj > .002) { CAM.rotation.z += j.cj * j.cjS * .009; CAM.translateZ(j.cj * .022); j.cj *= Math.exp(-CUADRO_DT * 14); } const t = FX.temb * FX.temb * (AJ.sac ? .3 : 1); if (t > .0005) { CAM.rotation.x += (n2(RELOJ * 17, 1) - .5) * .11 * t; CAM.rotation.y += (n2(RELOJ * 17, 9) - .5) * .09 * t; CAM.rotation.z += (n2(RELOJ * 15, 5) - .5) * .1 * t; } }
 function tiroTorreta(v) { const d = CAM.getWorldDirection(_vc).clone(); const s = .012; d.x += (R() - .5) * 2 * s; d.y += (R() - .5) * 2 * s; d.z += (R() - .5) * 2 * s; d.normalize(); const C = CAM.position, L = rayo(C.x, C.y, C.z, d.x, d.y, d.z, 260, v.caja), B = _rb, n = _rn.clone(), g = rayoGente(C.x, C.y, C.z, d.x, d.y, d.z, L), h = g ? g.t : L, X = C.x + d.x * h, Y = C.y + d.y * h, Z = C.z + d.z * h, b = bocaV(v, _vb); trazadora(b.x, b.y, b.z, X, Y, Z, 320); fogonazo(b.x, b.y, b.z, d.x, d.y, d.z, 1.2); SON.ui('mg_p', .7, .03); if (g) { herir(g.e, 42 * ZONA[g.z], { dx: d.x, dz: d.z, por: JUG }); sangre(X, Y, Z, d.x, d.z); } else if (h < 255) { if (B && B.veh) danoVeh(B.veh, 9, 'bala', X, Y, Z, JUG); impacto(X, Y, Z, n, B ? B.tipo : 'arena'); rebota(X, Y, Z, d.x, d.y, d.z, n, B); } silbar(C.x, C.y, C.z, d.x, d.y, d.z, h, JUG.b); FX.temb = Math.min(.35, FX.temb + .05); }
+/* cámara de persecución: si detrás hay algo (un tranvía volcado, una pared) primero se levanta para mirar por encima; si ni así entra, se queda arriba de la torreta, nunca adentro del obstáculo */
+function camPersigue(j, v, dt) { const D = 6.8, tx = v.x, tz = v.z, mide = (e) => { const p = j.pit - .2 - e, ty = v.y + 2.2 + e * .8; return rayo(tx, ty, tz, Math.sin(j.yaw) * Math.cos(p), -Math.sin(p), Math.cos(j.yaw) * Math.cos(p), D, v.caja); }; let e = 0, m = mide(0); if (m < 4.2) for (const q of [.3, .6, .9]) { const n = mide(q); if (n > m + .4) { m = n; e = q; } if (n >= 4.2) break; }
+  j.camE = (j.camE || 0) + (e - (j.camE || 0)) * Math.min(1, dt * (e > (j.camE || 0) ? 14 : 2.5)); const p = j.pit - .2 - j.camE, dx = Math.sin(j.yaw) * Math.cos(p), dy = -Math.sin(p), dz = Math.cos(j.yaw) * Math.cos(p); let ty = v.y + 2.2 + j.camE * .8; let L = rayo(tx, ty, tz, dx, dy, dz, D, v.caja) - .35; if (L < 2.4) { const k = cl((2.4 - L) / 1.4, 0, 1); ty += k * .5; L = Math.max(0, rayo(tx, ty, tz, dx, dy, dz, D, v.caja) - .35); } return [p, tx, ty, tz, dx, dy, dz, L]; }
 /* al volante: cámara de persecución o mirilla del conductor */
 function pasoAlVolante(dt) {
   const j = JUG, v = j.veh, C = CAM; teclas(); /* cada tiro del artillero se siente en la cabina */ if (v.tam) { if (v.tam.b < v.tbA) golpeCam(SENSA[j.vista ? 'mirilla' : 'tambor'].cam); v.tbA = v.tam.b; } j.x = v.x; j.z = v.z; j.y = v.y; j.camY = j.yaw; if (j.fuego && !j.gat) { j.gat = 1; /* marcar blanco para el artillero */ const d = C.getWorldDirection(_vc); let m = null, mp = .16; for (const o of ENT.concat(VEH)) { if (o.muerto || o.fuera || o.hp <= 0 || !enemigo(v.b, o.b)) continue; const x = o.x - C.position.x, y = o.y + 1.1 - C.position.y, z = o.z - C.position.z, D = hyp(x, y, z), a = Math.acos(cl((x * d.x + y * d.y + z * d.z) / D, -1, 1)); if (a < mp) { mp = a; m = o; } } if (m) { v.marca = m; v.marcaT = RELOJ; UI.marca(m); } SON.ui('tecla', .4); } if (!j.fuego) j.gat = 0;
   if (j.fuego && !v.D.fis && !v.obj && v.est !== 'abandonado') { v.rT = (v.rT || 0) - dt; if (v.rT <= 0 && Math.abs(angD(v.turY, angD(v.yaw, j.yaw + PI))) < .3) { v.rT = .112; const b = bocaV(v, _vb); const d = C.getWorldDirection(_vc); tiroNPC(v, b.x, b.y, b.z, b.x + d.x * 60 + ra(-2, 2), b.y + d.y * 60, b.z + d.z * 60 + ra(-2, 2), 0, 10, v.b, null); fogonazo(b.x, b.y, b.z, d.x, 0, d.z, 1); if (!v.sT || RELOJ - v.sT > 1.1) { SON.en('mg', b.x, b.y, b.z, .7); v.sT = RELOJ; } } }
-  if (j.vista) { const o = _va.set(-.02, 1.46, .72); v.g.p.casco.updateWorldMatrix(true, false); v.g.p.casco.localToWorld(o); C.position.copy(o); if (j.hY !== undefined) j.yaw += angD(j.hY, v.yaw); const d = angD(v.yaw + PI, j.yaw); j.yaw = v.yaw + PI + cl(d, -.6, .6); C.rotation.set(cl(j.pit, -.3, .25), j.yaw, 0, 'YXZ'); fovA(64, dt); } else { if (j.hY !== undefined) j.yaw += angD(j.hY, v.yaw) * .85; j.pit = cl(j.pit, -.7, .3); const D = 6.8, p = j.pit - .2, tx = v.x, ty = v.y + 2.2, tz = v.z, dx = Math.sin(j.yaw) * Math.cos(p), dy = -Math.sin(p), dz = Math.cos(j.yaw) * Math.cos(p), L = Math.max(1.6, rayo(tx, ty, tz, dx, dy, dz, D, v.caja) - .3); C.position.set(tx + dx * L, Math.max(ty + dy * L, suelo(tx + dx * L, tz + dz * L, v.y) + .4), tz + dz * L); C.rotation.set(p, j.yaw, 0, 'YXZ'); fovA(66, dt); } j.hY = v.yaw; FP.g.visible = false; v.g.p.torreta.visible = !j.vista; sacudeCam();
+  if (j.vista) { const o = _va.set(-.02, 1.46, .72); v.g.p.casco.updateWorldMatrix(true, false); v.g.p.casco.localToWorld(o); C.position.copy(o); if (j.hY !== undefined) j.yaw += angD(j.hY, v.yaw); const d = angD(v.yaw + PI, j.yaw); j.yaw = v.yaw + PI + cl(d, -.6, .6); C.rotation.set(cl(j.pit, -.3, .25), j.yaw, 0, 'YXZ'); fovA(64, dt); } else { if (j.hY !== undefined) j.yaw += angD(j.hY, v.yaw) * .85; j.pit = cl(j.pit, -.7, .3); const [p, tx, ty, tz, dx, dy, dz, L] = camPersigue(j, v, dt); C.position.set(tx + dx * L, Math.max(ty + dy * L, suelo(tx + dx * L, tz + dz * L, v.y) + .4), tz + dz * L); C.rotation.set(p, j.yaw, 0, 'YXZ'); fovA(66, dt); } j.hY = v.yaw; FP.g.visible = false; v.g.p.torreta.visible = !j.vista; sacudeCam();
 }
 /* ayuda de puntería en táctil: frena sobre el blanco y acompaña un poco */
 function asistir(dt) { const j = JUG; j.freno = 1; if (!AJ.asist || !UI.tactil || j.desarmado || (j.st !== 'pie' && j.st !== 'torreta' && j.st !== 'cab')) return; const C = CAM.position; let m = null, mp = j.ap ? .075 : .05; for (const e of ENT) { if (e.muerto || !e.g.visible || !enemigo(e.b, j.b)) continue; const x = e.x - C.x, z = e.z - C.z, D = hyp(x, z), a = Math.abs(angD(j.yaw + PI, Math.atan2(x, z))), y = Math.abs(Math.atan2(pecho(e) + .1 - C.y, D) - j.pit); if (D > 90 || y > .12 || a > mp + .35 / D) continue; if (!ve(C.x, C.y, C.z, e.x, pecho(e), e.z)) continue; mp = a; m = e; } if (!m) return; j.freno = .5; if (j.ap || j.st === 'torreta') { const x = m.x - C.x, z = m.z - C.z, da = angD(j.yaw + PI, Math.atan2(x, z)), dp = Math.atan2(pecho(m) + .12 - C.y, hyp(x, z)) - j.pit, k = Math.min(1, dt * 3.4); j.yaw += da * k; j.pit += dp * k * .8; } }
@@ -8192,6 +8445,221 @@ function mapaPlaza() {
   /* asta sobre el frontis */ const as = MUN.asta = new T.Group(); as.add(meshU([[gC, 0xd8d0c0, 0, 3.4, 0, 0, 0, 0, .1, 6.8, .1], [gS, 0xc8a040, 0, 6.9, 0, 0, 0, 0, .22, .22, .22]])); as.position.set(0, PAL.a + 0, -42.2); MUN.g.add(as); const u = MUN.banU = bandera('b_uru', 2.6, 1.6), a = MUN.banA = bandera('b_arg', 2.6, 1.6); u.position.set(.06, 5.9, 0); a.position.set(.06, 1.2, 0); a.visible = false; as.add(u, a); MUN.anim.push((t) => { u.visible && u.ondea(t); a.visible && a.ondea(t); });
 }
 
+/* AVIACIÓN Y ANIMALES · aviones de 1938 con superficies que se mueven, humo y caída lejos; un vuelo con sentido por capítulo (I, II, IV, V, VII, VIII),
+   antiaérea lejana, ataque anunciado con bombas, sombra que cruza la calle; palomas, gaviotas, perros y caballos que se asustan.
+   Nada de acá frena un guion: el director solo mira y agrega. Los aviones entran y salen a más de 560 m.
+   Matrículas ficticias: Escuadrilla Naval de Exploración 2 (AN-20x) y Grupo de Observación 1 del Uruguay (GO-1x). */
+const AVA = { L: [], g: null, T: 0, ev: null, bombas: [], quemas: null, qi: 0, aves: null, sustos: [], mat: {}, tex: {} };
+const _avaP = new T.Vector3(), _avaQ = new T.Vector3(), _avaC = new T.Color(), _avaM = new T.Matrix4(), _avaR = new T.Quaternion(), _avaE = new T.Euler(), _avaS = new T.Vector3();
+
+/* ------------------------------------------------------------------ pinturas */
+function avaLienzo(k, w, h, f) { if (AVA.tex[k]) return AVA.tex[k]; const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); const t = new T.CanvasTexture(c); t.anisotropy = 2; return AVA.tex[k] = t; }
+/* un solo lienzo por avión: mitad izquierda la escarapela, mitad derecha la matrícula */
+const avaMarcas = (bando, reg) => avaLienzo('m' + bando + reg, 256, 128, (x) => {
+  const d = (r, c) => { x.fillStyle = c; x.beginPath(); x.arc(64, 64, r, 0, 7); x.fill(); };
+  if (bando === 'A') { d(62, '#7fb6dc'); d(42, '#eef0ea'); d(21, '#7fb6dc'); } else { d(62, '#eef0ea'); d(52, '#2c4f86'); d(40, '#eef0ea'); x.strokeStyle = '#a8322c'; x.lineWidth = 17; x.beginPath(); x.moveTo(37, 91); x.lineTo(91, 37); x.stroke(); }
+  x.fillStyle = '#e6e6da'; x.font = 'bold 40px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(reg, 192, 64); });
+/* hélice en marcha: un disco casi transparente con dos estelas, no una paleta quieta */
+const avaDisco = () => avaLienzo('disco', 128, 128, (x) => {
+  const G = x.createRadialGradient(64, 64, 6, 64, 64, 63); G.addColorStop(0, 'rgba(40,34,28,.5)'); G.addColorStop(.3, 'rgba(70,62,52,.17)'); G.addColorStop(.86, 'rgba(90,82,70,.22)'); G.addColorStop(.92, 'rgba(210,180,110,.3)'); G.addColorStop(1, 'rgba(90,82,70,0)');
+  x.fillStyle = G; x.beginPath(); x.arc(64, 64, 63, 0, 7); x.fill(); for (const a of [0, Math.PI]) { x.fillStyle = 'rgba(40,30,20,.24)'; x.beginPath(); x.moveTo(64, 64); x.arc(64, 64, 60, a, a + .42); x.fill(); } });
+const avaMat = (k, t, o) => AVA.mat[k] || (AVA.mat[k] = new T.MeshBasicMaterial(Object.assign({ map: t, transparent: true, depthWrite: false, side: T.DoubleSide }, o)));
+/* cuadrados de la pintura: [esquinas], mitad del lienzo (0 escarapela, 1 matrícula) */
+function avaCuadros(Q) {
+  const P = [], U = [], I = []; Q.forEach(([v, m], i) => { for (const p of v) P.push(...p); const a = m * .5, b = a + .5, ya = m ? .25 : 0, yb = m ? .75 : 1; U.push(a, ya, b, ya, b, yb, a, yb); I.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); });
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); g.propia = 1; g.computeBoundingSphere(); return g;
+}
+/* medidas tomadas de las mallas: ala (alerones), cola (timones), costado del fuselaje y escarapelas */
+const AVA_TIPO = {
+  hidro: { col: 0x3c4a48, al: [5, 1.81, .32, 2.1], el: [.39, -5.88, 3.6], ti: [1.05, -6.42, 1.3], ala: { x: 5.2, r: .72, y: () => 1.85, z: 1.25, ab: .14 }, fus: { x: .5, y: .22, z: -2.4 }, disco: 1.3 },
+  potez: { col: 0x222c1e, al: [5.2, 3.3, .72, 2.4], el: [2.34, -3.9, 3.2], ti: [2.55, -4.02, 1.1], ala: { x: 5.9, r: .78, y: (z) => 3.4 + .17 * (z - 1), z: 1.85, ab: .17 }, fus: { x: .44, y: 1.55, z: -1.5 }, disco: 1.02 } };
+let AVA_N = 0;
+/* arma un avión. bando 'A' argentino, 'U' uruguayo, null sin pintura propia (el Potez paraguayo trae la suya) */
+function avaNuevo(tipo, bando) {
+  const D = AVA_TIPO[tipo], g = new T.Group(); g.rotation.order = 'YXZ'; let helPos;
+  if (tipo === 'hidro') { const m = modelo('hidroavion'); m.p.helice.visible = false; helPos = m.p.helice.position; g.add(m); } else { g.add(modelo('k_potez')); helPos = _avaP.fromArray(POTEZ_H); }
+  const disco = new T.Mesh(new T.CircleGeometry(D.disco, 20), avaMat('disco', avaDisco())); disco.position.copy(helPos); disco.position.z += .06; disco.geometry.propia = 1; g.add(disco);
+  const fino = new T.Group(); g.add(fino); const sup = {}, hoja = (y, z, lista) => { const p = new T.Group(); p.position.set(0, y, z); const m = meshU(lista); m.geometry.propia = 1; p.add(m); fino.add(p); return p; };
+  if (CAL.v > 0) { const [ax, ay, az, aw] = D.al; for (const [k, s] of [['ai', 1], ['ad', -1]]) sup[k] = hoja(ay, az, [[gB, D.col, s * ax, 0, -.2, 0, 0, 0, aw, .05, .42]]); const [ey, ez, ew] = D.el; sup.el = hoja(ey, ez, [[gB, D.col, 0, 0, -.22, 0, 0, 0, ew, .05, .44]]); const [ty, tz, th] = D.ti; sup.ti = hoja(ty, tz, [[gB, D.col, 0, 0, -.22, 0, 0, 0, .06, th, .42]]); }
+  if (bando) {
+    const reg = bando === 'A' ? 'AN-20' + (3 + AVA_N++ % 5) : 'GO-1' + (2 + AVA_N++ % 6), A = D.ala, Q = [];
+    for (const s of [-1, 1]) for (const [dy, ] of [[.025], [-A.ab]]) { const x0 = s * A.x - A.r, x1 = s * A.x + A.r, z0 = A.z - A.r, z1 = A.z + A.r; Q.push([[[x0, A.y(z0) + dy, z0], [x1, A.y(z0) + dy, z0], [x1, A.y(z1) + dy, z1], [x0, A.y(z1) + dy, z1]], 0]); }
+    const F = D.fus; for (const s of [-1, 1]) { const x = s * F.x, z0 = F.z + s * .85, z1 = F.z - s * .85; /* de afuera se lee de izquierda a derecha */ Q.push([[[x, F.y - .22, z0], [x, F.y - .22, z1], [x, F.y + .22, z1], [x, F.y + .22, z0]], 1]); }
+    fino.add(new T.Mesh(avaCuadros(Q), avaMat('m' + bando + reg, avaMarcas(bando, reg))));
+  }
+  g.p = { helice: disco }; return { g, sup, fino, disco, tipo, bando };
+}
+/* sombra en el suelo: silueta difusa de biplano */
+const avaSombraTex = () => avaLienzo('sombra', 128, 128, (x) => { x.shadowColor = 'rgba(0,0,0,.95)'; x.shadowBlur = 7; x.shadowOffsetX = 200; x.fillStyle = '#000'; x.translate(-200, 0); x.fillRect(8, 66, 112, 20); x.fillRect(59, 12, 10, 100); x.fillRect(42, 14, 44, 11); x.fillRect(55, 80, 18, 34); });
+
+/* ------------------------------------------------------------------ volar */
+/* pone un avión en una ruta de puntos [x,y,z]. o: { v, sombra, humo, cae, fin, bando, tipo, alPasar } */
+function avaVuelo(pts, o) {
+  o = o || {}; const a = avaNuevo(o.tipo || 'hidro', o.bando === undefined ? 'A' : o.bando), c = new T.CatmullRomCurve3(pts.map((p) => V3(p[0], p[1], p[2])), false, 'centripetal'); c.arcLengthDivisions = 60 * pts.length;
+  Object.assign(a, { c, L: c.getLength(), s: 0, v: o.v || 46, yaw: null, bank: 0, cab: 0, t: 0, humo: o.humo || 0, cae: o.cae || 0, fin: o.fin, alPasar: o.alPasar, son: 0, ruido: o.ruido || 1, som: null });
+  if (o.sombra && CAL.v > 0) { const m = new T.Mesh(new T.PlaneGeometry(1, 1).rotateX(-HP), new T.MeshBasicMaterial({ map: avaSombraTex(), transparent: true, depthWrite: false, opacity: .42, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 })); m.geometry.propia = 1; m.scale.set(17, 1, 15); m.renderOrder = 2; MUN.g.add(m); a.som = m; }
+  avaPon(a, 0); MUN.g.add(a.g); AVA.L.push(a); return a;
+}
+function avaPon(a, dt) {
+  const u = cl(a.s / a.L, 0, 1), P = a.g.position; a.c.getPointAt(u, P); a.c.getPointAt(Math.min(1, u + 8 / a.L), _avaQ); let dx = _avaQ.x - P.x, dy = _avaQ.y - P.y, dz = _avaQ.z - P.z; if (dx * dx + dz * dz < .01) return;
+  const yaw = Math.atan2(dx, dz), cab = Math.atan2(dy, hyp(dx, dz)), giro = a.yaw === null || !dt ? 0 : angD(a.yaw, yaw) / dt; a.yaw = yaw;
+  /* alabeo de viraje coordinado: tg φ = v·ω/g; girar a la izquierda (yaw sube) baja el ala +x */
+  const quiere = cl(-Math.atan(a.v * giro / 9.8), -.95, .95), antes = a.bank; a.bank += (quiere - a.bank) * Math.min(1, dt * 2.2); const rola = dt ? (a.bank - antes) / dt : 0, sube = dt ? (cab - a.cab) / dt : 0; a.cab = cab;
+  a.g.rotation.set(-cab, yaw, a.bank + Math.sin(a.t * 1.7) * .025 + (a.cae ? Math.sin(a.t * 3.1) * .12 : 0));
+  const S = a.sup; if (S.ai) { const al = cl(rola * .9, -.45, .45); S.ai.rotation.x = al; S.ad.rotation.x = -al; S.el.rotation.x = cl(sube * 1.4, -.4, .4); S.ti.rotation.y = cl(giro * 1.6, -.45, .45); }
+}
+function avaSaca(a) { MUN.g.remove(a.g); liberar(a.g); if (a.som) { MUN.g.remove(a.som); a.som.geometry.dispose(); a.som.material.dispose(); } }
+/* le pegaron: humea, pierde altura y se va a caer al agua o al campo, lejos de la zona de juego */
+function avaTocar(a, pts) { const p = a.g.position, d = a.yaw || 0, q = [[p.x, p.y, p.z], [p.x + Math.sin(d) * 80, p.y - 4, p.z + Math.cos(d) * 80], ...pts]; a.c = new T.CatmullRomCurve3(q.map((r) => V3(r[0], r[1], r[2])), false, 'centripetal'); a.c.arcLengthDivisions = 300; a.L = a.c.getLength(); a.s = 0; a.humo = a.cae = 1; a.v *= .86; SON.en('exl1', p.x, p.y, p.z, 4, .08); }
+function avaPaso(dt) {
+  const C = CAM.position;
+  for (let i = AVA.L.length - 1; i >= 0; i--) {
+    const a = AVA.L[i]; a.t += dt; a.s += a.v * dt; avaPon(a, dt); const P = a.g.position, d = hyp(P.x - C.x, P.y - C.y, P.z - C.z);
+    a.disco.rotation.z += dt * 37; a.fino.visible = d < 260;
+    /* el motor: una vez cuando se arrima y otra al pasar por encima */ if (a.son === 0 && d < 330) { a.son = 1; SON.en('avion', P.x, P.y, P.z, 5 * a.ruido); } else if (a.son === 1 && d < 110) { a.son = 2; SON.en('avion', P.x, P.y, P.z, 4 * a.ruido); avaSusto(P.x, P.z, 45); }
+    if (a.alPasar) a.alPasar(a, dt, d);
+    if (a.humo && (a.ht = (a.ht || 0) - dt) < 0) { a.ht = CAL.v > 0 ? .07 : .14; const k = a.cae ? 1.5 : 1; FX.h.pon(P.x - Math.sin(a.yaw) * 2 + ra(-.3, .3), P.y + .4, P.z - Math.cos(a.yaw) * 2 + ra(-.3, .3), ra(-.4, .4), ra(.3, 1), ra(-.4, .4), a.cae ? 3.6 : 2.2, .7 * k, 3.4 * k, a.cae ? 0x26231f : 0x5c5853, .6, .15, .5); if (a.cae && R() < .4) FX.f.pon(P.x, P.y, P.z, 0, 0, 0, .12, .8, 1.6, 0xff9030, .8); }
+    if (a.som) { const h = P.y - 4, x = P.x + 4, z = P.z - 3; a.som.visible = d < 170 && h < 80; if (a.som.visible) { a.som.position.set(x, suelo(x, z) + .1, z); a.som.rotation.y = a.yaw; a.som.material.opacity = cl(.62 - h * .005, .18, .48); } }
+    if (a.s >= a.L) { if (a.cae) avaChoque(P.x, P.z); if (a.fin) a.fin(); avaSaca(a); AVA.L.splice(i, 1); }
+  }
+}
+/* el choque queda a cientos de metros: fogonazo, columna corta y el estampido que llega tarde */
+function avaChoque(x, z) { const agua = MUN.agua && MUN.alt(x, z) < (MUN.nivel || 0), y = agua ? MUN.nivel || 0 : Math.max(0, MUN.alt(x, z)); for (let i = 0; i < 12; i++) FX.h.pon(x + ra(-3, 3), y + ra(0, 3), z + ra(-3, 3), ra(-1, 1), ra(4, 12), ra(-1, 1), ra(3, 6), 4, 13, agua ? 0xc8d4d8 : 0x33302c, .8, agua ? -5 : .5, .7); if (!agua) FX.f.pon(x, y + 3, z, 0, 0, 0, .5, 9, 17, 0xff8820, 1); lateral((function* () { yield 1.4; SON.en('exbarco', x, y, z, 9, .05); })()); }
+
+/* los vuelos sueltos de los guiones (I, y los Potez de otras campañas) usan el mismo avión, pero vienen de lejos */
+function avaDePaso(x, z, yaw, h, v, o) {
+  const dx = Math.sin(yaw), dz = Math.cos(yaw), C = CAM.position; let k = 250; while (k < 900 && hyp(x - dx * k - C.x, z - dz * k - C.z) < 590) k += 30;
+  return avaVuelo([[x - dx * k, h + 25, z - dz * k], [x - dx * 180, h, z - dz * 180], [x, h, z], [x + dx * 200 - dz * 30, h + 14, z + dz * 200 + dx * 30], [x + dx * 820 - dz * 220, h + 55, z + dz * 820 + dx * 220]], Object.assign({ v: Math.max(48, (v || 46) + 6) }, o));
+}
+avion = function (x, z, yaw, h, v) { avaDePaso(x, z, yaw, h, v, { tipo: 'hidro', bando: 'A' }); };
+potez = function (x, z, yaw, h, v) { avaDePaso(x, z, yaw, h, v, { tipo: 'potez', bando: null }); };
+
+/* ------------------------------------------------------------------ antiaérea lejana (de los uruguayos, contra lo argentino) */
+function avaAA(puestos) {
+  const B = puestos.map((p) => ({ p, t: ra(.5, 2), n: 0, c: 0 })); let pf = 0, son = 0;
+  return (dt) => {
+    const a = AVA.L.find((q) => q.bando === 'A' && hyp(q.g.position.x, q.g.position.z) < 470 && q.g.position.y > 20); if (!a) return; const P = a.g.position, fx = Math.sin(a.yaw) * a.v, fz = Math.cos(a.yaw) * a.v;
+    for (const b of B) { if ((b.t -= dt) > 0) continue; if (b.n <= 0) { b.n = 4 + (R() * 4 | 0); b.t = ra(1.2, 3); continue; } b.n--; b.t = .13; const [x, y, z] = b.p, k = hyp(P.x - x, P.y - y, P.z - z) / 420; trazadora(x, y, z, P.x + fx * k + ra(-9, 9), P.y + ra(-5, 8), P.z + fz * k + ra(-9, 9), 420); if (!b.n && (son -= 1) < 0) { son = 2; SON.en('fusiles', x, y, z, 1.6, .1); SON.en('mg', x, y, z, 1.2, .1); } }
+    if ((pf -= dt) < 0) { pf = CAL.v > 0 ? ra(.25, .7) : ra(.7, 1.4); const x = P.x + fx * ra(-.2, .5) + ra(-14, 14), y = P.y + ra(-6, 10), z = P.z + fz * ra(-.2, .5) + ra(-14, 14); FX.f.pon(x, y, z, 0, 0, 0, .09, 1, 2.4, 0xffc070, .9); FX.h.pon(x, y, z, 0, .2, 0, ra(2.5, 4), 1.3, 3.6, 0x35332f, .75, 0, 1.5); if (R() < .4) SON.en(elige(['exl1', 'exl3']), x, y, z, 2.2, .15); }
+  };
+}
+
+/* ------------------------------------------------------------------ bombas */
+function avaQuema(x, z, r) {
+  if (!AVA.quemas) { const t = avaLienzo('quema', 64, 64, (c) => { const G = c.createRadialGradient(32, 32, 2, 32, 32, 31); G.addColorStop(0, 'rgba(10,8,6,.9)'); G.addColorStop(.45, 'rgba(24,19,14,.66)'); G.addColorStop(1, 'rgba(40,32,24,0)'); c.fillStyle = G; c.fillRect(0, 0, 64, 64); for (let i = 0; i < 26; i++) { const a = R() * 7, d = ra(12, 27); c.fillStyle = 'rgba(16,13,10,' + ra(.25, .7) + ')'; c.fillRect(32 + Math.cos(a) * d, 32 + Math.sin(a) * d, ra(1, 4), ra(1, 4)); } });
+    const I = AVA.quemas = new T.InstancedMesh(new T.PlaneGeometry(1, 1).rotateX(-HP), avaMat('quema', t, { polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5, side: T.FrontSide }), 8); I.geometry.propia = 1; I.frustumCulled = false; I.count = 0; I.renderOrder = 2; MUN.g.add(I); }
+  const I = AVA.quemas, i = AVA.qi++ % 8; _avaM.compose(_avaS.set(x, suelo(x, z) + .07, z), _avaR.setFromEuler(_avaE.set(0, R() * 6, 0)), _avaP.set(r, 1, r)); I.setMatrixAt(i, _avaM); I.count = Math.min(8, AVA.qi); I.instanceMatrix.needsUpdate = true;
+}
+/* suelta desde el avión una bomba que cae en (x,z) */
+function avaBomba(a, x, z) {
+  const P = a.g.position, y = suelo(x, z), h = Math.max(6, P.y - y), Tf = Math.sqrt(2 * h / 9.8), m = meshU([[gC, 0x3a3e34, 0, 0, 0, HP, 0, 0, .34, 1.1, .34], [gK, 0x3a3e34, 0, 0, .72, HP, 0, 0, .34, .36, .34], [gB, 0x2c2f28, 0, 0, -.62, 0, 0, 0, .56, .03, .3], [gB, 0x2c2f28, 0, 0, -.62, 0, 0, 0, .03, .56, .3]]); m.position.copy(P); MUN.g.add(m); m.rotation.order = 'YXZ';
+  AVA.bombas.push({ m, x0: P.x, y0: P.y - 1, z0: P.z, x, y, z, T: Tf, t: 0, s: 0 });
+}
+function avaBombas(dt) {
+  for (let i = AVA.bombas.length - 1; i >= 0; i--) {
+    const b = AVA.bombas[i]; b.t += dt; const k = Math.min(1, b.t / b.T), yv = b.y0 - (b.y0 - b.y) * k * k; b.m.position.set(lerp(b.x0, b.x, k), yv, lerp(b.z0, b.z, k)); b.m.rotation.set(Math.atan2(2 * (b.y0 - b.y) * k, hyp(b.x - b.x0, b.z - b.z0) || 1), Math.atan2(b.x - b.x0, b.z - b.z0), 0);
+    if (!b.s && b.T - b.t < 1.5) { b.s = 1; SON.en('silbN', b.x, b.y + 5, b.z, 2.4, .08); }
+    if (k >= 1) { MUN.g.remove(b.m); b.m.geometry.dispose(); AVA.bombas.splice(i, 1); /* solo lastima al jugador que se quedó cerca: ni a los personajes del guion ni a los vehículos */ explota(b.x, b.y, b.z, 7, 70, null, 'A', { solo: '-', at: .001 }); avaQuema(b.x, b.z, ra(4.5, 6)); }
+  }
+}
+
+/* ------------------------------------------------------------------ palomas: un solo dibujo para toda la bandada (cuerpo, cabeza y dos alas) */
+function avaPalomas(sitios, n) {
+  const g = new T.OctahedronGeometry(.5, 1), I = new T.InstancedMesh(g, new T.MeshLambertMaterial({ color: 0xffffff }), n * 4), L = []; g.propia = 1; I.frustumCulled = false; I.instanceMatrix.setUsage(T.DynamicDrawUsage); MUN.g.add(I);
+  for (let i = 0; i < n; i++) { const s = sitios[i % sitios.length], x = s[0] + ra(-2.2, 2.2), z = s[1] + ra(-2.2, 2.2); L.push({ hx: x, hz: z, x, z, y: suelo(x, z), yaw: R() * 6, f: R() * 9, v: 0, vx: 0, vy: 0, vz: 0, esp: ra(.5, 3), t: 0 }); const c = elige([0x6a6e76, 0x55585f, 0x80828a, 0x6e655c, 0xb8b8b4]); for (let j = 0; j < 4; j++) I.setColorAt(i * 4 + j, _avaC.setHex(j === 1 ? 0x44464e : c)); }
+  return (AVA.aves = { I, L, sitios });
+}
+const avaParte = (k, b, ox, oy, oz, sx, sy, sz, rz) => { const c = Math.cos(b.yaw), s = Math.sin(b.yaw); _avaM.compose(_avaS.set(b.x + ox * c + oz * s, b.y + oy, b.z - ox * s + oz * c), _avaR.setFromEuler(_avaE.set(0, b.yaw, rz || 0, 'YXZ')), _avaQ.set(sx, sy, sz)); AVA.aves.I.setMatrixAt(k, _avaM); };
+function avaAves(dt) {
+  const A = AVA.aves; if (!A) return; const C = CAM.position; let hay = 0;
+  for (let i = 0; i < A.L.length; i++) {
+    const b = A.L[i], d = hyp(b.x - C.x, b.z - C.z), k = i * 4;
+    if (b.v === 2) { /* se fue: vuelve a bajar solo cuando nadie está cerca de su rincón */ if ((b.t -= dt) < 0 && hyp(b.hx - C.x, b.hz - C.z) > 85) { b.v = 0; b.x = b.hx; b.z = b.hz; b.y = suelo(b.x, b.z); } for (let j = 0; j < 4; j++) avaParte(k + j, b, 0, 0, 0, 0, 0, 0); continue; }
+    if (!b.v) { if (d < 4) avaVuela(b, C.x, C.z); else if ((b.esp -= dt) < 0) { b.esp = ra(.4, 2.6); b.yaw += ra(-1.6, 1.6); b.paso = R() < .6 ? ra(.2, .7) : 0; if (hyp(b.x - b.hx, b.z - b.hz) > 2.5) b.yaw = Math.atan2(b.hx - b.x, b.hz - b.z); } if (!b.v && b.paso > 0) { b.paso -= dt; b.x += Math.sin(b.yaw) * .28 * dt; b.z += Math.cos(b.yaw) * .28 * dt; } }
+    if (b.v === 1) { b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.vy = Math.max(.7, b.vy - 1.6 * dt); b.t += dt; if (b.t > 9 || d > 75) { b.v = 2; b.t = ra(40, 70); } }
+    if (d > 80) { for (let j = 0; j < 4; j++) avaParte(k + j, b, 0, 0, 0, 0, 0, 0); continue; } hay = 1;
+    const vu = b.v === 1, bat = vu ? Math.sin(RELOJ * 19 + b.f) * .95 : 0, pico = !vu && b.paso <= 0 && Math.sin(RELOJ * 5 + b.f) > .6 ? 1 : 0;
+    avaParte(k, b, 0, .13, 0, .14, .14, .3); avaParte(k + 1, b, 0, pico ? .09 : .23, .15, .075, .075, .085);
+    for (let j = 0; j < 2; j++) { const s = j ? -1 : 1, w = vu ? .34 : .05, r = vu ? s * bat : -s * 1.25; avaParte(k + 2 + j, b, s * (.06 + Math.cos(r) * w * .42), .16 + (vu ? Math.sin(s * r) * w * .42 : 0), -.02, w, .025, vu ? .15 : .24, r); }
+  }
+  A.I.visible = !!hay; A.I.instanceMatrix.needsUpdate = true;
+}
+function avaVuela(b, x, z) { const a = Math.atan2(b.x - x, b.z - z) + ra(-.7, .7), v = ra(4, 7); b.v = 1; b.t = 0; b.yaw = a; b.vx = Math.sin(a) * v; b.vz = Math.cos(a) * v; b.vy = ra(2.6, 4.6); }
+
+/* ------------------------------------------------------------------ el susto: explosiones, tiros y motores bajos */
+function avaSusto(x, z, r) {
+  if (AVA.aves) for (const b of AVA.aves.L) if (!b.v && hyp(b.x - x, b.z - z) < r) avaVuela(b, x, z);
+  /* en combate hay tiros sin parar: se descarta el más viejo, para que una explosión nunca se pierda */ if (r > 30 || !AVA.sustos.some((q) => hyp(q.x - x, q.z - z) < 8)) { if (AVA.sustos.length > 11) AVA.sustos.shift(); AVA.sustos.push({ x, z, r, t: RELOJ }); }
+  if (r > 30) for (const h of CAB_) if (h !== JUG.cab && !(h.sus > 0) && RELOJ - (h.susR || -9) > 5 && hyp(h.x - x, h.z - z) < r * .7) { h.sus = h.susT = ra(1.1, 1.7) * (R() < .7 ? 1 : .6); h.susR = RELOJ + ra(-1, 2); }
+}
+{ const e0 = estallido; estallido = function (x, y, z, r, tipo) { e0(x, y, z, r, tipo); if (y < 40) avaSusto(x, z, 55); }; const t0 = PELEA.tiro; PELEA.tiro = (x, z) => { t0(x, z); avaSusto(x, z, 18); };
+  const c0 = pasoCab; pasoCab = function (dt) { c0(dt); for (const h of CAB_) if (h.sus > 0) { h.sus -= dt; const k = Math.sin(cl(1 - h.sus / h.susT, 0, 1) * PI), quieto = Math.abs(h.v) < 1.5, a = quieto ? .46 : .12; h.g.rotation.x -= a * k; h.g.position.y += a * k * .8; if (h.j && !h.j.muerto) { /* la montura se va para atrás al levantarse */ const s = Math.sin(a * k), p = h.j.g.position; p.x -= Math.sin(h.yaw) * s * 1.3; p.z -= Math.cos(h.yaw) * s * 1.3; p.y += a * k * .8 - (1 - Math.cos(a * k)) * 1.4; } } else if (h.sus !== undefined) h.sus = undefined; };
+  /* gaviotas: el dibujo y el aleteo son los de siempre; con una explosión la ronda se abre y sube, y vuelve de a poco */
+  const g0 = gaviotas; gaviotas = function (n, x, z, y, r) { const i0 = MUN.g.children.length; g0(n, x, z, y, r); const L = MUN.g.children.slice(i0); if (!L.length) return; let s = 0, ult = 0; MUN.anim.push((t, dt) => { for (const q of AVA.sustos) if (q.t > ult && q.r > 30 && hyp(q.x - x, q.z - z) < r + 45) { ult = q.t; s = 1; } if (s <= .01) return; s -= dt * .09; const k = Math.sin(cl(s, 0, 1) * PI * .5) * tramo(1 - s, 0, .2); for (const m of L) { const dx = m.position.x - x, dz = m.position.z - z, d = hyp(dx, dz) || 1; m.position.x += dx / d * k * 16; m.position.z += dz / d * k * 16; m.position.y += k * 9; } }); }; }
+
+/* ------------------------------------------------------------------ perro: va y viene; con tiros cerca o explosiones corre al punto más lejano del ruido y se queda */
+perro = function (L) {
+  const B = BICHO.k_perro; if (!ORI.on.k_perro) { bicho('k_perro', L[0][0], L[0][1], 1); return; } const g = animal('k_perro', tramoClip('k_perro', 'q')), h = animal('k_perro', tramoClip('k_perro', 'a')); let i = 0, meta = -1, esp = ra(2, 5), x = L[0][0], z = L[0][1], yaw = R() * 6, visto = RELOJ;
+  for (const q of [g, h]) { q.traverse((o) => { if (o.isMesh) o.castShadow = true; }); MUN.g.add(q); } const ficha = { n: 'k_perro', g, x, z }; (MUN.bichos = MUN.bichos || []).push(ficha);
+  MUN.anim.push((t, dt) => {
+    for (const q of AVA.sustos) if (q.t > visto && hyp(q.x - x, q.z - z) < q.r) { visto = q.t; let md = -1; L.forEach((p, k) => { const d = hyp(p[0] - q.x, p[1] - q.z); if (d > md) { md = d; meta = k; } }); esp = 0; }
+    const cer = CAM.position.distanceTo(_va.set(x, 0, z)) < 90, huye = meta >= 0, [tx, tz] = L[huye ? meta : (i + 1) % L.length], d = hyp(tx - x, tz - z); let an = 0;
+    if (esp > 0) esp -= dt; else if (d < .4) { i = huye ? meta : (i + 1) % L.length; meta = -1; esp = huye ? ra(7, 12) : ra(3, 9); } else { const w = Math.atan2(tx - x, tz - z), e = angD(yaw, w), giro = huye ? 7 : 3; yaw += cl(e, -dt * giro, dt * giro); const v = B.v * (huye ? 3.4 : 1) * cl(1.2 - Math.abs(e), .15, 1); x += Math.sin(yaw) * v * dt; z += Math.cos(yaw) * v * dt; an = 1; }
+    if (h.mix) h.mix.timeScale = huye ? 2.1 : 1; g.visible = cer && !an; h.visible = cer && !!an; const y = suelo(x, z, 9); ficha.x = x; ficha.z = z; for (const q of [g, h]) { q.position.set(x, y, z); q.rotation.y = yaw; } });
+};
+/* el perro de la calle baja con los modelos del capítulo; el hook es sobre traeOri porque la lista se declara más adelante */
+const AVA_PERROS = { p3: [[[57, -100], [61, -88], [58, -74], [62, -112]]], p5: [[[-24, -76], [-38, -78], [-34, -93], [-10, -92]]] };
+{ const t0 = traeOri; traeOri = function* (id, f) { if (AVA_PERROS[id]) { const L = PIDE[id] || (PIDE[id] = []); for (const q of Array.isArray(L[0]) ? L : [L]) if (!q.includes('k_perro')) q.push('k_perro'); } yield* t0(id, f); }; }
+
+/* ------------------------------------------------------------------ el director: qué vuela y qué anda suelto en cada capítulo. Solo mira; nunca toca el guion */
+const AVA_CAP = {
+  p1: { aa: [[-42, 19, -96], [58, 19, -108]], ev: [[2, () => avaVuelo([[-430, 80, 730], [-170, 58, 340], [10, 52, 215], [180, 55, 285], [40, 66, 400], [-240, 78, 540], [-640, 95, 640]], { v: 44 })], [34, () => avaVuelo([[520, 90, 640], [160, 62, 300], [-30, 56, 190], [-190, 60, 290], [-60, 72, 430], [260, 85, 560], [620, 100, 620]], { v: 46 })]] },
+  p2: { aa: [[-40, 19, -96], [58, 19, -108], [4, 20, -126]], cada: [38, 55], ev: [[6, () => avaRambla(1)], [30, () => avaRonda()]], ciclo: (n) => n % 3 === 1 ? avaRambla(-1, n === 1) : n % 3 === 2 ? avaRonda() : avaRambla(1) },
+  p3: { palomas: [[58.5, -116], [59, -66], [2, -62], [-3, -112]] },
+  p4: { aa: [[-38, 16, -20], [40, 17, -96]], palomas: [[1, -70], [-3, -26], [2, 24]], ev: [[9, () => avaObservador()], [95, () => avaObservador()]] },
+  p5: { aa: [[-36, 16, -120], [32, 17, -34]], palomas: [[1, 66], [-2, 24], [2, -44], [-30, -88]], cada: [55, 80], ev: [[14, () => avaPareja(1)]], ciclo: (n) => avaPareja(n % 2 ? -1 : 1) },
+  p7: { aa: [[-62, 18, -168], [76, 19, -90], [-70, 18, -40]], palomas: [[-2, -88], [3, -122], [20, -120]], ev: [[34, () => avaAtaque()]] },
+  p8: { palomas: [[2, 46], [-12, 26], [14, 8], [-6, -18]], ev: [[4, () => avaVuelo([[-330, 92, -620], [-110, 84, -230], [110, 90, -20], [400, 105, 230], [820, 125, 430]], { v: 40, humo: 1, ruido: .7 })]] } };
+/* a lo largo de la rambla, por encima de los techos. s: sentido; herido: la antiaérea lo alcanza y cae al río */
+function avaRambla(s, herido) {
+  const a = avaVuelo([[660 * s, 70, -20], [300 * s, 46, -74], [60 * s, 34, -68], [-90 * s, 36, -78], [-260 * s, 48, -46], [-430 * s, 66, 180], [-620 * s, 90, 400]], { v: 50, sombra: 1 });
+  if (herido) a.alPasar = (q) => { if (q.s > q.L * .45) { q.alPasar = null; const p = q.g.position, k = Math.sign(p.x) || -s; avaTocar(q, [[p.x + k * 130, 24, 90], [p.x + k * 190, 14, 300], [p.x + k * 220, 0, 640]]); } };
+  if (s > 0) avaVuelo([[700, 84, 12], [330, 60, -52], [80, 46, -40], [-80, 48, -52], [-270, 62, -10], [-450, 80, 210], [-650, 100, 420]], { v: 50, ruido: .5 });
+}
+/* reconocimiento en ocho sobre la flota */
+const avaRonda = () => avaVuelo([[-600, 90, 520], [-220, 66, 300], [-40, 62, 190], [90, 62, 300], [190, 66, 230], [60, 70, 150], [-90, 72, 260], [120, 80, 420], [600, 100, 520]], { v: 44 });
+const avaPareja = (s) => { avaVuelo([[-650 * s, 82, 60], [-240 * s, 64, 10], [20 * s, 58, -20], [260 * s, 66, -60], [690 * s, 90, -130]], { v: 52, tipo: 'potez', sombra: 1 }); avaVuelo([[-720 * s, 90, 96], [-270 * s, 72, 40], [0, 66, 12], [250 * s, 74, -30], [700 * s, 98, -100]], { v: 52, ruido: .5 }); };
+/* avión de observación: dos vueltas sobre la avenida y el fuego que corrige cae delante, nunca encima */
+function avaObservador() {
+  const Q = [[-90, 100, -720], [-160, 82, -330]]; for (let i = 0; i <= 12; i++) { const a = PI + i * PI / 3; Q.push([Math.sin(a) * 120 - 20, 68, Math.cos(a) * 130 - 20]); } Q.push([-120, 80, 260], [-60, 100, 700]);
+  let t = 9, n = 0; avaVuelo(Q, { v: 40, tipo: 'potez', sombra: 1, alPasar: (a, dt) => { if (a.s < 420 || n >= 4 || (t -= dt) > 0 || JUG.st === 'cine') return; t = ra(8, 12); n++; if (n === 1) UI.aviso('Avión de observación', 'Está corrigiendo la artillería', 3.5); const z0 = cl(JUG.z + (R() < .5 ? -1 : 1) * ra(38, 62), -150, 88); for (let i = 0; i < 2; i++) { let x = ra(-5, 5), z = z0 + i * 7; if (hyp(x - JUG.x, z - JUG.z) < 30) z += z < JUG.z ? -30 : 30; PROY.push({ t: 2 + i * .7, x, z, r: 7, d: 0, solo: '-' }); } } });
+}
+/* VII: el cazabombardero entra por la avenida desde el sur. Motor, pito, aviso y sombra antes de la primera bomba; las cuatro caen en fila por delante */
+function avaAtaque() {
+  const pz = cl(JUG.z, -130, -60); let av = 0, sig = 0, z0 = 0;
+  avaVuelo([[14, 105, 660], [8, 68, 340], [3, 40, 150], [0, 31, pz + 55], [0, 30, pz - 10], [-22, 46, pz - 150], [-160, 95, -760]], { v: 46, sombra: 1, ruido: 1.3, alPasar: (a) => {
+    const p = a.g.position, d = p.z - JUG.z; if (!av && d < 390) { av = 1; SON.en('silbato', JUG.x + 6, JUG.y + 2, JUG.z - 4, 1.2); SON.ui('avion', .3); UI.aviso('¡Avión por el sur!', 'Salí del medio de la avenida', 4.5); }
+    if (a.cae || sig >= 4) return; const Tf = Math.sqrt(2 * Math.max(8, p.y) / 9.8); if (!sig) z0 = cl(JUG.z + 46, -100, 20); const zi = z0 - sig * 9; if (p.z - zi > a.v * Tf) return; let x = [-3.6, 2.8, -1.8, 4][sig], z = zi; if (hyp(x - JUG.x, z - JUG.z) < 15) z = JUG.z + 17; avaBomba(a, x, z); sig++;
+    if (sig === 4) lateral((function* () { yield 5; if (AVA.L.includes(a)) { const q = a.g.position; avaTocar(a, [[q.x - 90, 40, q.z - 220], [-260, 22, -520], [-330, 0, -820]]); } })()); } });
+}
+function avaArma(k) {
+  const D = AVA_CAP[k] || {}; AVA.ev = { D, T: 0, i: 0, n: 1, sig: 0, aa: D.aa && avaAA(D.aa) };
+  if (D.palomas) avaPalomas(D.palomas, CAL.v > 0 ? D.palomas.length * 5 : D.palomas.length * 2);
+  if (AVA_PERROS[k]) for (const L of AVA_PERROS[k]) perro(L);
+}
+function avaDirector(dt) {
+  if (MUN.g !== AVA.g) { AVA.g = MUN.g; AVA.L.length = AVA.bombas.length = AVA.sustos.length = 0; AVA.quemas = AVA.aves = AVA.ev = null; AVA.qi = 0; }
+  if (!JUEGO.on) return; const E = AVA.ev;
+  if (!E) { if (AVA.listo === MUN.g) { const C = CAPS[JUEGO.cap]; avaArma(C && (C.id || 'p' + JUEGO.cap)); } return; }
+  if (JUG.st === 'cine' || JUEGO.muerto) return; E.T += dt; const D = E.D;
+  if (D.ev && E.i < D.ev.length && E.T >= D.ev[E.i][0]) { D.ev[E.i++][1](); if (D.cada) E.sig = E.T + ra(...D.cada); }
+  else if (D.ciclo && E.i >= D.ev.length && E.T >= E.sig) { E.sig = E.T + ra(...D.cada); if (AVA.L.length < 3) D.ciclo(E.n++); }
+  if (E.aa) E.aa(dt);
+}
+/* el mapa termina en hacerNav: palomas y perros se ponen ahí, antes de que se vea nada, y los vuelos esperan a que termine la cinemática */
+{ const n0 = hacerNav; hacerNav = function (p) { const r = n0(p); AVA.listo = MUN.g; return r; }; }
+{ const p0 = pasoAvi; pasoAvi = function (dt) { p0(dt); avaDirector(dt); avaPaso(dt); avaBombas(dt); avaAves(dt); if (AVA.sustos.length && RELOJ - AVA.sustos[0].t > 1) AVA.sustos.shift(); }; }
+
 /* OPERACIÓN FORMOSA · piezas: facciones, lienzos, monte chaqueño, ranchos, puesto, muelle, canoas, telégrafo y tropa en camión.
    Se apoya en los sistemas de siempre (Obra, caja, soldado, vehiculo); acá solo hay formas nuevas. */
 /* ------------------------------------------------------------------ facciones
@@ -8575,7 +9043,7 @@ const GUION = [
     if (f === 0) { const cf = soldado('uru_of', -3.6, 176, { yaw: 1.4, modo: 'senala', inm: 1, arma: null }); for (let i = 0; i < 8; i++) { const c = caballo((i % 2 ? 1.5 : -1.5) + ra(-.2, .2), 168 - (i / 2 | 0) * 4.4, PI, i < 7 ? 'uru_cab' : null); cb.push(c); } const mio = cb.pop(); mio.x = 1.6; mio.z = 176; ponerJug(1.6, 178, .2, 'cine'); CAM.position.set(4.4, 2.1, 181); CAM.rotation.set(-.02, .62, 0); yield 1.4; decir('f1'); yield () => RELOJ > VOZ.hasta; CAM.position.set(-1.6, 1.8, 174); CAM.rotation.set(.02, 2.5, 0); yield .3; yield* habla('f2', .8); ponerJug(1.6, 176, 0, 'cab'); JUG.cab = mio; mio.yaw = PI; UI.modo(); objetivo('Cabalgá con la columna hacia el puente', 0, 66); UI.aviso('Palanca: guiar el caballo', 'A fondo hacia arriba, galope', 4); cb.forEach((c, i) => { c.via = [[c.x, 120], [c.x, 78 - (i / 2 | 0) * 4 + 12]]; c.vm = 5.4; }); for (const v of [Cr, Cr2, Vk, Ca]) v.via = [[v.x, 82 + (208 - v.z) * -1 * .6 + 20]]; yield 5; yield* di('f3'); yield () => JUG.z < 92; for (const [x, z] of [[-7, 74], [8, 68], [-12, 88]]) PROY.push({ t: ra(.6, 2), x, z, r: 7 }); yield 1.1; decir('f4'); ene(); for (const c of cb) { c.via = [[c.x + (c.x > 0 ? 30 : -30), 90], [c.x > 0 ? 50 : -50, 130]]; c.vm = 9; if (c.j) { const e = c.j; e.montura = null; e.modo = null; e.sinSom = 0; c.j = null; e.x += c.x > 0 ? 1.4 : -1.4; e.y = suelo(e.x, e.z); e.orden = { t: 'def', x: ra(-16, 16), z: 30, r: 9 }; } } SON.en('relincho', JUG.x, 1, JUG.z, 1); cf.modo = null; cf.orden = { t: 'def', x: 3, z: 60, r: 6 }; const x = JUG.x, z = JUG.z; mio.via = [[40, 100], [50, 140]]; mio.vm = 9; JUG.cab = null; ponerJug(x - 1.6, z, 0, 'pie'); punto(1); }
     if (f === 1) { ene(); ponerJug(0, 62, 0); peloton('uru_cab', [[-8, 58], [-3, 60], [4, 58], [8, 60], [12, 56]], { va: [0, 30], an: 14, r: 9, yaw: PI }); } curar(-7, 48);
     if (f <= 1) { objetivo('Acercate al puente y silenciá las ametralladoras', -12, -34); lateral((function* () { let n = 0; while (n++ < 4 && JUEGO.fase < 2) { yield 20; if (quedan('U') < 7) peloton('uru_cab', [[-4, 110], [0, 112], [4, 110]], { va: [0, 28], an: 12, r: 9, yaw: PI }); } })()); Vk.via = [[4, 60], [5.5, 40]]; Cr2.via = [[-3, 58]]; const m = ENT.filter((e) => e.arma === 'mg'); const t = RELOJ; yield () => { const v = m.filter((e) => !e.muerto); if (v[0] && GUI.obj) { GUI.obj.x = v[0].x; GUI.obj.z = v[0].z; } return !v.length || RELOJ - t > 150; }; punto(2); }
-    yield* di('f5'); Cr.via = null; if (hyp(Cr.x, Cr.z - 40) > 26) { Cr.x = -.5; Cr.z = 46; Cr.yaw = PI; Cr.v = 0; } if (f === 2) { Cr.x = -.5; Cr.z = 44; ponerJug(4, 56, .3); peloton('uru_cab', [[-6, 50], [-9, 46], [8, 42], [11, 45]], { yaw: PI }); } objetivo('Subí a la torreta del Crossley', Cr); let ok = 0; uso(Cr.x, Cr.z, 4.2, 'Subir a la torreta', () => { ok = 1; }, { e: Cr }); yield () => ok; for (const v of [Vk, Cr2]) { if (Math.abs(v.x - Cr.x) < 3 && v.z < Cr.z) v.x = 9; } ponerJug(Cr.x, Cr.z, 0, 'torreta'); JUG.veh = Cr; JUG.hY = undefined; UI.modo(); UI.aviso('Mantené el fuego', 'El conductor cruza el puente', 3); objetivo('Abrí paso con la ametralladora', 0, -150); Cr.via = [[0, 24], [0, -20], [0, -70], [0, -120], [0, -170]]; Cr.vk = .5; peloton('arg', [[-8, -62], [9, -66], [-14, -80], [13, -84], [-10, -100], [10, -104], [-18, -96], [20, -112]], { r: 5 }); vehiculo('auto', 14, -140, -.5, { via: [[4, -128]], frena: 1 }); const ca2 = []; for (let i = 0; i < 6; i++) ca2.push(caballo(i % 2 ? 3 : -3, 74 + i * 3, PI, 'uru_cab', { via: [[i % 2 ? 2.4 : -2.4, 26], [i % 2 ? 2.2 : -2.2, -24], [i % 2 ? 12 : -12, -70], [i % 2 ? 16 : -16, -160]], vm: 7 })); SON.en('carga', 0, 2, 50, 1.2); yield () => Cr.z < -150; yield* habla('f6', 1); } },
+    yield* di('f5'); Cr.via = null; if (hyp(Cr.x, Cr.z - 40) > 26) { Cr.x = -.5; Cr.z = 46; Cr.yaw = PI; Cr.v = 0; } if (f === 2) { Cr.x = -.5; Cr.z = 44; ponerJug(4, 56, .3); peloton('uru_cab', [[-6, 50], [-9, 46], [8, 42], [11, 45]], { yaw: PI }); } objetivo('Subí a la torreta del Crossley', Cr); let ok = 0; uso(Cr.x, Cr.z, 4.2, 'Subir a la torreta', () => { ok = 1; }, { e: Cr }); yield () => ok; for (const v of [Vk, Cr2]) { if (Math.abs(v.x - Cr.x) < 3 && v.z < Cr.z) v.x = 9; } Cr.ojo = [0, 1.3, .3]; ponerJug(Cr.x, Cr.z, 0, 'torreta'); JUG.veh = Cr; JUG.hY = undefined; UI.modo(); UI.aviso('Mantené el fuego', 'El conductor cruza el puente', 3); objetivo('Abrí paso con la ametralladora', 0, -150); Cr.via = [[0, 24], [0, -20], [0, -70], [0, -120], [0, -170]]; Cr.vk = .5; peloton('arg', [[-8, -62], [9, -66], [-14, -80], [13, -84], [-10, -100], [10, -104], [-18, -96], [20, -112]], { r: 5 }); vehiculo('auto', 14, -140, -.5, { via: [[4, -128]], frena: 1 }); const ca2 = []; for (let i = 0; i < 6; i++) ca2.push(caballo(i % 2 ? 3 : -3, 74 + i * 3, PI, 'uru_cab', { via: [[i % 2 ? 2.4 : -2.4, 26], [i % 2 ? 2.2 : -2.2, -24], [i % 2 ? 12 : -12, -70], [i % 2 ? 16 : -16, -160]], vm: 7 })); SON.en('carga', 0, 2, 50, 1.2); yield () => Cr.z < -150; yield* habla('f6', 1); } },
   /* ------------------------------------------------ VII · EL ÚLTIMO CARRO */
   { mapa() { mapaCiudad({ hora: 'gris', dan: .7, humo: [[-90, -100, 9], [80, -120, 9], [10, 120, 12], [-30, 30, 6], [30, -20, 5]], prop(O) { barricada(O, 0, -100, 0, 2); barricada(O, -7, -80, 0, 1); barricada(O, 7, -118, 0, 1); nidoBolsas(O, 0, -110); } }); }, *guion() {
     jugador('gua', ['subfusil', 'pistola'], 4, 'Agente de la Guardia'); SON.ambiente({ viento: .14, fuego: .14 }); lateral(lejano()); ESQ = null; const V = vehiculo('p28', 3.6, -95, 0, { b: 'U', num: 1, minHp: 60 }), a = vehiculo('p28', -22, -62.6, HP - .2, { b: 'U', num: 2 }), d = vehiculo('p28', 6, -58, 2.4, { b: 'U', num: 3 }); a.est = 'abandonado'; destruir(d); const bl = soldado('gua_of', -1.5, -106.4, { yaw: 0, inm: 1, arma: 'pistola', orden: { t: 'def', x: -1.5, z: -106, r: 3 } }), ag = soldado('gua', .6, -105.2, { yaw: 0, inm: 1, orden: { t: 'def', x: 1, z: -102.4, r: 3 } }); bl.mudo = ag.mudo = 1; peloton('gua', [[-6, -102], [-3, -102], [4, -102], [8, -101], [-8, -82]], { e: { hp: 160 }, r: 5 }); nidoMG('gua', 0, -109.4, 0, { hp: 200 }); balcones(3, 0, -70, { uni: 'gua', r0: 12, r: 60 }); curar(-7.6, -112, .14); ponerJug(-3, -107, PI, 'pie'); yield 2; yield* habla('h1', .5); yield* habla('h2', .8); bl.mudo = ag.mudo = 0; objetivo('Sostené la barricada', 0, -101); const ol = (n, x, z) => peloton('arg', Array.from({ length: n }, (_, i) => [x + (i % 4 - 1.5) * 2.2, z + (i / 4 | 0) * 2.4]), { va: [0, -80], an: 9, r: 9, yaw: PI }); ol(6, 0, -30); let t = RELOJ; yield () => limpio(2, 'A') || RELOJ - t > 40; yield* di('h3'); ol(5, 0, -26); ol(4, -58, -50); vehiculo('auto', 1, -4, PI, { via: [[-2, -40], [-1, -58]], frena: 1 }); t = RELOJ; yield () => limpio(3, 'A') || RELOJ - t > 48; const tk = vehiculo('tanque', 0, 6, PI, { via: [[0, -30], [-1, -52], [0, -74]], vk: .9 }); ol(6, 2, -20); UI.aviso('Tanque en la avenida', '', 3); yield 10; yield* di('h4'); V.minHp = 1; V.intocable = 1; V.via = [[3, -114, 'r'], [14, -120, 'r'], [40, -120, 'r'], [58, -121, 'r']]; yield () => tk.vi >= 2 || tk.hp <= 0 || RELOJ - t > 70; yield* di('h5'); objetivo('Replegate por la calle transversal', 40, -120); for (const e of ENT) if (e.b === 'U' && !e.muerto) { e.fijo = 0; e.inm = 1; e.orden = { t: 'ret', x: 58, z: -122 }; } yield () => cerca(40, -120, 9); yield 1.6; } },

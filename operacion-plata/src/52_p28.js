@@ -24,7 +24,8 @@ function suspension(v, dt) {
   v.g.position.set(v.x, v.y, v.z); v.g.rotation.set(v.cab, v.yaw, S.gr, 'YXZ'); P.casco.position.y = S.y - v.y + (v.est === 'abandonado' ? 0 : Math.sin(RELOJ * 31) * .003); P.casco.rotation.set(S.p - v.cab, 0, S.r - S.gr);
   const w = (n, q) => { P[n].position.y = .42 + cl(q - yF, -.06, .08); }; w('dirD', a); w('dirI', b);
 }
-function golpeSus(v, f) { const S = v.sus; if (!S) return; S.vp += (R() - .5) * 2 * f; S.vr += (R() - .5) * 2 * f; S.vy += f * .25; }
+/* dp, dr: hacia dónde empuja (un cañonazo levanta la trompa); sin ellos, al azar */
+function golpeSus(v, f, dp, dr) { const S = v.sus || v.sp; if (!S) return; const a = dp === undefined; S.vp += (a ? (R() - .5) * 2 : -dp) * f; S.vr += (a ? (R() - .5) * 2 : dr) * f; if (v.sus) S.vy += f * .25; }
 function cambiaTambor(v) { const A = v.tam; if (!A || A.rec > 0 || A.b >= 150 || A.r <= 0) return; A.rec = REC_T; A.s = 0; }
 /* un hombre solo gira la torreta, apunta y cambia los tambores */
 function torretaP28(v, dt, jug) {
@@ -41,4 +42,27 @@ function torretaP28(v, dt, jug) {
   v.rT += .08; A.b--; v.cal = Math.min(.012, v.cal + .0007); v.gRet = 1; S.vp -= .012 * ct; S.vr -= .008 * st; const B = bocaV(v, _vb), ox = B.x, oy = B.y, oz = B.z; SON.en(D.mgS, ox, oy, oz, jug ? 1 : .8, .03);
   if (man) { const e = v.gun.matrixWorld.elements, l = hyp(e[8], e[9], e[10]) || 1, X = e[8] / l, Y = e[9] / l, Z = e[10] / l; tiroNPC(v, ox, oy, oz, ox + X * 80, oy + Y * 80, oz + Z * 80, 0, 14, v.b, null); fogonazo(ox, oy, oz, X, Y, Z, 1); return; }
   const r = b.esVeh ? 1.1 : .38, w = v.sig * Q, p = (1 - Math.exp(-r * r / (2 * w * w))) * (b === JUG ? .12 * DIF.k * (v.pj || 1) * (RELOJ - JUG.expT < 1.3 ? .3 : 1) : b.inm ? .08 : jug ? .55 : .3); tiroNPC(v, ox, oy, oz, tx, tyy, tz, p, jug ? 13 : 8, v.b, b); fogonazo(ox, oy, oz, (tx - ox) / Q, 0, (tz - oz) / Q, 1); if (--v.raf <= 0) v.cdT = ra(1.2, 2.3) * (jug ? .65 : 1);
+}
+
+/* ------------------------------------------------------------------ lo que se ve de cerca: interior detrás de las puertas, vidrio y reflector en los faros, y una banda de rodado por lado */
+let _p28I = null, _p28F = null, _p28L = null;
+/* puesto de conducción visto por la puerta: casi todo en sombra, con la luz que entra por el vano */
+function matInterior() { if (_p28I) return _p28I; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), G = x.createLinearGradient(0, 0, 0, 128); G.addColorStop(0, '#22251f'); G.addColorStop(.45, '#585d4c'); G.addColorStop(1, '#2c2a22'); x.fillStyle = G; x.fillRect(0, 0, 128, 128); const r = (X, Y, w, h, k) => { x.fillStyle = k; x.fillRect(X, Y, w, h); }, o = (X, Y, a, k, l) => { x.beginPath(); x.arc(X, Y, a, 0, 7); if (l) { x.strokeStyle = k; x.lineWidth = l; x.stroke(); } else { x.fillStyle = k; x.fill(); } };
+  for (const X of [30, 96]) { r(X, 0, 7, 128, '#6a7058'); r(X + 7, 0, 3, 128, '#1c1e18'); for (let Y = 8; Y < 128; Y += 15) o(X + 3.5, Y, 1.8, '#a9ac94'); } r(0, 22, 128, 5, '#6a7058'); r(0, 27, 128, 2, '#1c1e18');
+  /* tambores de repuesto en su estante */ for (let i = 0; i < 3; i++) { o(46 + i * 19, 42, 9, '#2a2c2a'); o(46 + i * 19, 42, 9, '#8d8f84', 1.6); o(46 + i * 19, 42, 3, '#77796e'); } r(34, 52, 62, 3, '#8a8a72');
+  /* volante, columna, palanca */ o(44, 78, 20, '#121311', 5); o(44, 76, 20, '#6b6450', 1.5); x.strokeStyle = '#1a1b18'; x.lineWidth = 4; for (const a of [-1.57, .5, 2.6]) { x.beginPath(); x.moveTo(44, 78); x.lineTo(44 + Math.cos(a) * 19, 78 + Math.sin(a) * 19); x.stroke(); } o(44, 78, 4, '#9a8a58'); x.beginPath(); x.moveTo(68, 108); x.lineTo(76, 66); x.stroke(); o(76, 66, 4.5, '#8c7a50');
+  /* asiento de cuero y piso de chapa estriada */ r(72, 66, 34, 40, '#6a4426'); r(75, 69, 28, 34, '#7d5330'); for (let Y = 74; Y < 100; Y += 8) r(75, Y, 28, 1.5, '#4a2e18'); r(68, 106, 46, 8, '#553820'); r(0, 114, 128, 14, '#3a3b34'); for (let X = 2; X < 128; X += 9) r(X, 117, 5, 2, '#6c6d60');
+  { const S = x.createRadialGradient(64, 84, 26, 64, 70, 84); S.addColorStop(0, 'rgba(0,0,0,0)'); S.addColorStop(1, 'rgba(0,0,0,.72)'); x.fillStyle = S; x.fillRect(0, 0, 128, 128); }
+  const t = new T.CanvasTexture(c); return (_p28I = new T.MeshBasicMaterial({ map: t, color: 0xb8b4a8 })); }
+/* reflector: cromo en anillos, lámpara y un reflejo del cielo en el vidrio */
+function matFaro() { if (_p28F) return _p28F; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), G = x.createRadialGradient(32, 36, 2, 32, 32, 32); for (const [k, q] of [[0, '#fff6d2'], [.12, '#d8c98c'], [.2, '#4e5254'], [.42, '#b9c0c4'], [.55, '#5d6468'], [.72, '#a8b2b8'], [.9, '#3c4246'], [1, '#22262a']]) G.addColorStop(k, q); x.fillStyle = G; x.fillRect(0, 0, 64, 64); x.strokeStyle = 'rgba(30,34,38,.28)'; x.lineWidth = 1; for (let i = 8; i < 60; i += 7) { x.beginPath(); x.moveTo(i, 2); x.lineTo(i, 62); x.stroke(); } x.strokeStyle = 'rgba(235,244,255,.75)'; x.lineWidth = 3.5; x.lineCap = 'round'; x.beginPath(); x.arc(32, 32, 24, 3.6, 4.7); x.stroke(); x.fillStyle = '#e8f0ff'; x.beginPath(); x.arc(21, 19, 2.6, 0, 7); x.fill();
+  return (_p28F = new T.MeshLambertMaterial({ map: new T.CanvasTexture(c), emissive: 0x151512 })); }
+function vesteP28(G) {
+  const P = G.p, casco = P.casco;
+  for (const m of casco.children) if (m.isMesh && m.material === MNEG_) m.material = matInterior();
+  /* lentes de los faros sobre el disco liso, con su aro: las dos en una sola malla */
+  if (!_p28L) { const partes = []; for (const k of [-1, 1]) { const d = new T.CircleGeometry(.1, 18); d.translate(k * .54, 1.14, 1.722); partes.push(d); } const P_ = [], N = [], U = [], I = []; let n = 0; for (const d of partes) { P_.push(...d.attributes.position.array); N.push(...d.attributes.normal.array); U.push(...d.attributes.uv.array); for (const i of d.index.array) I.push(i + n); n += d.attributes.position.count; d.dispose(); } _p28L = new T.BufferGeometry(); _p28L.setAttribute('position', new T.Float32BufferAttribute(P_, 3)); _p28L.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); _p28L.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); _p28L.setIndex(I); }
+  casco.add(new T.Mesh(_p28L, matFaro()));
+  /* la segunda banda tiene su propia textura para correr distinto en las curvas */
+  const bandas = G.children.filter((m) => m.isMesh && m.material.map === P.mo); if (bandas.length === 2) { P.mo2 = P.mo.clone(); P.mo2.needsUpdate = true; bandas[1].material = bandas[1].material.clone(); bandas[1].material.map = P.mo2; }
 }
