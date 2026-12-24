@@ -135,3 +135,20 @@ Los modelos van con toda la malla y las texturas que publicó cada autor en cali
 Las de marina (`modelos/skin_mar_1.jpg`, `skin_mar_2.jpg`, `skin_mar_of.jpg`) también son propias del proyecto, sobre el mismo desplegado, a 2048 en todas las calidades.
 
 Texturas del entorno retocadas a mano por el autor (`modelos/tex_fachada.jpg`, `tex_adoquin.jpg`, `tex_chapa.jpg`; `tex_chapa_sana.jpg` es la misma sin los agujeros grandes): propias del proyecto, a 2048. Las corrige `tools/texturas_mano.py` y las pone `src/25b_texturas_mano.js`; si no se pueden bajar, sigue el dibujo por código.
+
+## Equipo de los especialistas (tanda «rol»)
+Todos de Sketchfab, CC BY 4.0. Cambios: texturas llevadas a 2048 px como máximo y guardadas en JPEG; la malla no se tocó. Los arma `tools/arma_glb.py`; la copia de lejos, `tools/sketchfab.py`.
+
+| Uso | Modelo original | Autor |
+|---|---|---|
+| Radio de mochila | [Military Radio (BC-1000 SCR-300)](https://sketchfab.com/3d-models/e2b40a2f3fa64c94bd39b06dbe0b5596) | aleksandarpaskas |
+| Manta arrollada | [Camping sleeping bag](https://sketchfab.com/3d-models/d2ab6e8a8ffc472e9fca8b920662dafe) | Fochdog (bazyaev08) |
+| Mochila argentina | [Old Soviet Backpack](https://sketchfab.com/3d-models/bb89dfa7ec13478e85645497dfeafdcd) | TwilightFox |
+| Mochila uruguaya | [VINTAGE MILITARY BACKPACK](https://sketchfab.com/3d-models/dce182b7965546118df059f90df497dc) | PXBR (pixabar) |
+| Portaplanos del oficial | [WW2 US Officer Map Case](https://sketchfab.com/3d-models/33afe75f6cd54b51b8400a61cadce2b4) | Golden (goldenblack4) |
+| Bolso del enlace | [Old leather bag](https://sketchfab.com/3d-models/45fccda8e74a4127b6a5c660dd1a86dd) | irs1182 |
+| Botiquín del sanitario | [Ammunition And First Aid Kit Pack](https://sketchfab.com/3d-models/0a8390f8452646509cffddc304bc95db) | CGMeller |
+
+## Voces y efectos generados
+- **Voces del desembarco y su prólogo** (`voz/` p1–p5, b1–b5, c1–c12, r1–r7): Chatterbox Multilingual (Resemble AI, licencia MIT). El timbre y el acento salen de grabaciones argentinas de [OpenSLR 61](https://www.openslr.org/61/) (Google, CC BY-SA 4.0). Las anteriores, de Fish Audio, están en `voz/fish/`.
+- **Efectos** `banco/` que lista `tools/moss_audio.py`: MOSS-SoundEffect v2.0 (OpenMOSS, Apache 2.0).

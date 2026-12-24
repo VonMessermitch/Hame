@@ -60,9 +60,11 @@ function pasoMort(dt) {
 function horquilla(o) { o = o || {}; let ax = 0, az = 0, n = 0; return () => { const q = o.en ? o.en() : JUG, mov = hyp(q.x - ax, q.z - az); if (mov > 7) { n = 0; ax = q.x; az = q.z; } n++; const e = Math.max(o.min || 4.5, (o.ini || 17) - n * 3), a = R() * 6.28, x = q.x + Math.cos(a) * e * ra(.8, 1.3), z = q.z + Math.sin(a) * e * ra(.8, 1.3); if (o.zona && !o.zona(x, z)) return null; return [x, z, o.p || { d: 70 }]; }; }
 
 /* --- radista: equipo a la espalda con antena de látigo, microteléfono con cable --- */
+/* lo que se lleva encima: el modelo entero de cerca y la copia liviana de lejos, sin sombra propia (se funde con la del cuerpo) */
+function aCuestas(n, tono) { const g = conLod(n) ? dosDistancias(n, tono) : modelo(n, tono); g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; o._lz = 1; } }); return g; }
 function ponerRadio(e) {
-  const H = e.g.H, g = new T.Group(); g.add(meshU([[gB, 0x3f4636, 0, 0, 0, 0, 0, 0, .36, .42, .17], [gB, 0x2f3529, 0, .2, 0, 0, 0, 0, .38, .05, .19], [gB, 0x23261f, 0, -.21, 0, 0, 0, 0, .37, .03, .18], [gB, 0x9a9678, 0, .05, -.088, 0, 0, 0, .2, .08, .01], [gC, 0x151515, -.1, -.06, -.09, HP, 0, 0, .045, .03, .045], [gC, 0x151515, 0, -.06, -.09, HP, 0, 0, .045, .03, .045], [gC, 0x151515, .1, -.06, -.09, HP, 0, 0, .045, .03, .045], [gB, 0x53492f, -.1, .03, .1, 0, 0, 0, .05, .4, .03], [gB, 0x53492f, .1, .03, .1, 0, 0, 0, .05, .4, .03], [gC, 0x111111, .14, .25, 0, 0, 0, 0, .03, .08, .03]]));
-  const an = g.an = new T.Group(); an.position.set(.14, .28, 0); an.add(meshU([[gC6, 0x1c1c1c, 0, .3, 0, 0, 0, 0, .012, .6, .012], [gC6, 0x1c1c1c, 0, .9, 0, 0, 0, 0, .008, .6, .008]])); g.add(an); g.position.set(0, .02, -.27); H.ch.add(g); ponerKit(e, 'radista'); e.radio = 1; e.pack = g;
+  const H = e.g.H, g = new T.Group(), rg = aCuestas('g_radio'); g.add(rg);   /* la SCR-300 de la sexta tanda: caja, correas, perillas y microteléfono son del autor */
+  const an = g.an = new T.Group(); an.position.set(.09, .2, .02); an.add(meshU([[gC6, 0x1c1c1c, 0, .26, 0, 0, 0, 0, .011, .52, .011], [gC6, 0x1c1c1c, 0, .76, 0, 0, 0, 0, .007, .5, .007]])); g.add(an); g.position.set(0, .0, -.225); H.ch.add(g); ponerKit(e, 'radista'); e.radio = 1; e.pack = g;
   const tl = meshU([[gB, 0x141414, 0, 0, 0, 0, 0, 0, .035, .19, .035], [gC, 0x141414, 0, .085, .025, HP, 0, 0, .06, .035, .06], [gC, 0x141414, 0, -.085, .025, HP, 0, 0, .055, .035, .055]]); H.mL.add(tl); tl.position.set(0, -.09, .03); tl.rotation.set(.2, 0, .3); e.tel = tl; return e;
 }
 

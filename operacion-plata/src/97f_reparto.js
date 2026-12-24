@@ -6,6 +6,8 @@
   mas([...F, 'q_farol', 'c_campana', 'c_acordeon'], ...P(0, 1, 2, 3, 4, 5, 6, 7, 8)); mas(['n_soga', 'n_bote_lona', 'q_mata'], ...P(0, 1, 2)); mas(CARRO, ...P(3, 4, 5, 6, 7, 8), 'f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'a3');
   mas(['c_reflector'], ...P(3, 4, 5, 6, 7), 'f1', 'f4', 'f6', 'a3'); mas(['c_bomba'], ...P(6), 'f2', 'f3', 'f4', 'f6'); mas(['k_rancho', 'c_papeles', 'c_radio'], 'p6'); mas(['k_perro'], ...P(5, 7, 8)); mas(['c_mapa', 'c_camara', 'c_papeles'], 'p8', 'f6', 'a1');
   mas(['c_campana', 'c_acordeon', 'q_farol'], 'f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'a3', 'a4'); mas(['k_mortero', 'c_capilla', 'c_maquina', 'k_rancho'], 'f1'); mas(['k_mortero', 'c_papeles'], 'f2', 'f3'); mas(['k_rancho', 'k_yacare'], 'f3', 'f6'); mas(['q_poste', 'k_rancho', 'c_papeles'], 'f4'); mas(['k_perro', 'c_papeles', 'c_tanque', 'k_camilla'], 'f5'); mas([...F, 'n_soga', 'n_salvavidas', 'c_canon150'], 'a3'); mas(['q_abeto1', 'c_reflector'], 'a4');
+  /* lo que llevan encima los soldados del Plata; la radio, además, donde hay radista */
+  mas(['g_radio', 'g_manta', 'g_mochila_a', 'g_mochila_u', 'g_planos', 'g_bolso', 'g_botiquin'], ...P(1, 2, 3, 4, 5, 6, 7, 8)); Object.assign(LOD.tope, { g_radio: .16, g_planos: .1, g_bolso: .1, g_botiquin: .1, g_manta: .09, g_mochila_a: .12, g_mochila_u: .12 });
   mas(['f_mate', 'f_sacos', 'q_farol'], 'a1'); PIDE.a2 = PIDE.a2.map((L, i) => i === 3 ? L : [...new Set([...L, 'q_abeto1'])]); }
 /* pieza suelta: [modelo, al costado, altura sobre el piso, adelante, giro, escala, { sup: apoya sobre otra cosa, col: 1 }] */
 const RINCON = {

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Segunda y tercera tanda de modelos gratuitos de Sketchfab (CC-BY y CC0; autores en docs/CREDITOS_MODELOS.md) -> assets/<capa>. No se usa nada que el autor marque «NoAI».
-   Uso: python3 -I tools/sketchfab.py DIR [nieve|pueblo|arboleda|canal|casa|helecho|campo|puerto|nuevos]   con DIR/<clave>/<clave>.glb (los uid están en DESCARGA)."""
+   Uso: python3 -I tools/sketchfab.py DIR [nieve|pueblo|arboleda|canal|casa|helecho|campo|puerto|rol|nuevos]   con DIR/<clave>/<clave>.glb (los uid están en DESCARGA)."""
 import os, sys, json, numpy as np
 AQ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQ)
 from leer_glb import glb
@@ -62,6 +62,11 @@ T = {'nieve': (69, {
   'j_canos': dict(f='canos', e=I3, t=(5.87, 0), cen=1, tri=460, sol=.004, d=.1), 'j_boya': dict(f='boya', m=[0], e=I3, s=1., b=(0, 0, 0), sol=.02, tri=640, d=0.109, luz=(.86, .84, .82)),
   'j_muelle': dict(f='muelle', e=I3, s=.35, b=(0, 0, 0), ml=[0, 1, *range(102, 135)], tri=600, sol=.03, d=0.084), **{'j_tambor' + n: dict(f='tambores', m=[i], e=I3, t=(.88, 1), tri=96, d=0.21) for i, n in enumerate(('', '_a', '_b', '_c'))},
   'j_maxim': dict(f='maxim', m=[0, 1, 5, 6, 7, 8, 9, 10, 11, 12], e=(-Z, Y, X), s=.094, b=(0, 0, 0), tri=560, d=.23, par=4e-4, tin=PAVON), 'j_maxim_pie': dict(f='maxim', m=[13], e=(Z, Y, -X), s=.094, b=(0, 0, 0), tri=200, d=.16, par=4e-4, tin=PAVON)}),
+ # sexta tanda: lo que llevan a la espalda y a la cadera los soldados de la campaña del Plata (radista, sanitario, enlace, oficiales y tropa). Se bajan del .zip y se arman con tools/arma_glb.py
+ 'rol': (79, {
+  'g_radio': dict(f='radio300', e=((-1, 0, 0), Y, (0, 0, -1)), s=.0058, b=(0, 37.6, 0), tri=620, d=1.5, par=3e-4, luz=(.95, .82, .62)), 'g_manta': dict(f='manta', e=(Z, Y, -X), t=(.44, 0), cen=1, tri=260, d=1.1, luz=(.72, .72, .74)),
+  'g_mochila_a': dict(f='mochila_a', e=((-1, 0, 0), Y, (0, 0, -1)), t=(.5, 1), cen=1, tri=520, d=1.1, luz=(.95, .92, .84)), 'g_mochila_u': dict(f='mochila_u', e=((-1, 0, 0), Y, (0, 0, -1)), s=.86, b=(0, .3, 0), tri=760, d=1.1, luz=(.88, .88, .86), par=3e-4),
+  'g_planos': dict(f='planos', e=I3, t=(.27, 1), cen=1, tri=200, d=1.6, luz=(.9, .84, .74)), 'g_bolso': dict(f='bolso', y=(-1.1, -.78), e=I3, t=(.29, 0), cen=1, tri=260, d=1.4, luz=(.62, .42, .28)), 'g_botiquin': dict(f='botiquin_c', e=(Z, Y, -X), t=(.29, 0), cen=1, tri=240, d=1.5, luz=(.8, .72, .66))}),
  'casa': (74, {
   'c_radio': dict(f='radio37', e=I3, t=(.54, 0), tri=420, d=2.6, tin={'RAD0002_Glass': (236, 220, 172)}), 'c_maquina': dict(f='maquina', e=I3, t=(.4, 0), tri=1300, d=2.2, luz=1.5), 'c_papeles': dict(f='papeles', e=I3, t=(.62, 0), tri=200, d=1.6, luz=(.92, .87, .74)), 'c_retratos': dict(f='retratos', m=[1, 3, 4], e=(X, -Z, Y), t=(.62, 0), tri=84, d=1.7, luz=.9),
   'c_valija': dict(f='viaje', m=[4], e=(Z, Y, -X), t=(.62, 0), tri=700, d=1.2, luz=(.8, .82, .8)), 'c_mapa': dict(f='viaje', m=[3], e=(X, -Z, Y), t=(.82, 1), tri=60, d=1.3), 'c_camara': dict(f='viaje', m=[1, 2], e=I3, t=(.15, 1), tri=420, d=3), 'c_escritorio': dict(f='escritorio', e=(Z, Y, -X), t=(1.7, 0), tri=700, d=.72), 'c_acordeon': dict(f='acordeon', e=I3, t=(.62, 1), tri=1100, d=1.2),
@@ -85,7 +90,7 @@ def alturas(P, F):   # para cada triángulo, el punto más bajo de la pieza cone
     y = np.full(c.max() + 1, 1e9); np.minimum.at(y, c, P[F].min(1)[:, 1]); return y[c]
 def capa(k):
     from horno import Horno, muestras, reduce
-    tex, G = T[k]; H = Horno(os.path.join(os.path.dirname(AQ), 'assets', k), tex, 600 if k == 'puerto' else 2048)   # la última tanda, a la mitad: la página tiene tope de tamaño
+    tex, G = T[k]; H = Horno(os.path.join(os.path.dirname(AQ), 'assets', k), tex, 600 if k == 'puerto' else 512 if k == 'rol' else 2048)   # la última tanda, a la mitad: la página tiene tope de tamaño
     for n, g in G.items():
         O, j = (g['hecho'](), None) if 'hecho' in g else glb('%s/%s/%s.glb' % (D, g['f'], g['f']), g.get('piel') and k == 'campo')
         if g.get('piel') and k != 'campo':   # posición de reposo, sin el esqueleto
@@ -124,7 +129,7 @@ def capa(k):
         elif g.get('par'): V, F = partes(V0, g['tri'], g['par'])
         else: V, F = reduce(V0, g['tri'], g.get('sol') or paso); V = np.clip(V, V0.reshape(-1, 3).min(0), V0.reshape(-1, 3).max(0))   # sin puntas fuera de la caja del original
         H.pon(n, V, F, sp, sn, c, g['d']); print(n, len(V0), '->', len(F), 'desde', V.min(0).round(2), 'hasta', V.max(0).round(2), flush=True)
-    if k == 'puerto': H.cal = 58
+    if k in ('puerto', 'rol'): H.cal = 58 if k == 'puerto' else 72
     H.hornea(); H.guarda()
 def arboleda():   # copas de planos cruzados con recorte: van con su propia textura con transparencia
     from PIL import Image
@@ -171,11 +176,11 @@ def previos():   # tin: pintura de facción o de época sobre materiales lisos d
             q = g.pop('luz', None); luz = luz if luz is not None or q is None or np.max(q) > 1 else (np.ones(3) * q).tolist()
         for g in L: g.update({k: v for k, v in (('tin', {k: '#%02x%02x%02x' % tuple(v) for k, v in tin.items()}), ('luz', luz)) if v})
     return G
-def nuevos():   # suma la quinta tanda a modelos/ y a la tabla sin volver a armar las anteriores
+def nuevos(q_='puerto'):   # suma una tanda (la quinta, o la que se pida) a modelos/ y a la tabla sin volver a armar las anteriores
     import shutil
     A = os.path.dirname(AQ); q = A + '/assets/originales.json'; J = json.load(open(q)); h = lambda c: '#%02x%02x%02x' % tuple(c)
-    for n, g in T['puerto'][1].items():
-        J[n] = {k: g[k] for k in ('f', 'm', 'e', 't', 's', 'b', 'cen') if k in g}; os.path.exists(A + '/modelos/%s.glb' % g['f']) or shutil.copyfile('%s/%s/%s.glb' % (D, g['f'], g['f']), A + '/modelos/%s.glb' % g['f'])
+    for n, g in T[q_][1].items():
+        J[n] = {k: g[k] for k in ('f', 'm', 'e', 't', 's', 'b', 'cen', 'y') if k in g}; os.path.exists(A + '/modelos/%s.glb' % g['f']) or shutil.copyfile('%s/%s/%s.glb' % (D, g['f'], g['f']), A + '/modelos/%s.glb' % g['f'])
         if 'tin' in g: J[n]['tin'] = {k: h(c) for k, c in g['tin'].items()}
         if 'luz' in g: J[n]['luz'] = (np.ones(3) * g['luz']).tolist()
     json.dump(J, open(q, 'w'), separators=(',', ':'), default=lambda o: np.asarray(o).tolist())
@@ -190,4 +195,4 @@ def originales():   # los GLB tal cual a modelos/ y la tabla con escala y orient
         if 'pal' in g: G[n]['pal'] = [g['pal'][0], *('#%02x%02x%02x' % c for c in g['pal'][1:])]
     json.dump({'soldados_chile': {'f': 'soldados_chile', 'cuerpos': 1}, **{n: {k: g[k] for k in ('f', 'm', 'e', 't', 's', 'b', 'y', 'cen', 'r', 'h', 'nie', 'tin', 'luz', 'esp', 'lisa', 'pal') if k in g} for n, g in G.items()}}, open(A + '/assets/originales.json', 'w'), separators=(',', ':'), default=lambda o: np.asarray(o).tolist())
     for f in {g['f'] for g in G.values()}: q = '%s/%s/%s.glb' % (D, f, f); shutil.copyfile(q, A + '/modelos/%s.glb' % f) if os.path.getsize(q) < 1e8 else subprocess.run([sys.executable, '-I', AQ + '/separa_texturas.py', q, A + '/modelos', f], check=True)
-for k in QUE: (originales(), nuevos()) if k == 'originales' else nuevos() if k == 'nuevos' else helecho() if k == 'helecho' else arboleda() if k == 'arboleda' else capa(k)
+for k in QUE: (originales(), nuevos(), nuevos('rol')) if k == 'originales' else nuevos() if k == 'nuevos' else (capa(k), nuevos(k)) if k == 'rol' else helecho() if k == 'helecho' else arboleda() if k == 'arboleda' else capa(k)

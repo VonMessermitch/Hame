@@ -46,47 +46,41 @@ function plDesgaste(e, D, civil) {
 const _plB = {};
 /* espalda (z de la tela, malla de 1,96) a cierta altura */
 function plEspalda(n, y) { const k = n + y; if (_plB[k] === undefined) { const h = pega(torsoDe(CAB[n]), 0, y, -.01, 0, 0, -1), h2 = pega(torsoDe(CAB[n]), .07, y, -.01, 0, 0, -1); _plB[k] = Math.min(h ? h.z : -.13, h2 ? h2.z : -.13); } return _plB[k]; }
-/* manta arrollada en herradura: un tubo que sigue el contorno del torso en un plano inclinado hacia un hombro */
-function plHerradura(n, lado) {
-  const k = n + lado; if (_plB[k]) return _plB[k]; const To = torsoDe(CAB[n]), P = [], d = new T.Vector3(-.5 * lado, .62, 0).normalize(), R_ = .038;
-  for (let i = 0; i < 28; i++) { const a = i / 28 * 2 * PI, x = d.x * Math.sin(a), y = d.y * Math.sin(a), z = Math.cos(a), h = pega(To, .01 * lado, 1.29, 0, x, y, z); if (h && h.t < .5) P.push(new T.Vector3(h.x + x * R_ * .9, h.y + y * R_ * .9 - CHY, h.z + z * R_ * .9)); }
-  const g = new T.TubeGeometry(new T.CatmullRomCurve3(P, true), 30, R_, 6, true); return _plB[k] = g;
-}
+/* cuerpo de la funda: cuero cosido, más ancho arriba, con la boca marcada por el uso */
+function plFunda() { if (_plB.funda) return _plB.funda; const L = [[0, -.32], [.022, -.318], [.027, -.3], [.031, -.1], [.0345, .1], [.036, .25], [.035, .3]].map((q) => new T.Vector2(...q)), g = new T.LatheGeometry(L, 14), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i), a = Math.atan2(P.getX(i), P.getZ(i)), k = 1 + .025 * Math.sin(y * 31 + a * 2) + .02 * Math.sin(y * 13 - a * 3); P.setX(i, P.getX(i) * k); P.setZ(i, P.getZ(i) * k); } g.computeVertexNormals(); return _plB.funda = g; }
 /* cuelga un grupo de piezas [geo, color, x, y, z, rx, ry, rz, sx, sy, sz] de un hueso, en una sola malla */
 function plPon(e, hueso, L, lejos) { const m = meshU(L); m.geometry.propia = 1; /* limpiarMundo la suelta */ m.castShadow = false; m.receiveShadow = true; m._lz = 1; /* si no, 22_luz le vuelve a prender la sombra: una pasada más por cantimplora */ e.g.H[hueso].add(m); e.pl.cosas.push([m, lejos || 60]); return m; }
+/* pieza del catálogo (sexta tanda de Sketchfab o plancha de equipo) colgada de un hueso */
+function plCuelga(e, hueso, n, x, y, z, ry, o) { if (!CAB[n]) return null; o = o || {}; const g = aCuestas(n, o.t); g.position.set(x, y, z); g.rotation.set(o.rx || 0, ry || 0, o.rz || 0, 'YXZ'); g.scale.setScalar(o.s || 1); e.g.H[hueso].add(g); e.pl.cosas.push([g, o.l || 60]); return g; }
+/* brazal ajustado a la manga; con cruz, el del sanitario */
+function plBrazal(e, lado, y, h, col, cruz) { const q = plManga(e, lado, y), pon = (w, h, d, c) => { const g = new T.CylinderGeometry(1, 1, h, w ? 4 : 14, 1, true, w ? HP - w / .13 : 0, w ? w / .065 : 2 * PI); g.scale(q.a + d, 1, q.b + d); g.propia = 1; plPrenda(e, 'a' + lado, g, c, q.x, y, q.z); }; pon(0, h, .006, col); if (cruz) { pon(.018, .05, .0085, PLC.cruz); pon(.05, .018, .0085, PLC.cruz); } return q; }
 function plPrenda(e, hueso, geo, col, x, y, z) { const m = new T.Mesh(geo, new T.MeshLambertMaterial({ color: col, side: T.DoubleSide })); m.position.set(x, y, z); m.castShadow = false; m.receiveShadow = true; m._lz = 1; e.g.H[hueso].add(m); e.pl.cosas.push([m, 60]); return m; }
-/* banderín de señales y colas del brazal: flamean con el mismo viento que las banderas */
-function plBanderin(e, padre, x, y, z, w, h, k) { if (!LIENZO[k]) return; const b = bandera(k, w, h); b.material.emissive.setHex(0x222222); b._lz = 1; b.receiveShadow = true; b.position.set(x, y, z); b.rotation.y = HP; padre.add(b); e.pl.flam.push(b); e.pl.cosas.push([b, 70]); return b; }
-/* radio a la que está la manga, medido en la malla (para que el brazal abrace y no flote) */
-function plManga(n, J, lado) { const k = 'mg' + n + lado; if (_plB[k]) return _plB[k]; const a = J['sh' + lado], b = J['co' + lado], P = geoDe(CAB[n].piel).attributes.position, A = new T.Vector3(a[0], a[1], 0), d = new T.Vector3(b[0] - a[0], b[1] - a[1], b[2] || 0), l = d.length(), L = []; d.normalize();
-  for (let i = 0; i < P.count; i++) { const q = _va.fromBufferAttribute(P, i).sub(A), t = q.dot(d) / l; if (t > .35 && t < .65) { const r = q.addScaledVector(d, -q.dot(d)).length(); if (r < .11) L.push(r); } } L.sort((x, y) => x - y); return _plB[k] = L.length ? L[L.length * .85 | 0] : .065; }
+/* la manga vista desde su hueso: centro y radio a cierta altura del brazo, medidos en la malla (para que el brazal abrace y no flote) */
+function plManga(e, lado, y) { const n = e.g.nom, k = 'mg' + n + lado + y; if (_plB[k]) return _plB[k]; const m = e.g.malla, G = m.geometry.attributes, i = IH['a' + lado], I = m.skeleton.boneInverses[i], X = [], Z = []; for (let v = 0; v < G.position.count; v++) { let w = 0; for (const c of ['getX', 'getY', 'getZ', 'getW']) if ([i, IH['b' + lado], IH['q' + lado], IH['s' + lado]].includes(G.skinIndex[c](v))) w += G.skinWeight[c](v); if (w < .6 && w < 150) continue; _va.fromBufferAttribute(G.position, v).applyMatrix4(I); if (Math.abs(_va.y - y) < .06) { X.push(_va.x); Z.push(_va.z); } }
+  if (X.length < 5) return _plB[k] = { x: 0, z: 0, a: .065, b: .065 }; X.sort((p, q) => p - q); Z.sort((p, q) => p - q); const N = X.length - 1, c0 = N * .1 | 0, x0 = X[c0], x1 = X[N - c0], z0 = Z[c0], z1 = Z[N - c0]; /* sin los vértices sueltos del costado */ return _plB[k] = { x: (x0 + x1) / 2, z: (z0 + z1) / 2, a: (x1 - x0) / 2, b: (z1 - z0) / 2 }; }
 const PLC = { manta: [0x6b6a5e, 0x7a6b4a, 0x55604a, 0x5d5348], mant_u: [0x4c5666, 0x5c6068, 0x454c55], hierro: 0x2a2b2c, palo: 0xb89a62, lona: 0xa99c7c, venda: 0xd9d2bc, cruz: 0xb02420, blanco: 0xe8e4d8 };
 function plFuncion(e, D) {
   const n = e.g.nom, J = e.g.J, i = e.id, v = (k) => plAz(i, k), H = e.g.H, K = H.kit, uru = !esArg(e.fac), piezas = K ? KITS[K.id][K.vr].p.map((q) => q[0]).join() : '', mochila = /mochila/.test(piezas);
   const z = (y) => plEspalda(n, y), Y = (y) => y - CHY, manta = () => elige2(uru ? PLC.mant_u : PLC.manta, v(20)), elige2 = (L, r) => L[r * L.length | 0], med = /_med$/.test(e.uni), of_ = /_of$/.test(e.uni), sent = /sent|timon|monta|banco|mort/.test(e.modo || '') || /_cab$|tan/.test(e.uni);
   const rol = e.radio ? 'radista' : med ? 'sanitario' : e.n === 'Molina' || of_ && e.arma === 'subfusil' ? 'sargento' : of_ ? 'oficial' : e.arma === 'fm' || e.arma === 'mg' ? 'ametrallador' : !e.n && !sent && e.arma === 'fusil' && i % 9 === 4 ? 'enlace' : 'fusilero'; e.pl.rol = rol;
   if (sent || !e.arma || !JUEGO.cap) return;   /* sin armas (escenas) y en la bodega, nada encima */
-  if (rol === 'ametrallador') { /* cañón de repuesto en su tubo, cruzado a la espalda: asoma sobre el hombro */ const zz = z(1.36) - (mochila ? .2 : .07), a = -.55; plPon(e, 'ch', [[gC6, PLC.hierro, 0, Y(1.4), zz, 0, 0, a, .082, .82, .082], [gC6, 0x6a5030, .217, Y(1.755), zz, 0, 0, a, .1, .09, .1], [gC6, 0x6a5030, -.214, Y(1.05), zz, 0, 0, a, .1, .07, .1]], 90);
-  } else if (rol === 'sanitario') { /* camilla arrollada de través y bolso blanco con la cruz */ const zz = z(1.36) - (mochila ? .22 : .08), a = .42, L = [];
-    for (const o of [-.045, .045]) L.push([gC6, 0x8a6a42, o, Y(1.42), zz, 0, 0, a, .038, 1.1, .038]); L.push([gC, PLC.lona, 0, Y(1.42), zz - .012, 0, 0, a, .15, .78, .1]); plPon(e, 'ch', L, 90);
-    const zb = plEspalda(n, 1.02) - .075; plPon(e, 'es', [[gB, PLC.blanco, -.13, 1.03 - YES, zb, 0, -.25, 0, .22, .19, .1], [gB, PLC.cruz, -.145, 1.03 - YES, zb - .052, 0, -.25, 0, .035, .12, .008], [gB, PLC.cruz, -.145, 1.03 - YES, zb - .052, 0, -.25, 0, .12, .035, .008]], 60);
-  } else if (rol === 'sargento') { plPon(e, 'ch', [[plHerradura(n, 1), uru ? 0x3f4650 : 0x857a58, 0, 0, 0, 0, 0, 0, 1, 1, 1]], 90);
-  } else if (rol === 'oficial') { /* capa corta de oficial: ensancha los hombros y vuela con el viento; por delante queda abierta */
-    const g = new T.CylinderGeometry(.19, .29, .52, 12, 4, true, PI - 1.25, 2.5); g.propia = 1; const zz = plEspalda(n, 1.36), m = plPrenda(e, 'ch', g, uru ? 0x3a414d : 0x555236, 0, Y(1.3), zz + .165); m.scale.set(1.16, 1, .8); e.pl.capa = { m, b: Float32Array.from(g.attributes.position.array) };
-    plPon(e, 'ch', [[gB, 0x4a2e18, 0, Y(1.545), zz - .02, -.5, 0, 0, .2, .025, .03]], 30);
-  } else if (rol === 'enlace') { /* portapliegos, tubo de planos y banderín de su bando en un asta corta */ const zz = z(1.34) - (mochila ? .2 : .06);
-    plPon(e, 'ch', [[gC6, 0x6a5030, .07, Y(1.55), zz, 0, 0, -.22, .03, .9, .03], [gC, 0x3c3024, -.05, Y(1.3), zz - .01, 0, 0, 1.05, .08, .42, .08], [gS, 0xc8a040, .17, Y(2.0), zz, 0, 0, 0, .045, .045, .045]], 80); plBanderin(e, H.ch, .172, Y(1.86), zz, .34, .24, uru ? 'b_uru' : 'b_arg');
-    const c = J.coL, a = J.shL, d = new T.Vector3(c[0] - a[0], c[1] - a[1], c[2] || 0).normalize(), r = plManga(n, J, 'L'); const b = plPrenda(e, 'aL', new T.CylinderGeometry(r + .006, r + .005, .075, 12, 1, true), uru ? 0x3a62a8 : 0x8ab8dc, 0, 0, 0); b.geometry.propia = 1; b.position.set(d.x * .12, d.y * .12, d.z * .12); b.quaternion.setFromUnitVectors(EJY, d.clone().negate()); plBanderin(e, H.aL, b.position.x + r + .012, b.position.y, b.position.z, .09, .06, uru ? 'b_uru' : 'b_arg');
+  if (rol === 'ametrallador') { /* cañón de repuesto en su funda de cuero: afinada, con tapa, costura, dos abrazaderas y la correa */
+    const zz = z(1.34) - (mochila ? .19 : .055), a = -.5, P = (t, o) => [-Math.sin(a) * t + (o || 0) * Math.cos(a), Y(1.33) + Math.cos(a) * t + (o || 0) * Math.sin(a)], C_ = uru ? 0x33261c : 0x5d3a24, C2 = uru ? 0x1f1814 : 0x3a2416, T_ = (t, d, l, c, dz) => [gC, c, ...P(t), zz + (dz || 0), 0, 0, a, d, l, d];
+    plPon(e, 'ch', [[plFunda(), C_, ...P(0), zz, 0, 0, a, 1, 1, 1], T_(.29, .076, .07, C2), T_(.328, .066, .012, C2), T_(.12, .079, .02, C2), T_(-.14, .072, .02, C2), T_(-.315, .058, .02, C2), [gB, 0xa88c4e, ...P(.12), zz - .042, 0, 0, a, .022, .026, .006], [gB, 0xa88c4e, ...P(-.14), zz - .038, 0, 0, a, .02, .024, .006], [gB, C2, ...P(.255), zz - .04, 0, 0, a, .02, .06, .006]], 90);
+  } else if (rol === 'sanitario') { /* botiquín de cuero con la cruz y brazal */ const zb = plEspalda(n, 1.06) - .075; plCuelga(e, 'es', 'g_botiquin', 0, 1.08 - YES, zb + .01, 0, { rx: -HP, l: 70 }); plBrazal(e, 'L', -.15, .075, PLC.blanco, 1);
+  } else if (rol === 'sargento') { /* manta arrollada, baja, sobre los riñones */ if (!mochila) plCuelga(e, 'es', 'g_manta', 0, 1.13 - YES, plEspalda(n, 1.13) - .07, 0, { l: 70, s: .85 });
+  } else if (rol === 'oficial') { /* portaplanos contra la cadera */ plCuelga(e, 'es', 'g_planos', J.coL && J.coL[0] < 0 ? -.215 : .215, .97 - YES, -.06, (J.coL && J.coL[0] < 0 ? -1 : 1) * 1.35, { rx: -.08, l: 45 });
+  } else if (rol === 'enlace') { /* bolso de partes a la espalda, brazal liso */ plCuelga(e, 'es', 'g_bolso', .02, 1.02 - YES, plEspalda(n, 1.02) - .075, PI, { l: 60 }); plBrazal(e, 'L', -.15, .07, uru ? 0x3a62a8 : 0x8ab8dc);
   } else if (!uru || e.uni === 'uru') { /* la tropa: cada uno carga lo suyo distinto. En calidad baja, nada de adornos */
     if (CAL.v < 1) return; const q = v(21);
-    if (q < .3 && mochila) { const zz = z(1.5) - .12; plPon(e, 'ch', [[gC, manta(), 0, Y(1.6), zz, 0, 0, HP, .13, .36 + v(22) * .08, .12], [gB, 0x33241a, -.1, Y(1.6), zz, 0, 0, 0, .025, .136, .128], [gB, 0x33241a, .1, Y(1.6), zz, 0, 0, 0, .025, .136, .128]], 45); }
-    else if (q < .46) plPon(e, 'ch', [[plHerradura(n, v(23) < .5 ? 1 : -1), manta(), 0, 0, 0, 0, 0, 0, 1, 1, 1]], 45);
-    else if (q < .62 && !mochila) { const zz = z(1.32) - .075; plPon(e, 'ch', [[gC, manta(), .0, Y(1.3), zz, 0, 0, HP + (v(24) - .5) * .5, .15, .3, .13], [gC, 0x8a8c86, .11, Y(1.18), zz - .02, 0, 0, 0, .09, .11, .07]], 45); }
-    else if (q < .74) { /* pala de mango corto cruzada */ const zz = z(1.28) - (mochila ? .19 : .03), a = (v(25) - .5) * .9; plPon(e, 'ch', [[gC6, PLC.palo, 0, Y(1.33), zz, 0, 0, a, .032, .46, .032], [gB, PLC.hierro, Math.sin(a) * .27, Y(1.33) - Math.cos(a) * .27, zz, 0, 0, a, .15, .19, .022]], 45); }
+    if (q < .3 && mochila) plCuelga(e, 'ch', 'g_manta', 0, Y(1.59), z(1.5) - .12, 0, { s: .84, l: 45 });
+    else if (q < .46 && !mochila) plCuelga(e, 'ch', uru ? 'g_mochila_u' : 'g_mochila_a', 0, Y(uru ? 1.33 : 1.3), z(1.32) - (uru ? .1 : .13), 0, { s: uru ? .82 : .8, l: 50 });
+    else if (q < .62 && !mochila) plCuelga(e, 'es', 'g_manta', 0, 1.13 - YES, plEspalda(n, 1.13) - .07, 0, { s: .85, l: 45 });
+    else if (q < .74) plCuelga(e, 'ch', uru ? 'u_hacha' : 'e_pala', 0, Y(1.3), z(1.28) - (mochila ? .2 : .035), 0, { rz: PI + (v(25) - .5) * .9, s: .95, l: 45 });
   }
   /* vendajes de los últimos capítulos */
   if (!e.n && v(30) < (D.v || 0)) { const L = v(31) < .5 ? 'R' : 'L';
-    if (v(32) < .55) { const c = J['co' + L], a = J['sh' + L], d = new T.Vector3(c[0] - a[0], c[1] - a[1], c[2] || 0).normalize(), r = plManga(n, J, L) + .007; const g = new T.CylinderGeometry(r, r * .95, .11, 10, 1, true); g.propia = 1; const m = plPrenda(e, 'a' + L, g, PLC.venda, d.x * .17, d.y * .17, d.z * .17); m.quaternion.setFromUnitVectors(EJY, d.clone().negate()); plPon(e, 'a' + L, [[gS, 0x7a140e, sgn(a[0]) * r * .9 + d.x * .17, d.y * .17, d.z * .17, 0, 0, 0, .025, .055, .045]], 25); }
+    if (v(32) < .55) { const q = plBrazal(e, L, -.17, .11, PLC.venda); plPon(e, 'a' + L, [[gS, 0x7a140e, q.x + sgn(J['sh' + L][0]) * q.a * .95, -.17, q.z, 0, 0, 0, .025, .055, .045]], 25); }
     else { const c = SG[n] || e.g.malla.geometry, cin = plCabeza(n, c, J); plPon(e, 'hd', [[gCh, PLC.venda, 0, cin.y, cin.z, -.25, 0, 0, cin.x, .045, cin.d], [gS, 0x7a140e, cin.x * .42, cin.y + .005, cin.z + cin.d * .2, 0, 0, 0, .012, .035, .05]], 30); }
   }
 }
@@ -126,7 +120,7 @@ function plCivil(e, q) {
 
 /* ------------------------------------------------ enganches */
 const _plq = new T.Quaternion(), _plx = new T.Vector3();
-function plQuita(e) { const P = e.pl; for (const [m] of P.cosas) { m.parent && m.parent.remove(m); m.geometry.propia && m.geometry.dispose(); } P.cosas.length = 0; P.flam.length = 0; P.capa = null; }
+function plQuita(e) { const P = e.pl; for (const [m] of P.cosas) { m.parent && m.parent.remove(m); m.geometry && m.geometry.propia && m.geometry.dispose(); } P.cosas.length = 0; }
 { const s0 = soldado, p0 = posar, m0 = embarcar, r0 = ponerRadio, k0 = ponerKit;
   /* si una dotación le cambia el correaje, lo suyo se vuelve a acomodar (la mochila de antes ya no está) */
   ponerKit = function (e, id, vr) { const r = k0(e, id, vr); if (e.pl && e.pl.hecho && id) { plQuita(e); plFuncion(e, PLD[JUEGO.cap] || {}); } return r; };
@@ -137,7 +131,7 @@ function plQuita(e) { const P = e.pl; for (const [m] of P.cosas) { m.parent && m
       /* parados esperando: fuera de la cuadrícula, en corrillos y mirando a cualquier lado */
       if (o.modo === 'quieto') { const dx = (plAz(k, 3) - .5) * 1.9 + [-.9, .2, 1.3][k % 3] * (k / 3 | 0 ? .6 : 1), dz = (plAz(k, 4) - .5) * 2.4; if (libreEn(x + dx, z + dz, .35)) { x += dx; z += dz; } o.yaw = (plAz(k, 5) - .5) * 4.4; }
     }
-    const e = s0(u, x, z, o); if (e.fac !== 'civ' && !/^(arg|uru|gua|tan)/.test(e.fac)) return e; e.pl = { cosas: [], flam: [], k: 0 };
+    const e = s0(u, x, z, o); if (e.fac !== 'civ' && !/^(arg|uru|gua|tan)/.test(e.fac)) return e; e.pl = { cosas: [] };
     if (q) { e.pl.viejo = q.viejo; e.pl.rol = 'civil'; plCivil(e, q); return e; }
     if (e.fac === 'civ') return e;
     const i = e.id, D = PLD[JUEGO.cap] || {}, v = (k) => plAz(i, k), quien = e.n ? .25 : 1;
@@ -146,10 +140,10 @@ function plQuita(e) { const P = e.pl; for (const [m] of P.cosas) { m.parent && m
     if (e.g.H.casco) { e.g.H.casco.rotation.z = (v(44) - .5) * .22; e.g.H.casco.rotation.x += (v(45) - .6) * .14; }
     plDesgaste(e, D); plFuncion(e, D); e.pl.hecho = 1; return e;
   };
-  ponerRadio = function (e) { r0(e); if (e.pl) { plQuita(e); e.pl.rol = 'radista'; plBanderin(e, e.pack.an, 0, 1.06, 0, .2, .13, esArg(e.fac) ? 'b_arg' : 'b_uru'); } return e; };
+  ponerRadio = function (e) { r0(e); if (e.pl) { plQuita(e); e.pl.rol = 'radista'; } return e; };
   /* en la lancha nadie está parado igual que el de al lado */
   embarcar = function (L, E, n, o) { const antes = L.gente.length; m0(L, E, n, o); if (!plata()) return; for (let i = antes; i < L.gente.length; i++) { const p = L.gente[i]; if (p.pil) continue; const k = p.e.n ? .35 : 1; p.x += (plAz(p.e.id, 50) - .5) * .16 * k; p.z += (plAz(p.e.id, 51) - .5) * .24 * k; p.a += (plAz(p.e.id, 52) - .5) * .55 * k; } };
-  /* después de la pose: cabeza ladeada o mirando a otro lado, espalda de viejo; el equipo se apaga de lejos y los trapos flamean */
+  /* después de la pose: cabeza ladeada o mirando a otro lado, espalda de viejo; el equipo se apaga de lejos */
   posar = function (e, dt) {
     p0(e, dt); const P = e.pl; if (!P || e.muerto) { if (P && !P.caido && e.mt > .7) { P.caido = 1; for (const [m] of P.cosas) m.visible = false; } return; }
     const H = e.g.H, suelta = !e.obj && !e.ap && !(e.lej > 45);
@@ -157,6 +151,5 @@ function plQuita(e) { const P = e.pl; for (const [m] of P.cosas) { m.parent && m
     if (P.viejo && !e.ag) { H.es.quaternion.multiply(_plq.setFromAxisAngle(_plx.set(1, 0, 0), .2)); H.ch.quaternion.multiply(_plq.setFromAxisAngle(_plx, .2)); H.hd.quaternion.multiply(_plq.setFromAxisAngle(_plx, -.3)); }
     PL_AGUA.value = CLIMA.moja || 0;
     const l = e.lej === undefined ? 0 : e.lej, corta = [.5, .75, 1][CAL.v]; for (const [m, d] of P.cosas) m.visible = l < d * corta;
-    if (l < 45 && (P.k ^= 1)) { for (const b of P.flam) b.ondea(); if (P.capa) { const C = P.capa, A = C.m.geometry.attributes.position, t = CLIMA.fase, q = cl(CLIMA.vel / 7, .1, 1), mv = cl(hyp(e.vf, e.vl) / 3, 0, 1); for (let i = 0; i < A.count; i++) { const x = C.b[i * 3], k = (.26 - C.b[i * 3 + 1]) / .52; A.array[i * 3 + 2] = C.b[i * 3 + 2] - k * k * (q * (.07 + .04 * Math.sin(t * 5 + x * 14)) + mv * .12); } A.needsUpdate = true; } }
   };
 }
