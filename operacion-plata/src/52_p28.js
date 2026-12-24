@@ -26,7 +26,7 @@ function suspension(v, dt) {
 }
 /* dp, dr: hacia dónde empuja (un cañonazo levanta la trompa); sin ellos, al azar */
 function golpeSus(v, f, dp, dr) { const S = v.sus || v.sp; if (!S) return; const a = dp === undefined; S.vp += (a ? (R() - .5) * 2 : -dp) * f; S.vr += (a ? (R() - .5) * 2 : dr) * f; if (v.sus) S.vy += f * .25; }
-function cambiaTambor(v) { const A = v.tam; if (!A || A.rec > 0 || A.b >= 150 || A.r <= 0) return; A.rec = REC_T; A.s = 0; }
+function cambiaTambor(v) { const A = v.tam; if (!A || A.rec > 0 || A.b >= (A.cap || 150) || A.r <= 0) return; A.rec = A.T || REC_T; A.s = 0; }
 /* un hombre solo gira la torreta, apunta y cambia los tambores */
 function torretaP28(v, dt, jug) {
   const D = v.D, S = v.sus, A = v.tam, b = v.obj && RELOJ - v.objT < 2.5 ? v.obj : null, s = Math.sin(v.yaw), c = Math.cos(v.yaw), gx = v.x - s * .1, gy = v.y + 1.95, gz = v.z - c * .1, av = Math.abs(v.v);

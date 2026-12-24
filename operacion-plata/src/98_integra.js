@@ -23,3 +23,5 @@ function fjMemo(k, fn) {
   const p0 = fjPalacio; fjPalacio = function () { fjMemo(['pal', CAL.v, PAL.f, PAL.a].join(), () => { p0(); return 1; }); }; }
 /* los motores y galopes son bucles que cuelgan de cada vehículo y caballo: al cambiar de mapa la lista se vaciaba y quedaban sonando (mudos) para siempre, uno más por reintento */
 { const v0 = vaciar; vaciar = function (...a) { for (const q of [VEH, CAB_]) for (const v of q) if (v.lz) { SON.para(v.lz); v.lz = null; } return v0(...a); }; }
+/* capítulo VI nuevo (95s): lo que baja, ya sin lo del mapa viejo. Va acá porque las tandas de 96 y 97 le suman cosas a todos */
+PIDE.p6 = ['c_cajon', 'c_barril', 'c_botiquin', 'c_pesquero', 'q_helecho', 'q_camion', 'q_camion_r', 'q_ford', 'q_ford_r', 'q_poste', 'q_iglesia', 'q_deposito', 'q_alamo', 'q_mata', 'q_casamata', 'k_farola', 'k_pindo', 'q_farol', ...['arma', 'casco', 'torre', 'casco_l', 'torre_l', 'eslabon', 'lejos', 'lejos_t', ...['motriz', 'tensora'].flatMap((n) => [n + '00', n + '01']), ...[0, 1].flatMap((i) => ['rodillo' + i + 0, 'rodillo' + i + 1]), ...[0, 1, 2, 3].flatMap((i) => ['rueda' + i + 0, 'rueda' + i + 1])].map((n) => 'vk_' + n)];
