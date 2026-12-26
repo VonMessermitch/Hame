@@ -25,7 +25,7 @@ function proporcion(geo, J, n) {
     B['a' + k] = tramoH(s0, c0, s1, c1, F.grueso); B['e' + k] = B['r' + k] = tramoH(c0, m0, c1, m1, F.grueso); for (const h of 'mgfijt') B[h + k] = puesto(m0, m1); B['q' + k] = puesto(c0, c1); B['s' + k] = puesto(s0, s1);
     /* pierna: de las medidas reales de la malla a cadera más junta y rodilla más alta */
     const xt = centroPierna(geo, k, .13), xr = centroPierna(geo, k, .5), h0 = V(g * F.cadera / F.tronco, HIP), r0 = V(xr, .5, -.01), t0 = V(xt - (xr - xt) * .08, TOB, ZTB), h1 = V(g * F.cadera, HIP), dx = h1.x - h0.x, r1 = V(xr + dx * 1.4, F.rodilla, -.01), t1 = V(t0.x + dx * 1.4, TOB, ZTB);
-    B['l' + n] = tramoH(h0, r0, h1, r1, F.muslo); B['k' + n] = tramoH(r0, t0, r1, t1, .96); B['p' + n] = B['d' + n] = puesto(t0, t1); B['o' + n] = puesto(r0, r1); B['n' + n] = puesto(h0, h1);
+    B['l' + n] = B['u' + n] = tramoH(h0, r0, h1, r1, F.muslo); B['k' + n] = tramoH(r0, t0, r1, t1, .96); B['p' + n] = B['d' + n] = puesto(t0, t1); B['o' + n] = puesto(r0, r1); B['n' + n] = puesto(h0, h1);
     U[k] = { sh: [s1.x, s1.y], co: c1.toArray(), mu: m1.toArray(), de: V(...J['de' + k]).add(m1).sub(m0).toArray(), HP: [h1.x, HIP], RO: [r1.x, r1.y, r1.z], TO: [t1.x, TOB] };
   }
   const v = new T.Vector3(), o = new T.Vector3(), cu = J.neck[1], tr = (q) => { const f = lerp(F.tronco, 1, tramo(q.y, cu - .1, cu + .02)); return _va.set(q.x * f, q.y, q.z * lerp(.96, 1, tramo(q.y, cu - .1, cu + .02))); };

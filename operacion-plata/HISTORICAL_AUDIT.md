@@ -41,6 +41,8 @@ Cada afirmación lleva su grado. **Confirmado**: leído en la fuente citada. **P
 | Central telefónica en la Avenida General Flores, su interior y la telefonista | Ficción deliberada | |
 | Puesto caminero, estancia y potrero | Ficción deliberada | |
 | Clima de esa noche | Ficción deliberada | |
+| Flora: especies y ambientes de la costa | Probable | Estudio de 2005 y guía oficial de 2014, detallados en `docs/FLORA_COLONIA.md`. No hay relevamiento de 1938 |
+| Ubicación de cada árbol, y los de las plazas | Aproximación artística | |
 
 ## Fotografías y mapas
 

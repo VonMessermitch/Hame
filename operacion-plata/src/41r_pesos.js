@@ -8,7 +8,7 @@
    Se hace una vez por cuerpo, al armarlo. SANA.on = 0 lo apaga (para comparar) */
 'use strict';
 const SANA = { on: 1, axila: .13 }, SOM_N = [0, -1, 0];   /* lo de adentro mira al piso: queda en sombra */
-const ARMH = { R: [], L: [] }, ARMQ = { R: [], L: [] }, PIEH = []; for (const k of ['R', 'L']) { for (const h of 'abqerxmgfijt') ARMH[k].push(IH[h + k]); for (const h of 'qerxmgfijt') ARMQ[k].push(IH[h + k]); } for (const h of 'lkpdno') PIEH.push(IH[h + 1], IH[h + 2]);
+const ARMH = { R: [], L: [] }, ARMQ = { R: [], L: [] }, PIEH = []; for (const k of ['R', 'L']) { for (const h of 'abqerxmgfijt') ARMH[k].push(IH[h + k]); for (const h of 'qerxmgfijt') ARMQ[k].push(IH[h + k]); } for (const h of 'lkpdnou') PIEH.push(IH[h + 1], IH[h + 2]); PIEH.push(IH.ig);
 function sanaPesos(geo, J, M, I0) {
   const A = geo.attributes, P = A.position, n = P.count, SI = A.skinIndex.array, SW = A.skinWeight.array, K = HUE.length, nv = M.piel.nv, V = new Uint32Array(n), X = []; let I = geo.index.array;
   /* vértices en el mismo lugar: tabla propia, que con sesenta mil vértices un Map con textos tarda segundos en un teléfono */ let nt = 1024; while (nt < n * 2) nt *= 2; const TA = new Int32Array(nt).fill(-1), QX = [];
@@ -37,7 +37,7 @@ function sanaPesos(geo, J, M, I0) {
   /* de vuelta a cuatro influencias por vértice, normalizadas */
   const deV = new Map(), cuatro = (w) => { let r = deV.get(w); if (r) return r; const L = []; for (let h = 0; h < K; h++) if (D[w * K + h] > .015) L.push([D[w * K + h], h]); L.sort((a, b) => b[0] - a[0]); L.length = Math.min(4, L.length); let s = 0; for (const q of L) s += q[0]; r = L.map((q) => [q[0] / s, q[1]]); deV.set(w, r); return r; }, pon = (I_, W_, i, w) => { const r = cuatro(w); for (let j = 0; j < 4; j++) { I_[i * 4 + j] = r[j] ? r[j][1] : 0; W_[i * 4 + j] = r[j] ? r[j][0] : 0; } };
   for (let i = 0; i < n; i++) if (toca[V[i]] || c[V[i]] > 1) pon(SI, SW, i, V[i]);
-  if (nv) parteManga(geo, M, { V, X, E3, pro, rig, S_ });
+  SANA.V = V; SANA.rig = rig; /* para 41s_pliegues.js */ if (nv) parteManga(geo, M, { V, X, E3, pro, rig, S_ });
 }
 /* peso del torso según la altura: lo mismo que arma pesar() */
 function alTronco(D, o, y, t) {

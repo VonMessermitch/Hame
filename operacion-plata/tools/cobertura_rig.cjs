@@ -1,0 +1,13 @@
+/* COBERTURAS · mete a un soldado en un parapeto de prueba y mide cuadro por cuadro arma y cuerpo dentro del muro, asomo, puntería y saltos (tools/rig/cubre.js)
+     node tools/cobertura_rig.cjs mide [--salida X.json] [fusil,fm]
+     node tools/cobertura_rig.cjs foto SALIDA.jpg '[{"arma":"fusil","h":0.9,"mom":[["cubre",0.8],["ciego",0.7],["tira",1]]}]'
+   RAIZ=carpeta mide otra copia. arma, cuerpo, sobre y hombro en cm; aF y cF: cuadros con más de 3 cm adentro, de n */
+const http = require('http'), fs = require('fs'), path = require('path'); const { chromium } = require('playwright'); const D = process.env.RAIZ || process.cwd(), A = process.argv.slice(2), op = (n) => { const i = A.indexOf(n); return i < 0 ? null : A.splice(i, 2)[1]; }, sal = op('--salida'), con = op('--contra');
+(async () => {
+  const s = http.createServer((q, r) => { const f = path.join(D, decodeURIComponent(q.url.split('?')[0])); fs.stat(f, (e, st) => { if (e || !st.isFile()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-length': st.size, 'content-type': f.endsWith('.html') ? 'text/html' : 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }); }); await new Promise((k) => s.listen(0, '127.0.0.1', k));
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 400, height: 300 } }); p.on('pageerror', (e) => console.log('ERROR', e.message)); p.on('console', (m) => { if (/THREE|shader/i.test(m.text()) && m.type() === 'error') console.log('GL', m.text().slice(0, 600)); });
+  await p.addInitScript(() => { let s = 777; Math.random = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }; }); await p.goto('http://127.0.0.1:' + s.address().port + '/index.html?d'); await p.waitForFunction('typeof JUEGO!=="undefined"&&JUEGO.listo', null, { timeout: 60000 }); await p.evaluate(async () => { JUEGO.manual = 1; JUEGO.rapido = 1; window.requestAnimationFrame = () => 0; await CAPTURAS.listo; }); for (const f of ['mide.js', 'cubre.js']) await p.addScriptTag({ path: path.join(__dirname, 'rig', f) });
+  if (A[0] === 'mide') { const R = await p.evaluate((a) => cbTodo(a), A[1] ? A[1].split(',') : null); if (sal) fs.writeFileSync(sal, JSON.stringify(R)); for (const k in R) for (const r of R[k]) console.log(k.padEnd(24), JSON.stringify(r)); }
+  else { const c = JSON.parse(A[2]); await p.setViewportSize({ width: 220 * c[0].mom.length, height: 220 * c.length }); await p.evaluate((c) => { redim(); cbFotos(c); }, c); await p.screenshot({ path: A[1], type: 'jpeg', quality: 86 }); }
+  await b.close(); s.close();
+})();

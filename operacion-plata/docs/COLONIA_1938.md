@@ -18,6 +18,7 @@ Capítulo `col1`. Está al final de `CAPS` para no correr el progreso guardado, 
 | `src/43u_uruguay.js` | Ejército uruguayo: unidades por capítulo y uniformes |
 | `src/45v_vigilia.js` | Vigilancia: vista, luz, pasto alto, ruido y alarma |
 | `src/87d_colonia_ciudad.js` | Ciudad y campo |
+| `src/86c_flora_platense.js` | Flora de la costa (`FLORA_COLONIA.md`) |
 | `src/95y_colonia.js`, `src/99p_colonia_menu.js` | Guion, cabina y orden de la campaña |
 | `tools/texturas_colonia.py`, `tools/junkers_piel.py` | Láminas de frentes y pintura del avión |
 

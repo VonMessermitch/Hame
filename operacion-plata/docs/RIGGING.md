@@ -161,3 +161,28 @@ Un commit por causa. `git revert <commit>`, del más nuevo al más viejo, y desp
 Auditoría (`tools/auditoria_rig.cjs mallas estados muertes`, media de 276 estados): saltos de articulación en un cuadro 1,72 → 0,61; suela bajo el piso p95 0,18 → 0 cm; brazo dentro del cuerpo p95 0,11 → 0,10 cm.
 
 Pendiente: paneles oscuros bajo la axila del cuerpo ChileC con los brazos muy en alto (la malla viene soldada); mano derecha girada unos 48° con la ametralladora al hombro; mano izquierda girada unos 52° en el argentino id 3 agachado andando con fusil. Los cinco cuerpos chilenos de cerca suman entre 1 y 2 s de carga en la máquina de pruebas; en un teléfono no se midió.
+
+## 68 huesos, pliegues, manos de 22, coberturas, sentados y reposos
+
+Reemplaza lo que se dice más arriba sobre los 63 huesos.
+
+- **Huesos nuevos (al final de `HUE`, los clips no cambian):** `u1` `u2` muslo alto (reciben poca torsión, el resto baja hacia la rodilla), `ig` entrepierna, `pjR` `pjL` esquina de afuera del párpado de abajo. Los ojos no se tocan.
+- **Textura de matrices:** 68 huesos pedirían 32×32. `texJusta` la arma de 16×17 (WebGL2) o de 20×20 (WebGL1). En el navegador de prueba no se midió diferencia clara contra 32×32.
+- **`src/41s_pliegues.js`:** anillos de vértices extra en codo y rodilla, pesos nuevos en hombro, codo, ingle y rodilla, y huesos de forma que compensan el volumen al doblar. `PLIEGUE.on`.
+- **`src/35b_huesos_mano.js`:** `carpo`, `tenar` y `nudos`. No mueven dedos ni arma: las puntas de los dedos dan la misma posición que antes en fusil, subfusil y pistola, en espera y a mitad de recarga. `HMANO.on = 0`.
+- **`src/41t_coberturas.js`:** los dos clips de espaldas traían media vuelta adentro del esqueleto; ahora gira el cuerpo entero (`yawCub`, `espCub`). El arma se encara recién afuera de la esquina (`asomado`), la boca sube antes de tocar la pared, la cadera se ajusta al alto del parapeto y el fuego a ciegas pasa por encima del borde. `CUBRE.on = 0` apaga los ajustes de pose, pero no devuelve el código anterior: los clips quedan dados vuelta. Para volver del todo hay que revertir el commit.
+- **Sentados:** en el piso la cadera baja 5 cm; los tres civiles de la cochera (`90_capitulos.js`) estaban sentados en el aire y pasan al piso.
+- **`src/41u_reposos.js`:** peso, mirada, suspiro, acomodar, bajar el arma y revisar el cerrojo, con azar propio por soldado. `REPOSO.on = 0`.
+
+| Coberturas (4 armas, 6 parapetos) | Antes | Después |
+|---|---|---|
+| Escondido bajo: cuadros con más de 3 cm de cuerpo en el muro | 89 % | 3 % |
+| A ciegas: cuerpo en el muro | 100 % | 6 % |
+| A ciegas: cabeza por encima del borde (media de máximos) | 20,8 cm | 6,4 cm |
+| A ciegas: desvío máximo del cañón | 15° | 2,6° |
+| Esquina, escondido: arma en el muro | 44 % | 9 % |
+| Esquina, escondido: saltos de un cuadro | 55 | 6 |
+
+**Lo que empeoró:** a ciegas baja, saltos de 28 a 35 (el brazo sube rápido); asomado por la esquina, desvío máximo del cañón 4,4° → 9°, y sale más del muro (38 → 56 cm); ingle a 90°, estiramiento p95 1,77 → 1,99; codo y rodilla a 140°, grosor p5 algo menor (0,29 → 0,27 y 0,36 → 0,29); hombro de `s_Soldier6p`, estiramiento máximo mayor.
+
+Herramientas: `tools/pliegues_rig.cjs` y `tools/cobertura_rig.cjs` (escenas en `tools/rig/cubre.js`).

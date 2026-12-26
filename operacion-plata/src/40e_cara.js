@@ -1,6 +1,6 @@
 /* CARA · párpados y comisuras para los primeros planos. Los ojos están pintados en la textura y no se tocan: encima de cada uno hay una piel fina con el color
    de la propia cara. Abierta está plegada en una línea, sin área, y no se dibuja nada; al cerrar, los huesos la bajan siguiendo el relieve hasta el borde de abajo.
-     e.cara = { par: 0..1 cierre · gui: guiño, -1 el ojo derecho y 1 el izquierdo · com: -1..1 comisuras · auto: 0 apaga el parpadeo solo y los ojos de muertos y dormidos }
+     e.cara = { ent: 0..1 párpado de abajo apretado · par: 0..1 cierre · gui: guiño, -1 el ojo derecho y 1 el izquierdo · com: -1..1 comisuras · auto: 0 apaga el parpadeo solo y los ojos de muertos y dormidos }
    El parpadeo sale del número del soldado y del RELOJ: no pide azar, así el grabador de cine no se corre. */
 'use strict';
 /* ojos medidos sobre la textura, en mm desde el cuello: [x izq, y izq, x der, y der, alto sobre la cuerda, bajo la cuerda], primero el derecho del soldado.
@@ -36,10 +36,10 @@ function pielCara(geo, J, M) {
     const punto = (c, y, f, h) => { const g = toca(c.x, y), r = toca(c.x, h), o = toca(c.x, f) || r; return g && r ? { g, r, o } : null; };
     /* y: alto al cerrar · h: alto plegado · f: alto de donde sale el color · e: despegue */
     const hace = (c, y, h, f, e, som, pest, ny, huesos) => { const q = punto(c, y, f, h); if (!q) return null; const z0 = q.r.z + .0005, dy = Math.abs(y - h) / PAR_H, dz = cl((q.g.z + e - z0) / PAR_H, -dy, dy); return { x: c.x, y: h, z: z0, o: q.o, som, pest, ny, h: huesos, w: huesos.length > 1 ? [(dy - dz) / 2, (dy + dz) / 2] : [dy] }; };
-    const sup = [], inf = [], B1 = [IH['pa' + L_], IH['pb' + L_]], B2 = [IH['pi' + L_]]; const col = (c, t) => cs > 0 ? c.t + (cs + cf * t) / 1000 : c.b + (cs + cf * (1 - t)) / 1000, borde = (c) => c.b + (c.t - c.b) * .2;
+    const sup = [], inf = [], B1 = [IH['pa' + L_], IH['pb' + L_]], B2 = [IH['pi' + L_], IH['pj' + L_]]; const col = (c, t) => cs > 0 ? c.t + (cs + cf * t) / 1000 : c.b + (cs + cf * (1 - t)) / 1000, borde = (c) => c.b + (c.t - c.b) * .2;
     for (let j = 0; j <= NF; j++) { const t = j / NF; sup.push(C.map((c) => hace(c, lerp(c.t, borde(c), t), c.t, col(c, t), (.9 + 1.3 * Math.sin(PI * Math.min(1, t * .85 + .05)) * c.s) / 1000, sb + (1 - sb) * (.34 * Math.pow(1 - t, 2) + .12 * t * t), 0, .5 - t * 1.1, B1))); }
     /* pestañas: el borde oscuro */ for (const d of [0, 1]) sup.push(C.map((c) => hace(c, borde(c) - d * .0011 * c.s, c.t, c.t, .0013, 0, 1, 0, B1)));
-    for (const t of [0, 1]) inf.push(C.map((c) => hace(c, c.b + (c.t - c.b) * .2 * t, c.b, col(c, 1), .0007, sb * t + .16 * t, 0, .35, B2)));
+    for (const t of [0, 1]) inf.push(C.map((c, i) => { const v = hace(c, c.b + (c.t - c.b) * .2 * t, c.b, col(c, 1), .0007, sb * t + .16 * t, 0, .35, B2); if (v) { /* de la nariz para afuera, de un hueso al otro */ const d = Math.abs(v.w[0] + v.w[1]), f = tramo(k ? i / NC : 1 - i / NC, .3, .85); v.w = [d * (1 - f), d * f]; } return v; }));
     if ([...sup, ...inf].some((f) => f.some((v) => !v))) { console.warn('cara: ojo sin malla', M.nom, L_); return; }
     const S = sup.map(fila), N = inf.map(fila); for (let j = 0; j < NF; j++) une(S[j], S[j + 1]); une(S[NF + 1], S[NF + 2]); une(N[1], N[0]);
   });
@@ -66,12 +66,14 @@ const azCara = (i, k) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.545
 function parpadeo(e) {
   const i = (e.id || 0) + 1, P = 3.4 + azCara(i, 1) * 1.2, D = e.cansado ? .32 : .15, t = RELOJ + azCara(i, 2) * P, k = Math.floor(t / P), u = (t - k * P - azCara(i, k % 977 + 3) * Math.min(6 - P, P - 2)) / D; return u <= 0 || u >= 1 ? 0 : u < .35 ? u / .35 : u < .5 ? 1 : 1 - (u - .5) / .5;
 }
+/* ent: párpado de abajo apretado, 0..1 (esquina de afuera): sol de frente, puntería, sonrisa. Apuntando, el soldado entrecierra solo y uno de cada dos guiña el ojo izquierdo */
 function caraPaso(e) {
-  const H = e.g.H; if (!H.paR) return; const c = e.cara, au = !c || c.auto !== 0; let r = 0, l = 0, m = 0; const fijo = au && (e.muerto || e.act && e.act.k === 'hamaca');
-  if (fijo) r = l = e.muerto && !e.mFin ? tramo(e.mt || 0, .15, .9) : 1; else if (e.lej === undefined || e.lej < CARA_D * Math.max(1, 50 / CAM.fov)) { if (au) r = l = Math.max(parpadeo(e), e.cansado ? .16 : 0); }
-  else if (!c || au) { if (!H.caraK) return; caraPone(H, 0, 0, 0); return; }
-  if (c) { const p = cl(c.par || 0, 0, 1), g = cl(c.gui || 0, -1, 1); r = Math.max(r, p, -g); l = Math.max(l, p, g); m = cl(c.com || 0, -1, 1); } caraPone(H, r, l, m);
+  const H = e.g.H; if (!H.paR) return; const c = e.cara, au = !c || c.auto !== 0; let r = 0, l = 0, m = 0, s = 0; const fijo = au && (e.muerto || e.act && e.act.k === 'hamaca');
+  if (fijo) r = l = e.muerto && !e.mFin ? tramo(e.mt || 0, .15, .9) : 1; else if (e.lej === undefined || e.lej < CARA_D * Math.max(1, 50 / CAM.fov)) { if (au) { r = l = Math.max(parpadeo(e), e.cansado ? .16 : 0); if (e.apS > .3 && !e.toma && !e.modo && e.arma !== 'pistola') { s = tramo(e.apS, .3, .95) * .8; if (e.id & 1) l = Math.max(l, s * .95); } } }
+  else if (!c || au) { if (!H.caraK) return; caraPone(H, 0, 0, 0, 0); return; }
+  if (c) { const p = cl(c.par || 0, 0, 1), g = cl(c.gui || 0, -1, 1); r = Math.max(r, p, -g); l = Math.max(l, p, g); m = cl(c.com || 0, -1, 1); s = Math.max(s, cl(c.ent || 0, 0, 1), m * .7); } caraPone(H, r, l, m, s);
 }
-function caraPone(H, r, l, m) {
-  const k = r + l * 7 + m * 53; if (k === (H.caraK || 0)) return; H.caraK = k; for (const [s, v, x] of [['R', r, -1], ['L', l, 1]]) { const h = v * PAR_H; H['pa' + s].position.set(0, -h, -h); H['pb' + s].position.set(0, -h, h); H['pi' + s].position.set(0, h, 0); for (const q of ['cm', 'cn']) H[q + s].position.set(m * x * .0015, m * .0035, -Math.abs(m) * .0008); } for (const n of CARA_H) H[n].updateMatrix();
+function caraPone(H, r, l, m, e_) {
+  e_ = Math.round((e_ || 0) * 16) / 16;
+  const k = r + l * 7 + m * 53 + e_ * 371; if (k === (H.caraK || 0)) return; H.caraK = k; for (const [s, v, x] of [['R', r, -1], ['L', l, 1]]) { const h = v * PAR_H; H['pa' + s].position.set(0, -h, -h); H['pb' + s].position.set(0, -h, h); H['pi' + s].position.set(0, Math.max(h, e_ * .35 * PAR_H), 0); H['pj' + s].position.set(0, Math.max(h, e_ * PAR_H), 0); for (const q of ['cm', 'cn']) H[q + s].position.set(m * x * .0015, m * .0035, -Math.abs(m) * .0008); } for (const n of CARA_H) H[n].updateMatrix();
 }
