@@ -5,6 +5,7 @@
  --cuadros carpeta: guarda los cuadros; si se corta o se borra un tramo, la próxima vez filma solo lo que falta
    --juntos 2: cuántos tramos filma a la vez (cada uno ocupa unos 3 GB con los modelos originales)
    --solosonido 1 --sal mezcla.wav: arma solo el sonido, sin filmar (con --partes 1)
+   --crf 20: compresión del video (menos es mejor)
    --cortes 31.7,62.8: dónde empalma cada tramo (en un cambio de plano no se nota)
    --fotos 3,8.5 --sal carpeta: solo esos segundos, como png, para revisar.
    Sonido: voces y efectos sueltos en su segundo exacto; los bucles de ambiente, con el volumen que pide cada escena. */
@@ -57,6 +58,6 @@ const n0 = Math.round(desde * fps), n1 = Math.round(hasta * fps);
     if (A.pista) { E.push('-i', path.resolve(A.pista)); F.push(`[${k++}:a]atrim=${desde},asetpts=PTS-STARTPTS,volume=${N('pistavol', .8)},${est}[m0]`, baja ? comp('m0', 'l2', 4) + '[m]' : '[m0]anull[m]'); M.push('[m]'); }
     ff([...E, '-filter_complex', F.join(';') + ';' + M.join('') + `amix=inputs=${M.length}:normalize=0:dropout_transition=0,volume=${N('final', 1)},alimiter=limit=.9:level=disabled,apad[o]`, '-map', '[o]', '-t', String(dura), '-ar', '44100', wav]); }
   if (A.solosonido) { fs.copyFileSync(wav, sal); if (voc) fs.copyFileSync(voc, sal + '.voz.wav'); fs.writeFileSync(sal + '.json', JSON.stringify(S.concat(LZ).map((e) => [+e.t.toFixed(2), e.n, +e.v.toFixed(2), e.fin && +e.fin.toFixed(2)]))); borra(); console.log(sal, S.length + ' sonidos', LZ.length + ' bucles'); return; }
-  ff(['-framerate', String(fps), '-i', path.join(dir, 'c%06d.jpg'), ...(n ? ['-i', wav] : []), ...(A.grado ? ['-vf', A.grado] : []), '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', ...(n ? ['-c:a', 'aac', '-b:a', '160k'] : []), '-t', String(dura), '-movflags', '+faststart', sal]);
+  ff(['-framerate', String(fps), '-i', path.join(dir, 'c%06d.jpg'), ...(n ? ['-i', wav] : []), ...(A.grado ? ['-vf', A.grado] : []), '-c:v', 'libx264', '-crf', String(N('crf', 20)), '-pix_fmt', 'yuv420p', ...(n ? ['-c:a', 'aac', '-b:a', '160k'] : []), '-t', String(dura), '-movflags', '+faststart', sal]);
   borra(); console.log(sal, dura.toFixed(1) + ' s', n1 - n0 + ' cuadros', S.length + ' sonidos', (fs.statSync(sal).size / 1e6).toFixed(1) + ' MB');
 })().catch((e) => { console.error(e); process.exit(1); });

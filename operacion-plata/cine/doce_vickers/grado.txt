@@ -1,0 +1,1 @@
+eq=contrast=1.05:brightness=-.005:saturation=.88,curves=r='0/.012 .5/.51 1/.985':b='0/.022 .5/.485 1/.94',noise=alls=4:allf=t
