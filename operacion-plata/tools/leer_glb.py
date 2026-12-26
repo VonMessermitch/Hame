@@ -23,6 +23,7 @@ def glb(p,piel=False):   # piel: con los huesos en la pose en que viene el archi
         n=j['nodes'][i];W=M@T(n);nm=rn+'/'+n.get('name','');WN[i]=W
         if 'mesh' in n:
             for p in j['meshes'][n['mesh']]['primitives']:
+                if p.get('mode',4)!=4: continue   # líneas sueltas: el motor tampoco las toma como malla
                 a=p['attributes'];P=acc(a['POSITION'])@W[:3,:3].T+W[:3,3];I=(acc(p['indices']) if 'indices' in p else np.arange(len(P))).astype(int).reshape(-1,3);u=acc(a['TEXCOORD_0']) if 'TEXCOORD_0' in a else np.zeros((len(P),2))
                 if np.linalg.det(W[:3,:3])<0:I=I[:,::-1]
                 O.append((nm,P,u,I,mat(p.get('material'))));SK.append((n.get('skin'),a) if piel and 'skin' in n else None)

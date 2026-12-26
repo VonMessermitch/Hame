@@ -186,3 +186,20 @@ Son los equivalentes más cercanos con licencia libre: el Mauser 1908 es de la f
 
 ## Uniformes uruguayos
 `modelos/skin_uru_1.jpg`, `skin_uru_2.jpg` y `skin_uru_med.jpg` son propias del proyecto, pintadas sobre el desplegado de «Character models from FPS Creator Classic», de Blush Bunny Girl (CC BY 4.0). Las arma `tools/skins_uruguay.py`; no van giradas.
+
+## Formosa a escala real (tanda «estacion»)
+Todos de Sketchfab, CC BY 4.0, salvo los dos últimos. Copias livianas con `tools/sketchfab.py … estacion`.
+
+| Archivo | Original | Autor | Dónde |
+|---|---|---|---|
+| locomotora.glb | [Type 159 Narrow-gauge Locomotive](https://sketchfab.com/3d-models/type-159-narrow-gauge-locomotive-ae6f850bab104be4a5bce673f30b3390) | frantommor | Locomotora de la estación |
+| vagon.glb | [Usra_boxcar_classrr40](https://sketchfab.com/3d-models/usra-boxcar-classrr40-5e7ea29bd28d400c99008d4fb79607b2) | Bacon | Vagones cerrados |
+| batea.glb | [5-Plank Truck](https://sketchfab.com/3d-models/5-plank-truck-258014f26dc94c5ebc5fc91f8a78d8e2) | Geoffrey The Purple Engine | Vagones abiertos |
+| bolivar.glb | [Estatua Ecuestre de Simón Bolívar](https://sketchfab.com/3d-models/estatua-ecuestre-de-simon-bolivar-b89e594ed17f49b0b586a1f40c75b0d0) | eliezerjff | Monumento de la plaza. Cambios: se recortó la escalinata del escaneo, la malla se simplificó con error máximo de 4 mm y se le dio pátina verde a la copia liviana |
+| registradora.glb | [Abandoned Cash Register – Game Ready](https://sketchfab.com/3d-models/abandoned-cash-register-game-ready-c5fb6b714897438fbb1cb4fdcb3986e4) | olegolegperepelica | Mostrador del almacén. Cambios: se borraron de la textura la bandera de Estados Unidos y las demás calcomanías |
+| carretilla.glb | [Antique Hand Carts Type B](https://sketchfab.com/3d-models/antique-hand-carts-type-b-06fa6bf2c9be46bcabaabf624101c133) | Mad_Lobster_Workshop | Estación, almacén y galpón; solo la variante de madera |
+| sacos.glb | [Burlap sacks](https://sketchfab.com/3d-models/burlap-sacks-150319d524aa4e06b82ef0e8a66fae67) | denj666 | Almacén, veredas y galpón |
+| pozo.glb | [Water well](https://sketchfab.com/3d-models/water-well-fc939e9db4d847309a2e147df04c2e56) | valk1r1n | Patios de Formosa; ranchos de Formosa I, II, III y VI y estancia de los Andes |
+| cruces.glb | [Graveyard props](https://sketchfab.com/3d-models/graveyard-props-ae35b6086e0b45d3941a61086b5e3d10) | max_imum | Tumbas junto a las capillas (Formosa II y III) |
+| bancoplaza.glb | [painted_wooden_bench](https://polyhaven.com/a/painted_wooden_bench) | Poly Haven | CC0. Bancos de plaza, avenida y andén |
+| pizarra.glb | [standing_chalkboard_01](https://polyhaven.com/a/standing_chalkboard_01) | Poly Haven | CC0. Escuela, estación y comercios |

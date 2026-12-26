@@ -97,3 +97,7 @@ Los tres del repo, aparte y repintados: Stahlhelm oliva para los argentinos, Adr
 - Correaje pegado al torso: nada colgando que se estire al correr.
 - Altura de 1,75 m, pies en y = 0 y mirando a +Z.
 - Prueba en el juego: apuntar, agacharse, recargar y caer.
+
+## Plancha «Ciudad 1938»
+Una sola generación, nueve objetos en 3×3: horno de barro, pozo con arco de hierro, buzón, surtidor a manivela, sulky, moto militar con sidecar, zorra de vía, carrete de cable telefónico y armón de artillería. Tarea `01a2b043-09ea-7c2b-ad11-6498a4b32162`, modelo `01a2b044-5d82-73e1-954c-831b347e4d9a`.
+Falta exportar el GLB desde Tripo Studio. Mientras tanto, buzón, surtidor, zorra y sulky están hechos por código en `CALLE` (`src/87c_formosa_ciudad.js`); horno y pozo usan modelos que ya había.

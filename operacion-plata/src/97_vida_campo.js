@@ -32,7 +32,7 @@ const VIDA = {
   puesto() { for (const [x, z, r] of [[12, -19, .8], [17, -22, 2.4], [20.5, -17.5, 4]]) bicho('k_vaca', x, z, r, ra(.95, 1.05)); perro([[3, 12], [13, 11], [15, 3], [10, 12.6]]); },
   pilco() { for (const [x, z, r] of [[-26, 61, 1], [-21.4, 64, 4]]) bicho('k_vaca', x, z, r); for (const [x, s, r, k] of [[34, 1, 2.6, 1], [36.2, 1, 3.6, .8], [38.5, 1, 2.2, .62], [-65, 1, 2, 1], [-66.4, 1, 3.4, .7]]) bicho('k_carpincho', x, orilla(x, s, .35) + (k < 1 ? .6 : 0), r, k); for (const [x, s, r] of [[14.2, 1, 2.2], [6, -1, .8], [-56.2, 1, .6]]) { const z = orilla(x, s, .12); bicho('k_yacare', x, z, r); } },
   camino() { for (const [x, z, r] of [[-23, -222, .5], [-17.5, -219.6, 2.8]]) bicho('k_vaca', x, z, r); for (const [x, k, r] of [[-22, 1, 1.6], [-24, .7, 2.4], [27, 1, 5]]) bicho('k_carpincho', x, orilla(x, 1, .3), r, k); perro([[-25, -199], [-34, -198], [-35, -207], [-34, -198]]); let t = ra(35, 50), n = 0; MUN.anim.push((q, dt) => { t -= dt; if (t < 0 && n < 3) { n++; t = ra(80, 120); potez(-20, JUG.z - 260, 0, 58); potez(4, JUG.z - 285, 0, 64); } }); },
-  formosa() { perro([[-14, -62], [-8, -58], [2, -60], [-6, -64]]); },
+  formosa() { perro([[-16, -214], [-10, -208], [2, -211], [-8, -217]]); },
   hermanos() { perro([[10, 44], [18, 46], [26, 43], [17, 47]]); let t = 50, n = 0; MUN.anim.push((q, dt) => { t -= dt; if (t < 0 && n < 2) { n++; t = ra(110, 150); potez(-30, JUG.z - 280, .06, 60); potez(-6, JUG.z - 300, .06, 66); } }); }
 };
 /* lo que va fundido con el mapa (choca, tapa y entra en la navegación) */
