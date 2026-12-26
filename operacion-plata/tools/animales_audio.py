@@ -11,7 +11,8 @@ V = dict(vaca1=(177253, .8, 2.4, 1, 70), vaca2=(177253, 3.6, 5.25, .94, 70), vac
   pinguino1=(700949, 1.3, 4.4, 1, 150), pinguino2=(700949, 11.6, 12.95, 1, 150), pinguino3=(700949, 15.95, 17.05, 1, 150), pinguino4=(700949, 21.9, 23.6, 1, 150),
   foca1=(499564, .05, 1.3, 1, 90), foca2=(499564, 3.5, 4.35, 1, 90), foca3=(499564, 30.4, 32.55, 1, 90), foca4=(849186, 2.15, 2.75, 1, 90),
   carpincho1=(583077, .1, 1.25, .62, 70), carpincho2=(583077, 2.15, 3.5, .58, 70), carpincho3=(583077, 9.0, 10.35, .6, 70),
-  yacare1=(527844, 1.2, 3.0, .92, 45), yacare2=(527844, 7.5, 9.7, .88, 45), orca1=(198937, 15.0, 16.7, .92, 80))
+  yacare1=(527844, 1.2, 3.0, .92, 45), yacare2=(527844, 7.5, 9.7, .88, 45), orca1=(198937, 15.0, 16.7, .92, 80),
+  buho1=(787733, 1.75, 5.0, .95, 150), buho2=(787733, 10.75, 14.3, .92, 150), ave1=(649218, 3.05, 4.3, 1, 1200), ave2=(649218, 9.45, 12.9, 1, 1200), ave3=(649218, 14.2, 15.3, 1, 1200), ave4=(649218, 20.4, 21.7, 1, 1200))
 def lee(i): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', F + '%d.mp3' % i, '-ac', '1', '-ar', str(S), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, 'f4').astype(float)
 def sale(o, x, kb, hp=60, meta=-18):
     filt = 'highpass=f=%d' % hp; e = ['ffmpeg', '-hide_banner', '-nostats', '-f', 'f32le', '-ar', str(S), '-ac', '1', '-i', '-']; b = x.astype('f4').tobytes()
@@ -29,4 +30,6 @@ for q in range(int(len(y) / t)):
     k, g, v = P[q % N]; z = np.interp(np.arange(0, len(K[k]) - 1, v), np.arange(len(K[k])), K[k]) * g; a = q * t; z = z[:len(y) - a]; z[-200:] *= np.linspace(1, 0, 200); y[a:a + len(z)] += z
 sale(A + '/snd/galope.mp3', y[:int((N * T + .6 + 2400 / 44100) * S)], 40, 60, -20); print('tranco %.2f s' % T)
 x = lee(538697)[int(4.9 * S):int(5.65 * S)]; sale(A + '/snd/relincho.mp3', np.concatenate([x, np.zeros(int(.12 * S)), lee(347036)[int(1.2 * S):int(3.75 * S)] * .8]), 40, 120)
+# coro de ranas en bucle: la cola se funde con el principio
+x = lee(323628); c = int(1.2 * S); y = x[int(2 * S):int(14 * S)].copy(); w = np.linspace(0, 1, c); y[:c] = y[:c] * np.sqrt(w) + x[int(14 * S):int(14 * S) + c] * np.sqrt(1 - w); sale(A + '/banco/ranas_b.mp3', y, 48, 250, -20)
 print(len(V), 'voces')

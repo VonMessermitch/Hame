@@ -33,3 +33,9 @@ Todos de freesound.org, licencia **CC0 1.0** (dominio público), comprobada en l
 - **Carpincho:** no apareció una grabación libre que sirviera; es ronroneo de cobayo (misma familia, cávidos) bajado de tono.
 - **Yacaré:** gruñido de aligátor. **Pingüinos:** Humboldt, del mismo género que el magallánico. **Foca:** lobos marinos de Chile.
 - **Descartados al revisar el espectro:** 849980 (parece una persona diciendo «capybara»), 814471 (parece sintético), 166707 (vacío).
+
+## Noche y amanecer del Chaco (Formosa, misión I)
+Todas CC0 1.0, comprobado en la página de cada una.
+- **Ranas** (`ranas_b`): freesound 323628, «Ranas I.wav», Tito Lahaye.
+- **Pájaros** (`a_ave1-4`): freesound 649218, «birds san marcos sierras.aif», mmiinneerr. Son de Córdoba (San Marcos Sierras), no del Chaco.
+- **Búho** (`a_buho1-2`): freesound 787733, «Perfect Spooky Owls», DreamSavvyr. La página no dice la especie; bajado apenas de tono.

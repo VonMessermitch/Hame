@@ -29,3 +29,6 @@ Lo arma `tools/banco_audio.py`. Recortes CC0 y síntesis: `tools/fuentes.py` -> 
 
 ## Fusil de cerrojo (`recursos/fusil_cerrojo/fz_*.mp3`)
 Recortados del video de referencia que aportó el dueño del proyecto. Uso personal, no redistribuir. Detalle en `recursos/fusil_cerrojo/README.md`.
+
+## Pasos en barro (`snd/barro1-3`)
+De `veil-below/snd/paso_barro_0..2` (pack Western Front): solo dentro del juego.
