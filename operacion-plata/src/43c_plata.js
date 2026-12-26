@@ -85,7 +85,7 @@ function plFuncion(e, D) {
   }
 }
 /* ancho de la frente de cada cuerpo, para la venda */
-function plCabeza(n, geo, J) { const k = 'cb' + n; if (_plB[k]) return _plB[k]; const P = geo.attributes.position, y = J.neck[1] + .125; let x = 0, z0 = 9, z1 = -9; for (let i = 0; i < P.count; i++) if (Math.abs(P.getY(i) - y) < .03 && Math.abs(P.getX(i)) < .14) { x = Math.max(x, Math.abs(P.getX(i))); z0 = Math.min(z0, P.getZ(i)); z1 = Math.max(z1, P.getZ(i)); }
+function plCabeza(n, geo, J) { const k = 'cb' + n; if (_plB[k]) return _plB[k]; if (/Tommy/.test(n)) return _plB[k] = { x: .214, y: .142, z: .087, d: .266 }; /* sobre la frente, bajo el casco */ const P = geo.attributes.position, y = J.neck[1] + .125; let x = 0, z0 = 9, z1 = -9; for (let i = 0; i < P.count; i++) if (Math.abs(P.getY(i) - y) < .03 && Math.abs(P.getX(i)) < .14) { x = Math.max(x, Math.abs(P.getX(i))); z0 = Math.min(z0, P.getZ(i)); z1 = Math.max(z1, P.getZ(i)); }
   if (z1 < z0) return _plB[k] = { x: .2, y: .12, z: .01, d: .23 }; const hy = J.neck[1] - .03 + .07; return _plB[k] = { x: x * 2 + .008, y: y - hy, z: (z0 + z1) / 2 - .01, d: z1 - z0 + .008 }; }
 
 /* ------------------------------------------------ civiles: c saco o vestido · s camisa · p pantalón · t sombrero · b bulto · h estatura · w ancho */
@@ -137,7 +137,7 @@ function plQuita(e) { const P = e.pl; for (const [m] of P.cosas) { m.parent && m
     const i = e.id, D = PLD[JUEGO.cap] || {}, v = (k) => plAz(i, k), quien = e.n ? .25 : 1;
     const h = 1 + ((v(40) - .5) * .11) * quien, w = 1 + ((v(41) - .5) * .09) * quien; e.g.scale.set(w, h, w);
     e.pl.ladeo = (v(42) - .5) * .17 * quien; e.pl.gira = (v(43) - .5) * .5 * quien;
-    if (e.g.H.casco) { e.g.H.casco.rotation.z = (v(44) - .5) * .22; e.g.H.casco.rotation.x += (v(45) - .6) * .14; }
+    if (e.g.H.casco) { e.g.H.casco.rotation.z = (v(44) - .5) * .1; e.g.H.casco.rotation.x += (v(45) - .6) * .07; }
     plDesgaste(e, D); plFuncion(e, D); e.pl.hecho = 1; return e;
   };
   ponerRadio = function (e) { r0(e); if (e.pl) { plQuita(e); e.pl.rol = 'radista'; } return e; };

@@ -109,7 +109,7 @@ const CAT = [[-14.6, -22.6], [-12, -22.9], [-1.7, -22.8], [-14.6, -18.4], [-5, -
 const enCatre = (u, i, o) => { const [x, z] = CAT[i], h = yacente('her', x, z, 0, 5.08 + .42, 0); h.uni0 = u; quitarKit(h); h.b = 'C'; venda(h, i); return Object.assign(h, o); };
 /* en camiseta y vendado no se sabe de qué lado vino */
 const VENDA = new T.MeshLambertMaterial({ color: 0xe4ddc8 });
-function venda(e, i) { const H = e.g.H, p = (b, x, y, z, a, c, d, r) => { const m = new T.Mesh(gC, VENDA); m.position.set(x, y, z); m.scale.set(a, c, d); m.rotation.z = r || 0; H[b].add(m); }; if (i % 3 !== 1) p('hd', 0, .175, .01, .215, .062, .262, .12); if (i % 3 === 1) p('eL', 0, -.1, 0, .115, .17, .115); if (i % 3 === 2) p('aR', 0, -.13, 0, .15, .13, .15); }
+function venda(e, i) { const H = e.g.H, p = (b, x, y, z, a, c, d, r) => { const m = new T.Mesh(gC, VENDA); m.position.set(x, y, z); m.scale.set(a, c, d); m.rotation.z = r || 0; H[b].add(m); }; if (i % 3 !== 1) /Tommy/.test(e.g.nom) ? p('hd', -.008, .148, .087, .212, .05, .262, .08) : p('hd', 0, .175, .01, .215, .062, .262, .12); if (i % 3 === 1) p('eL', 0, -.1, 0, .115, .17, .115); if (i % 3 === 2) p('aR', 0, -.13, 0, .15, .13, .15); }
 /* quien camina despacio de un lado a otro */
 const anda = (e, x, z, v, fn) => { e.fijo = 0; e.modo = null; e.mira = null; e.vMax = v || 1.4; e.orden = { t: 'def', x, z, r: .5 }; e.dx = undefined; if (fn) lateral((function* () { const T0 = RELOJ; yield () => hyp(e.x - x, e.z - z) < 1.3 || RELOJ - T0 > 26 || e.fuera; if (!e.fuera) fn(e); })()); };
 const planta = (e, yaw) => { e.fijo = 1; e.orden = null; e.ruta = null; e.modo = 'quieto'; if (yaw !== undefined) e.yaw = yaw; };

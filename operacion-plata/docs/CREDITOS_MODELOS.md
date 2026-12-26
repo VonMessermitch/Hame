@@ -180,3 +180,6 @@ El original es la variante de exportación lituana, muy parecida a la argentina.
 | ZB vz. 30 (`modelos/zb26.glb`) | [ZB-26 (Low-Poly)](https://sketchfab.com/3d-models/72aa3c8d5464495da4df6bb42adb24a0) | GoldbergR | CC BY 4.0 |
 
 Son los equivalentes más cercanos con licencia libre: el Mauser 1908 es de la familia del 98 y la vz. 30 deriva de la 26. La Colt 1895, la Astra 400, las cargas de demolición y el recado de la caballería están hechos por código.
+
+## Casco Adrian
+`src/39c_casco_adrian.js` es la malla completa del Adrian de «Great War helmets», de Volmet (CC BY 4.0), sacada con `tools/casco_adrian.py`. Va enganchada al hueso de la cabeza. El Brodie que traían los cuerpos se redujo a la forma del cráneo en `src/39d_craneo.js`; ahí también está el calce (`CASCO_AJ`).
