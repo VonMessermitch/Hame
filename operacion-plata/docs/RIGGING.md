@@ -146,3 +146,18 @@ Un commit por causa. `git revert <commit>`, del más nuevo al más viejo, y desp
 | `d37f5dc` | Caídos y giros normalizados |
 | `e2b3c0a` | Codo, muñeca y señas |
 | `1435113` | Herramientas de auditoría |
+
+## Pesos sanos, pisadas y pases de postura (diciembre de 2026)
+
+63 huesos por soldado (53 del cuerpo y 10 de la cara), sin huesos nuevos ni pivotes movidos. Con 64 la textura de huesos sigue midiendo lo mismo; con 65 se cuadruplica.
+
+| Archivo | Qué hace | Se apaga con |
+|---|---|---|
+| `41r_pesos.js` | limpia pesos de otro miembro, limita codo y mano, reparte la axila; en los chilenos separa manga y costado | `SANA.on = 0` |
+| `41r_pasos.js` | planta apoyada, cadera que cede con cada pisada, cambios de postura con duración propia, tope de giro de muñeca | `PISADA.on = 0` |
+| `41e_apoyo.js`, `41b_peso.js` | la culata entra y sale del piso de a poco; el codo no alterna entre dos salidas | `APOYO.on`, `PESO.on` |
+| `40_soldados.js`, `AGARRE` | dónde se toma un arma que no coincide con los clips de su clase (Steyr-Solothurn) | quitar la entrada |
+
+Auditoría (`tools/auditoria_rig.cjs mallas estados muertes`, media de 276 estados): saltos de articulación en un cuadro 1,72 → 0,61; suela bajo el piso p95 0,18 → 0 cm; brazo dentro del cuerpo p95 0,11 → 0,10 cm.
+
+Pendiente: paneles oscuros bajo la axila del cuerpo ChileC con los brazos muy en alto (la malla viene soldada); mano derecha girada unos 48° con la ametralladora al hombro; mano izquierda girada unos 52° en el argentino id 3 agachado andando con fusil. Los cinco cuerpos chilenos de cerca suman entre 1 y 2 s de carga en la máquina de pruebas; en un teléfono no se midió.

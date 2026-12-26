@@ -19,8 +19,8 @@ function asienta(e, W, w, a, qc, C, dt) {
   ASD.set(0, 0, 0); if (!APOYO.on || e.lej > APOYO.lejos || blanca(e) || e.arma === 'pistola' || e.cargMG) return; const U = culataDe(W); if (!U) return; const k = W.scale.x;
   pesaArma(e, W, a, dt);
   const b = _apv[1].copy(U.c).multiplyScalar(k).applyQuaternion(W.quaternion).add(w), eje = _apv[2].set(0, 0, 1).applyQuaternion(W.quaternion), q = a * a * (3 - 2 * a);
-  if (q > .01) { ASD.copy(huecoDe(e)).applyQuaternion(qc).add(C).sub(b).clampLength(0, .24).multiplyScalar(q); }
-  else if (eje.y < -.75) { const y = b.y - U.alto * .5 * hyp(eje.x, eje.z), f = tramo(-eje.y, .75, .93); if (Math.abs(y) < .24) ASD.y = -y * f; }
+  if (q > .01) { e.asY = 0; ASD.copy(huecoDe(e)).applyQuaternion(qc).add(C).sub(b).clampLength(0, .24).multiplyScalar(q); }
+  else { /* descansando: el talón va al piso. Entra y sale de a poco: cortado de golpe, el arma y los dos codos saltaban en un cuadro */ let t = 0; if (eje.y < -.75) { const y = b.y - U.alto * .5 * hyp(eje.x, eje.z); t = -y * tramo(-eje.y, .75, .93) * (1 - tramo(Math.abs(y), .07, .2)); } const v = e.asY === undefined || dt <= 0 || dt > .2 ? 9 : dt * .75; e.asY = (e.asY || 0) + cl(t - (e.asY || 0), -v, v); ASD.y = e.asY; }
   w.add(ASD);
 }
 function pesaArma(e, W, a, dt) {
