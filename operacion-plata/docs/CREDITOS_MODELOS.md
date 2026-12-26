@@ -183,3 +183,6 @@ Son los equivalentes más cercanos con licencia libre: el Mauser 1908 es de la f
 
 ## Casco Adrian
 `src/39c_casco_adrian.js` es la malla completa del Adrian de «Great War helmets», de Volmet (CC BY 4.0), sacada con `tools/casco_adrian.py`. Va enganchada al hueso de la cabeza. El Brodie que traían los cuerpos se redujo a la forma del cráneo en `src/39d_craneo.js`; ahí también está el calce (`CASCO_AJ`).
+
+## Uniformes uruguayos
+`modelos/skin_uru_1.jpg`, `skin_uru_2.jpg` y `skin_uru_med.jpg` son propias del proyecto, pintadas sobre el desplegado de «Character models from FPS Creator Classic», de Blush Bunny Girl (CC BY 4.0). Las arma `tools/skins_uruguay.py`; no van giradas.

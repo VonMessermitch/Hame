@@ -21,7 +21,7 @@ const OJO_CARA = {
   s_ChileC: { o: [[-61, 149, -32, 146, 5, 4], [11.5, 150, 46, 148, 6, 6]], c: [-3, -2], s: .24 },
   s_ChileD: { o: [[-67, 152, -29, 146, 6, 7], [13, 153, 37, 152, 4, 4.5]], c: [-4, -2], s: .28 }
 };
-OJO_CARA.s_Soldier13 = OJO_CARA.s_Soldier9; OJO_CARA.s_Thug5 = OJO_CARA.s_Thug1; OJO_CARA.s_ChileE = OJO_CARA.s_ChileD;
+OJO_CARA.s_TommyU1 = OJO_CARA.s_TommyU2 = OJO_CARA.s_TommyUM = Object.assign({}, OJO_CARA.s_Tommy3, { s: .06 }); OJO_CARA.s_Soldier13 = OJO_CARA.s_Soldier9; OJO_CARA.s_Thug5 = OJO_CARA.s_Thug1; OJO_CARA.s_ChileE = OJO_CARA.s_ChileD;
 const PAR_H = .02, CARA_D = 14;   /* recorrido de los huesos del párpado (m) y distancia hasta la que se mueve la cara */
 /* agrega la piel de los párpados y pone las comisuras en su hueso. Va después de abreBoca, con los pesos nuevos ya hechos */
 function pielCara(geo, J, M) {

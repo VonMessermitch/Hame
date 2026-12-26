@@ -6,11 +6,11 @@ const HUE = ['b', 'es', 'ch', 'cu', 'hd', 'cR', 'aR', 'eR', 'mR', 'gR', 'cL', 'a
 const KS = .93, HIP = .93, YES = 1.05, CHY = 1.22, ROD = .5, TOB = .1, ZTB = -.07, ZPU = .07;   /* alturas del esqueleto en la malla de 1,96 */
 /* uniforme: cuerpo, tela, fuerza de la tela, casco (y color del casco) */
 /* sk: textura propia de cada cuerpo (src/43b_skins.js); trae el color definitivo y no se tiñe */
-const SKA = { s_Soldier14: 301, s_Soldier16: 302, s_Soldier6: 303 }, SKM = { s_Soldier3: 304, s_Soldier14: 305, s_Soldier6: 306 };   /* ejército y marina */
+const SKU = { s_TommyU1: 307, s_TommyU2: 308, s_TommyUM: 309 }, SKA = { s_Soldier14: 301, s_Soldier16: 302, s_Soldier6: 303 }, SKM = { s_Soldier3: 304, s_Soldier14: 305, s_Soldier6: 306 };   /* ejército y marina */
 const UNI = {
   arg: { bay: 1, c: ['s_Soldier14', 's_Soldier16'], t: 0x64664a, k: .86, sk: SKA }, arg_of: { c: ['s_Soldier6'], t: 0x686a4e, k: .86, sk: SKA }, arg_med: { c: ['s_Soldier14', 's_Soldier16'], t: 0x64664a, k: .86, sk: SKA },
-  uru: { bay: 1, c: ['s_Tommy1', 's_Tommy5'], t: 0x7f8a98, k: .78, h: 'adrian', hc: 0x5e6c7e }, uru_of: { c: ['s_Soldier3'], t: 0x7f8a98, k: .7 }, uru_med: { c: ['s_Tommy3', 's_Tommy1'], t: 0x7f8a98, k: .78, h: 'adrian', hc: 0x5e6c7e }, uru_cab: { bay: 1, c: ['s_Soldier3'], t: 0x8c8260, k: .7 },
-  /* batallón de infantería de Paysandú: caqui verdoso y el Adrian modelo 35 de aluminio, que se entregaba pintado de verde caqui */ uru_py: { bay: 1, c: ['s_Tommy1', 's_Tommy5'], t: 0x86845c, k: .82, h: 'adrian', hc: 0x5b5e3c }, uru_py_of: { c: ['s_Soldier3'], t: 0x8a865e, k: .78 }, uru_py_med: { c: ['s_Tommy3', 's_Tommy1'], t: 0x86845c, k: .82, h: 'adrian', hc: 0x5b5e3c },
+  uru: { bay: 1, c: ['s_TommyU1', 's_TommyU2'], t: 0x86845c, k: .82, h: 'adrian', hc: 0x4a4b34, sk: SKU }, uru_of: { c: ['s_Soldier3'], t: 0x8a865e, k: .78 }, uru_med: { c: ['s_TommyUM'], t: 0x86845c, k: .82, h: 'adrian', hc: 0x4a4b34, sk: SKU }, uru_cab: { bay: 1, c: ['s_Soldier3'], t: 0x8c8260, k: .7 },
+  /* batallón de infantería de Paysandú: caqui verdoso y el Adrian modelo 35 de aluminio, que se entregaba pintado de verde caqui */ uru_py: { bay: 1, c: ['s_TommyU1', 's_TommyU2'], t: 0x86845c, k: .82, h: 'adrian', hc: 0x4a4b34, sk: SKU }, uru_py_of: { c: ['s_Soldier3'], t: 0x8a865e, k: .78 }, uru_py_med: { c: ['s_TommyUM'], t: 0x86845c, k: .82, h: 'adrian', hc: 0x4a4b34, sk: SKU },
   arg_cab: { bay: 1, c: ['s_Soldier14', 's_Soldier16'], t: 0x64664a, k: .86, sk: SKA },
   gua: { c: ['s_Soldier16', 's_Soldier14'], t: 0x8b9296, k: .84 }, gua_of: { c: ['s_Soldier6'], t: 0xa2a7a8, k: .88 }, tan: { c: ['s_Soldier9', 's_Soldier13'], t: 0x4a4a46, k: .8 },
   civ: { c: ['s_Thug1', 's_Thug5'], t: 0x6a5a48, k: .3 }
@@ -18,7 +18,7 @@ const UNI = {
 const esArg = (f) => f === 'arg' || f === 'gen';   /* bandos con armamento y correaje argentinos */
 const PIEL = {}, CASM = {};
 /* los cuerpos de la infantería uruguaya traen equipo inglés modelado aparte (mochila, bolsas, pistolera): se sacan esas mallas, el suyo lo pone 42_equipo.js */
-const VIEJO3 = { s_Tommy1: 1, s_Tommy3: 1, s_Tommy5: 1, s_Soldier3: 1 };
+const VIEJO3 = { s_TommyU1: 1, s_TommyU2: 1, s_TommyUM: 1, s_Tommy1: 1, s_Tommy3: 1, s_Tommy5: 1, s_Soldier3: 1 };
 function pelar(n, M, geo) {
   if (!VIEJO3[n]) return; const P = geo.attributes.position, id = new Map(), pa = [], f = (a) => { while (pa[a] !== a) a = pa[a] = pa[pa[a]]; return a; }, V = []; for (let i = 0; i < P.count; i++) { const k = Math.round(P.getX(i) * 2000) + '|' + Math.round(P.getY(i) * 2000) + '|' + Math.round(P.getZ(i) * 2000); if (!id.has(k)) { id.set(k, pa.length); pa.push(pa.length); } V.push(id.get(k)); }
   const I = geo.index.array; for (let i = 0; i < I.length; i += 3) { pa[f(V[I[i]])] = f(V[I[i + 1]]); pa[f(V[I[i + 1]])] = f(V[I[i + 2]]); } const C = {}; for (let i = 0; i < I.length; i++) { const c = C[f(V[I[i]])] = C[f(V[I[i]])] || { n: 0, x0: 9, x1: -9, y0: 9, y1: -9 }, x = P.getX(I[i]), y = P.getY(I[i]); c.n++; c.x0 = Math.min(c.x0, x); c.x1 = Math.max(c.x1, x); c.y0 = Math.min(c.y0, y); c.y1 = Math.max(c.y1, y); }

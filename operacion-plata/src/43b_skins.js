@@ -3,6 +3,7 @@
 'use strict';
 ORI_T.skins_arg = { f: 'skins_arg', skins: { 301: 'skin_arg_1', 302: 'skin_arg_2', 303: 'skin_arg_of' } };
 ORI_T.skins_mar = { f: 'skins_mar', skins: { 304: 'skin_mar_1', 305: 'skin_mar_2', 306: 'skin_mar_of' } };
+ORI_T.skins_uru = { f: 'skins_uru', skins: { 307: 'skin_uru_1', 308: 'skin_uru_2', 309: 'skin_uru_med' } };
 function ponSkin(q) { const t = TEX[q._sk.n]; q.map = t || q._sk.m; q._sk.u.value = t ? 1 : 0; }
 function cambiaSkins() { for (const id in PIEL) if (PIEL[id]._sk && PIEL[id]._sk.n) ponSkin(PIEL[id]); }
 async function bajaSkins(D) {

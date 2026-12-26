@@ -4485,7 +4485,7 @@ const MOD = {}, TEX = [], MAT = {}; let CAB = null, BIN = null;
 const texto = (id) => { const e = document.getElementById(id), t = e.textContent.trim(); e.remove(); return t; };
 async function inflar(id) { const b = atob(texto(id)), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }
 async function cargarModelos(av) {
-  BIN = await inflar('d_bin'); CAB = JSON.parse(new TextDecoder().decode(await inflar('d_cab'))); /* de lejos (o sin el archivo) la copia liviana del Mauser 1908 y de la ZB es la del Mauser corto y la Madsen: comparten empuñadura */ CAB.m_mau08 = CAB.mauser3; CAB.m_zb30 = CAB.q_madsen; av(.2);
+  BIN = await inflar('d_bin'); CAB = JSON.parse(new TextDecoder().decode(await inflar('d_cab'))); /* de lejos (o sin el archivo) la copia liviana del Mauser 1908 y de la ZB es la del Mauser corto y la Madsen: comparten empuñadura */ /* infantería uruguaya con textura propia: tres copias del mismo cuerpo */ for (const k of ['1', '2', 'M']) CAB['s_TommyU' + k] = Object.assign({}, CAB.s_Tommy3, { piel: Object.assign({}, CAB.s_Tommy3.piel), J: JSON.parse(JSON.stringify(CAB.s_Tommy3.J)) }); CAB.m_mau08 = CAB.mauser3; CAB.m_zb30 = CAB.q_madsen; av(.2);
   const L = [...document.querySelectorAll('script[data-tex]')]; await Promise.all(L.map((s) => new Promise((ok, no) => { const i = new Image(); i.onload = () => { const t = new T.Texture(i); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; t.needsUpdate = true; TEX[+s.dataset.tex] = t; s.remove(); ok(); }; i.onerror = no; i.src = 'data:image/' + (s.dataset.m || 'jpeg') + ';base64,' + s.textContent.trim(); }))); av(.35);
 }
 function geoDe(m) {   /* descuantiza una malla */
@@ -6613,11 +6613,11 @@ const HUE = ['b', 'es', 'ch', 'cu', 'hd', 'cR', 'aR', 'eR', 'mR', 'gR', 'cL', 'a
 const KS = .93, HIP = .93, YES = 1.05, CHY = 1.22, ROD = .5, TOB = .1, ZTB = -.07, ZPU = .07;   /* alturas del esqueleto en la malla de 1,96 */
 /* uniforme: cuerpo, tela, fuerza de la tela, casco (y color del casco) */
 /* sk: textura propia de cada cuerpo (src/43b_skins.js); trae el color definitivo y no se tiñe */
-const SKA = { s_Soldier14: 301, s_Soldier16: 302, s_Soldier6: 303 }, SKM = { s_Soldier3: 304, s_Soldier14: 305, s_Soldier6: 306 };   /* ejército y marina */
+const SKU = { s_TommyU1: 307, s_TommyU2: 308, s_TommyUM: 309 }, SKA = { s_Soldier14: 301, s_Soldier16: 302, s_Soldier6: 303 }, SKM = { s_Soldier3: 304, s_Soldier14: 305, s_Soldier6: 306 };   /* ejército y marina */
 const UNI = {
   arg: { bay: 1, c: ['s_Soldier14', 's_Soldier16'], t: 0x64664a, k: .86, sk: SKA }, arg_of: { c: ['s_Soldier6'], t: 0x686a4e, k: .86, sk: SKA }, arg_med: { c: ['s_Soldier14', 's_Soldier16'], t: 0x64664a, k: .86, sk: SKA },
-  uru: { bay: 1, c: ['s_Tommy1', 's_Tommy5'], t: 0x7f8a98, k: .78, h: 'adrian', hc: 0x5e6c7e }, uru_of: { c: ['s_Soldier3'], t: 0x7f8a98, k: .7 }, uru_med: { c: ['s_Tommy3', 's_Tommy1'], t: 0x7f8a98, k: .78, h: 'adrian', hc: 0x5e6c7e }, uru_cab: { bay: 1, c: ['s_Soldier3'], t: 0x8c8260, k: .7 },
-  /* batallón de infantería de Paysandú: caqui verdoso y el Adrian modelo 35 de aluminio, que se entregaba pintado de verde caqui */ uru_py: { bay: 1, c: ['s_Tommy1', 's_Tommy5'], t: 0x86845c, k: .82, h: 'adrian', hc: 0x5b5e3c }, uru_py_of: { c: ['s_Soldier3'], t: 0x8a865e, k: .78 }, uru_py_med: { c: ['s_Tommy3', 's_Tommy1'], t: 0x86845c, k: .82, h: 'adrian', hc: 0x5b5e3c },
+  uru: { bay: 1, c: ['s_TommyU1', 's_TommyU2'], t: 0x86845c, k: .82, h: 'adrian', hc: 0x4a4b34, sk: SKU }, uru_of: { c: ['s_Soldier3'], t: 0x8a865e, k: .78 }, uru_med: { c: ['s_TommyUM'], t: 0x86845c, k: .82, h: 'adrian', hc: 0x4a4b34, sk: SKU }, uru_cab: { bay: 1, c: ['s_Soldier3'], t: 0x8c8260, k: .7 },
+  /* batallón de infantería de Paysandú: caqui verdoso y el Adrian modelo 35 de aluminio, que se entregaba pintado de verde caqui */ uru_py: { bay: 1, c: ['s_TommyU1', 's_TommyU2'], t: 0x86845c, k: .82, h: 'adrian', hc: 0x4a4b34, sk: SKU }, uru_py_of: { c: ['s_Soldier3'], t: 0x8a865e, k: .78 }, uru_py_med: { c: ['s_TommyUM'], t: 0x86845c, k: .82, h: 'adrian', hc: 0x4a4b34, sk: SKU },
   arg_cab: { bay: 1, c: ['s_Soldier14', 's_Soldier16'], t: 0x64664a, k: .86, sk: SKA },
   gua: { c: ['s_Soldier16', 's_Soldier14'], t: 0x8b9296, k: .84 }, gua_of: { c: ['s_Soldier6'], t: 0xa2a7a8, k: .88 }, tan: { c: ['s_Soldier9', 's_Soldier13'], t: 0x4a4a46, k: .8 },
   civ: { c: ['s_Thug1', 's_Thug5'], t: 0x6a5a48, k: .3 }
@@ -6625,7 +6625,7 @@ const UNI = {
 const esArg = (f) => f === 'arg' || f === 'gen';   /* bandos con armamento y correaje argentinos */
 const PIEL = {}, CASM = {};
 /* los cuerpos de la infantería uruguaya traen equipo inglés modelado aparte (mochila, bolsas, pistolera): se sacan esas mallas, el suyo lo pone 42_equipo.js */
-const VIEJO3 = { s_Tommy1: 1, s_Tommy3: 1, s_Tommy5: 1, s_Soldier3: 1 };
+const VIEJO3 = { s_TommyU1: 1, s_TommyU2: 1, s_TommyUM: 1, s_Tommy1: 1, s_Tommy3: 1, s_Tommy5: 1, s_Soldier3: 1 };
 function pelar(n, M, geo) {
   if (!VIEJO3[n]) return; const P = geo.attributes.position, id = new Map(), pa = [], f = (a) => { while (pa[a] !== a) a = pa[a] = pa[pa[a]]; return a; }, V = []; for (let i = 0; i < P.count; i++) { const k = Math.round(P.getX(i) * 2000) + '|' + Math.round(P.getY(i) * 2000) + '|' + Math.round(P.getZ(i) * 2000); if (!id.has(k)) { id.set(k, pa.length); pa.push(pa.length); } V.push(id.get(k)); }
   const I = geo.index.array; for (let i = 0; i < I.length; i += 3) { pa[f(V[I[i]])] = f(V[I[i + 1]]); pa[f(V[I[i + 1]])] = f(V[I[i + 2]]); } const C = {}; for (let i = 0; i < I.length; i++) { const c = C[f(V[I[i]])] = C[f(V[I[i]])] || { n: 0, x0: 9, x1: -9, y0: 9, y1: -9 }, x = P.getX(I[i]), y = P.getY(I[i]); c.n++; c.x0 = Math.min(c.x0, x); c.x1 = Math.max(c.x1, x); c.y0 = Math.min(c.y0, y); c.y1 = Math.max(c.y1, y); }
@@ -6956,7 +6956,7 @@ const PROPO = { hombro: .86, tronco: .87, brazo: 1.09, ante: .85, grueso: .93, m
 const PROPO_T = Object.assign({}, PROPO, { hombro: .81, tronco: .83, brazo: 1.2, ante: .98 }), propoDe = (n) => /Tommy|Soldier3p?$/.test(n) ? PROPO_T : PROPO;
 /* los chilenos ya vienen con medidas de persona: solo toman los movimientos */
 const conCopia = (n) => !/Chile|Mujer|Thug/.test(n);
-function cuerposPropios(L) { for (const n of L) { const M = CAB[n], k = n + 'p'; if (!conCopia(n)) { M.J.prop = 1; continue; } if (CAB[k]) continue; CAB[k] = Object.assign({}, M, { piel: Object.assign({}, M.piel), J: JSON.parse(JSON.stringify(M.J)), prop: 1 }); LABIOS[k] = LABIOS[n]; if (VIEJO3[n]) VIEJO3[k] = 1; for (const S of [SKA, SKM]) if (S[n]) S[k] = S[n]; } return L.map((n) => conCopia(n) ? n + 'p' : n); }
+function cuerposPropios(L) { for (const n of L) { const M = CAB[n], k = n + 'p'; if (!conCopia(n)) { M.J.prop = 1; continue; } if (CAB[k]) continue; CAB[k] = Object.assign({}, M, { piel: Object.assign({}, M.piel), J: JSON.parse(JSON.stringify(M.J)), prop: 1 }); LABIOS[k] = LABIOS[n]; if (VIEJO3[n]) VIEJO3[k] = 1; for (const S of [SKA, SKM, SKU]) if (S[n]) S[k] = S[n]; } return L.map((n) => conCopia(n) ? n + 'p' : n); }
 /* centro de una pierna a cierta altura, cortando la malla */
 function centroPierna(geo, k, y) {
   const P = geo.attributes.position, I = geo.index.array; let a = 9, b = -9; for (let t = 0; t < I.length; t += 3) for (let j = 0; j < 3; j++) { const p = I[t + j], q = I[t + (j + 1) % 3], ya = P.getY(p), yb = P.getY(q); if ((ya < y) === (yb < y)) continue; const x = lerp(P.getX(p), P.getX(q), (y - ya) / (yb - ya)); if ((x > 0) !== (k === 'L')) continue; a = Math.min(a, x); b = Math.max(b, x); } return (a + b) / 2;
@@ -7184,7 +7184,7 @@ const OJO_CARA = {
   s_ChileC: { o: [[-61, 149, -32, 146, 5, 4], [11.5, 150, 46, 148, 6, 6]], c: [-3, -2], s: .24 },
   s_ChileD: { o: [[-67, 152, -29, 146, 6, 7], [13, 153, 37, 152, 4, 4.5]], c: [-4, -2], s: .28 }
 };
-OJO_CARA.s_Soldier13 = OJO_CARA.s_Soldier9; OJO_CARA.s_Thug5 = OJO_CARA.s_Thug1; OJO_CARA.s_ChileE = OJO_CARA.s_ChileD;
+OJO_CARA.s_TommyU1 = OJO_CARA.s_TommyU2 = OJO_CARA.s_TommyUM = Object.assign({}, OJO_CARA.s_Tommy3, { s: .06 }); OJO_CARA.s_Soldier13 = OJO_CARA.s_Soldier9; OJO_CARA.s_Thug5 = OJO_CARA.s_Thug1; OJO_CARA.s_ChileE = OJO_CARA.s_ChileD;
 const PAR_H = .02, CARA_D = 14;   /* recorrido de los huesos del párpado (m) y distancia hasta la que se mueve la cara */
 /* agrega la piel de los párpados y pone las comisuras en su hueso. Va después de abreBoca, con los pesos nuevos ya hechos */
 function pielCara(geo, J, M) {
@@ -7635,6 +7635,7 @@ function armaKits() { const z = KITF[0]; if (!z) return; const r = z.it.next(); 
    el cuerpo sigue con la suya teñida. El material es siempre el mismo: solo cambia de textura, así vale para los que ya están en escena. */
 ORI_T.skins_arg = { f: 'skins_arg', skins: { 301: 'skin_arg_1', 302: 'skin_arg_2', 303: 'skin_arg_of' } };
 ORI_T.skins_mar = { f: 'skins_mar', skins: { 304: 'skin_mar_1', 305: 'skin_mar_2', 306: 'skin_mar_of' } };
+ORI_T.skins_uru = { f: 'skins_uru', skins: { 307: 'skin_uru_1', 308: 'skin_uru_2', 309: 'skin_uru_med' } };
 function ponSkin(q) { const t = TEX[q._sk.n]; q.map = t || q._sk.m; q._sk.u.value = t ? 1 : 0; }
 function cambiaSkins() { for (const id in PIEL) if (PIEL[id]._sk && PIEL[id]._sk.n) ponSkin(PIEL[id]); }
 async function bajaSkins(D) {
@@ -12375,7 +12376,7 @@ function fjMemo(k, fn) {
 PIDE.p6 = ['c_cajon', 'c_barril', 'c_botiquin', 'c_pesquero', 'q_helecho', 'q_camion', 'q_camion_r', 'q_ford', 'q_ford_r', 'q_poste', 'q_iglesia', 'q_deposito', 'q_alamo', 'q_mata', 'q_casamata', 'k_farola', 'k_pindo', 'q_farol', ...['arma', 'casco', 'torre', 'casco_l', 'torre_l', 'eslabon', 'lejos', 'lejos_t', ...['motriz', 'tensora'].flatMap((n) => [n + '00', n + '01']), ...[0, 1].flatMap((i) => ['rodillo' + i + 0, 'rodillo' + i + 1]), ...[0, 1, 2, 3].flatMap((i) => ['rueda' + i + 0, 'rueda' + i + 1])].map((n) => 'vk_' + n)];
 
 /* armamento uruguayo de época (Mauser 1908 y ZB vz. 30) en toda la campaña del Plata; la carabina de la caballería argentina, en el capítulo VI */
-for (const k in PIDE) if (/^p\d$/.test(k)) PIDE[k] = Array.isArray(PIDE[k][0]) ? PIDE[k].map((x) => [...x, 'm_mau08', 'm_zb30']) : [...PIDE[k], 'm_mau08', 'm_zb30'];
+for (const k in PIDE) if (/^p\d$/.test(k)) PIDE[k] = Array.isArray(PIDE[k][0]) ? PIDE[k].map((x) => [...new Set([...x, 'm_mau08', 'm_zb30', 'skins_uru', 'skins_arg'])]) : [...new Set([...PIDE[k], 'm_mau08', 'm_zb30', 'skins_uru', 'skins_arg'])];
 PIDE.p6.push('mauser3', 'k_caballo');
 
 /* VISOR DE HUESOS · sólo con ?d en la dirección. Con ?d=rig arranca a la vista; con ?d a secas espera la tecla H (o VISOR_RIG.ver()). Hasta que se muestra no se crea nada ni se envuelve ninguna función: costo cero.
