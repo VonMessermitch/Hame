@@ -1,11 +1,13 @@
 # Los doce Vickers
 
-Documental de siete minutos sobre los tanques livianos Vickers-Carden-Loyd del Ejército Argentino, 1937-1938. Se filma con el motor del juego, en 1920×1080 a 24 cuadros. No toca ninguna misión.
+Documental de once minutos y medio (17 escenas, 10 capítulos) sobre los tanques livianos Vickers-Carden-Loyd del Ejército Argentino, 1937-1938. Se filma con el motor del juego, en 1920×1080 a 24 cuadros. No toca ninguna misión.
+
+Todo lo que se modeló para filmarlo es un recurso del motor: ver [Recursos](#recursos).
 
 | Archivo | Qué es |
 |---|---|
-| `narracion.json` | Los 27 párrafos de la narración |
-| `doce.js` | Las nueve partes: escenarios, cámara, rótulos y llamadas |
+| `narracion.json` | Los párrafos de la narración |
+| `doce.js` | Las escenas: cámara, rótulos y llamadas; al final, los bancos de prueba (`*b…`) |
 | `arma.py CARPETA` | Elige tomas de voz, las empareja y calcula los tiempos |
 | `tramo.sh CARPETA PARTE DESDE HASTA` | Filma un tramo; si ya está hecho, lo saltea |
 | `mezcla.py CARPETA [video.mp4]` | Mezcla voz, música y efectos, hace los subtítulos y une todo |
@@ -29,3 +31,34 @@ Fuente principal: D. Keller y K. Mensburg, [Tanque Liviano Vickers](https://tank
 - «Avenida de las Camelias» (P. Maranesi, 1915): Internet Archive, `AvenidaDeLasCamelias`. **La ficha no indica licencia de la grabación**; conviene cambiarla antes de una publicación comercial.
 - Público: Internet Archive, `crowd-cheering-whistle-applause-sound-effect-awarding-320-1`, marcado CC0 por quien lo subió.
 - «Vigilia de Ceniza» y «Quebracho de Acero»: música original del proyecto.
+- Civiles: doce modelos de Sketchfab, CC BY 4.0. Autores en [CREDITOS_MODELOS.md](../../docs/CREDITOS_MODELOS.md#civiles-de-1938).
+
+## Datos en discusión
+La película los muestra como tales, sin elegir en silencio:
+- **Llegada:** el Colegio Militar habla de abril y fines de junio de 1938; Tank Encyclopedia, del 25 de mayo y el 7 de junio.
+- **Motor:** de 50 a 90 HP según la fuente. El esquema del manual argentino lo pone adelante a la derecha.
+- **Calibre de la ametralladora:** .303 o 7,65 mm.
+
+## Cómo marcha la infantería
+| Medida | De dónde sale |
+|---|---|
+| 120 pasos por minuto, 75 cm | [Instituto J. M. de Rosas de San Martín](http://institutorosasdegralsanmartin.blogspot.com/2010/11/en-el-ejercito-argentino-hasta-1949-se.html): regla hasta 1949. Se usa 122, lo que miden los discos de la época |
+| Brazo hasta la altura del hombro | Reglamento de orden cerrado RFP-70-02 (2018), visto en resúmenes, no entero |
+| Pierna a unos 45° frente al palco | Medio paso de ganso del Colegio Militar |
+| Bracea sólo la derecha; izquierda a la cintura, puño cerrado; escarapela a la derecha del casco | Indicaciones del autor |
+
+**No apareció un reglamento de infantería de los años 30: la forma exacta de 1938 es una reconstrucción.** El fusil es un Mauser 98, la familia del modelo argentino 1909, no ese modelo exacto.
+
+## Recursos
+Sirven en cualquier misión o cinemática. No ocupan nada hasta que se piden.
+
+| Qué | Dónde | Cómo se usa |
+|---|---|---|
+| Paso redoblado y de parada, con y sin fusil | `src/46_desfile.js` | `e.paso = 'desfile_redoblado'`, `'desfile_parada'`, y `_arma` |
+| Mauser al hombro, con la culata en la palma | `src/46_desfile.js` | `DESFILE.alHombro(e)` |
+| Doce civiles con vida propia (respiran, siguen con la cabeza) | `src/46_desfile.js`, `modelos/civil_*.glb`, `modelos/civiles_1938.glb` | `DESFILE.civil(nombre, x, y, z, yaw)`, `DESFILE.gentio(lista, '_m')` |
+| Vickers argentino, HAFDASA, banda, abanderado, caballos, público, palco | `src/46c_utileria.js` | `const U = utileria1938(); U.tanque(3, 0, 0, 0)` |
+| Avenida, calle céntrica, galpón, pampa, puerto y sus luces | `src/46c_utileria.js` | `U.paseo()`, `U.avenida(1)`, `U.galpon()`, `U.pampa()`, `U.puerto()` |
+| Conversor de civiles, escarapela del casco | `tools/civiles.mjs`, `tools/escarapela.py` | instrucciones en cada archivo |
+
+La lista completa de funciones está arriba de `src/46c_utileria.js`. El muestrario es la escena `butil`.
