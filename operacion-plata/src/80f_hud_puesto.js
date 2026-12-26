@@ -18,7 +18,7 @@
     let n = -1; if (aca && JUEGO.fase === 1 && PG.ut && !$('#obj').textContent.includes('pistas')) n = PG.ut.pistas.filter((s) => !s.visible).length;
     if (n !== n0) { n0 = n; pis.hidden = n < 0; if (n >= 0) pis.innerHTML = 'Pistas ' + '<b>' + '◆'.repeat(n) + '◇'.repeat(3 - n) + '</b> ' + n + ' de 3'; }
     /* los topes son los de pgDefensor: a los 22 s muere Heredia, a los 40 se pierde el telégrafo; en rojo desde el aviso de urgencia */
-    const def = aca && JUEGO.fase === 3 && PG.def; medidor(he, def ? PG.peHe : 0, 22, 10); medidor(ra_, def ? PG.peRa : 0, 40, 18);
+    const def = aca && JUEGO.fase === 3 && PG.def; medidor(he, def ? PG.peHe : 0, 28, 10); medidor(ra_, def ? PG.peRa : 0, 40, 18);
     if (n < 0 && he.hidden && ra_.hidden) return;
     /* cuelga del objetivo (o de los cartuchos, si es zurdo: a la izquierda van los botones) */
     const ref = $(AJ.zurdo ? '#muni' : '#obj'), y = ref.offsetTop + ref.offsetHeight + 4; if (y !== alto) { alto = y; D.style.top = y + 'px'; }

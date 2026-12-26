@@ -73,7 +73,7 @@ function vpuGente(v, dt) {
   if (P.cola && Math.abs(v.v) < .1 && !P.para) {
     P.t -= dt; if (P.t <= 0 && v.gente.length) { let n = 0; for (let i = 1; i < v.gente.length; i++) if (v.gente[i].z < v.gente[n].z) n = i; const p = v.gente.splice(n, 1)[0]; if (!p.e.muerto) { p.e.modo = null; P.sal.push({ e: p.e, x0: p.x, z0: p.z, a0: p.a, t: 0, i: P.cola.i++ }); P.t = .55; } }
     for (let j = P.sal.length - 1; j >= 0; j--) {
-      const s = P.sal[j], e = s.e; s.t += dt; const lado = s.x0 < 0 ? -1 : 1, A = .55 + Math.max(0, s.z0 + 3.2) * .35;
+      const s = P.sal[j], e = s.e; if (e.muerto) { e.en = null; P.sal.splice(j, 1); continue; } s.t += dt; const lado = s.x0 < 0 ? -1 : 1, A = .55 + Math.max(0, s.z0 + 3.2) * .35;
       if (s.t < A) { const k = s.t / A; vpuPone(e, v, lerp(s.x0, lado * .3, k), 1.02, lerp(s.z0, -3.3, k), lerp(s.a0, PI, tramo(k, 0, .4))); e.vf = 1.4; e.ag = 1; }
       else { const k = Math.min(1, (s.t - A) / .6), lx = lado * lerp(.3, .85 + (s.i % 3) * .35, k), lz = lerp(-3.3, -4.5 - (s.i % 2) * .45, k); vpuMundo(v, lx, lz, _vpu); const yg = suelo(_vpu.x, _vpu.z, v.y), ym = v.y + 1.02; vpuPone(e, v, lx, 0, lz, PI); e.y = lerp(ym, yg, k * k) + Math.sin(k * PI) * .28; e.g.position.y = e.y; e.ag = k < .75 ? 1 : 0; e.vf = 1;
         if (k >= 1) { P.sal.splice(j, 1); e.en = null; e.mudo = 0; e.sinSom = 0; if (e.som) e.som.visible = true; e.ag = 0; e.y = yg; e.dx = undefined; e.ruta = null; P.bv += .2; if (v.sp) v.sp.vp -= .09; polvareda(e.x, yg, e.z, .7); SON.en('tierra1', e.x, yg, e.z, .45); if (P.cola.fn) P.cola.fn(e, s.i); } }
@@ -93,6 +93,8 @@ function vpuCanoa(c) {
   c.pue = { k: 0, pre: 0, lado: R() < .5 ? -1 : 1, baja: null, toco: 0, ult: 0 };
   if (c.via) { const w = c.via[c.via.length - 1], d = hyp(w[0] - c.x, w[1] - c.z) || 1; c.via[c.via.length - 1] = vpuOrilla(w[0], w[1], (w[0] - c.x) / d, (w[1] - c.z) / d); }
   const m = c.pue.est = new T.Mesh(vpuPlanos([[0, 0, -5, 4.6, 8, 1, 0xffffff, 0, 1, 1, 0]]), vpuMat('estela', { opacity: 0, side: T.DoubleSide })); m.renderOrder = 1; m.visible = false; MUN.g.add(m);
+  /* las que esperan en la otra orilla: desde la meseta la barranca las tapa, y dibujar cinco canoas con veinte hombres costaba más de cien llamadas. Corre después de pasoEnt, que es quien prende a cada uno */
+  let tapada = false; MUN.anim.push(() => { const t = !c.lleg && !c.via && c.z < -95 && CAM.position.z > -30 && CAM.position.y < 5; if (t) { c.g.visible = false; for (let i = 0; i < c.gente.length; i++) c.gente[i].e.g.visible = false; } else if (tapada) c.g.visible = true; tapada = t; });
 }
 /* sobre lo que dejó pasoCan: carga, remada, estela y, al llegar, la proa arriba y ladeada contra la barranca */
 function vpuPasoCanoa(c, t, dt) {
@@ -103,7 +105,7 @@ function vpuPasoCanoa(c, t, dt) {
   if (c.lleg) { if (P.y0 === undefined) P.y0 = g.position.y; g.position.y = lerp(P.y0, MUN.nivel + .15, P.k); g.rotation.x = -.065 * P.k; g.rotation.z = P.lado * .12 * P.k * (1 - n * .08) + Math.sin(t * .8 + c.f) * .004; }
   else { g.position.y += .03 - n * .024 + Math.abs(boga) * .02 * a; g.rotation.x += Math.sin(f * 2) * .014 * a - .01 * a; g.rotation.z += boga * .028 * a + peso * .035; }
   g.updateMatrixWorld(true);
-  for (let i = 0; i < c.gente.length; i++) { const p = c.gente[i], e = p.e; _vpu.set(0, .3, p.z).applyMatrix4(g.matrixWorld); e.x = _vpu.x; e.z = _vpu.z; e.y = _vpu.y - .42; e.g.position.set(e.x, e.y, e.z); e.g.rotation.order = 'YXZ'; e.g.rotation.x = !e.muerto && p.rem ? Math.sin(f + i * .3) * .13 * a : 0; }
+  for (let i = 0; i < c.gente.length; i++) { const p = c.gente[i], e = p.e; _vpu.set(p.x || 0, .3, p.z).applyMatrix4(g.matrixWorld); e.x = _vpu.x; e.z = _vpu.z; e.y = _vpu.y - .42; e.g.position.set(e.x, e.y, e.z); e.g.rotation.order = 'YXZ'; e.g.rotation.x = 0; }
   /* los remos: cuando ya no hay boga se cruzan acostados adentro, no quedan clavados a través del casco */
   if (c.rem && P.k > .5) for (let i = 0; i < c.rem.length; i++) { const p = c.rem[i]; p.rotation.set(HP, i % 2 ? .08 : -.1, 0); p.position.x = i % 2 ? .12 : -.12; p.position.y = .37; }
   const m = P.est; if (c.v > .15 && !c.lleg) { m.visible = true; m.position.set(c.x, MUN.nivel + .09, c.z); m.rotation.y = c.yaw; m.material.opacity = cl(c.v / 1.8, 0, 1) * .75; } else if (m.visible) { m.material.opacity -= dt * .25; if (m.material.opacity <= 0) m.visible = false; }
@@ -114,8 +116,8 @@ function vpuPasoCanoa(c, t, dt) {
 /* bajan por la proa, de a uno y agachados, y saltan al barro donde antes aparecían */
 function vpuDesembarco(c, dt) {
   const B = c.pue.baja; if (!B) return; const s = Math.sin(c.yaw), k = Math.cos(c.yaw);
-  if (Math.abs(c.v) < .2 && (B.t -= dt) <= 0 && c.gente.length) { let n = -1, z = -99; for (let i = 0; i < c.gente.length; i++) { const p = c.gente[i]; if (!p.e.muerto && p.z > z) { z = p.z; n = i; } } if (n >= 0) { const p = c.gente.splice(n, 1)[0]; p.e.modo = null; p.e.g.rotation.x = 0; B.L.push({ e: p.e, z0: p.z, t: 0, i: B.i++ }); B.t = .6; } }
-  for (let j = B.L.length - 1; j >= 0; j--) { const q = B.L[j], e = q.e; q.t += dt; const A = .25 + (2.8 - q.z0) * .22, l = q.i % 2 ? .7 : -.7;
+  if (Math.abs(c.v) < .2 && (B.t -= dt) <= 0 && c.gente.length) { let n = -1, z = -99; for (let i = 0; i < c.gente.length; i++) { const p = c.gente[i]; if (!p.e.muerto && p.z > z) { z = p.z; n = i; } } if (n >= 0) { const p = c.gente.splice(n, 1)[0]; dejaRemo(p.e) /* 41f: suelta el remo, recoge el fusil y deja la postura de remero */; p.e.incl = 0; p.e.modo = null; p.e.g.rotation.x = 0; B.L.push({ e: p.e, z0: p.z, t: 0, i: B.i++ }); B.t = .6; } }
+  for (let j = B.L.length - 1; j >= 0; j--) { const q = B.L[j], e = q.e; if (e.muerto) { e.en = null; B.L.splice(j, 1); continue; } /* el que cae bajando queda donde está */ q.t += dt; const A = .25 + (2.8 - q.z0) * .22, l = q.i % 2 ? .7 : -.7;
     if (q.t < A) { _vpu.set(0, .02, lerp(q.z0, 2.8, q.t / A)).applyMatrix4(c.g.matrixWorld); e.x = _vpu.x; e.y = _vpu.y; e.z = _vpu.z; e.vf = 1.2; e.ag = 1; }
     else { const u = Math.min(1, (q.t - A) / .55), x1 = c.x + s * 3.9 + k * l, z1 = c.z + k * 3.9 - s * l, y1 = suelo(x1, z1); _vpu.set(0, .02, 2.8).applyMatrix4(c.g.matrixWorld); e.x = lerp(_vpu.x, x1, u); e.z = lerp(_vpu.z, z1, u); e.y = lerp(_vpu.y, y1, u) + Math.sin(u * PI) * .35; e.vf = 1.2; e.ag = 1;
       if (u >= 1) { B.L.splice(j, 1); e.en = null; e.mudo = 0; e.sinSom = 0; e.ag = 0; e.y = y1; e.dx = undefined; e.ruta = null; SON.en('tierra2', x1, y1, z1, .45); if (B.fn) B.fn(e, q.i, B.n); } }
@@ -174,3 +176,5 @@ function vpuPasoCaballos(t, dt) {
     let hecho = 0; MUN.anim.push(() => { if (hecho) return; hecho = 1; if (JUEGO.fase >= 3 && !CANS.length) vpuVaradas(); });
   };
 }
+/* lo del mapa anterior se suelta al cambiar de mapa: camiones y caballos retenían el mapa viejo entero, y las voces de animales (97c) se iban sumando en cada reintento */
+{ const v0 = vaciar; vaciar = function (...a) { VPU.T.length = 0; if (VPU.C) VPU.C.length = 0; BVOZ.L.length = 0; return v0.apply(this, a); }; }

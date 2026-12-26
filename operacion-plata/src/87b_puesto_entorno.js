@@ -140,7 +140,7 @@ function puestoFaroles(O) {
   PUE_E.pl = null; if (CAL.v > 0) { const l = PUE_E.pl = new T.PointLight(0xffa858, 1.1, 13, 1.5); l.position.set(-1.6, H + 2, 8.6); MUN.g.add(l); }
 }
 function puestoCielo() {
-  const luna = PUE_E.luna = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: LIENZO.pue_luna, transparent: true, depthWrite: false, fog: false })); luna.scale.set(88, 88, 1); luna.renderOrder = -8; luna.frustumCulled = false; luna._lz = 1; MUN.g.add(luna);
+  const luna = PUE_E.luna = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: LIENZO.pue_luna, transparent: true, depthWrite: false, fog: false })); luna.geometry.propia = 1; luna.scale.set(88, 88, 1); luna.renderOrder = -8; luna.frustumCulled = false; luna._lz = 1; MUN.g.add(luna);
   semilla(19); const P = []; for (let i = 0; i < (CAL.v > 0 ? 420 : 200); i++) { const a = rs() * 6.283, y = .1 + .9 * rs() ** .8, r = Math.sqrt(1 - y * y); P.push(Math.cos(a) * r * 820, y * 820, Math.sin(a) * r * 820); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.propia = 1;
   const e = PUE_E.est = new T.Points(g, new T.PointsMaterial({ color: 0xd8e2ff, size: 1.7, sizeAttenuation: false, transparent: true, depthWrite: false, fog: false })); e.renderOrder = -9; e.frustumCulled = false; MUN.g.add(e);

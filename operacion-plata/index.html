@@ -9623,7 +9623,7 @@ function vpuGente(v, dt) {
   if (P.cola && Math.abs(v.v) < .1 && !P.para) {
     P.t -= dt; if (P.t <= 0 && v.gente.length) { let n = 0; for (let i = 1; i < v.gente.length; i++) if (v.gente[i].z < v.gente[n].z) n = i; const p = v.gente.splice(n, 1)[0]; if (!p.e.muerto) { p.e.modo = null; P.sal.push({ e: p.e, x0: p.x, z0: p.z, a0: p.a, t: 0, i: P.cola.i++ }); P.t = .55; } }
     for (let j = P.sal.length - 1; j >= 0; j--) {
-      const s = P.sal[j], e = s.e; s.t += dt; const lado = s.x0 < 0 ? -1 : 1, A = .55 + Math.max(0, s.z0 + 3.2) * .35;
+      const s = P.sal[j], e = s.e; if (e.muerto) { e.en = null; P.sal.splice(j, 1); continue; } s.t += dt; const lado = s.x0 < 0 ? -1 : 1, A = .55 + Math.max(0, s.z0 + 3.2) * .35;
       if (s.t < A) { const k = s.t / A; vpuPone(e, v, lerp(s.x0, lado * .3, k), 1.02, lerp(s.z0, -3.3, k), lerp(s.a0, PI, tramo(k, 0, .4))); e.vf = 1.4; e.ag = 1; }
       else { const k = Math.min(1, (s.t - A) / .6), lx = lado * lerp(.3, .85 + (s.i % 3) * .35, k), lz = lerp(-3.3, -4.5 - (s.i % 2) * .45, k); vpuMundo(v, lx, lz, _vpu); const yg = suelo(_vpu.x, _vpu.z, v.y), ym = v.y + 1.02; vpuPone(e, v, lx, 0, lz, PI); e.y = lerp(ym, yg, k * k) + Math.sin(k * PI) * .28; e.g.position.y = e.y; e.ag = k < .75 ? 1 : 0; e.vf = 1;
         if (k >= 1) { P.sal.splice(j, 1); e.en = null; e.mudo = 0; e.sinSom = 0; if (e.som) e.som.visible = true; e.ag = 0; e.y = yg; e.dx = undefined; e.ruta = null; P.bv += .2; if (v.sp) v.sp.vp -= .09; polvareda(e.x, yg, e.z, .7); SON.en('tierra1', e.x, yg, e.z, .45); if (P.cola.fn) P.cola.fn(e, s.i); } }
@@ -9643,6 +9643,8 @@ function vpuCanoa(c) {
   c.pue = { k: 0, pre: 0, lado: R() < .5 ? -1 : 1, baja: null, toco: 0, ult: 0 };
   if (c.via) { const w = c.via[c.via.length - 1], d = hyp(w[0] - c.x, w[1] - c.z) || 1; c.via[c.via.length - 1] = vpuOrilla(w[0], w[1], (w[0] - c.x) / d, (w[1] - c.z) / d); }
   const m = c.pue.est = new T.Mesh(vpuPlanos([[0, 0, -5, 4.6, 8, 1, 0xffffff, 0, 1, 1, 0]]), vpuMat('estela', { opacity: 0, side: T.DoubleSide })); m.renderOrder = 1; m.visible = false; MUN.g.add(m);
+  /* las que esperan en la otra orilla: desde la meseta la barranca las tapa, y dibujar cinco canoas con veinte hombres costaba más de cien llamadas. Corre después de pasoEnt, que es quien prende a cada uno */
+  let tapada = false; MUN.anim.push(() => { const t = !c.lleg && !c.via && c.z < -95 && CAM.position.z > -30 && CAM.position.y < 5; if (t) { c.g.visible = false; for (let i = 0; i < c.gente.length; i++) c.gente[i].e.g.visible = false; } else if (tapada) c.g.visible = true; tapada = t; });
 }
 /* sobre lo que dejó pasoCan: carga, remada, estela y, al llegar, la proa arriba y ladeada contra la barranca */
 function vpuPasoCanoa(c, t, dt) {
@@ -9653,7 +9655,7 @@ function vpuPasoCanoa(c, t, dt) {
   if (c.lleg) { if (P.y0 === undefined) P.y0 = g.position.y; g.position.y = lerp(P.y0, MUN.nivel + .15, P.k); g.rotation.x = -.065 * P.k; g.rotation.z = P.lado * .12 * P.k * (1 - n * .08) + Math.sin(t * .8 + c.f) * .004; }
   else { g.position.y += .03 - n * .024 + Math.abs(boga) * .02 * a; g.rotation.x += Math.sin(f * 2) * .014 * a - .01 * a; g.rotation.z += boga * .028 * a + peso * .035; }
   g.updateMatrixWorld(true);
-  for (let i = 0; i < c.gente.length; i++) { const p = c.gente[i], e = p.e; _vpu.set(0, .3, p.z).applyMatrix4(g.matrixWorld); e.x = _vpu.x; e.z = _vpu.z; e.y = _vpu.y - .42; e.g.position.set(e.x, e.y, e.z); e.g.rotation.order = 'YXZ'; e.g.rotation.x = !e.muerto && p.rem ? Math.sin(f + i * .3) * .13 * a : 0; }
+  for (let i = 0; i < c.gente.length; i++) { const p = c.gente[i], e = p.e; _vpu.set(p.x || 0, .3, p.z).applyMatrix4(g.matrixWorld); e.x = _vpu.x; e.z = _vpu.z; e.y = _vpu.y - .42; e.g.position.set(e.x, e.y, e.z); e.g.rotation.order = 'YXZ'; e.g.rotation.x = 0; }
   /* los remos: cuando ya no hay boga se cruzan acostados adentro, no quedan clavados a través del casco */
   if (c.rem && P.k > .5) for (let i = 0; i < c.rem.length; i++) { const p = c.rem[i]; p.rotation.set(HP, i % 2 ? .08 : -.1, 0); p.position.x = i % 2 ? .12 : -.12; p.position.y = .37; }
   const m = P.est; if (c.v > .15 && !c.lleg) { m.visible = true; m.position.set(c.x, MUN.nivel + .09, c.z); m.rotation.y = c.yaw; m.material.opacity = cl(c.v / 1.8, 0, 1) * .75; } else if (m.visible) { m.material.opacity -= dt * .25; if (m.material.opacity <= 0) m.visible = false; }
@@ -9664,8 +9666,8 @@ function vpuPasoCanoa(c, t, dt) {
 /* bajan por la proa, de a uno y agachados, y saltan al barro donde antes aparecían */
 function vpuDesembarco(c, dt) {
   const B = c.pue.baja; if (!B) return; const s = Math.sin(c.yaw), k = Math.cos(c.yaw);
-  if (Math.abs(c.v) < .2 && (B.t -= dt) <= 0 && c.gente.length) { let n = -1, z = -99; for (let i = 0; i < c.gente.length; i++) { const p = c.gente[i]; if (!p.e.muerto && p.z > z) { z = p.z; n = i; } } if (n >= 0) { const p = c.gente.splice(n, 1)[0]; p.e.modo = null; p.e.g.rotation.x = 0; B.L.push({ e: p.e, z0: p.z, t: 0, i: B.i++ }); B.t = .6; } }
-  for (let j = B.L.length - 1; j >= 0; j--) { const q = B.L[j], e = q.e; q.t += dt; const A = .25 + (2.8 - q.z0) * .22, l = q.i % 2 ? .7 : -.7;
+  if (Math.abs(c.v) < .2 && (B.t -= dt) <= 0 && c.gente.length) { let n = -1, z = -99; for (let i = 0; i < c.gente.length; i++) { const p = c.gente[i]; if (!p.e.muerto && p.z > z) { z = p.z; n = i; } } if (n >= 0) { const p = c.gente.splice(n, 1)[0]; dejaRemo(p.e) /* 41f: suelta el remo, recoge el fusil y deja la postura de remero */; p.e.incl = 0; p.e.modo = null; p.e.g.rotation.x = 0; B.L.push({ e: p.e, z0: p.z, t: 0, i: B.i++ }); B.t = .6; } }
+  for (let j = B.L.length - 1; j >= 0; j--) { const q = B.L[j], e = q.e; if (e.muerto) { e.en = null; B.L.splice(j, 1); continue; } /* el que cae bajando queda donde está */ q.t += dt; const A = .25 + (2.8 - q.z0) * .22, l = q.i % 2 ? .7 : -.7;
     if (q.t < A) { _vpu.set(0, .02, lerp(q.z0, 2.8, q.t / A)).applyMatrix4(c.g.matrixWorld); e.x = _vpu.x; e.y = _vpu.y; e.z = _vpu.z; e.vf = 1.2; e.ag = 1; }
     else { const u = Math.min(1, (q.t - A) / .55), x1 = c.x + s * 3.9 + k * l, z1 = c.z + k * 3.9 - s * l, y1 = suelo(x1, z1); _vpu.set(0, .02, 2.8).applyMatrix4(c.g.matrixWorld); e.x = lerp(_vpu.x, x1, u); e.z = lerp(_vpu.z, z1, u); e.y = lerp(_vpu.y, y1, u) + Math.sin(u * PI) * .35; e.vf = 1.2; e.ag = 1;
       if (u >= 1) { B.L.splice(j, 1); e.en = null; e.mudo = 0; e.sinSom = 0; e.ag = 0; e.y = y1; e.dx = undefined; e.ruta = null; SON.en('tierra2', x1, y1, z1, .45); if (B.fn) B.fn(e, q.i, B.n); } }
@@ -9724,6 +9726,8 @@ function vpuPasoCaballos(t, dt) {
     let hecho = 0; MUN.anim.push(() => { if (hecho) return; hecho = 1; if (JUEGO.fase >= 3 && !CANS.length) vpuVaradas(); });
   };
 }
+/* lo del mapa anterior se suelta al cambiar de mapa: camiones y caballos retenían el mapa viejo entero, y las voces de animales (97c) se iban sumando en cada reintento */
+{ const v0 = vaciar; vaciar = function (...a) { VPU.T.length = 0; if (VPU.C) VPU.C.length = 0; BVOZ.L.length = 0; return v0.apply(this, a); }; }
 
 /* Compases de «Quebracho de Acero», en segundos (lo escribe tools/musica.py): a y b son la vuelta del cuerpo */
 const QUEB = {"a":7.776,"b":58.825,"c":[0.47,2.288,4.106,5.924,7.776,9.594,11.412,13.23,15.059,16.877,18.695,20.513,22.364,24.182,26.001,27.819,29.647,31.466,33.284,35.102,36.953,38.771,40.589,42.407,44.236,46.054,47.872,49.691,51.519,53.338,55.156,56.974,58.825,60.643,62.461,64.279,66.108,68.017,70.017,72.108]};
@@ -10167,7 +10171,7 @@ const CREDITOS = ['Capturas de movimiento: 100STYLE, de Ian Mason, Sebastian Sta
     let n = -1; if (aca && JUEGO.fase === 1 && PG.ut && !$('#obj').textContent.includes('pistas')) n = PG.ut.pistas.filter((s) => !s.visible).length;
     if (n !== n0) { n0 = n; pis.hidden = n < 0; if (n >= 0) pis.innerHTML = 'Pistas ' + '<b>' + '◆'.repeat(n) + '◇'.repeat(3 - n) + '</b> ' + n + ' de 3'; }
     /* los topes son los de pgDefensor: a los 22 s muere Heredia, a los 40 se pierde el telégrafo; en rojo desde el aviso de urgencia */
-    const def = aca && JUEGO.fase === 3 && PG.def; medidor(he, def ? PG.peHe : 0, 22, 10); medidor(ra_, def ? PG.peRa : 0, 40, 18);
+    const def = aca && JUEGO.fase === 3 && PG.def; medidor(he, def ? PG.peHe : 0, 28, 10); medidor(ra_, def ? PG.peRa : 0, 40, 18);
     if (n < 0 && he.hidden && ra_.hidden) return;
     /* cuelga del objetivo (o de los cartuchos, si es zurdo: a la izquierda van los botones) */
     const ref = $(AJ.zurdo ? '#muni' : '#obj'), y = ref.offsetTop + ref.offsetHeight + 4; if (y !== alto) { alto = y; D.style.top = y + 'px'; }
@@ -11447,7 +11451,7 @@ function puestoFaroles(O) {
   PUE_E.pl = null; if (CAL.v > 0) { const l = PUE_E.pl = new T.PointLight(0xffa858, 1.1, 13, 1.5); l.position.set(-1.6, H + 2, 8.6); MUN.g.add(l); }
 }
 function puestoCielo() {
-  const luna = PUE_E.luna = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: LIENZO.pue_luna, transparent: true, depthWrite: false, fog: false })); luna.scale.set(88, 88, 1); luna.renderOrder = -8; luna.frustumCulled = false; luna._lz = 1; MUN.g.add(luna);
+  const luna = PUE_E.luna = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: LIENZO.pue_luna, transparent: true, depthWrite: false, fog: false })); luna.geometry.propia = 1; luna.scale.set(88, 88, 1); luna.renderOrder = -8; luna.frustumCulled = false; luna._lz = 1; MUN.g.add(luna);
   semilla(19); const P = []; for (let i = 0; i < (CAL.v > 0 ? 420 : 200); i++) { const a = rs() * 6.283, y = .1 + .9 * rs() ** .8, r = Math.sqrt(1 - y * y); P.push(Math.cos(a) * r * 820, y * 820, Math.sin(a) * r * 820); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.propia = 1;
   const e = PUE_E.est = new T.Points(g, new T.PointsMaterial({ color: 0xd8e2ff, size: 1.7, sizeAttenuation: false, transparent: true, depthWrite: false, fog: false })); e.renderOrder = -9; e.frustumCulled = false; MUN.g.add(e);
@@ -11729,7 +11733,7 @@ GUION.push(
     const he = soldado('gen', 21.6, 5, { yaw: -HP, modo: 'sent', siempre: 1, fijo: 1, arma: null, hp: 100, inm: 1, n: 'Heredia' }); he.hp = 90; cuida(he, 'Perdieron a Heredia, el único que vio cruzar a la columna.'); const hor = [[10, 72, 2.2], [14.5, 66, .6], [7, 64, -1.8]].map(([x, z, y]) => caballo(x, z, y)); curar(-8.6, 4.4, PY); curar(26.4, 11);
     const grupo = (x, z) => { ESQ.sosa = soldado('gen', x, z, { n: 'Sosa', arma: 'subfusil', inm: 1, hp: 160, yaw: PI, orden: { t: 'def', x: 14, z: 16, r: 5 } }); ESQ.sosa.k = 5; return peloton('gen', [[x + 2, z + 1], [x + 3, z - 2, 'fm'], [x + 5, z], [x + 6, z + 2]], { va: [12, 14], an: 6, r: 5, e: { hp: 150 } }); };
     if (f === 0) { for (const e of Object.values(ESQ)) e.orden.r = 6; objetivo('Seguí la línea del telégrafo hasta el puesto', 10, 148); yield 2; yield* habla('k1a', .5); yield* habla('k1b', .3); yield* habla('k1c', .4); yield () => JUG.z < 154; yield* tareas('Revisá el cable caído', [{ x: 4, z: 104, t: 'Revisar el cable', dura: 1.6 }]); yield* di('k1d'); yield 3; yield* tareas('Acercate a los caballos sueltos', [{ x: 12, z: 69, r: 3.6, t: 'Calmar el caballo', dura: 1.4, fn: () => SON.en('relincho', 12, 1, 69, .7) }]); yield* habla('k1e', .5); yield* tareas('Seguí las huellas', [{ x: 9, z: 55, r: 3, t: 'Mirar las huellas' }]); yield* habla('k1f', .4); objetivo('Llegá al puesto', 6, 30); yield () => JUG.z < 34; punto(1); }
-    PG.olas = []; PG.def = null; if (f < 3) PG.cruz = []; if (!f) PG.log.length = 0; const T0 = RELOJ;
+    PG.olas = []; PG.def = null; PG.cruz = []; /* también al retomar en la defensa: si no, quedaban los del intento anterior, que ya no existen */ if (!f) PG.log.length = 0; const T0 = RELOJ;
     /* --- 1 · el registro: el herido, las pistas y los de Sosa que llegan --- */
     if (f <= 1) { yield* di('k1g'); for (const [k, x, z] of [['quiroga', 2, 10], ['paredes', -4, 1], ['luna', -14, -4], ['medina', 23, 9]]) ESQ[k].orden = { t: 'def', x, z, r: 2.5 };
       let n = 0, tp = RELOJ; const B = PG.ut.pistas, pend = [[0, 9], [-.7, .2], [-8.6, 1.6]], pi = (i, a, b) => () => { n++; tp = RELOJ; B[i].visible = false; pend[i] = null; UI.aviso(a, b + ' · ' + n + ' de 3', 5); if (n === 3) secu(0); };
@@ -11743,7 +11747,7 @@ GUION.push(
     /* --- 2 · la barranca y las canoas --- */
     if (f <= 2) { const q = ESQ.quiroga, lu = ESQ.luna; q.orden = { t: 'ya', x: -4, z: -58 }; lu.orden = { t: 'ya', x: 1.5, z: -60 }; ESQ.paredes.orden = { t: 'def', x: -4, z: 4, r: 2 };
       /* las canoas esperan en la otra orilla desde ahora, fuera de la vista: nada aparece de golpe */
-      const F = [[-24, -110, -20, -82.5, 1.35], [-3, -111, -5, -82, 1.35], [16, -109, 14, -82.5, 1.35], [-52, -114, -30, -82, 1.9], [44, -114, 22, -82, 1.9]].map(([x, z, x1, z1, vm]) => { const c = canoa(x, z, Math.atan2(x1 - x, z1 - z), { vm }); subirCanoa(c, 'par', 4); c.meta9 = [x1, z1]; c.gente.forEach((p) => PG.cruz.push(p.e)); c.alLlegar = () => bajarCanoa(c, (e) => { if (e.pgRet) pgOrden(e, 'ret', x1, -112); else if (JUEGO.fase >= 3) pgOrden(e, 'def', PG_SEC.n.va[0] + ra(-9, 9), PG_SEC.n.va[1] + ra(-3, 3)); else e.orden = { t: 'def', x: x1 * .6 + ra(-7, 7), z: -58 + ra(-4, 4), r: 9 }; }); return c; });
+      const F = [[-24, -110, -20, -82.5, 1.35], [-3, -111, -5, -82, 1.35], [16, -109, 14, -82.5, 1.35], [-52, -114, -30, -82, 1.9], [44, -114, 22, -82, 1.9]].map(([x, z, x1, z1, vm]) => { const c = canoa(x, z, Math.atan2(x1 - x, z1 - z), { vm }); subirCanoa(c, 'par', 4); const d = hyp(x1 - x, z1 - z); c.meta9 = vpuOrilla(x1, z1, (x1 - x) / d, (z1 - z) / d); /* encallan: la ruta se les da recién al salir y sin esto bajaban en 3 m de agua */ c.gente.forEach((p) => PG.cruz.push(p.e)); c.alLlegar = () => bajarCanoa(c, (e) => { if (e.pgRet) pgOrden(e, 'ret', x1, -112); else if (JUEGO.fase >= 3) pgOrden(e, 'def', PG_SEC.n.va[0] + ra(-9, 9), PG_SEC.n.va[1] + ra(-3, 3)); else e.orden = { t: 'def', x: x1 * .6 + ra(-7, 7), z: -58 + ra(-4, 4), r: 9 }; }); return c; });
       const C = F.slice(0, 3), sale = (c) => { c.via = [c.meta9]; }, ami = () => ENT.filter((e) => e.b === 'A' && !e.muerto);
       yield* di('k1m'); objetivo('Bajá con Quiroga hasta la barranca', q);
       { const t = RELOJ; let esp = 0; yield () => { const yo = cerca(-3, -56, 9) || JUG.z < -54, el = hyp(q.x + 4, q.z + 58) < 9 || q.z < -52; if (yo && !el && !esp) { esp = 1; objetivo('Esperá a Quiroga', q); } return yo && el || RELOJ - t > 75; }; }
@@ -11754,7 +11758,7 @@ GUION.push(
       yield* habla('k1o', .5); SON.en('fusil', -4, 1, -100, 1.2); yield .5; decir('k1p'); listos(ami(), 1);
       /* marcador sobre el que está más cerca de los que cruzan */
       const m = { x: -4, z: -90 }, G = { on: 1 }; objetivo('Rechazá a los que cruzan', -4, -90); GUI.obj = m; lateral((function* () { while (G.on) { let md = 1e9; for (const e of PG.cruz) if (!e.muerto && !e.fuera) { const d = hyp(e.x - JUG.x, e.z - JUG.z); if (d < md) { md = d; m.x = e.x; m.z = e.z; } } yield .5; } })());
-      { const p = pgNace([[-60, -86], [-48, -90], [-68, -80]]); PG.cruz.push(...ola('par', 5, p[0], p[1], [-26, -52])); } lateral(ordenesF('quiroga', ['k1p'])); yield 16; sale(F[3]); sale(F[4]);
+      { const p = pgNace([[-50, -87], [-44, -90], [-66, -84]]); PG.cruz.push(...ola('par', 5, p[0], p[1], [-26, -52])); } lateral(ordenesF('quiroga', ['k1p'])); yield 16; sale(F[3]); sale(F[4]);
       yield () => C.every((c) => c.lleg || !c.gente.some((p) => !p.e.muerto));
       yield* pgEspera({ L: PG.cruz }, 5, 40, 'cruce'); G.on = 0; yield* di('k1q');
       for (const k of ['quiroga', 'luna']) ESQ[k].orden = { t: 'ya', x: k === 'luna' ? -10 : 2, z: -10 };
@@ -11853,7 +11857,7 @@ GUION.push(
    Oleada: cuenta solo a los suyos que siguen atacando (los que se retiran no traban nada). Sector: si nadie lo cubre, cede y los de la oleada van a su meta. */
 const PG = { log: [], olas: [], cruz: [], def: null, peHe: 0, peRa: 0, ut: null };
 const PG_SEC = { /* va: donde se plantan primero · meta: lo que quieren tomar · cands: de dónde pueden salir sin que se vea */
-  n: { dir: 'por la barranca', va: [-4, -30], meta: [-3, -4], cede: 'El frente del río cede', aliados: ['quiroga', 'luna'], cands: [[-30, -86], [-8, -88], [20, -86], [-46, -82], [36, -84]] },
+  n: { dir: 'por la barranca', va: [-4, -30], meta: [-3, -4], cede: 'El frente del río cede', aliados: ['quiroga', 'luna'], cands: [[-24, -77.5], [-8, -77.5], [12, -77.5], [-50, -87], [28, -77.5]] }, /* en la orilla o en el vado: más adentro el río tiene 3 m y salían caminando por el fondo */
   e: { dir: 'por los corrales, al este', va: [34, -17], meta: [17, 6], cede: 'El flanco este cede', aliados: ['sosa'], cands: [[60, -46], [68, -28], [66, -60], [70, 6], [56, -68]] },
   o: { dir: 'por el oeste', va: [-36, -16], meta: [-14, 2], cede: 'El flanco oeste cede', aliados: ['luna'], cands: [[-64, -44], [-68, -16], [-58, -66], [-70, 8], [-50, -72]] }
 };
@@ -11871,7 +11875,7 @@ function pgOrden(e, t, x, z, r) { if (e.cub) { e.cub.oc = null; e.cub = null; } 
 /* oleada de un sector: L ya existentes + n nuevos desde un punto oculto */
 function pgOla(sec, n, o) {
   o = o || {}; const S = PG_SEC[sec], L = o.L || [], va = o.va || S.va;
-  if (n > 0) { const p = pgNace(S.cands); L.push(...ola('par', n, p[0], p[1], va, { an: 5, r: 6 })); if (o.of) L.push(...ola('par_of', 1, p[0], p[1] - 3, va)); if (o.mach) L.push(...macheteros(o.mach, p[0] + 9, p[1] - 2, va)); }
+  if (n > 0) { const p = pgNace(S.cands); L.push(...ola('par', n, p[0], p[1], va, { an: 5, r: 6 })); if (o.of) L.push(...ola('par_of', 1, p[0], p[1] + 3.5, va)); if (o.mach) L.push(...macheteros(o.mach, p[0] + 6, p[1] + 3, va)); }
   const W = { sec, L, plazo: o.plazo || 0, t0: RELOJ, llego: 0, cubT: -99, ced: 0, prev: L.length, n: o.nombre || sec }; PG.olas.push(W);
   const c = pgCentro(pgActivos(W)); if (!o.mudo) pgAvisa('Vienen ' + S.dir, pgLado(c[0], c[1])); return W;
 }
@@ -11906,7 +11910,7 @@ function* pgDefensor(he) {
     if (nHe && !D.aHe) { D.aHe = 1; pgAvisa('¡Están en la puerta del galpón!', 'Heredia está adentro · ' + pgLado(he.x, he.z), 5); }
     if (a < 10 && PG.peHe >= 10) pgAvisa('Heredia está herido', 'Sacalos del galpón, ya', 5);
     if (!nHe && PG.peHe < 2) D.aHe = 0;
-    if (PG.peHe > 22 && !he.muerto) { he.inm = 0; herir(he, 999, {}); }
+    if (PG.peHe > 28 && !he.muerto) { he.inm = 0; herir(he, 999, {}); }
     if (nRa > 1 && !D.aRa) { D.aRa = 1; pgAvisa('¡Se meten en el puesto!', 'Paredes está en el telégrafo · ' + pgLado(-3, 1), 5); }
     if (b < 18 && PG.peRa >= 18) pgAvisa('Están por tomar el telégrafo', 'Volvé al rancho', 5);
     if (nRa < 2 && PG.peRa < 2) D.aRa = 0;
@@ -14079,7 +14083,7 @@ const SONPUE = (() => {
     if (!usa || (tecT -= dt) > 0) return; tecT = ra(.14, .42); if (/Sacar/.test(usa.txt)) { tecT = .8; SON.en(SON.una(['cr_madera1', 'cr_madera2'], 'cruje1'), usa.x, 1, usa.z, .5, .1); } else tecla(.6); };
 
   /* ---------------- remos: cada palada cuando la pala entra al agua, en el lugar de la canoa */
-  const remos = () => { for (const c of CANS) { const p = c.rem && c.rem[0]; if (!p) continue; const bajo = p.position.y < .38; if (bajo && !c._paleta && c.v > .6 && hyp(c.x - CAM.position.x, c.z - CAM.position.z) < 90) { SON.en('vadeo' + (1 + (R() * 2 | 0)), c.x, 0, c.z, 1.1, .18); M.paladas = (M.paladas || 0) + 1; if (R() < .12) SON.en(SON.una(['cr_madera1', 'cr_madera2'], 'cruje2'), c.x, 0, c.z, .6, .1); } c._paleta = bajo; } };
+  const remos = () => { for (const c of CANS) { /* la palada es la del primer remero que siga remando (41f) */ let q = null; for (const g of c.gente) if (g.m) { q = g; break; } if (!q) continue; const bajo = Math.sin((c.fR || 0) - q.s * .35) > .1; if (bajo && !c._paleta && c.v > .6 && hyp(c.x - CAM.position.x, c.z - CAM.position.z) < 90) { SON.en('vadeo' + (1 + (R() * 2 | 0)), c.x, 0, c.z, 1.1, .18); M.paladas = (M.paladas || 0) + 1; if (R() < .12) SON.en(SON.una(['cr_madera1', 'cr_madera2'], 'cruje2'), c.x, 0, c.z, .6, .1); } c._paleta = bajo; } };
 
   /* ---------------- detalles de la fase: caballos, chapa y pájaros. Ninguno arranca mientras alguien habla */
   const T_ = { cab: 2, chapa: 3, ave: 1, cad: 9, buho: 7 };

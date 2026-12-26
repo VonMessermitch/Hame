@@ -38,7 +38,7 @@ const SONPUE = (() => {
     if (!usa || (tecT -= dt) > 0) return; tecT = ra(.14, .42); if (/Sacar/.test(usa.txt)) { tecT = .8; SON.en(SON.una(['cr_madera1', 'cr_madera2'], 'cruje1'), usa.x, 1, usa.z, .5, .1); } else tecla(.6); };
 
   /* ---------------- remos: cada palada cuando la pala entra al agua, en el lugar de la canoa */
-  const remos = () => { for (const c of CANS) { const p = c.rem && c.rem[0]; if (!p) continue; const bajo = p.position.y < .38; if (bajo && !c._paleta && c.v > .6 && hyp(c.x - CAM.position.x, c.z - CAM.position.z) < 90) { SON.en('vadeo' + (1 + (R() * 2 | 0)), c.x, 0, c.z, 1.1, .18); M.paladas = (M.paladas || 0) + 1; if (R() < .12) SON.en(SON.una(['cr_madera1', 'cr_madera2'], 'cruje2'), c.x, 0, c.z, .6, .1); } c._paleta = bajo; } };
+  const remos = () => { for (const c of CANS) { /* la palada es la del primer remero que siga remando (41f) */ let q = null; for (const g of c.gente) if (g.m) { q = g; break; } if (!q) continue; const bajo = Math.sin((c.fR || 0) - q.s * .35) > .1; if (bajo && !c._paleta && c.v > .6 && hyp(c.x - CAM.position.x, c.z - CAM.position.z) < 90) { SON.en('vadeo' + (1 + (R() * 2 | 0)), c.x, 0, c.z, 1.1, .18); M.paladas = (M.paladas || 0) + 1; if (R() < .12) SON.en(SON.una(['cr_madera1', 'cr_madera2'], 'cruje2'), c.x, 0, c.z, .6, .1); } c._paleta = bajo; } };
 
   /* ---------------- detalles de la fase: caballos, chapa y pájaros. Ninguno arranca mientras alguien habla */
   const T_ = { cab: 2, chapa: 3, ave: 1, cad: 9, buho: 7 };

@@ -3,7 +3,7 @@
 'use strict';
 const PG = { log: [], olas: [], cruz: [], def: null, peHe: 0, peRa: 0, ut: null };
 const PG_SEC = { /* va: donde se plantan primero · meta: lo que quieren tomar · cands: de dónde pueden salir sin que se vea */
-  n: { dir: 'por la barranca', va: [-4, -30], meta: [-3, -4], cede: 'El frente del río cede', aliados: ['quiroga', 'luna'], cands: [[-30, -86], [-8, -88], [20, -86], [-46, -82], [36, -84]] },
+  n: { dir: 'por la barranca', va: [-4, -30], meta: [-3, -4], cede: 'El frente del río cede', aliados: ['quiroga', 'luna'], cands: [[-24, -77.5], [-8, -77.5], [12, -77.5], [-50, -87], [28, -77.5]] }, /* en la orilla o en el vado: más adentro el río tiene 3 m y salían caminando por el fondo */
   e: { dir: 'por los corrales, al este', va: [34, -17], meta: [17, 6], cede: 'El flanco este cede', aliados: ['sosa'], cands: [[60, -46], [68, -28], [66, -60], [70, 6], [56, -68]] },
   o: { dir: 'por el oeste', va: [-36, -16], meta: [-14, 2], cede: 'El flanco oeste cede', aliados: ['luna'], cands: [[-64, -44], [-68, -16], [-58, -66], [-70, 8], [-50, -72]] }
 };
@@ -21,7 +21,7 @@ function pgOrden(e, t, x, z, r) { if (e.cub) { e.cub.oc = null; e.cub = null; } 
 /* oleada de un sector: L ya existentes + n nuevos desde un punto oculto */
 function pgOla(sec, n, o) {
   o = o || {}; const S = PG_SEC[sec], L = o.L || [], va = o.va || S.va;
-  if (n > 0) { const p = pgNace(S.cands); L.push(...ola('par', n, p[0], p[1], va, { an: 5, r: 6 })); if (o.of) L.push(...ola('par_of', 1, p[0], p[1] - 3, va)); if (o.mach) L.push(...macheteros(o.mach, p[0] + 9, p[1] - 2, va)); }
+  if (n > 0) { const p = pgNace(S.cands); L.push(...ola('par', n, p[0], p[1], va, { an: 5, r: 6 })); if (o.of) L.push(...ola('par_of', 1, p[0], p[1] + 3.5, va)); if (o.mach) L.push(...macheteros(o.mach, p[0] + 6, p[1] + 3, va)); }
   const W = { sec, L, plazo: o.plazo || 0, t0: RELOJ, llego: 0, cubT: -99, ced: 0, prev: L.length, n: o.nombre || sec }; PG.olas.push(W);
   const c = pgCentro(pgActivos(W)); if (!o.mudo) pgAvisa('Vienen ' + S.dir, pgLado(c[0], c[1])); return W;
 }
@@ -56,7 +56,7 @@ function* pgDefensor(he) {
     if (nHe && !D.aHe) { D.aHe = 1; pgAvisa('¡Están en la puerta del galpón!', 'Heredia está adentro · ' + pgLado(he.x, he.z), 5); }
     if (a < 10 && PG.peHe >= 10) pgAvisa('Heredia está herido', 'Sacalos del galpón, ya', 5);
     if (!nHe && PG.peHe < 2) D.aHe = 0;
-    if (PG.peHe > 22 && !he.muerto) { he.inm = 0; herir(he, 999, {}); }
+    if (PG.peHe > 28 && !he.muerto) { he.inm = 0; herir(he, 999, {}); }
     if (nRa > 1 && !D.aRa) { D.aRa = 1; pgAvisa('¡Se meten en el puesto!', 'Paredes está en el telégrafo · ' + pgLado(-3, 1), 5); }
     if (b < 18 && PG.peRa >= 18) pgAvisa('Están por tomar el telégrafo', 'Volvé al rancho', 5);
     if (nRa < 2 && PG.peRa < 2) D.aRa = 0;
