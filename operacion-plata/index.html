@@ -10269,7 +10269,13 @@ vec3 cvVida(vec3 p,float n){
   DESFILE.fieltro = galera;   /* sombrero de fieltro de ala corta; origen en la base del cráneo */
   const _m = new T.Matrix4(), _q = new T.Quaternion(), _p = new T.Vector3(), _e = new T.Vector3(), _c = new T.Color(), pasa = () => { if (MUN._cv38 !== MUN.g) { MUN._cv38 = MUN.g; MUN.anim.push((t) => { U.cvT.value = t; }); } };
   DESFILE.luz = .72;   /* las texturas vienen claras para esta luz */
-  DESFILE.gentio = function (L, corte, sinSombra) { pasa(); const G = {}; for (const q of L) { const k = q[0] + '|' + Math.floor(q[1] / 14) + '|' + Math.floor(q[3] / 14); (G[k] = G[k] || []).push(q); }   /* por manzanas de 14 m: lo que la cámara no ve no se dibuja */
+  /* de cerca va el corte pedido; una manzana a más de DESFILE.lejos metros pasa sola al liviano, que también es el que hace la sombra */
+  DESFILE.lejos = 17; const NADA = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+  DESFILE.gentio = function (L, corte, sinSombra) {
+    const doble = corte !== '_l' && L.length && L.every((q) => CAB['h_' + q[0] + '_l'] && CAB['h_' + q[0] + '_l'].ori); if (!doble) return tanda(L, corte, sinSombra);
+    const A = tanda(L, corte, 1), B = tanda(L, '_l', sinSombra), mb = B.map((w) => w.material), c = new T.Vector3(), ve = () => { for (let i = 0; i < A.length; i++) { const e = A[i].geometry.boundingSphere, l = c.copy(e.center).distanceTo(CAM.position) - e.radius > DESFILE.lejos; A[i].visible = !l; B[i].material = l ? mb[i] : NADA; } }; ve(); MUN.anim.push(ve); return A;
+  };
+  const tanda = function (L, corte, sinSombra) { pasa(); const G = {}; for (const q of L) { const k = q[0] + '|' + Math.floor(q[1] / 14) + '|' + Math.floor(q[3] / 14); (G[k] = G[k] || []).push(q); }   /* por manzanas de 14 m: lo que la cámara no ve no se dibuja */
     const R_ = []; for (const gk in G) { const H = G[gk], n = H[0][0], k = 'h_' + n + (corte || ''), M = CAB[k]; if (!M || !M.ori) continue; const cx = H.reduce((a, q) => a + q[1], 0) / H.length, cz = H.reduce((a, q) => a + q[3], 0) / H.length, cy = H[0][2] + 1; let r = 0; for (const q of H) r = Math.max(r, hyp(q[1] - cx, q[3] - cz) + 1.6);
       for (const x of M.p[0].m) { const g = new T.BufferGeometry(); g.index = x.g.index; for (const a in x.g.attributes) g.attributes[a] = x.g.attributes[a]; g.boundingSphere = new T.Sphere(new T.Vector3(cx, cy, cz), r); g.boundingBox = x.g.boundingBox; const w = new T.InstancedMesh(g, viva(x.m, ORI_T[k].cu), H.length);
         H.forEach(([, a, b, c, yaw, o], i) => { const w_ = o && o.w || 1, h = o && o.h || 1; _m.compose(_p.set(a, b, c), _q.setFromAxisAngle(EJY, yaw), _e.set(w_, h, w_)); w.setMatrixAt(i, _m); w.setColorAt(i, _c.setHex(o && o.tono || 0xffffff).multiplyScalar(DESFILE.luz)); }); w.castShadow = !sinSombra; w.receiveShadow = true; w._lz = 1; MUN.g.add(w); R_.push(w); } } return R_; };
