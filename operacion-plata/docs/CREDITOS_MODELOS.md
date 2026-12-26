@@ -199,6 +199,7 @@ Todos de Sketchfab, CC BY 4.0, salvo los dos últimos. Copias livianas con `tool
 | registradora.glb | [Abandoned Cash Register – Game Ready](https://sketchfab.com/3d-models/abandoned-cash-register-game-ready-c5fb6b714897438fbb1cb4fdcb3986e4) | olegolegperepelica | Mostrador del almacén. Cambios: se borraron de la textura la bandera de Estados Unidos y las demás calcomanías |
 | carretilla.glb | [Antique Hand Carts Type B](https://sketchfab.com/3d-models/antique-hand-carts-type-b-06fa6bf2c9be46bcabaabf624101c133) | Mad_Lobster_Workshop | Estación, almacén y galpón; solo la variante de madera |
 | sacos.glb | [Burlap sacks](https://sketchfab.com/3d-models/burlap-sacks-150319d524aa4e06b82ef0e8a66fae67) | denj666 | Almacén, veredas y galpón |
+| riel.glb | [Gleisabschnitt \| WWII Railway](https://sketchfab.com/3d-models/gleisabschnitt-wwii-railway-b8a23bf1330e4741be2e3732b9bd9372) | Alexandr Kovbasa | Todas las vías: Formosa, Chillán y tranvías de Montevideo y Asunción; color aclarado |
 | pozo.glb | [Water well](https://sketchfab.com/3d-models/water-well-fc939e9db4d847309a2e147df04c2e56) | valk1r1n | Patios de Formosa; ranchos de Formosa I, II, III y VI y estancia de los Andes |
 | cruces.glb | [Graveyard props](https://sketchfab.com/3d-models/graveyard-props-ae35b6086e0b45d3941a61086b5e3d10) | max_imum | Tumbas junto a las capillas (Formosa II y III) |
 | bancoplaza.glb | [painted_wooden_bench](https://polyhaven.com/a/painted_wooden_bench) | Poly Haven | CC0. Bancos de plaza, avenida y andén |

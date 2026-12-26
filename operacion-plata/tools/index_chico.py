@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copia de index.html para lugares con tope de 32 MB por archivo: los <script> de código van en gzip y se abren al cargar. Datos y texturas quedan iguales; las voces pasan, sin recomprimir el audio, a voces.bin (gzip) al lado de la salida.
+"""Copia de index.html para lugares con tope de 32 MB por archivo: los <script> de código van en gzip y se abren al cargar. Datos y texturas quedan iguales; las voces pasan, sin recomprimir el audio, a voces.bin y las mallas y texturas incrustadas a datos.bin (gzip), al lado de la salida.
    Uso: python3 tools/index_chico.py index.html SALIDA.html"""
 import base64, gzip, json, re, sys
 t = open(sys.argv[1], encoding='utf-8').read(); VO = {}
@@ -21,4 +21,12 @@ c = '<script type="text/plain" id="d_cod">' + z + '</script>\n<script type="text
 import glob, os
 for p in sorted(glob.glob(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'voz_privada', '*.mp3'))):
     k = 'v_' + os.path.basename(p)[:-4]; assert k in VO, k; VO[k] = base64.b64encode(open(p, 'rb').read()).decode()
-s = t[:i] + c + t[fin:]; import os; pv = os.path.join(os.path.dirname(sys.argv[2]), 'voces.bin'); open(pv, 'wb').write(gzip.compress(json.dumps(VO, separators=(',', ':')).encode(), 9, mtime=0)); print('voces.bin %.2f MB' % (os.path.getsize(pv) / 1048576), len(VO), 'voces'); open(sys.argv[2], 'w', encoding='utf-8').write(s); print('%.2f MB' % (len(s.encode()) / 1048576), len(L), 'bloques', len(MV), 'movimientos')
+# mallas y texturas incrustadas: de base64 a datos.bin (los mismos bytes, un cuarto menos); al abrir vuelven a su <script> antes de que corra el juego
+DA = []; PI = []
+def dato(m):
+    b = base64.b64decode(m.group(2)); assert base64.b64encode(b).decode() == m.group(2); PI.append([m.group(1), len(b)]); DA.append(b); return '<script type="text/plain" ' + m.group(1) + '></script>'
+cab = re.sub(r'<script type="text/plain" (id="d_bin"|data-tex="[^"]+")>([A-Za-z0-9+/=]{2000,})</script>', dato, t[:i]); assert len(PI) > 20
+h = json.dumps(PI, separators=(',', ':')).encode(); open(os.path.join(os.path.dirname(sys.argv[2]), 'datos.bin'), 'wb').write(gzip.compress(len(h).to_bytes(4, 'big') + h + b''.join(DA), 9, mtime=0))
+dt = 'const dt=(async()=>{let r;for(let i=0;i<4;i++){try{r=await fetch("datos.bin");if(r.ok)break}catch(e){r=0}await new Promise(f=>setTimeout(f,600*(i+1)))}if(!r||!r.ok)throw Error("no se pudo bajar datos.bin");const b=new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()),h=new DataView(b.buffer).getUint32(0);let o=4+h;for(const [k,n] of JSON.parse(new TextDecoder().decode(b.subarray(4,o)))){let s="";for(let i=0;i<n;i+=24576)s+=btoa(String.fromCharCode.apply(null,b.subarray(o+i,o+Math.min(n,i+24576))));o+=n;document.querySelector("script["+k+"]").textContent=s}})();'
+for a_, b_ in (('(async()=>{const vz=', '(async()=>{' + dt + 'const vz='), ('const [L,M]=', 'await dt;const [L,M]=')): assert c.count(a_) == 1, a_; c = c.replace(a_, b_)
+s = cab + c + t[fin:]; pv = os.path.join(os.path.dirname(sys.argv[2]), 'voces.bin'); open(pv, 'wb').write(gzip.compress(json.dumps(VO, separators=(',', ':')).encode(), 9, mtime=0)); print('voces.bin %.2f MB' % (os.path.getsize(pv) / 1048576), len(VO), 'voces'); open(sys.argv[2], 'w', encoding='utf-8').write(s); print('%.2f MB' % (len(s.encode()) / 1048576), len(L), 'bloques', len(MV), 'movimientos')

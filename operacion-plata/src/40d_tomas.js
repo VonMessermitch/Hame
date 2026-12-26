@@ -15,7 +15,7 @@ function bisagra(c) {
   return c;
 }
 const CAPTURAS = { libres: 0, privadas: 0, listo: null };
-CAPTURAS.listo = Promise.all(['libres', 'privadas'].map((k) => fetch('movs/capturas_' + k + '.json').then((r) => { if (!r.ok) throw 0; return r.json(); }).then((o) => { for (const n in o.M) MV[n] = bisagra(decMov(o.M[n])); for (const n in o.C) TOMAS[n] = bisagra(decMov(o.C[n])); CAPTURAS[k] = Object.keys(o.M).length + Object.keys(o.C).length; }).catch(() => 0)));
+CAPTURAS.listo = Promise.all(['libres', 'privadas'].map((k) => fetch('movs/capturas_' + k + '.json').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(abreGz).then((b) => JSON.parse(new TextDecoder().decode(b))).then((o) => { for (const n in o.M) MV[n] = bisagra(decMov(o.M[n])); for (const n in o.C) TOMAS[n] = bisagra(decMov(o.C[n])); CAPTURAS[k] = Object.keys(o.M).length + Object.keys(o.C).length; }).catch(() => 0)));
 /* ---------- maneras de andar ---------- */
 const POZO_PASO = [0, 'l_camina', 'p_pesado', 0, 'l_camina2', 'p_orgulloso', 0, 'l_camina3', 'p_neutro', 'p_bolsillos'], POZO_CORRE = [0, 'l_corre', 'l_corre2', 0, 'l_trota', 'l_corre2', 'l_corre'], CON_BRAZOS = /^p_(manos_atras|jarra|cruzado|bolsillos|viejo|abatido|oscuridad|borracho|baston|contento|enojado|hombros|canchero|cubierto|asalto|marcha)$/;
 /* qué andar le toca: el que pidió un guion (e.paso), el del herido, el del que anda bajo fuego o el suyo propio */

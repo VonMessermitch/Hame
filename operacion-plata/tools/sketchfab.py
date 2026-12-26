@@ -72,6 +72,7 @@ T = {'nieve': (69, {
   'e_loco': dict(f='locomotora', e=(Z, Y, -X), t=(7.8, 2), tri=2600, d=.3, par=1e-3, luz=(.96, .66, .58)), 'e_vagon': dict(f='vagon', e=(Z, Y, -X), t=(9.2, 2), tri=1500, d=.2, par=2e-3, luz=(1.5, 1.35, 1.2)),
   'e_batea': dict(f='batea', e=I3, t=(6.4, 2), tri=900, d=.3, par=2e-3, luz=2.2, tin={'Material_1': (104, 80, 56), 'Material_2': (52, 50, 48), 'Material_3': (92, 72, 52)}), 'e_estatua': dict(f='bolivar', e=I3, s=1.55, b=(.635, -2.26, -.66), tri=3200, d=.42, luz=(.56, .86, .52)),
   'e_registradora': dict(f='registradora', e=I3, t=(.44, 0), tri=900, d=1.8, par=5e-4), 'e_carretilla': dict(f='carretilla', m=[0], e=I3, t=(1.29, 1), tri=700, d=.9, par=5e-4), 'e_sacos': dict(f='sacos', e=I3, t=(1.9, 0), tri=600, d=.6, luz=(.8, .78, .72)),
+  'e_riel': dict(f='riel', e=I3, s=1., b=(0, .0455, 0), tri=560, d=.35, par=1.2e-2, luz=(1.6, 1.5, 1.4)),
   'e_pozo': dict(f='pozo', e=I3, t=(2.7, 1), tri=700, d=.4), 'e_banco': dict(f='bancoplaza', e=I3, t=(1.5, 0), tri=400, d=.6, luz=(.62, .7, .56)), 'e_pizarra': dict(f='pizarra', e=I3, t=(1.35, 1), tri=300, d=.7),
   **{'e_cruz' + n: dict(f='cruces', m=[i], e=I3, t=(h, 1), tri=120, d=.7) for i, n, h in ((0, '1', 1.3), (1, '2', 1.35), (2, '3', 1.15))}, 'e_cajon': dict(f='cruces', m=[3, 4], e=I3, t=(1.5, 0), tri=400, d=.5)}),
  'casa': (74, {
