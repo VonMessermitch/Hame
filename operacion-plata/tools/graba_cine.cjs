@@ -1,5 +1,5 @@
 /* GRABADOR DE CINEMÁTICAS · saca un mp4 del propio juego, cuadro por cuadro (no depende de la velocidad de la máquina).
-   node tools/graba_cine.cjs --cap 3 --hasta 75 --sal /ruta/blanco.mp4 [--fase 0] [--desde 0] [--fps 24] [--ancho 960] [--alto 540] [--partes 4] [--guion lista.js] [--musica 0.2]
+   node tools/graba_cine.cjs --cap 3 --hasta 75 --sal /ruta/blanco.mp4 [--fase 0] [--desde 0] [--fps 24] [--ancho 960] [--alto 540] [--partes 4] [--guion lista.js] [--modelos civiles,k_perro] [--musica 0.2]
    --guion: archivo que devuelve la lista de CINE.secuencia, para armar un avance. Reparte el tramo en «partes» navegadores a la vez.
    Una película aparte (cine/torch): el guion devuelve { VOCES, QUIEN, *guion() }. --voces carpeta de mp3 · --pista música.wav (baja sola cuando alguien habla) --pistavol 0.8 · --grado filtro de ffmpeg para el color
  --cuadros carpeta: guarda los cuadros; si se corta o se borra un tramo, la próxima vez filma solo lo que falta
@@ -28,7 +28,7 @@ async function parte(k, a, b, fotos, mudo) {   /* mudo: pasa el tramo sin dibuja
   const br = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] }), p = await br.newPage({ viewport: { width: W, height: H } }); p.on('pageerror', (e) => console.log('ERROR', e.message));
   /* azar con semilla, puesto antes de que el juego lo lea: todos los tramos sortean lo mismo */ await p.addInitScript(() => { window.AZ_ = 7; Math.random = () => (AZ_ = (AZ_ * 16807) % 2147483647) / 2147483647; });
   await p.goto('http://127.0.0.1:' + serv.address().port + '/index.html?d'); await p.waitForFunction('typeof JUEGO!=="undefined"&&JUEGO.listo', null, { timeout: 60000 });
-  await p.evaluate(async ({ cap, fase }) => { JUEGO.manual = 1; calidad(2); const id = CAPS[cap].id || 'p' + cap, L = PIDE[id]; if (L) await pideOri(Array.isArray(L[0]) ? L[fase] || L[0] : L); }, { cap, fase });
+  await p.evaluate(async ({ cap, fase, mas }) => { JUEGO.manual = 1; calidad(2); const id = CAPS[cap].id || 'p' + cap, L = PIDE[id]; let Q = L ? Array.isArray(L[0]) ? L[fase] || L[0] : L : []; if (mas) Q = [...Q, ...mas.split(',').flatMap((k) => k === 'civiles' ? [...DESFILE.pideCiviles('_m'), ...DESFILE.pideCiviles('_l')] : [k])]; if (Q.length) await pideOri(Q); }, { cap, fase, mas: A.modelos || '' });
   await p.evaluate(({ cap, fase, dur, guion }) => {
     JUEGO.manual = 1; window.requestAnimationFrame = () => 0; AZ_ = 7; RELOJ = 0; CUADRO = 0; const EV = window.EV_ = [], en = (n, v, o) => EV.push(Object.assign({ t: window.TG_ || 0, n, v }, o));
     SON.voz = (id, fn) => { if (dur[id]) en('v_' + id, 1.1, { voz: 1, sordo: SON.sordo ? 1 : 0 }); fn(dur[id] || 0); }; SON.callar = () => EV.push({ t: window.TG_ || 0, corta: 1 });

@@ -211,3 +211,22 @@ Todos de Sketchfab, CC BY 4.0, salvo los dos últimos. Copias livianas con `tool
 ## Planta de Colonia del Sacramento
 
 Manzanas, calles y costa: © los colaboradores de OpenStreetMap, datos bajo [ODbL](https://www.openstreetmap.org/copyright). `src/12c_colonia_osm.js` es una base derivada, simplificada con `tools/colonia_osm.py`, y conserva esa licencia. Alturas, frentes y ruinas son dibujo propio.
+
+## Civiles de 1938
+
+Convertidos con `tools/civiles.mjs`: malla entera en `civil_<nombre>.glb` y dos cortes livianos de los doce en `civiles_1938.glb`. Cambios: escala en metros, orientación, sin textura de emisión, cortes de menor detalle. El movimiento es del juego (`src/46_desfile.js`). Varios fueron hechos por sus autores con generadores de IA.
+
+| Archivo | Modelo | Autor | Licencia |
+|---|---|---|---|
+| civil_senor_baston.glb | [Gentleman in a Brown Suit with Cane](https://sketchfab.com/3d-models/175dfa3a213e4423ba4ccb6aad554237) | restore50 | CC BY 4.0 |
+| civil_abuelo_baston.glb | [Gentleman with a Walking Cane](https://sketchfab.com/3d-models/986038b41be546e1876fe19c35fdcaf7) | restore50 | CC BY 4.0 |
+| civil_barba_traje.glb | [Distinguished Dapper Gentleman](https://sketchfab.com/3d-models/221903052ff24dc897ad33e42775a379) | restore50 | CC BY 4.0 |
+| civil_canoso_azul.glb | [Timeless Gentleman in a Blue Blazer](https://sketchfab.com/3d-models/4b907027716f47bfa03744e0f0041032) | restore50 | CC BY 4.0 |
+| civil_sobretodo.glb | [Gentleman in a navy overcoat](https://sketchfab.com/3d-models/c2797d1490c3480ba9c6933fe6c15488) | restore50 | CC BY 4.0 |
+| civil_joven_camel.glb | [Camel Overcoat Ensemble](https://sketchfab.com/3d-models/ac4db7caf1e743e7ac51e98b8e466190) | restore50 | CC BY 4.0 |
+| civil_joven_marino.glb | [Groom in Navy Suit with White Rose Boutonniere](https://sketchfab.com/3d-models/749468cbe4fa4f55a013cdfce8f7e76b) | restore50 | CC BY 4.0 |
+| civil_gorra_tweed.glb | [Vintage Suit Display](https://sketchfab.com/3d-models/31906626923a4c0fb44e6f7314e63f90) | CHI | CC BY 4.0 |
+| civil_senora_pollera.glb | [Woman 50s style](https://sketchfab.com/3d-models/71eddcd99fbe42bfb6bd886cf6c00bc5) | Grauwolf | CC BY 4.0 |
+| civil_abuela.glb | [Old Woman in a Blue Dress](https://sketchfab.com/3d-models/dd3a5bfa459e463bb258fc25323fa2d5) | Azura_SQ | CC BY 4.0 |
+| civil_senora_gris.glb | [Executive in a Gray Suit](https://sketchfab.com/3d-models/fcf37c2c2d764e74b6750ad60f4670f9) | restore50 | CC BY 4.0 |
+| civil_maestra.glb | [Professional Portrait of a Woman in a Gray Suit](https://sketchfab.com/3d-models/1105ac71063c4ed0b62a86bef8571d9e) | restore50 | CC BY 4.0 |

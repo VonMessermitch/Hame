@@ -1,5 +1,5 @@
-"""Arma las nueve partes de «Los doce Vickers»: elige la mejor toma de cada párrafo, la empareja y calcula los tiempos.
-   python3 -I arma.py CARPETA   (CARPETA/voz/nXX_i.wav y .j salen de la síntesis; todo lo que lleva la voz queda ahí, fuera del repositorio)"""
+"""Arma las dieciséis partes de «Los doce Vickers»: elige la mejor toma de cada párrafo, la empareja y calcula los tiempos.
+   python3 -I arma.py CARPETA   (CARPETA/voz/XXX_i.wav y .j salen de la síntesis; todo lo que lleva la voz queda ahí, fuera del repositorio)"""
 import json,sys,os,subprocess,re
 from concurrent.futures import ThreadPoolExecutor
 A=os.path.dirname(os.path.abspath(__file__)); D=os.path.abspath(sys.argv[1]); N=json.load(open(A+'/narracion.json')); O=lambda a: subprocess.run(a,capture_output=True,text=True)
@@ -14,13 +14,14 @@ def voz(k):
     return k,float(O(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',o]).stdout)
 with ThreadPoolExecutor(4) as p: dur=dict(p.map(voz,sorted(N)))
 # parte: aire antes de cada párrafo y cola al final
-P=[('e1',[('n01',4.2),('n02',1.1)],8),('e2',[('n03',1.6),('n04',.9),('n05',.9)],1.6),('e3',[('n06',1.2),('n07',.8)],3),('e4',[('n08',2.2),('n09',.9)],2.6),('e5',[('n10',1.6),('n11',1)],2),
- ('e6',[('n12',3.2),('n13',1),('n14',1),('n15',1),('n16',1),('n17',1),('n18',1),('n19',1)],5.6),('e7',[('n20',3.4),('n21',1.2)],2.6),('e8',[('n22',7.5),('n23',16.5)],0),('e9',[('n24',2.2),('n25',1.4),('n26',1),('n27',1.8)],3.4+27)]
+P=[('e01',[('p01',2.6),('p02',1.2)],2.6),('e02',[('n01',1.4)],9),('e03',[('n03',5.2),('n04',.9),('n05',.9),('p04',1.6)],2.4),('e04',[('n06',4.6)],2.2),('e05',[('p06',1.2),('n07',.8)],3),
+ ('e06',[('n08',4.6),('n09',1.2)],2.8),('e07',[('n10',1.6),('p07',1)],3.6),('e08',[('n12',4.6),('n13',1.1),('n14',1.1),('n15',1.1),('p08',1.1),('n17',1.2),('n18',1.1),('n19',1.1)],5.8),
+ ('e09',[('n20',4.6)],2.6),('e10',[('p10',1.6),('p11',1.4)],3),('e11',[('n22',5),('p12',1.4),('p13',27)],2.6),('e12a',[('p15',15.8),('p16',17.6),('p17',13.6)],19.2),('e12b',[('p18',1.2),('p19',13.8),('p20',13.5)],31),
+ ('e13',[('n21',4.4)],2.8),('e14',[('p21',4.4),('p22',1),('p23',1.6)],4),('e15',[('n24',4.4),('p24',1.4),('n26',1)],2.6),('e16',[('n27',4.2)],3.6+34)]
 g=open(A+'/doce.js').read(); T={}; ac=0
 for e,L,cola in P:
     t=0; TI={}
     for k,a in L: t+=a; TI[k]=[round(t,3),round(dur[k],3)]; t+=dur[k]
-    if e=='e8': cola=TI['n22'][0]+TI['n22'][1]+13+44-t
     TI['fin']=round((t+cola)*24)/24
     js="(0, eval)(%s),\n"%json.dumps('window.TI=%s;window.ESC_N="%s";window.NAR=%s'%(json.dumps(TI),e,json.dumps({k:N[k][1] for k,_ in L},ensure_ascii=False)),ensure_ascii=False)
     open(D+'/js/%s.js'%e,'w').write(js+g); T[e]=dict(TI,ini=round(ac,3)); ac+=TI['fin']; print(e,TI['fin'],{k:v for k,v in TI.items()})
