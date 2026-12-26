@@ -178,6 +178,7 @@ El original es la variante de exportación lituana, muy parecida a la argentina.
 |---|---|---|---|
 | Mauser modelo 1908 (`modelos/gewehr98.glb`) | [Gewehr 98 (ww1)](https://sketchfab.com/3d-models/387295724d4d40c3867098e096a63318) | janovich3D | CC BY 4.0 |
 | ZB vz. 30 (`modelos/zb26.glb`) | [ZB-26 (Low-Poly)](https://sketchfab.com/3d-models/72aa3c8d5464495da4df6bb42adb24a0) | GoldbergR | CC BY 4.0 |
+| Steyr-Solothurn S1-100 (`modelos/mp34.glb`) | [Steyr_MP34 submachine gun model](https://sketchfab.com/3d-models/steyr-mp34-submachine-gun-model-cf73f540bea24aabb22e073309516f1f) | jacoboh0112 | CC BY 4.0 |
 
 Son los equivalentes más cercanos con licencia libre: el Mauser 1908 es de la familia del 98 y la vz. 30 deriva de la 26. La Colt 1895, la Astra 400, las cargas de demolición y el recado de la caballería están hechos por código.
 
