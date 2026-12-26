@@ -2,7 +2,7 @@
 """Parte una APK grande en volúmenes NOMBRE.zip.001, .002… que ZArchiver (Android) y 7-Zip abren desde el .001. Al final los vuelve a leer unidos y compara.
    python3 apk/parte.py ENTRADA.apk CARPETA [MiB por parte]"""
 import hashlib, io, os, sys, zipfile
-e, d = sys.argv[1], sys.argv[2]; T = int(sys.argv[3] if len(sys.argv) > 3 else 480) << 20; os.makedirs(d, exist_ok=True); n = os.path.join(d, os.path.basename(e)[:-4] + '.zip.')
+e, d = sys.argv[1], sys.argv[2]; T = int(sys.argv[3] if len(sys.argv) > 3 else 380) << 20; os.makedirs(d, exist_ok=True); n = os.path.join(d, os.path.basename(e)[:-4] + '.zip.')
 class Partes(io.RawIOBase):   # escritura corrida, sin volver atrás
     def __init__(s): s.k = 0; s.q = 0; s.f = None
     def writable(s): return True
