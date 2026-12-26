@@ -2,15 +2,15 @@
    Se apoya en los sistemas de siempre (Obra, caja, soldado, vehiculo); acá solo hay formas nuevas. */
 'use strict';
 /* ------------------------------------------------------------------ facciones
-   par: regulares paraguayos, verde ka'a, gorra y casco mezclados · dis: disidentes, la misma tela con franja roja en el brazo derecho · gen: Gendarmería de Línea
+   par: regulares paraguayos, verde ka'a, sombrero de paño de ala ancha; unos descalzos, otros con polainas · dis: disidentes, la misma tela con franja roja en el brazo derecho · gen: Gendarmería de Línea
    El cambio de bando es un cambio de FAC sobre el mismo soldado (cambiaBando), no un sistema aparte */
 Object.assign(FAC, { gen: { b: 'A', mor: 1.05, av: .8, vista: 95 }, par: { b: 'U', mor: 1, av: .9, vista: 92 }, dis: { b: 'A', mor: 1.1, av: .9, vista: 92 } });
 {
   const V = 0x64663c, V2 = 0x6e7044, VC = 0x4c5032; /* verde ka'a: el de la hoja de yerba */
   Object.assign(UNI, {
     gen: { bay: 1, c: ['s_Soldier14', 's_Soldier3'], t: 0x8f8763, k: .8 }, gen_of: { c: ['s_Soldier6'], t: 0x9a9068, k: .86 }, gen_med: { c: ['s_Soldier14'], t: 0x8f8763, k: .8 },
-    par: { bay: 1, c: ['s_Tommy1', 's_Soldier3', 's_Tommy5', 's_Soldier3'], t: V, k: .84, h: 'adrian', hc: VC, sinCasco: ['s_Soldier3'] }, par_of: { c: ['s_Soldier6'], t: V2, k: .88 }, par_med: { c: ['s_Soldier3'], t: V, k: .84 }, par_cab: { bay: 1, c: ['s_Soldier3'], t: V2, k: .82 },
-    dis: { bay: 1, c: ['s_Soldier3', 's_Tommy1', 's_Soldier3'], t: V, k: .84, h: 'adrian', hc: VC, sinCasco: ['s_Soldier3'] }, dis_of: { c: ['s_Soldier6'], t: V2, k: .88 }, dis_med: { c: ['s_Soldier3'], t: V, k: .84 }
+    par: { bay: 1, c: ['s_Tommy1', 's_Tommy5', 's_Soldier3'], t: V, k: .84, h: 'ala', hc: VC, pies: [.42, .26] }, par_of: { c: ['s_Soldier6'], t: V2, k: .88 }, par_med: { c: ['s_Soldier3'], t: V, k: .84, h: 'ala', hc: VC, pies: [.2, .4] }, par_cab: { bay: 1, c: ['s_Soldier3', 's_Tommy5'], t: V2, k: .82, h: 'ala', hc: VC, pies: [.15, .85] },
+    dis: { bay: 1, c: ['s_Tommy5', 's_Tommy1', 's_Soldier3'], t: V, k: .84, h: 'ala', hc: VC, pies: [.36, .3] }, dis_of: { c: ['s_Soldier6'], t: V2, k: .88 }, dis_med: { c: ['s_Soldier3'], t: V, k: .84, h: 'ala', hc: VC, pies: [.2, .4] }
   });
 }
 /* franja roja en el brazo derecho: sigue al hueso del brazo, a media altura entre hombro y codo */
