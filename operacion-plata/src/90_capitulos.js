@@ -6,7 +6,7 @@ const quedan = (b, z) => ENT.filter((e) => !e.muerto && !e.fuera && e.b === b &&
 const limpio = (n, b, z) => quedan(b, z) < n + Math.max(0, (RELOJ - (GUI.t || 0) - 70) / 12);
 const cerca = (x, z, r) => hyp(JUG.x - x, JUG.z - z) < r;
 /* pelotón: L = [[x,z]…]; orden de defender en su sitio o avanzar */
-function peloton(uni, L, o) { o = o || {}; return L.map((q, i) => soldado(uni, q[0], q[1], Object.assign({ yaw: o.yaw || 0, arma: q[2] || o.arma || (i % 4 === 3 ? 'subfusil' : 'fusil'), gran: i % 3 === 0 ? 2 : 0, orden: o.va ? { t: 'def', x: o.va[0] + ra(-(o.an || 6), o.an || 6), z: o.va[1] + ra(-4, 4), r: o.r || 9 } : { t: 'def', x: q[0], z: q[1], r: o.r || 6 } }, o.e))); }
+function peloton(uni, L, o) { o = o || {}; return L.map((q, i) => soldado(uni === 'arg' && L.length > 3 && i === 1 ? 'arg_cabo' : uni, q[0], q[1], Object.assign({ yaw: o.yaw || 0, arma: q[2] || o.arma || (i % 4 === 3 ? 'subfusil' : 'fusil'), gran: i % 3 === 0 ? 2 : 0, orden: o.va ? { t: 'def', x: o.va[0] + ra(-(o.an || 6), o.an || 6), z: o.va[1] + ra(-4, 4), r: o.r || 9 } : { t: 'def', x: q[0], z: q[1], r: o.r || 6 } }, o.e))); }
 const vestir = (b) => { JUG.b = b; FP.g.traverse((m) => { if (m.isSkinnedMesh) m.material.color.setHex({ arg: 0xb4b080, gua: 0xe2e6ea, uru: 0xaab8cc, gen: 0xcabf96, chi: 0xb2ac9a }[JUG.fac]); }); };
 function jugador(fac, L, gr, n) { JUG.fac = fac; tipoFusil(); vestir(FAC[fac].b); equipar(L, gr); JUG.hp = 100; UI.quien = n; }
 /* bombardeo lejano y proyectiles que caen cerca pero no encima del jugador */

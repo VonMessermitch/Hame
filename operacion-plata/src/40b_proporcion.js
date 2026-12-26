@@ -8,7 +8,9 @@ const PROPO = { hombro: .86, tronco: .87, brazo: 1.09, ante: .85, grueso: .93, m
 const PROPO_T = Object.assign({}, PROPO, { hombro: .81, tronco: .83, brazo: 1.2, ante: .98 }), propoDe = (n) => /Tommy|Soldier3p?$/.test(n) ? PROPO_T : PROPO;
 /* los chilenos ya vienen con medidas de persona: solo toman los movimientos */
 const conCopia = (n) => !/Chile|Mujer|Thug/.test(n);
-function cuerposPropios(L) { for (const n of L) { const M = CAB[n], k = n + 'p'; if (!conCopia(n)) { M.J.prop = 1; continue; } if (CAB[k]) continue; CAB[k] = Object.assign({}, M, { piel: Object.assign({}, M.piel), J: JSON.parse(JSON.stringify(M.J)), prop: 1 }); LABIOS[k] = LABIOS[n]; if (VIEJO3[n]) VIEJO3[k] = 1; for (const S of [SKA, SKM, SKU]) if (S[n]) S[k] = S[n]; } return L.map((n) => conCopia(n) ? n + 'p' : n); }
+/* cuerpos que son otro con distinta lámina */
+const GEMELO = { s_Cabo: 's_Soldier6' }; function gemelo(n) { const o = GEMELO[n]; if (!o || CAB[n]) return; CAB[n] = Object.assign({}, CAB[o], { piel: Object.assign({}, CAB[o].piel), J: JSON.parse(JSON.stringify(CAB[o].J)) }); LABIOS[n] = LABIOS[o]; OJO_CARA[n] = OJO_CARA[o]; }
+function cuerposPropios(L) { for (const n of L) { gemelo(n); const M = CAB[n], k = n + 'p'; if (!conCopia(n)) { M.J.prop = 1; continue; } if (CAB[k]) continue; CAB[k] = Object.assign({}, M, { piel: Object.assign({}, M.piel), J: JSON.parse(JSON.stringify(M.J)), prop: 1 }); LABIOS[k] = LABIOS[n]; if (VIEJO3[n]) VIEJO3[k] = 1; for (const S of [SKA, SKM, SKU]) if (S[n]) S[k] = S[n]; } return L.map((n) => conCopia(n) ? n + 'p' : n); }
 /* centro de una pierna a cierta altura, cortando la malla */
 function centroPierna(geo, k, y) {
   const P = geo.attributes.position, I = geo.index.array; let a = 9, b = -9; for (let t = 0; t < I.length; t += 3) for (let j = 0; j < 3; j++) { const p = I[t + j], q = I[t + (j + 1) % 3], ya = P.getY(p), yb = P.getY(q); if ((ya < y) === (yb < y)) continue; const x = lerp(P.getX(p), P.getX(q), (y - ya) / (yb - ya)); if ((x > 0) !== (k === 'L')) continue; a = Math.min(a, x); b = Math.max(b, x); } return (a + b) / 2;

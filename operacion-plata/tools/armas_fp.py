@@ -27,3 +27,5 @@ j, L = abre('assets/models/weapons/veyrn_sturm_v22k.glb'); I = {im['name']: L[i]
 for n, k in ((55, 'acero'), (57, 'acero_claro'), (59, 'nogal')): guarda(n, I[k + '_normal'], 512, 78); guarda(n + 1, I[k + '_orm'], 256, 78)
 # manga y guantes
 j, L = abre('veil-below/assets/brazos_fp.glb'); guarda(61, L[1], 512, 80)
+# Steyr M1912: color, relieve y metal del modelo completo
+j, L = abre('assets/models/gai/steyr_hahn_m1912_m12_hand_gun.glb'); print([i.size for i in L]); guarda(280, L[0], 1024, 86); guarda(281, L[2], 1024, 84); guarda(282, L[1], 512, 82)

@@ -44,7 +44,7 @@ Object.assign(VOCES, {
 const CAMPS = { plata: { t: 'Operación Plata', s: 'El río se tiñe de acero. Montevideo, 18 de septiembre de 1938.' }, formosa: { t: 'Operación Formosa', s: 'La frontera de sangre. Territorio Nacional de Formosa, septiembre y octubre de 1938.' } };
 CAPS.forEach((c) => { c.c = 'plata'; }); const FOR0 = CAPS.length;
 CAPS.push(
-  { c: 'formosa', id: 'f1', t: 'Misión I', h: '06:10', n: 'El primer disparo', d: 'Frontera del Pilcomayo, cerca de Clorinda', p: 'Cabo de Gendarmería de Línea', sec: ['Reconstruir lo que pasó en el puesto', 'Mantener con vida a Heredia'] },
+  { c: 'formosa', id: 'f1', t: 'Misión I', h: '05:10', n: 'El primer disparo', d: 'Frontera del Pilcomayo, cerca de Clorinda', p: 'Cabo de Gendarmería de Línea', sec: ['Reconstruir lo que pasó en el puesto', 'Mantener con vida a Heredia'] },
   { c: 'formosa', id: 'f2', t: 'Misión II', h: '11:40', n: 'El Pilcomayo', d: 'Muelle y barranca del río', p: 'Cabo de infantería', sec: ['Atender al herido paraguayo', 'Evacuar a las tres familias'] },
   { c: 'formosa', id: 'f3', t: 'Misión III', h: '15:20', n: 'La columna del norte', d: 'Camino de Clorinda a Formosa', p: 'Sargento de infantería', sec: ['Salvar la ambulancia', 'Que no caiga ningún zapador'] },
   { c: 'formosa', id: 'f4', t: 'Misión IV', h: '17:50', n: 'La ciudad dividida', d: 'Ciudad de Formosa', p: 'Sargento de infantería', sec: ['Que no caiga ningún vecino', 'Reunir las órdenes contradictorias'] },
