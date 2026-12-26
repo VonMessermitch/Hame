@@ -284,7 +284,7 @@ function brazos(e, dt, o) {
     else if (mo === 'cura') { pec(nR, -.09, -.42 + Math.sin(t * 5) * .035, .4); pec(nL, .1, -.42 - Math.sin(t * 5) * .035, .37); DED.R = DED.L = .6; }
     else if (mo === 'timon') { pec(nR, -.2, -.24 + Math.sin(t * .8) * .03, .42); pec(nL, .2, -.24 - Math.sin(t * .8) * .03, .42); DED.R = DED.L = 1; }
     else if (mo === 'manos') { nR.set(-.34, .7, .06).add(C); nL.set(.34, .7, .06).add(C); DED.R = DED.L = .1; }
-    else if (mo === 'sent' && e.suelo) { const q = Math.sin(t * 1.7) * .008; pec(nR, .02, -.24, .17 + q); pec(nL, .15, -.27, .18 + q); DED.R = .55; DED.L = .6; }   /* herido en el piso: se aprieta el costado */
+    else if (mo === 'sent' && e.suelo) { const q = Math.sin(t * 1.7) * .008; const w = e.suF || 0; /* suF: manos más arriba, para verlo de cerca sin que se hundan en los muslos */ pec(nR, .02 + w * .1, -.24 + w * .13, .17 + q + w * .05); pec(nL, .15 - w * .1, -.27 + w * .08, .18 + q + w * .07); DED.R = .55; DED.L = .6; }   /* herido en el piso: se aprieta el costado */
     else if (mo === 'sent' || mo === 'banco') { const q = Math.sin(t * .9) * .006; pec(nR, -.17, -.315, .33 + q); pec(nL, .17, -.315, .33 - q); DED.R = DED.L = .3; }   /* palmas sobre los muslos */
     else if (mo === 'monta') { /* las riendas acompañan el cuello */ const q = e.montura ? Math.sin(e.montura.f * 2 * PI + .6) * .045 * tramo(e.vf, .4, 5) : 0; pec(nR, -.1, -.3 - q * .3, .36 + q); pec(nL, .1, -.3 - q * .3, .36 + q); DED.R = DED.L = 1; }
     else if (mo === 'senala') { nR.set(-.24, .2 + Math.sin(t * 2.2) * .025, .66).add(C); pec(nL, .24, -.47, .05); DED.L = .4; IND = 1; }
