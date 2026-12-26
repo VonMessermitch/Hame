@@ -13,6 +13,8 @@ Object.assign(FAC, { gen: { b: 'A', mor: 1.05, av: .8, vista: 95 }, par: { b: 'U
     dis: { bay: 1, c: ['s_Tommy5', 's_Tommy1', 's_Soldier3'], t: V, k: .84, h: 'ala', hc: VC, pies: [.36, .3] }, dis_of: { c: ['s_Soldier6'], t: V2, k: .88 }, dis_med: { c: ['s_Soldier3'], t: V, k: .84, h: 'ala', hc: VC, pies: [.2, .4] }
   });
 }
+/* el grupo paraguayo es un fusil ametrallador y sus fusileros; la Solothurn la lleva solo el sargento, en los grupos completos */
+const armaPar = (i, n) => n > 4 && i === 3 ? 'subfusil' : (n > 4 ? i === 2 : n === 4 && i === 3) ? 'fm' : 'fusil';
 /* franja roja en el brazo derecho: sigue al hueso del brazo, a media altura entre hombro y codo */
 let _gFr = null, _mFr = null; function franja(e) {
   if (e.fra) return; if (!_gFr) { _gFr = new T.CylinderGeometry(1, 1, 1, 12, 1, true); _mFr = new T.MeshLambertMaterial({ color: 0xb01c1c, side: T.DoubleSide }); }
@@ -36,11 +38,14 @@ function lienzosF() {
   const mata = (cs, n, ab, plu) => (x, w, h) => { x.clearRect(0, 0, w, h); for (let i = 0; i < n; i++) { const a = w * .5 + (rs() - .5) * w * .5, t = (rs() - .5) * w * ab, H = h * (.55 + rs() * .42); x.strokeStyle = cs[rs() * cs.length | 0]; x.lineWidth = 2 + rs() * 2.6; x.beginPath(); x.moveTo(a, h); x.quadraticCurveTo(a + t * .2, h - H * .6, a + t, h - H); x.stroke(); if (plu && rs() < .3) { x.fillStyle = '#8a6c48'; x.beginPath(); x.ellipse(a + t, h - H + 8, 4, 13, 0, 0, 7); x.fill(); } } };
   hoja('junco', 128, 256, mata(['#5e6e3c', '#6e7e46', '#4e5e34', '#8a8e58'], 46, .34, 1)); hoja('pajon', 128, 128, mata(['#a89c60', '#8e8a50', '#bcae72', '#7c7c48'], 60, .8, 0));
   lienzo('b_par', 192, 120, (x) => { ['#b8242c', '#eeece4', '#2c4a94'].forEach((c, i) => F(x, c, 0, i * 40, 192, 40)); x.strokeStyle = '#4a6a3a'; x.lineWidth = 3; x.beginPath(); x.arc(96, 60, 12, 0, 7); x.stroke(); x.fillStyle = '#d8b03a'; x.beginPath(); x.arc(96, 60, 4, 0, 7); x.fill(); }, 0);
+  /* banderines de regimiento: el nombre es el de la unidad real; el dibujo es nuestro (no hallamos fotos en color de los de 1938) */
+  for (const [k, a, b, c, d] of [['g_ri2', '#6a2226', '#e6dcc0', 'R.I. 2', 'YTORORÓ'], ['g_ri3', '#24407a', '#e6dcc0', 'R.I. 3', 'CORRALES'], ['g_ri6', '#2e4a30', '#e6dcc0', 'R.I. 6', 'BOQUERÓN'], ['g_rc1', '#8a2a22', '#e2c25a', 'R.C. 1', 'VALOIS RIVAROLA']]) lienzo(k, 256, 128, (x) => { F(x, a, 0, 0, 256, 128); x.strokeStyle = b; x.lineWidth = 5; x.strokeRect(8, 8, 240, 112); x.fillStyle = b; x.textAlign = 'center'; x.font = 'bold 44px Georgia'; x.fillText(c, 128, 58); x.font = 'bold ' + (d.length > 10 ? 22 : 30) + 'px Georgia'; x.fillText(d, 128, 100); grano(x, 256, 128, .1, .3); }, 0);
   lienzo('cruz', 64, 64, (x) => { F(x, '#ece8dc', 0, 0, 64, 64); F(x, '#b4201c', 24, 8, 16, 48); F(x, '#b4201c', 8, 24, 48, 16); }, 0);
   const cart = (n, t, w) => lienzo(n, w || 512, 64, (x, W) => { F(x, '#e8e0cc', 0, 0, W, 64); x.strokeStyle = '#2e2a24'; x.lineWidth = 4; x.strokeRect(4, 4, W - 8, 56); x.fillStyle = '#2e2a24'; x.font = 'bold 34px Georgia'; x.textAlign = 'center'; x.fillText(t, W / 2, 44); }, 0); cart('c_gen', 'GENDARMERÍA'); cart('c_est', 'FORMOSA'); cart('c_alm', 'ALMACÉN DE RAMOS GENERALES', 768); cart('c_rad', 'RADIO DIFUSORA'); cart('c_leg', 'LEGACIÓN ARGENTINA'); cart('c_par', 'POSTA Y CORREO');
 }
 /* cartel pintado sobre pared: mira hacia ry */
 const rotulo = (k, x, y, z, ry, w, h) => { const m = new T.Mesh(gQ, new T.MeshLambertMaterial({ map: LIENZO[k], side: T.DoubleSide })); m.position.set(x, y, z); m.rotation.y = ry; m.scale.set(w, h, 1); MUN.g.add(m); return m; };
+const pendon = (x, z, k, h, y) => { y = y === undefined ? suelo(x, z) : y; h = h || 2.6; const g = new T.Group(); g.add(meshU([[gC, 0x5a4632, 0, h / 2, 0, 0, 0, 0, .05, h, .05], [gC, 0xb0b0a8, 0, h + .08, 0, 0, 0, 0, .03, .2, .03]])); const b = bandera(k, .9, .45); b.position.set(.03, h - .3, 0); g.add(b); g.position.set(x, y, z); MUN.g.add(g); MUN.anim.push((t) => b.ondea(t)); return g; };
 const mastil = (x, z, k, h, y) => { y = y === undefined ? suelo(x, z) : y; const g = new T.Group(); g.add(meshU([[gC, 0xd8d0bc, 0, h / 2, 0, 0, 0, 0, .09, h, .09], [gS, 0xb89a48, 0, h + .05, 0, 0, 0, 0, .16, .16, .16]])); const b = bandera(k, 1.9, 1.2); b.position.set(.05, h - .7, 0); g.add(b); g.position.set(x, y, z); MUN.g.add(g); MUN.anim.push((t) => b.ondea(t)); g.ban = b; g.h = h; return g; };
 
 /* ------------------------------------------------------------------ monte: planos con hoja recortada y tronco de corteza; tres variantes por especie, fundidas por sector */

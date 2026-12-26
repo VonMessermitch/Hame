@@ -4,13 +4,14 @@ import sys, os, json, subprocess, tempfile, numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
 A = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = sys.argv[1]
 d = json.loads(subprocess.check_output(['node', '-e', "const f=require('fs'),s=f.readFileSync('%s/src/10_datos.js','utf8')+f.readFileSync('%s/src/12_formosa_datos.js','utf8')+f.readFileSync('%s/src/13_andes_datos.js','utf8');console.log(JSON.stringify(new Function(s+';return {V:VOCES,Q:QUIEN}')()))" % (A, A, A)]))
+DICE = {'kg1': '¡Yajá! ¡Yajá!', 'kg2': '¡Peyapí!', 'kg3': '¡Peñemí!', 'kg4': '¡Peyapí, peyapí!', 'kg5': '¡Peyú coápe!'}   # guaraní: cómo se le escribe a una voz castellana
 k = Kokoro(D + '/model_fp16.onnx', D + '/voces.npz'); tmp = tempfile.mktemp('.wav'); os.makedirs(A + '/voz', exist_ok=True)
-for i, (q, t) in d['V'].items():
+for i, (q, t, *_) in d['V'].items():
     o = '%s/voz/%s.mp3' % (A, i)
     if os.path.exists(o): continue
     Q = d['Q'][q]; to = Q[3]
     for v in (Q[2] / to, Q[2] / to + .04, Q[2] / to - .05, 1.0):
-        a, sr = k.create(t, voice=Q[1], speed=float(np.clip(v, .7, 1.4)), lang='es-419')
+        a, sr = k.create(DICE.get(i, t), voice=Q[1], speed=float(np.clip(v, .7, 1.4)), lang='es-419')
         if np.isfinite(a).all() and len(a) and np.abs(a).max() > .02: break
     else: print('SIN VOZ', i); continue
     nz = np.nonzero(np.abs(a) > .01)[0]; a = a[max(0, nz[0] - 300):nz[-1] + 1200]; sf.write(tmp, a / np.abs(a).max() * .85, sr)
