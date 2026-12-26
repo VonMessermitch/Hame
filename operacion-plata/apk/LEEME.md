@@ -14,3 +14,4 @@ Para la versión completa, reponer en CONTENIDO/index.html la lista `d_media` co
 - **Completa:** modelos originales, 1,87 GB. **Liviana:** los modelos reducidos del artefacto, 279 MB.
 - `plata_debug.keystore` es una clave de depuración, no secreta. No sirve para Google Play.
 - Las APK con `voz_privada/` o `movs/capturas_privadas.json` son de uso personal: no van al repositorio.
+- El envío admite 500 MB por archivo: `apk/parte.py` parte la completa en `.zip.001`… (se abren con ZArchiver o 7-Zip desde el `.001`).
