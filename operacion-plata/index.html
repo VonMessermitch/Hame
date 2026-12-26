@@ -11060,7 +11060,7 @@ Object.assign(SON_DB, {d_rampa: 0.4, imp_agua1: 0.8, imp_agua2: 1.2, caida_agua:
 /* SONIDO · muestras del repositorio con distancia, paneo, filtro de aire, límite de voces y bucles sin corte */
 const SON = (() => {
   const FX_N = .76;   /* efectos 2,4 dB abajo de las voces: menos apretado el limitador y se entienden las órdenes */
-  let C = null, M, E, VZ, MU, EF, EV; const B = {}, crudo = {}, S = {}; let voces = 0, mus = null; const ult = {}, LAZOS = new Set(['lluvia', 'motor', 'tanque', 'galope', 'olas', 'viento', 'fuego', 'voces', 'tropel', 'grillos', 'lluvia_b', 'voces_b', 'grillos_b', 'galope_b', 'motor_b', 'tanque_b', 'm_motor', 'm_tanque', 'm_orugas', 'w_viento', 'w_viento2', 'w_agua', 'w_techo', 'ranas_b']); let amb = {};
+  let C = null, M, E, VZ, MU, EF, EV; const B = {}, crudo = {}, S = {}; let voces = 0, mus = null; const ult = {}, LAZOS = new Set(['lluvia', 'motor', 'tanque', 'galope', 'olas', 'viento', 'fuego', 'voces', 'tropel', 'grillos', 'lluvia_b', 'voces_b', 'grillos_b', 'galope_b', 'motor_b', 'tanque_b', 'm_motor', 'm_tanque', 'm_orugas', 'w_viento', 'w_viento2', 'w_agua', 'w_techo', 'ranas_b', 'vk_ral', 'vk_marcha', 'vk_oruga']); let amb = {};
   document.querySelectorAll('script[data-snd]').forEach((s) => { crudo[s.dataset.snd] = s.textContent.trim(); s.remove(); }); if (window.VOCES) { Object.assign(crudo, window.VOCES); window.VOCES = null; }   /* copia de tools/index_chico.py: las voces van aparte, en voces.js */
   S.alAbrir = [];   /* lo que conviene preparar mientras carga y no en pleno combate */
   const dec = (n, fn) => { if (B[n]) return fn && fn(B[n]); const c = crudo[n]; if (!c || !C) return; if (c.w) { fn && c.w.push(fn); return; } const w = crudo[n] = { w: fn ? [fn] : [] }; const b = atob(c), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); C.decodeAudioData(u.buffer, (a) => { if (typeof SON_DB !== 'undefined' && SON_DB[n]) { /* banco/: se guardan sin picos; acá recuperan su nivel */ const k = 10 ** (SON_DB[n] / 20); for (let c = 0; c < a.numberOfChannels; c++) { const x = a.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] *= k; } } if (LAZOS.has(n)) { /* fundido de la cola con el principio: el bucle no chasquea */ const f = Math.min(a.length >> 2, a.sampleRate * .6 | 0), L = a.length - f - 2400, o = C.createBuffer(1, L, a.sampleRate), x = a.getChannelData(0), y = o.getChannelData(0); for (let i = 0; i < L; i++) y[i] = x[i + 1200]; for (let i = 0; i < f; i++) { const k = i / f; y[i] = x[i + 1200] * Math.sqrt(k) + x[i + 1200 + L] * Math.sqrt(1 - k); } a = o; } B[n] = a; w.w.forEach((q) => q(a)); }, () => { }); };
@@ -11181,8 +11181,8 @@ const MEZCLA = (() => {
   const dentro = () => {
     const veh = JUG.st === 'veh', v = JUG.veh, k = veh && v ? cl(Math.abs(v.v || 0) / 9, 0, 1) : 0;
     SON.interior(veh ? 3400 : SON.sordo ? 1400 : 20000);
-    rueda('casco', 'm_orugas', veh ? .5 * k : 0, .8 + k * .2, undefined, 0, 1500);
-    rueda('motorin', 'm_motor', veh ? .5 + .4 * k : 0, .86 + k * .3, undefined, 0, 1100);
+    const vk = veh && v && v.tipo === 'vk34' && SON.hay('vk_marcha') && SON.hay('vk_oruga'); /* el Vickers trae los suyos (98v) */ rueda('casco', 'm_orugas', veh && !vk ? .5 * k : 0, .8 + k * .2, undefined, 0, 1500);
+    rueda('motorin', 'm_motor', veh && !vk ? .5 + .4 * k : 0, .86 + k * .3, undefined, 0, 1100);
     const lan = JUG.st === 'lancha', prox = lan ? tramo(-JUG.z, -200, -20) : 0;
     rueda('agua', 'w_agua', lan ? 1.5 : 0, 1, undefined, 0, 9000);
     rueda('diesel', 'm_motor', lan ? .85 * (JUG.z < 24 && JUG.z > 14 ? .25 : 1) : 0, .9, undefined, 0, 1600);   /* a metros de la playa el motor afloja: silencio antes de la rampa */
@@ -11225,17 +11225,17 @@ const MEZCLA = (() => {
 const VARIA = (() => {
   const partes = (o) => { for (const k in o) o[k] = o[k].split(' '); return o; };
   const V = partes({ mann: 'fz_tiro1 fz_tiro2 mann mann2 mann_b mann_c', mann2: 'fz_tiro2 fz_tiro1 mann2 mann mann_b mann_c', fusil: 'fusil fusil2 fusil_b fusil_wf', fusil2: 'fusil2 fusil fusil_b fusil_wf', pistola: 'pistola pistola_rev pistola_b pistola_wf', steyr: 'steyr pistola_rev pistola_wf',
-    mg_t: 'mg_t mg_c', mg_p: 'mg_p mg_b', mg_l: 'mg_l mg_d', t99: 't99 mg_d', mg: 'mg mg_wf mg_aire', fusiles: 'fusiles fusiles_b', subfusil: 'subfusil subfusil_sten subfusil_mp40 subfusil_ppsh subfusil_beretta subfusil_sten2',
+    mg_t: 'mg_t mg_c', mg_p: 'mg_p mg_b', mg_vk: 'mg_vk1 mg_vk2 mg_vk3 mg_vk4 mg_vk5 mg_vk6 mg_vk7 mg_vk8', mg_l: 'mg_l mg_d', t99: 't99 mg_d', mg: 'mg mg_wf mg_aire', fusiles: 'fusiles fusiles_b', subfusil: 'subfusil subfusil_sten subfusil_mp40 subfusil_ppsh subfusil_beretta subfusil_sten2',
     ex1: 'ex1 ex4 ex_wf', ex2: 'ex2 ex5 ex_wf', ex3: 'ex3 ex4 ex5 ex_wf', exg1: 'exg1 exg3 exg_wf', exg2: 'exg2 exg3 exg_wf', exl1: 'exl1 exl_flak', exl2: 'exl2 exl_obus', exl3: 'exl3 exl_flak exl_obus', exmetal: 'exmetal exmetal_b',
     tanque_tiro: 'tanque_tiro tanque_tiro_b tanque_tiro_c tanque_tiro_d tanque_tiro_e tanque_tiro_f', naval: 'naval naval_b naval_c naval_d naval_e', mort: 'mort mort_b mort_d', mort_c: 'mort_c mort_c_b', silbN: 'silbN silbN_b silbN_c', silbC: 'silbC silbC_b silbC_c',
     wz1: 'wz1 wz5 wz_wf', wz2: 'wz2 wz6', wz3: 'wz3 wz5 wz_wf', wz4: 'wz4 wz6', rebote: 'rebote rebote_b', blind: 'blind blind_b', carga: 'carga carga_b', avion: 'avion avion_b', trueno: 'trueno trueno_b trueno_c', silbM: 'silbM silbM_b', alarma: 'alarma alarma_b alarma_c', g_tira: 'g_tira g_tira_b g_tira_c',
     rec_smg: 'rec_smg rec_smg_b rec_smg_c rec_smg_d', rec_pis: 'rec_pis rec_pis_b rec_pis_c rec_pis_d', papel: 'papel papel_b papel_c', equipo: 'equipo equipo_b equipo_c', tecla: 'tecla tecla_b tecla_m0 tecla_m1 tecla_m2', cerrojo: 'fz_ciclo cerrojo1 cerrojo2 cerrojo3', vaina: 'fz_vaina vaina1 vaina2 vaina3 vaina4', escombro: 'escombro1 escombro2 escombro3 escombro4',
     imp_tierra: 'imp_tierra1 imp_tierra2 imp_tierra3 imp_tierra4', imp_piedra: 'imp_piedra1 imp_piedra2 imp_piedra3', imp_madera: 'imp_madera1 imp_madera2', imp_metal: 'imp_metal1 imp_metal2 blind_b', imp_carne: 'imp_carne', imp_agua: 'imp_agua1 imp_agua2', imp_vidrio: 'imp_vidrio1 imp_vidrio2', casco: 'd_casco1 d_casco2', acero: 'bayo2' });
   /* el arma ajena a más de 70 m suena con su toma de lejos */
-  const LEJOS = partes({ mann: 'fusil_lejos1 fusil_lejos2', mann2: 'fusil_lejos1 fusil_lejos2', fusil: 'fusil_lejos1 fusil_lejos2', fusil2: 'fusil_lejos1 fusil_lejos2', mg_t: 'mg_lejos mg_lejos_wf', mg_p: 'mg_lejos mg_lejos_wf', mg_l: 'mg_lejos mg_lejos_wf', mg: 'mg_lejos mg_lejos_wf', t99: 'mg_lejos mg_lejos_wf', subfusil: 'subfusil_lejos', pistola: 'pistola_lejos', steyr: 'pistola_lejos' });
+  const LEJOS = partes({ mann: 'fusil_lejos1 fusil_lejos2', mann2: 'fusil_lejos1 fusil_lejos2', fusil: 'fusil_lejos1 fusil_lejos2', fusil2: 'fusil_lejos1 fusil_lejos2', mg_t: 'mg_lejos mg_lejos_wf', mg_p: 'mg_lejos mg_lejos_wf', mg_vk: 'mg_lejos mg_lejos_wf', mg_l: 'mg_lejos mg_lejos_wf', mg: 'mg_lejos mg_lejos_wf', t99: 'mg_lejos mg_lejos_wf', subfusil: 'subfusil_lejos', pistola: 'pistola_lejos', steyr: 'pistola_lejos' });
   /* pasos: las muestras de cada suelo */
   const PASOS = partes({ tierra: 'tierra1 tierra2 tierra3 tierra4 tierra5 tierra6 tierra7', pasto: 'pasto1 pasto2 pasto3 blando1 blando2 blando3 tierra1', piedra: 'piedra1 piedra2 piedra3 piedra4 piedra5 piedra6 piedra7', madera: 'madera1 madera2 madera3 madera4 madera5 madera6', metal: 'metal1 metal2 metal3', nieve: 'nieve1 nieve2 nieve3 nieve4 nieve5 nieve6', vadeo: 'vadeo1 vadeo2 vadeo3 vadeo4 vadeo5' });
-  const PASO = /^(tierra|piedra|madera|metal|nieve|vadeo)[1-9]$/, DISPARO = /^(fusil|fusil2|mann|mann2|pistola|steyr|subfusil|mg_t|mg_p|mg_l|t99)$/, ult = {}, racha = [];
+  const PASO = /^(tierra|piedra|madera|metal|nieve|vadeo)[1-9]$/, DISPARO = /^(fusil|fusil2|mann|mann2|pistola|steyr|subfusil|mg_t|mg_p|mg_vk|mg_l|t99)$/, ult = {}, racha = [];
   /* una de las listas, nunca la que sonó recién */
   const otra = (grupo, L) => { let l = L.filter(SON.hay); if (!l.length) return L[0]; if (l.length > 1) l = l.filter((n) => n !== ult[grupo]); return ult[grupo] = l[R() * l.length | 0]; };
   const piso = (x, z, y) => MUN.piso ? MUN.piso(x, z, y) : 'piedra';
@@ -11248,7 +11248,7 @@ const VARIA = (() => {
     if (n === 'caida') { if (MUN.agua && y < nivelMar(x, z) + .3 && MUN.alt(x, z) < nivelMar(x, z) - .15 && SON.hay('caida_agua')) return 'caida_agua'; const s = piso(x, z, y), m = 'caida_' + (s === 'tierra' ? 'pasto' : s); return R() < .7 && SON.hay(m) ? m : n; }
     if (d > 70 && LEJOS[n] && LEJOS[n].filter(SON.hay).length) return otra('l_' + n, LEJOS[n]);
     if (!propio && /^rec_[abc]$/.test(n)) return otra(n, [n, n + '_v']);   /* las de los demás y las de los blindados: también las de tambor */
-    const L = V[n]; if (!L) return n;
+    if (n === 'mg_vk' && !V.mg_vk.some(SON.hay)) n = 'mg_p'; /* mientras baja el banco */ const L = V[n]; if (!L) return n;
     if (n === 'subfusil') { /* en ráfaga no se cambia de arma: se elige al empezar cada una */ const q = racha[propio] || (racha[propio] = { t: -9, n }); if (RELOJ - q.t > .35 || RELOJ < q.t) q.n = otra(n, L); q.t = RELOJ; return q.n; }
     return otra(n, L);
   };
@@ -16751,7 +16751,7 @@ const SONPUE = (() => {
   const suelo_ = (n, fn) => { if (!aqui()) return fn(n); if (/^barro[1-3]$/.test(n)) n = barro(); if (!/^tierra[1-9]$/.test(n)) return fn(n); const P = VARIA.PASOS, g = P.pasto; P.pasto = P.tierra; try { fn(n); } finally { P.pasto = g; } };
 
   /* ---------------- tiros de lejos: además del golpe (con su retardo y su filtro, que ya pone SON.en), la respuesta del monte, desde otro lado y más tarde */
-  const TIRO = /^(fusil|fusil2|mann|mann2|mg_t|mg_p|mg_l|mg|subfusil|pistola)$/; let ecoT = -9;
+  const TIRO = /^(fusil|fusil2|mann|mann2|mg_t|mg_p|mg_vk|mg_l|mg|subfusil|pistola)$/; let ecoT = -9;
   const eco = (n, x, z, v) => { const C = CAM.position, d = hyp(x - C.x, z - C.z); if (d < 40 || d > 220 || RELOJ - ecoT < .35 && RELOJ >= ecoT) return; ecoT = RELOJ; const a = Math.atan2(x - C.x, C.z - z), lado = R() < .5 ? -1 : 1, L = /^mg/.test(n) ? ['mg_lejos'] : ['fusil_lejos1', 'fusil_lejos2'];
     SON.dir(SON.una(L, n), a + lado * ra(.5, 1.3), Math.min(.22, (v || 1) * 5 / d) * (habla() ? .5 : 1), 1300, Math.min(1.8, d / 343 + ra(.3, .6)), ra(.86, .95)); M.ecos = (M.ecos || 0) + 1; };
   const en0 = SON.en, ui0 = SON.ui;
@@ -16958,6 +16958,70 @@ const SONCOL = (() => {
   { const o = pasoOido; pasoOido = function (dt) { o(dt); paso_(dt); }; }
   { const c = SON.callar; SON.callar = () => { c(); parar(); pend.length = 0; cayendo = 0; for (const k in T_) delete T_[k]; }; }
   M.LISTA = LISTA; M.suelo = () => M.mapa === 'ciudad' ? sueloCiudad : sueloCampo; return M;
+})();
+
+/* EL VICKERS, SEGÚN EL VIDEO DE MUESTRA · sonidos propios (tools/vickers_audio.py: ocho disparos, ralentí, marcha, acelerada y orugas) y lo que el video muestra del arma y del casco:
+   las vainas salen por debajo del arma, caen en cascada, golpean la chapa, ruedan hacia el borde y terminan en el suelo; el humo de la ráfaga se junta contra el escudo; al arrancar,
+   primero tose el escape y recién después se mueve. Vale para todo 'vk34'. Si el banco de sonidos no bajó, suena como antes. */
+const VKV = (() => {
+  const M = { L: {}, va: [], u: 0, malla: null, n: 0, tiros: 0 }, N = [24, 44, 70], BUC = ['vk_ral', 'vk_marcha', 'vk_oruga'];
+  for (let i = 1; i < 9; i++) SON_DB['mg_vk' + i] = 5;
+  const listo = () => BUC.map(SON.hay).every(Boolean);
+  /* ---------------- vainas: una malla con copias; primero en el aire, después sobre el casco (se mueven con él) y al final en el suelo */
+  const m4 = new T.Matrix4(), q4 = new T.Quaternion(), eu = new T.Euler(), p3 = new T.Vector3(), u3 = new T.Vector3(1, 1, 1), n3 = new T.Vector3();
+  const malla = () => { if (M.malla && M.malla.parent === MUN.g) return M.malla; const g = new T.CylinderGeometry(.0078, .0092, .068, 6); /* apenas mayores que las de verdad: en el teléfono, a seis metros, si no se pierden */ M.malla = new T.InstancedMesh(g, new T.MeshStandardMaterial({ color: 0xb98f4a, metalness: .4, roughness: .3, emissive: 0x1a1104 }), N[2]); M.malla.frustumCulled = false; M.malla.count = 0; M.va = []; M.u = 0; MUN.g.add(M.malla); return M.malla; };
+  const suelta = (v) => {
+    malla(); if (v.p.cerca) relieve(v); const a = v.p.arma; a.updateWorldMatrix(true, false); p3.set(ra(.02, .06), -.08, .27); a.localToWorld(p3); const s = Math.sin(v.yaw), c = Math.cos(v.yaw), lado = 1 /* a la izquierda del arma, como en el video */, k = ra(.45, 1.05) * lado, fr = ra(.05, .4);
+    M.va[M.u] = { x: p3.x, y: p3.y, z: p3.z, vx: c * k + s * (v.v + fr), vy: ra(-.1, .35), vz: -s * k + c * (v.v + fr), r: [R() * 6, R() * 6, R() * 6], w: [ra(-14, 14), ra(-9, 9), ra(-14, 14)], t: 0, v: null, bo: 0, de: v, gy: v.y }; M.u = (M.u + 1) % N[CAL.v];
+  };
+  const tin = (o, v) => { if (hyp(o.x - CAM.position.x, o.z - CAM.position.z) < 14 && RELOJ - (M.tin || -9) > .11) { M.tin = RELOJ; SON.en(R() < .8 ? 'vaina' + (1 + (R() * 4 | 0)) : 'exmetal', o.x, o.y, o.z, .16 * v, .2); } };
+  /* relieve del casco visto de arriba, sacado una sola vez de la malla del autor: altura cada 6 cm */
+  const PA = .06, GX = 40, GZ = 68; let H = null;
+  const relieve = (v) => { if (H) return H; H = new Float32Array(GX * GZ).fill(-1); const P = v.p; P.casco.updateWorldMatrix(true, true); const inv = new T.Matrix4().copy(P.casco.matrixWorld).invert(), L = [new T.Vector3(), new T.Vector3(), new T.Vector3()], M4 = new T.Matrix4();
+    P.cerca.traverse((o) => { if (!o.isMesh || o.geometry.type === 'PlaneGeometry') return; const p = o.geometry.attributes.position, ix = o.geometry.index, n = ix ? ix.count : p.count; M4.multiplyMatrices(inv, o.matrixWorld); for (let i = 0; i < n; i += 3) { for (let k = 0; k < 3; k++) { const j = ix ? ix.getX(i + k) : i + k; L[k].set(p.getX(j), p.getY(j), p.getZ(j)).applyMatrix4(M4); } const [A, B, C] = L, d = (B.z - C.z) * (A.x - C.x) + (C.x - B.x) * (A.z - C.z); if (Math.abs(d) < 1e-7) continue;
+      const i0 = Math.max(0, Math.floor(Math.min(A.x, B.x, C.x) / PA + GX / 2)), i1 = Math.min(GX - 1, Math.ceil(Math.max(A.x, B.x, C.x) / PA + GX / 2)), j0 = Math.max(0, Math.floor(Math.min(A.z, B.z, C.z) / PA + GZ / 2)), j1 = Math.min(GZ - 1, Math.ceil(Math.max(A.z, B.z, C.z) / PA + GZ / 2));
+      for (let j = j0; j <= j1; j++) for (let q = i0; q <= i1; q++) { const x = (q + .5 - GX / 2) * PA, z = (j + .5 - GZ / 2) * PA, a = ((B.z - C.z) * (x - C.x) + (C.x - B.x) * (z - C.z)) / d, b = ((C.z - A.z) * (x - C.x) + (A.x - C.x) * (z - C.z)) / d; if (a < -.01 || b < -.01 || a + b > 1.01) continue; const y = a * A.y + b * B.y + (1 - a - b) * C.y, k = j * GX + q; if (y > H[k] && y < 1.5) H[k] = y; } } }); return H; };
+  const alto = (x, z) => { const i = Math.floor(x / PA + GX / 2), j = Math.floor(z / PA + GZ / 2); return i < 0 || j < 0 || i >= GX || j >= GZ ? -1 : H[j * GX + i]; };
+  const vainas = (dt) => {
+    if (M.flash > 0) { M.flash -= dt; FX.luz.intensity *= Math.exp(-dt * 22); } if (!M.malla || M.malla.parent !== MUN.g) return; let u = 0;
+    for (const o of M.va) { if (!o || o.t > 26) continue; o.t += dt;
+      if (o.v) { /* apoyada en la chapa: la pendiente y la trepidación la corren; donde la chapa baja, vuelve a caer */ const v = o.v, y0 = alto(o.lx, o.lz), q = v.sp || { p: 0, r: 0 }, s = Math.sin(v.yaw), c = Math.cos(v.yaw), px = alto(o.lx + PA, o.lz), nx = alto(o.lx - PA, o.lz), pz = alto(o.lx, o.lz + PA), nz = alto(o.lx, o.lz - PA), tr = v.est === 'abandonado' ? 0 : .05 + Math.abs(v.v) * .09;
+        const gx = cl((nx < 0 ? y0 : nx) - (px < 0 ? y0 : px), -.05, .05), gz = cl((nz < 0 ? y0 : nz) - (pz < 0 ? y0 : pz), -.05, .05); o.vl += (gx * 38 + sgn(o.lx || 1) * tr) * dt; o.vf += gz * 38 * dt; const f = Math.exp(-dt * 2.2); o.vl *= f; o.vf *= f;
+        const X = o.lx + o.vl * dt, Z = o.lz + o.vf * dt, y1 = alto(X, Z), w = hyp(o.vl, o.vf); if (y1 > y0 + .035) { o.vl *= -.3; o.vf *= -.3; } else { o.lx = X; o.lz = Z; } if (w > .02) { o.r[1] = Math.atan2(-o.vf, o.vl) + HP; o.r[0] += w * dt / .0075; }
+        const h = Math.max(y1, 0); o.x = v.x + c * o.lx + s * o.lz; o.z = v.z - s * o.lx + c * o.lz; o.y = v.y + (y1 > y0 + .035 ? y0 : h > y0 - .035 ? h : y0) + .009 - o.lx * q.r - o.lz * (q.p * 1.15 + (v.cab || 0));
+        if (y1 < y0 - .035) { o.v = null; o.bo = 1; o.vx = c * o.vl + s * (o.vf + v.v); o.vz = -s * o.vl + c * (o.vf + v.v); o.vy = 0; o.w = [ra(-9, 9), 0, ra(-9, 9)]; } }
+      else if (!o.quieta) { o.vy -= 9.8 * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.z += o.vz * dt; for (let i = 0; i < 3; i++) o.r[i] += o.w[i] * dt;
+        const v = o.de; if (o.vy < 0 && v.p.cerca && o.y < v.y + 1.6) { const s = Math.sin(v.yaw), c = Math.cos(v.yaw), X = o.x - v.x, Z = o.z - v.z, lx = X * c - Z * s, lz = X * s + Z * c, h = alto(lx, lz); if (h > 0 && o.y < v.y + h + .01 && o.y > v.y + h - .22) { o.y = v.y + h + .012; if (o.bo++ < 1) { tin(o, 1); o.vy = ra(.4, .9); o.vx += c * ra(-.25, .4); o.vz -= s * ra(-.25, .4); } else { o.v = v; o.lx = lx; o.lz = lz; o.vl = ((o.vx - s * v.v) * c - (o.vz - c * v.v) * s) * .5; o.vf = ((o.vx - s * v.v) * s + (o.vz - c * v.v) * c) * .5; o.r[2] = HP; } } }
+        if (!o.v) { const y = suelo(o.x, o.z, o.gy + .2) + .008; if (o.y < y) { o.y = y; if (o.vy < -1.2 && !o.pi) { o.pi = 1; tin(o, .8); o.vy *= -.22; o.vx *= .4; o.vz *= .4; } else { o.quieta = 1; o.r[0] = 0; o.r[2] = HP; } } } }
+      if (hyp(o.x - CAM.position.x, o.z - CAM.position.z) > 45) continue; m4.compose(p3.set(o.x, o.y, o.z), q4.setFromEuler(eu.set(o.r[0], o.r[1], o.r[2], 'YZX')), u3.setScalar(o.t > 25 ? 26 - o.t : 1)); M.malla.setMatrixAt(u++, m4); if (u >= N[2]) break; }
+    M.malla.count = u; M.malla.visible = u > 0; if (u) M.malla.instanceMatrix.needsUpdate = true;
+  };
+  /* ---------------- el tiro: lo cuenta la cinta, así vale para el jugador, los compañeros y cualquier otro que use el tanque */
+  const tiro = (v) => {
+    M.tiros++; const d = hyp(v.x - CAM.position.x, v.z - CAM.position.z); if (!v.p.arma || !v.p.casco || d > 60) return; if (d < 40) suelta(v); v.cali = Math.min(1, (v.cali || 0) + .035);
+    /* el fogonazo pinta la chapa y la tierra de adelante */ const B = bocaV(v, _vb); if (d < 45 && FX.luz.intensity < 1.5) { FX.luz.position.copy(B); FX.luz.intensity = 1.5; M.flash = .3; }
+    if (M.tiros % 3 === 0) { p3.set(ra(-.1, .1), .02, .16); v.p.arma.localToWorld(p3); FX.h.pon(p3.x, p3.y, p3.z, Math.cos(v.yaw) * .25 + Math.sin(v.yaw) * v.v * .8, .34, -Math.sin(v.yaw) * .25 + Math.cos(v.yaw) * v.v * .8, ra(.9, 1.5), .08, .5 + .3 * v.cali, 0xb9bcbc, .14 + .14 * v.cali, 0, .8); }
+  };
+  { const t0 = TV.vk34.tira; TV.vk34.tira = function (v, dt, jug) { const b = v.tam.b; t0(v, dt, jug); v.cali = (v.cali || 0) * Math.exp(-dt * .25); if (v.tam.b === b - 1) tiro(v); }; TV.vk34.mgS = 'mg_vk'; }
+  /* ---------------- motor y orugas de los dos más cercanos */
+  const nodo = (k, n, vol, rate, v, lp) => { const q = SON.nodo(); if (!q) return; let h = M.L[k]; const t = q.C.currentTime;
+    if (vol < .004) { if (!h) return; h.g.gain.setTargetAtTime(0, t, .15); if (h.m === undefined) h.m = RELOJ; else if (RELOJ - h.m > 1.5 || RELOJ < h.m) { try { h.s.stop(); } catch (e) { } h.g.disconnect(); delete M.L[k]; } return; }
+    if (!h) { const b = SON.muestra(n); if (!b) return; const C = q.C; h = M.L[k] = { s: C.createBufferSource(), f: C.createBiquadFilter(), g: C.createGain(), p: C.createStereoPanner ? C.createStereoPanner() : null }; h.s.buffer = b; h.s.loop = true; h.f.type = 'lowpass'; h.g.gain.value = 0; h.s.connect(h.f); h.f.connect(h.g); if (h.p) { h.g.connect(h.p); h.p.connect(q.E); } else h.g.connect(q.E); h.s.start(0, R() * b.duration); }
+    delete h.m; h.g.gain.setTargetAtTime(vol, t, .1); h.s.playbackRate.setTargetAtTime(rate, t, .14); h.f.frequency.setTargetAtTime(lp, t, .1); if (h.p) { const dx = v.x - CAM.position.x, dz = v.z - CAM.position.z, d = hyp(dx, dz) || 1, a = CAM.rotation.y; h.p.pan.setTargetAtTime(d < 1.5 ? 0 : cl((dx * Math.cos(a) - dz * Math.sin(a)) / d, -1, 1) * Math.min(.8, d / 6), t, .1); }
+  };
+  const motores = (dt) => {
+    const ok = listo(), P = VEH.filter((v) => v.tipo === 'vk34'); let L = [];
+    for (const v of P) { v.vkd = hyp(v.x - CAM.position.x, v.z - CAM.position.z); const a = (Math.abs(v.v) - Math.abs(v.vkA === undefined ? v.v : v.vkA)) / Math.max(dt, .001); v.vkA = v.v; v.gas = (v.gas || 0) + (cl(a / 2.2 + Math.abs(v.giro || 0) * .35 + (v.cab || 0) * 1.6, 0, 1) - (v.gas || 0)) * Math.min(1, dt * 5);
+      /* arranca: tose el escape y sube de vueltas; una vez por arrancada */ if (Math.abs(v.v) < .25) v.vkP = (v.vkP || 0) + dt; else { if (v.vkP > 1 && v.gas > .12 && v.est === 'ok' && v.vkd < 60) { if (ok) SON.en('vk_acel', v.x, v.y + .8, v.z, .75, .05); const s = Math.sin(v.yaw), c = Math.cos(v.yaw); for (let i = 0; i < 5; i++) FX.h.pon(v.x - c * .66 - s * 1.95, v.y + .72, v.z + s * .66 - c * 1.95, -s * ra(.6, 1.6) + ra(-.2, .2), ra(.2, .6), -c * ra(.6, 1.6) + ra(-.2, .2), ra(1.4, 2.4), .12, ra(.8, 1.3), 0x5e6066, .34, .15, .7); } v.vkP = 0; }
+      if (v.est !== 'abandonado' && v.hp > 0) L.push(v); if (ok && v.lz && !v.lz.vk) { SON.para(v.lz); v.lz = { vk: 1, v: 0 }; } /* el motor de siempre deja el lugar */ }
+    if (!ok) return; L.sort((a, b) => a.vkd - b.vkd);
+    for (let i = 0; i < 2; i++) { const v = L[i], d = v ? v.vkd : 99, yo = v && JUG.st === 'veh' && JUG.veh === v, k = v ? cl(Math.abs(v.v) / v.D.v, 0, 1) : 0, g = v && d < 90 ? (yo ? .8 : 1) / (1 + d / 13) * cl(1.3 - d / 70, 0, 1) : 0, car = v ? cl(k * .75 + v.gas * .5, 0, 1) : 0, lp = 14000 / (1 + d / 24), y = v || CAM.position;
+      nodo('r' + i, 'vk_ral', g * .62 * (1 - car * .85), .96 + car * .3, y, lp); nodo('m' + i, 'vk_marcha', g * .95 * tramo(car, .04, .7), .8 + car * .34 + (v ? v.gas * .05 : 0), y, lp); nodo('o' + i, 'vk_oruga', g * .8 * tramo(k + (v ? Math.abs(v.giro || 0) * .25 : 0), .03, .55), .82 + k * .36, y, lp); }
+  };
+  M.parar = () => { for (const k in M.L) { try { M.L[k].s.stop(); M.L[k].g.disconnect(); } catch (e) { } delete M.L[k]; } };
+  { const c = SON.callar; SON.callar = () => { c(); M.parar(); }; }
+  { const p0 = paso; paso = function (dt) { p0(dt); if (VEH.some((v) => v.tipo === 'vk34')) motores(dt); else for (const k in M.L) nodo(k, '', 0); vainas(dt); }; }
+  return M;
 })();
 
 /* ARRANQUE · carga, bucle, guion por corrutinas y progreso */

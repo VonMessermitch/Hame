@@ -25,7 +25,7 @@ const SONPUE = (() => {
   const suelo_ = (n, fn) => { if (!aqui()) return fn(n); if (/^barro[1-3]$/.test(n)) n = barro(); if (!/^tierra[1-9]$/.test(n)) return fn(n); const P = VARIA.PASOS, g = P.pasto; P.pasto = P.tierra; try { fn(n); } finally { P.pasto = g; } };
 
   /* ---------------- tiros de lejos: además del golpe (con su retardo y su filtro, que ya pone SON.en), la respuesta del monte, desde otro lado y más tarde */
-  const TIRO = /^(fusil|fusil2|mann|mann2|mg_t|mg_p|mg_l|mg|subfusil|pistola)$/; let ecoT = -9;
+  const TIRO = /^(fusil|fusil2|mann|mann2|mg_t|mg_p|mg_vk|mg_l|mg|subfusil|pistola)$/; let ecoT = -9;
   const eco = (n, x, z, v) => { const C = CAM.position, d = hyp(x - C.x, z - C.z); if (d < 40 || d > 220 || RELOJ - ecoT < .35 && RELOJ >= ecoT) return; ecoT = RELOJ; const a = Math.atan2(x - C.x, C.z - z), lado = R() < .5 ? -1 : 1, L = /^mg/.test(n) ? ['mg_lejos'] : ['fusil_lejos1', 'fusil_lejos2'];
     SON.dir(SON.una(L, n), a + lado * ra(.5, 1.3), Math.min(.22, (v || 1) * 5 / d) * (habla() ? .5 : 1), 1300, Math.min(1.8, d / 343 + ra(.3, .6)), ra(.86, .95)); M.ecos = (M.ecos || 0) + 1; };
   const en0 = SON.en, ui0 = SON.ui;

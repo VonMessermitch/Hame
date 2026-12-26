@@ -63,8 +63,8 @@ const MEZCLA = (() => {
   const dentro = () => {
     const veh = JUG.st === 'veh', v = JUG.veh, k = veh && v ? cl(Math.abs(v.v || 0) / 9, 0, 1) : 0;
     SON.interior(veh ? 3400 : SON.sordo ? 1400 : 20000);
-    rueda('casco', 'm_orugas', veh ? .5 * k : 0, .8 + k * .2, undefined, 0, 1500);
-    rueda('motorin', 'm_motor', veh ? .5 + .4 * k : 0, .86 + k * .3, undefined, 0, 1100);
+    const vk = veh && v && v.tipo === 'vk34' && SON.hay('vk_marcha') && SON.hay('vk_oruga'); /* el Vickers trae los suyos (98v) */ rueda('casco', 'm_orugas', veh && !vk ? .5 * k : 0, .8 + k * .2, undefined, 0, 1500);
+    rueda('motorin', 'm_motor', veh && !vk ? .5 + .4 * k : 0, .86 + k * .3, undefined, 0, 1100);
     const lan = JUG.st === 'lancha', prox = lan ? tramo(-JUG.z, -200, -20) : 0;
     rueda('agua', 'w_agua', lan ? 1.5 : 0, 1, undefined, 0, 9000);
     rueda('diesel', 'm_motor', lan ? .85 * (JUG.z < 24 && JUG.z > 14 ? .25 : 1) : 0, .9, undefined, 0, 1600);   /* a metros de la playa el motor afloja: silencio antes de la rampa */
