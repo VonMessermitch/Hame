@@ -47,9 +47,8 @@ const SONCOL = (() => {
   const en0 = SON.en, ui0 = SON.ui;
   SON.en = (n, x, y, z, v, va) => { if (!aqui()) return en0(n, x, y, z, v, va);
     if (n === 'campana') return campana(x, z);
-    /* los camiones parados del cuartel pedían 'motor' (7,6 s) cada 3 s y se apilaban: los reemplaza un solo bucle en ralentí (más abajo) */ if (n === 'motor' && JUEGO.fase === 3) return;
     suelo_(n, (m) => en0(m, x, y, z, v, va)); };
-  SON.ui = (n, v, va) => { if (!aqui()) return ui0(n, v, va); if (n === 'g_lanza') n = 'g_tira'; /* tampoco existe */ suelo_(n, (m) => ui0(m, v, va)); };
+  SON.ui = (n, v, va) => { if (!aqui()) return ui0(n, v, va); suelo_(n, (m) => ui0(m, v, va)); };
   { const p = SON.pesa; SON.pesa = (n, k) => p(n, fac[n] === undefined ? k : k * fac[n]); }
 
   /* ---------------- señales de la vigilancia: cada estado tiene su ruido, desde el lugar del hombre
@@ -103,7 +102,7 @@ const SONCOL = (() => {
     const [rx, rz, rd] = cerca(bajos); lazo('ranas', 'ranas_b', f < 4 && rd < 65 && !tiros(8) ? .45 / (1 + rd / 14) * tramo(65 - rd, 0, 25) * voz : 0, rx, rz, { abierto: 1 });
     const s = sueloCampo(C.x, C.z), alba = f >= 4; SON.pesa('grillos', (alba ? .5 : s === 'pasto' ? 1.8 : s === 'tierra' ? 1.2 : .25) * voz);
     lazo('pasto', 'grillos_b', !alba && s !== 'madera' && s !== 'baldosa' ? .07 * voz : 0, C.x + 18, C.z - 8, { abierto: 1 });
-    if (f < 3 && d2(ex, ez) < 80 && vence('perro', dt, 10, 22) && !habla()) perro(ex - 7, ez + 7, 1.2);
+    if (f < 3 && d2(ex, ez) > 35 && d2(ex, ez) < 80 && /* de cerca ladra el perro que está ahí (95zz) */ vence('perro', dt, 10, 22) && !habla()) perro(ex - 7, ez + 7, 1.2);
     const gd = d2(gx, gz); if (gd < 30 && vence('chapa', dt, 3, 9)) golpe(SON.una(['cr_chapa1', 'cr_chapa2', 'cr_chapa3'], 'cr_chapa1'), gx, 3, gz, .6 + viva(), 1, 6000);
     if (d2(px - 9, pz - 5) < 45) ondea('bandera', px - 9, 4.3, pz - 5, 1.8, .55);
     if (f === 1 && vence('buho', dt, 18, 36) && !habla() && !tiros(15)) { SON.en(SON.una(['a_buho1', 'a_buho2'], 'a_buho1'), C.x + ra(-35, 35), C.y + 5, C.z + ra(-35, 35), 1.2, .06); anota('buho'); }

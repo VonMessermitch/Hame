@@ -1,4 +1,4 @@
-/* AIRE DE «PATHFINDER» · el Ju 52 (cabina y pasadas), el salto, los paracaídas y los animales de Colonia. Solo col1; se engancha por fuera (95y y 43x quedan como estaban).
+/* AIRE DE «PATHFINDER» · el Ju 52 (cabina y pasadas), el salto, los paracaídas y los animales de Colonia. Solo col1; la cabina y la caída del guion (95y) están acá; lo demás se engancha por fuera.
    Todo lo que es del interior del avión, las luces de la ciudad vista desde arriba y la conducta de los animales es aproximación: no hay documentación de un salto así en 1938. */
 'use strict';
 const COLAI = { geo: null, cabina: null, animales: [] };
@@ -84,7 +84,7 @@ function colAireCabina() {
           const w = Z === undefined ? 0 : .019; pos[j] = x; pos[j + 1] = y - w; pos[j + 2] = z; pos[j + 3] = x; pos[j + 4] = y + w; pos[j + 5] = z; } } cg.attributes.position.needsUpdate = true; }
   }); hacerNav(.4);
 }
-mapaCabina = function () { colAireCabina(); COL_T.cabina = MUN.g; };
+function mapaCabina() { colAireCabina(); COL_T.cabina = MUN.g; /* en la cabina van con mochila y arnés (43x) */ }
 /* los compañeros salen antes, uno por uno: al pasillo, a la puerta y afuera. Queda su cinta en el cable */
 function* colAireSaltan() {
   const C = COLAI.cabina, yo = MUN.g; if (!C) return; C.salto = 1; SON.ui('timbre', .5); const L = ENT.filter((e) => e !== ESQ.barrionuevo && !e.fuera && !e.muerto && Math.abs(e.x) < 1).sort((a, b) => b.z - a.z); let quedan_ = L.length;
@@ -99,13 +99,13 @@ function* colAireSaltan() {
 function colAirePuntos(L, color, s) { const g = new T.BufferGeometry(); g.propia = 1; g.setAttribute('position', new T.Float32BufferAttribute(L.flat(), 3)); const q = new T.Points(g, new T.PointsMaterial({ map: LIENZO.pue_brillo, color, size: s, transparent: true, depthWrite: false, fog: false, blending: T.AdditiveBlending })); q._lz = 1; return q; }
 /* faroles de la ciudad desde arriba: la avenida, las calles cruzadas y la punta que entra en el río (dibujo aproximado, no un plano) */
 function colAirePueblo(cx, cz) { const L = []; for (let i = -3; i <= 3; i++) for (let j = -5; j <= 5; j++) { if (rs() < .42 || hyp(i * 1.4, j) > 5.6) continue; L.push([cx + i * 22 + rsa(-5, 5), rsa(0, 2), cz + j * 22 + rsa(-5, 5)]); } for (let i = 0; i < 16; i++) L.push([cx + 140 - i * 17, 1, cz + 6 + rsa(-2, 2)]); for (let i = 0; i < 9; i++) L.push([cx - 80 - i * 9, 0, cz + i * 6 + rsa(-3, 3)]); return L; }
-colCaida = function* () {
+function* colCaida() {
   mapaCampoCol(0); clima({ niebla: .2, v: 3 }, 0); const X0 = 74, Z0 = 176, X1 = 58, Z1 = 126, T_ = JUEGO.rapido ? 3 : 24, H0 = 150; ESQ = {}; const st = { t: 0 }, g = colAireTela(modelo('v_paraca')); MUN.g.add(g); g.traverse((m) => { m.frustumCulled = false; }); g.visible = false; g.rotation.order = 'XZY';
   ponerJug(X0, Z0, .3, 'lancha', 0); JUG.pit = -.35; JUG.desarmado = 1; UI.modo(); const Y1 = MUN.alt(X1, Z1);
   /* los que salieron antes van más abajo y adelante; las campanas se abren una tras otra */ const otros = [[-6, -34, 118, 1.2], [-34, -46, 100, 2.6], [14, -74, 86, 4], [-58, -8, 128, .4]].map(([a, b, h, abre]) => colPara('arg', X0 + a, Z0 + b, h, { v: 3.4, dx: -.9, dz: -1.3, abre: JUEGO.rapido ? 0 : abre }));
   avaVuelo([[X0 + 40, 176, Z0 + 60], [X0 - 40, 180, Z0 - 60], [X0 - 260, 190, Z0 - 420], [X0 - 600, 200, Z0 - 900]], { tipo: 'junkers', bando: null, v: 52, ruido: 1.4 }); SON.ambiente({ viento: .5 });
   /* suelo y luces que ubican: Colonia al oeste sobre el río, la estancia y el puesto */ const G = new T.Group(); MUN.g.add(G); semilla(1938);
-  { const p = (x0, x1, z0, z1, y, c) => { const m = new T.Mesh(new T.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-HP), new T.MeshBasicMaterial({ color: c, fog: false })); m.geometry.propia = 1; m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); G.add(m); }; p(-330, 700, -800, 700, -7, 0x232b1f); p(-900, -330, -800, 700, -7, 0x202e40); p(-430, -328, -140, 100, -6.6, 0x232b1f);
+  { colQaSuelo(G); /* 95zzz: suelo y río sin cantos rectos */
     const c = colAirePuntos(colAirePueblo(-345, -20), 0xffb460, 9); c.position.y = 3; G.add(c); G.add(colAirePuntos(Array.from({ length: 34 }, (_, i) => [-520 - rs() * 200, -5, -170 + i * 9 + rsa(-8, 8)]), 0x50688c, 7)); const e = CAMC.est, pu = CAMC.puesto; G.add(colAirePuntos([[e[0], MUN.alt(e[0], e[1]) + 3, e[1] + 6], [e[0] + 3, MUN.alt(e[0], e[1]) + 2, e[1]]], 0xffc070, 6)); G.add(colAirePuntos([[pu[0] - 7, MUN.alt(pu[0], pu[1]) + 3, pu[1] + 1]], 0xffc070, 5)); }
   const faro = colAireBrillo(0xfff0c8, 18, -196, 30, 66, G); const niebla0 = ESC.fog ? ESC.fog.far : 0;
   /* balanceo: péndulo de cinco metros; lo empujan la palanca y el dedo que mira */ const pen = { x: 0, z: 0, vx: .1, vz: 0, yaw: JUG.yaw }; let abierto = 0, dur = 0;
@@ -127,7 +127,7 @@ colCaida = function* () {
   if (!CINE.salta && !JUEGO.rapido) { /* toca, flexiona y rueda sobre el costado; la tela se vuelca detrás */ COLAI.tt = 0; SON.en('caida_pasto', X1, Y1, Z1, 1, .05); SON.ui('suspiro', .7); JUG.ancla = (j, c) => { const u = cl(COLAI.tt / 1.5, 0, 1), baja = Math.sin(cl(u / .75, 0, 1) * PI), rueda = ida(u, .05, .38, .5, .95); c.position.set(X1 - rueda * .45, Y1 + 1.4 - baja * .85, Z1 - rueda * .3); c.rotation.z += rueda * .85; c.rotation.x += -baja * .3; g.rotation.order = 'YXZ'; g.rotation.set(tramo(u, .1, 1) * 1.35, .7, 0); g.position.set(X1 + .3, Y1 + lerp(1.25, .3, u), Z1 + 1); g.scale.set(1 - u * .15, 1 - u * .15, 1 - u * .8); };
     for (; COLAI.tt < 1.35; COLAI.tt += CUADRO_DT) yield 0; }
   if (CINE.esc === yo) CINE.esc = null; CINE.salta = 0; CINE.boton(0); yield* fundido(1, .12, ''); JUG.ancla = null; if (ESC.fog) ESC.fog.far = niebla0; MUN.g.remove(G); for (const q of otros) if (q.e) { quitarEnt(q.e); q.g.visible = false; q.ok = 3; } g.visible = false;
-};
+}
 
 /* ---------------------------------------------------------------- animales: perros que avisan antes de ladrar, un caballo, teros y una lechuza */
 const colAireAgach = () => JUG.ag > .5;
@@ -173,6 +173,6 @@ function colAireAve(x, z, o) {
 function colAirePoste(x, z, o) { const y = suelo(x, z), m = meshU([[gC6, 0x5a4a36, 0, .6, 0, 0, 0, 0, .14, 1.2, .14]]); m.position.set(x, y, z); MUN.g.add(m); colAireAve(x, z, Object.assign({ alto: 1.19, lech: 1 }, o)); }
 { const c0 = mapaCampoCol; mapaCampoCol = function (f) { c0(f); if (!colAireActivo()) return; COLAI.animales.length = 0; if (f >= 4) return;
     colAirePoste(33, 68, { yaw: -.4 }); colAireAve(-2, 48, { yaw: 2 }); colAireAve(-.6, 49.4, { yaw: -1 }); colAireCaballo(-58, -4, 1.2);
-    /* el guardián de la estancia (el ladrido del guion sale de ahí): se calla cuando Anselmo ya habló con uno */ colAirePerro(-25.5, 14.5, { yaw: 1.3, manso: () => !!(ESQ && ESQ.anselmoU) && hyp(JUG.x - ESQ.anselmoU.x, JUG.z - ESQ.anselmoU.z) < 5 });
+    /* el guardián de la estancia (el único que ladra de cerca): se calla cuando Anselmo ya habló con uno */ colAirePerro(-25.5, 14.5, { yaw: 1.3, manso: () => !!(ESQ && ESQ.anselmoU) && hyp(JUG.x - ESQ.anselmoU.x, JUG.z - ESQ.anselmoU.z) < 5 });
     /* y el perro sordo de Anselmo, que solo mira si lo pisan */ colAirePerro(-40.4, 11.6, { yaw: .4, sordo: 1 }); };
   const m0 = mapaColonia; mapaColonia = function (...a) { m0(...a); if (!colAireActivo()) return; COLAI.animales.length = 0; colAirePerro(243.4, -157, { yaw: 0, r: 40 }); }; }

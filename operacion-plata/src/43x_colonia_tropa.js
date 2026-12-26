@@ -241,8 +241,6 @@ function colViste(e) {
     const F = e.colFalda; if (F) { const s = e.modo === 'sent'; if (s !== F.s) { F.s = s; for (const q of F.muslos) q.visible = s; for (const q of F.larga) { if (q.userData.y0 === undefined) { q.userData.y0 = q.position.y; q.userData.h = q.scale.y; } const h = q.geometry.parameters.height; if (h > .5) { q.scale.y = q.userData.h * (s ? .34 : 1); q.position.y = q.userData.y0 + (s ? h * .33 : 0); } } } }
     if (e.colViejo && !e.ag) e.g.H.ch.quaternion.multiply(_plq.setFromAxisAngle(_plx.set(1, 0, 0), .07));
   };
-  /* la cabina: ahí van con la mochila y el arnés puestos */
-  const m0 = mapaCabina; mapaCabina = function () { m0(); COL_T.cabina = MUN.g; };
   /* en el aire, igual; al tocar el suelo se lo sacan */
   const c0 = colPara; colPara = function (uni, x, z, h, o) { o = Object.assign({}, o); const fn = o.fn; o.fn = (w) => { if (w.e) colSalto(w.e, false); if (fn) fn(w); }; const q = c0(uni, x, z, h, o); if (q.e && colActivo()) colSalto(q.e, true); return q; };
 }

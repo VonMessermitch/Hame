@@ -179,7 +179,7 @@ const IA = (() => {
   function pedidos() {
     if (typeof ESQ === 'undefined' || !ESQ || !plata()) return;
     for (const e of Object.values(ESQ)) { if (e.muerto || e.fuera || e.pide || RELOJ < (e.pideT || 0) || !e.arma || e.arma === 'fm' || e.en || e.balas + e.cart > e.cap || !JUG.armas.includes(e.arma) || !JUG.res[e.arma]) continue;
-      e.pide = uso(e.x, e.z, 2.4, 'Pasarle munición a ' + e.n, () => { const k = e.arma, n = Math.min(JUG.res[k] || 0, k === 'subfusil' ? 64 : 15); JUG.res[k] -= n; e.cart += n; e.pide = null; e.pideT = RELOJ + 30; SON.en('equipo', e.x, e.y + 1, e.z, .5); }, { e, dura: .8 }); if (e.lej < 45) { UI.aviso(e.n + ' pide munición', 'Acercate y pasale', 3); gesto(e, 'conmigo'); } break; }
+      e.pide = uso(e.x, e.z, 2.4, 'Pasarle munición a ' + (e.n || 'un compañero'), () => { const k = e.arma, n = Math.min(JUG.res[k] || 0, k === 'subfusil' ? 64 : 15); JUG.res[k] -= n; e.cart += n; e.pide = null; e.pideT = RELOJ + 30; SON.en('equipo', e.x, e.y + 1, e.z, .5); }, { e, dura: .8 }); if (e.lej < 45) { UI.aviso((e.n || 'Un compañero') + ' pide munición', 'Acercate y pasale', 3); gesto(e, 'conmigo'); } break; }
   }
   /* puntería por capítulo [argentinos contra soldados, uruguayos contra soldados, contra el jugador]: devuelve lo que la cobertura y las maniobras le sacan al combate, medido con corridas */
   const AJU = { 2: [4.5, 1.1, .76], 4: [.8, 2.5, 3], 5: [1.2, 1.15, 1], 6: [1.25, 1.55, .72], 7: [1.5, 3.5, 1.1], 8: [1.25, 1.25, .65], '8:0': [1.25, 1.25, 1.7] };

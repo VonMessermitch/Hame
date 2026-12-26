@@ -47,6 +47,10 @@ Cada afirmación lleva su grado. **Confirmado**: leído en la fuente citada. **P
 | Central telefónica en la Avenida General Flores, su interior y la telefonista | Ficción deliberada | |
 | Puesto caminero, estancia y potrero | Ficción deliberada | |
 | Clima de esa noche | Ficción deliberada | |
+| Interior del Ju 52, luz de salto, cintas de apertura, caída y aterrizaje | Aproximación artística | No hay documentación de un salto así en 1938 |
+| Perros, caballo, lechuza y teros, y cómo reaccionan | Aproximación artística | Conducta pensada para el juego |
+| Control de la calle Real, camiones de noche, carga en el cuartel y disciplina de luces | Ficción deliberada | No sale de ningún documento |
+| Zaguanes, casa de paso, utilería de la central, óptica del faro, cajón de armas y señales del potrero | Aproximación artística | Sin modelo ni foto de época cotejados |
 | Sonido de la noche: relojería del faro, zumbido y relés de la central, campana de alarma, banderas, ropa, brasero, motores | Aproximación artística | Grabaciones libres o propias ya presentes en el repositorio, filtradas o con otro tono. No hay registro de cómo sonaba Colonia |
 | Flora: especies y ambientes de la costa | Probable | Estudio de 2005 y guía oficial de 2014, detallados en `docs/FLORA_COLONIA.md`. No hay relevamiento de 1938 |
 | Ubicación de cada árbol, y los de las plazas | Aproximación artística | |

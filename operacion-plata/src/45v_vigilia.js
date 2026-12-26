@@ -27,7 +27,7 @@ function vigRuido(x, z, r) {
 function vigAlarma(v, p, o) {
   if (v.al) return; o = o || {}; v.al = 1; v.s = 1; v.est = 'alarma'; VIG.al++; const V = vigVivos(v), cj = V[0]; if (!p) p = v.stim || (cj ? { x: cj.x + Math.sin(cj.yaw) * 8, z: cj.z + Math.cos(cj.yaw) * 8 } : { x: JUG.x, z: JUG.z }); v.stim = p;
   for (const e of V) { if (e.act) quitaActo(e); if (e.toma) dejaToma(e); e.modo = null; e.fijo = 0; e.mudo = e.monte = 0; e.vMax = 0; e.mira = null; e.dx = undefined; e.ruta = null; const dx = p.x - e.x, dz = p.z - e.z, d = hyp(dx, dz) || 1, k = Math.min(14, d * .6) / d; e.orden = { t: 'def', x: e.x + dx * k, z: e.z + dz * k, r: 7 }; e.ox = p.x + ra(-1.5, 1.5); e.oz = p.z + ra(-1.5, 1.5); e.oy = undefined; e.objT = e.ultT = RELOJ; }
-  if (o.voz && cj) { decir(v.o.grita || 'cp37'); cj.habla = 1; }
+  if (o.voz && cj) { if (RELOJ >= VOZ.hasta || !/cp3[78]/.test(VOZ.id)) decir(v.o.grita || 'cp37'); cj.habla = 1; }
   if (o.fn) { v.fnOk = 1; v.o.fn && v.o.fn(v); }
   v.gr = RELOJ + (o.gr === undefined ? .9 : o.gr);
 }
@@ -85,14 +85,10 @@ function vigPaso(dt) {
   }
   vigMarca(ojo, est, de);
 }
-/* el ojo: cuánto falta para que lo descubran, qué están haciendo y de qué lado */
+/* lo que ve el jugador lo dibuja 99s_hud_colonia.js sobre VIG.ojo: reemplaza este hueco */
+function vigMarca(ojo, est, de) { }
 const VIG_TXT = { al: '¡Te ven!', ve: 'Te están viendo', duda: 'Algo oyeron', busca: 'Te están buscando', cuerpo: 'Vieron un caído' };
-function vigMarca(ojo, est, de) {
-  const E = VIG.ojo; E.hidden = !de || !est; if (E.hidden) return; E.children[0].style.width = ojo * 100 + '%'; if (VIG.est !== est) { VIG.est = est; E.className = est === 'al' || est === 'cuerpo' ? 'al' : est === 've' ? '' : 'bus'; E.children[1].textContent = VIG_TXT[est] || ''; }
-  const dx = de.x - JUG.x, dz = de.z - JUG.z, c = Math.cos(JUG.yaw), s = Math.sin(JUG.yaw), a = Math.atan2(dx * c - dz * s, -dx * s - dz * c); E.children[2].style.transform = 'rotate(' + a.toFixed(2) + 'rad)';
-}
-{ const s = document.createElement('style'); s.textContent = '#vigi{position:fixed;left:50%;top:36%;width:110px;height:7px;margin-left:-55px;background:rgba(8,10,12,.6);border:1px solid rgba(236,230,214,.4);pointer-events:none;z-index:2}#vigi i{display:block;height:100%;background:#e8d9a8}#vigi.al i{background:#e0572c}#vigi b{position:absolute;left:0;right:0;bottom:11px;text-align:center;font:13px sans-serif;color:#ece6d6;text-shadow:0 1px 2px #000;white-space:nowrap}#vigi.al b{color:#ffb59c}#vigi u{position:absolute;left:50%;top:3px;width:0;height:0}#vigi u::after{content:"";position:absolute;left:-6px;top:-46px;border:6px solid transparent;border-bottom:11px solid #e8d9a8;filter:drop-shadow(0 1px 1px #000)}#vigi.al u::after{border-bottom-color:#e0572c}'; document.head.append(s); const d = VIG.ojo = document.createElement('div'); d.id = 'vigi'; d.hidden = true; d.append(document.createElement('i'), document.createElement('b'), document.createElement('u')); $('#hud').append(d);
-  const p0 = IA.paso; IA.paso = (dt) => { p0(dt); if (VIG.L.length && JUEGO.on) { if (JUG.st === 'cine') VIG.ojo.hidden = true; else vigPaso(dt); } };
+{ const p0 = IA.paso; IA.paso = (dt) => { p0(dt); if (VIG.L.length && JUEGO.on) { if (JUG.st === 'cine') VIG.ojo.hidden = true; else vigPaso(dt); } };
   /* un tiro se oye: el propio alarma a la ronda cercana (saben de dónde sonó, no dónde está uno); el de otros la hace ir a ver */
   const r0 = IA.ruido; IA.ruido = (x, z, b) => { r0(x, z, b); if (!VIG.L.length) return; for (const v of VIG.L) { if (v.al) continue; const R_ = b === JUG.b ? (JUG.arma === 'pistola' ? 42 : 60) : 55; if (!v.G.some((e) => !e.muerto && !e.fuera && hyp(e.x - x, e.z - z) < R_)) continue; const p = { x: x + ra(-3, 3), z: z + ra(-3, 3) }; if (b === JUG.b) vigAlarma(v, p, { fn: 1, voz: 1, gr: 1.2 }); else if (v.est === 'ronda' || v.est === 'vuelve') { v.stim = p; v.oyo = 1; v.max = .6; vigVa(v, 'duda'); } } };
-  const v0 = vaciar; vaciar = function (...a) { VIG.L.length = 0; VIG.vistos.clear(); VIG.est = ''; VIG.ojo.hidden = true; const r = v0(...a); MUN.pastoC = null; return r; }; }
+  const v0 = vaciar; vaciar = function (...a) { VIG.L.length = 0; VIG.vistos.clear(); VIG.al = VIG.vio = 0; VIG.est = ''; VIG.ojo.hidden = true; const r = v0(...a); MUN.pastoC = null; return r; }; }

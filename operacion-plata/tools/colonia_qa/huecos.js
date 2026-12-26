@@ -1,0 +1,10 @@
+// inundación con el cuerpo del jugador desde la llegada: ¿se entra a alguna manzana cerrada (o se sale de la costa)?
+(() => { const d = .3, L = MUN.lim, W = Math.ceil((L[1] - L[0]) / d), H = Math.ceil((L[3] - L[2]) / d), v = new Uint8Array(W * H), de = new Int32Array(W * H), q = new Int32Array(W * H); let h = 0, t = 0;
+  const P = (k) => [L[0] + (k % W) * d, L[2] + (k / W | 0) * d]; const libre = (x, z) => { const o = { x, z, y: suelo(x, z) }; empuja(o, .36, 1.5); return hyp(o.x - x, o.z - z) < .06 && !(MUN.hondo && MUN.hondo(x, z, o.y)); };
+  const k0 = Math.round((-58 - L[2]) / d) * 0 + Math.round((COL_.desde[1] - L[2]) / d) * W + Math.round((COL_.desde[0] - L[0]) / d); q[t++] = k0; v[k0] = 1; de[k0] = -1;
+  while (h < t) { const k = q[h++], x = k % W, z = k / W | 0; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + i, Z = z + j; if (X < 0 || Z < 0 || X >= W || Z >= H) continue; const n = Z * W + X; if (v[n]) continue; const [a, b] = P(n); v[n] = libre(a, b) ? 1 : 2; de[n] = k; if (v[n] === 1) q[t++] = n; } }
+  const dentro = (x, z) => !!colCasa(x, z) && !colPaso(x, z), G = new Map();
+  for (let i = 0; i < t; i++) { const k = q[i], p = de[k]; if (p < 0) continue; const [x, z] = P(k), [a, b] = P(p); if (dentro(x, z) && !dentro(a, b)) { const c = (x / 8 | 0) + ',' + (z / 8 | 0); if (!G.has(c)) G.set(c, [a.toFixed(1), b.toFixed(1), x.toFixed(1), z.toFixed(1), 0]); G.get(c)[4]++; } }
+  // hondura: cuánto se avanza dentro de cada manzana desde la entrada
+  const hon = new Int32Array(W * H); const max = new Map(); for (let i = 0; i < t; i++) { const k = q[i], p = de[k], [x, z] = P(k); if (p >= 0 && dentro(x, z)) { hon[k] = hon[p] + 1; if (hon[k] * d > 2.5) { let e = k; while (hon[e] > 1) e = de[e]; const [a, b] = P(e), c = a.toFixed(0) + ',' + b.toFixed(0); if (!max.has(c) || max.get(c) < hon[k] * d) max.set(c, +(hon[k] * d).toFixed(1)); } } }
+  return JSON.stringify({ alcanzables: t, lim: L, hondos: [...max].sort((a, b) => b[1] - a[1]).slice(0, 40), nHondos: max.size }); })()

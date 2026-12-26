@@ -8,12 +8,8 @@ function colEntra(f) { if (!f) PROG.col = {}; const E = colEst(); if (f !== 3) E
 function colGuarda(o) { Object.assign(colEst(), o, { sec: SEC.slice() }); guardar(); }
 /* ---------------------------------------------------------------- marcas secundarias: un rombo pálido sobre el lugar; si queda fuera de la vista, pegado al borde hacia donde hay que girar */
 const COLM = { L: [], el: [] };
-{ const s = document.createElement('style'); s.textContent = '.meta2{position:absolute;left:0;top:0;width:90px;margin:-8px 0 0 -45px;text-align:center;font-size:12px;font-weight:700;color:#cfd8c8;text-shadow:0 0 2px #000,0 1px 3px #000;pointer-events:none}.meta2 i{display:block;width:9px;height:9px;margin:0 auto 4px;border:2px solid #cfd8c8;transform:rotate(45deg);box-shadow:0 0 3px #000}#hud.cine .meta2{display:none}'; document.head.append(s);
-  const pinta = () => { if (COLM.pinta) return COLM.pinta(); /* el HUD (99s) las acomoda sin tapar mandos */ const L = COLM.L; while (COLM.el.length < L.length) { const d = document.createElement('div'); d.className = 'meta2'; d.append(document.createElement('i'), document.createElement('span')); $('#hud').append(d); COLM.el.push(d); }
-    COLM.el.forEach((d, i) => { const q = L[i]; d.hidden = !q || JUG.st === 'cine' || hyp(q.x - JUG.x, q.z - JUG.z) < 3.5; if (d.hidden) return; const D = hyp(q.x - CAM.position.x, q.z - CAM.position.z), a = angD(0, JUG.yaw - (Math.atan2(q.x - CAM.position.x, q.z - CAM.position.z) - PI)); _va.set(q.x, suelo(q.x, q.z) + 1.8, q.z).project(CAM); const v = Math.abs(a) < 1.3 && _va.z < 1 && Math.abs(_va.x) < .86;
-      const X = v ? (_va.x * .5 + .5) * innerWidth : a > 0 ? innerWidth * .9 : innerWidth * .1, Y = v ? cl((-_va.y * .5 + .5) * innerHeight, innerHeight * .2, innerHeight * .66) : innerHeight * (.36 + i * .1); d.style.transform = 'translate(' + X + 'px,' + Y + 'px)'; d.lastChild.textContent = (v ? '' : a > 0 ? '› ' : '‹ ') + q.t + ' ' + Math.round(D) + ' m'; }); };
-  const p0 = IA.paso; IA.paso = (dt) => { p0(dt); if ((COLM.L.length || COLM.el.length) && JUEGO.on) pinta(); };
-  const v0 = vaciar; vaciar = function (...a) { COLM.L = []; for (const d of COLM.el) d.hidden = true; return v0(...a); }; }
+{ const p0 = IA.paso; IA.paso = (dt) => { p0(dt); if ((COLM.L.length || COLM.el.length) && JUEGO.on) COLM.pinta(); }; /* las dibuja el HUD (99s), sin tapar mandos */
+  const v0 = vaciar; vaciar = function (...a) { COLM.L = []; JUG.inv = 0; /* si se sale en la escena final, no queda invulnerable */ for (const d of COLM.el) d.hidden = true; return v0(...a); }; }
 const colMarca = (q) => { if (!COLM.L.includes(q)) COLM.L.push(q); }, colDesmarca = (q) => { COLM.L = COLM.L.filter((w) => w !== q); if (!COLM.L.length) for (const d of COLM.el) d.hidden = true; };
 /* ---------------------------------------------------------------- control en la calle Real: dos hombres con farol, sacos y un brasero. Se rodea por lo oscuro (al oeste), se distrae con una piedra o se evita yendo por el puerto */
 const COL_CONTROL = { puesto: [-37, -28], piedra: [-52, -50], ruido: [-13, -60] };
@@ -24,7 +20,7 @@ function colControl(R_) {
   /* parados en el control miran al norte, de donde se espera al que viene */ const mira = () => v.G.forEach((e, k) => { e.mira = { x: px + (k ? -9 : 3), z: pz - 40 }; }); mira(); { const f0 = v.o.fn; v.o.fn = (w) => { for (const e of v.G) e.mira = null; if (f0) f0(w); }; }
   const marca = { x: sx, z: sz, t: 'Piedra' }; let visto = 0, va = 0; const vivos = () => v.G.some((e) => !e.muerto && !e.fuera);
   const u = uso(sx, sz, 3, 'Tirar una piedra contra las chapas', () => {
-    if (va || v.al || !vivos()) return; va = 1; colDesmarca(marca); SON.ui('g_lanza', .5);
+    if (va || v.al || !vivos()) return; va = 1; colDesmarca(marca); SON.ui('g_tira', .5);
     lateral((function* () { yield .7; SON.en('cr_chapa1', rx, 1, rz, 1.4, .05); SON.en('a_perro1', rx + 3, .6, rz + 2, .9, .2); yield .8; if (v.al) return; decir('cp36');
       const ir = (x, z, fijo) => { for (const e of v.G) e.mira = null; v.via = [[x, z]]; v.i = 0; v.pau = 0; v.q++; v.o.fijo = fijo; }; v.o.vel = 1.7; ir(rx, rz, 0); UI.aviso('Fueron a mirar', 'Pasá por el otro lado mientras están de espaldas', 4);
       let t = RELOJ; yield () => v.al || !vivos() || hyp(v.G[0].x - rx, v.G[0].z - rz) < 3 || RELOJ - t > 42; yield 9; if (v.al) return; v.o.vel = 1.4; ir(px, pz, 0); t = RELOJ; yield () => v.al || !vivos() || hyp(v.G[0].x - px, v.G[0].z - pz) < 2.2 || RELOJ - t > 70; if (v.al) return; v.o.vel = 1.15; v.o.fijo = 1; for (const e of v.G) { e.orden = { t: 'def', x: e.x, z: e.z, r: .5 }; e.dx = undefined; } mira(); va = 0; })());

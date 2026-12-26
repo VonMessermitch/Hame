@@ -5102,6 +5102,46 @@ function nivelMar(x, z) { const t = RELOJ, z0 = MUN.z0 || 0, k = tramo(z - z0, 0
 /* terreno con relieve: filas y columnas a medida */
 function hacerTerreno(X, Z, k, col) { const g = new T.BufferGeometry(), P = [], C = [], U = [], I = [], c = new T.Color(); for (const z of Z) for (const x of X) { P.push(x, MUN.alt(x, z), z); c.setHex(col(x, z)); const n = .9 + .2 * n2(x * .3, z * .3); C.push(c.r * n, c.g * n, c.b * n); U.push(x / 4, z / 4); } const w = X.length; for (let j = 0; j < Z.length - 1; j++) for (let i = 0; i < w - 1; i++) { const a = j * w + i; I.push(a, a + w, a + 1, a + 1, a + w, a + w + 1); } g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); if (Z[1] < Z[0]) for (let i = 0; i < I.length; i += 3) { const q = I[i + 1]; I[i + 1] = I[i + 2]; I[i + 2] = q; } g.setIndex(I); g.computeVertexNormals(); g.propia = 1; const m = new T.Mesh(g, mat(k)); m.suelo = 1; MUN.g.add(m); return m; }
 
+/* CAMINOS CON PAREDES FINAS · la grilla de 20_mundo solo mira el centro de cada celda: una pared de 20 cm entre dos centros no existía y el camino la atravesaba, y una
+   puerta cuyo umbral no caía en un centro quedaba tapada. con MUN.navFina = 1 antes de hacerNav se agrega a la misma grilla
+   (va por marca y no por argumento porque hay varios módulos que envuelven hacerNav(p)):
+     N.F  celda usable aunque su centro esté tapado (N.px / N.pz guardan el punto libre más cercano al centro)
+     N.E  paso hacia +x (2k) y +z (2k+1): 0 abierto, 1 pared, 2 hay puerta y N.U tiene el umbral
+   Atravesar pared cuesta caro en vez de estar prohibido, así ningún destino se queda sin camino. N.C no cambia: los demás sistemas la leen igual. */
+const NAVF_PARED = 40;
+function navFina() {
+  const N = MUN.nav, { x0, z0, n, w, h, C } = N, t = w * h, F = N.F = new Uint8Array(C), E = N.E = new Uint8Array(t * 2), U = N.U = new Map(), px = N.px = new Float32Array(t), pz = N.pz = new Float32Array(t), Y = new Float32Array(t);
+  const tapa = (x, z, y, m) => { for (const b of enCel(x, z)) { if (b.mov || b.y1 <= y + .56 || b.y0 >= y + 1.7 || b.pasa) continue; const dx = x - b.x, dz = z - b.z; if (Math.abs(dx * b.c - dz * b.s) < b.hw + m && Math.abs(dx * b.s + dz * b.c) < b.hd + m) return true; } return false; };
+  const alt = (x, z) => MUN.navY ? MUN.navY(x, z) : MUN.alt(x, z);
+  for (let k = 0; k < t; k++) {
+    const x = px[k] = x0 + (k % w + .5) * n, z = pz[k] = z0 + ((k / w | 0) + .5) * n; Y[k] = alt(x, z); if (!C[k] || MUN.veda && MUN.veda(x, z)) continue;
+    let mj = 9; for (let j = -2; j < 3; j++) for (let i = -2; i < 3; i++) { const a = i * n * .22, b = j * n * .22, d = a * a + b * b; if (d < mj && !tapa(x + a, z + b, Y[k], .34) && !(MUN.veda && MUN.veda(x + a, z + b))) { mj = d; F[k] = 0; px[k] = x + a; pz[k] = z + b; } }
+  }
+  const libre = (ax, az, bx, bz, y) => { const m = Math.ceil(hyp(ax - bx, az - bz) / .32); for (let i = 1; i < m; i++) if (tapa(lerp(ax, bx, i / m), lerp(az, bz, i / m), y, .27)) return false; return true; };
+  for (let k = 0; k < t; k++) { if (F[k]) continue; for (let e = 0; e < 2; e++) {
+    if (e ? k + w >= t : k % w === w - 1) continue; const q = k + (e ? w : 1); if (F[q]) continue; const y = Y[k], ax = px[k], az = pz[k], bx = px[q], bz = pz[q]; if (libre(ax, az, bx, bz, y)) continue;
+    /* ¿hay puerta cerca? se corre el punto medio hacia los lados y se toma el centro del hueco más ancho */ let r = 0, mr = 0, mu = 0; const mx = (ax + bx) / 2, mz = (az + bz) / 2, L = 7, s = n * 1.1 / L;
+    for (let i = -L; i <= L + 1; i++) { const x = mx + (e ? i * s : 0), z = mz + (e ? 0 : i * s); if (i <= L && !tapa(x, z, y, .27) && libre(ax, az, x, z, y) && libre(x, z, bx, bz, y)) r++; else { if (r > mr) { mr = r; mu = i - 1 - (r - 1) / 2; } r = 0; } }
+    E[k * 2 + e] = mr ? 2 : 1; if (mr) U.set(k * 2 + e, [mx + (e ? mu * s : 0), mz + (e ? 0 : mu * s)]);
+  } }
+}
+{ const h0 = hacerNav; hacerNav = function (paso) { h0(paso); if (MUN.navFina) navFina(); }; const l0 = limpiarMundo; limpiarMundo = function () { l0(); MUN.navFina = 0; }; }
+/* arista entre dos celdas vecinas por lado */ const navEj = (N, a, b) => { const m = Math.min(a, b); return m * 2 + (Math.abs(a - b) === 1 ? 0 : 1); };
+{ const r0 = ruta; ruta = function (ax, az, bx, bz) {
+  const N = MUN.nav; if (!N || !N.F) return r0(ax, az, bx, bz); const { w, h, F, E, U, px, pz } = N;
+  const cerca = (x, z) => { const k = navK(x, z); let m = -1, d = 1e9; for (let r = 0; r < 10 && m < 0; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue; const X = k % w + i, Z = (k / w | 0) + j, q = Z * w + X; if (X < 0 || Z < 0 || X >= w || Z >= h || F[q]) continue; const e = hyp(px[q] - x, pz[q] - z); if (e < d) { d = e; m = q; } } return m; };
+  const a = cerca(ax, az), b = cerca(bx, bz); if (a < 0 || b < 0) return null; if (a === b) return [[bx, bz]];
+  N.mk++; const M = N.mk * 2, bi = b % w, bj = b / w | 0, H = (k) => { const x = Math.abs(k % w - bi), z = Math.abs((k / w | 0) - bj); return Math.max(x, z) + .414 * Math.min(x, z); }; _hp.length = 0; N.g[a] = 0; N.v[a] = M; N.de[a] = -1; hpush(a, H(a)); let n = 0, ok = 0;
+  while (_hp.length && n++ < 26000) { const k = hpop(); if (N.v[k] === M + 1) continue; N.v[k] = M + 1; if (k === b) { ok = 1; break; } const x = k % w, z = k / w | 0;
+    for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { if (!i && !j) continue; const X = x + i, Z = z + j; if (X < 0 || Z < 0 || X >= w || Z >= h) continue; const q = Z * w + X; if (F[q] || N.v[q] === M + 1) continue; let c = 1;
+      if (i && j) { const u = z * w + X, v = Z * w + x; if (F[u] || F[v] || E[navEj(N, k, u)] || E[navEj(N, k, v)] || E[navEj(N, u, q)] || E[navEj(N, v, q)]) continue; c = 1.414; } else { const e = E[navEj(N, k, q)]; if (e) c = e === 1 ? NAVF_PARED : 1.3; }
+      const g = N.g[k] + c; if (N.v[q] === M && N.g[q] <= g) continue; N.v[q] = M; N.g[q] = g; N.de[q] = k; hpush(q, g + H(q)); } }
+  if (!ok) return null; const L = []; for (let k = b; k >= 0; k = N.de[k]) L.push(k); L.reverse();
+  /* recta sin tocar pared ni celdas corridas */ const lin = (p, q) => { const x = p % w, z = p / w | 0, X = q % w, Z = q / w | 0, m = Math.max(Math.abs(X - x), Math.abs(Z - z)) * 2; let u = p; for (let i = 1; i <= m; i++) { const v = Math.round(lerp(z, Z, i / m)) * w + Math.round(lerp(x, X, i / m)); if (v === u) continue; if (N.C[v]) return false; const du = v % w - u % w, dv = (v / w | 0) - (u / w | 0); if (du && dv) { const s = u + du, t = u + dv * w; if (N.C[s] || N.C[t] || E[navEj(N, u, s)] || E[navEj(N, u, t)] || E[navEj(N, s, v)] || E[navEj(N, t, v)]) return false; } else if (E[navEj(N, u, v)]) return false; u = v; } return true; };
+  const S = []; let i = 0; while (i < L.length - 1) { let j = Math.min(L.length - 1, i + 24); while (j > i + 1 && !lin(L[i], L[j])) j--; if (j === i + 1 && Math.abs((L[i] % w) - (L[j] % w)) + Math.abs((L[i] / w | 0) - (L[j] / w | 0)) === 1) { const u = U.get(navEj(N, L[i], L[j])); if (u) S.push([u[0], u[1]]); } S.push([px[L[j]], pz[L[j]]]); i = j; }
+  if (!N.C[navK(bx, bz)]) S[S.length - 1] = [bx, bz]; return S;
+}; }
+
 /* MODELOS ORIGINALES · los GLB de la tercera tanda van tal cual los publicó cada autor: toda la malla, todas las texturas y sus materiales (color, relieve, rugosidad, metal).
    Son archivos aparte (modelos/*.glb) y cada misión baja solo los suyos. Acá únicamente se los lleva a la escala y la orientación del juego.
    Si un archivo no se puede bajar (sin conexión, o el HTML suelto) queda la copia liviana que viene adentro del HTML con el mismo nombre. */
@@ -9192,8 +9232,6 @@ function colViste(e) {
     const F = e.colFalda; if (F) { const s = e.modo === 'sent'; if (s !== F.s) { F.s = s; for (const q of F.muslos) q.visible = s; for (const q of F.larga) { if (q.userData.y0 === undefined) { q.userData.y0 = q.position.y; q.userData.h = q.scale.y; } const h = q.geometry.parameters.height; if (h > .5) { q.scale.y = q.userData.h * (s ? .34 : 1); q.position.y = q.userData.y0 + (s ? h * .33 : 0); } } } }
     if (e.colViejo && !e.ag) e.g.H.ch.quaternion.multiply(_plq.setFromAxisAngle(_plx.set(1, 0, 0), .07));
   };
-  /* la cabina: ahí van con la mochila y el arnés puestos */
-  const m0 = mapaCabina; mapaCabina = function () { m0(); COL_T.cabina = MUN.g; };
   /* en el aire, igual; al tocar el suelo se lo sacan */
   const c0 = colPara; colPara = function (uni, x, z, h, o) { o = Object.assign({}, o); const fn = o.fn; o.fn = (w) => { if (w.e) colSalto(w.e, false); if (fn) fn(w); }; const q = c0(uni, x, z, h, o); if (q.e && colActivo()) colSalto(q.e, true); return q; };
 }
@@ -9437,7 +9475,7 @@ const IA = (() => {
   function pedidos() {
     if (typeof ESQ === 'undefined' || !ESQ || !plata()) return;
     for (const e of Object.values(ESQ)) { if (e.muerto || e.fuera || e.pide || RELOJ < (e.pideT || 0) || !e.arma || e.arma === 'fm' || e.en || e.balas + e.cart > e.cap || !JUG.armas.includes(e.arma) || !JUG.res[e.arma]) continue;
-      e.pide = uso(e.x, e.z, 2.4, 'Pasarle munición a ' + e.n, () => { const k = e.arma, n = Math.min(JUG.res[k] || 0, k === 'subfusil' ? 64 : 15); JUG.res[k] -= n; e.cart += n; e.pide = null; e.pideT = RELOJ + 30; SON.en('equipo', e.x, e.y + 1, e.z, .5); }, { e, dura: .8 }); if (e.lej < 45) { UI.aviso(e.n + ' pide munición', 'Acercate y pasale', 3); gesto(e, 'conmigo'); } break; }
+      e.pide = uso(e.x, e.z, 2.4, 'Pasarle munición a ' + (e.n || 'un compañero'), () => { const k = e.arma, n = Math.min(JUG.res[k] || 0, k === 'subfusil' ? 64 : 15); JUG.res[k] -= n; e.cart += n; e.pide = null; e.pideT = RELOJ + 30; SON.en('equipo', e.x, e.y + 1, e.z, .5); }, { e, dura: .8 }); if (e.lej < 45) { UI.aviso((e.n || 'Un compañero') + ' pide munición', 'Acercate y pasale', 3); gesto(e, 'conmigo'); } break; }
   }
   /* puntería por capítulo [argentinos contra soldados, uruguayos contra soldados, contra el jugador]: devuelve lo que la cobertura y las maniobras le sacan al combate, medido con corridas */
   const AJU = { 2: [4.5, 1.1, .76], 4: [.8, 2.5, 3], 5: [1.2, 1.15, 1], 6: [1.25, 1.55, .72], 7: [1.5, 3.5, 1.1], 8: [1.25, 1.25, .65], '8:0': [1.25, 1.25, 1.7] };
@@ -9974,7 +10012,7 @@ function vigRuido(x, z, r) {
 function vigAlarma(v, p, o) {
   if (v.al) return; o = o || {}; v.al = 1; v.s = 1; v.est = 'alarma'; VIG.al++; const V = vigVivos(v), cj = V[0]; if (!p) p = v.stim || (cj ? { x: cj.x + Math.sin(cj.yaw) * 8, z: cj.z + Math.cos(cj.yaw) * 8 } : { x: JUG.x, z: JUG.z }); v.stim = p;
   for (const e of V) { if (e.act) quitaActo(e); if (e.toma) dejaToma(e); e.modo = null; e.fijo = 0; e.mudo = e.monte = 0; e.vMax = 0; e.mira = null; e.dx = undefined; e.ruta = null; const dx = p.x - e.x, dz = p.z - e.z, d = hyp(dx, dz) || 1, k = Math.min(14, d * .6) / d; e.orden = { t: 'def', x: e.x + dx * k, z: e.z + dz * k, r: 7 }; e.ox = p.x + ra(-1.5, 1.5); e.oz = p.z + ra(-1.5, 1.5); e.oy = undefined; e.objT = e.ultT = RELOJ; }
-  if (o.voz && cj) { decir(v.o.grita || 'cp37'); cj.habla = 1; }
+  if (o.voz && cj) { if (RELOJ >= VOZ.hasta || !/cp3[78]/.test(VOZ.id)) decir(v.o.grita || 'cp37'); cj.habla = 1; }
   if (o.fn) { v.fnOk = 1; v.o.fn && v.o.fn(v); }
   v.gr = RELOJ + (o.gr === undefined ? .9 : o.gr);
 }
@@ -10032,17 +10070,13 @@ function vigPaso(dt) {
   }
   vigMarca(ojo, est, de);
 }
-/* el ojo: cuánto falta para que lo descubran, qué están haciendo y de qué lado */
+/* lo que ve el jugador lo dibuja 99s_hud_colonia.js sobre VIG.ojo: reemplaza este hueco */
+function vigMarca(ojo, est, de) { }
 const VIG_TXT = { al: '¡Te ven!', ve: 'Te están viendo', duda: 'Algo oyeron', busca: 'Te están buscando', cuerpo: 'Vieron un caído' };
-function vigMarca(ojo, est, de) {
-  const E = VIG.ojo; E.hidden = !de || !est; if (E.hidden) return; E.children[0].style.width = ojo * 100 + '%'; if (VIG.est !== est) { VIG.est = est; E.className = est === 'al' || est === 'cuerpo' ? 'al' : est === 've' ? '' : 'bus'; E.children[1].textContent = VIG_TXT[est] || ''; }
-  const dx = de.x - JUG.x, dz = de.z - JUG.z, c = Math.cos(JUG.yaw), s = Math.sin(JUG.yaw), a = Math.atan2(dx * c - dz * s, -dx * s - dz * c); E.children[2].style.transform = 'rotate(' + a.toFixed(2) + 'rad)';
-}
-{ const s = document.createElement('style'); s.textContent = '#vigi{position:fixed;left:50%;top:36%;width:110px;height:7px;margin-left:-55px;background:rgba(8,10,12,.6);border:1px solid rgba(236,230,214,.4);pointer-events:none;z-index:2}#vigi i{display:block;height:100%;background:#e8d9a8}#vigi.al i{background:#e0572c}#vigi b{position:absolute;left:0;right:0;bottom:11px;text-align:center;font:13px sans-serif;color:#ece6d6;text-shadow:0 1px 2px #000;white-space:nowrap}#vigi.al b{color:#ffb59c}#vigi u{position:absolute;left:50%;top:3px;width:0;height:0}#vigi u::after{content:"";position:absolute;left:-6px;top:-46px;border:6px solid transparent;border-bottom:11px solid #e8d9a8;filter:drop-shadow(0 1px 1px #000)}#vigi.al u::after{border-bottom-color:#e0572c}'; document.head.append(s); const d = VIG.ojo = document.createElement('div'); d.id = 'vigi'; d.hidden = true; d.append(document.createElement('i'), document.createElement('b'), document.createElement('u')); $('#hud').append(d);
-  const p0 = IA.paso; IA.paso = (dt) => { p0(dt); if (VIG.L.length && JUEGO.on) { if (JUG.st === 'cine') VIG.ojo.hidden = true; else vigPaso(dt); } };
+{ const p0 = IA.paso; IA.paso = (dt) => { p0(dt); if (VIG.L.length && JUEGO.on) { if (JUG.st === 'cine') VIG.ojo.hidden = true; else vigPaso(dt); } };
   /* un tiro se oye: el propio alarma a la ronda cercana (saben de dónde sonó, no dónde está uno); el de otros la hace ir a ver */
   const r0 = IA.ruido; IA.ruido = (x, z, b) => { r0(x, z, b); if (!VIG.L.length) return; for (const v of VIG.L) { if (v.al) continue; const R_ = b === JUG.b ? (JUG.arma === 'pistola' ? 42 : 60) : 55; if (!v.G.some((e) => !e.muerto && !e.fuera && hyp(e.x - x, e.z - z) < R_)) continue; const p = { x: x + ra(-3, 3), z: z + ra(-3, 3) }; if (b === JUG.b) vigAlarma(v, p, { fn: 1, voz: 1, gr: 1.2 }); else if (v.est === 'ronda' || v.est === 'vuelve') { v.stim = p; v.oyo = 1; v.max = .6; vigVa(v, 'duda'); } } };
-  const v0 = vaciar; vaciar = function (...a) { VIG.L.length = 0; VIG.vistos.clear(); VIG.est = ''; VIG.ojo.hidden = true; const r = v0(...a); MUN.pastoC = null; return r; }; }
+  const v0 = vaciar; vaciar = function (...a) { VIG.L.length = 0; VIG.vistos.clear(); VIG.al = VIG.vio = 0; VIG.est = ''; VIG.ojo.hidden = true; const r = v0(...a); MUN.pastoC = null; return r; }; }
 
 /* IA DE «PATHFINDER» (col1). Todo lo de este archivo corre solo en ese capítulo; la máquina de estados sigue siendo la de 45_ia.js y 45v_vigilia.js.
    · La patrulla que no sospecha no «piensa» combate (ni apunta a Nievas).
@@ -10073,7 +10107,7 @@ function colNievas(e, p0) {
   /* perdida o trabada: reaparece a la espalda, solo si no se la está mirando ni se va a ver llegar */
   if (hyp(e.x - VIGC.nd[0], e.z - VIGC.nd[1]) > .7 || d < 6) VIGC.nd = [e.x, e.z, RELOJ];
   if (p && (d > 24 || d > 8 && RELOJ - VIGC.nd[2] > 3.5) && !enPantalla(e)) { const s = Math.sin(JUG.yaw), c = Math.cos(JUG.yaw); if ((p[0] - JUG.x) * s + (p[1] - JUG.z) * c > 0 || d > 45) { e.x = p[0]; e.z = p[1]; e.y = suelo(p[0], p[1], JUG.y + .5); e.ruta = null; e.dx = undefined; VIGC.nd = [e.x, e.z, RELOJ]; VIGC.tp = (VIGC.tp || 0) + 1; return; } }
-  if (pelea) { e.vMax = 0; if (p) { e.orden = { t: 'def', x: p[0], z: p[1], r: 4 }; p0(e); if (e.orden.t === 'def') e.orden = L; } else p0(e); return; }
+  if (pelea) { e.vMax = 0; if (p) { e.orden = { t: 'def', x: p[0], z: p[1], r: 4 }; p0(e); if (e.orden && e.orden.t === 'def') e.orden = L; } else p0(e); return; }
   e.obj = null; e.veo = false; if (!p) return;
   const vel = VIGC.vel, adelante = (e.x - JUG.x) * -Math.sin(VIGC.rumbo) + (e.z - JUG.z) * -Math.cos(VIGC.rumbo) > .4, lejos = hyp(e.x - p[0], e.z - p[1]);
   if (vel < .3 && d < 4.5 && d > 1.2 && !adelante || lejos < .7) { e.ruta = null; e.dx = undefined; return; }
@@ -10085,7 +10119,7 @@ function colNievas(e, p0) {
   if (e.vig && !e.vig.al) { e.tT = ra(.25, .4); const o = e.orden; if (o && hyp(o.x - e.x, o.z - e.z) > (o.r || 1.2)) irA(e, o.x, o.z); return; }
   const o = e.orden; if (ESQ && e === ESQ.nievas && o && o.t === 'seg') return colNievas(e, p0);
   /* retirada ordenada: una mitad aguanta y tira mientras la otra se va */
-  if (JUEGO.fase === 4 && e.b === 'U' && o && o.t === 'ret') { if (e.relT === undefined) e.relT = RELOJ + (e.id % 2 ? 0 : 5.5); if (RELOJ < e.relT) { e.orden = { t: 'def', x: e.x, z: e.z, r: 3 }; p0(e); if (e.orden.t === 'def') e.orden = o; return; } }
+  if (JUEGO.fase === 4 && e.b === 'U' && o && o.t === 'ret') { if (e.relT === undefined) e.relT = RELOJ + (e.id % 2 ? 0 : 5.5); if (RELOJ < e.relT) { e.orden = { t: 'def', x: e.x, z: e.z, r: 3 }; p0(e); if (e.orden && e.orden.t === 'def') e.orden = o; /* null: se rindió o cayó herido dentro de p0 */ return; } }
   p0(e);
 }; }
 /* ---------------------------------------------------------------- las escuadras: quién ataca, quién tiene granada y qué saben los que todavía no vieron a nadie */
@@ -13253,7 +13287,7 @@ function mapaColonia() {
   /* cuartel, cerca del muelle: frente largo, garita, bandera y farol. Se mira de lejos */ { const [x, z] = [-52, -262]; O.caja(-58, 0, -262, .5, 1, .5, 0x8a857a); O.caja(x, -.05, z, 1.5, 2.3, 1.5, 0x8a8f88, { t: 'madera', m: 1.2, col: 1 }); O.forma(gK, x, 2.7, z, 1.9, .9, 1.9, 0x4a4a44, { ry: .78 }); pendon(-46, -266, 'b_uru', 6, .05); colLampara(O, -52, -266, 3.2, 'foco', 0, 1, luz); }
   /* alumbrado */ { let i = 0; for (const [n, L] of COLG.cal) { const av = n === 'Avenida General Flores', paso = av ? 33 : 46; let r = av ? 6 : 14; for (let k = 1; k < L.length; k++) { const a = L[k - 1], b = L[k], D = hyp(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / D, dz = (b[1] - a[1]) / D; for (; r < D; r += paso) { const s = i++ % 2 ? 1 : -1; let x = a[0] + dx * r, z = a[1] + dz * r, nx = -dz * s, nz = dx * s, q = 2.4; if (x > 344 || x < -215 || Math.abs(x - 101) < 12 && av) continue; if (colCalle(x, z)[1] !== n) continue; while (q < 10 && !colCasa(x + nx * q, z + nz * q)) q += .2; if (q >= (av ? 7 : 6)) { if (!av && q >= 10) continue; /* la pared queda lejos: va en un poste */ q = av ? 5.8 : 3.6; O.forma(gC6, x + nx * q, 2.1, z + nz * q, .13, 4.4, .13, 0x4a4034); caja(x + nx * q, z + nz * q, .2, .2, 0, 4, 0, { piso: 0, tipo: 'madera' }); } if (!av && rs() < .22) continue; colLampara(O, x + nx * (q - .1), z + nz * (q - .1), av ? 3.7 : 2.7, av ? 'foco' : 'farol', -nx, -nz, luz); } r -= D; } } }
   colfCiudad(O, luz); /* utilería: 86d */
-  colVida(O, luz); colLuces(luz); colRinde(O); MUN.veda = (x, z) => MUN.alt(x, z) < -.8 || !!colCasa(x, z) && !colPaso(x, z); hacerNav(1.6); MUN.retira = { A: [[COL_.desde[0], COL_.desde[1]]], U: [[-52, -250], [250, -70]] };
+  colVida(O, luz); colLuces(luz); colRinde(O); MUN.veda = (x, z) => MUN.alt(x, z) < -.8 || !!colCasa(x, z) && !colPaso(x, z); MUN.navFina = 1; hacerNav(1.6); MUN.retira = { A: [[COL_.desde[0], COL_.desde[1]]], U: [[-52, -250], [250, -70]] };
 }
 /* ================================================================ la periferia: campo quebrado, camino de tierra, estancia, puesto viejo y el potrero donde bajan los refuerzos */
 const CAMC = { est: [-34, 6], puesto: [30, -84], galpon: [-58, 20], campo: [-8, -158], via: [[54, 158], [44, 120], [26, 88], [18, 52], [24, 18], [22, -20], [12, -56], [16, -84], [10, -112], [-30, -150], [-74, -196], [-100, -232]] };
@@ -13274,7 +13308,7 @@ function mapaCampoCol(f) {
   MUN.pastoC = []; for (let i = 0; i < 34; i++) { const x = rsa(-80, 74), z = rsa(-120, 130); if (!lejos(x, z)) continue; MUN.pastoC.push([x, z, 4.4]); for (let k = 0; k < 11; k++) { const a = rs() * 6.28, r = Math.sqrt(rs()) * 4; k % 3 ? mata(O, 'pajon', x + Math.cos(a) * r, z + Math.sin(a) * r, rsa(1.4, 2), rsa(1, 1.5), 0x8a8460) : yuyo(O, 'cola', x + Math.cos(a) * r, z + Math.sin(a) * r, rsa(.6, .85)); } } for (let i = 0; i < 560; i++) { const x = rsa(-100, 100), z = rsa(-235, 155); if (camcVia(x, z) > 3.4 && lejos(x, z)) { const e = rs(); yuyo(O, camcAlt(x, z) < -.7 ? (e < .5 ? 'caraguata' : 'cola') : e < .62 ? 'pasto' : e < .9 ? 'chirca' : 'candela', x, z, rsa(.75, 1.2)); } } /* casco: el ombú del patio, el cerco de cina-cina y la tuna junto al corral */ arbol(O, 'ombu', ex + 15.5, ez - 3, 1); for (let i = 0; i < 9; i++) arbol(O, 'cina', -72.5, -13 + i * 2.6, rsa(.75, 1)); yuyal(O, 'tuna', -47, 5, 1.8, 4, 1.2); for (let i = 0; i < 46; i++) { const x = rsa(-100, 100), z = rsa(-235, 155); if (lejos(x, z)) O.mod('q_roca', x, alt(x, z) - .3, z, rs() * 6, rsa(.3, .8), { col: 1, cub: 1 }); }
   /* el resplandor de Colonia y su faro, al oeste */ { for (let i = 0; i < 26; i++) luz.halo.push(-178 - rs() * 14, 5 + rs() * 4, -60 + i * 6 + rs() * 4); colHaz(-196, 30, 66, 300); }
   colfCampo(O, f); /* utilería: 86d */
-  colLuces(luz); O.cierra(); hacerNav(1.6); MUN.retira = { A: [[40, 150]], U: [[-96, -228], [90, -120]] }; MUN.tipoSuelo = () => 'tierra';
+  colLuces(luz); O.cierra(); MUN.navFina = 1; hacerNav(1.6); MUN.retira = { A: [[40, 150]], U: [[-96, -228], [90, -120]] }; MUN.tipoSuelo = () => 'tierra';
 }
 
 /* COLONIA · lo que se suma a la planta de 87d: tres cruces de manzana por zaguanes y patios, una casa de zaguán que se recorre por dentro, la vida de los patios,
@@ -15520,7 +15554,7 @@ function dircCero() {
 }
 const dircCol = () => JUEGO.on && !DIRC.off && typeof COLCAP !== 'undefined' && JUEGO.cap === COLCAP;
 /* un renglón de acotación: lo que se ve hacer a alguien */
-{ const s = document.createElement('style'); s.textContent = '#dirc{position:absolute;left:50%;transform:translateX(-50%);bottom:5%;max-width:44vw;width:max-content;text-align:center;font-size:13.5px;font-style:italic;color:#d9d6c6;text-shadow:0 0 3px #000,0 1px 3px #000;pointer-events:none}'; document.head.append(s); const d = DIRC.el = document.createElement('div'); d.id = 'dirc'; d.hidden = true; $('#hud').append(d); }
+{ const s = document.createElement('style'); s.textContent = '#dirc{position:absolute;left:50%;transform:translateX(-50%);bottom:5%;max-width:38vw;width:max-content;text-align:center;font-size:13.5px;font-style:italic;color:#d9d6c6;text-shadow:0 0 3px #000,0 1px 3px #000;pointer-events:none}'; document.head.append(s); const d = DIRC.el = document.createElement('div'); d.id = 'dirc'; d.hidden = true; $('#hud').append(d); }
 function dircTxt(t, seg) { if (!dircCol() || !t) return; DIRC.el.textContent = t; DIRC.el.hidden = false; DIRC.txtT = RELOJ + (seg || 4); DIRC.ult = RELOJ; DIRC.log.push([+RELOJ.toFixed(1), JUEGO.fase, t]); }
 /* ---------------------------------------------------------------- cuerpo y mirada */
 const dircMira = (e, x, z, s) => { if (e && !e.muerto && !e.fuera) { e.sobT = RELOJ + (s || 2); e.sobX = x; e.sobZ = z; } };   /* solo la cabeza */
@@ -15543,7 +15577,7 @@ function dircSena(e, x, z, g, t, o) {
 { const n0 = colNievas; colNievas = function (e, p0) {
   if (!dircCol()) return n0(e, p0);
   /* malherido y a los tiros: se pone entre él y lo que viene */
-  if (!e.mudo && DIRC.cubre) { const L = e.orden, u = DIRC.cubre, d = hyp(u.x - JUG.x, u.z - JUG.z) || 1, dx = (u.x - JUG.x) / d, dz = (u.z - JUG.z) / d; let x = JUG.x + dx * 1.5 - dz * 1.1, z = JUG.z + dz * 1.5 + dx * 1.1; if (!dircLibre(x, z)) { x = JUG.x + dx * 1.5 + dz * 1.1; z = JUG.z + dz * 1.5 - dx * 1.1; } if (dircLibre(x, z)) { e.vMax = 4; e.orden = { t: 'def', x, z, r: .7 }; p0(e); if (e.orden.t === 'def') e.orden = L; return; } }
+  if (!e.mudo && DIRC.cubre) { const L = e.orden, u = DIRC.cubre, d = hyp(u.x - JUG.x, u.z - JUG.z) || 1, dx = (u.x - JUG.x) / d, dz = (u.z - JUG.z) / d; let x = JUG.x + dx * 1.5 - dz * 1.1, z = JUG.z + dz * 1.5 + dx * 1.1; if (!dircLibre(x, z)) { x = JUG.x + dx * 1.5 + dz * 1.1; z = JUG.z + dz * 1.5 - dx * 1.1; } if (dircLibre(x, z)) { e.vMax = 4; e.orden = { t: 'def', x, z, r: .7 }; p0(e); if (e.orden && e.orden.t === 'def') e.orden = L; return; } }
   const s = DIRC.seña; if (s && s.e === e && e.mudo && RELOJ < s.hasta && VIGC.vel < 2.6 && (s.p = dircHombro(s.x, s.z))) { e.obj = null; e.veo = false; /* el hombro se vuelve a buscar: DeLara puede seguir andando */ if (hyp(e.x - s.p[0], e.z - s.p[1]) > (s.hecho ? 1.6 : .7)) { e.vMax = Math.max(3.6, VIGC.vel + 1.8); irA(e, s.p[0], s.p[1]); return; } e.ruta = null; e.dx = undefined; return; }
   n0(e, p0);
 }; }
@@ -15707,17 +15741,7 @@ AVA_TIPO.junkers = {}; { const n0 = avaNuevo; avaNuevo = function (tipo, bando) 
 }; }
 /* ---------------------------------------------------------------- la cabina: chapa acanalada, bancos de lona, ventanillas y el hueco de la puerta. −z es hacia la nariz */
 HORAS.cabina = { a: 0x0a1020, h: 0x141a26, s: 0x101318, d: [-.4, .6, .3], sol: 0x8c9cc0, i: .22, ci: 0x74849c, su: 0x3a3228, ii: .7, f: [60, 1500], n: .85 };
-function mapaCabina() {
-  vaciar(); colLienzos(); semilla(52); MUN.alt = () => 0; MUN.lim = [-.62, .62, -3.2, 3.2]; hora('cabina'); const O = new Obra(60), ch = 0x8d9296, H_ = 1.95, W = .92, P = (x, y, z, w, h, d, c, o) => O.caja(x, y, z, w, h, d, c, Object.assign({ t: 'chapa', m: 1.1 }, o));
-  O.caja(0, -.1, 0, W * 2, .1, 7, 0x5c5446, { t: 'madera', m: 1 }); for (const s of [-1, 1]) { const puerta = s < 0; for (let i = 0; i < 6; i++) { const z = -2.9 + i * 1.16, a = puerta && i === 4; if (a) continue; P(s * W, 0, z, .07, .95, 1.17, ch); P(s * W, 1.42, z, .07, .55, 1.17, ch); P(s * W, .95, z - .43, .07, .47, .32, ch); P(s * W, .95, z + .43, .07, .47, .32, ch); O.caja(s * (W - .05), .92, z, .03, .04, .6, 0x3c3a34); O.caja(s * (W - .05), 1.42, z, .03, .04, .6, 0x3c3a34); }
-    P(s * W * .72, H_ - .06, 0, .62, .07, 7, ch, { rz: s * -.55 }); for (let i = 0; i < 7; i++) O.caja(s * (W - .06), 0, -3.4 + i * 1.16, .05, H_, .06, 0x6c7074); /* banco de lona */ const L = puerta ? 4.1 : 6; O.caja(s * .72, .42, puerta ? -1.35 : -.4, .38, .05, L, 0x6a6248); for (let i = 0; i < 5; i++) O.caja(s * .56, 0, -3.1 + i * (puerta ? .9 : 1.3), .04, .42, .04, 0x55585a); }
-  P(0, H_ + .1, 0, 1, .07, 7, ch); P(0, 0, 3.5, W * 2, H_ + .15, .08, ch); P(-.62, 0, -3.5, .62, H_ + .15, .08, ch); P(.62, 0, -3.5, .62, H_ + .15, .08, ch); P(0, 0, -3.56, .7, H_ + .1, .05, 0x55585c); O.forma(gC6, 0, H_ - .02, 0, .025, 6.6, .025, 0x9a9484, { rx: HP }); /* cable donde enganchan */
-  /* el ala izquierda y su motor, por las ventanillas y la puerta */ for (const s of [-1, 1]) { P(s * 7.6, -.5, -1.2, 13, .34, 3.1, 0x7c8186, { rz: s * .06 }); O.forma(gC, s * 4.1, -.25, -4, 1.25, 2.2, 1.25, 0x5c6064, { rx: HP }); }
-  O.cierra(); caja(-W, 0, .2, 7, 0, 2.2, 0, { piso: 0 }); caja(W, 0, .2, 7, 0, 2.2, 0, { piso: 0 }); caja(0, -3.4, 2, .2, 0, 2.2, 0, { piso: 0 }); caja(0, 3.4, 2, .2, 0, 2.2, 0, { piso: 0 }); caja(-.72, -1.35, .4, 4.1, 0, .47, 0, { piso: 0 }); caja(.72, -.4, .4, 6, 0, .47, 0, { piso: 0 });
-  /* abajo: el río, la costa y las luces de Colonia; giran apenas con el alabeo */ const G = new T.Group(); MUN.g.add(G); { const m = new T.Mesh(new T.PlaneGeometry(3600, 3600).rotateX(-HP), new T.MeshBasicMaterial({ color: 0x0b1018, fog: true })); m.geometry.propia = 1; m.position.y = -330; G.add(m); const L = []; for (let i = 0; i < 90; i++) L.push(-260 - Math.pow(rs(), 1.6) * 300, -326, rsa(-160, 220)); const g = new T.BufferGeometry(); g.propia = 1; g.setAttribute('position', new T.Float32BufferAttribute(L, 3)); const q = new T.Points(g, new T.PointsMaterial({ map: LIENZO.pue_brillo, color: 0xffb460, size: 9, transparent: true, depthWrite: false, fog: false, blending: T.AdditiveBlending })); q._lz = 1; G.add(q); }
-  const h = colHaz(-420, -300, 60, 260); MUN.g.remove(h.g); G.add(h.g); { const l = new T.PointLight(0xff6a3c, .85, 6, 1.4); l.position.set(0, 1.7, -2.6); MUN.g.add(l); const s = new T.Sprite(new T.SpriteMaterial({ map: LIENZO.pue_brillo, color: 0xff5030, transparent: true, depthWrite: false, fog: false, blending: T.AdditiveBlending })); s._lz = 1; s.scale.setScalar(.35); s.position.set(0, 1.86, -3.3); MUN.g.add(s); }
-  MUN.anim.push((t, dt) => { G.rotation.z = Math.sin(t * .31) * .035; G.rotation.x = Math.sin(t * .23 + 1) * .02; G.position.z += dt * 9; if (JUEGO.on && JUG.st !== 'cine') FX.temb = Math.max(FX.temb, .035 + .03 * n2(t * 1.7, 3)); if (R() < dt * .25) SON.en('cr_chapa' + (1 + (R() * 3 | 0)), JUG.x + ra(-1, 1), 1.5, JUG.z + ra(-2, 2), .16, .15); }); hacerNav(.4);
-}
+/* la cabina (mapaCabina) y la caída (colCaida) están en 95zz_colonia_aire.js */
 /* paracaídas con su hombre: cae derivando y se apaga en el suelo. fn(q) al tocar */
 function colPara(uni, x, z, h, o) {
   o = Object.assign({ v: 4.6, dx: .5, dz: .2 }, o); const g = modelo('v_paraca'), e = uni && (typeof uni === 'string' ? soldado(uni, x, z, { yaw: ra(0, 6), arma: 'fusil', inm: 1 }) : uni), q = { g, e, x, z, h, o, ok: 0, f: ra(0, 6) }; MUN.g.add(g); g.traverse((m) => { if (m.isMesh) m.frustumCulled = false; }); if (e) { e.en = q; e.mudo = 1; e.sinSom = 1; cuelga(e); }
@@ -15729,13 +15753,6 @@ function colPara(uni, x, z, h, o) {
 function colTela(x, z, r) { const g = modelo('v_paraca'); g.scale.set(.8, .045, 1); g.position.set(x, MUN.alt(x, z) + .06, z); g.rotation.set(.04, r || 0, .05); MUN.g.add(g); return g; }
 /* farol encendido en el piso */
 function colFarolPiso(x, z) { const y = MUN.alt(x, z), f = modelo('q_farol'), h = new T.Sprite(new T.SpriteMaterial({ map: LIENZO.pue_brillo, color: 0xffb060, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); f.position.set(x, y, z); h.position.set(x, y + .2, z); h.scale.setScalar(2.6); h._lz = 1; MUN.g.add(f, h); puestoCuadros([{ p: [[x - 4, y + .12, z + 4], [x + 4, y + .12, z + 4], [x + 4, y + .12, z - 4], [x - 4, y + .12, z - 4]], u: [0, 0, 1, 1] }], colMatLuz(0xffa858, .55)); COLG.lamp.push({ x, y: y + .5, z, r: 7 }); }
-/* ---------------------------------------------------------------- caída vista desde el arnés: se puede mirar para todos lados */
-function* colCaida() {
-  mapaCampoCol(0); clima({ niebla: .2, v: 3 }, 0); const X0 = 74, Z0 = 176, T_ = JUEGO.rapido ? 3 : 24, H0 = 150; ESQ = {}; const st = { t: 0 }, g = modelo('v_paraca'); MUN.g.add(g); g.traverse((m) => { if (m.isMesh) m.frustumCulled = false; });
-  ponerJug(X0, Z0, .3, 'lancha', 0); JUG.pit = -.35; JUG.desarmado = 1; UI.modo(); const otros = [[24, -26, 118], [-52, 30, 150], [46, 60, 185], [-20, 84, 215]].map(([a, b, h]) => colPara('arg', X0 + a, Z0 + b, h, { v: 5.4, dx: -1.6, dz: -2.2 })); avaVuelo([[X0 + 40, 176, Z0 + 60], [X0 - 40, 180, Z0 - 60], [X0 - 260, 190, Z0 - 420], [X0 - 600, 200, Z0 - 900]], { tipo: 'junkers', bando: null, v: 52, ruido: 1.4 }); SON.ambiente({ viento: .5 });
-  gmGesto('tirantes', { mientras: () => JUG.ancla }); /* las manos en los tirantes (36g); arranca con la condición en el mismo cuadro */
-  JUG.ancla = (j, c) => { const k = cl(st.t / T_, 0, 1), x = lerp(X0, 58, k), z = lerp(Z0, 126, k), y = MUN.alt(58, 126) + lerp(H0, 1.4, k), a = Math.sin(st.t * .8) * .05; c.position.set(x + Math.sin(st.t * .8) * .5, y, z); c.rotation.z += a; g.position.set(c.position.x, y + .6, z); g.rotation.set(Math.cos(st.t * .6) * .04, 0, a); j.x = x; j.z = z; j.y = y - 1.5; }; yield* fundido(0, .9, ''); UI.aviso('Mirá alrededor', 'El destello es el faro de Colonia. Abajo, a la izquierda, hay una estancia con luz', 6);
-  const yo = CINE.esc = {}; CINE.salta = 0; CINE.boton(1); /* la caída también se salta */ for (; st.t < T_ && !CINE.salta; st.t += CUADRO_DT) { yield 0; } if (CINE.esc === yo) CINE.esc = null; CINE.salta = 0; CINE.boton(0); SON.ui('caida', .9); FX.temb = .9; yield* fundido(1, .12, ''); JUG.ancla = null; for (const q of otros) if (q.e) { quitarEnt(q.e); q.g.visible = false; q.ok = 2; } g.visible = false; }
 /* ---------------------------------------------------------------- guion */
 const colN = (P, k) => { const e = soldado('arg', P[0], P[1], { n: 'Nievas', arma: 'fusil', inm: 1, hp: 170, yaw: PI, orden: { t: 'seg', k: 0, r: 3 } }); e.k = 0; e.mudo = k ? 0 : 1; return e; };
 /* el compañero callado: sigue a DeLara y copia su postura; pelea solo si se dio la alarma */
@@ -15746,7 +15763,7 @@ GUION.push({ mapa(f) { if (!f) mapaCabina(); else if (f === 3) mapaColonia(); el
   if (f === 0) { /* =============================== I · EL DESCENSO */
     JUG.desarmado = 1; SON.ambiente({ motor: .62, viento: .3 }); const sen = (n, x, z, y) => { const e = soldado('arg', x, z, { n, arma: null, modo: 'sent', siempre: 1, fijo: 1, inm: 1, yaw: y }); animCol(e, 'plane_seated_idle'); return e; };
     const ni = sen('Nievas', .7, .7, -HP), cu = sen('Cufré', .7, -.5, -HP); sen('', .7, -1.7, -HP); sen('', -.7, -.9, HP); sen('', -.7, -2.1, HP); const ba = quietoA('arg_cabo', .05, -2.7, 0, { n: 'Barrionuevo' }); ESQ = { nievas: ni, cufre: cu, barrionuevo: ba };
-    ponerJug(-.1, 1, 0); JUG.yaw = -.35; JUG.desarmado = 1; UI.modo(); yield 1.6; UI.aviso('Sobre el Río de la Plata', '18 de septiembre de 1938, 03:33', 5); yield 2; ba.habla = 1; yield* habla('cp01', .9); yield* habla('cp04', .8); ni.mira = JUG; yield* habla('cp02', .2);
+    ponerJug(-.1, 1, 0); JUG.yaw = -.35; JUG.desarmado = 1; UI.modo(); yield 1.6; yield () => +NEG.style.opacity < .2; /* después de la tarjeta del capítulo */ UI.aviso('Sobre el Río de la Plata', '18 de septiembre de 1938, 03:33', 5); yield 2; ba.habla = 1; yield* habla('cp01', .9); yield* habla('cp04', .8); ni.mira = JUG; yield* habla('cp02', .2);
     yield* tareas('Revisale el arnés a Nievas', [{ x: .4, z: .8, y: 0, r: 1.7, t: 'Revisar la hebilla', dura: 1.2, fn: () => { SON.ui('equipo', .7); animCol(ni, 'harness_check'); } }]); objetivo(''); yield* habla('cp03', .7); ni.mira = null; animCol(ba, 'point_direction', { a: [-.9, 1.1, 1.75] }); SON.ui('timbre', .35); yield* habla('cp05', .3);
     for (const e of [ni, cu]) { e.modo = 'quieto'; e.x = .22; e.z += .1; e.yaw = PI; } SON.ui('metal1', .5); yield* colAireSaltan(); let sal = 0; uso(-.5, 1.75, 1.2, 'Saltar', () => { sal = 1; }, { y: 0 }); objetivo('Andá hasta la puerta', -.6, 1.75, 1); yield () => cerca(-.4, 1.74, 1.1); decir('cp06'); yield () => sal; objetivo(''); SON.ui('w_viento', .9); FX.temb = .8; yield* fundido(1, .5, '');
     yield* colCaida(); mapaCampoCol(0); }
@@ -15757,26 +15774,25 @@ GUION.push({ mapa(f) { if (!f) mapaCabina(); else if (f === 3) mapaColonia(); el
     else { equipar(['fusil', 'pistola'], 2); ponerJug(P[0], P[1], .35); ESQ.nievas = colN([P[0] + 1.5, P[1] + 3]); lateral(fundido(0, .8, '')); }
     colCalla(ESQ.nievas); UI.aviso('Agachate y esquivá los faroles', 'Los pastos altos y las pircas tapan. Podés pasar sin pelear', 6);
     /* patrulla en el camino, con el diálogo que se oye al arrimarse; otra en la estancia */ const v1 = vigilia(['uru_so', 'uru'], [[24, 24], [21, 48], [28, 84], [22, 50]], { n: 2, vel: 1.1, pausa: 5 }), v2 = vigilia(['gua_c'], [[-22, 12], [-46, 14], [-48, 34], [-20, 20]], { n: 1, vel: 1, pausa: 4 }), v3 = vigilia(['uru'], [[14, -30], [18, -8], [22, 6], [17, -12]], { n: 2, vel: 1.05, pausa: 5 }); lateral((function* () { const g = v1.G[0]; yield () => v1.al || hyp(g.x - JUG.x, g.z - JUG.z) < 27; for (const id of ['cp12', 'cp13', 'cp14', 'cp15']) { if (v1.al) return; yield* habla(id, .5); } })());
-    lateral((function* () { yield () => cerca(-28, 16, 14); SON.en('a_perro' + (1 + (R() * 4 | 0)), -26, .6, 14, .7, .1); })());
     const [gx, gz] = CAMC.galpon, [ex, ez] = CAMC.est, cu = soldado('arg', gx - 1.6, gz + 2.2, { n: 'Cufré', arma: null, modo: 'sent', suelo: 1, piso: 1, siempre: 1, fijo: 1, inm: 1, yaw: HP }); ESQ.cufre = cu; const an = soldado('civ', ex - 5.2, ez + 4.8, { modo: 'quieto', fijo: 1, inm: 1, yaw: 0, n: 'Anselmo', civ: { c: 0x4a4238, s: 0xb8ae98, p: 0x3a342a, t: 'fieltro', tc: 0x2c241c, h: .97, w: 1, viejo: 1 } }); ESQ.anselmoU = an;
     lateral((function* () { yield () => cerca(an.x, an.z, 4.5); an.mira = JUG; animCol(an, 'civilian_fear_reaction'); yield* habla('cp16', .3); an.modo = 'quieto'; yield* habla('cp17', .3); yield* habla('cp18', .3); st.an = 1; })());
     uso(cu.x, cu.z, 2.4, 'Atender a Cufré', () => { SON.ui('botiquin', .7); st.cu = 1; lateral((function* () { cu.mira = JUG; yield* habla('cp19', .3); yield* habla('cp20', .3); secu(0); })()); }, { dura: 1.6 }); const op = opcional('Cufré cayó cerca de la estancia, al oeste'); objetivo('Llegá al puesto viejo del camino', 20, -72); yield () => cerca(20, -72, 10); op.on = 0; if (!st.cu) secu(0, 0); colGuarda({ cu: st.cu }); punto(2); f = 2; }
   if (f === 2) { /* =============================== III · EL ANTIGUO PUESTO */
     amb(); const [px, pz] = CAMC.puesto, Y = A(px, pz) + .08; if (!ESQ.nievas) { ponerJug(P[0], P[1], -.35); ESQ.nievas = colN([P[0] - 1.5, P[1] + 2]); colCalla(ESQ.nievas); lateral(fundido(0, .8, '')); }
     const ba = soldado('arg_cabo', px - 1.6, pz - 1, { n: 'Barrionuevo', arma: 'subfusil', fijo: 1, inm: 1, modo: 'quieto', yaw: -HP, y: Y }), be = soldado('gua_c', px + 3, pz + 1.7, { n: 'Bentancor', arma: null, fijo: 1, inm: 1, modo: 'sent', siempre: 1, yaw: -2, y: Y }), g2 = soldado('gua_c', px + 4.4, pz + 1.7, { arma: null, fijo: 1, inm: 1, modo: 'sent', siempre: 1, yaw: PI, y: Y }), so = soldado('arg', px + 1.6, pz - .6, { arma: 'fusil', fijo: 1, inm: 1, modo: 'quieto', yaw: 1.1, y: Y }), af = soldado('arg', px - 8, pz + 3.4, { arma: 'fusil', fijo: 1, inm: 1, yaw: PI, orden: null }); for (const e of [be, g2]) { e.b = 'C'; e.rend = 1; e.mudo = 1; } ba.mudo = so.mudo = af.mudo = 1; ESQ.barrionuevo = ba; ESQ.bentancor = be;
-    objetivo('Entrá al puesto', px - 4.4, pz + 1, Y); yield () => hyp(JUG.x - ba.x, JUG.z - ba.z) < 4.2; objetivo(''); ba.mira = JUG; yield* habla('cp21', .5); be.mira = JUG; yield* habla('cp22', .4); ba.mira = be; yield* habla('cp23', .6); ba.mira = null; let mapa = 0; const um = uso(px - 2.9, pz - .5, 1.9, 'Mirar el plano', () => { mapa = 1; }, { y: Y }); objetivo('Acercate a la mesa', px - 2.9, pz - .7, Y); yield () => mapa; quitarUso(um); objetivo('');
+    objetivo('Entrá al puesto', px - 4.4, pz + 1, Y); yield () => hyp(JUG.x - ba.x, JUG.z - ba.z) < 4.2 || cerca(px - 4.4, pz + 1, 1.8); /* parado en la marca también vale */ objetivo(''); ba.mira = JUG; yield* habla('cp21', .5); be.mira = JUG; yield* habla('cp22', .4); ba.mira = be; yield* habla('cp23', .6); ba.mira = null; let mapa = 0; const um = uso(px - 2.9, pz - .5, 1.9, 'Mirar el plano', () => { mapa = 1; }, { y: Y }); objetivo('Acercate a la mesa', px - 2.9, pz - .7, Y); yield () => mapa; quitarUso(um); objetivo('');
     { const n = ESQ.nievas; n.orden = null; n.fijo = 1; n.x = px - 4.7; n.z = pz + .5; n.y = Y; n.yaw = n.cy = PI - .6; ba.x = px - 1.05; ba.z = pz - 1.75; ba.yaw = ba.cy = -HP; } yield* CINE.escena((function* () { CINE.plano({ de: [px - 2.2, Y + 1.75, pz - .5], a: [px - 2.7, Y + 1.5, pz - .9], mira: [px - 2.95, Y + .8, pz - 1.6], lente: 46, lente2: 38, seg: 13 }); SON.ui('papel', .6); yield* habla('cp24', .4); CINE.plano({ de: [px - 4.6, Y + 1.5, pz + 1.7], a: [px - 4.2, Y + 1.5, pz + 1.2], mira: ba, lente: 40, seg: 12 }); yield* habla('cp25', .2); animCol(ba, 'point_direction'); yield* habla('cp26', .8); })(), () => cineOff(px - 3.4, pz + 1, -.6, Y));
     yield* fundido(1, .9, '<p>Un camino de tierra, dos leguas y ni un perro.<br>Colonia del Sacramento, 04:02</p>'); if (!JUEGO.rapido) yield 2.6; colGuarda({ sub: 0 }); punto(3); f = 3; mapaColonia(); ESQ = {}; }
   if (f === 3) { /* =============================== IV · COLONIA DEL SACRAMENTO */
     amb({ grillos: .02, olas: .06 }); const E = colEst(), sub = E.sub === 1, [cx, cz] = COL_.central; /* sub: la línea ya estaba cortada, se retoma desde la central sin repetir la avenida */ if (sub) ponerJug(cx + 1.5, cz + 1, PI); else { ponerJug(P[0] = COL_.desde[0], COL_.desde[1], HP); JUG.yaw = HP; } UI.modo(); const ni = ESQ.nievas = colN(sub ? [cx + 3, cz + .5] : [P[0] + 3, COL_.desde[1] + 1.2]); colCalla(ni); let al = 0, cor = 0, faro = 0, cu = E.cuart === 1; const sinAl = () => al; if (sub && E.al) al = 1; lateral(fundido(0, 1.4, ''));
-    const da = () => { if (al++) return; secu(2, 0); decir('cp38'); SON.en('campana', COL_.iglesia[0], 12, COL_.iglesia[1], 1.4, .05); lateral((function* () { yield 9; if (faro) return; const p = oculto([[190, -230], [36, -140], [-40, -100], [150, -120]]); ola('uru', 5, p[0], p[1], [JUG.x, JUG.z], { an: 4, r: 8 }); })()); };
-    const R_ = (u, L, o) => vigilia(u, L, Object.assign({ fn: da, vel: 1.15 }, o)); R_(['uru_so', 'uru'], [[256, -181], [212, -180], [186, -160], [212, -180]], { n: 2 }); R_(['gua_c'], [[150, -174], [118, -174], [84, -175], [118, -178]], { n: 1, pausa: 6 }); R_(['uru', 'uru_sv'], [[56, -146], [50, -112], [28, -86], [50, -112]], { n: 2 }); colControl(R_); R_(['uru_mar'], [[-52, 40], [-46, 14], [-60, 46], [-50, 34]], { n: 1 });
-    R_(['uru_mar'], [[-46, -256]], { n: 1, fijo: 1, farol: 0, yaw: 0 }); for (const [n, s] of [['camion', 0], ['camion', 1]]) { const v = vehiculo(n, -72 + s * 9, -258, .3, { b: 'U', minHp: 400, intocable: 1 }); lateral((function* () { while (true) { if (hyp(JUG.x + 60, JUG.z + 258) < 80) SON.en('motor', v.x, 1, v.z, .5, .08); yield ra(2.5, 4); } })()); }
-    lateral((function* () { yield 14; while (true) { yield ra(16, 34); SON.en(elige(['a_perro1', 'a_perro3', 'campana_lejos', 'a_buho1']), JUG.x + ra(-60, 60), 3, JUG.z + ra(-60, 60), .7, .1); } })()); const mc = { x: COL_.cuartel[0], z: COL_.cuartel[1], t: 'Cuartel' }; if (!cu) uso(mc.x, mc.z, 9, 'Contar los camiones del cuartel', () => { if (cu) return; cu = 1; secu(1); colDesmarca(mc); colGuarda({ cuart: 1 }); decir('cp44'); }, { dura: 1.6 });
-    const el = soldado('civ', cx - 3.7, cz - 2.8, { modo: 'sent', siempre: 1, fijo: 1, inm: 1, yaw: PI, n: 'Elvira', civ: { muj: 1, c: 0x5a6a72, s: 0x5a6a72, pol: 0x34383c, pelo: 0x2a1c14, h: 1, w: 1 } }); ESQ.elvira = el; if (!sub) { yield 1.6; UI.aviso('Colonia del Sacramento', 'Avenida General Flores, 04:02', 5); yield* habla('cp27', .5); objetivo('Entrá a la central de teléfonos', cx - 1.5, cz + 2.4); decir('cp35');
+    const da = () => { if (al++) return; secu(2, 0); lateral(habla('cp38', 0)); SON.en('campana', COL_.iglesia[0], 12, COL_.iglesia[1], 1.4, .05); lateral((function* () { yield 9; if (faro) return; const p = oculto([[190, -230], [36, -140], [-40, -100], [150, -120]]); ola('uru', 5, p[0], p[1], [JUG.x, JUG.z], { an: 4, r: 8 }); })()); };
+    const R_ = (u, L, o) => vigilia(u, L, Object.assign({ fn: da, vel: 1.15 }, o)); R_(['uru_so', 'uru'], [[256, -181], [212, -180], [186, -160], [212, -180]], { n: 2 }); R_(['gua_c'], [[150, -174], [118, -174], [84, -175], [118, -178]], { n: 1, pausa: 6 }); R_(['uru', 'uru_sv'], [[47, -145], [48, -112], [28, -86], [48, -112]], { n: 2 }); colControl(R_); R_(['uru_mar'], [[-52, 40], [-46, 14], [-60, 46], [-50, 34]], { n: 1 });
+    R_(['uru_mar'], [[-46, -256]], { n: 1, fijo: 1, farol: 0, yaw: 0 }); for (const [n, s] of [['camion', 0], ['camion', 1]]) { vehiculo(n, -72 + s * 9, -258, .3, { b: 'U', minHp: 400, intocable: 1 }); } /* motor, perros y campana de la ciudad: 98t */
+    lateral((function* () { while (true) { yield ra(45, 100); SON.en('a_buho1', JUG.x + ra(-60, 60), 3, JUG.z + ra(-60, 60), .7, .1); } })()); const mc = { x: COL_.cuartel[0], z: COL_.cuartel[1], t: 'Cuartel' }; if (!cu) uso(mc.x, mc.z, 9, 'Contar los camiones del cuartel', () => { if (cu) return; cu = 1; secu(1); colDesmarca(mc); colGuarda({ cuart: 1 }); decir('cp44'); }, { dura: 1.6 });
+    const el = soldado('civ', cx - 3.7, cz - 2.8, { modo: 'sent', siempre: 1, fijo: 1, inm: 1, yaw: PI, n: 'Elvira', civ: { muj: 1, c: 0x5a6a72, s: 0x5a6a72, pol: 0x34383c, pelo: 0x2a1c14, h: 1, w: 1 } }); ESQ.elvira = el; if (!sub) { yield 1.6; UI.aviso('Colonia del Sacramento', 'Avenida General Flores, 04:02', 5); yield* habla('cp27', .5); objetivo('Entrá a la central de teléfonos', cx - 1.5, cz + 2.4); if (!al) decir('cp35');
     lateral((function* () { yield () => cerca(cx, cz + 4, 24); decir('cp28'); })());
-    yield () => Math.abs(JUG.x - cx) < 7 && JUG.z < cz + 3.6 && JUG.z > cz - 5; objetivo(''); el.modo = 'quieto'; el.yaw = 0; el.x += .72; el.z += .55; /* sale al costado de la silla */ el.mira = JUG; SON.ui('silla', .5); yield* habla('cp29', .2); yield* habla('cp30', .2); animCol(el, 'civilian_fear_reaction'); yield* habla('cp31', .5); yield* habla('cp32', .3); yield* tareas('Cortá la línea de Montevideo y dejá la de Rosario', [{ x: COL_.troncal[0], z: COL_.troncal[1], r: 1.9, t: 'Cortar la línea de Montevideo', dura: 2, fn: () => { cor = 1; SON.ui('d_alicate', .9); } }]); el.modo = 'quieto'; objetivo(''); yield* habla('cp33', .5); yield* habla('cp34', .4); colGuarda({ sub: 1, al }); } else { el.yaw = 0; yield .8; UI.aviso('La línea ya está cortada', 'Seguís desde la central', 4); }
-    /* dos caminos: por la plaza (corto, con el control de la calle Real) o por el puerto (largo y oscuro, pasa por el cuartel). Ninguno obliga */ const [fx, fz] = COL_.faro, op = opcional(cu ? 'Cuartel visto' : 'Mirar el cuartel del puerto (rombo pálido, al norte)'); objetivo('Llegá al faro', fx + 6, fz - 9); if (!cu) { colMarca(mc); UI.aviso('Dos caminos al faro', 'Por la plaza es corto y hay un control. Por el puerto es más largo y se ve el cuartel', 7); lateral((function* () { yield () => cu || cerca(mc.x, mc.z, 16) || JUG.z > -20; if (!cu && cerca(mc.x, mc.z, 16)) { UI.aviso('El cuartel', 'Quedate en la sombra y contá los camiones', 4); } yield () => cu || faro || JUG.z > -20; colDesmarca(mc); })()); } const ci = soldado('civ', fx + 7.2, fz - 4, { modo: 'quieto', fijo: 1, inm: 1, yaw: PI, n: 'Ciriaco', civ: { c: 0x232a38, s: 0x232a38, p: 0x1e2430, t: 'boina', tc: 0x14161c, h: .95, w: 1.04, viejo: 1 } }); ESQ.ciriaco = ci;
+    yield () => Math.abs(JUG.x - cx) < 7 && JUG.z < cz + 4.3 /* apenas cruzada la puerta */ && JUG.z > cz - 5; objetivo(''); el.modo = 'quieto'; el.yaw = 0; el.x += .72; el.z += .55; /* sale al costado de la silla */ el.mira = JUG; SON.ui('silla', .5); yield* habla('cp29', .2); yield* habla('cp30', .2); animCol(el, 'civilian_fear_reaction'); yield* habla('cp31', .5); yield* habla('cp32', .3); yield* tareas('Cortá la línea de Montevideo y dejá la de Rosario', [{ x: COL_.troncal[0], z: COL_.troncal[1], r: 1.9, t: 'Cortar la línea de Montevideo', dura: 2, fn: () => { cor = 1; SON.ui('d_alicate', .9); } }]); el.modo = 'quieto'; objetivo(''); yield* habla('cp33', .5); yield* habla('cp34', .4); colGuarda({ sub: 1, al }); } else { el.yaw = 0; yield .8; UI.aviso('La línea ya está cortada', 'Seguís desde la central', 4); }
+    /* dos caminos: por la plaza (corto, con el control de la calle Real) o por el puerto (largo y oscuro, pasa por el cuartel). Ninguno obliga */ const [fx, fz] = COL_.faro, op = opcional(cu ? 'Cuartel visto' : 'Mirar el cuartel del puerto (rombo pálido, al norte)'); objetivo('Llegá al faro', fx + 6.6, fz - 6); if (!cu) { colMarca(mc); UI.aviso('Dos caminos al faro', 'Por la plaza es corto y hay un control. Por el puerto es más largo y se ve el cuartel', 7); lateral((function* () { yield () => cu || cerca(mc.x, mc.z, 16) || JUG.z > -20; if (!cu && cerca(mc.x, mc.z, 16)) { UI.aviso('El cuartel', 'Quedate en la sombra y contá los camiones', 4); } yield () => cu || faro || JUG.z > -20; colDesmarca(mc); })()); } const ci = soldado('civ', fx + 7.2, fz - 4, { modo: 'quieto', fijo: 1, inm: 1, yaw: PI, n: 'Ciriaco', civ: { c: 0x232a38, s: 0x232a38, p: 0x1e2430, t: 'boina', tc: 0x14161c, h: .95, w: 1.04, viejo: 1 } }); ESQ.ciriaco = ci;
     yield () => cerca(ci.x, ci.z, 5); op.on = 0; faro = 1; objetivo(''); colDesmarca(mc); ci.mira = JUG; yield* habla('cp39', .4); yield* habla('cp40', .4); yield* habla('cp41', .7); yield* habla('cp42', .4); yield* habla('cp43', .8); if (!cu) secu(1, 0); if (!al) secu(2); yield* habla('cp45', .4); yield* fundido(1, 1, '<p>De vuelta por donde vinieron, corriendo.<br>El potrero, 04:31</p>'); if (!JUEGO.rapido) yield 2.4; colGuarda({ al: al ? 1 : 0, cuart: cu ? 1 : 0, sub: 0 }); punto(4); mapaCampoCol(4); ESQ = {}; }
   /* =============================== V · PATHFINDER */
   amb({ viento: .16 }); clima({ niebla: .42, banco: .4 }, 0); const [cx, cz] = CAMC.campo, rap = JUEGO.rapido; ponerJug(P[0] = 26, P[1] = -130, .7); JUG.yaw = .9; UI.modo(); curar(38, -146);
@@ -15784,12 +15800,12 @@ GUION.push({ mapa(f) { if (!f) mapaCabina(); else if (f === 3) mapaColonia(); el
   yield* dircLlegada(E);
   lateral(fundido(0, 1.2, '')); yield 1; UI.aviso('El potrero', '04:31', 4); yield* habla('cp46', .3); yield* tareas('Encendé los tres faroles', [[-8, -146], [-22, -168], [8, -170]].map(([x, z]) => ({ x, z, r: 2.4, t: 'Encender el farol', dura: 1.1, fn: () => { SON.ui('cerilla', .8); colFarolPiso(x, z); } })));
   objetivo('Volvé a la pirca', 26, -128); yield () => cerca(24, -128, 9); listos(Object.values(ESQ), 1); objetivo('Defendé el potrero', cx, cz); lateral(colParte(E));
-  /* llegan en camión, bajan lejos y pelean por grupos: uno fija desde la pirca de enfrente y el otro busca el costado */ const cam = (via, n, va, o) => { const v = vehiculo('camion', via[0][0], via[0][1], Math.atan2(via[1][0] - via[0][0], via[1][1] - via[0][1]), { b: 'U', via: via.slice(1), vk: .8, minHp: 1 }); subirCamion(v, 'uru', n); lateral((function* () { const T0 = RELOJ, [fx, fz] = via[via.length - 1]; yield () => hyp(v.x - fx, v.z - fz) < 5 || RELOJ - T0 > 26 || v.roto; bajarCamion(v, (e, i) => { e.orden = { t: 'def', x: va[i % va.length][0] + ra(-5, 5), z: va[i % va.length][1] + ra(-3, 3), r: 7 }; if (!i) { ESQ.olivera = e; e.n = 'Olivera'; } }); if (o) decir(o); })()); return v; };
+  /* llegan en camión, bajan lejos y pelean por grupos: uno fija desde la pirca de enfrente y el otro busca el costado */ const cam = (via, n, va, o) => { const v = vehiculo('camion', via[0][0], via[0][1], Math.atan2(via[1][0] - via[0][0], via[1][1] - via[0][1]), { b: 'U', via: via.slice(1), vk: .8, minHp: 1 }); subirCamion(v, 'uru', n); lateral((function* () { const T0 = RELOJ, [fx, fz] = via[via.length - 1]; yield () => hyp(v.x - fx, v.z - fz) < 5 || RELOJ - T0 > 26 || v.roto; bajarCamion(v, (e, i) => { e.orden = { t: 'def', x: va[i % va.length][0] + ra(-5, 5), z: va[i % va.length][1] + ra(-3, 3), r: 7 }; if (!i) { ESQ.olivera = e; e.n = 'Olivera'; } }); if (o) lateral(habla(o, 0)); /* no pisa a Barrionuevo */ })()); return v; };
   /* con la alarma dada vienen antes, con dos hombres más en el primer camión y un tercer grupo por el este; sin alarma, uno menos por tanda */ const mas = E.al === 1 ? 2 : E.al === 0 ? -1 : 0, camino = (t) => { if (E.cuart !== 1) return; const m = { x: 15, z: -74, t: 'Bajan acá' }; colMarca(m); UI.aviso(t, 'Son los del cuartel. Se bajan en el camino', 4); lateral((function* () { yield 22; colDesmarca(m); })()); };
   yield rap ? .2 : E.al === 1 ? 2 : 4; decir('cp47'); camino('Primer camión'); cam([[24, 18], [22, -20], [12, -56], [15, -74]], 8 + mas, [[2, -108], [26, -104], [40, -100]], 'cp48'); yield rap ? .3 : E.al === 1 ? 6 : 9; decir('cp49'); const T0 = RELOJ; yield () => quedan('U') > 0 || RELOJ - T0 > 30; yield* colPasa(3, 55); yield rap ? .2 : 3;
   ola('uru_re', 5 + Math.min(mas, 0), -92, -196, [-34, -164], { an: 8, r: 9 }); ola('uru', 4 + Math.min(mas, 0), -98, -214, [-26, -180], { an: 8, r: 9 }); UI.aviso('Vienen por el oeste', 'Bajan del camino, del lado del río', 4); const mo = { x: -46, z: -176, t: 'Oeste' }; colMarca(mo); yield* colPasa(3, 55); colDesmarca(mo); yield rap ? .2 : 4; UI.aviso('Otro camión', E.cuart === 1 ? 'El segundo del cuartel, por el camino' : 'Vuelven por el camino', 4); camino('Segundo camión'); cam([[24, 18], [22, -20], [12, -56], [15, -72]], 8 + Math.min(mas, 0), [[8, -106], [-14, -112], [30, -104]]); if (E.al === 1) { yield rap ? .2 : 7; const me = { x: 58, z: -142, t: 'Este' }; ola('uru', 4, 90, -150, [52, -140], { an: 8, r: 9 }); UI.aviso('También por el este', 'En Colonia sonó la campana', 4); colMarca(me); lateral((function* () { yield 20; colDesmarca(me); })()); } yield* colPasa(4, 60);
   /* motores */ decir('cp50'); objetivo('Aguantá hasta que lleguen', cx, cz); const av = []; for (const [i, x] of [[0, -4], [1, -44], [2, 34]]) { const a = avaVuelo([[x + 40, 128, 420 + i * 60], [x + 10, 112, 60], [x, 108, -160], [x - 20, 116, -420], [x - 60, 150, -900]], { tipo: 'junkers', bando: null, v: 44, ruido: 1.6 }); av.push(a); let n = 0; a.alPasar = (q) => { const p = q.g.position; if (n < 4 && p.z < -96 - n * 26) { n++; colPara('arg', p.x + ra(-6, 6), p.z, 92 + ra(-6, 6), { v: 7.2, dx: 1.1, dz: .6, fn: (w) => { w.e.b = 'A'; } }); } }; }
-  yield rap ? .5 : 7; if (ESQ.olivera && !ESQ.olivera.muerto) ESQ.olivera.habla = 1; decir('cp51'); enRet('U', 14, 30); yield rap ? .3 : 7; listos(Object.values(ESQ), 0); objetivo(''); decir('cp52'); while (RELOJ < VOZ.hasta) yield 0; yield* habla('cp53', .6);
+  yield rap ? .5 : 7; if (ESQ.olivera && !ESQ.olivera.muerto) ESQ.olivera.habla = 1; decir('cp51'); enRet('U', 14, 30); yield rap ? .3 : 7; listos(Object.values(ESQ), 0); objetivo(''); yield* habla('cp52', 0); yield* habla('cp53', .6);
   yield* dircDespues(ni, ba);
   for (const e of ENT) if (e.b === 'U' && !e.muerto) { e.mudo = 1; e.inm = 1; } JUG.inv = 1; yield () => !MUN.g.children.length || RELOJ > T0 + 1; const N = [6, -150], Ay = A(N[0], N[1]);
   yield* CINE.escena((function* () { clima({ niebla: .3 }, 6); const pon = (e, x, z, y) => { e.x = x; e.z = z; e.y = suelo(x, z); e.yaw = y; e.orden = null; e.ruta = null; e.fijo = 1; e.modo = 'quieto'; e.toma = null; e.mudo = 1; e.g.position.set(x, e.y, z); }; pon(ni, N[0] - 1.1, N[1], PI - .3); pon(ba, N[0] + 1.2, N[1] + .4, PI + .2); SON.ambiente({ viento: .22, grillos: .05 });
@@ -15806,12 +15822,8 @@ function colEntra(f) { if (!f) PROG.col = {}; const E = colEst(); if (f !== 3) E
 function colGuarda(o) { Object.assign(colEst(), o, { sec: SEC.slice() }); guardar(); }
 /* ---------------------------------------------------------------- marcas secundarias: un rombo pálido sobre el lugar; si queda fuera de la vista, pegado al borde hacia donde hay que girar */
 const COLM = { L: [], el: [] };
-{ const s = document.createElement('style'); s.textContent = '.meta2{position:absolute;left:0;top:0;width:90px;margin:-8px 0 0 -45px;text-align:center;font-size:12px;font-weight:700;color:#cfd8c8;text-shadow:0 0 2px #000,0 1px 3px #000;pointer-events:none}.meta2 i{display:block;width:9px;height:9px;margin:0 auto 4px;border:2px solid #cfd8c8;transform:rotate(45deg);box-shadow:0 0 3px #000}#hud.cine .meta2{display:none}'; document.head.append(s);
-  const pinta = () => { if (COLM.pinta) return COLM.pinta(); /* el HUD (99s) las acomoda sin tapar mandos */ const L = COLM.L; while (COLM.el.length < L.length) { const d = document.createElement('div'); d.className = 'meta2'; d.append(document.createElement('i'), document.createElement('span')); $('#hud').append(d); COLM.el.push(d); }
-    COLM.el.forEach((d, i) => { const q = L[i]; d.hidden = !q || JUG.st === 'cine' || hyp(q.x - JUG.x, q.z - JUG.z) < 3.5; if (d.hidden) return; const D = hyp(q.x - CAM.position.x, q.z - CAM.position.z), a = angD(0, JUG.yaw - (Math.atan2(q.x - CAM.position.x, q.z - CAM.position.z) - PI)); _va.set(q.x, suelo(q.x, q.z) + 1.8, q.z).project(CAM); const v = Math.abs(a) < 1.3 && _va.z < 1 && Math.abs(_va.x) < .86;
-      const X = v ? (_va.x * .5 + .5) * innerWidth : a > 0 ? innerWidth * .9 : innerWidth * .1, Y = v ? cl((-_va.y * .5 + .5) * innerHeight, innerHeight * .2, innerHeight * .66) : innerHeight * (.36 + i * .1); d.style.transform = 'translate(' + X + 'px,' + Y + 'px)'; d.lastChild.textContent = (v ? '' : a > 0 ? '› ' : '‹ ') + q.t + ' ' + Math.round(D) + ' m'; }); };
-  const p0 = IA.paso; IA.paso = (dt) => { p0(dt); if ((COLM.L.length || COLM.el.length) && JUEGO.on) pinta(); };
-  const v0 = vaciar; vaciar = function (...a) { COLM.L = []; for (const d of COLM.el) d.hidden = true; return v0(...a); }; }
+{ const p0 = IA.paso; IA.paso = (dt) => { p0(dt); if ((COLM.L.length || COLM.el.length) && JUEGO.on) COLM.pinta(); }; /* las dibuja el HUD (99s), sin tapar mandos */
+  const v0 = vaciar; vaciar = function (...a) { COLM.L = []; JUG.inv = 0; /* si se sale en la escena final, no queda invulnerable */ for (const d of COLM.el) d.hidden = true; return v0(...a); }; }
 const colMarca = (q) => { if (!COLM.L.includes(q)) COLM.L.push(q); }, colDesmarca = (q) => { COLM.L = COLM.L.filter((w) => w !== q); if (!COLM.L.length) for (const d of COLM.el) d.hidden = true; };
 /* ---------------------------------------------------------------- control en la calle Real: dos hombres con farol, sacos y un brasero. Se rodea por lo oscuro (al oeste), se distrae con una piedra o se evita yendo por el puerto */
 const COL_CONTROL = { puesto: [-37, -28], piedra: [-52, -50], ruido: [-13, -60] };
@@ -15822,7 +15834,7 @@ function colControl(R_) {
   /* parados en el control miran al norte, de donde se espera al que viene */ const mira = () => v.G.forEach((e, k) => { e.mira = { x: px + (k ? -9 : 3), z: pz - 40 }; }); mira(); { const f0 = v.o.fn; v.o.fn = (w) => { for (const e of v.G) e.mira = null; if (f0) f0(w); }; }
   const marca = { x: sx, z: sz, t: 'Piedra' }; let visto = 0, va = 0; const vivos = () => v.G.some((e) => !e.muerto && !e.fuera);
   const u = uso(sx, sz, 3, 'Tirar una piedra contra las chapas', () => {
-    if (va || v.al || !vivos()) return; va = 1; colDesmarca(marca); SON.ui('g_lanza', .5);
+    if (va || v.al || !vivos()) return; va = 1; colDesmarca(marca); SON.ui('g_tira', .5);
     lateral((function* () { yield .7; SON.en('cr_chapa1', rx, 1, rz, 1.4, .05); SON.en('a_perro1', rx + 3, .6, rz + 2, .9, .2); yield .8; if (v.al) return; decir('cp36');
       const ir = (x, z, fijo) => { for (const e of v.G) e.mira = null; v.via = [[x, z]]; v.i = 0; v.pau = 0; v.q++; v.o.fijo = fijo; }; v.o.vel = 1.7; ir(rx, rz, 0); UI.aviso('Fueron a mirar', 'Pasá por el otro lado mientras están de espaldas', 4);
       let t = RELOJ; yield () => v.al || !vivos() || hyp(v.G[0].x - rx, v.G[0].z - rz) < 3 || RELOJ - t > 42; yield 9; if (v.al) return; v.o.vel = 1.4; ir(px, pz, 0); t = RELOJ; yield () => v.al || !vivos() || hyp(v.G[0].x - px, v.G[0].z - pz) < 2.2 || RELOJ - t > 70; if (v.al) return; v.o.vel = 1.15; v.o.fijo = 1; for (const e of v.G) { e.orden = { t: 'def', x: e.x, z: e.z, r: .5 }; e.dx = undefined; } mira(); va = 0; })());
@@ -16040,7 +16052,7 @@ function cvhPaso(dt) {
 }
 { const p0 = pasoVeh; pasoVeh = function (dt) { p0(dt); if (CVH.L.length || cvhEn()) cvhPaso(dt); }; }
 
-/* AIRE DE «PATHFINDER» · el Ju 52 (cabina y pasadas), el salto, los paracaídas y los animales de Colonia. Solo col1; se engancha por fuera (95y y 43x quedan como estaban).
+/* AIRE DE «PATHFINDER» · el Ju 52 (cabina y pasadas), el salto, los paracaídas y los animales de Colonia. Solo col1; la cabina y la caída del guion (95y) están acá; lo demás se engancha por fuera.
    Todo lo que es del interior del avión, las luces de la ciudad vista desde arriba y la conducta de los animales es aproximación: no hay documentación de un salto así en 1938. */
 const COLAI = { geo: null, cabina: null, animales: [] };
 const colAireActivo = () => !!CAPS[JUEGO.cap] && CAPS[JUEGO.cap].id === 'col1';
@@ -16125,7 +16137,7 @@ function colAireCabina() {
           const w = Z === undefined ? 0 : .019; pos[j] = x; pos[j + 1] = y - w; pos[j + 2] = z; pos[j + 3] = x; pos[j + 4] = y + w; pos[j + 5] = z; } } cg.attributes.position.needsUpdate = true; }
   }); hacerNav(.4);
 }
-mapaCabina = function () { colAireCabina(); COL_T.cabina = MUN.g; };
+function mapaCabina() { colAireCabina(); COL_T.cabina = MUN.g; /* en la cabina van con mochila y arnés (43x) */ }
 /* los compañeros salen antes, uno por uno: al pasillo, a la puerta y afuera. Queda su cinta en el cable */
 function* colAireSaltan() {
   const C = COLAI.cabina, yo = MUN.g; if (!C) return; C.salto = 1; SON.ui('timbre', .5); const L = ENT.filter((e) => e !== ESQ.barrionuevo && !e.fuera && !e.muerto && Math.abs(e.x) < 1).sort((a, b) => b.z - a.z); let quedan_ = L.length;
@@ -16140,13 +16152,13 @@ function* colAireSaltan() {
 function colAirePuntos(L, color, s) { const g = new T.BufferGeometry(); g.propia = 1; g.setAttribute('position', new T.Float32BufferAttribute(L.flat(), 3)); const q = new T.Points(g, new T.PointsMaterial({ map: LIENZO.pue_brillo, color, size: s, transparent: true, depthWrite: false, fog: false, blending: T.AdditiveBlending })); q._lz = 1; return q; }
 /* faroles de la ciudad desde arriba: la avenida, las calles cruzadas y la punta que entra en el río (dibujo aproximado, no un plano) */
 function colAirePueblo(cx, cz) { const L = []; for (let i = -3; i <= 3; i++) for (let j = -5; j <= 5; j++) { if (rs() < .42 || hyp(i * 1.4, j) > 5.6) continue; L.push([cx + i * 22 + rsa(-5, 5), rsa(0, 2), cz + j * 22 + rsa(-5, 5)]); } for (let i = 0; i < 16; i++) L.push([cx + 140 - i * 17, 1, cz + 6 + rsa(-2, 2)]); for (let i = 0; i < 9; i++) L.push([cx - 80 - i * 9, 0, cz + i * 6 + rsa(-3, 3)]); return L; }
-colCaida = function* () {
+function* colCaida() {
   mapaCampoCol(0); clima({ niebla: .2, v: 3 }, 0); const X0 = 74, Z0 = 176, X1 = 58, Z1 = 126, T_ = JUEGO.rapido ? 3 : 24, H0 = 150; ESQ = {}; const st = { t: 0 }, g = colAireTela(modelo('v_paraca')); MUN.g.add(g); g.traverse((m) => { m.frustumCulled = false; }); g.visible = false; g.rotation.order = 'XZY';
   ponerJug(X0, Z0, .3, 'lancha', 0); JUG.pit = -.35; JUG.desarmado = 1; UI.modo(); const Y1 = MUN.alt(X1, Z1);
   /* los que salieron antes van más abajo y adelante; las campanas se abren una tras otra */ const otros = [[-6, -34, 118, 1.2], [-34, -46, 100, 2.6], [14, -74, 86, 4], [-58, -8, 128, .4]].map(([a, b, h, abre]) => colPara('arg', X0 + a, Z0 + b, h, { v: 3.4, dx: -.9, dz: -1.3, abre: JUEGO.rapido ? 0 : abre }));
   avaVuelo([[X0 + 40, 176, Z0 + 60], [X0 - 40, 180, Z0 - 60], [X0 - 260, 190, Z0 - 420], [X0 - 600, 200, Z0 - 900]], { tipo: 'junkers', bando: null, v: 52, ruido: 1.4 }); SON.ambiente({ viento: .5 });
   /* suelo y luces que ubican: Colonia al oeste sobre el río, la estancia y el puesto */ const G = new T.Group(); MUN.g.add(G); semilla(1938);
-  { const p = (x0, x1, z0, z1, y, c) => { const m = new T.Mesh(new T.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-HP), new T.MeshBasicMaterial({ color: c, fog: false })); m.geometry.propia = 1; m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); G.add(m); }; p(-330, 700, -800, 700, -7, 0x232b1f); p(-900, -330, -800, 700, -7, 0x202e40); p(-430, -328, -140, 100, -6.6, 0x232b1f);
+  { colQaSuelo(G); /* 95zzz: suelo y río sin cantos rectos */
     const c = colAirePuntos(colAirePueblo(-345, -20), 0xffb460, 9); c.position.y = 3; G.add(c); G.add(colAirePuntos(Array.from({ length: 34 }, (_, i) => [-520 - rs() * 200, -5, -170 + i * 9 + rsa(-8, 8)]), 0x50688c, 7)); const e = CAMC.est, pu = CAMC.puesto; G.add(colAirePuntos([[e[0], MUN.alt(e[0], e[1]) + 3, e[1] + 6], [e[0] + 3, MUN.alt(e[0], e[1]) + 2, e[1]]], 0xffc070, 6)); G.add(colAirePuntos([[pu[0] - 7, MUN.alt(pu[0], pu[1]) + 3, pu[1] + 1]], 0xffc070, 5)); }
   const faro = colAireBrillo(0xfff0c8, 18, -196, 30, 66, G); const niebla0 = ESC.fog ? ESC.fog.far : 0;
   /* balanceo: péndulo de cinco metros; lo empujan la palanca y el dedo que mira */ const pen = { x: 0, z: 0, vx: .1, vz: 0, yaw: JUG.yaw }; let abierto = 0, dur = 0;
@@ -16168,7 +16180,7 @@ colCaida = function* () {
   if (!CINE.salta && !JUEGO.rapido) { /* toca, flexiona y rueda sobre el costado; la tela se vuelca detrás */ COLAI.tt = 0; SON.en('caida_pasto', X1, Y1, Z1, 1, .05); SON.ui('suspiro', .7); JUG.ancla = (j, c) => { const u = cl(COLAI.tt / 1.5, 0, 1), baja = Math.sin(cl(u / .75, 0, 1) * PI), rueda = ida(u, .05, .38, .5, .95); c.position.set(X1 - rueda * .45, Y1 + 1.4 - baja * .85, Z1 - rueda * .3); c.rotation.z += rueda * .85; c.rotation.x += -baja * .3; g.rotation.order = 'YXZ'; g.rotation.set(tramo(u, .1, 1) * 1.35, .7, 0); g.position.set(X1 + .3, Y1 + lerp(1.25, .3, u), Z1 + 1); g.scale.set(1 - u * .15, 1 - u * .15, 1 - u * .8); };
     for (; COLAI.tt < 1.35; COLAI.tt += CUADRO_DT) yield 0; }
   if (CINE.esc === yo) CINE.esc = null; CINE.salta = 0; CINE.boton(0); yield* fundido(1, .12, ''); JUG.ancla = null; if (ESC.fog) ESC.fog.far = niebla0; MUN.g.remove(G); for (const q of otros) if (q.e) { quitarEnt(q.e); q.g.visible = false; q.ok = 3; } g.visible = false;
-};
+}
 
 /* ---------------------------------------------------------------- animales: perros que avisan antes de ladrar, un caballo, teros y una lechuza */
 const colAireAgach = () => JUG.ag > .5;
@@ -16214,9 +16226,23 @@ function colAireAve(x, z, o) {
 function colAirePoste(x, z, o) { const y = suelo(x, z), m = meshU([[gC6, 0x5a4a36, 0, .6, 0, 0, 0, 0, .14, 1.2, .14]]); m.position.set(x, y, z); MUN.g.add(m); colAireAve(x, z, Object.assign({ alto: 1.19, lech: 1 }, o)); }
 { const c0 = mapaCampoCol; mapaCampoCol = function (f) { c0(f); if (!colAireActivo()) return; COLAI.animales.length = 0; if (f >= 4) return;
     colAirePoste(33, 68, { yaw: -.4 }); colAireAve(-2, 48, { yaw: 2 }); colAireAve(-.6, 49.4, { yaw: -1 }); colAireCaballo(-58, -4, 1.2);
-    /* el guardián de la estancia (el ladrido del guion sale de ahí): se calla cuando Anselmo ya habló con uno */ colAirePerro(-25.5, 14.5, { yaw: 1.3, manso: () => !!(ESQ && ESQ.anselmoU) && hyp(JUG.x - ESQ.anselmoU.x, JUG.z - ESQ.anselmoU.z) < 5 });
+    /* el guardián de la estancia (el único que ladra de cerca): se calla cuando Anselmo ya habló con uno */ colAirePerro(-25.5, 14.5, { yaw: 1.3, manso: () => !!(ESQ && ESQ.anselmoU) && hyp(JUG.x - ESQ.anselmoU.x, JUG.z - ESQ.anselmoU.z) < 5 });
     /* y el perro sordo de Anselmo, que solo mira si lo pisan */ colAirePerro(-40.4, 11.6, { yaw: .4, sordo: 1 }); };
   const m0 = mapaColonia; mapaColonia = function (...a) { m0(...a); if (!colAireActivo()) return; COLAI.animales.length = 0; colAirePerro(243.4, -157, { yaw: 0, r: 40 }); }; }
+
+/* CONTROL DE «PATHFINDER» · el suelo lejano de la caída. Antes eran tres planos lisos y desde arriba se veían los cantos rectos; ahora una sola lámina con costa quebrada,
+   horizonte que se deshace en el cielo y un borde irregular que tapa el canto del terreno jugable (x ±200, z −330…250). Dibujo aproximado, no un plano. */
+let COLQA_T = null;
+function colQaSuelo(G) {
+  if (!COLQA_T) { const N = 512, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), d = g.createImageData(N, N), D = d.data;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = -900 + (i + .5) * 1800 / N, z = -900 + (j + .5) * 1800 / N, r = n2(x * .021 + 3, z * .021 + 9) - .5 + (n2(x * .09, z * .09 + 4) - .5) * .35;
+      const rio = x < -330 + r * 70 && !(hyp((x + 372) / 62, (z + 20) / 125) < 1 + r * .6) /* la punta de la ciudad entra en el río */, col = rio ? [0x20, 0x2e, 0x40] : [0x23, 0x2b, 0x1f];
+      const horizonte = 1 - tramo(hyp(x, z) + r * 90, 560, 880), dentro = Math.min(200 - Math.abs(x), 250 - z, z + 330) + r * 75; /* cuánto se está metido en el terreno jugable */
+      const k = (j * N + i) * 4; D[k] = col[0]; D[k + 1] = col[1]; D[k + 2] = col[2]; D[k + 3] = 255 * horizonte * (1 - tramo(dentro, 4, 85)); }
+    g.putImageData(d, 0, 0); COLQA_T = new T.CanvasTexture(c); }
+  const mat = new T.MeshBasicMaterial({ map: COLQA_T, transparent: true, depthWrite: false, fog: false }), geo = new T.PlaneGeometry(1800, 1800).rotateX(-HP); geo.propia = 1;
+  /* la de abajo es el país; la de arriba, al ras de las copas, funde el canto del terreno */ for (const y of [-7, 9]) { const m = new T.Mesh(geo, mat); m.position.y = y; m.renderOrder = -1; G.add(m); }
+}
 
 /* ADORNOS · modelos originales repartidos por los mapas de las tres campañas, más PIDE: qué baja cada misión.
    No toca los mapas: se cuelga de hacerNav(), que todos llaman al final, así la navegación ya ve los objetos nuevos. */
@@ -16834,9 +16860,8 @@ const SONCOL = (() => {
   const en0 = SON.en, ui0 = SON.ui;
   SON.en = (n, x, y, z, v, va) => { if (!aqui()) return en0(n, x, y, z, v, va);
     if (n === 'campana') return campana(x, z);
-    /* los camiones parados del cuartel pedían 'motor' (7,6 s) cada 3 s y se apilaban: los reemplaza un solo bucle en ralentí (más abajo) */ if (n === 'motor' && JUEGO.fase === 3) return;
     suelo_(n, (m) => en0(m, x, y, z, v, va)); };
-  SON.ui = (n, v, va) => { if (!aqui()) return ui0(n, v, va); if (n === 'g_lanza') n = 'g_tira'; /* tampoco existe */ suelo_(n, (m) => ui0(m, v, va)); };
+  SON.ui = (n, v, va) => { if (!aqui()) return ui0(n, v, va); suelo_(n, (m) => ui0(m, v, va)); };
   { const p = SON.pesa; SON.pesa = (n, k) => p(n, fac[n] === undefined ? k : k * fac[n]); }
 
   /* ---------------- señales de la vigilancia: cada estado tiene su ruido, desde el lugar del hombre
@@ -16890,7 +16915,7 @@ const SONCOL = (() => {
     const [rx, rz, rd] = cerca(bajos); lazo('ranas', 'ranas_b', f < 4 && rd < 65 && !tiros(8) ? .45 / (1 + rd / 14) * tramo(65 - rd, 0, 25) * voz : 0, rx, rz, { abierto: 1 });
     const s = sueloCampo(C.x, C.z), alba = f >= 4; SON.pesa('grillos', (alba ? .5 : s === 'pasto' ? 1.8 : s === 'tierra' ? 1.2 : .25) * voz);
     lazo('pasto', 'grillos_b', !alba && s !== 'madera' && s !== 'baldosa' ? .07 * voz : 0, C.x + 18, C.z - 8, { abierto: 1 });
-    if (f < 3 && d2(ex, ez) < 80 && vence('perro', dt, 10, 22) && !habla()) perro(ex - 7, ez + 7, 1.2);
+    if (f < 3 && d2(ex, ez) > 35 && d2(ex, ez) < 80 && /* de cerca ladra el perro que está ahí (95zz) */ vence('perro', dt, 10, 22) && !habla()) perro(ex - 7, ez + 7, 1.2);
     const gd = d2(gx, gz); if (gd < 30 && vence('chapa', dt, 3, 9)) golpe(SON.una(['cr_chapa1', 'cr_chapa2', 'cr_chapa3'], 'cr_chapa1'), gx, 3, gz, .6 + viva(), 1, 6000);
     if (d2(px - 9, pz - 5) < 45) ondea('bandera', px - 9, 4.3, pz - 5, 1.8, .55);
     if (f === 1 && vence('buho', dt, 18, 36) && !habla() && !tiros(15)) { SON.en(SON.una(['a_buho1', 'a_buho2'], 'a_buho1'), C.x + ra(-35, 35), C.y + 5, C.z + ra(-35, 35), 1.2, .06); anota('buho'); }
@@ -16999,7 +17024,7 @@ const HUDC = { R: [], rc: 0, obj: '', av: null, avT: -9, cola: null };
   const IC = { al: 'M12 3L22 21H2zM12 10v4M12 17.500v.1', ve: 'M2 12q10-11 20 0q-10 11-20 0zM12 10a2 2 0 1 0 .1 0', duda: 'M8 8.500a4 4 0 1 1 6 3.500q-2 1-2 3.500M12 20v.1', busca: 'M10 4a6 6 0 1 0 .1 0M15 15l6 6', cuerpo: 'M5 5l14 14M19 5L5 19' };
   const E = document.createElement('div'); E.id = 'vigi2'; E.hidden = true; E.setAttribute('role', 'status');
   E.innerHTML = '<span class="ru"><svg viewBox="0 0 28 28"><path d="M14 2L22 17L14 13L6 17z"/></svg></span><svg class="ic" viewBox="0 0 24 24"><path/></svg><b></b><u><i></i></u>';
-  VIG.ojo.remove(); VIG.ojo = E; $('#hud').append(E); const [ru, ic, tx, ba] = E.children; let alto = 0;
+  VIG.ojo = E; $('#hud').append(E); const [ru, ic, tx, ba] = E.children; let alto = 0;
   vigMarca = function (ojo, est, de) {
     E.hidden = !de || !est; if (E.hidden) return; ba.firstChild.style.width = ojo * 100 + '%';
     if (VIG.est !== est || !tx.textContent) { VIG.est = est; E.className = est === 'al' || est === 'cuerpo' ? 'al' : est === 've' ? '' : 'bus'; tx.textContent = VIG_TXT[est] || ''; ic.firstChild.setAttribute('d', IC[est] || IC.ve); alto = 0; }
@@ -17007,7 +17032,7 @@ const HUDC = { R: [], rc: 0, obj: '', av: null, avT: -9, cola: null };
     if (!alto || CUADRO % 6 === 0) { /* debajo del subtítulo y por encima de la mira */ alto = E.offsetHeight; const S = $('#sub'), sb = S.hidden ? 0 : S.getBoundingClientRect().bottom, m = innerHeight / 2; let y = Math.max(innerHeight * .26, sb + 6), x = innerWidth / 2; if (y + alto > m - 15) y = sb + 3; if (y + alto > m - 15) { /* subtítulo muy alto: al costado de la mira, del lado sin botones */ y = Math.max(m - alto / 2, sb + 3); x += (AJ.zurdo ? 1 : -1) * (E.offsetWidth / 2 + 44); } E.style.top = Math.round(y) + 'px'; E.style.left = Math.round(x) + 'px'; }
   };
   /* ---------------- marcas secundarias: ficha chica sobre el lugar (o al borde, con flecha); si ahí hay un mando, un texto o la mira, se corre al hueco más cercano */
-  const zonas = () => { const R_ = HUDC.R = []; for (const e of document.querySelectorAll('#brujula,#obj:not(:empty),#muni,#sub,#vida,#postura,#aviso,#prompt,#hud .bt,#vigi2,#salta,#est9>div')) { if (e.hidden || !e.offsetWidth || e.id === 'aviso' && e.style.opacity !== '1') continue; R_.push(e.getBoundingClientRect()); }
+  const zonas = () => { const R_ = HUDC.R = []; for (const e of document.querySelectorAll('#brujula,#obj:not(:empty),#muni,#sub,#vida,#postura,#aviso,#prompt,#dirc,#hud .bt,#vigi2,#salta,#est9>div')) { if (e.hidden || !e.offsetWidth || e.id === 'aviso' && e.style.opacity !== '1') continue; R_.push(e.getBoundingClientRect()); }
     R_.push({ left: innerWidth / 2 - 34, right: innerWidth / 2 + 34, top: innerHeight / 2 - 30, bottom: innerHeight / 2 + 30 }); const M = $('#meta'); if (!M.hidden) { const r = M.firstElementChild.getBoundingClientRect(); R_.push({ left: r.left - 18, right: r.right + 18, top: r.top, bottom: r.bottom + 18 }); } };
   const libre = (x, y, w, h, L) => x >= 4 && x + w <= innerWidth - 4 && y >= 4 && y + h <= innerHeight - 4 && !L.some((r) => x < r.right + 3 && x + w > r.left - 3 && y < r.bottom + 3 && y + h > r.top - 3);
   COLM.pinta = () => {
@@ -17036,7 +17061,50 @@ const HUDC = { R: [], rc: 0, obj: '', av: null, avT: -9, cola: null };
   const p0 = UI.paso;
   UI.paso = (dt) => { p0(dt); if (HUDC.cola && (RELOJ - HUDC.avT >= 2.4 || !UI.avisando())) UI.aviso(...HUDC.cola);
     if (CUADRO % 6 === 0) { const c = JUEGO.cap === COLCAP && JUG.st === 'lancha' && !!JUG.ancla; if (c !== HUDC.caida) { HUDC.caida = c; document.body.classList.toggle('caida', c); $('#salta').textContent = c ? 'Saltar la caída' : 'Saltar escena'; } } };
-  const v0 = vaciar; vaciar = function (...a) { HUDC.cola = null; HUDC.obj = ''; HUDC.avT = -9; E.hidden = true; return v0(...a); }; }
+  const v0 = vaciar; vaciar = function (...a) { HUDC.cola = null; HUDC.obj = ''; HUDC.avT = -9; E.hidden = true; HUDC.caida = false; document.body.classList.remove('caida'); $('#salta').textContent = 'Saltar escena'; return v0(...a); }; }
+
+/* RENDIMIENTO DE COLONIA (col1) · tres cosas que no cambian lo que se ve:
+   1) al armar cada mapa se crea y se saca un soldado de cada uniforme y cara que va a aparecer: la geometría del cuerpo y del vestuario (trazado de rayos) y las armas
+      quedan hechas con la pantalla en negro, no cuando aparece la patrulla (daba cuadros de 0,3 s);
+   2) con esos cuerpos puestos se compilan los sombreadores de todo lo que hay en el mapa, también lo que todavía no está a la vista (cada uno era un tirón al girar);
+   3) en la ciudad, las bolsas chicas de la obra (vanos, rejas, veredas…) se juntan de a 3 × 3 manzanas: menos llamadas de dibujo, casi los mismos triángulos. */
+const colR_GENTE = {
+  campo: [['arg'], ['arg_cabo'], ['uru'], ['uru_so'], ['uru_re'], ['gua_c'], ['civ', 'Anselmo']],
+  ciudad: [['arg'], ['uru'], ['uru_so'], ['uru_sv'], ['uru_mar'], ['gua_c'], ['civ', 'Elvira'], ['civ', 'Ciriaco']]
+};
+function colR_calienta(L) {
+  if (!colActivo() || !REN) return;
+  const D = [];
+  for (const [u, n] of L) for (let i = 0, N = UNI[u] ? UNI[u].c.length : 1; i <= (N > 1 ? N : 0); i++) D.push(soldado(u, 0, 0, n ? { n, y: 0 } : { y: 0 }));
+  /* los equipos: cada cuerpo tiene varias variantes de correaje y cada una se arma al estrenarse */
+  for (const e of D) { if (!/^(arg|uru|gua)$/.test(e.fac)) continue; for (const arma of ['fusil', 'subfusil', 'fm', 'pistola']) { let id = kitPara({ uni: e.uni, fac: e.fac, modo: e.modo, arma }); if (!esArg(e.fac) && id[1] !== '_') id = 'u_' + id; if (KITS[id]) for (let v = 0; v < KITS[id].length; v++) kitDe(e.g.nom, id, v); } }
+  if (LUZ.on) marcaLuz(ESC, 0);
+  REN.compile(ESC, CAM); for (const p of REN.info.programs) p.getUniforms();   /* sin esto el enlace se paga en el primer dibujo */
+  for (const e of D) { quitarEnt(e); const i = ENT.indexOf(e); if (i >= 0) ENT.splice(i, 1); }
+}
+function colR_junta(O) {
+  const J = {};
+  for (const q in O.b) {
+    const B = O.b[q]; if (B.v >= 600 || MAT[B.k] && MAT[B.k].transparent) continue;
+    const [k, i, j] = q.split('|'), c = k + '|j' + Math.floor(i / 3) + '|' + Math.floor(j / 3), A = J[c]; delete O.b[q];
+    if (!A) { J[c] = B; continue; }
+    for (const a of ['p', 'n', 'u', 'c']) for (const v of B[a]) A[a].push(v);
+    for (const v of B.i) A.i.push(v + A.v); A.v += B.v;
+  }
+  Object.assign(O.b, J);
+}
+{ const m0 = mapaColonia; mapaColonia = function () { const c0 = Obra.prototype.cierra; if (colActivo()) Obra.prototype.cierra = function (g) { if (!g && this.sec === 84) colR_junta(this); return c0.call(this, g); };
+    try { m0(); } finally { Obra.prototype.cierra = c0; } colR_calienta(colR_GENTE.ciudad); };
+  const k0 = mapaCampoCol; mapaCampoCol = function (f) { k0(f); colR_calienta(colR_GENTE.campo); };
+  const a0 = mapaCabina; mapaCabina = function () { a0(); colR_calienta(colR_GENTE.campo); }; /* lo del suelo se hace ya, detrás de la tarjeta del principio: el salto queda corto */ }
+/* las bolsas de arpillera, claras para el día de Formosa, de noche parecían un cuerpo: acá van con la tela más oscura y gris (material propio de la escena) */
+{ const m0 = mapaColonia, apaga = () => { const ref = new Set(); modelo('e_sacos').traverse((q) => q.isMesh && ref.add(q.material.map)); const M = new Map(); MUN.g.traverse((q) => { if (!q.isMesh || !q.material.map || !ref.has(q.material.map)) return; let m = M.get(q.material); if (!m) { m = q.material.clone(); m.onBeforeCompile = q.material.onBeforeCompile; m.color.multiply(new T.Color(0x4c5564)); M.set(q.material, m); } q.material = m; }); return M.size; };
+  mapaColonia = function (...a) { const r = m0(...a); COLSACOS = apaga(); return r; }; }
+var COLSACOS = 0;
+
+/* DIFICULTAD DE «PATHFINDER»: es lo primero que se juega. En Recluta los uruguayos le aciertan a DeLara un 30 % menos (además del daño reducido que ya tiene el nivel):
+   con la alarma dada llegan unos treinta al potrero y un jugador automático de puntería media caía una de cada dos veces. Soldado y Veterano quedan como estaban. */
+{ const a0 = IA.ajuste; IA.ajuste = (e, J) => a0(e, J) * (J && AJ.dif === 0 && colIA() ? .7 : 1); }
 
 </script>
 </body></html>

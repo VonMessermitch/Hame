@@ -19,7 +19,7 @@ const HUDC = { R: [], rc: 0, obj: '', av: null, avT: -9, cola: null };
   const IC = { al: 'M12 3L22 21H2zM12 10v4M12 17.500v.1', ve: 'M2 12q10-11 20 0q-10 11-20 0zM12 10a2 2 0 1 0 .1 0', duda: 'M8 8.500a4 4 0 1 1 6 3.500q-2 1-2 3.500M12 20v.1', busca: 'M10 4a6 6 0 1 0 .1 0M15 15l6 6', cuerpo: 'M5 5l14 14M19 5L5 19' };
   const E = document.createElement('div'); E.id = 'vigi2'; E.hidden = true; E.setAttribute('role', 'status');
   E.innerHTML = '<span class="ru"><svg viewBox="0 0 28 28"><path d="M14 2L22 17L14 13L6 17z"/></svg></span><svg class="ic" viewBox="0 0 24 24"><path/></svg><b></b><u><i></i></u>';
-  VIG.ojo.remove(); VIG.ojo = E; $('#hud').append(E); const [ru, ic, tx, ba] = E.children; let alto = 0;
+  VIG.ojo = E; $('#hud').append(E); const [ru, ic, tx, ba] = E.children; let alto = 0;
   vigMarca = function (ojo, est, de) {
     E.hidden = !de || !est; if (E.hidden) return; ba.firstChild.style.width = ojo * 100 + '%';
     if (VIG.est !== est || !tx.textContent) { VIG.est = est; E.className = est === 'al' || est === 'cuerpo' ? 'al' : est === 've' ? '' : 'bus'; tx.textContent = VIG_TXT[est] || ''; ic.firstChild.setAttribute('d', IC[est] || IC.ve); alto = 0; }
@@ -27,7 +27,7 @@ const HUDC = { R: [], rc: 0, obj: '', av: null, avT: -9, cola: null };
     if (!alto || CUADRO % 6 === 0) { /* debajo del subtítulo y por encima de la mira */ alto = E.offsetHeight; const S = $('#sub'), sb = S.hidden ? 0 : S.getBoundingClientRect().bottom, m = innerHeight / 2; let y = Math.max(innerHeight * .26, sb + 6), x = innerWidth / 2; if (y + alto > m - 15) y = sb + 3; if (y + alto > m - 15) { /* subtítulo muy alto: al costado de la mira, del lado sin botones */ y = Math.max(m - alto / 2, sb + 3); x += (AJ.zurdo ? 1 : -1) * (E.offsetWidth / 2 + 44); } E.style.top = Math.round(y) + 'px'; E.style.left = Math.round(x) + 'px'; }
   };
   /* ---------------- marcas secundarias: ficha chica sobre el lugar (o al borde, con flecha); si ahí hay un mando, un texto o la mira, se corre al hueco más cercano */
-  const zonas = () => { const R_ = HUDC.R = []; for (const e of document.querySelectorAll('#brujula,#obj:not(:empty),#muni,#sub,#vida,#postura,#aviso,#prompt,#hud .bt,#vigi2,#salta,#est9>div')) { if (e.hidden || !e.offsetWidth || e.id === 'aviso' && e.style.opacity !== '1') continue; R_.push(e.getBoundingClientRect()); }
+  const zonas = () => { const R_ = HUDC.R = []; for (const e of document.querySelectorAll('#brujula,#obj:not(:empty),#muni,#sub,#vida,#postura,#aviso,#prompt,#dirc,#hud .bt,#vigi2,#salta,#est9>div')) { if (e.hidden || !e.offsetWidth || e.id === 'aviso' && e.style.opacity !== '1') continue; R_.push(e.getBoundingClientRect()); }
     R_.push({ left: innerWidth / 2 - 34, right: innerWidth / 2 + 34, top: innerHeight / 2 - 30, bottom: innerHeight / 2 + 30 }); const M = $('#meta'); if (!M.hidden) { const r = M.firstElementChild.getBoundingClientRect(); R_.push({ left: r.left - 18, right: r.right + 18, top: r.top, bottom: r.bottom + 18 }); } };
   const libre = (x, y, w, h, L) => x >= 4 && x + w <= innerWidth - 4 && y >= 4 && y + h <= innerHeight - 4 && !L.some((r) => x < r.right + 3 && x + w > r.left - 3 && y < r.bottom + 3 && y + h > r.top - 3);
   COLM.pinta = () => {
@@ -56,4 +56,4 @@ const HUDC = { R: [], rc: 0, obj: '', av: null, avT: -9, cola: null };
   const p0 = UI.paso;
   UI.paso = (dt) => { p0(dt); if (HUDC.cola && (RELOJ - HUDC.avT >= 2.4 || !UI.avisando())) UI.aviso(...HUDC.cola);
     if (CUADRO % 6 === 0) { const c = JUEGO.cap === COLCAP && JUG.st === 'lancha' && !!JUG.ancla; if (c !== HUDC.caida) { HUDC.caida = c; document.body.classList.toggle('caida', c); $('#salta').textContent = c ? 'Saltar la caída' : 'Saltar escena'; } } };
-  const v0 = vaciar; vaciar = function (...a) { HUDC.cola = null; HUDC.obj = ''; HUDC.avT = -9; E.hidden = true; return v0(...a); }; }
+  const v0 = vaciar; vaciar = function (...a) { HUDC.cola = null; HUDC.obj = ''; HUDC.avT = -9; E.hidden = true; HUDC.caida = false; document.body.classList.remove('caida'); $('#salta').textContent = 'Saltar escena'; return v0(...a); }; }

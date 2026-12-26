@@ -10,7 +10,7 @@ function dircCero() {
 }
 const dircCol = () => JUEGO.on && !DIRC.off && typeof COLCAP !== 'undefined' && JUEGO.cap === COLCAP;
 /* un renglón de acotación: lo que se ve hacer a alguien */
-{ const s = document.createElement('style'); s.textContent = '#dirc{position:absolute;left:50%;transform:translateX(-50%);bottom:5%;max-width:44vw;width:max-content;text-align:center;font-size:13.5px;font-style:italic;color:#d9d6c6;text-shadow:0 0 3px #000,0 1px 3px #000;pointer-events:none}'; document.head.append(s); const d = DIRC.el = document.createElement('div'); d.id = 'dirc'; d.hidden = true; $('#hud').append(d); }
+{ const s = document.createElement('style'); s.textContent = '#dirc{position:absolute;left:50%;transform:translateX(-50%);bottom:5%;max-width:38vw;width:max-content;text-align:center;font-size:13.5px;font-style:italic;color:#d9d6c6;text-shadow:0 0 3px #000,0 1px 3px #000;pointer-events:none}'; document.head.append(s); const d = DIRC.el = document.createElement('div'); d.id = 'dirc'; d.hidden = true; $('#hud').append(d); }
 function dircTxt(t, seg) { if (!dircCol() || !t) return; DIRC.el.textContent = t; DIRC.el.hidden = false; DIRC.txtT = RELOJ + (seg || 4); DIRC.ult = RELOJ; DIRC.log.push([+RELOJ.toFixed(1), JUEGO.fase, t]); }
 /* ---------------------------------------------------------------- cuerpo y mirada */
 const dircMira = (e, x, z, s) => { if (e && !e.muerto && !e.fuera) { e.sobT = RELOJ + (s || 2); e.sobX = x; e.sobZ = z; } };   /* solo la cabeza */
@@ -33,7 +33,7 @@ function dircSena(e, x, z, g, t, o) {
 { const n0 = colNievas; colNievas = function (e, p0) {
   if (!dircCol()) return n0(e, p0);
   /* malherido y a los tiros: se pone entre él y lo que viene */
-  if (!e.mudo && DIRC.cubre) { const L = e.orden, u = DIRC.cubre, d = hyp(u.x - JUG.x, u.z - JUG.z) || 1, dx = (u.x - JUG.x) / d, dz = (u.z - JUG.z) / d; let x = JUG.x + dx * 1.5 - dz * 1.1, z = JUG.z + dz * 1.5 + dx * 1.1; if (!dircLibre(x, z)) { x = JUG.x + dx * 1.5 + dz * 1.1; z = JUG.z + dz * 1.5 - dx * 1.1; } if (dircLibre(x, z)) { e.vMax = 4; e.orden = { t: 'def', x, z, r: .7 }; p0(e); if (e.orden.t === 'def') e.orden = L; return; } }
+  if (!e.mudo && DIRC.cubre) { const L = e.orden, u = DIRC.cubre, d = hyp(u.x - JUG.x, u.z - JUG.z) || 1, dx = (u.x - JUG.x) / d, dz = (u.z - JUG.z) / d; let x = JUG.x + dx * 1.5 - dz * 1.1, z = JUG.z + dz * 1.5 + dx * 1.1; if (!dircLibre(x, z)) { x = JUG.x + dx * 1.5 + dz * 1.1; z = JUG.z + dz * 1.5 - dx * 1.1; } if (dircLibre(x, z)) { e.vMax = 4; e.orden = { t: 'def', x, z, r: .7 }; p0(e); if (e.orden && e.orden.t === 'def') e.orden = L; return; } }
   const s = DIRC.seña; if (s && s.e === e && e.mudo && RELOJ < s.hasta && VIGC.vel < 2.6 && (s.p = dircHombro(s.x, s.z))) { e.obj = null; e.veo = false; /* el hombro se vuelve a buscar: DeLara puede seguir andando */ if (hyp(e.x - s.p[0], e.z - s.p[1]) > (s.hecho ? 1.6 : .7)) { e.vMax = Math.max(3.6, VIGC.vel + 1.8); irA(e, s.p[0], s.p[1]); return; } e.ruta = null; e.dx = undefined; return; }
   n0(e, p0);
 }; }

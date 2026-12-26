@@ -1,0 +1,6 @@
+// node persona.cjs '{opciones}' SEG [prefijo_foto] [W H]
+const T_ = '../base_prueba.cjs';
+(async () => { const [op, seg, pre, W, H] = process.argv.slice(2), O = JSON.parse(op); const { p, err, fin } = await require(T_)({ w: +W || 800, h: +H || 360 }); const t0 = Date.now(), lim = (+process.env.LIM || 110) * 1000 - 12000;
+  await p.addScriptTag({ path: __dirname + '/persona.js' }); await p.evaluate(async (O) => { await CAPTURAS.listo; calidad(1); await pideOri(PIDE.col1); qaPersona(O); }, O);
+  let k = 0, est = ''; for (let t = 0; t < +seg; t += 5) { if (Date.now() - t0 > lim) { console.log('CORTE por tiempo real'); break; } let r; try { r = await p.evaluate(() => qaPaso(5)); } catch (e) { console.log('FALLA', e.message.slice(0, 600)); break; } for (const l of r.ev) console.log(l); est = r.est; if (t % 30 === 25) console.log('   [' + est + ']'); if (pre && t % (+process.env.CADA || 15) === 10) { await p.evaluate(() => { pasoLuz(1 / 30); REN.render(ESC, CAM); }); await p.screenshot({ path: pre + String(k++).padStart(2, '0') + '.jpg', type: 'jpeg', quality: 75 }); } if (r.fin) { console.log('FIN', r.fin); break; } }
+  console.log('[' + est + ']'); console.log('err', err.slice(0, 5)); await fin(); })();

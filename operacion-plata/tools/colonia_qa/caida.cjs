@@ -1,0 +1,5 @@
+// secuencia de la cabina y la caída tal como la ve el jugador
+(async()=>{const {p,fin,err}=await require('../base_prueba.cjs')({w:800,h:380});const A=process.cwd()+"/fotos/";
+await p.evaluate(async()=>{await CAPTURAS.listo;calidad(1);await pideOri(PIDE.col1);JUEGO.rapido=0;iniciar(COLCAP,0);window.sig=n=>{for(let i=0;i<n;i++){JUG.hp=100;if(JUG.st==='pie'&&GUI.obj){const g=GUI.obj.e||GUI.obj;JUG.x+=cl(g.x-JUG.x,-.05,.05);JUG.z+=cl(g.z-JUG.z,-.05,.05)}for(const u of USOS.slice())if(hyp(u.x-JUG.x,u.z-JUG.z)<u.r&&!u.h_){u.h_=1;u.fn&&u.fn(u);quitarUso(u)}paso(1/30)}return [RELOJ.toFixed(1),JUG.st,GUI.obj&&GUI.obj.t||'',JUG.ancla?'ancla':'',JUG.y.toFixed(0)].join(' ')}});
+let k=0,m=0;for(let i=0;i<60&&k<12;i++){const r=await p.evaluate(()=>sig(60));const a=/ancla/.test(r);if(a||i%5==0||m){await p.evaluate(()=>{pasoLuz(1/30);REN.render(ESC,CAM)});await p.screenshot({path:A+'cd'+String(k++).padStart(2,'0')+'.jpg',type:'jpeg',quality:82});console.log(k-1,r)}if(m&&!a)break;if(a)m=1}
+console.log(err);await fin()})()

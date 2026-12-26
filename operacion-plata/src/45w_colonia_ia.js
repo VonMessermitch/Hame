@@ -28,7 +28,7 @@ function colNievas(e, p0) {
   /* perdida o trabada: reaparece a la espalda, solo si no se la está mirando ni se va a ver llegar */
   if (hyp(e.x - VIGC.nd[0], e.z - VIGC.nd[1]) > .7 || d < 6) VIGC.nd = [e.x, e.z, RELOJ];
   if (p && (d > 24 || d > 8 && RELOJ - VIGC.nd[2] > 3.5) && !enPantalla(e)) { const s = Math.sin(JUG.yaw), c = Math.cos(JUG.yaw); if ((p[0] - JUG.x) * s + (p[1] - JUG.z) * c > 0 || d > 45) { e.x = p[0]; e.z = p[1]; e.y = suelo(p[0], p[1], JUG.y + .5); e.ruta = null; e.dx = undefined; VIGC.nd = [e.x, e.z, RELOJ]; VIGC.tp = (VIGC.tp || 0) + 1; return; } }
-  if (pelea) { e.vMax = 0; if (p) { e.orden = { t: 'def', x: p[0], z: p[1], r: 4 }; p0(e); if (e.orden.t === 'def') e.orden = L; } else p0(e); return; }
+  if (pelea) { e.vMax = 0; if (p) { e.orden = { t: 'def', x: p[0], z: p[1], r: 4 }; p0(e); if (e.orden && e.orden.t === 'def') e.orden = L; } else p0(e); return; }
   e.obj = null; e.veo = false; if (!p) return;
   const vel = VIGC.vel, adelante = (e.x - JUG.x) * -Math.sin(VIGC.rumbo) + (e.z - JUG.z) * -Math.cos(VIGC.rumbo) > .4, lejos = hyp(e.x - p[0], e.z - p[1]);
   if (vel < .3 && d < 4.5 && d > 1.2 && !adelante || lejos < .7) { e.ruta = null; e.dx = undefined; return; }
@@ -40,7 +40,7 @@ function colNievas(e, p0) {
   if (e.vig && !e.vig.al) { e.tT = ra(.25, .4); const o = e.orden; if (o && hyp(o.x - e.x, o.z - e.z) > (o.r || 1.2)) irA(e, o.x, o.z); return; }
   const o = e.orden; if (ESQ && e === ESQ.nievas && o && o.t === 'seg') return colNievas(e, p0);
   /* retirada ordenada: una mitad aguanta y tira mientras la otra se va */
-  if (JUEGO.fase === 4 && e.b === 'U' && o && o.t === 'ret') { if (e.relT === undefined) e.relT = RELOJ + (e.id % 2 ? 0 : 5.5); if (RELOJ < e.relT) { e.orden = { t: 'def', x: e.x, z: e.z, r: 3 }; p0(e); if (e.orden.t === 'def') e.orden = o; return; } }
+  if (JUEGO.fase === 4 && e.b === 'U' && o && o.t === 'ret') { if (e.relT === undefined) e.relT = RELOJ + (e.id % 2 ? 0 : 5.5); if (RELOJ < e.relT) { e.orden = { t: 'def', x: e.x, z: e.z, r: 3 }; p0(e); if (e.orden && e.orden.t === 'def') e.orden = o; /* null: se rindió o cayó herido dentro de p0 */ return; } }
   p0(e);
 }; }
 /* ---------------------------------------------------------------- las escuadras: quién ataca, quién tiene granada y qué saben los que todavía no vieron a nadie */

@@ -26,7 +26,12 @@ Capítulo `col1`. Está al final de `CAPS` para no correr el progreso guardado, 
 | `src/86d_colonia_utileria.js` | Utilería: central, óptica del faro, cajón de armas, aljibe, rejas, muelle y señales |
 | `src/95z_colonia_veh.js` | Camiones de noche (faros, marcha, bajada, daño), preparativos del cuartel y botes del muelle. Disciplina de luces y carga: aproximación |
 | `src/95v_colonia_director.js` | Dirección: señas y cuidados de Nievas y del potrero, ritmo (perro, farol, nube, niebla, campana), vecinos y rendidos, escena de llegada al potrero y cierre. Pruebas en `tools/colonia_dir/`. Todo invención (aproximación) |
-| `src/95y_colonia.js`, `src/99p_colonia_menu.js` | Guion, cabina y orden de la campaña |
+| `src/95y_colonia.js`, `src/99p_colonia_menu.js` | Guion y orden de la campaña |
+| `src/95zz_colonia_aire.js` | Cabina del Ju 52, salida escalonada, salto, caída, aterrizaje, paracaídas, pasadas y animales. Todo aproximación, sin documentación |
+| `src/36g_gestos_fp.js` | Gestos con las manos: tirantes, alicate, piedra, fósforo, hebilla y venda |
+| `src/41t`, `41u`, `41v`, `41w` | Cuerpos: coberturas, reposos, asientos y escenas (valen para todo el juego) |
+| `src/98t_sonido_colonia.js` | Sonido del capítulo (abajo) |
+| `src/99s_hud_colonia.js` | Indicador de vigilancia, marcas secundarias, botón de usar, cola de avisos y salto de la caída |
 | `tools/texturas_colonia.py`, `tools/junkers_piel.py` | Láminas de frentes y pintura del avión |
 
 ## Reglas de la vigilancia
@@ -57,4 +62,8 @@ Solo grabaciones que ya estaban en `snd/`, `banco/` y `recursos/`. Se mide con `
 | Vigilancia: duda, búsqueda, vuelta, alarma | `fz_toma`+`equipo_c`, `cerrojo1`, `fz_baja`+`equipo_b`, `cerrojo2-3`+`silbato` |
 | Campana de la alarma | `campana_barco`, `campana_lejos` |
 | Camión y aviones que se acercan | `m_motor` |
-Aire (aproximación, sin documentación): cabina del Ju 52, salida escalonada, apertura y aterrizaje, y los animales, en `src/95zz_colonia_aire.js`.
+
+De cerca ladra solo el perro que se ve (`95zz`); las grabaciones de ambiente son de fondos lejanos. La campana suena por la alarma y una vez por la dirección.
+
+## Pruebas
+Antes de armar, `python3 tools/nombres.py` tiene que dar 0 repetidos: todos los módulos comparten un ámbito y dos `function` iguales se pisan sin error. Después `python3 build.py` y se juegan las cinco fases.
