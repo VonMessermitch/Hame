@@ -68,6 +68,8 @@ T = {'nieve': (69, {
   'g_mochila_a': dict(f='mochila_a', e=((-1, 0, 0), Y, (0, 0, -1)), t=(.5, 1), cen=1, tri=520, d=1.1, luz=(.95, .92, .84)), 'g_mochila_u': dict(f='mochila_u', e=((-1, 0, 0), Y, (0, 0, -1)), s=.86, b=(0, .3, 0), tri=760, d=1.1, luz=(.88, .88, .86), par=3e-4),
   'g_planos': dict(f='planos', e=I3, t=(.27, 1), cen=1, tri=200, d=1.6, luz=(.9, .84, .74)), 'g_bolso': dict(f='bolso', y=(-1.1, -.78), e=I3, t=(.29, 0), cen=1, tri=260, d=1.4, luz=(.62, .42, .28)), 'g_botiquin': dict(f='botiquin_c', e=(Z, Y, -X), t=(.29, 0), cen=1, tri=240, d=1.5, luz=(.8, .72, .66))}),
  # septima tanda: la ciudad de Formosa (misión IV) y su estación. Dos piezas son de Poly Haven (CC0); la locomotora baja el celeste de fábrica a verde apagado
+ 'pathfinder': (81, {   # sexta campaña de descargas: los dos GLB salen de tools/junkers.py
+  'v_junkers': dict(f='junkers52', e=I3, s=1., b=(0, 3., 0), tri=5200, d=.1, par=6e-3), 'v_paraca': dict(f='paracaidas', e=I3, s=5.04, b=(0, -1, 0), tri=1500, d=.12, luz=1.35)}),
  'estacion': (80, {
   'e_loco': dict(f='locomotora', e=(Z, Y, -X), t=(7.8, 2), tri=2600, d=.3, par=1e-3, luz=(.96, .66, .58)), 'e_vagon': dict(f='vagon', e=(Z, Y, -X), t=(9.2, 2), tri=1500, d=.2, par=2e-3, luz=(1.5, 1.35, 1.2)),
   'e_batea': dict(f='batea', e=I3, t=(6.4, 2), tri=900, d=.3, par=2e-3, luz=2.2, tin={'Material_1': (104, 80, 56), 'Material_2': (52, 50, 48), 'Material_3': (92, 72, 52)}), 'e_estatua': dict(f='bolivar', e=I3, s=1.55, b=(.635, -2.26, -.66), tri=3200, d=.42, luz=(.56, .86, .52)),
@@ -98,7 +100,7 @@ def alturas(P, F):   # para cada triángulo, el punto más bajo de la pieza cone
     y = np.full(c.max() + 1, 1e9); np.minimum.at(y, c, P[F].min(1)[:, 1]); return y[c]
 def capa(k):
     from horno import Horno, muestras, reduce
-    tex, G = T[k]; H = Horno(os.path.join(os.path.dirname(AQ), 'assets', k), tex, 600 if k == 'puerto' else 512 if k in ('rol', 'estacion') else 2048)   # la última tanda, a la mitad: la página tiene tope de tamaño
+    tex, G = T[k]; H = Horno(os.path.join(os.path.dirname(AQ), 'assets', k), tex, 600 if k == 'puerto' else 512 if k in ('rol', 'estacion', 'pathfinder') else 2048)   # la última tanda, a la mitad: la página tiene tope de tamaño
     for n, g in G.items():
         O, j = (g['hecho'](), None) if 'hecho' in g else glb('%s/%s/%s.glb' % (D, g['f'], g['f']), g.get('piel') and k == 'campo')
         if g.get('piel') and k != 'campo':   # posición de reposo, sin el esqueleto
@@ -203,4 +205,4 @@ def originales():   # los GLB tal cual a modelos/ y la tabla con escala y orient
         if 'pal' in g: G[n]['pal'] = [g['pal'][0], *('#%02x%02x%02x' % c for c in g['pal'][1:])]
     json.dump({'soldados_chile': {'f': 'soldados_chile', 'cuerpos': 1}, **{n: {k: g[k] for k in ('f', 'm', 'e', 't', 's', 'b', 'y', 'cen', 'r', 'h', 'nie', 'tin', 'luz', 'esp', 'lisa', 'pal') if k in g} for n, g in G.items()}}, open(A + '/assets/originales.json', 'w'), separators=(',', ':'), default=lambda o: np.asarray(o).tolist())
     for f in {g['f'] for g in G.values()}: q = '%s/%s/%s.glb' % (D, f, f); shutil.copyfile(q, A + '/modelos/%s.glb' % f) if os.path.getsize(q) < 1e8 else subprocess.run([sys.executable, '-I', AQ + '/separa_texturas.py', q, A + '/modelos', f], check=True)
-for k in QUE: (originales(), nuevos(), nuevos('rol'), nuevos('estacion')) if k == 'originales' else nuevos() if k == 'nuevos' else (capa(k), nuevos(k)) if k in ('rol', 'estacion') else helecho() if k == 'helecho' else arboleda() if k == 'arboleda' else capa(k)
+for k in QUE: (originales(), nuevos(), nuevos('rol'), nuevos('estacion')) if k == 'originales' else nuevos() if k == 'nuevos' else (capa(k), nuevos(k)) if k in ('rol', 'estacion', 'pathfinder') else helecho() if k == 'helecho' else arboleda() if k == 'arboleda' else capa(k)

@@ -20,6 +20,9 @@ ELENCO = {
   'eulogio': ['95673f23c32349e6b92a9a23fd13b9fc', .95, .94], 'hortensia': ['dc8fa9b3b05d43028e8a4699389ccaa5', .9, .97], 'inostroza': ['e3c04210c98a419890a7ca178a32759e', .96, 1.03], 'peralta': ['32e871d6f0294c809419fa049f4806c6', 1, .97], 'perdido': ['9402c5fc35e7485988ce0aafa28d02c6', 1.05, 1.1],
   # Caballería blindada (Plata VI)
   'baigorria': ['8ab09ce58d2f47bebea3f4a2934354d9', .98, 1.05], 'vera': ['b21ae6bad5bc448982953847338db8bf', 1.02, 1.05], 'ojeda': ['4baaa0cb25de4fe2b5ad3c3a1d43f842', .97, 1.05], 'duarte': ['2538193f105e44e6adaeca5f5904cbad', 1, 1.05], 'bateria': ['51c155adf9284ef395af2164adb8baf2', .97, 1.05],
+  # Pathfinder, Colonia
+  'delara': ['2480ac96e4254720b79b088db3419b53', .97, 1.02], 'barrionuevo': ['32e871d6f0294c809419fa049f4806c6', .97, 1.02], 'nievas': ['a3310e8f0b0b47ceafc1a450c11e79aa', 1.03, 1.05], 'cufre': ['4baaa0cb25de4fe2b5ad3c3a1d43f842', 1, 1.02],
+  'olivera': ['9402c5fc35e7485988ce0aafa28d02c6', .97, 1.02], 'piriz': ['b21ae6bad5bc448982953847338db8bf', 1.03, 1.03], 'bentancor': ['e3c04210c98a419890a7ca178a32759e', .97, 1], 'elvira': ['db7db8ac290d4b3d8936127e632dbb7d', 1.01, 1.03], 'ciriaco': ['95673f23c32349e6b92a9a23fd13b9fc', .95, .95], 'anselmoU': ['170c0525573749bd8ff7c923a695c1c4', .95, .97],
   # Operación Plata
   'molina': ['34eb9fada5c04d70a7ea76774b40ab99', 1, 1.03], 'cabo': ['8782741702f24e89875ba134142bb420', 1, 1.03], 'ferreyra': ['288cae61bf294cb8a3f165676e51470a', 1, 1.05], 'acosta': ['32e871d6f0294c809419fa049f4806c6', .95, 1.05], 'benitez': ['80dcdf21f4d04cbb8d6699afa66bbc6d', 1.03, 1.06],
   'radista': ['aff6cbb6bddc4fb88e5330e9ce7692ab', 1, 1.08], 'roldan': ['583ef31df7be440582a44c21432b79c8', 1, 1.04], 'teniente': ['53ac6dc4ad314fed88aa28732ad9c87d', 1, 1.06], 'blanco': ['50430162ac80444da1bba4f9c4f0a75f', 1, 1], 'agente': ['a010ed18889c479998743f5145e9c18d', 1, 1.06], 'artillero': ['b161eed6702940ab91c1bd9d5347aaf4', 1, 1.06],
@@ -29,10 +32,10 @@ TONO = {  # indicaciones para las líneas viejas, que no las traen en los datos
   'x1a': '[whispering]', 'x1b': '[quiet, intimate]', 'x1c': '[quiet, warm]', 'x1d': '[calm, fatherly]', 'x1e': '[nauseous, weak]', 'x1f': '[tired]', 'x1g': '[polite]', 'x1h': '[shouting orders]', 'x1i': '[determined]', 'x1j': '[shouting over the storm]', 'x1k': '[shouting, warning]', 'x1k2': '[shouting, warning]', 'x1l': '[shouting over the storm]', 'x1m': '[shouting, urgent]', 'x1n': '[shouting over the storm]', 'x1o': '[shouting, alarmed]', 'x1q': '[shouting, desperate]', 'x1p': '[screaming, terrified]', 'x1r': '[screaming]', 'x1s': '[defeated, quiet]', 'x1t': '[urgent]', 'x1u': '[grave, pained]', 'x1v': '[shouting, alarmed]', 'x1w': '[shouting orders]', 'x1x': '[grave]', 'x1y': '[grave, quiet]',
   'x2a': '[quiet, respectful]', 'x2b': '[tender, reading a letter]', 'x2c': '[quiet, sad]', 'x2d': '[quiet, sad]', 'x2e': '[quiet]', 'x2f': '[shouting, alarmed]', 'x2g': '[tense, commanding]', 'x2h': '[serious]', 'x2i': '[tense]', 'x2j': '[whispering, tense]', 'x2k': '[grave]', 'x2l': '[firm, low voice]', 'x2m': '[whispering]', 'x2n': '[quiet]', 'x2o': '[quiet]', 'x2p': '[curious]', 'x2q': '[quiet, grave]', 'x2r': '[quiet, moved]', 'x2s': '[quiet]', 'x2t': '[thoughtful, quiet]' }
 def datos():
-    js = "const f=require('fs'),s=['10_datos','12_formosa_datos','13_andes_datos'].map(k=>f.readFileSync('%s/src/'+k+'.js','utf8')).join('\\n');console.log(JSON.stringify(new Function(s+';return {V:VOCES,Q:QUIEN}')()))" % A
+    js = "const f=require('fs'),s=['10_datos','12_formosa_datos','13_andes_datos','14_colonia_datos'].map(k=>f.readFileSync('%s/src/'+k+'.js','utf8')).join('\\n');console.log(JSON.stringify(new Function(s+';return {V:VOCES,Q:QUIEN}')()))" % A
     return json.loads(subprocess.check_output(['node', '-e', js]))
 def pide(voz, texto, vel, sal, temp=.7):
-    q = json.dumps({'text': texto, 'reference_id': voz, 'format': 'mp3', 'sample_rate': 44100, 'mp3_bitrate': 128, 'temperature': temp, 'top_p': .7, 'language': 'es', 'prosody': {'speed': vel, 'volume': 0, 'normalize_loudness': True}})
+    q = json.dumps({'text': texto, 'reference_id': voz, 'format': 'mp3', 'sample_rate': 44100, 'mp3_bitrate': 128, 'temperature': temp, 'top_p': .7, 'language': 'es', **({} if vel == 1 else {'prosody': {'speed': vel}})})
     h = ['-H', 'Content-Type: application/json', '-H', 'model: s2.1-pro-free']; env = dict(os.environ)
     if os.environ.get('FISH_API_KEY'): h += ['-H', 'Authorization: Bearer ' + os.environ['FISH_API_KEY']]
     for i in range(4):
@@ -46,9 +49,10 @@ def graba(i, q, t, to, Q, rehacer):
     if q not in ELENCO: return i, 'sin elenco: ' + q
     rad = len(Q) > 4 or '[radio' in to; to = to.replace('[radio, ', '[')   # «radio» en el tono: esa línea sale por el transmisor
     v, tono, vel = ELENCO[q]; tmp = tempfile.mktemp('.mp3')
-    if not pide(v, (to + ' ' if to else '') + t, vel, tmp): return i, 'SIN VOZ'
+    if not pide(v, (to + ' ' if to else '') + t, 1, tmp): return i, 'SIN VOZ'
     f = 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.12,areverse'
     if tono != 1: f += ',asetrate=%d,aresample=44100,atempo=%.4f' % (int(44100 * tono), 1 / tono)
+    if vel != 1: f += ',atempo=%.4f' % vel   # el modelo gratuito ya no acepta cambiar la velocidad: se hace acá
     f += ',highpass=f=420,lowpass=f=2700,volume=1.5,acrusher=bits=9:mix=0.25' if rad else ',highpass=f=70'
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp, '-af', f + ',loudnorm=I=-17:TP=-1.5:LRA=9', '-ac', '1', '-ar', '24000', '-b:a', '40k', o], check=True); os.remove(tmp)
     return i, round(float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', o])), 1)

@@ -127,9 +127,9 @@ function plQuita(e) { const P = e.pl; for (const [m] of P.cosas) { m.parent && m
   soldado = function (uni, x, z, o) {
     if (!plata()) return s0(uni, x, z, o); if (PLCV.k !== MUN.g) { PLCV.k = MUN.g; PLCV.n = 0; }   /* cada mapa vuelve a repartir los civiles desde el primero */
     let q = null, u = uni;
-    if (uni === 'civ') { const k = PLCV.n++; q = PLCIV[k % PLCIV.length]; o = Object.assign({}, o); if (q.muj) { cuerpoMujer(); u = 'sal'; o.fac = 'civ'; }
+    if (uni === 'civ') { const propio = o && o.civ, k = propio ? 0 : PLCV.n++; q = propio || PLCIV[k % PLCIV.length]; o = Object.assign({}, o); if (q.muj) { cuerpoMujer(); u = 'sal'; o.fac = 'civ'; }
       /* parados esperando: fuera de la cuadrícula, en corrillos y mirando a cualquier lado */
-      if (o.modo === 'quieto') { const dx = (plAz(k, 3) - .5) * 1.9 + [-.9, .2, 1.3][k % 3] * (k / 3 | 0 ? .6 : 1), dz = (plAz(k, 4) - .5) * 2.4; if (libreEn(x + dx, z + dz, .35)) { x += dx; z += dz; } o.yaw = (plAz(k, 5) - .5) * 4.4; }
+      if (o.modo === 'quieto' && !propio) { const dx = (plAz(k, 3) - .5) * 1.9 + [-.9, .2, 1.3][k % 3] * (k / 3 | 0 ? .6 : 1), dz = (plAz(k, 4) - .5) * 2.4; if (libreEn(x + dx, z + dz, .35)) { x += dx; z += dz; } o.yaw = (plAz(k, 5) - .5) * 4.4; }
     }
     const e = s0(u, x, z, o); if (e.fac !== 'civ' && !/^(arg|uru|gua|tan)/.test(e.fac)) return e; e.pl = { cosas: [] };
     if (q) { e.pl.viejo = q.viejo; e.pl.rol = 'civil'; plCivil(e, q); return e; }

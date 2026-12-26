@@ -205,3 +205,9 @@ Todos de Sketchfab, CC BY 4.0, salvo los dos últimos. Copias livianas con `tool
 | cruces.glb | [Graveyard props](https://sketchfab.com/3d-models/graveyard-props-ae35b6086e0b45d3941a61086b5e3d10) | max_imum | Tumbas junto a las capillas (Formosa II y III) |
 | bancoplaza.glb | [painted_wooden_bench](https://polyhaven.com/a/painted_wooden_bench) | Poly Haven | CC0. Bancos de plaza, avenida y andén |
 | pizarra.glb | [standing_chalkboard_01](https://polyhaven.com/a/standing_chalkboard_01) | Poly Haven | CC0. Escuela, estación y comercios |
+| junkers52.glb | [Junkers Ju 52 / CASA 352L](https://sketchfab.com/3d-models/6aafef7c2ef14cd2a56b0dc73caa7556) | mgg8 | CC0. Avión de «Pathfinder». Cambios: sin marcas originales ni palas (en vuelo va un disco); pintura propia, `recursos/avion/` y `tools/junkers_piel.py` |
+| paracaidas.glb | [Army Parachute](https://sketchfab.com/3d-models/af52e08feebc4d94a244692212ac25bb) | amaraklov | CC BY 4.0. «Pathfinder». Cambio: color de tela cruda |
+
+## Planta de Colonia del Sacramento
+
+Manzanas, calles y costa: © los colaboradores de OpenStreetMap, datos bajo [ODbL](https://www.openstreetmap.org/copyright). `src/12c_colonia_osm.js` es una base derivada, simplificada con `tools/colonia_osm.py`, y conserva esa licencia. Alturas, frentes y ruinas son dibujo propio.
