@@ -172,7 +172,7 @@ Reemplaza lo que se dice más arriba sobre los 63 huesos.
 - **`src/35b_huesos_mano.js`:** `carpo`, `tenar` y `nudos`. No mueven dedos ni arma: las puntas de los dedos dan la misma posición que antes en fusil, subfusil y pistola, en espera y a mitad de recarga. `HMANO.on = 0`.
 - **`src/41t_coberturas.js`:** los dos clips de espaldas traían media vuelta adentro del esqueleto; ahora gira el cuerpo entero (`yawCub`, `espCub`). El arma se encara recién afuera de la esquina (`asomado`), la boca sube antes de tocar la pared, la cadera se ajusta al alto del parapeto y el fuego a ciegas pasa por encima del borde. `CUBRE.on = 0` apaga los ajustes de pose, pero no devuelve el código anterior: los clips quedan dados vuelta. Para volver del todo hay que revertir el commit.
 - **Sentados:** en el piso la cadera baja 5 cm; los tres civiles de la cochera (`90_capitulos.js`) estaban sentados en el aire y pasan al piso.
-- **`src/41u_reposos.js`:** peso, mirada, suspiro, acomodar, bajar el arma y revisar el cerrojo, con azar propio por soldado. `REPOSO.on = 0`.
+- **`src/41u_reposos.js`:** peso, mirada, mirar atrás, suspiro, correaje, frío (con nieve y en Colonia), acomodar, bajar el arma y revisar el cerrojo, con azar propio por soldado. `REPOSO.on = 0`.
 
 | Coberturas (4 armas, 6 parapetos) | Antes | Después |
 |---|---|---|
@@ -186,3 +186,23 @@ Reemplaza lo que se dice más arriba sobre los 63 huesos.
 **Lo que empeoró:** a ciegas baja, saltos de 28 a 35 (el brazo sube rápido); asomado por la esquina, desvío máximo del cañón 4,4° → 9°, y sale más del muro (38 → 56 cm); ingle a 90°, estiramiento p95 1,77 → 1,99; codo y rodilla a 140°, grosor p5 algo menor (0,29 → 0,27 y 0,36 → 0,29); hombro de `s_Soldier6p`, estiramiento máximo mayor.
 
 Herramientas: `tools/pliegues_rig.cjs` y `tools/cobertura_rig.cjs` (escenas en `tools/rig/cubre.js`).
+
+## Asientos, esquinas, pliegues a fondo y escenas
+
+- **`src/41v_asientos.js`:** al sentarse, el soldado lee una sola vez el mapa que tiene debajo (alto, borde y piso) y de ahí salen cadera, pies y manos; sin asiento se sienta en el piso. Pararse y sentarse son transiciones con apoyo de pies. La falda se dobla sobre los muslos. `ASIENTO.on = 0`.
+- **`src/41w_escenas.js`:** señas con cualquier postura (`gestoCuerpo`), miedo, manos en alto, inercia bajo el paracaídas (`colgado`) y caída (`aterriza`). `ESCP.on = 0`.
+- **Esquinas (`41t`):** el hombre se para más adentro y ladea el tronco hasta que el cañón libra el canto por `CUBRE.pasa`; la media vuelta va por el lado libre.
+- **Pliegues (`41s`):** `PLIEGUE.co` y `PLIEGUE.ro` agregan corrimiento y volumen solo por encima de 90°.
+
+| | Antes | Después |
+|---|---|---|
+| Ju 52, nalga contra el asiento | −7,8 a −9,1 cm | −1,1 a −0,6 cm |
+| Cufré y dos guardias | 38 a 41 cm en el aire | sentados en el piso |
+| Esquina, cuánto asoma el cuerpo (media izq. / der.) | 55,6 / 56,6 cm | 35,1 / 36,9 cm |
+| Esquina, desvío máximo del cañón (izq. / der.) | 4,2° / 9,0° | 4,2° / 4,0° |
+| Esquina derecha asomado, arma en el muro | 5 %, hasta 19,2 cm | 0 %, hasta 3,6 cm |
+| Codo a 140°, grosor p5 | 0,27 | 0,36 |
+| Rodilla a 140°, grosor p5 | 0,29 | 0,38 |
+| Cambio de peso, cadera | 7 cm | 10 a 12 cm |
+
+Herramienta: `node tools/asientos_rig.cjs 22:0,1,2 18:1`.

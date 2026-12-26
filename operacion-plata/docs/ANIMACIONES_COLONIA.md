@@ -27,3 +27,7 @@ Fichas con nombre propio, fuera de la misión (`src/38c_colonia_anim.js`). Cualq
 | `wounded_recovery` | Herido que se incorpora | toma | 'despierta_lento' | heridos |
 | `horse_idle` | Caballo quieto | pose | 'caballo' | animales |
 | `equipment_adjustment` | Acomodarse el equipo | toma | 'arregla' | reposo |
+
+## Cuerpos en las escenas
+
+Sentados, arnés, señas, miedo de civiles, vuelo bajo la tela y caída se resuelven por código en `src/41v_asientos.js` y `src/41w_escenas.js`; el detalle y las medidas están en `docs/RIGGING.md`. `animCol(e, 'point_direction', { a: [x, y, z] })` apunta el brazo a un lugar.

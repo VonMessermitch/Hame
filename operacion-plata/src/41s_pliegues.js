@@ -5,7 +5,7 @@
    Los pesos de cada articulación salen de una sola cuenta: cuánto del doblez ya pasó en ese punto (0 arriba, 1 abajo), parejo a lo largo del arco, más ancho del lado que se estira.
    Todo en los huesos: la placa hace lo mismo que antes. PLIEGUE.on = 0 lo apaga (hay que hacerlo antes de armar el primer cuerpo) */
 'use strict';
-const PLIEGUE = { on: 1, giro: .8 }, _pgQ = nQ(4), _pgV = nV(3);
+const PLIEGUE = { on: 1, giro: .8, /* a fondo: corrimiento, ancho, largo y grueso de más */ co: [-.022, .1, .4, .3], ro: [-.036, .12, .45, .35] }, _pgQ = nQ(4), _pgV = nV(3);
 /* rampa pareja con las puntas suavizadas: el ángulo avanza igual en todo el arco y la tela dobla en redondo */
 const arco = (t) => { t = cl(t, 0, 1); return t * .72 + t * t * (3 - 2 * t) * .28; };
 /* huesos nuevos. Three le pide azar a Math.random para el nombre de cada objeto: se lo da la cuenta de la cara, así la secuencia del grabador de cine no se corre */
@@ -18,8 +18,8 @@ function texJusta(sk) {   /* three la arma al dibujar si no la encuentra; acá s
 }
 /* ------------------------------------------------------------------ pose: huesos de forma */
 /* gira la mitad entre A y B, se corre hacia afuera del doblez y engorda en el plano del doblez (z) y apenas a lo ancho (x) */
-function medioG(h, A, B, x, y, z, c, gz, gx) {
-  h.quaternion.copy(A).slerp(B, .5); _mdU.set(0, -1, 0).applyQuaternion(A); _mdV.set(0, -1, 0).applyQuaternion(B); const co = cl(_mdU.dot(_mdV), -1, 1), c4 = Math.sqrt((1 + Math.sqrt((1 + co) / 2)) / 2), g = 1 / c4 - 1; h.position.set(x, y, z).addScaledVector(_mdU.sub(_mdV), c); h.scale.set(1 + g * gx, 1, 1 + g * gz);
+function medioG(h, A, B, x, y, z, c, gz, gx, X) {
+  h.quaternion.copy(A).slerp(B, .5); _mdU.set(0, -1, 0).applyQuaternion(A); _mdV.set(0, -1, 0).applyQuaternion(B); const co = cl(_mdU.dot(_mdV), -1, 1), c4 = Math.sqrt((1 + Math.sqrt((1 + co) / 2)) / 2), g = 1 / c4 - 1; const e = X ? tramo(-co, 0, .74) : 0; /* más allá de 90°, la punta se redondea: el hueso del medio ensancha también a lo largo */ h.position.set(x, y, z).addScaledVector(_mdU.sub(_mdV), c + (X ? X[0] * e : 0)); h.scale.set(1 + g * gx + (X ? X[1] * e : 0), 1 + (X ? X[2] * e : 0), 1 + g * gz + (X ? X[3] * e : 0));
 }
 /* giro del muslo sobre su propio largo, respecto de la cadera */
 function musloAlto(h, b, l) { const r = _pgQ[0].copy(b).invert().multiply(l), n = hyp(r.y, r.w), k = PLIEGUE.giro * tramo(n, .25, .55), s = r.w < 0 ? -1 : 1; h.quaternion.copy(l); if (k > .001) h.quaternion.multiply(_mdQ.setFromAxisAngle(EJY, -2 * Math.atan2(r.y * s, r.w * s) * k)); }
@@ -27,8 +27,8 @@ function musloAlto(h, b, l) { const r = _pgQ[0].copy(b).invert().multiply(l), n 
   if (!PLIEGUE.on || !H.u1) { m0(H); if (H.u1) { for (const n of [1, 2]) { H['u' + n].quaternion.copy(H['l' + n].quaternion); H['u' + n].position.copy(H['l' + n].position); } H.ig.quaternion.copy(H.n1.quaternion).slerp(H.n2.quaternion, .5); } return; }
   const L = H.L; H.y1.quaternion.copy(_mdI).slerp(H.es.quaternion, .5); H.y2.quaternion.copy(_mdI).slerp(H.ch.quaternion, .5);
   for (let i = 0; i < 2; i++) { const k = i ? 'L' : 'R', n = i + 1, l = L[k], p = H['l' + n].position, u = H['u' + n], b = H['b' + k];
-    brazoAlto(b, H['a' + k].quaternion); medioG(H['s' + k], _mdI, b.quaternion, l.s.x, l.s.y, l.s.z, .006, .9, .5); medio(H['x' + k], H['r' + k].quaternion, H['m' + k].quaternion, 0, -l.lB, 0, .004); medioG(H['q' + k], _mdI, H['e' + k].quaternion, 0, -l.lA, 0, .002, .45, .3);
-    musloAlto(u, H.b.quaternion, H['l' + n].quaternion); u.position.copy(p); medioG(H['n' + n], H.b.quaternion, u.quaternion, p.x, p.y, p.z, .02, 1.2, .2); medioG(H['o' + n], _mdI, H['k' + n].quaternion, 0, -l.c, 0, .004, .4, .35); }
+    brazoAlto(b, H['a' + k].quaternion); medioG(H['s' + k], _mdI, b.quaternion, l.s.x, l.s.y, l.s.z, .006, .9, .5); medio(H['x' + k], H['r' + k].quaternion, H['m' + k].quaternion, 0, -l.lB, 0, .004); medioG(H['q' + k], _mdI, H['e' + k].quaternion, 0, -l.lA, 0, .002, .45, .3, PLIEGUE.co);
+    musloAlto(u, H.b.quaternion, H['l' + n].quaternion); u.position.copy(p); medioG(H['n' + n], H.b.quaternion, u.quaternion, p.x, p.y, p.z, .02, 1.2, .2); medioG(H['o' + n], _mdI, H['k' + n].quaternion, 0, -l.c, 0, .004, .4, .35, PLIEGUE.ro); }
   const g = H.ig; g.quaternion.copy(H.n1.quaternion).slerp(H.n2.quaternion, .5); g.position.copy(H.n1.position).add(H.n2.position).multiplyScalar(.5); g.scale.copy(H.n1.scale).lerp(H.n2.scale, .5);
 }; }
 /* anillos de más en codo y rodilla de los cuerpos livianos: partirManos deja uno cada 5 cm y a 140° la punta se veía cortada a pico. Se parten solo las aristas largas que caen enteras en el doblez */

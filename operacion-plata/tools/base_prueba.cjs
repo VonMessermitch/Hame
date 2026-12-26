@@ -1,0 +1,7 @@
+// servidor propio sobre la carpeta actual + página lista en modo manual
+const http=require('http'),fs=require('fs'),path=require('path');const { chromium } = require('playwright');
+module.exports=async(o={})=>{const D=process.cwd(),tipo={html:'text/html',js:'text/javascript',json:'application/json',glb:'model/gltf-binary',jpg:'image/jpeg',webp:'image/webp',mp3:'audio/mpeg',bin:'application/octet-stream'};
+const s=http.createServer((q,r)=>{const f=path.join(D,decodeURIComponent(q.url.split('?')[0]));fs.stat(f,(e,st)=>{if(e||!st.isFile()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':tipo[f.split('.').pop()]||'application/octet-stream','content-length':st.size});fs.createReadStream(f).pipe(r)})});await new Promise(k=>s.listen(0,'127.0.0.1',k));
+const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:o.w||900,height:o.h||460}});const err=[];p.on('pageerror',e=>{err.push(e.message);console.log('ERROR',e.message)});p.on('console',m=>{if(/THREE.WebGLProgram|shader/i.test(m.text())&&m.type()!=='log'){console.log('SHADER',m.text().slice(0,900))}});
+await p.goto('http://127.0.0.1:'+s.address().port+'/index.html?d');await p.waitForFunction('typeof JUEGO!=="undefined"&&JUEGO.listo',null,{timeout:60000});await p.evaluate(()=>{JUEGO.manual=1;JUEGO.rapido=1;window.requestAnimationFrame=()=>0});
+return{p,err,fin:async()=>{await b.close();s.close()}}}

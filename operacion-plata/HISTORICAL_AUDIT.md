@@ -26,6 +26,12 @@ Cada afirmación lleva su grado. **Confirmado**: leído en la fuente citada. **P
 | Fusil ametrallador por grupo | Aproximación artística | El modelo que se ve es el que ya tenía el juego. Dotación real: Pendiente |
 | Casco de acero de origen francés | Probable | [militarysunhelmets.com](https://www.militarysunhelmets.com/2013/sun-helmets-of-uruguay-from-france-and-america-to-monetevido): cascos sobre todo de fabricación o diseño francés |
 | Galones, tono de servicios, guardia civil azul oscuro, reservista con paño viejo y brazal | Aproximación artística | Sin lámina reglamentaria a la vista |
+| Overol o saco de salto, rodilleras, barbijo, arnés con cinchas en las piernas y mochila con cuerda estática de los paracaidistas | Ficción deliberada | No hubo tal unidad argentina. Formas tomadas como aproximación del material europeo de los años treinta, sin lámina ni modelo concreto cotejado |
+| Que soltaran arnés y mochila al tocar tierra y siguieran con el overol | Ficción deliberada | |
+| Marinero de la Prefectura en el muelle: gorro blanco, cuello cuadrado, polainas | Aproximación artística | Que la Prefectura uruguaya de 1938 pusiera ahí ese centinela, y con esa prenda, está Pendiente: no se consultó ninguna fuente |
+| Esclavina y cubregorra blanca del guardia civil | Aproximación artística | Sin lámina reglamentaria a la vista; se eligió para que se lea de lejos y de noche |
+| Manta arrollada en bandolera, bufandas y barbijos sueltos en la tropa uruguaya | Aproximación artística | Variación entre hombres de una misma patrulla |
+| Ropa de Anselmo (poncho), Elvira (vestido, vincha con auricular y micrófono de pecho) y Ciriaco (capote, pipa) | Aproximación artística | Personajes inventados; el equipo de telefonista no copia un aparato identificado |
 | Oficiales, suboficiales y civiles con nombre | Ficción deliberada | No se usó el nombre de ningún jefe real ni se asignó mando a nadie |
 
 ## Colonia del Sacramento
@@ -41,6 +47,7 @@ Cada afirmación lleva su grado. **Confirmado**: leído en la fuente citada. **P
 | Central telefónica en la Avenida General Flores, su interior y la telefonista | Ficción deliberada | |
 | Puesto caminero, estancia y potrero | Ficción deliberada | |
 | Clima de esa noche | Ficción deliberada | |
+| Sonido de la noche: relojería del faro, zumbido y relés de la central, campana de alarma, banderas, ropa, brasero, motores | Aproximación artística | Grabaciones libres o propias ya presentes en el repositorio, filtradas o con otro tono. No hay registro de cómo sonaba Colonia |
 | Flora: especies y ambientes de la costa | Probable | Estudio de 2005 y guía oficial de 2014, detallados en `docs/FLORA_COLONIA.md`. No hay relevamiento de 1938 |
 | Ubicación de cada árbol, y los de las plazas | Aproximación artística | |
 
