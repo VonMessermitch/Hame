@@ -1,6 +1,7 @@
 """TIEMPOS POR PALABRA · python3 palabras.py proyecto/corto.json   (pip install faster-whisper)
 Escucha cada voz de corto.json y guarda palabras.json. El texto que se ve es SIEMPRE el del guion ("texto"); de la transcripción se toman solo los tiempos."""
-import sys,os,json,re,difflib
+import sys,os,json,re,difflib,subprocess,numpy as np
+oye=lambda f:np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar','16000','-f','f32le','-'],capture_output=True,check=True).stdout,np.float32)   # con ffmpeg: no depende de la versión de PyAV
 def alinea(texto,W):   # W: [(palabra oída, a, b)] → tiempos para cada palabra escrita
     P=texto.split();lim=lambda s:re.sub(r'\W','',s.lower());T=[None]*len(P)
     for a,b,n in difflib.SequenceMatcher(None,[lim(p) for p in P],[lim(w[0]) for w in W],False).get_matching_blocks():
@@ -18,5 +19,5 @@ def alinea(texto,W):   # W: [(palabra oída, a, b)] → tiempos para cada palabr
 if __name__=='__main__':
     from faster_whisper import WhisperModel
     c=json.load(open(sys.argv[1]));d=os.path.dirname(os.path.abspath(sys.argv[1]));M=WhisperModel(os.environ.get('WHISPER','small'),compute_type='int8');R={}
-    for k,v in c['voz'].items():W=[(w.word,w.start,w.end) for s in M.transcribe(os.path.join(d,v['archivo']),language=c.get('idioma','es'),word_timestamps=True)[0] for w in s.words];R[k]={'texto':v['texto'],'palabras':alinea(v['texto'],W)};print(k,len(R[k]['palabras']))
+    for k,v in c['voz'].items():W=[(w.word,w.start,w.end) for s in M.transcribe(oye(os.path.join(d,v['archivo'])),language=c.get('idioma','es'),word_timestamps=True)[0] for w in s.words];R[k]={'texto':v['texto'],'palabras':alinea(v['texto'],W)};print(k,len(R[k]['palabras']))
     json.dump(R,open(os.path.join(d,c.get('palabras','palabras.json')),'w'),ensure_ascii=False,indent=0)

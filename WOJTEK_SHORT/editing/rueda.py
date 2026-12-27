@@ -1,7 +1,7 @@
 """RUEDA · filma y pinta tomas: python3 rueda.py t06,t10 [procesos=2]   (cuadros en cuadros/crudo/tNN y cuadros/pintado/tNN, 810×1440, 8 cuadros de sobra para fundidos)
 Hace falta PINCEL=ruta del filtro compilado (gcc -O3 -march=native -fopenmp pincel.c -o pincel -lm)."""
 import sys,os,json,subprocess,glob,concurrent.futures as F
-A=os.path.dirname(os.path.abspath(__file__));L=json.load(open(A+'/linea.json'));T=L['tomas']+[['fin',L['total']]];D={a[0]:round((b[1]-a[1])*24)+8 for a,b in zip(T,T[1:])};C=A+'/cuadros';P=os.environ.get('PINCEL',A+'/pincel')
+A=os.path.dirname(os.path.abspath(__file__));L=json.load(open(A+'/linea.json'));T=L['tomas']+[['fin',L['total']]];D={a[0]:round((b[1]-a[1])*24)+8 for a,b in zip(T,T[1:])}|{'t00':12};C=A+'/cuadros';P=os.environ.get('PINCEL',A+'/pincel')
 def toma(k):
     c,p=C+'/crudo/'+k,C+'/pintado/'+k;os.makedirs(p,exist_ok=True);n=D[k]
     r=subprocess.run(['node',A+'/filma.cjs',k,c,'--ancho','810','--alto','1440','--hasta',str(n/24)],capture_output=True,text=True);print(k,n,r.stdout.strip()[-200:],r.stderr.strip()[-300:],flush=True)

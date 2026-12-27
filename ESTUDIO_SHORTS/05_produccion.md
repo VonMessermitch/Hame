@@ -47,3 +47,5 @@ La ayuda de YouTube pide avisar cuando el contenido realista está alterado o ge
 | Una comprobación dijo "todo bien" y no era cierto | Umbral más fino que el error de cálculo | Probar primero el detector con una falla conocida |
 | El primer cuadro estaba vacío | El oso entraba caminando a los 0,85 s | Adelantar la toma; el tramo salteado pasó al final y cierra el bucle |
 | Renglón que termina en "un" o "de" | Cortar solo por largo | Lista de palabras sueltas (ya está en `monta.py`) |
+| «Olvidaremos» no se entendía en la mezcla | Un acorde fuerte caía sobre la palabra | El golpe va **después** de la frase; transcribir el archivo final y comparar (así se descubrió) |
+| El MP4 pesaba 149 MB | El grano de la pintura cuesta mucho | Original aparte; al repositorio, copia a 8,5 Mb/s (GitHub no acepta más de 100 MB) |

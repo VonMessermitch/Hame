@@ -96,7 +96,7 @@ for k,t in((62,62.75),(69,63.3),(65,64.1)):pon('piano',nota('piano',k,1.8,.5),t)
 for c,a in((1,Bb),(2,F_)):secc('cuerdas',[a[0],a[1],a[2],a[3]],T(8,c),W(8)*3,.5);arpegio('piano','piano',8,c,a,.42)
 secc('cuerdas',[46,53,58],64.9,1.6,.3);canta('acord','acordeon',8,1,[MB[2],MB[3]],4,.46,.2);canta('solo','violonchelo',8,1,[MB[2],MB[3]],3,.9,-.1)
 # 9 · no lo olvidaremos
-secc('cuerdas',[41,48,57,60,65,69],68.9,2.9,.62);golpe(69.35,1.1,43.65);[pon('arpa',nota('arpa',x,2.2,.5),69.3+i*.05) for i,x in enumerate((53,57,60,65,69,72,77))];pon('solo',nota('violin',84,2.2,.45),69.4,1,-.2);pon('solo',nota('violonchelo',65,2.2,.7),69.35,1,.2)
+secc('cuerdas',[41,48,57],68.9,1.5,.34);secc('cuerdas',[41,48,57,60,65,69],70.22,1.7,.62);golpe(70.3,1.1,43.65);[pon('arpa',nota('arpa',x,2.2,.5),70.26+i*.05) for i,x in enumerate((53,57,60,65,69,72,77))];pon('solo',nota('violin',84,1.4,.45),70.3,1,-.2);pon('solo',nota('violonchelo',65,1.4,.7),70.28,1,.2)
 # 10 · vuelta al bordón del comienzo
 secc('cuerdas',[38,50],71.5,3.4,.46);canta('solo','violonchelo',10,0,[[('F',1),('E',.9),('D',1.1)]],3,.55)
 # sala: reverberación propia (ruido que decae, más oscuro con el tiempo)
