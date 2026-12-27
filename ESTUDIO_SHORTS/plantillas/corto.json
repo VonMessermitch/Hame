@@ -1,0 +1,16 @@
+{
+ "titulo": "{{TITULO}}", "idioma": "es", "fps": 24, "ancho": 1080, "alto": 1920, "total": 12,
+ "tomas": [
+  {"id": "t01", "en": 0, "fuente": "imagenes/t01.jpg", "zoom": [1.0, 1.12], "foco": [0.5, 0.4]},
+  {"id": "t02", "en": 2, "fuente": "cuadros/t02"},
+  {"id": "t03", "en": 5, "fuente": "tomas/t03.mp4", "desde": 0, "entra": [1, 0]}
+ ],
+ "voz": {"n01": {"en": 0.25, "archivo": "audio/voz_privada/n01.wav", "texto": "La primera frase, tal como se lee en pantalla."}},
+ "palabras": "palabras.json", "y_subtitulos": 1392,
+ "rotulos": [
+  {"de": -0.3, "a": 1.8, "texto": "¿PREGUNTA?", "y": 330, "fuente": "Oswald-Bold", "cuerpo": 168, "separa": 2, "borde": 5, "estilo": "golpe"},
+  {"de": 5.2, "a": 8.0, "texto": "LUGAR", "y": 300, "cuerpo": 74, "estilo": "maquina", "raya": 300},
+  {"de": 5.5, "a": 8.0, "texto": "FECHA", "y": 412, "fuente": "Oswald-SemiBold", "cuerpo": 50, "separa": 7}
+ ],
+ "audio": {"musica": "audio/musica.wav", "efectos": "audio/efectos.wav"}
+}

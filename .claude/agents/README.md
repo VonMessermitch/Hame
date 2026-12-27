@@ -33,3 +33,16 @@ también el archivo correspondiente de acá.
 - **Máximo 5 en paralelo**, cada uno con archivos propios y una SPEC común con
   coordenadas, nombres exactos de funciones y reglas.
 - **Los agentes no hacen commit.** Integra, prueba y hace commit el coordinador.
+
+## Estudio de shorts
+
+Agentes para cortos verticales. Guías, plantillas y herramientas en [`ESTUDIO_SHORTS/`](../../ESTUDIO_SHORTS/README.md).
+
+| Agente | Se ocupa de |
+|---|---|
+| `creador-de-shorts` | El corto entero, del tema al archivo revisado |
+| `shorts-investigador` | Fuentes: hecho, testimonio, discutido, leyenda |
+| `shorts-guion-y-ganchos` | Promesa, ganchos, guion con tiempos, atención saludable |
+| `shorts-direccion-visual` | Láminas, tomas en 3D, cámara, luz, continuidad |
+| `shorts-sonido` | Voz con permiso, música original, efectos, mezcla |
+| `shorts-montaje-y-revision` | Montaje, subtítulos, exportación y revisión real |

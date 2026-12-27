@@ -1,0 +1,5 @@
+{"titulo":"Ejemplo mínimo","fps":24,"total":10,
+ "tomas":[{"id":"t01","en":0,"fuente":"imagenes/t01.jpg","zoom":[1.25,1.0],"foco":[0.55,0.35]},{"id":"t02","en":3.5,"fuente":"imagenes/t02.jpg","entra":[1,0],"zoom":[1.0,1.15]},{"id":"t03","en":7,"fuente":"imagenes/t03.jpg","entra":[0,-1],"zoom":[1.0,1.1]}],
+ "voz":{"n01":{"en":0.3,"texto":"Tres imágenes quietas, un solo archivo y ya hay un corto."},"n02":{"en":4.0,"texto":"Lugar, fecha y movimiento."}},
+ "rotulos":[{"de":-0.3,"a":2.2,"texto":"¿SIN VIDEO?","y":190,"fuente":"Oswald-Bold","cuerpo":160,"separa":2,"borde":5,"estilo":"golpe"},{"de":4,"a":6.7,"texto":"MONTE CASSINO","y":300,"estilo":"maquina","raya":300},{"de":4.3,"a":6.7,"texto":"MAYO DE 1944","y":412,"fuente":"Oswald-SemiBold","cuerpo":50,"separa":7},{"de":7.6,"a":9.8,"texto":"LISTO","y":330,"fuente":"Oswald-Bold","cuerpo":130,"color":"rojo","estilo":"sello","gira":4}],
+ "audio":{"musica":"audio/musica.wav","efectos":"audio/efectos.wav"}}
