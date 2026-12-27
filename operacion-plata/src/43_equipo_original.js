@@ -11,8 +11,8 @@ function kitLleno(K, on) {
 /* los más cercanos y a la vista llevan lo suyo entero */
 function pasoKits(C) {
   if (!LOD.kit.e && !LOD.kit.u) return; const D = [4, 7, 11][CAL.v], N = [1, 2, 3][CAL.v], Q = [];
-  for (const e of ENT) { const g = e.g, K = g && g.H && g.H.kit; if (!K) continue; const k = K.id[1] === '_' ? 'u' : 'e'; if (!LOD.kit[k]) continue; _ld.setFromMatrixPosition(g.malla.matrixWorld); _ld.y += .9; _ld.sub(C); const d = _ld.length(); if (g.visible && K.m.visible && !e.fuera && d < (K.z ? D + 1 : D) && (d < 1.5 || _ld.dot(_lf) > d * .3)) Q.push([d - (K.z ? .7 : 0), K, k, g.nom]); else if (K.z) kitLleno(K, 0); }
-  Q.sort((a, b) => a[0] - b[0]).forEach(([, K, k, n], i) => { if (i >= N) return kitLleno(K, 0); const id = n + K.id + K.vr; let z = KITZ.get(id); if (!z) { KITZ.set(id, z = { k, id, t: RELOJ, it: kitArma(n, K.id, K.vr, LOD.kit[k].g) }); KITF.push(z); } z.t = RELOJ; if (z.geo) kitLleno(K, z); });
+  for (const e of ENT) { const g = e.g, K = g && g.H && g.H.kit; if (!K) continue; const k = K.id[1] === '_' ? 'u' : 'e'; if (!LOD.kit[k]) continue; _ld.setFromMatrixPosition(g.malla.matrixWorld); _ld.y += .9; _ld.sub(C); const d = _ld.length(); if (g.visible && K.m.visible && !e.fuera && d < (K.z ? D + 1 : D) && (d < 1.5 || _ld.dot(_lf) > d * .3)) Q.push([d - (K.z ? .7 : 0), K, k, g.nom, LOD.cu[g.nom] && g.malla.geometry === LOD.cu[g.nom].geo ? g.malla.geometry : null]); else if (K.z) kitLleno(K, 0); }
+  Q.sort((a, b) => a[0] - b[0]).forEach(([, K, k, n, fino], i) => { if (i >= N) return kitLleno(K, 0); const id = n + K.id + K.vr + (fino && k === 'e' ? '+' : ''); let z = KITZ.get(id); if (!z) { KITZ.set(id, z = { k, id, t: RELOJ, it: kitArma(n, K.id, K.vr, LOD.kit[k].g, fino) }); KITF.push(z); } z.t = RELOJ; if (z.geo) { if (K.z && K.m.geometry !== z.geo) kitLleno(K, 0); kitLleno(K, z); } });
   /* los que nadie usa hace rato dejan la memoria */ if (KITZ.size > 8) for (const [q, v] of KITZ) if (v.geo && RELOJ - v.t > 25 && !ENT.some((e) => e.g && e.g.H.kit && e.g.H.kit.z && e.g.H.kit.m.geometry === v.geo)) { v.geo.dispose(); KITZ.delete(q); }
 }
 /* un paso de armado por cuadro */
