@@ -5291,11 +5291,11 @@ const LIBERA = ['q_camion', 'q_camion_r', 'q_cama', 'q_estufa', 'q_deposito', 'k
 function liberaTex() { const V = {}; for (const n of LIBERA) if (ORI_T[n] && LOD.ult[n] !== undefined) V[ORI_T[n].f] = Math.max(V[ORI_T[n].f] || 0, LOD.ult[n]); for (const n of LIBERA) { if (LOD.ult[n] === undefined || !ORI.on[n] || RELOJ - V[ORI_T[n].f] < 15) continue; delete LOD.ult[n]; for (const m of CAB[n].p[0].m) { const x = MAT[m.m]; for (const k in x) if (x[k] && x[k].isTexture && x[k] !== ORI.env) x[k].dispose(); } } }
 /* cuerpos: el original se lo llevan los que están más cerca y delante de la cámara; comparte esqueleto con el liviano */
 function pasoCuerpos(C) {
-  if (!LOD.n) return; const D = [6, 9, 13][CAL.v], N = [1, 2, 3][CAL.v], Q = []; CAM.getWorldDirection(_lf);
+  if (!LOD.n && LOD.hd !== 1) return; const D = [6, 9, 13][CAL.v], N = [1, 2, 3][CAL.v], Q = []; CAM.getWorldDirection(_lf);
   for (const e of ENT) { const g = e.g; if (!g || !g.malla || !LOD.cu[g.nom]) continue; _ld.setFromMatrixPosition(g.malla.matrixWorld); _ld.y += .9; _ld.sub(C); const d = _ld.length(), cer = g.malla.geometry === LOD.cu[g.nom].geo; if (g.visible && d < (cer ? D + 1 : D) && (d < 1.5 || _ld.dot(_lf) > d * .3)) Q.push([d - (cer ? .7 : 0), g]); else if (cer) cuerpoCerca(g, 0); }
   Q.sort((a, b) => a[0] - b[0]).forEach(([, g], i) => cuerpoCerca(g, i < N));
 }
-function cuerpoCerca(g, on) { const c = LOD.cu[g.nom], m = g.malla; if (on === (m.geometry === c.geo) || !on && !g.liv) return; if (on) { g.liv = [m.geometry, m.material]; m.geometry = c.geo; m.material = telaMat(c.m, g.uni, 0); m._lz = 1; m.castShadow = false; m.receiveShadow = true; if (!g.som2) { const q = g.som2 = new T.SkinnedMesh(g.liv[0], SOMBP); q.bind(m.skeleton, m.bindMatrix); q.frustumCulled = m.frustumCulled; q._lz = 1; q.castShadow = true; m.parent.add(q); } g.som2.visible = true; } else { [m.geometry, m.material] = g.liv; m.castShadow = true; g.som2.visible = false; } }
+function cuerpoCerca(g, on) { const c = LOD.cu[g.nom], m = g.malla; if (on === (m.geometry === c.geo) || !on && !g.liv || on && c.vale && !c.vale(g)) return; if (on) { g.liv = [m.geometry, m.material]; m.geometry = c.geo; m.material = c.mat ? c.mat(g) : telaMat(c.m, g.uni, 0); m._lz = 1; m.castShadow = false; m.receiveShadow = true; if (!g.som2) { const q = g.som2 = new T.SkinnedMesh(g.liv[0], SOMBP); q.bind(m.skeleton, m.bindMatrix); q.frustumCulled = m.frustumCulled; q._lz = 1; q.castShadow = true; m.parent.add(q); } g.som2.visible = true; } else { [m.geometry, m.material] = g.liv; m.castShadow = true; g.som2.visible = false; } }
 /* modelos/soldados_chile.bin (tools/soldados_chile.py DIR completo): la malla entera con los pesos ya medidos, y sus dos texturas de 2048 */
 async function bajaCuerpos() {
   if (LOD.n) return; const r = await fetch('modelos/soldados_chile.bin'); if (!r.ok) throw Error('soldados ' + r.status); const b = await abreGz(await r.arrayBuffer()), h = new DataView(b).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, h)));
@@ -5308,7 +5308,7 @@ async function bajaCuerpos() {
     g.boundingSphere = new T.Sphere(new T.Vector3(0, 1, 0), 1.9); LOD.cu[k] = { geo: g, m: 't' + (200 + q.t) }; await new Promise((ok) => setTimeout(ok)); }
   LOD.n = 1;
 }
-function sueltaCuerpos() { for (const e of ENT) if (e.g && e.g.liv) cuerpoCerca(e.g, 0); for (const k in LOD.cu) { LOD.cu[k].geo.dispose(); for (const id in PIEL) if (id.startsWith(LOD.cu[k].m)) { PIEL[id].dispose(); delete PIEL[id]; } } for (const i of [200, 201]) if (TEX[i]) { TEX[i].dispose(); delete TEX[i]; } LOD.cu = {}; LOD.n = 0; }
+function sueltaCuerpos() { for (const e of ENT) if (e.g && e.g.liv && LOD.cu[e.g.nom] && !LOD.cu[e.g.nom].hd) cuerpoCerca(e.g, 0); for (const k in LOD.cu) { if (LOD.cu[k].hd) continue; LOD.cu[k].geo.dispose(); for (const id in PIEL) if (id.startsWith(LOD.cu[k].m)) { PIEL[id].dispose(); delete PIEL[id]; } } for (const i of [200, 201]) if (TEX[i]) { TEX[i].dispose(); delete TEX[i]; } for (const k in LOD.cu) if (!LOD.cu[k].hd) delete LOD.cu[k]; LOD.n = 0; }
 { const p0 = pasoLuz; pasoLuz = function (dt) { pasoLod(); return p0(dt); }; }
 
 /* ARQUITECTURA · lienzos (revoque, adoquín, arena…) y edificios de Montevideo por módulos: planta baja comercial, balcones, cornisas, art déco */
@@ -7221,8 +7221,8 @@ function cuerpo(uni) {
   bo('b', pel, 0, 0); bo('es', H.b, 0, YES - HIP); bo('ch', H.es, 0, CHY - YES); bo('cu', H.ch, 0, J.neck[1] - .03 - CHY, -.02); bo('hd', H.cu, 0, .07, .01); bo('mo', H.ch, 0, 1.44 - CHY, -.12); bo('mn', H.hd, 0, cu0(J, M) - J.neck[1], .02); bo('y1', H.b, 0, YES - HIP); bo('y2', H.es, 0, CHY - YES); huesosCara(H, bo); huesosPliegue(H, bo); const L = H.L = {};
   for (const k of ['R', 'L']) {
     const s = J['sh' + k], e = J['co' + k], h = J['mu' + k], sx = sgn(s[0]) * .05, lA = hyp(e[0] - s[0], e[1] - s[1], e[2]), lB = hyp(h[0] - e[0], h[1] - e[1], h[2] - e[2]); bo('c' + k, H.ch, sx, s[1] - .02 - CHY); bo('a' + k, H['c' + k], s[0] - sx, .02); bo('e' + k, H['a' + k], 0, -lA); bo('m' + k, H['e' + k], 0, -lB); bo('g' + k, H['m' + k], 0, -.095); bo('f' + k, H['g' + k], 0, -.055); bo('i' + k, H['m' + k], 0, -.095, .016); bo('j' + k, H['i' + k], 0, -.055); bo('t' + k, H['m' + k], 0, -.08, .038); bo('r' + k, H['e' + k], 0, -lB * .5);
-    const i = k === 'R' ? 1 : 2, p = J['HP' + k], q = J['RO' + k], a = J['TO' + k], c = hyp(q[0] - p[0], q[1] - p[1], q[2] || 0), rz = q[2] || 0, d = hyp(a[0] - q[0], a[1] - q[1], ZTB - rz); bo('l' + i, pel, p[0], 0); bo('k' + i, H['l' + i], 0, -c); bo('p' + i, H['k' + i], 0, -d); bo('d' + i, H['p' + i], 0, .035 - TOB, ZPU - ZTB); bo('s' + k, H['c' + k], s[0] - sx, .02); bo('b' + k, H['c' + k], s[0] - sx, .02); bo('x' + k, H['e' + k], 0, -lB); bo('q' + k, H['a' + k], 0, -lA); bo('n' + i, pel, p[0], 0); bo('o' + i, H['l' + i], 0, -c); for (const [h, z] of [['v', .1], ['w', -.12]]) bo(h + k, H.b, sgn(p[0]) * .1, .93 - HIP, z);
-    L[k] = { lA, lB, c, d, lp: (c + d) / .73, px: p[0], cl: new T.Vector3(sx, s[1] - .02 - CHY, 0), s: new T.Vector3(s[0] - sx, .02, 0) };
+    const i = k === 'R' ? 1 : 2, p = J['HP' + k], q = J['RO' + k], a = J['TO' + k], c = hyp(q[0] - p[0], q[1] - p[1], q[2] || 0), rz = q[2] || 0, d = hyp(a[0] - q[0], a[1] - q[1], ZTB - rz); bo('l' + i, pel, p[0], p[1] - HIP); bo('k' + i, H['l' + i], 0, -c); bo('p' + i, H['k' + i], 0, -d); bo('d' + i, H['p' + i], 0, .035 - TOB, ZPU - ZTB); bo('s' + k, H['c' + k], s[0] - sx, .02); bo('b' + k, H['c' + k], s[0] - sx, .02); bo('x' + k, H['e' + k], 0, -lB); bo('q' + k, H['a' + k], 0, -lA); bo('n' + i, pel, p[0], p[1] - HIP); bo('o' + i, H['l' + i], 0, -c); for (const [h, z] of [['v', .1], ['w', -.12]]) bo(h + k, H.b, sgn(p[0]) * .1, .93 - HIP, z);
+    L[k] = { lA, lB, c, d, lp: (c + d) / .73, px: p[0], py: p[1] - HIP, cl: new T.Vector3(sx, s[1] - .02 - CHY, 0), s: new T.Vector3(s[0] - sx, .02, 0) };
   }
   const m = new T.SkinnedMesh(geo, telaMat(M.piel.m, U, VIEJO3[n], n, pie)), B = HUE.map((k) => H[k]); inn.add(m);
   if (!M.inv) {   /* pose de la malla: brazos abiertos, piernas en compás, tobillo algo atrás */
@@ -7329,7 +7329,7 @@ function posar(e, dt) {
   /* piernas */
   const sueloP = e.pisa && !mo && tu < .5; let baja = 0; if (sueloP) { const s = Math.sin(e.yaw), c = Math.cos(e.yaw); for (let i = 0; i < 2; i++) { const P0 = mv > .5 ? pies[i] : null, l = L[i ? 'L' : 'R'], F_ = !P0 && e.pieF && e.pieF[i].q ? e.pieF[i] : null, fx = P0 ? P0.x + l.px : lerp(PLA.pie[i][0], PLA.rodilla[i][0], ag), fz = P0 ? P0.z : lerp(PLA.pie[i][1], PLA.rodilla[i][1], ag), X = F_ ? F_.wx : e.x + (fx * c + fz * s) * KS, Z = F_ ? F_.wz : e.z + (-fx * s + fz * c) * KS; let y = suelo(X, Z, e.y + .1); if (F_ && F_.k >= 1) { /* la punta también: parado al borde del cordón, el pie sube entero */ const d = _s.C.set(0, 0, .19).applyQuaternion(F_.q); y = Math.max(y, suelo(X + d.x, Z + d.z, e.y + .1)); } puH[i] = cl((y - e.y) / KS, -.24, .24); if (P0 && v > 1 && ALZ.h[i] > .03) { /* el que va por el aire ya mira dónde va a caer: cordón, escalón o loma */ y = Math.max(y, suelo(X + (e.vf * s + e.vl * c) * .13, Z + (e.vf * c - e.vl * s) * .13, e.y + .1)); } puP[i] = cl((y - e.y) / KS, -.24, .24); } const kr = ex(v > 1 ? 20 : 12); e.dR = Math.max(puH[0], lerp(e.dR || 0, puP[0], kr)); e.dL = Math.max(puH[1], lerp(e.dL || 0, puP[1], kr)); baja = Math.min(0, e.dR, e.dL); /* cordón y escalones: el cuerpo no salta con el piso, sube empujando con la pierna */ { const d = e.y - (e.yAn === undefined ? e.y : e.yAn); e.yAn = e.y; if (!e.vc && Math.abs(d) < .35) e.yOf = cl((e.yOf || 0) - d / KS, -.24, .05); e.yOf *= Math.exp(-dt * 8.5); baja += e.yOf; } pel.y += baja; Y1.y += baja; C.y += baja; } else { e.dR = e.dL = e.yOf = 0; e.yAn = undefined; }
   for (let i = 0; i < 2; i++) {
-    const kL = i ? 'L' : 'R', l = L[kL], sg = i ? 1 : -1, n = i + 1, S = _V.s.set(l.px, 0, 0).applyQuaternion(_Q[1].copy(Q.b)).add(pel), P = _V.p, po = _V.o, qf = Q['p' + n];
+    const kL = i ? 'L' : 'R', l = L[kL], sg = i ? 1 : -1, n = i + 1, S = _V.s.set(l.px, l.py, 0).applyQuaternion(_Q[1].copy(Q.b)).add(pel), P = _V.p, po = _V.o, qf = Q['p' + n];
     if (mo === 'monta') { P.set(sg * .4, pel.y - bj - .62, .16); po.set(sg * 1.2, 0, 1); eul(qf, -.15, sg * .35, 0); }
     else {
       const a = A[i], b = B[i], c = C_[i]; let x = lerp(lerp(a[0], b[0], kA), c[0], kB), z = lerp(lerp(a[1], b[1], kA), c[1], kB), gy = lerp(lerp(a[2], b[2], kA), c[2], kB), ta = lerp(lerp(a[3], b[3], kA), c[3], kB); if (e.tira > 0 && !kB && i) z += .22 * tramo(tk, .3, .55) * (1 - tramo(tk, .8, 1)); const al = ta * 1.05; P.set(x + Math.sin(gy) * ZTB, TOB * Math.cos(al) + Math.sin(al) * (ZPU - ZTB) * .95 - (1 - Math.cos(al)) * .02, z + Math.cos(gy) * ZTB + Math.sin(al) * -.0); eul(qf, al, gy, 0); po.set(sg * (.12 + ag * .12) + Math.sin(gy) * .8, -.5 * ta, 1);
@@ -7344,8 +7344,8 @@ function posar(e, dt) {
   brazos(e, dt, { C, lean, tw, ap, ag, tu, mi, mv, cor, t, pist, tk, ti, mo, yl, rol, nS, kg: kg * mv * (1 - ap) });
   if (nS && e.arma3 && e.arma3.visible) encara(e, C, nS[88] * (1 - mi));
   /* de giros globales a locales */
-  const loc = (k, p) => { H[k].quaternion.copy(p ? _Q[7].copy(Q[p]).invert() : _Q[7].identity()).multiply(Q[k]); }; loc('b'); loc('es', 'b'); loc('ch', 'es'); loc('cu', 'ch'); loc('hd', 'cu'); for (const k of ['R', 'L']) { loc('c' + k, 'ch'); loc('a' + k, 'c' + k); loc('e' + k, 'a' + k); loc('r' + k, 'e' + k); loc('m' + k, 'e' + k); } for (const n of [1, 2]) { H['l' + n].quaternion.copy(Q['l' + n]); H['l' + n].position.set(L[n === 1 ? 'R' : 'L'].px, 0, 0).applyQuaternion(Q.b); loc('k' + n, 'l' + n); loc('p' + n, 'k' + n); loc('d' + n, 'p' + n); }
-  libraBrazos(e, dt, !mo && !(e.arma3 && !e.sinArma && !e.colgada && (!pist || e.arma3.visible)) && !e.mgun && !(e.tira > 0) && !e.radio);
+  const loc = (k, p) => { H[k].quaternion.copy(p ? _Q[7].copy(Q[p]).invert() : _Q[7].identity()).multiply(Q[k]); }; loc('b'); loc('es', 'b'); loc('ch', 'es'); loc('cu', 'ch'); loc('hd', 'cu'); for (const k of ['R', 'L']) { loc('c' + k, 'ch'); loc('a' + k, 'c' + k); loc('e' + k, 'a' + k); loc('r' + k, 'e' + k); loc('m' + k, 'e' + k); } for (const n of [1, 2]) { H['l' + n].quaternion.copy(Q['l' + n]); H['l' + n].position.set(L[n === 1 ? 'R' : 'L'].px, L[n === 1 ? 'R' : 'L'].py, 0).applyQuaternion(Q.b); loc('k' + n, 'l' + n); loc('p' + n, 'k' + n); loc('d' + n, 'p' + n); }
+  anatomia(e, dt); libraBrazos(e, dt, !mo && !(e.arma3 && !e.sinArma && !e.colgada && (!pist || e.arma3.visible)) && !e.mgun && !(e.tira > 0) && !e.radio); munecas(e);
   /* mochila: resorte contra el arranque y la frenada, más el golpe de cada paso */
   { const ac = cl((v - (e.vAn || 0)) / Math.max(dt, .008), -14, 14); e.vAn = v; let h = Math.min(dt, .1); e.moA = e.moA || 0; e.moV = e.moV || 0; for (; h > 0; h -= .02) { const q = Math.min(h, .02); e.moV += (-e.moA * 190 - e.moV * 13 + ac * .9) * q; e.moA += e.moV * q; } const p2 = Math.sin(e.fase * 4 * PI) * mv; H.mo.rotation.set(cl(e.moA, -.1, .1) + p2 * (.012 + cor * .03), 0, Math.sin(e.fase * 2 * PI) * mv * (.01 + cor * .02));
     formas(e, dt, mv, cor); if (H.kit) pasoKit(e, dt, mv, cor, tu);
@@ -7460,7 +7460,7 @@ const HMU = ['b', 'es', 'ch', 'cu', 'hd', 'aR', 'eR', 'aL', 'eL', 'l1', 'k1', 'l
 function poseMuerte(e, dt) { const v = e.mq2; poseCaida(e, dt); if (!(v && e.mt > 2.4)) { libraBrazos(e, dt, 1); if (!e.ml) { apoyaMochila(e); apoyaBrazos(e); } munieco(e, dt); } }
 function poseCaida(e, dt) {
   const H = e.g.H, I = e.g.inn, c = e.caida = cl(e.caida | 0, 0, 24), S = CAE[c]; e.mt += dt; if (e.mt > 2.4 && e.mq2) return; if (e.mt > 2.3) e.mq2 = 1; const t = e.mFin ? 9 : e.mt; /* sacudido por otra explosión: la caída ya terminó, solo se mueve el cuerpo */ if (e.gyr) { e.yaw += e.gyr * dt; e.g.rotation.y = e.yaw; e.gyr *= Math.exp(-dt * 3); if (e.vy === undefined) { e.gyr = 0; if (e.lej < 30) SON.en('caida', e.x, e.y, e.z, .45); } }
-  if (!e.mq) { e.mq = {}; for (const k of HMU) e.mq[k] = H[k].quaternion.clone(); e.mp = H.pel.position.clone(); e.ml = e.tuS > .5 ? 1 : 0; for (const k of ['l1', 'l2']) H[k].position.set(H.L[k === 'l1' ? 'R' : 'L'].px, 0, 0); for (const k of ['R', 'L']) { const s = k === 'R' ? 1 : -1; for (const [h, a] of [['g', .3], ['f', .4], ['i', .2], ['j', .3], ['t', .1]]) H[h + k].rotation.set(0, 0, s * a); } }
+  if (!e.mq) { e.mq = {}; for (const k of HMU) e.mq[k] = H[k].quaternion.clone(); e.mp = H.pel.position.clone(); e.ml = e.tuS > .5 ? 1 : 0; for (const k of ['l1', 'l2']) H[k].position.set(H.L[k === 'l1' ? 'R' : 'L'].px, H.L[k === 'l1' ? 'R' : 'L'].py, 0); for (const k of ['R', 'L']) { const s = k === 'R' ? 1 : -1; for (const [h, a] of [['g', .3], ['f', .4], ['i', .2], ['j', .3], ['t', .1]]) H[h + k].rotation.set(0, 0, s * a); } }
   if (H.kit) for (const c of H.kit.q) c.b.quaternion.slerp(_Q[1].identity(), Math.min(1, dt * 3));
   for (const k of ['rR', 'rL', 'mo']) H[k].quaternion.slerp(_Q[1].identity(), Math.min(1, dt * 5));
   if (!e.ml && c > 5 && muerteCap(e, dt, t, c)) return;
@@ -7476,9 +7476,12 @@ function soltarArma(e, dt, d) { const W = e.arma3; if (!W || !W.visible || e.col
    de la pierna 4 cm por fuera de la rodilla verdadera. Acá se mide el centro real de cada pierna, se calcula dónde va cada articulación y se lleva la tela con
    su hueso usando los mismos pesos; después el esqueleto, el equipo y las zonas de impacto salen de las medidas nuevas.
    Cada cuerpo corregido es una copia (nombre + 'p'): los bandos que siguen con el original no cambian */
-const PROPO = { hombro: .86, tronco: .87, brazo: 1.09, ante: .85, grueso: .93, muslo: .93, rodilla: .53, cadera: .112 };
+const PROPO = { hombro: .86, tronco: .87, brazo: 1.09, ante: .8, grueso: .93, muslo: .93, rodilla: .535, cadera: .112, alza: .045, mano: .93, pie: .88, ruedo: .075 };
+/* Anatomía (Drillis y Contini, en partes de la altura; estos cuerpos miden 1,86 en la malla): cadera 53 %, rodilla 28,5 %, brazo 18,6 %, antebrazo 14,6 %, mano 10,8 %, pie 15,2 %.
+   alza: la articulación de la cadera sube y la pierna se alarga desde arriba; la cintura, el pecho y los pies quedan donde estaban, así el equipo y las animaciones siguen valiendo.
+   ruedo: la falda de la chaquetilla se acorta hasta la entrepierna. mano y pie: largo respecto del original */
 /* los de bombacha (infantería uruguaya y paraguaya, marinería) traen el brazo corto y la espalda más ancha todavía */
-const PROPO_T = Object.assign({}, PROPO, { hombro: .81, tronco: .83, brazo: 1.2, ante: .98 }), propoDe = (n) => /Tommy|Soldier3p?$/.test(n) ? PROPO_T : PROPO;
+const PROPO_T = Object.assign({}, PROPO, { hombro: .81, tronco: .83, brazo: 1.2, ante: .93 }), propoDe = (n) => /Tommy|Soldier3p?$/.test(n) ? PROPO_T : PROPO;
 /* los chilenos ya vienen con medidas de persona: solo toman los movimientos */
 const conCopia = (n) => !/Chile|Mujer|Thug/.test(n);
 /* cuerpos que son otro con distinta lámina */
@@ -7494,14 +7497,14 @@ function proporcion(geo, J, n) {
     const n = k === 'R' ? 1 : 2, g = k === 'R' ? -1 : 1, s0 = V(J['sh' + k][0], J['sh' + k][1]), c0 = V(...J['co' + k]), m0 = V(...J['mu' + k]), s1 = s0.clone(); s1.x *= F.hombro;
     const c1 = c0.clone().sub(s0).multiplyScalar(F.brazo).add(s1), m1 = m0.clone().sub(c0).multiplyScalar(F.ante).add(c1);
     /* tramo: estira a lo largo del hueso y afina de través; puesto: se mueve entero */
-    const tramoH = (a0, b0, a1, b1, gr) => { const d0 = b0.clone().sub(a0), l0 = d0.length(); d0.divideScalar(l0); const q = new T.Quaternion().setFromUnitVectors(d0, b1.clone().sub(a1).normalize()), l1 = b1.distanceTo(a1), t = V(0, 0), r = V(0, 0); return (v) => { r.copy(v).sub(a0); const u = r.dot(d0); t.copy(d0).multiplyScalar(u); r.sub(t).multiplyScalar(gr).add(t.multiplyScalar(l1 / l0)); return r.applyQuaternion(q).add(a1); }; }, puesto = (a, b) => { const d = b.clone().sub(a), r = V(0, 0); return (v) => r.copy(v).add(d); };
-    B['a' + k] = tramoH(s0, c0, s1, c1, F.grueso); B['e' + k] = B['r' + k] = tramoH(c0, m0, c1, m1, F.grueso); for (const h of 'mgfijt') B[h + k] = puesto(m0, m1); B['q' + k] = puesto(c0, c1); B['s' + k] = puesto(s0, s1);
+    const tramoH = (a0, b0, a1, b1, gr) => { const d0 = b0.clone().sub(a0), l0 = d0.length(); d0.divideScalar(l0); const q = new T.Quaternion().setFromUnitVectors(d0, b1.clone().sub(a1).normalize()), l1 = b1.distanceTo(a1), t = V(0, 0), r = V(0, 0); return (v) => { r.copy(v).sub(a0); const u = r.dot(d0); t.copy(d0).multiplyScalar(u); r.sub(t).multiplyScalar(gr).add(t.multiplyScalar(l1 / l0)); return r.applyQuaternion(q).add(a1); }; }, chico = (a, b, e, ez) => (v) => r_.copy(v).sub(a).multiply(_vb.set(e, e, ez || e)).add(b), r_ = V(0, 0), puesto = (a, b) => { const d = b.clone().sub(a), r = V(0, 0); return (v) => r.copy(v).add(d); };
+    B['a' + k] = tramoH(s0, c0, s1, c1, F.grueso); B['e' + k] = B['r' + k] = tramoH(c0, m0, c1, m1, F.grueso); for (const h of 'mgfijt') B[h + k] = chico(m0, m1, F.mano); B['q' + k] = puesto(c0, c1); B['s' + k] = puesto(s0, s1);
     /* pierna: de las medidas reales de la malla a cadera más junta y rodilla más alta */
-    const xt = centroPierna(geo, k, .13), xr = centroPierna(geo, k, .5), h0 = V(g * F.cadera / F.tronco, HIP), r0 = V(xr, .5, -.01), t0 = V(xt - (xr - xt) * .08, TOB, ZTB), h1 = V(g * F.cadera, HIP), dx = h1.x - h0.x, r1 = V(xr + dx * 1.4, F.rodilla, -.01), t1 = V(t0.x + dx * 1.4, TOB, ZTB);
-    B['l' + n] = B['u' + n] = tramoH(h0, r0, h1, r1, F.muslo); B['k' + n] = tramoH(r0, t0, r1, t1, .96); B['p' + n] = B['d' + n] = puesto(t0, t1); B['o' + n] = puesto(r0, r1); B['n' + n] = puesto(h0, h1);
-    U[k] = { sh: [s1.x, s1.y], co: c1.toArray(), mu: m1.toArray(), de: V(...J['de' + k]).add(m1).sub(m0).toArray(), HP: [h1.x, HIP], RO: [r1.x, r1.y, r1.z], TO: [t1.x, TOB] };
+    const xt = centroPierna(geo, k, .13), xr = centroPierna(geo, k, .5), h0 = V(g * F.cadera / F.tronco, HIP), r0 = V(xr, .5, -.01), t0 = V(xt - (xr - xt) * .08, TOB, ZTB), h1 = V(g * F.cadera, HIP + F.alza), dx = h1.x - h0.x, r1 = V(xr + dx * 1.4, F.rodilla, -.01), t1 = V(t0.x + dx * 1.4, TOB, ZTB);
+    B['l' + n] = B['u' + n] = tramoH(h0, r0, h1, r1, F.muslo); B['k' + n] = tramoH(r0, t0, r1, t1, .96); { const t2 = V(t0.x, 0, ZTB), t3 = V(t1.x, 0, ZTB); B['p' + n] = B['d' + n] = (v) => { const p = r_.copy(v).sub(t2); p.x *= .95; p.z *= F.pie; return p.add(t3); }; } B['o' + n] = puesto(r0, r1); B['n' + n] = puesto(h0, h1);
+    U[k] = { sh: [s1.x, s1.y], co: c1.toArray(), mu: m1.toArray(), de: V(...J['de' + k]).sub(m0).multiplyScalar(F.mano).add(m1).toArray(), HP: [h1.x, HIP + F.alza], RO: [r1.x, r1.y, r1.z], TO: [t1.x, TOB] };
   }
-  const v = new T.Vector3(), o = new T.Vector3(), cu = J.neck[1], tr = (q) => { const f = lerp(F.tronco, 1, tramo(q.y, cu - .1, cu + .02)); return _va.set(q.x * f, q.y, q.z * lerp(.96, 1, tramo(q.y, cu - .1, cu + .02))); };
+  const v = new T.Vector3(), o = new T.Vector3(), cu = J.neck[1], tr = (q) => { const f = lerp(F.tronco, 1, tramo(q.y, cu - .1, cu + .02)); return _va.set(q.x * f, q.y + F.ruedo * (1 - tramo(q.y, .74, 1.03)), q.z * lerp(.96, 1, tramo(q.y, cu - .1, cu + .02))); };
   for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); o.set(0, 0, 0); for (let j = 0; j < 4; j++) { const w = SW.array[i * 4 + j]; if (w) o.addScaledVector((B[HUE[SI.array[i * 4 + j]]] || tr)(v), w); } P.setXYZ(i, o.x, o.y, o.z); }
   P.needsUpdate = true; for (const k in U) for (const h in U[k]) J[h + k] = U[k][h]; J.prop = 1;
 }
@@ -7533,7 +7536,7 @@ function muerteCap(e, dt, t, c) {
   for (const [s, i, g] of [['L', 14, HP], ['R', 17, -HP]]) { const al = _cq[0].setFromAxisAngle(_cv[0].set(0, 0, 1), g); Q['c' + s].copy(CA1[i - 1]); Q['a' + s].copy(CA1[i]).multiply(al); Q['e' + s].copy(CA1[i + 1]).multiply(al); Q['m' + s].copy(Q['e' + s]); }
   const LP = L.R.c + L.R.d, y = _ch.y * .863 + .1 * cl(1 - _ch.y, 0, 1); H.pel.position.set(lerp(e.mp.x, _ch.x * LP, k), lerp(e.mp.y, y, k), lerp(e.mp.z, _ch.z * LP, k)); e.g.inn.rotation.set(0, 0, 0); e.g.inn.position.y = 0;
   const pa = { b: 0, es: 'b', ch: 'es', cu: 'ch', hd: 'cu', cR: 'ch', aR: 'cR', eR: 'aR', mR: 'eR', cL: 'ch', aL: 'cL', eL: 'aL', mL: 'eL', l1: 0, k1: 'l1', p1: 'k1', d1: 'p1', l2: 0, k2: 'l2', p2: 'k2', d2: 'p2' }; for (const h of HMU) { const q = _cq[1]; if (pa[h]) q.copy(Q[pa[h]]).invert().multiply(Q[h]); else q.copy(Q[h]); H[h].quaternion.copy(e.mq[h]).slerp(q, k); }
-  for (const i of [1, 2]) H['l' + i].position.set(L[i === 1 ? 'R' : 'L'].px, 0, 0).applyQuaternion(H.b.quaternion);
+  for (const i of [1, 2]) H['l' + i].position.set(L[i === 1 ? 'R' : 'L'].px, L[i === 1 ? 'R' : 'L'].py, 0).applyQuaternion(H.b.quaternion);
   formas(e, dt, 0, 0); soltarArma(e, dt, c === 7 ? -1 : 1); return 1;
 }
 /* la mochila apoya en el piso: si queda debajo del cuerpo se aplasta con el peso, levanta el torso y los brazos cuelgan a los costados */
@@ -7657,17 +7660,17 @@ function poseToma(e, dt) {
   for (const [s, i, g] of [['L', 14, HP], ['R', 17, -HP]]) { const al = _toQ[0].setFromAxisAngle(_toV[1].set(0, 0, 1), g); Q['c' + s].copy(CA1[i - 1]); Q['a' + s].copy(CA1[i]).multiply(al); Q['e' + s].copy(CA1[i + 1]).multiply(al); Q['m' + s].copy(Q['e' + s]); }
   /* altura: lo más bajo del cuerpo apoya en el piso */
   const al_ = [9, 9]; const P = _toV[2].set(q.quieto || !q.bu ? 0 : h.x * LP, 0, q.quieto || !q.bu ? 0 : h.z * LP); let pie = 9, otro = 9; const v = _toV[3], w = _toV[4];
-  for (const [n, s] of [[1, 'R'], [2, 'L']]) { const l = L[s]; v.set(l.px, 0, 0).applyQuaternion(Q.b); v.add(w.set(0, -l.c, 0).applyQuaternion(Q['l' + n])); otro = Math.min(otro, v.y - .07); v.add(w.set(0, -l.d, 0).applyQuaternion(Q['k' + n])); for (const z of [-.08, .14]) al_[n - 1] = Math.min(al_[n - 1], v.y + w.set(0, -TOB, z).applyQuaternion(Q['p' + n]).y); pie = Math.min(pie, al_[n - 1]); }
+  for (const [n, s] of [[1, 'R'], [2, 'L']]) { const l = L[s]; v.set(l.px, l.py, 0).applyQuaternion(Q.b); v.add(w.set(0, -l.c, 0).applyQuaternion(Q['l' + n])); otro = Math.min(otro, v.y - .07); v.add(w.set(0, -l.d, 0).applyQuaternion(Q['k' + n])); for (const z of [-.08, .14]) al_[n - 1] = Math.min(al_[n - 1], v.y + w.set(0, -TOB, z).applyQuaternion(Q['p' + n]).y); pie = Math.min(pie, al_[n - 1]); }
   { const tr = _toV[5].set(0, YES - HIP, 0).applyQuaternion(Q.b); tr.add(w.set(0, CHY - YES, 0).applyQuaternion(Q.es)); otro = Math.min(otro, -.1, tr.y - .13, tr.y + w.set(0, .46, .02).applyQuaternion(Q.ch).y - .1); for (const s of ['R', 'L']) { const l = L[s]; v.copy(l.cl).add(l.s).applyQuaternion(Q.ch).add(tr); v.add(w.set(0, -l.lA, 0).applyQuaternion(Q['a' + s])); otro = Math.min(otro, v.y - .05); v.add(w.set(0, -l.lB, 0).applyQuaternion(Q['e' + s])); otro = Math.min(otro, v.y - .035); } }
   if (m.m && m.v && q.bu) P.y = alzaEn(m, L, q.t / m.d) - .006; /* la curva pareja de la marcha de todos los días: atada al pie más bajo, la cadera daba sacudones */ else if (m.m) P.y = -pie + h.y * LP; else { P.y = h.y * .863 + .1 * cl(1 - h.y, 0, 1); const b = Math.min(pie, otro) + P.y; if (b < 0) P.y -= b; else if (h.y > .6) P.y -= b * tramo(h.y, .6, .78) * (1 - tramo(b, .05, .11)); }
-  if (m.m && m.v && !q.quieto && !e.en && dt > 0) { /* en marcha, el pie de apoyo también se clava */ e.vT = zancada(m, L) / m.d * q.vel * LP * KS; for (const [n, s] of [[1, 'R'], [2, 'L']]) { const l = L[s], S = _V.s.set(l.px, 0, 0).applyQuaternion(Q.b).add(P), D = _V.p.set(0, -l.c, 0).applyQuaternion(Q['l' + n]).add(S), po = _V.o.set(0, 0, 1).applyQuaternion(Q['l' + n]); D.add(w.set(0, -l.d, 0).applyQuaternion(Q['k' + n])); const x = D.x, y = D.y, z = D.z, r = al_[n - 1] - pie + h.y * LP; D.y += Math.max(0, lerp(al_[n - 1] + P.y, r, 1 - tramo(r, .012, .07))) - al_[n - 1] - P.y; clavaPie(e, n - 1, D, Q['p' + n], r, dt, k); if (hyp(D.x - x, D.y - y, D.z - z) > .002) dosHuesos(S, D, l.c, l.d, po, Q['l' + n], Q['k' + n], 1); } e.vT = 0; }
+  if (m.m && m.v && !q.quieto && !e.en && dt > 0) { /* en marcha, el pie de apoyo también se clava */ e.vT = zancada(m, L) / m.d * q.vel * LP * KS; for (const [n, s] of [[1, 'R'], [2, 'L']]) { const l = L[s], S = _V.s.set(l.px, l.py, 0).applyQuaternion(Q.b).add(P), D = _V.p.set(0, -l.c, 0).applyQuaternion(Q['l' + n]).add(S), po = _V.o.set(0, 0, 1).applyQuaternion(Q['l' + n]); D.add(w.set(0, -l.d, 0).applyQuaternion(Q['k' + n])); const x = D.x, y = D.y, z = D.z, r = al_[n - 1] - pie + h.y * LP; D.y += Math.max(0, lerp(al_[n - 1] + P.y, r, 1 - tramo(r, .012, .07))) - al_[n - 1] - P.y; clavaPie(e, n - 1, D, Q['p' + n], r, dt, k); if (hyp(D.x - x, D.y - y, D.z - z) > .002) dosHuesos(S, D, l.c, l.d, po, Q['l' + n], Q['k' + n], 1); } e.vT = 0; }
   H.pel.position.copy(q.mq.p).lerp(P, k); e.g.inn.rotation.set(0, 0, 0); e.g.inn.position.y = 0; for (const n of HMU) { const x = _toQ[1]; if (PADRE[n]) x.copy(Q[PADRE[n]]).invert().multiply(Q[n]); else x.copy(Q[n]); H[n].quaternion.copy(q.mq[n]).slerp(x, k); }
-  for (const i of [1, 2]) H['l' + i].position.set(L[i === 1 ? 'R' : 'L'].px, 0, 0).applyQuaternion(H.b.quaternion); for (const n of ['rR', 'rL']) H[n].quaternion.slerp(_toQ[1].identity(), Math.min(1, dt * 6));
-  libraBrazos(e, dt, q.manda ? 0 : 1); if (e.falda) faldaSent(e, 0); formas(e, dt, 0, 0); if (H.kit) pasoKit(e, dt, 0, 0, h.y < .5 ? 1 : 0); if (h.y < .45 && e.lej < 40) { apoyaMochila(e); apoyaBrazos(e); }
+  for (const i of [1, 2]) H['l' + i].position.set(L[i === 1 ? 'R' : 'L'].px, L[i === 1 ? 'R' : 'L'].py, 0).applyQuaternion(H.b.quaternion); for (const n of ['rR', 'rL']) H[n].quaternion.slerp(_toQ[1].identity(), Math.min(1, dt * 6));
+  anatomia(e, dt); libraBrazos(e, dt, q.manda ? 0 : 1); if (e.falda) faldaSent(e, 0); formas(e, dt, 0, 0); if (H.kit) pasoKit(e, dt, 0, 0, h.y < .5 ? 1 : 0); if (h.y < .45 && e.lej < 40) { apoyaMochila(e); apoyaBrazos(e); } munecas(e);
   const W = e.arma3; if (W && !e.colgada) { /* el fusil en la derecha, por el centro, apuntando adelante */ W.visible = q.arma !== 0; if (W.visible) { H.mR.updateWorldMatrix(true, false); const G = EMP[e.arma] || EMP.fusil, f = e.arma === 'pistola' ? 0 : .45, a = _toV[6].copy(PALM3.R).applyMatrix4(H.mR.matrixWorld); e.g.inn.worldToLocal(a); const y = rumboQ(q.esp ? CA1[0] : CA1[0]), ti = _toQ[3].setFromAxisAngle(EJY, y + PI + .12), g = _toV[7].copy(G.R).lerp(G.L, f).multiplyScalar(W.scale.x); ti.multiply(_toQ[4].setFromAxisAngle(_toV[1].set(1, 0, 0), h.y > .8 ? -.12 : 0)); if (h.y < .5) ti.multiply(_toQ[4].setFromAxisAngle(_toV[1].set(0, 0, 1), HP * .9)); g.applyQuaternion(ti); a.sub(g); a.y = Math.max(a.y, .06); const j = k >= 1 ? 1 - Math.exp(-dt * 18) : k; W.position.lerp(a, j); W.quaternion.slerp(ti, j); } }
 }
 /* al volver de una toma, la pose de siempre entra de a poco */
-function salidaToma(e, dt) { e.salK = Math.max(0, e.salK - dt * 2.8); const k = e.salK * e.salK * (3 - 2 * e.salK), H = e.g.H; if (k <= 0) { e.sal = null; return; } for (const n of HMU) H[n].quaternion.slerp(e.sal[n], k); H.pel.position.lerp(e.sal.p, k); for (const i of [1, 2]) H['l' + i].position.set(H.L[i === 1 ? 'R' : 'L'].px, 0, 0).applyQuaternion(H.b.quaternion); }
+function salidaToma(e, dt) { e.salK = Math.max(0, e.salK - dt * 2.8); const k = e.salK * e.salK * (3 - 2 * e.salK), H = e.g.H; if (k <= 0) { e.sal = null; return; } for (const n of HMU) H[n].quaternion.slerp(e.sal[n], k); H.pel.position.lerp(e.sal.p, k); for (const i of [1, 2]) H['l' + i].position.set(H.L[i === 1 ? 'R' : 'L'].px, H.L[i === 1 ? 'R' : 'L'].py, 0).applyQuaternion(H.b.quaternion); }
 /* ---------- qué hace el juego con esto ---------- */
 const azar = (L) => { const M = L.filter((n) => TOMAS[n]); return M.length ? M[Math.random() * M.length | 0] : null; };
 const libreToma = (e) => !e.toma && !e.muerto && e.g.J.prop && !e.modo && !e.en && !e.montura && !e.mg && !e.mort && !e.salto && !e.cargMG && !e.fijo && e.yF === undefined && !(e.tuS > .3) && !e.atq && !e.mudo && !e.balc && !e.colgada && !(e.cala > 0);
@@ -7843,6 +7846,61 @@ const _c1 = new T.Quaternion(), _c2 = new T.Quaternion(), _c3 = new T.Quaternion
 /* empuñe propio de cada arma, tomado del clip de puntería: punto y giro de cada mano respecto del arma */
 const EMP = {}; for (const a in TIPO) { const F = CN[TIPO[a] + (TIPO[a] === 'sable' ? '.guardia' : '.apuntar')].F, W = qF(new T.Quaternion(), F, 15).invert(); EMP[a] = { R: vF(new T.Vector3(), F, 76), L: vF(new T.Vector3(), F, 79), qR: qF(new T.Quaternion(), F, 5).premultiply(W), qL: qF(new T.Quaternion(), F, 8).premultiply(W) }; }
 
+/* ANATOMÍA · hasta dónde gira cada articulación, con los rangos clínicos (AAOS / Kapandji), en grados. La malla en reposo está de pie, con los brazos al costado y las palmas al muslo.
+   Cada giro local se parte en balanceo (hacia dónde va el hueso) y torsión (sobre su propio largo). El balanceo se limita con un cono de cuatro lados: adelante, atrás, afuera, adentro.
+   Pasado el 88 % del rango el giro se va frenando y nunca llega de golpe al tope, como un ligamento: sin saltos entre un cuadro y el siguiente. */
+const ANATO = { on: 1, lejos: 45, hueso: {   /* [adelante, atrás, afuera, adentro, torsión hacia adentro, torsión hacia afuera] */
+  es: [45, 18, 20, 20, 12, 12], ch: [45, 18, 20, 20, 35, 35],            /* columna lumbar y dorsal: 85-90 de flexión, 35 de costado, 45 de giro entre las dos */
+  cu: [30, 32, 24, 24, 42, 42], hd: [30, 32, 24, 24, 42, 42],            /* cuello: 50-60 / 60 / 45 / 80 */
+  c: [32, 25, 45, 14, 25, 25],                                           /* clavícula: antepulsión 30, retropulsión 25, elevación 45, descenso 10 */
+  a: [180, 60, 180, 50, 95, 90],                                         /* hombro */
+  m: [24, 34, 70, 80, 85, 90],                                           /* muñeca: con la palma al muslo, adelante es radial y adentro es flexión; la torsión es la del antebrazo entero (pronación y supinación) */
+  l: [122, 30, 46, 28, 42, 48],                                          /* cadera: con la rodilla doblada llega a 120 */
+  p: [30, 50, 18, 34, 22, 22], d: [68, 40, 6, 6, 6, 6] } };               /* tobillo: dorsiflexión 20 a 30 con carga, plantar 50; metatarso: 70 / 40 */
+const _an = { t: nQ(4), v: nV(3), r: {} };
+/* balanceo y torsión de q sobre el largo del hueso. up: el hueso crece hacia arriba (columna) */
+function parteGiro(q, o) { const l = hyp(q.y, q.w), tw = _an.t[0], sw = _an.t[1]; if (l < 1e-5) tw.identity(); else tw.set(0, q.y / l, 0, q.w / l); if (tw.w < 0) tw.set(0, -tw.y, 0, -tw.w); sw.copy(q).multiply(_an.t[2].copy(tw).invert()); if (sw.w < 0) sw.set(-sw.x, -sw.y, -sw.z, -sw.w); const s = hyp(sw.x, sw.z), a = 2 * Math.atan2(s, sw.w), k = s > 1e-6 ? a / s : 0; o.x = sw.x * k; o.z = sw.z * k; o.a = a; o.t = 2 * Math.atan2(tw.y, tw.w); return o; }
+/* cuánto del rango usa: 1 = tope */
+const GR = 180 / PI; function usoGiro(k, q, o) {
+  const b = k.length > 1 && !/^(es|ch|cu|hd)$/.test(k) ? k[0] : k, L = ANATO.hueso[b], up = b === 'es' || b === 'ch' || b === 'cu' || b === 'hd', iz = /[L2]$/.test(k) && !up; parteGiro(q, o); const fx = up ? o.x : -o.x, lz = up ? Math.abs(o.z) : iz ? o.z : -o.z;   /* adelante y afuera, positivos */
+  o.F = fx * GR; o.A = lz * GR; o.T = (iz ? -o.t : o.t) * GR; o.s = hyp(o.F / (fx > 0 ? L[0] : L[1]), o.A / (lz > 0 ? L[2] : L[3])); o.w = Math.abs(o.T) / (o.T > 0 ? L[4] : L[5]); return o;
+}
+/* deja un giro dentro de su rango. Devuelve 1 si tuvo que tocarlo. f: margen sobre el tope */
+const blando = (x) => x <= .88 ? x : .88 + .12 * (1 - Math.exp((.88 - x) / .12));
+function limita(k, q, f) {
+  const o = usoGiro(k, q, _an.r), s = o.s / f, w = o.w / f; if (s <= .88 && w <= .88) return 0; const e = s > .88 ? blando(s) / s : 1, g = w > .88 ? blando(w) / w : 1;
+  const a = hyp(o.x, o.z) * e, m = a > 1e-5 ? Math.sin(a / 2) / hyp(o.x, o.z) : 0, sw = _an.t[1].set(o.x * m, 0, o.z * m, Math.cos(a / 2));
+  q.copy(sw).multiply(_an.t[2].set(0, Math.sin(o.t * g / 2), 0, Math.cos(o.t * g / 2))); return 1;
+}
+const _anW = {}, _anQ = nQ(6), _anV = nV(6);
+/* se llama con el cuadro ya posado (giros locales listos). Las manos vuelven a donde estaban: si el tronco o la clavícula se corrigen, el brazo se resuelve de nuevo hacia la misma muñeca */
+function anatomia(e, dt) {
+  if (!ANATO.on || !e.g.J.prop || e.lej !== undefined && e.lej > ANATO.lejos) return; const H = e.g.H, L = H.L, suelto = e.toma || e.muerto, W = _anW; let mueve = 0;
+  const glob = (o) => { o.b = (o.b || nQ(1)[0]).copy(H.b.quaternion); o.es = (o.es || nQ(1)[0]).copy(o.b).multiply(H.es.quaternion); o.ch = (o.ch || nQ(1)[0]).copy(o.es).multiply(H.ch.quaternion); }, hombroEn = (k, v) => { const c = H['c' + k], p = _anV[4].copy(H.es.position).applyQuaternion(W.b); p.add(_anV[5].copy(H.ch.position).applyQuaternion(W.es)); p.add(_anV[5].copy(c.position).applyQuaternion(W.ch)); _anQ[4].copy(W.ch).multiply(c.quaternion); return v.copy(H['a' + k].position).applyQuaternion(_anQ[4]).add(p); };
+  glob(W); for (const k of ['R', 'L']) { const w = W[k] = W[k] || { m: nV(1)[0], e: nV(1)[0], s: nV(1)[0], q: nQ(1)[0], a: nQ(1)[0], b: nQ(1)[0] }; hombroEn(k, w.s); const a = _anQ[0].copy(_anQ[4]).multiply(H['a' + k].quaternion), b = _anQ[1].copy(a).multiply(H['e' + k].quaternion); w.e.set(0, -L[k].lA, 0).applyQuaternion(a).add(w.s); w.a.copy(a); w.b.copy(b); w.m.set(0, -L[k].lB, 0).applyQuaternion(b).add(w.e); w.q.copy(b).multiply(H['m' + k].quaternion); }
+  /* columna: lo que la lumbar no puede girar lo toma la dorsal; la dirección del pecho no cambia */
+  { const t = _anQ[2].copy(H.es.quaternion).multiply(H.ch.quaternion); if (limita('es', H.es.quaternion, 1)) { H.ch.quaternion.copy(_anQ[3].copy(H.es.quaternion).invert()).multiply(t); mueve = 1; } if (limita('ch', H.ch.quaternion, suelto ? 1 : 1.12)) mueve = 1; }
+  /* cuello: la mitad cada vértebra, y recién entonces el tope */
+  { const t = _anQ[2].copy(H.cu.quaternion).multiply(H.hd.quaternion); H.cu.quaternion.identity().slerp(t.w < 0 ? t.set(-t.x, -t.y, -t.z, -t.w) : t, .5); H.hd.quaternion.copy(H.cu.quaternion); limita('cu', H.cu.quaternion, 1); limita('hd', H.hd.quaternion, 1); }
+  for (const k of ['R', 'L']) if (limita('c' + k, H['c' + k].quaternion, 1)) mueve = 1;
+  /* el brazo gira lo mínimo para volver a la misma muñeca: cada hueso conserva la torsión que traía */
+  const lleva = (q, d0, d1) => q.premultiply(_anQ[3].setFromUnitVectors(d0, d1)), pone = (k, qc, a, b, w) => { H['a' + k].quaternion.copy(_anQ[2].copy(qc).invert()).multiply(a); H['e' + k].quaternion.copy(_anQ[2].copy(a).invert()).multiply(b); H['m' + k].quaternion.copy(_anQ[2].copy(b).invert()).multiply(w.q); };
+  if (mueve) { glob(W); for (const k of ['R', 'L']) { const w = W[k], S = hombroEn(k, _anV[0]), qc = _anQ[5].copy(_anQ[4]), po = _anV[1].copy(w.e).sub(w.s).add(w.e).sub(w.m); if (po.lengthSq() < 4e-4) po.set(0, -.3, -1).applyQuaternion(W.ch); dosHuesos(S, w.m, L[k].lA, L[k].lB, po, _anQ[0], _anQ[1], 0);
+      const u = _anV[2].set(0, -1, 0).applyQuaternion(_anQ[0]), v = _anV[3].set(0, -1, 0).applyQuaternion(_anQ[1]), a = _anQ[0].copy(w.a), b = _anQ[1].copy(w.b); lleva(a, _anV[4].set(0, -1, 0).applyQuaternion(a), u); lleva(b, _anV[4].set(0, -1, 0).applyQuaternion(b), v); pone(k, qc, a, b, w); } }
+  /* la mano que agarra no se tuerce de más: se acomoda el codo, girando alrededor de la línea hombro–muñeca, y de a poco */
+  if (!suelto && e.arma3 && !e.sinArma) { const G = e.anC || (e.anC = [0, 0]), kd = 1 - Math.exp(-(dt || .03) * 6); for (const [i, k] of [[0, 'R'], [1, 'L']]) { const w = W[k], S = hombroEn(k, _anV[0]), qc = _anQ[5].copy(_anQ[4]), eje = _anV[2].copy(w.m).sub(S).normalize(), a0 = _anQ[0].copy(qc).multiply(H['a' + k].quaternion), b0 = _anQ[1].copy(a0).multiply(H['e' + k].quaternion), uso = (g) => { const o = usoGiro('m' + k, _anQ[2].copy(b0).premultiply(_anQ[3].setFromAxisAngle(eje, g)).invert().multiply(w.q), _an.r); return Math.max(o.s, o.w); };
+      const u0 = uso(0); let me = u0, g = 0; if (u0 > .9) for (let j = 1; j <= 5; j++) for (const s of [1, -1]) { const u = uso(s * j * .15) + j * .035; if (u < me - .02) { me = u; g = s * j * .15; } } G[i] += (g - G[i]) * kd; if (Math.abs(G[i]) > .01) { const r = _anQ[3].setFromAxisAngle(eje, G[i]); a0.premultiply(r); b0.premultiply(r); pone(k, qc, a0, b0, w); } } }
+  if (suelto) for (const k of ['R', 'L']) limita('a' + k, H['a' + k].quaternion, 1);
+  /* piernas: el pie que pisa manda; parado sólo se frena lo que ninguna cadera ni tobillo hace. Caído o cuerpo a tierra, el rango justo */
+  const piso = H.pel.position.y < .5 || e.muerto ? 1 : 1.3; for (const n of [1, 2]) { if (suelto) { const q = _anQ[0].copy(H.b.quaternion).invert().multiply(H['l' + n].quaternion); if (limita('l' + n, q, piso * 1.1)) H['l' + n].quaternion.copy(H.b.quaternion).multiply(q); } 
+    const P = H['p' + n].quaternion, D_ = H['d' + n].quaternion; if (suelto) { limita('p' + n, P, piso); limita('d' + n, D_, 1); continue; }
+    /* cuánto se despega la suela: apoyada, el tobillo no se toca (girarlo hundiría la punta); en el aire, el tope entero */
+    const l = L[n === 1 ? 'R' : 'L'], q = _anQ[0].copy(H['l' + n].quaternion), t = _anV[0].copy(H['l' + n].position).add(H.pel.position).add(_anV[1].set(0, -l.c, 0).applyQuaternion(q)); q.multiply(H['k' + n].quaternion); t.add(_anV[1].set(0, -l.d, 0).applyQuaternion(q)); q.multiply(P); const alto = t.y + Math.min(_anV[1].set(0, -TOB, .16).applyQuaternion(q).y, _anV[2].set(0, -TOB, -.06).applyQuaternion(q).y), k = tramo(alto, .005, .06);
+    if (k > 0) { const a = _anQ[1].copy(P); if (limita('p' + n, P, piso)) P.copy(a.slerp(P, k)); a.copy(D_); if (limita('d' + n, D_, 1)) D_.copy(a.slerp(D_, k)); } }
+}
+/* lo último del cuadro: la muñeca, cuando ya se apartaron los brazos del cuerpo */
+function munecas(e) { if (!ANATO.on || !e.g.J.prop || e.lej !== undefined && e.lej > ANATO.lejos) return; const f = e.toma || e.muerto || e.sinArma || !e.arma3 ? 1 : e.cbK ? 1.6 /* a cubierto se tira torcido: antes que soltar el arma, la muñeca cede */ : 1.15; for (const k of ['mR', 'mL']) limita(k, e.g.H[k].quaternion, f); }
+
 /* PESO Y ROCE · lo que le faltaba al cuerpo para que se sienta de carne:
      libraBrazos   ningún brazo entra en el torso, en el correaje, en la mochila ni en los muslos. Con el fusil en las manos gira el codo (la mano no se mueve); suelto, el brazo se aparta
      pesoTronco    el tronco se atrasa al arrancar, se va al frenar, se inclina en la curva y jadea después de correr
@@ -7930,7 +7988,7 @@ function munieco(e, dt) {
   M.t = Tv; for (let i = 0; i < 11; i++) M.t[i].copy(_wm[i]);
   /* de los puntos a los huesos: el giro propio de la captura se conserva, cambia para dónde va cada tramo */
   H.pel.position.copy(e.g.inn.worldToLocal(_wv[12].copy(M.p[0]))); H.pel.updateMatrixWorld(true); const D = { de: _wv[13], a: null };
-  for (const [k, , j, tope] of MU_A) { const [hb, y, z] = MU_P[j]; H[hb].updateWorldMatrix(true, false); D.de.set(0, y, z).applyMatrix4(H[hb].matrixWorld); D.a = M.p[j]; apuntaH(H[k], D, tope); if (k === 'b') for (const i of [1, 2]) H['l' + i].position.set(H.L[i === 1 ? 'R' : 'L'].px, 0, 0).applyQuaternion(H.b.quaternion); }
+  for (const [k, , j, tope] of MU_A) { const [hb, y, z] = MU_P[j]; H[hb].updateWorldMatrix(true, false); D.de.set(0, y, z).applyMatrix4(H[hb].matrixWorld); D.a = M.p[j]; apuntaH(H[k], D, tope); if (k === 'b') for (const i of [1, 2]) H['l' + i].position.set(H.L[i === 1 ? 'R' : 'L'].px, H.L[i === 1 ? 'R' : 'L'].py, 0).applyQuaternion(H.b.quaternion); }
   for (const i of [1, 2]) piernaSana(H, i, H.L[i === 1 ? 'R' : 'L']); medios(H);
 }
 /* al acomodarse al piso la rodilla no se dobla al revés: el tobillo queda donde está y la rodilla pasa para adelante; el muslo gira sobre sí para que la bisagra quede en su plano */
@@ -8482,9 +8540,9 @@ function asiNalga(e) {
 function asiPLA(e, esR) {
   if (esR !== 'sent' && esR !== 'suelo' || !ASIENTO.on) return null; if (e.suelo && !e.piso) return null; let S = e.asi; if (e.en && !e.en.silla) return null; if (!S || S.sc !== e.g.scale.y || hyp(S.x - e.x, S.z - e.z) > .06 || Math.abs(S.y - e.y) > .05 || Math.abs(angD(S.yaw, e.yaw)) > .12 || !S.h && !S.v2 && RELOJ - S.t > 1.2) { const v = S && !S.h ? 1 : 0; S = e.asi = asiMira(e); S.v2 = v; S.A = null; if (e.modo === 'sent') { if (!S.h) e.suelo = e.piso = 1; else if (e.piso) e.suelo = e.piso = 0; } }
   const C = nalgaDe(e); if (S.A && S.n === C.nal) return S.A; S.n = C.nal; const E_ = KS * e.g.scale.y /* chicos y mujeres: el mismo esqueleto, achicado */, muj = e.muj ? 1 : 0, L = e.g.H.L.L, c = L.c, kh = L.d + TOB, id = e.id || 0, v1 = (id * 37 % 11) / 10, v2 = (id * 53 % 7) / 6;
-  if (!S.h) { if (e.modo !== 'sent') return null; const f = asiPiso(S, 0, 0, E_); return S.A = [[-.13 - v1 * .04, .5 + v2 * .08, -.1, 0], [.13 + v2 * .04, .44 + v1 * .12, .12, 0], .14 + f, 0, 0, -.06, [asiPiso(S, -.15, .5, E_), asiPiso(S, .15, .5, E_)]]; }
+  if (!S.h) { if (e.modo !== 'sent') return null; const f = asiPiso(S, 0, 0, E_); return S.A = [[-.13 - v1 * .04, .5 + v2 * .08, -.1, 0], [.13 + v2 * .04, .44 + v1 * .12, .12, 0], .14 + f - (L.py || 0), 0, 0, -.06, [asiPiso(S, -.15, .5, E_), asiPiso(S, .15, .5, E_)]]; }
   const h = S.h / E_, hy = h + C.nal - .012, zf = S.zf / E_, zb = S.zb / E_; /* cuánto muslo puede quedar sobre el asiento sin que el borde se le clave */ const dm = hy > kh + .01 ? cl((hy - C.mus - h + .01) * c / (hy - kh), .1, c * .92) : c * .92, z = cl(Math.max(S.ab ? -9 : zb + .15, zf - dm), Math.min(-.3, zf - .1), zf - .08), al = c * c - (hy - kh) * (hy - kh), ro = z + Math.sqrt(Math.max(.04, al)), x = S.cx / E_;
-  const pi = [asiPiso(S, x - .15, ro, E_), asiPiso(S, x + .15, ro, E_)]; return S.A = muj ? [[x - .085, ro + .05 - v2 * .05, 0, 0], [x + .085, ro + .03 + v1 * .04, 0, 0], hy, 0, x, z, pi] : [[x - .12 - v1 * .06, ro + .07 + lerp(-.09, .04, v2), -.1 - v1 * .15, 0], [x + .12 + v2 * .06, ro + .07 + lerp(.05, -.08, v1), .1 + v2 * .15, 0], hy, 0, x, z, pi];
+  const pi = [asiPiso(S, x - .15, ro, E_), asiPiso(S, x + .15, ro, E_)]; return S.A = muj ? [[x - .085, ro + .05 - v2 * .05, 0, 0], [x + .085, ro + .03 + v1 * .04, 0, 0], hy - (L.py || 0), 0, x, z, pi] : [[x - .12 - v1 * .06, ro + .07 + lerp(-.09, .04, v2), -.1 - v1 * .15, 0], [x + .12 + v2 * .06, ro + .07 + lerp(.05, -.08, v1), .1 + v2 * .15, 0], hy - (L.py || 0) /* hy es la articulación; la pelvis va más abajo */, 0, x, z, pi];
 }
 /* ---------- tronco y manos ---------- */
 const ASI_CODO = { R: new T.Vector3(-.85, -.75, -.35), L: new T.Vector3(.85, -.75, -.35) }, ASI_LEAN = [.06, .52, .02, .16, .2];
@@ -8496,9 +8554,9 @@ function asiModo(e, dt) {
 const asiLean = (e, dt, t) => e.suelo && !e.piso ? -.16 : !ASIENTO.on ? .1 : asiModo(e, dt).lean + Math.sin(t * .9 + (e.id || 0)) * .012;
 /* una postura k: palmas en p y giro en q, del lado i */
 function asiMano(e, k, i, t, p, q, C, qc) {
-  const H = e.g.H, Q = GQ, n = i + 1, sg = i ? 1 : -1, l = H.L[i ? 'L' : 'R'], S = _asv[2].set(l.px, 0, 0).applyQuaternion(Q.b).add(H.pel.position), d = _asv[3].set(0, -1, 0).applyQuaternion(Q['l' + n]), u = _asv[4].set(0, 0, 1).applyQuaternion(Q['l' + n]), mu = nalgaDe(e).mus, f = _asv[5], N = _asv[6];
+  const H = e.g.H, Q = GQ, n = i + 1, sg = i ? 1 : -1, l = H.L[i ? 'L' : 'R'], S = _asv[2].set(l.px, l.py, 0).applyQuaternion(Q.b).add(H.pel.position), d = _asv[3].set(0, -1, 0).applyQuaternion(Q['l' + n]), u = _asv[4].set(0, 0, 1).applyQuaternion(Q['l' + n]), mu = nalgaDe(e).mus, f = _asv[5], N = _asv[6];
   if (k === 0) { p.copy(S).addScaledVector(d, l.c * (.68 + (i ? .05 : -.02))).addScaledVector(u, mu + .002); f.copy(d).addScaledVector(_asv[7].set(-sg, 0, 0), .28); N.copy(u).negate(); }
-  else if (k === 1) { /* antebrazos sobre las rodillas, manos juntas adelante */ const o = H.L[i ? 'R' : 'L'], S2 = _asv[7].set(o.px, 0, 0).applyQuaternion(Q.b).add(H.pel.position).addScaledVector(_asv[8].set(0, -1, 0).applyQuaternion(Q['l' + (3 - n)]), o.c); p.copy(S).addScaledVector(d, l.c).add(S2).multiplyScalar(.5); p.y += .035 + (i ? .012 : 0); p.z += .1 + (i ? .02 : 0); p.x += sg * .034; f.set(-sg * .45, -.42, .8); N.set(-sg, -.1, .1); }
+  else if (k === 1) { /* antebrazos sobre las rodillas, manos juntas adelante */ const o = H.L[i ? 'R' : 'L'], S2 = _asv[7].set(o.px, o.py, 0).applyQuaternion(Q.b).add(H.pel.position).addScaledVector(_asv[8].set(0, -1, 0).applyQuaternion(Q['l' + (3 - n)]), o.c); p.copy(S).addScaledVector(d, l.c).add(S2).multiplyScalar(.5); p.y += .035 + (i ? .012 : 0); p.z += .1 + (i ? .02 : 0); p.x += sg * .034; f.set(-sg * .45, -.42, .8); N.set(-sg, -.1, .1); }
   else if (k === 2) { /* una sobre la otra, en la falda */ p.copy(S).addScaledVector(d, l.c * .42).addScaledVector(u, mu + .02 + (i ? .03 : 0)); p.x = S.x * .1 + sg * .028; f.set(-sg * .9, -.12, .42); N.set(0, -1, i ? .1 : 0); }
   else if (k === 3) { /* repasa la hebilla del pecho y tira de la cinta */ const w = Math.sin(t * 5.2) * .012, a = Math.sin(t * 1.7) * .05; p.set(i ? .055 : -.05, .1 + (i ? a : -a * .4) + w, .2).applyQuaternion(qc).add(C); f.set(-sg * .75, .35, .3).applyQuaternion(qc); N.set(0, 0, -1).applyQuaternion(qc); }
   else { /* en el suelo: antebrazos en las rodillas, manos flojas */ p.copy(S).addScaledVector(d, l.c * .97).addScaledVector(u, mu * .6); p.y += .025; p.z += .05; p.x -= sg * .07; f.set(-sg * .42, -.5, .7); N.set(-sg * .25, -1, -.2); }
@@ -8522,8 +8580,8 @@ function salidaAsiento(e, dt) {
   for (const n of HMU) if (!/^[lkpdb]\d?$/.test(n)) H[n].quaternion.copy(_asq[0].copy(s[n]).slerp(H[n].quaternion, ku)); _asq[0].copy(s.b).slerp(H.b.quaternion, kb); H.b.quaternion.copy(_asq[0]).multiply(_asq[1].setFromAxisAngle(X, le * .45)); H.es.quaternion.multiply(_asq[1].setFromAxisAngle(X, le * .35)); H.ch.quaternion.multiply(_asq[1].setFromAxisAngle(X, le * .3)); H.hd.quaternion.multiply(_asq[1].setFromAxisAngle(X, -le * .55));
   pel.set(lerp(s.p.x, pel.x, kz), lerp(s.p.y, pel.y, ky), lerp(s.p.z, pel.z, kz)); const dos = A.g > 1.1 || hyp(s.p.x - pel.x, s.p.z - pel.z) > .6;
   const P = [0, 1].map((i) => { const f = A.f[i], b = to[i], d = hyp(f.p.x - b.p.x, f.p.z - b.p.z), a = f.q.angleTo(b.q), mu = d > .03 || a > .15; let k = u < .5 ? 0 : 1, al = 0; if (mu) { const w = dos ? i ? [[.3, .55], [.74, .95]] : [[.1, .36], [.54, .78]] : i ? [[.42, .72]] : [[.14, .46]], m = w.length; k = 0; for (const [x, y] of w) { const v = cl((u - x) / (y - x), 0, 1); k += tramo(v, 0, 1) / m; if (v > 0 && v < 1) al = Math.sin(v * PI) * cl(.03 + d * .12, .03, .08); } } const p = _asv[6 + i].copy(f.p).lerp(b.p, k), q = _asq[4 + i].copy(f.q).slerp(b.q, k); p.y += al; return { p, q }; });
-  for (let v = 0; v < 2; v++) for (let i = 0; i < 2; i++) { /* la cadera no sube más de lo que dan las piernas */ const l = L[i ? 'L' : 'R'], S = _asv[8].set(l.px, 0, 0).applyQuaternion(H.b.quaternion).add(pel), h = hyp(S.x - P[i].p.x, S.z - P[i].p.z), m = l.c + l.d - .006, y = P[i].p.y + Math.sqrt(Math.max(.01, m * m - h * h)); if (S.y > y) pel.y -= S.y - y; }
-  for (let i = 0; i < 2; i++) { const n = i + 1, l = L[i ? 'L' : 'R'], S = _asv[8].set(l.px, 0, 0).applyQuaternion(H.b.quaternion), a = H['l' + n], po = _asv[9].set((i ? 1 : -1) * .14, 0, 1).applyQuaternion(P[i].q); a.position.copy(S); S.add(pel); dosHuesos(S, P[i].p, l.c, l.d, po, _asq[6], _asq[7], 1); a.quaternion.copy(_asq[6]); H['k' + n].quaternion.copy(_asq[6].invert()).multiply(_asq[7]); H['p' + n].quaternion.copy(_asq[7].invert()).multiply(P[i].q); }
+  for (let v = 0; v < 2; v++) for (let i = 0; i < 2; i++) { /* la cadera no sube más de lo que dan las piernas */ const l = L[i ? 'L' : 'R'], S = _asv[8].set(l.px, l.py, 0).applyQuaternion(H.b.quaternion).add(pel), h = hyp(S.x - P[i].p.x, S.z - P[i].p.z), m = l.c + l.d - .006, y = P[i].p.y + Math.sqrt(Math.max(.01, m * m - h * h)); if (S.y > y) pel.y -= S.y - y; }
+  for (let i = 0; i < 2; i++) { const n = i + 1, l = L[i ? 'L' : 'R'], S = _asv[8].set(l.px, l.py, 0).applyQuaternion(H.b.quaternion), a = H['l' + n], po = _asv[9].set((i ? 1 : -1) * .14, 0, 1).applyQuaternion(P[i].q); a.position.copy(S); S.add(pel); dosHuesos(S, P[i].p, l.c, l.d, po, _asq[6], _asq[7], 1); a.quaternion.copy(_asq[6]); H['k' + n].quaternion.copy(_asq[6].invert()).multiply(_asq[7]); H['p' + n].quaternion.copy(_asq[7].invert()).multiply(P[i].q); }
   medios(H);
 }
 /* la pollera es un cono duro colgado de la cadera: sentada, se dobla con los muslos y cae desde la rodilla */
@@ -8901,6 +8959,39 @@ function plQuita(e) { const P = e.pl; for (const [m] of P.cosas) { m.parent && m
     const l = e.lej === undefined ? 0 : e.lej, corta = [.5, .75, 1][CAL.v]; for (const [m, d] of P.cosas) m.visible = l < d * corta;
   };
 }
+
+/* CUERPO FINO · los soldados argentinos de cerca: malla esculpida de unos 19 mil triángulos con dedos sueltos, relieve y brillo por píxel (tools/forja_soldado.py).
+   Usa el mismo cambio por distancia de 23_cercania.js: comparte esqueleto, animaciones, equipo y sombra con el cuerpo liviano. El color sigue siendo la lámina del
+   soldado, y el material nace del que lleva puesto, así conserva barro, polvo y tono. HDC.on = 0 lo apaga. */
+const HDC = { on: 1, L: { s_Soldier14p: { f: 'arg_infante_1', sk: 301 }, s_Soldier16p: { f: 'arg_infante_2', sk: 302 } } };
+LOD.hd = 0;
+async function bajaHd() {
+  if (LOD.hd || !HDC.on || location.protocol === 'file:') return; LOD.hd = -1;
+  try {
+    for (const k in HDC.L) {
+      const r = await fetch('modelos/' + HDC.L[k].f + '.glb'); if (!r.ok) throw Error('cuerpo fino ' + r.status); const b = await r.arrayBuffer(), h = new DataView(b).getUint32(12, true), G = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 20, h))), o0 = 28 + h, m = G.meshes[0].primitives, A = m[0].attributes;
+      const lee = (i, C) => { const a = G.accessors[i], v = G.bufferViews[a.bufferView]; return new C(b.slice(o0 + v.byteOffset, o0 + v.byteOffset + v.byteLength)); }, img = (n) => { const i = G.images.find((q) => q.name === n), v = G.bufferViews[i.bufferView]; return new Promise((ok, no) => { const im = new Image(), u = URL.createObjectURL(new Blob([new Uint8Array(b, o0 + v.byteOffset, v.byteLength)], { type: i.mimeType })); im.onload = () => { URL.revokeObjectURL(u); const t = new T.Texture(im); t.flipY = false; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; t.needsUpdate = true; ok(t); }; im.onerror = () => no(Error(n)); im.src = u; }); };
+      const g = new T.BufferGeometry(), U = lee(A.TEXCOORD_0, Float32Array); for (let i = 1; i < U.length; i += 2) U[i] = 1 - U[i];
+      const z = lee(A._ZONA, Uint8Array), n = z.length / 4, c = new Uint8Array(n * 3); for (let i = 0; i < n * 3; i++) c[i] = z[(i / 3 | 0) * 4 + i % 3];
+      g.setAttribute('position', new T.BufferAttribute(lee(A.POSITION, Float32Array), 3)); g.setAttribute('normal', new T.BufferAttribute(lee(A.NORMAL, Float32Array), 3)); g.setAttribute('uv', new T.BufferAttribute(U, 2)); g.setAttribute('color', new T.BufferAttribute(c, 3, true)); g.setAttribute('skinIndex', new T.BufferAttribute(new Uint16Array(lee(A.JOINTS_0, Uint8Array)), 4)); g.setAttribute('skinWeight', new T.BufferAttribute(lee(A.WEIGHTS_0, Uint8Array), 4, true));
+      const I = m.map((q) => lee(q.indices, G.accessors[q.indices].componentType === 5123 ? Uint16Array : Uint32Array)), J = new I[0].constructor(I[0].length + I[1].length); J.set(I[0]); J.set(I[1], I[0].length); g.setIndex(new T.BufferAttribute(J, 1)); g.boundingSphere = new T.Sphere(new T.Vector3(0, 1, 0), 1.9);
+      const [re, br] = await Promise.all([img('relieve'), img('brillo')]); LOD.cu[k] = { geo: g, hd: 1, re, br, sk: HDC.L[k].sk, vale: (s) => s.malla.material.map === TEX[HDC.L[k].sk], mat: (s) => matHd(s.liv[1], re, br) };
+    }
+    LOD.hd = 1;
+  } catch (e) { LOD.hd = 0; console.warn(e.message); }   /* sin el archivo sigue el cuerpo de siempre */
+}
+function sueltaHd() { for (const e of ENT) if (e.g && e.g.liv && LOD.cu[e.g.nom] && LOD.cu[e.g.nom].hd) cuerpoCerca(e.g, 0); for (const k in LOD.cu) { const c = LOD.cu[k]; if (!c.hd) continue; c.geo.dispose(); c.re.dispose(); c.br.dispose(); delete LOD.cu[k]; } LOD.hd = 0; }
+/* el mismo material del soldado, con la luz calculada en cada punto */
+function matHd(L, re, br) {
+  if (L.hd && L.hd.map === L.map) return L.hd; if (L.hd) L.hd.dispose(); const q = L.hd = new T.MeshPhongMaterial({ map: L.map, skinning: true, normalMap: re, specularMap: br, normalScale: new T.Vector2(1, 1), specular: 0x9a9a94, shininess: 20, side: L.side, color: L.color }); q.defines = Object.assign(q.defines || {}, L.defines); q.userData = L.userData; q._sk = L._sk; const f = L.onBeforeCompile;
+  q.onBeforeCompile = function (s) {
+    f.call(L, s, REN); const F = (a, b) => { if (!s.fragmentShader.includes(a)) console.warn('cuerpo fino: falta ' + a); s.fragmentShader = s.fragmentShader.replace(a, b); };
+    F('#include <specularmap_fragment>', 'vec2 uHd=vec2(vUv.x,1.-vUv.y);float specularStrength=vBo.x>.5?.93:texture2D(specularMap,uHd).g;specularStrength=clamp((1.-specularStrength)/.78,0.,1.);');
+    F('#include <normal_fragment_maps>', 'if(vBo.x<.5){vec3 mHd=texture2D(normalMap,uHd).xyz*2.-1.;mHd.xy*=normalScale;normal=perturbNormal2Arb(-vViewPosition,normal,mHd,faceDirection);}');
+    F('#include <lights_phong_fragment>', '#include <lights_phong_fragment>\nmaterial.specularShininess=mix(6.,75.,specularStrength*specularStrength);');
+  }; q.customProgramCacheKey = () => L.customProgramCacheKey() + '_hd'; return q;
+}
+{ const b0 = bajaSkins; bajaSkins = async function (D) { await b0(D); if (D.f === 'skins_arg') bajaHd(); }; const s0 = sueltaSkins; sueltaSkins = function (D) { if (D.f === 'skins_arg') sueltaHd(); return s0(D); }; }
 
 /* TROPA DEL PUESTO · misión I de Formosa (capítulo 9). Cada gendarme con nombre tiene siempre el mismo cuerpo, la misma carga y la misma talla; los anónimos y los que cruzan
    el río se reparten en ronda, así dos vecinos no salen iguales. Se monta encima de soldado() (mismo constructor, mismo esqueleto) y usa de 43c_plata.js el material propio
@@ -10227,14 +10318,14 @@ const DESFILE = { cadencia: 122, paso: .75, vel: .75 * 122 / 60, dedos: { g: .34
   const POS = { hombro: [[-.235, -.4, .23], [.03, .98, -.2], [.05, .2, 1]], menton: [[-.05, .3, .24], [.02, 1, .06], [.8, -.1, .45]], lado: [[-.44, -.02, .3], [-.8, .42, .42], [.35, -.55, .3]], abajo: [[-.4, -.42, .2], [-.3, -.74, .6], [-.15, -.62, -.76]] }, qPos = (P) => { const Z = new T.Vector3(...P[1]).normalize(), F = new T.Vector3(...P[2]), Y = F.addScaledVector(Z, -F.dot(Z)).normalize().negate(), X = new T.Vector3().crossVectors(Y, Z); return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(X, Y, Z)); };
   for (const k in POS) POS[k] = { p: new T.Vector3(...POS[k][0]), q: qPos(POS[k]) };
   /* los tres tiempos, en segundos: sube, aguanta, baja */ const TS = { sube: .5, alto: .45, baja: .55, vuelve: .8 };
-  DESFILE.sable = function (e) { if (e.sab) return e.sab; const hoja = new T.Shape(); hoja.moveTo(0, -.013); hoja.lineTo(.78, -.009); hoja.quadraticCurveTo(.84, -.004, .86, .009); hoja.quadraticCurveTo(.82, .01, .78, .009); hoja.lineTo(0, .013); const gh = new T.ExtrudeGeometry(hoja, { depth: .004, bevelEnabled: false }); gh.translate(0, 0, -.002); gh.rotateY(-HP); const c = gh.attributes.position; for (let i = 0; i < c.count; i++) { const u = c.getZ(i) / .86; c.setY(i, c.getY(i) + .03 * u * u); } gh.computeVertexNormals();
+  DESFILE.sable = function (e) { if (e.sabD) return e.sabD; const hoja = new T.Shape(); hoja.moveTo(0, -.013); hoja.lineTo(.78, -.009); hoja.quadraticCurveTo(.84, -.004, .86, .009); hoja.quadraticCurveTo(.82, .01, .78, .009); hoja.lineTo(0, .013); const gh = new T.ExtrudeGeometry(hoja, { depth: .004, bevelEnabled: false }); gh.translate(0, 0, -.002); gh.rotateY(-HP); const c = gh.attributes.position; for (let i = 0; i < c.count; i++) { const u = c.getZ(i) / .86; c.setY(i, c.getY(i) + .03 * u * u); } gh.computeVertexNormals();
     const g = new T.Group(), ac = new T.MeshStandardMaterial({ color: 0xc9ced2, roughness: .28, metalness: .85, envMap: ORI.env, envMapIntensity: 1 }), la = new T.MeshStandardMaterial({ color: 0xb8954a, roughness: .4, metalness: .7, envMap: ORI.env, envMapIntensity: .8 }), ne = new T.MeshStandardMaterial({ color: 0x15120f, roughness: .7 }), a = (G_, m, x, y, z, rx) => { const w = new T.Mesh(G_, m); w.position.set(x, y, z); w.rotation.x = rx || 0; w.castShadow = true; w._lz = 1; g.add(w); };
     a(gh, ac, 0, 0, .075); a(new T.CylinderGeometry(.0135, .0125, .125, 10), ne, 0, 0, .003, HP); a(new T.CylinderGeometry(.03, .024, .012, 16), la, 0, 0, .07, HP); a(new T.SphereGeometry(.0165, 10, 8), la, 0, 0, -.064); /* guarda: aro que cubre los nudillos */ a(new T.TorusGeometry(.066, .0045, 6, 18, PI).rotateY(HP).rotateX(-HP), la, 0, -.004, .003);
-    g.position.copy(PALM3.R); e.g.H.mR.add(g); return e.sab = { g, t: 9, d: 0, p: POS.hombro.p.clone(), q: POS.hombro.q.clone() }; };
+    g.position.copy(PALM3.R); e.g.H.mR.add(g); return e.sabD = { g, t: 9, d: 0, p: POS.hombro.p.clone(), q: POS.hombro.q.clone() }; };
   DESFILE.saluda = function (e, dura) { const s = DESFILE.sable(e); s.t = 0; s.d = dura || 5; };
   const _sp = new T.Vector3(), _sq = new T.Quaternion(), QS0 = new T.Quaternion(), QS1 = new T.Quaternion(), va = (s, a, b, k) => { k = k * k * (3 - 2 * k); s.p.lerpVectors(POS[a].p, POS[b].p, k); s.q.copy(POS[a].q).slerp(POS[b].q, k); };
   /* de una postura a otra pasando por el costado: la hoja no cruza el cuello del caballo */ const por = (s, a, b, k) => { k = k * k * (3 - 2 * k); const A_ = POS[a], B_ = POS[b], L_ = POS.lado, w = k * 2; if (w < 1) { s.p.lerpVectors(A_.p, L_.p, w); s.q.copy(A_.q).slerp(L_.q, w); } else { s.p.lerpVectors(L_.p, B_.p, w - 1); s.q.copy(L_.q).slerp(B_.q, w - 1); } };
-  function blande(e, o, dt) { const s = e.sab, Q = GQ, H = e.g.H, l = H.L.R; s.t += dt; let t = s.t; const fin = TS.sube + TS.alto + TS.baja + s.d;
+  function blande(e, o, dt) { const s = e.sabD, Q = GQ, H = e.g.H, l = H.L.R; s.t += dt; let t = s.t; const fin = TS.sube + TS.alto + TS.baja + s.d;
     if (t < TS.sube) va(s, 'hombro', 'menton', t / TS.sube); else if ((t -= TS.sube) < TS.alto) va(s, 'menton', 'menton', 0); else if ((t -= TS.alto) < TS.baja) { const u = t / TS.baja; por(s, 'menton', 'abajo', u); } else if (s.t < fin) va(s, 'abajo', 'abajo', 0); else if (s.t < fin + TS.vuelve) por(s, 'abajo', 'hombro', (s.t - fin) / TS.vuelve); else va(s, 'hombro', 'hombro', 0);
     /* del pecho, pero derecho: el sable no cabecea con el cuerpo */ const qc = Q.ch, M = _sq.copy(qc).multiply(s.q), c0 = W0[0].copy(l.cl).applyQuaternion(qc).add(o.C), S = W0[1].copy(l.s).applyQuaternion(qc).add(c0), X = _sp.copy(s.p).applyQuaternion(qc).add(o.C).sub(W0[2].copy(PALM3.R).applyQuaternion(M)), po = W0[3].set(-.45, -.8, -.7).applyQuaternion(qc);
     Q.cR.copy(qc); dosHuesos(S, X, l.lA, l.lB, po, QS0, QS1, 0); const tor = giroMano(Bq.copy(QS1).invert().multiply(M), 0), tc = tor * .18; Q.aR.copy(QS0); QS1.multiply(Ty.setFromAxisAngle(Ey, tc)); Q.eR.copy(QS1); Q.rR.copy(QS1).multiply(Ty.setFromAxisAngle(Ey, tor * .77 - tc)); Q.mR.copy(M); if (e.es) e.es.qR.copy(M);
@@ -10242,10 +10333,10 @@ const DESFILE = { cadencia: 122, paso: .75, vel: .75 * 122 / 60, dedos: { g: .34
   const pal = new T.Vector3(), QP = QE(-1.15, -.1, .12);
   brazos = function (e, dt, o) {
     b0(e, dt, o); const m = e.paso && o.mv > .3 && RE.exec(e.paso), es = e.modo === 'escena' ? e.es : null; if (e.alH) fija(e, o, pal.copy(PALM3.L).applyQuaternion(e.alH.q).negate().add(e.alH.p), e.alH.q, DESFILE.hombro.dedos, 1, .32);
-    if (e.sab) blande(e, o, dt);
+    if (e.sabD) blande(e, o, dt);
     if (!m || e.arma3 && !e.sinArma && !e.colgada) return; const t = TIPO[m[1]], Q = GQ, H = e.g.H, kv = cl(o.mv, 0, 1);
     if (!e.alH && !(es && es.l > 0)) { const l = H.L.L, P = DESFILE.puno.p; fija(e, o, pal.copy(l.cl).add(l.s).add(W0[4].set(P[0], P[1], P[2])), QP, DESFILE.puno.dedos, kv, .22); }
-    if (es && es.r > 0 || e.sab) return; const a = lerp(0, brazo(t, e.fase % 1), o.mv), k = cl((a - 18 * G) / (62 * G), 0, 1), fi = HP * k * k * (3 - 2 * k), y = (q, b, w) => q.copy(b).multiply(Ty.setFromAxisAngle(Ey, w));
+    if (es && es.r > 0 || e.sabD) return; const a = lerp(0, brazo(t, e.fase % 1), o.mv), k = cl((a - 18 * G) / (62 * G), 0, 1), fi = HP * k * k * (3 - 2 * k), y = (q, b, w) => q.copy(b).multiply(Ty.setFromAxisAngle(Ey, w));
     Bq.copy(QE(-a, 0, 0)).multiply(QE(0, 0, -lerp(.13, .0, cl(a / HP, 0, 1)))); Q.aR.copy(Bq); y(Q.eR, Bq, fi * .2); y(Q.rR, Bq, fi * .75); y(Q.mR, Bq, fi); if (es) es.qR.copy(Q.mR);
     for (const d of 'gfij') H[d + 'R'].rotation.z = -DESFILE.dedos[d]; H.tR.rotation.set(DESFILE.dedos.t, 0, -.1);
   };

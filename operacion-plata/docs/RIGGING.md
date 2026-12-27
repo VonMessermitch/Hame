@@ -206,3 +206,13 @@ Herramientas: `tools/pliegues_rig.cjs` y `tools/cobertura_rig.cjs` (escenas en `
 | Cambio de peso, cadera | 7 cm | 10 a 12 cm |
 
 Herramienta: `node tools/asientos_rig.cjs 22:0,1,2 18:1`.
+
+## Anatomía y topes de articulación (27 de diciembre de 2026)
+
+**Proporciones** (`src/40b_proporcion.js`). La articulación de la cadera subió 4,5 cm (del 50 al 52,4 % de la estatura) y el muslo se alargó desde arriba; la cintura, el pecho y los pies siguen donde estaban. También se corrigieron el antebrazo, la mano, el pie y el ruedo de la chaqueta. La pelvis no se movió: la articulación está en `H.L.R.py` sobre ella.
+
+**Topes** (`src/41a_anatomia.js`, tabla `ANATO`). Cuadros fuera de rango, antes: cuello 15 %, muñecas 13 %, tobillos 13 %, clavículas 8 %, torsión lumbar 7 %. Ahora: 0 % en lumbares, cuello y clavículas. El tobillo se limita solo en el aire: si el pie pisa, girarlo hundía la punta en el piso, así que ahí manda el apoyo (queda un 5 a 11 % de cuadros pasados, hasta 1,95 veces). La muñeca con arma puede pasar hasta un 15 % del tope para no soltar el empuñe, y hasta un 60 % a cubierto, donde se tira torcido. La cadera cuerpo a tierra llega a 1,6 veces el tope: queda así a propósito, porque corregirla despega el cuerpo del suelo.
+
+**Medido contra la versión anterior:** patinada en las marchas (p95) 70,7 → 48,6 cm/s; mano–arma 0,33 → 0,39 cm; suela bajo el piso en las tomas 0 → 0,63 cm (picos de 15 cm en `corte_combo` y 11 en `alza_piso`); nalga–asiento, igual (−1 cm). En los estados, la patinada (p95) empeoró de 23,7 a 42,8 cm/s; los picos son unos pocos cuadros al levantarse del suelo. En coberturas, por estado: resbalado total 7,3 → 6,1 cm, mano–arma 0,19 → 0,43 cm, suela hundida 0. Cuesta entre 0,04 y 0,09 ms por soldado y cuadro.
+
+**Cuerpo de primer plano** (`src/43d_cuerpo_hd.js`, `modelos/arg_infante_1.glb` y `_2.glb`): 19 400 triángulos, mismos 68 huesos. Se rehace con `tools/forja/` y `tools/forja_soldado.py`.

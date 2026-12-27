@@ -1,0 +1,8 @@
+/* FORJA 1 · malla, pesos y esqueleto de los cuerpos tal como los arma el juego.  node tools/forja/saca.cjs DIR uniforme cuerpo[,cuerpo] */
+const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright'), D = path.join(__dirname, '..', '..'), [dir, uni, cu] = process.argv.slice(2);
+(async () => {
+  const s = http.createServer((q, r) => fs.readFile(path.join(D, decodeURIComponent(q.url.split('?')[0])), (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': q.url.includes('.html') ? 'text/html' : 'application/octet-stream' }); r.end(b || ''); })); await new Promise((k) => s.listen(0, '127.0.0.1', k));
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] }), p = await b.newPage(); await p.goto('http://127.0.0.1:' + s.address().port + '/index.html?d'); await p.waitForFunction('typeof JUEGO!=="undefined"&&JUEGO.listo', null, { timeout: 60000 });
+  const r = await p.evaluate(([uni, L]) => { JUEGO.manual = 1; window.requestAnimationFrame = () => 0; iniciar(4, 0); vaciar(); cuerpo(uni); const O = {}, c = UNI[uni].c; for (const n of L) { UNI[uni].c = [n]; const g = cuerpo(uni), G = g.malla.geometry, o = O[n] = { HUE, J: g.J, inv: CAB[n].inv.map((m) => m.toArray()), padres: HUE.map((k) => HUE.findIndex((q) => g.H[q] === g.H[k].parent)), idx: [...G.index.array] }; for (const k in G.attributes) o[k] = [...G.attributes[k].array].map((v) => +v.toFixed(6)); } UNI[uni].c = c; return O; }, [uni, cu.split(',')]);
+  fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(dir + '/malla.json', JSON.stringify(r)); for (const n in r) console.log(n, r[n].position.length / 3, 'vértices', r[n].idx.length / 3, 'triángulos'); await b.close(); s.close();
+})();

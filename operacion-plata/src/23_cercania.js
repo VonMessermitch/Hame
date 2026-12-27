@@ -24,11 +24,11 @@ const LIBERA = ['q_camion', 'q_camion_r', 'q_cama', 'q_estufa', 'q_deposito', 'k
 function liberaTex() { const V = {}; for (const n of LIBERA) if (ORI_T[n] && LOD.ult[n] !== undefined) V[ORI_T[n].f] = Math.max(V[ORI_T[n].f] || 0, LOD.ult[n]); for (const n of LIBERA) { if (LOD.ult[n] === undefined || !ORI.on[n] || RELOJ - V[ORI_T[n].f] < 15) continue; delete LOD.ult[n]; for (const m of CAB[n].p[0].m) { const x = MAT[m.m]; for (const k in x) if (x[k] && x[k].isTexture && x[k] !== ORI.env) x[k].dispose(); } } }
 /* cuerpos: el original se lo llevan los que están más cerca y delante de la cámara; comparte esqueleto con el liviano */
 function pasoCuerpos(C) {
-  if (!LOD.n) return; const D = [6, 9, 13][CAL.v], N = [1, 2, 3][CAL.v], Q = []; CAM.getWorldDirection(_lf);
+  if (!LOD.n && LOD.hd !== 1) return; const D = [6, 9, 13][CAL.v], N = [1, 2, 3][CAL.v], Q = []; CAM.getWorldDirection(_lf);
   for (const e of ENT) { const g = e.g; if (!g || !g.malla || !LOD.cu[g.nom]) continue; _ld.setFromMatrixPosition(g.malla.matrixWorld); _ld.y += .9; _ld.sub(C); const d = _ld.length(), cer = g.malla.geometry === LOD.cu[g.nom].geo; if (g.visible && d < (cer ? D + 1 : D) && (d < 1.5 || _ld.dot(_lf) > d * .3)) Q.push([d - (cer ? .7 : 0), g]); else if (cer) cuerpoCerca(g, 0); }
   Q.sort((a, b) => a[0] - b[0]).forEach(([, g], i) => cuerpoCerca(g, i < N));
 }
-function cuerpoCerca(g, on) { const c = LOD.cu[g.nom], m = g.malla; if (on === (m.geometry === c.geo) || !on && !g.liv) return; if (on) { g.liv = [m.geometry, m.material]; m.geometry = c.geo; m.material = telaMat(c.m, g.uni, 0); m._lz = 1; m.castShadow = false; m.receiveShadow = true; if (!g.som2) { const q = g.som2 = new T.SkinnedMesh(g.liv[0], SOMBP); q.bind(m.skeleton, m.bindMatrix); q.frustumCulled = m.frustumCulled; q._lz = 1; q.castShadow = true; m.parent.add(q); } g.som2.visible = true; } else { [m.geometry, m.material] = g.liv; m.castShadow = true; g.som2.visible = false; } }
+function cuerpoCerca(g, on) { const c = LOD.cu[g.nom], m = g.malla; if (on === (m.geometry === c.geo) || !on && !g.liv || on && c.vale && !c.vale(g)) return; if (on) { g.liv = [m.geometry, m.material]; m.geometry = c.geo; m.material = c.mat ? c.mat(g) : telaMat(c.m, g.uni, 0); m._lz = 1; m.castShadow = false; m.receiveShadow = true; if (!g.som2) { const q = g.som2 = new T.SkinnedMesh(g.liv[0], SOMBP); q.bind(m.skeleton, m.bindMatrix); q.frustumCulled = m.frustumCulled; q._lz = 1; q.castShadow = true; m.parent.add(q); } g.som2.visible = true; } else { [m.geometry, m.material] = g.liv; m.castShadow = true; g.som2.visible = false; } }
 /* modelos/soldados_chile.bin (tools/soldados_chile.py DIR completo): la malla entera con los pesos ya medidos, y sus dos texturas de 2048 */
 async function bajaCuerpos() {
   if (LOD.n) return; const r = await fetch('modelos/soldados_chile.bin'); if (!r.ok) throw Error('soldados ' + r.status); const b = await abreGz(await r.arrayBuffer()), h = new DataView(b).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, h)));
@@ -41,5 +41,5 @@ async function bajaCuerpos() {
     g.boundingSphere = new T.Sphere(new T.Vector3(0, 1, 0), 1.9); LOD.cu[k] = { geo: g, m: 't' + (200 + q.t) }; await new Promise((ok) => setTimeout(ok)); }
   LOD.n = 1;
 }
-function sueltaCuerpos() { for (const e of ENT) if (e.g && e.g.liv) cuerpoCerca(e.g, 0); for (const k in LOD.cu) { LOD.cu[k].geo.dispose(); for (const id in PIEL) if (id.startsWith(LOD.cu[k].m)) { PIEL[id].dispose(); delete PIEL[id]; } } for (const i of [200, 201]) if (TEX[i]) { TEX[i].dispose(); delete TEX[i]; } LOD.cu = {}; LOD.n = 0; }
+function sueltaCuerpos() { for (const e of ENT) if (e.g && e.g.liv && LOD.cu[e.g.nom] && !LOD.cu[e.g.nom].hd) cuerpoCerca(e.g, 0); for (const k in LOD.cu) { if (LOD.cu[k].hd) continue; LOD.cu[k].geo.dispose(); for (const id in PIEL) if (id.startsWith(LOD.cu[k].m)) { PIEL[id].dispose(); delete PIEL[id]; } } for (const i of [200, 201]) if (TEX[i]) { TEX[i].dispose(); delete TEX[i]; } for (const k in LOD.cu) if (!LOD.cu[k].hd) delete LOD.cu[k]; LOD.n = 0; }
 { const p0 = pasoLuz; pasoLuz = function (dt) { pasoLod(); return p0(dt); }; }

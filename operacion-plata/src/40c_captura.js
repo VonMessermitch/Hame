@@ -25,7 +25,7 @@ function muerteCap(e, dt, t, c) {
   for (const [s, i, g] of [['L', 14, HP], ['R', 17, -HP]]) { const al = _cq[0].setFromAxisAngle(_cv[0].set(0, 0, 1), g); Q['c' + s].copy(CA1[i - 1]); Q['a' + s].copy(CA1[i]).multiply(al); Q['e' + s].copy(CA1[i + 1]).multiply(al); Q['m' + s].copy(Q['e' + s]); }
   const LP = L.R.c + L.R.d, y = _ch.y * .863 + .1 * cl(1 - _ch.y, 0, 1); H.pel.position.set(lerp(e.mp.x, _ch.x * LP, k), lerp(e.mp.y, y, k), lerp(e.mp.z, _ch.z * LP, k)); e.g.inn.rotation.set(0, 0, 0); e.g.inn.position.y = 0;
   const pa = { b: 0, es: 'b', ch: 'es', cu: 'ch', hd: 'cu', cR: 'ch', aR: 'cR', eR: 'aR', mR: 'eR', cL: 'ch', aL: 'cL', eL: 'aL', mL: 'eL', l1: 0, k1: 'l1', p1: 'k1', d1: 'p1', l2: 0, k2: 'l2', p2: 'k2', d2: 'p2' }; for (const h of HMU) { const q = _cq[1]; if (pa[h]) q.copy(Q[pa[h]]).invert().multiply(Q[h]); else q.copy(Q[h]); H[h].quaternion.copy(e.mq[h]).slerp(q, k); }
-  for (const i of [1, 2]) H['l' + i].position.set(L[i === 1 ? 'R' : 'L'].px, 0, 0).applyQuaternion(H.b.quaternion);
+  for (const i of [1, 2]) H['l' + i].position.set(L[i === 1 ? 'R' : 'L'].px, L[i === 1 ? 'R' : 'L'].py, 0).applyQuaternion(H.b.quaternion);
   formas(e, dt, 0, 0); soltarArma(e, dt, c === 7 ? -1 : 1); return 1;
 }
 /* la mochila apoya en el piso: si queda debajo del cuerpo se aplasta con el peso, levanta el torso y los brazos cuelgan a los costados */
