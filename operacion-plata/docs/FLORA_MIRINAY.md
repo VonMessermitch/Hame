@@ -27,7 +27,7 @@ GBIF: registros argentinos en el recuadro 28,7° a 30,3° S y 57,3° a 58,4° O,
 | `camalote` | Camalote, *Pontederia crassipes* y *P. azurea* | Estero y río | 5 y 11 | 240 / 20 |
 | `repollito` | Repollito y helechitos, *Pistia*, *Salvinia*, *Azolla* | Estero | 5, 2 y 1 | 100 / 8 |
 
-Aparte, `manchon` (8 triángulos) es el pajonal de lejos: no es una especie. Los claveles del aire (*Tillandsia recurvata*, 8 registros; *T. aeranthos*, 1) y las lianas van sobre los árboles; los líquenes, pintados en la corteza.
+Aparte, `manchon` (8 triángulos) es el pajonal de lejos: no es una especie. Los claveles del aire (*Tillandsia recurvata*, 8 registros; *T. aeranthos*, 1) van sobre los árboles; los líquenes, pintados en la corteza.
 
 ## Fuentes
 
@@ -41,7 +41,6 @@ Aparte, `manchon` (8 triángulos) es el pajonal de lejos: no es una especie. Los
 
 - No se encontró un listado de especies del tramo exacto ni de 1939. Los registros prueban que la especie está en la zona, no cuánto abunda: la densidad y el lugar de cada una son APROXIMACIÓN.
 - El estado en agosto (hojas amarillas del ceibo y del curupí, brote del sauce, primeros pompones del espinillo, juncos secos) y las medidas de las especies que no están en [5] son APROXIMACIÓN.
-- La liana es genérica, sin especie asignada.
 - Quedaron afuera: timbó (sin registros en el recuadro), irupé (solo en el Iberá, cerca de 28,7° S), yatay (tres registros, todos de Paso de los Libres), ingá (uno, en Monte Caseros), algarrobo negro (uno, sobre la RP 23 cerca del Miriñay), tala y totora (pocos registros).
 
 ## Uso
