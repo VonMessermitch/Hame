@@ -236,3 +236,6 @@ Convertidos con `tools/civiles.mjs`: malla entera en `civil_<nombre>.glb` y dos 
 - Subfusil Halcón ML-63 (`assets/paraca_arma/`, `tools/arma_paraca.py`): cañón, tuerca, miras, gatillos y cargador de [MP 40 - WW2 Submachine Gun](https://sketchfab.com/3d-models/7ec7e1f9656e4319b8edae0d785699ad), de Moony_State (CC BY 4.0). Cajón de mecanismos, empuñaduras, guardamonte y culata son modelado propio sobre una foto aportada por el dueño del proyecto, que también da la textura.
 - Casco (`assets/paraca/`, `tools/equipo_paraca.py`): Stahlhelm de «Great War helmets», de Volmet (CC BY 4.0), llevado al perfil de la foto.
 - Mochila y uniforme: modelado y láminas propias sobre las fotos de `recursos/paracaidista/`.
+
+## Calle y vecinos de 1938
+Nueve objetos de calle y cuatro civiles generados con Tripo Studio desde la cuenta del autor del proyecto, corregidos en este repo (`recursos/calle_1938`, `recursos/civiles_1938`).

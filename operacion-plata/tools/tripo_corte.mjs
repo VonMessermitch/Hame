@@ -1,0 +1,8 @@
+/* corte liviano para tools/tripo_civiles.py: node tripo_corte.mjs DIR triángulos CARPETA_DE_MESHOPTIMIZER
+   Lee p n u f b (posición, normal, textura, triángulos, puntos trabados) y escribe s. Las costuras del desplegado se respetan: ningún triángulo cambia de isla y no se abren agujeros. */
+import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url';
+const [D, tri, MO] = process.argv.slice(2), pk = JSON.parse(fs.readFileSync(path.join(MO, 'package.json'), 'utf8')), { MeshoptSimplifier: MS } = await import(pathToFileURL(path.join(MO, 'meshopt_simplifier.js')).href).catch(() => import(pathToFileURL(path.join(MO, pk.module || pk.main)).href)); await MS.ready;
+const F = (n) => { const b = fs.readFileSync(path.join(D, n)); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); }, p = F('p'), n = F('n'), u = F('u'), fb = fs.readFileSync(path.join(D, 'f')), f = new Uint32Array(fb.buffer.slice(fb.byteOffset, fb.byteOffset + fb.length)), N = p.length / 3;
+const at = new Float32Array(N * 5); for (let i = 0; i < N; i++) { at.set(n.subarray(i * 3, i * 3 + 3), i * 5); at.set(u.subarray(i * 2, i * 2 + 2), i * 5 + 3); }
+const lock = new Uint8Array(fs.readFileSync(path.join(D, 'b'))); let best = null; for (const [wn, wu] of [[.35, 1.2], [.25, .5], [.15, .1], [.05, .02]]) { const [s, e] = MS.simplifyWithAttributes(f, p, 3, at, 5, [wn, wn, wn, wu, wu], lock, tri * 3, 1); if (!best || s.length < best[0].length) best = [s, e, wn]; if (s.length <= tri * 3 * 1.04) break; }
+fs.writeFileSync(path.join(D, 's'), Buffer.from(best[0].buffer, best[0].byteOffset, best[0].byteLength)); console.log('triángulos', best[0].length / 3, 'error', best[1].toFixed(4), 'peso', best[2]);

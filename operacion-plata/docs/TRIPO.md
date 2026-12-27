@@ -100,4 +100,8 @@ Los tres del repo, aparte y repintados: Stahlhelm oliva para los argentinos, Adr
 
 ## Plancha «Ciudad 1938»
 Una sola generación, nueve objetos en 3×3: horno de barro, pozo con arco de hierro, buzón, surtidor a manivela, sulky, moto militar con sidecar, zorra de vía, carrete de cable telefónico y armón de artillería. Tarea `01a2b043-09ea-7c2b-ad11-6498a4b32162`, modelo `01a2b044-5d82-73e1-954c-831b347e4d9a`.
-Falta exportar el GLB desde Tripo Studio. Mientras tanto, buzón, surtidor, zorra y sulky están hechos por código en `CALLE` (`src/87c_formosa_ciudad.js`); horno y pozo usan modelos que ya había.
+Exportada, separada y corregida: `modelos/tripo_ciudad.glb` (original) y `assets/plancha_ciudad/` (copia liviana), con `tools/corrige_ciudad.py`. La moto salió sin sidecar. Los objetos por código de `CALLE` quedan de reserva.
+Se reparten en `src/97fa_calle38.js`: Montevideo, Plaza Independencia, Formosa, Asunción y Colonia. Fuente y vista previa en `recursos/calle_1938/`.
+
+## Plancha de civiles
+Joven, señora, nene y obrero: `modelos/tripo_civiles.glb`, con `tools/tripo_civiles.py` (caras en `tools/tripo_caras.py`). Son figuras quietas de `DESFILE` (`src/46_desfile.js`): respiran y siguen con la cabeza al jugador. Fuente en `recursos/civiles_1938/`.

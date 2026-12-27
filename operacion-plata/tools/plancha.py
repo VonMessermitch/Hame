@@ -3,6 +3,7 @@
    1) node tools/plancha_leer.cjs plancha.glb DIR   2) python3 tools/plancha.py DIR
    Separa por partes sueltas, endereza, da medida real, reduce, desenvuelve en un atlas común y hornea el color de la malla original.
    Segunda plancha, «vida de campaña» para Formosa (doce piezas): python3 tools/plancha.py DIR formosa -> assets/plancha_formosa/.
+   Tercera, «calle de 1938» (nueve piezas): python3 tools/plancha.py DIR ciudad -> assets/plancha_ciudad/.
    Necesita numpy, scipy, pillow, xatlas y fast-simplification. Sale a assets/plancha/."""
 import json, os, sys, numpy as np, xatlas, fast_simplification as fs
 from PIL import Image, ImageFilter
@@ -13,12 +14,17 @@ D = sys.argv[1]; SAL = os.path.join(os.path.dirname(os.path.dirname(os.path.absp
 # nombre: punto de la plancha para reconocerla (x,z), medida, giro extra, triángulos, luz
 PZ = {'r_escombros': ((-.29, -.25), 11, 0, 1300, 1.0), 'r_adoquines': ((.19, .35), 8, 0, 900, 1.05), 'r_carga': ((.2, -.09), 11.3, 0, 1100, 1.0), 'r_carro': ((-.04, -.38), 11, 0, 1200, 1.0),
       'r_bolsas': ((.05, 0), 14, 0, 760, 1), 'r_muebles': ((.335, .28), 11.8, 0, 1100, 1.05), 'r_erizo': ((.06, -.41), 7.9, 0, 300, 1.15), 'r_esquina': ((.107, .37), 16.8, 0, 900, 1.0), 'r_muro': ((-.11, .08), 14, 0, 640, 1.0), 'r_silla': ((.386, .172), 9.3, 0, 320, 1.05)}
-TONO = {'r_bolsas': (1.08, .98, .78), 'r_adoquines': (1, .97, .92)}; DENS = {}; FOR = sys.argv[2:] == ['formosa']
+TONO = {'r_bolsas': (1.08, .98, .78), 'r_adoquines': (1, .97, .92)}; DENS = {}; CIU = sys.argv[2:] == ['ciudad']; FOR = CIU or sys.argv[2:] == ['formosa']
 if FOR:   # punto de la plancha (y,z): está parada, de frente a +x. DENS: las piezas chicas llevan más textura por metro
     SAL = SAL + '_formosa'; TEX = 45; TONO = {k: (1.04, 1, .92) for k in ()}
     PZ = {'f_mate': ((.236, .386), 1.05, 0, 320, 1.1), 'f_catre': ((.224, .135), 7.2, 0, 760, 1.0), 'f_machete': ((.238, -.112), 2.55, 0, 340, 1.2), 'f_carreta': ((.234, -.35), 11, 0, 1500, 1.12), 'f_radio': ((-.01, .394), 3.3, 180, 900, 1.2), 'f_horno': ((-.014, .147), 9.5, -90, 700, 1.02),
           'f_tinaja': ((-.006, -.105), 6.6, 0, 560, 1.05), 'f_camilla': ((-.03, -.36), 6.7, 0, 640, 1.0), 'f_mesa': ((-.254, .398), 6.3, 0, 280, .92), 'f_sacos': ((-.238, .148), 6, 90, 760, .95), 'f_cajon': ((-.245, -.102), 4, 180, 800, 1.1), 'f_fogon': ((-.253, -.361), 6.2, 0, 1000, .95)}
     DENS = {'f_mate': 3.6, 'f_machete': 2.4, 'f_radio': 2.2, 'f_cajon': 1.7, 'f_fogon': 1.4, 'f_tinaja': 1.1, 'f_mesa': 1.05, 'f_horno': .75, 'f_carreta': .9}
+if CIU:   # tercera, «calle de 1938»: nueve objetos, parada de frente a +x. El largo o el frente queda hacia +z
+    SAL = SAL.replace('_formosa', '_ciudad'); TEX = 46; TONO = {k: (1.04, 1, .94) for k in ()}
+    PZ = {'k_horno': ((.358, .334), 5.1, 0, 1100, 1.0), 'k_pozo': ((.337, -.015), 7.7, 0, 1500, 1.0), 'k_buzon': ((.328, -.267), 4.86, 0, 700, 1.0), 'k_surtidor': ((-.003, .272), 7.22, 0, 900, 1.0), 'k_sulky': ((-.031, .018), 6.36, 0, 2600, 1.0),
+          'k_moto': ((-.058, -.273), 4.6, 0, 2800, 1.0), 'k_zorra': ((-.392, .314), 5.5, 0, 1800, 1.0), 'k_carrete': ((-.361, -.028), 3.27, 0, 1800, 1.0), 'k_armon': ((-.37, -.31), 5.5, 0, 2400, 1.0)}
+    DENS = {}
 P = np.fromfile(D + '/pos.f32', 'f4').reshape(-1, 3).astype(float); UV = np.fromfile(D + '/uv.f32', 'f4').reshape(-1, 2); I = np.fromfile(D + '/idx.u32', 'u4').reshape(-1, 3); im = np.asarray(Image.open(D + '/tex.png').convert('RGB')).astype(np.float32)
 _, w, inv = np.unique(np.round(P * 20000).astype(int), axis=0, return_index=True, return_inverse=True); inv = inv.ravel(); J = inv[I]; n = len(w)
 _, l = connected_components(coo_matrix((np.ones(len(J) * 2), (np.r_[J[:, 0], J[:, 1]], np.r_[J[:, 1], J[:, 2]])), (n, n)), False); tl = l[J[:, 0]]

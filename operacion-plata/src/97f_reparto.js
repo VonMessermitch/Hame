@@ -44,14 +44,17 @@ const REPARTO = {
 let REPK = '';
 function reparte(k) {
   const Q = REPARTO[k], O = new Obra(26), G = new Obra(90), alt = (x, z) => MUN.alt ? MUN.alt(x, z) : 0; const RIO = /puente|puesto|pilco|camino/.test(k), seco = (x, z) => !RIO || alt(x, z) > MUN.nivel + .4; MUN.repMal = []; MUN.rep = []; semilla(1313);
+  const GE = [], ID = CAPS[JUEGO.cap] && CAPS[JUEGO.cap].id || 'p' + JUEGO.cap;
   for (const [n, x0, z0, ry, o = {}] of Q.L) {
-    const D = RINCON[n]; let x, z, ok = 0; for (let i = 0; i < 150 && !ok; i++) { const d = Math.sqrt(i) * .5, a = i * 2.4; x = x0 + Math.cos(a) * d; z = z0 + Math.sin(a) * d; const c = Math.cos(ry), s = Math.sin(ry); ok = libreEn(x, z, D.r) && seco(x, z) && !JUGcerca(x, z, D.r) && D.L.every((q) => q[0][0] === '*' || libreEn(x + q[1] * c + q[3] * s, z - q[1] * s + q[3] * c, .3)); }
-    if (!ok) { MUN.repMal.push(n + ' ' + x0 + ',' + z0); continue; } const c = Math.cos(ry), s = Math.sin(ry), y0 = alt(x, z), W = /rancho|capilla|tanque|poste/.test(n) ? G : O; MUN.rep.push([n, x, z]);
-    for (const q of D.L) { const u = x + q[1] * c + q[3] * s, v = z - q[1] * s + q[3] * c; if (q[0] === '*caja') { W.caja(u, y0 + q[2], v, q[4], q[5], q[6], q[7], { ry }); continue; } const m = q[6] || {}; W.mod(q[0], u, (m.sup ? y0 : alt(u, v)) + q[2], v, ry + (q[4] || 0), q[5] || 1, m); }
+    if (o.solo && !o.solo.includes(ID)) continue;
+    const D = RINCON[n]; let x = x0, z = z0, ok = o.fijo || 0; for (let i = 0; i < 150 && !ok; i++) { const d = Math.sqrt(i) * .5, a = i * 2.4; x = x0 + Math.cos(a) * d; z = z0 + Math.sin(a) * d; const c = Math.cos(ry), s = Math.sin(ry); ok = libreEn(x, z, D.r) && seco(x, z) && !JUGcerca(x, z, D.r) && D.L.every((q) => q[0][0] === '*' || libreEn(x + q[1] * c + q[3] * s, z - q[1] * s + q[3] * c, .3)); }
+    if (!ok) { MUN.repMal.push(n + ' ' + x0 + ',' + z0); continue; } const c = Math.cos(ry), s = Math.sin(ry), dy = o.y || 0, y0 = alt(x, z) + dy, W = /rancho|capilla|tanque|poste/.test(n) ? G : O; MUN.rep.push([n, x, z]);
+    for (const q of D.L) { const u = x + q[1] * c + q[3] * s, v = z - q[1] * s + q[3] * c; if (q[0] === '*caja') { W.caja(u, y0 + q[2], v, q[4], q[5], q[6], q[7], { ry }); continue; } if (q[0] === '*civil') { /* gente de Tripo (97fa): frena el paso, no las balas */ if (DESFILE.hay(q[5])) { GE.push([q[5], u, alt(u, v) + dy, v, ry + q[4]]); caja(u, v, .5, .5, y0, y0 + 1.6, 0, { ray: 0, piso: 0 }); } continue; } if (!CAB[q[0]]) continue; const m = q[6] || {}; W.mod(q[0], u, (m.sup ? y0 : alt(u, v) + dy) + q[2], v, ry + (q[4] || 0), q[5] || 1, m); }
     if (D.col) caja(x, z, D.col[0], D.col[1], y0, y0 + D.col[2], ry);
   }
   for (const [n, N, xa, xb, za, zb] of Q.bosque || []) for (let i = 0, q = 0; q < N && i < 300; i++) { const x = rsa(xa, xb), z = rsa(za, zb); if (!libreEn(x, z, 1.2) || !seco(x, z)) continue; G.mod(n, x, alt(x, z) - .35, z, rs() * 6.28, rsa(.6, 1)); if (n !== 'q_mata') caja(x, z, .5, .5, alt(x, z), alt(x, z) + 6); MUN.rep.push([n, x, z]); q++; }
   if (RIO && k !== 'puente') for (const [n, x, d, r] of Q.b || []) bicho(n, x, orilla(x, 1, n === 'k_yacare' ? .12 : .35), r);
+  if (GE.length) { DESFILE.gentio(GE); vecinoMira(); }
   G.cierra(); const g = new T.Group(); O.cierra(g); MUN.g.add(g); const L = g.children.map((m) => [m, m.geometry ? m.geometry.boundingSphere : { center: new T.Vector3().setFromMatrixPosition(m.matrix), radius: m.userData.r || 1 }]); let i = 0; MUN.anim.push(() => { if (i++ % 10) return; for (const [m, s] of L) { const d = CAM.position.distanceTo(s.center) - s.radius; m.visible = d < 70; if (m.isMesh) m.castShadow = d < 35; } });
 }
 /* nada encima de donde arranca la tropa */

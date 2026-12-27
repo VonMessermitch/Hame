@@ -20,7 +20,7 @@ for D in ('equipo', 'equipo_uru'):   # equipo de cada facción (tools/equipo.py)
         for q in M['p']:
             for m in q['m']: m.update({k: m[k] + len(B3) for k in ('P', 'N', 'C', 'I', 'U', 'I2') if k in m})
     C5.update(Q); B3 += rb(A + '/assets/%s/equipo.bin' % D); B3 += b'\0' * (-len(B3) % 12)
-for D in ('ametralladora', 'campana', 'plancha_formosa', 'sable', 'navio', 'chile', 'nieve', 'pueblo', 'arboleda', 'canal', 'casa', 'helecho', 'campo', 'puerto', 'rol', 'estacion', 'pathfinder', 'paraca', 'paraca_arma', 'chichonera'):   # Vickers paraguaya (tools/ametralladora.cjs); vida de campaña (tools/plancha.py DIR formosa); cañones, erizo de acero y alambre (tools/campana.cjs); nieve, pueblo y arboleda de Sketchfab (tools/sketchfab.py)
+for D in ('ametralladora', 'campana', 'plancha_formosa', 'sable', 'navio', 'chile', 'nieve', 'pueblo', 'arboleda', 'canal', 'casa', 'helecho', 'campo', 'puerto', 'rol', 'estacion', 'pathfinder', 'paraca', 'paraca_arma', 'chichonera', 'plancha_ciudad'):   # Vickers paraguaya (tools/ametralladora.cjs); vida de campaña (tools/plancha.py DIR formosa); cañones, erizo de acero y alambre (tools/campana.cjs); nieve, pueblo y arboleda de Sketchfab (tools/sketchfab.py)
     Q = json.loads(r(A + '/assets/%s/%s.json' % (D, D)))
     for M in Q.values():
         for m in [m for q in M.get('p', []) for m in q['m']] + ([M['piel']] if 'piel' in M else []): m.update({k: m[k] + len(B3) for k in ('P', 'N', 'C', 'I', 'U', 'J', 'W', 'SG') if k in m})
