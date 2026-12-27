@@ -36,3 +36,7 @@ De `veil-below/snd/paso_barro_0..2` (pack Western Front): solo dentro del juego.
 ## Vickers argentino (26/12/2026)
 
 `mg_vk1`–`mg_vk8`, `vk_ral`, `vk_marcha`, `vk_acel`, `vk_oruga`: recortes de un video de muestra que aportó el usuario (10 s). Los corta `tools/vickers_audio.py`; el video no va al repositorio. La cola de cada disparo está armada con el ruido que queda entre tiros, porque el video termina en plena ráfaga. Los usa `src/98v_vickers.js`.
+
+## Blindados uruguayos P-28 (27/12/2026)
+
+`bu_*` (24 sonidos): recortes y rearmados de grabaciones que ya estaban en el repositorio, hechos con `tools/blindados_audio.py`. Los que salen de Western Front van a `banco/_wf/` y se usan solo dentro del juego.
