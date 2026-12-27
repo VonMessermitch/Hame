@@ -59,6 +59,10 @@ Sirven en cualquier misión o cinemática. No ocupan nada hasta que se piden.
 | Doce civiles con vida propia (respiran, siguen con la cabeza) | `src/46_desfile.js`, `modelos/civil_*.glb`, `modelos/civiles_1938.glb` | `DESFILE.civil(nombre, x, y, z, yaw)`, `DESFILE.gentio(lista, '_m')` |
 | Vickers argentino, HAFDASA, banda, abanderado, caballos, público, palco | `src/46c_utileria.js` | `const U = utileria1938(); U.tanque(3, 0, 0, 0)` |
 | Avenida, calle céntrica, galpón, pampa, puerto y sus luces | `src/46c_utileria.js` | `U.paseo()`, `U.avenida(1)`, `U.galpon()`, `U.pampa()`, `U.puerto()` |
+| Sable y saludo con sable | `src/46_desfile.js` | `DESFILE.sable(e)`, `DESFILE.saluda(e, segundos)` |
+| Vista derecha a caballo | `src/40_soldados.js` | `e.vista = -.95` |
+| Paso de desfile del caballo | `src/92b_mulas.js` | `h.marcha = { paso: 1.05, alza: .3 }` con `h.v = 1.7` |
+| Tacos y cascos a partir de una grabación | `cine/doce_vickers/pisadas.py` | `marcha()`, `caballos()`. Las grabaciones no están en el repositorio |
 | Conversor de civiles, escarapela del casco | `tools/civiles.mjs`, `tools/escarapela.py` | instrucciones en cada archivo |
 
 La lista completa de funciones está arriba de `src/46c_utileria.js`. El muestrario es la escena `butil`.

@@ -1,24 +1,25 @@
 #!/usr/bin/env python3
 """Toca una partitura de texto con los instrumentos de zamba.py.   python3 -I tools/toca.py GUITARRA ACORDEON FREESOUND SALIDA PARTITURA.txt"""
-import sys, os, json, numpy as np; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sys, os, re, json, numpy as np; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from scipy.io import wavfile
 import zamba as Z, partitura as P; S = Z.S
 # posturas de guitarra: bajo, bajo alternado, cuerda tercera, (segunda, primera), arpegio
 PO = {'Em': (40, 47, 55, (59, 64), 59), 'E': (40, 47, 56, (59, 64), 59), 'E7': (40, 47, 56, (62, 64), 59), 'Am': (45, 40, 57, (60, 64), 60), 'A': (45, 40, 57, (61, 64), 61), 'A7': (45, 40, 55, (61, 64), 61), 'Dm': (50, 45, 57, (62, 65), 62), 'D': (50, 45, 57, (62, 66), 62), 'D7': (50, 45, 57, (60, 66), 60),
-      'G': (43, 50, 55, (59, 67), 59), 'G7': (43, 50, 55, (59, 65), 59), 'C': (48, 43, 55, (60, 64), 60), 'C7': (48, 43, 58, (60, 64), 60), 'F': (41, 48, 57, (60, 65), 60), 'Fmaj7': (41, 48, 57, (60, 64), 60), 'B7': (47, 42, 57, (59, 66), 63), 'Bm': (47, 42, 59, (62, 66), 62), 'B': (47, 42, 59, (63, 66), 63), 'F#m': (42, 49, 57, (61, 66), 61), 'Gm': (43, 50, 58, (62, 67), 62), 'Bb': (46, 41, 58, (62, 65), 62), 'F#7': (42, 49, 58, (61, 64), 61), 'C#m': (49, 44, 56, (61, 64), 61), 'Eb': (51, 46, 58, (63, 67), 63)}
+      'G': (43, 50, 55, (59, 67), 59), 'G7': (43, 50, 55, (59, 65), 59), 'C': (48, 43, 55, (60, 64), 60), 'C7': (48, 43, 58, (60, 64), 60), 'F': (41, 48, 57, (60, 65), 60), 'Fmaj7': (41, 48, 57, (60, 64), 60), 'B7': (47, 42, 57, (59, 66), 63), 'Bm': (47, 42, 59, (62, 66), 62), 'B': (47, 42, 59, (63, 66), 63), 'F#m': (42, 49, 57, (61, 66), 61), 'Gm': (43, 50, 58, (62, 67), 62), 'Bb': (46, 41, 58, (62, 65), 62), 'F#7': (42, 49, 58, (61, 64), 61), 'C#m': (49, 44, 56, (61, 64), 61), 'Eb': (51, 46, 58, (63, 67), 63), 'Cm': (48, 43, 55, (60, 63), 60)}
 FZ = dict(ppp=.26, pp=.34, p=.44, mp=.55, mf=.67, f=.8, ff=.92)
 def chasquido(r):   # las seis cuerdas apagadas con la palma: nota cortísima y ruido de púa
     n = int(.075 * S); y = np.zeros(n); e = np.exp(-np.arange(n) / S * 70)
     for q, k in enumerate((45, 50, 55, 59, 64)): z = Z.cuerda(k, .06, .9)[:n - q * 260]; y[q * 260:q * 260 + len(z)] += z * .5
     return y * e + Z.pasa(r.normal(0, 1, n), 1400, 5200) * e ** 1.6 * .16
 def toca(f, semilla=5):
-    cab, C, av = P.leer(f); assert not av, av; paso = dict(x.split(': ') for x in cab['PATRON_GUITARRA'].split(', ') if ': ' in x); marcha = 'chasquido' in paso.get('3', ''); aire = .35 if marcha else 1;   # la marcha va derecha, sin respirar entre frases
+    cab, C, av = P.leer(f); assert not av, av; paso = dict(x.split(': ') for x in cab['PATRON_GUITARRA'].split(', ') if ': ' in x); marcha = 'chasquido' in paso.get('3', ''); chama = 'apagado breve' in paso.get('3', ''); aire = .35 if marcha else .7 if chama else 1;   # la marcha va derecha, sin respirar entre frases
     n = len(C); c0 = 60 / float(cab['CORCHEAS_POR_MINUTO']); m = 0; T = [.5]; fu = []
     for i, c in enumerate(C):   # respira al final de cada frase de cuatro y frena en el cierre
         fin = i == n - 1 or C[i + 1]['sec'] != c['sec']; falta = n - 1 - i
         for j in range(6): T.append(T[-1] + c0 * (1 + aire * (.03 * np.sin(j * 1.05) + (.05 if i % 4 == 3 and j > 3 else 0) + (.07 if fin and j > 2 else 0)) + (.05 * (4 - falta) if falta < 4 else 0)))
         fu.append(FZ[c['f']])
     at = lambda q: float(np.interp(q, np.arange(len(T)), T)); fz = lambda q: float(np.interp(q / 6 - .5, np.arange(n), fu)); s = Z.Toma(T[-1] + 9, semilla); s.p['chas'] = np.zeros_like(s.p['guitarra']); s.dos = 1
+    q = re.search(r'A4 = (\d+) Hz(?: \(\+(\d+) cents)?', cab['TONO']); Z.AFINA = 1200 * np.log2(float(q[1]) / 440) if q else 0; s.alta = float(q[2] or 0) if q else 0   # diapasón de la época y lengüeta de arriba apenas corrida
     G, A = cab['G'], cab['A']; son = lambda V, a, b: [k for t, d, ks, _ in V if t < b and t + d > a for k in ks]
     for t, d, ks, _ in G:
         hay = bool(son(A, t, t + d)); v = fz(t) * (.82 if hay else 1.12) * ((1.2 if t % (3 if int(t // 6) % 2 == 0 else 2) == 0 else .86) if marcha else 1.06 if t % 3 == 0 else .95)   # marcha: 3+3 y 2+2+2, un compás y un compás
@@ -57,6 +58,15 @@ def toca(f, semilla=5):
                 if aca(3): pon(3, alt if q6 == ac or t0 else sig + (1 if b > sig else -1), 1.6, 0, .15)   # llega por semitono al bajo que viene
                 if aca(4): ras(4, 1.15, .2)
                 if aca(5): pon(5, ag[1], .85, 0, .16)
+                continue
+            if chama:   # chamamé: bajo, rasguido seco, mano que apaga, bajo que camina, cuerda suelta y rasguido liviano. La guitarra marca 3+3 y los agudos caen en 2+2+2, contra el acordeón
+                sig = PO[C[i + 1]['ac'][0][2]][0] if i + 1 < n else b; coro = c['sec'] == 'ESTRIBILLO'; cierre = c['sec'] == 'FINAL'
+                ras = lambda j, v, sube=0, corto=0: [pon(j, k, f, e, corto) for k, e, f in Z.rasguido(ac, sube, v * 1.3)]
+                if en(1): ras(1, .3 if cierre else .55, 0, .1)
+                if en(2) and not cierre: s.pon('chas', at(6 * i + 2), chasquido(s.r) * ga * (.42 if coro else .28))
+                if en(3) and t0 < 3: pon(3, sig - 1 if sig != b and abs(sig - alt) < 6 else alt, 1.45, 0, .3)
+                if en(4): pon(4, ag[0], .8)
+                if en(5): ras(5, .25 if cierre else .5 if coro else .42, 0, .18)
                 continue
             if tonada:
                 R = (ter,) + ag; ras = lambda j, v, sube=0, corto=0: [pon(j, k, f, e * 1.5, corto) for k, e, f in Z.rasguido(ac.split('/')[0], sube, v * 1.3)]

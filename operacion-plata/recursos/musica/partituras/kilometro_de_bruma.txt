@@ -1,0 +1,45 @@
+TITULO: Kilómetro de Bruma (Homenaje Instrumental Litoraleño)
+RITMO: Chamamé tradicional (6/8 en guitarra vs. 3/4 melódico en acordeón)
+TONO: Sol mayor (G) — Afinación recomendada: A4 = 435 Hz (+4 cents en lengüeta superior del acordeón)
+CORCHEAS_POR_MINUTO: 204
+CARACTER: Aire festivo y nostálgico a la vez; melodía cantable de acordeón en terceras y sextas sobre una guitarra con bajos caminantes.
+PATRON_GUITARRA: 1: bajo grave (pulgar), 2: rasguido seco hacia abajo, 3: apagado breve, 4: bajo alternado o de paso cromático, 5: cuerda pulsada (tercera/segunda), 6: rasguido ligero hacia abajo
+
+[INTRO] 1 | G | G: G2:1 B2:1 D3:1 G3:1 B3:1 D4:1 | A: R:6 | mp
+[INTRO] 2 | G | G: B2:1 D3:1 G3:1 B3:1 D4:1 G4:1 | A: B4:2 D5:2 B4:2 | mp
+[INTRO] 3 | D7 | G: D3:1 F#3:1 A3:1 D4:1 C4:1 A3:1 | A: C5:2 A4:1 F#4:3 | mf
+[INTRO] 4 | G | G: G2:1 D3:1 G3:1 B3:1 D4:2 | A: G4:3 R:3 | mf
+[ESTROFA] 5 | G | G: G2:1 D3:1 B3:2 D4:2 | A: B4+D5:2 C5+E5:1 B4+D5:3 | mf
+[ESTROFA] 6 | G | G: G2:1 B2:1 D3:1 G3:1 F#3:1 E3:1 | A: D5+G5:2 B4+D5:2 G4+B4:2 | mf
+[ESTROFA] 7 | D7 | G: D3:1 A3:1 F#3:2 A3:2 | A: A4+C5:2 B4+D5:1 A4+C5:3 | mf
+[ESTROFA] 8 | D7 | G: D3:1 F#3:1 A3:1 C4:1 B3:1 A3:1 | A: F#4+A4:2 A4+C5:2 D5:2 | mf
+[ESTROFA] 9 | G | G: G2:1 D3:1 B3:2 D4:2 | A: B4+D5:3 G4+B4:3 | mf
+[ESTROFA] 10 | C | G: C3:1 E3:1 G3:2 C4:2 | A: C5+E5:2 B4+D5:1 A4+C5:3 | f
+[ESTROFA] 11 | D7 | G: D3:1 F#3:1 A3:2 D4:2 | A: F#4+A4:2 A4+C5:2 B4+D5:2 | mf
+[ESTROFA] 12 | G | G: G2:1 D3:1 G3:2 B3:2 | A: G4+B4:4 R:2 | mf
+[ESTROFA 2] 13 | G | G: G2:1 D3:1 G3:1 B3:1 D4:1 B3:1 | A: D5:2 B4:2 G4:2 | mf
+[ESTROFA 2] 14 | G:3 G7:3 | G: G3:1 B3:1 D4:1 F4:1 D4:1 B3:1 | A: B4:2 D5:1 F5:3 | f
+[ESTROFA 2] 15 | C | G: C3:1 G3:1 E4:2 C4:2 | A: E5:2 D5:1 C5:3 | f
+[ESTROFA 2] 16 | Cm | G: C3:1 G3:1 Eb4:2 C4:2 | A: Eb5:2 D5:1 C5:3 | mf
+[ESTROFA 2] 17 | G | G: G2:1 D3:1 B3:2 G3:2 | A: D5:2 B4:2 G4:2 | mf
+[ESTROFA 2] 18 | Em | G: E2:1 B2:1 G3:2 E3:2 | A: B4:2 G4:2 E4:2 | mf
+[ESTROFA 2] 19 | A7:3 D7:3 | G: A2:1 C#3:1 E3:1 D3:1 F#3:1 A3:1 | A: C#5:2 E5:1 D5:3 | f
+[ESTROFA 2] 20 | G | G: G2:1 D3:1 G3:2 R:2 | A: B4:3 G4:3 | mf
+[ESTRIBILLO] 21 | C | G: C3:1 E3:1 G3:2 C4:2 | A: E5+G5:3 D5+F5:3 | f
+[ESTRIBILLO] 22 | G | G: G2:1 B2:1 D3:2 G3:2 | A: D5+G5:3 B4+D5:3 | f
+[ESTRIBILLO] 23 | D7 | G: D3:1 F#3:1 A3:2 D4:2 | A: C5+F#5:3 B4+D5:3 | f
+[ESTRIBILLO] 24 | G | G: G2:1 D3:1 G3:1 B3:1 D4:1 G4:1 | A: B4+D5:4 R:2 | f
+[ESTRIBILLO] 25 | C | G: C3:1 G3:1 E4:2 C4:2 | A: E5+G5:2 D5+F5:2 C5+E5:2 | f
+[ESTRIBILLO] 26 | G | G: G2:1 D3:1 B3:2 G3:2 | A: D5+G5:2 B4+D5:2 G4+B4:2 | f
+[ESTRIBILLO] 27 | D7 | G: D3:1 A3:1 F#3:2 D3:2 | A: A4+C5:2 C5+E5:2 F#4+A4:2 | mf
+[ESTRIBILLO] 28 | G | G: G2:1 D3:1 G3:2 D3:2 | A: G4+B4:3 R:3 | mf
+[ESTRIBILLO] 29 | Em | G: E2:1 B2:1 G3:2 E3:2 | A: G4:2 B4:2 E5:2 | f
+[ESTRIBILLO] 30 | C | G: C3:1 E3:1 G3:2 C4:2 | A: E5:2 D5:2 C5:2 | f
+[ESTRIBILLO] 31 | D7 | G: D3:1 F#3:1 A3:2 C4:2 | A: C5:2 B4:2 A4:2 | mf
+[ESTRIBILLO] 32 | G | G: G2:1 D3:1 G3:2 B3:2 | A: B4:4 R:2 | mf
+[FINAL] 33 | C | G: C3:1 G3:1 C4:2 G3:2 | A: E5:3 C5:3 | mp
+[FINAL] 34 | G | G: G2:1 D3:1 G3:2 D3:2 | A: D5:3 B4:3 | mp
+[FINAL] 35 | D7 | G: D3:1 A2:1 D3:2 F#3:2 | A: C5:3 A4:3 | p
+[FINAL] 36 | G | G: G2:1 D3:1 G3:2 B3:2 | A: B4:6 | p
+[FINAL] 37 | G | G: B2:1 D3:1 G3:2 D4:2 | A: G4:6 | pp
+[FINAL] 38 | G | G: G2+B2+D3+G3:6 | A: R:6 | pp

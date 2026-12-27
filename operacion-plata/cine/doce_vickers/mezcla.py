@@ -11,7 +11,7 @@ VOZ=np.zeros((n,2),np.float32); EFE=VOZ.copy(); MUS=VOZ.copy()
 for e in T:
     for k,q in T[e].items():
         if k[0] in 'np': pon(VOZ,lee(D+'/voces/%s.mp3'%k),ini(e)+q[0])
-    pon(EFE,lee(D+'/efe/%s.wav'%e),ini(e),.85)
+    f=D+'/efe/%s_b.wav'%e; pon(EFE,lee(f if os.path.exists(f) else D+'/efe/%s.wav'%e),ini(e),.85)
 MU='/../../musica/'; viejo='highpass=f=85,lowpass=f=7800,afftdn=nr=10:nf=-32,equalizer=f=250:t=q:w=1:g=1.5'   # disco de pasta: menos púa, sin borrarle la época
 def tema(f,de,a,t0,t1,nivel,af=None,e0=.6,e1=2.5):
     y=lee(f,af)[int(de*S):]; y=y[:int((t1-t0)*S)]; y=y*(10**(nivel/20)/rms(y)); m=len(y); r=np.arange(m)/S; y*=(np.clip(r/e0,0,1)*np.clip((m/S-r)/e1,0,1))[:,None]; pon(MUS,y,t0)
@@ -33,6 +33,20 @@ tema(own+'vigilia_de_ceniza.mp3',0,0,ini('e15')+1.2,TOT-.2,-23.5,None,1,5)
 def gente(t0,t1,db):
     g=lee(D+'/gente/g.mp3','highpass=f=180,lowpass=f=5200'); g=g[:int(20*S)]; f=int(3*S); r=np.linspace(0,1,f)[:,None]; g[-f:]=g[-f:]*(1-r)+g[:f]*r; g=np.concatenate([g]+[g[f:]]*8); L=int((t1-t0)*S); g=g[:L]; k=np.arange(L)/S; g*=(10**(db/20)/rms(g)*np.clip(k/4,0,1)*np.clip((L/S-k)/2.5,0,1))[:,None]; pon(EFE,g,t0)
 gente(ini('e12a'),T0+2,-38); gente(T0,ini('e13'),-31)
+# desfile: si hay CARPETA/pisadas, los tacos y los cascos salen de esas grabaciones (efe/e12a_b.wav es el mismo ambiente sin pasos: graba_cine --sin piedra,galope,a_caballo)
+if os.path.exists(D+'/pisadas/tacos.wav'):
+    sys.path.insert(0,A); import pisadas as PI; e_=T['e12a']; z0=ini('e12a'); a_,b_,c_=e_['p15'][0]-1.2,e_['p16'][0]-1.4,e_['p17'][0]-1.4; R_=np.random.default_rng(38); PER=60/122; PX=np.zeros((int(e_['fin']*S)+S,2),np.float32)
+    TA=PI.golpes(D+'/pisadas/tacos.wav',.35,.36,'highpass=f=80',.22); CA=PI.golpes(D+'/pisadas/cascos.wav',.16,.2,'highpass=f=130',.2)
+    esc=lambda K:(lambda t:float(np.interp(t,[q[0] for q in K],[q[1] for q in K])))
+    # el pie apoya 0,1 s antes de lo que anotaba el motor (medido sobre la imagen). Volumen según qué tan cerca está la cámara en cada plano
+    d=b_-a_; PI.marcha(PX,TA,PER*.8,a_,PER,esc([(0,-33),(a_*.3,-27),(a_*.35,-25),(a_,-24)]),R_)
+    PI.marcha(PX,TA,a_+.05+PER*.8,b_,PER,esc([(a_,-28),(a_+d*.27,-22),(a_+d*.29,-19),(a_+d*.52,-18),(a_+d*.54,-14),(a_+d*.72,-14),(a_+d*.74,-18),(b_,-17)]),R_)
+    d=c_-b_; fi=lambda n:[(1.05/.64/1.7*R_.uniform(.97,1.03),R_.random(),-3-9*(i/n),R_.uniform(-.8,.8)) for i in range(n)]
+    PI.caballos(PX,CA,fi(9),b_,c_,esc([(b_,-33),(b_+d*.33,-25),(b_+d*.36,-23),(b_+d*.66,-24),(b_+d*.7,-26),(c_,-24)]),R_)
+    d=(e_['fin']-c_)*.52; PI.caballos(PX,CA,fi(6),c_,c_+d,esc([(c_,-31),(c_+d*.5,-26),(c_+d*.55,-24),(c_+d,-26)]),R_)
+    for ms,g in ((67,.2),(118,.11)): k=int(ms*S/1000); PX[k:]+=PX[:-k][:,::-1]*g   # rebote de la avenida
+    PX=np.tanh(PX/.55)*.55   # que un golpe no salte por encima de todo
+    i=int(z0*S); m_=int(e_['fin']*S); EFE[i:i+m_]+=PX[:m_]
 # la voz manda: música -9 dB y efectos -6 dB, con entrada y salida suaves
 b=S//100; env=np.abs(VOZ[:,0])[:n//b*b].reshape(-1,b).max(1)>.02; q=np.zeros(len(env)); v=0
 hold=0

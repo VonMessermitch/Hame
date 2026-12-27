@@ -47,3 +47,8 @@ Archivos: `luz_de_peumo.mp3`, `_guitarra.mp3`, `_acordeon.mp3` y `.json`. Mismas
 
 Chamamé-marcha en re menor para los combates de Formosa (1:18). Partitura entregada por el autor del juego, en `partituras/quebracho_de_acero.txt`, tocada sin cambios. La guitarra lleva la sexta afinada en re. El chasquido apagado está hecho con las mismas muestras de guitarra más ruido de púa sintetizado.
 Archivos: `quebracho_de_acero.mp3`, `_guitarra.mp3`, `_acordeon.mp3` y `.json`. Mismas muestras CC0. En el juego: `src/71_pelea.js` decide cuándo suena.
+
+## «Kilómetro de Bruma»
+
+Chamamé en sol mayor, homenaje litoraleño (1:12). Partitura entregada por el autor del juego, en `partituras/kilometro_de_bruma.txt`, tocada sin cambios. Afinado a 435 Hz, con una segunda lengüeta del acordeón 4 cents más arriba, como pide la partitura.
+Archivos: `kilometro_de_bruma.mp3`, `_guitarra.mp3`, `_acordeon.mp3` y `.json`. Mismas muestras CC0. Todavía no se usa en el juego.
