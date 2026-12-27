@@ -1,6 +1,6 @@
 # Los doce Vickers
 
-Documental de once minutos y medio (17 escenas, 10 capítulos) sobre los tanques livianos Vickers-Carden-Loyd del Ejército Argentino, 1937-1938. Se filma con el motor del juego, en 1920×1080 a 24 cuadros. No toca ninguna misión.
+Documental de 11:40 (17 escenas, 11 capítulos) sobre los tanques livianos Vickers-Carden-Loyd del Ejército Argentino, 1937-1938. Se filma con el motor del juego, en 1920×1080 a 24 cuadros. No toca ninguna misión.
 
 Todo lo que se modeló para filmarlo es un recurso del motor: ver [Recursos](#recursos).
 

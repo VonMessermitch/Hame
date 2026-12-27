@@ -17,13 +17,13 @@ def tema(f,de,a,t0,t1,nivel,af=None,e0=.6,e1=2.5):
     y=lee(f,af)[int(de*S):]; y=y[:int((t1-t0)*S)]; y=y*(10**(nivel/20)/rms(y)); m=len(y); r=np.arange(m)/S; y*=(np.clip(r/e0,0,1)*np.clip((m/S-r)/e1,0,1))[:,None]; pon(MUS,y,t0)
 m=D+'/mus/'; own=A+MU; plaza=viejo+',aecho=.9:.6:70|130:.16|.09'   # las marchas del desfile, con el rebote del aire libre
 T0=ini('e12b')+T['e12b']['p19'][0]-5; T1=ini('e12a')+T['e12a']['p16'][0]-1.4; H0=ini('e11')+sum(T['e11']['p12'])+.9
-tema(m+'sobre-el-pucho.mp3',1,0,.4,ini('e02')+.6,-24.5,viejo,1.2,2)
+tema(m+'9599-sobre-el-pucho.mp3',1,0,.4,ini('e02')+.6,-24.5,viejo,1.2,2)
 tema(own+'vigilia_de_ceniza.mp3',0,0,ini('e02')+.4,ini('e03')+.3,-23.5)
-tema(m+'mi-bandera.mp3',1,0,ini('e03')+.4,ini('e05')-.2,-25,viejo)
+tema(m+'16958-mi-bandera.mp3',1,0,ini('e03')+.4,ini('e05')-.2,-25,viejo)
 tema(m+'7293-dolos.mp3',.9,0,ini('e05')+.1,ini('e06')+.4,-25,viejo)
-tema(m+'los-picazos.mp3',1,0,ini('e06')+.8,ini('e08')+.2,-25.5,viejo)
-tema(m+'don-severo.mp3',1,0,ini('e08')+.8,ini('e09')+.2,-27,viejo,.8,3)
-tema(m+'sobre-el-pucho.mp3',64,0,ini('e09')+.6,ini('e11')+.2,-25.5,viejo,1.2,2.5)
+tema(m+'268699-los-picazos.mp3',1,0,ini('e06')+.8,ini('e08')+.2,-25.5,viejo)
+tema(m+'134324-don-severo.mp3',1,0,ini('e08')+.8,ini('e09')+.2,-27,viejo,.8,3)
+tema(m+'9599-sobre-el-pucho.mp3',64,0,ini('e09')+.6,ini('e11')+.2,-25.5,viejo,1.2,2.5)
 tema(m+'himno.flac',3.95,0,H0,ini('e12a')+.2,-21.5,plaza,.05,2.5)                       # antes del himno, solo el murmullo de la gente
 tema(m+'257931-san-lorenzo.mp3',.6,0,ini('e12a')+.3,T1+.4,-21.5,plaza,.2,1.6)           # la banda y la infantería
 tema(m+'ituzaingo.flac',5.3,0,T1+.5,T0-.2,-22,plaza,.4,1.6)                              # caballería, artillería y blindados nacionales
