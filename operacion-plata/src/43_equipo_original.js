@@ -3,9 +3,9 @@
 'use strict';
 LOD.kit = {}; const KITZ = new Map(), KITF = [];
 function ponKits(D) { const g = {}; let m = null; ORI.f[D.f].sc.traverse((o) => { if (o.isMesh) { g[o.name] = o.geometry; m = o.material; } }); const t = m.map; t.encoding = T.LinearEncoding; t.anisotropy = 4; LOD.kit[D.kit] = { g, m: Object.assign(new T.MeshLambertMaterial({ map: t, vertexColors: true, skinning: true }), { color: new T.Color(...D.luz) }) }; }
-function sueltaKits(k) { for (const e of ENT) { const K = e.g && e.g.H.kit; if (K && K.z && K.id[1] === '_' === (k === 'u')) kitLleno(K, 0); } for (const [q, v] of KITZ) if (v.k === k) { v.geo && v.geo.dispose(); KITZ.delete(q); } KITF.length = 0; const L = LOD.kit[k]; if (L) { L.m.map.dispose(); L.m.dispose(); for (const n in L.g) L.g[n].dispose(); } delete LOD.kit[k]; }
+function sueltaKits(k) { for (const e of ENT) { const K = e.g && e.g.H.kit; if (K && K.z && K.id[1] === '_' === (k === 'u')) kitLleno(K, 0); } for (const [q, v] of KITZ) if (v.k === k) { v.geo && v.geo.dispose(); KITZ.delete(q); } KITF.length = 0; const L = LOD.kit[k]; if (k === 'e') cuSuelta(); if (L) { L.m.map.dispose(); L.m.dispose(); for (const n in L.g) L.g[n].dispose(); } delete LOD.kit[k]; }
 function kitLleno(K, on) {
-  if (!!K.z === !!on) return; const m = K.m; if (on) { K.z = 1; m.geometry = on.geo; m.material = [LOD.kit[on.k].m, matKit(K.G.tex)]; m._lz = 1; K.cs = m.castShadow; m.castShadow = false; m.receiveShadow = true; if (!K.so) { const q = K.so = new T.SkinnedMesh(K.G.g1, SOMBP); q.bind(m.skeleton, m.bindMatrix); q.bindMode = 'attached'; q._lz = 1; q.castShadow = true; m.parent.add(q); } K.so.visible = true; }
+  if (!!K.z === !!on) return; const m = K.m; if (on) { K.z = 1; m.geometry = on.geo; m.material = K.G.tex === 'arg' ? [cuMat('pieza', LOD.kit[on.k].m), cuMat('cerca')] : [LOD.kit[on.k].m, matKit(K.G.tex)]; m._lz = 1; K.cs = m.castShadow; m.castShadow = false; m.receiveShadow = true; if (!K.so) { const q = K.so = new T.SkinnedMesh(K.G.g1, SOMBP); q.bind(m.skeleton, m.bindMatrix); q.bindMode = 'attached'; q._lz = 1; q.castShadow = true; m.parent.add(q); } K.so.visible = true; }
   else { K.z = 0; m.geometry = K.G.g1; m.material = matKit(K.G.tex); m.castShadow = K.cs !== false; if (K.so) { m.parent && m.parent.remove(K.so); K.so = null; } }
 }
 /* los más cercanos y a la vista llevan lo suyo entero */
