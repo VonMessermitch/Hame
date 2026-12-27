@@ -24,7 +24,8 @@ import glob, os
 for p in sorted(glob.glob(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'voz_privada', '*.mp3'))):
     k = 'v_' + os.path.basename(p)[:-4]
     if k.startswith('v_q5') and '--sin-cine' in sys.argv: continue
-    assert k in VO, k; VO[k] = base64.b64encode(open(p, 'rb').read()).decode()
+    assert k in VO or "%s: ['" % k[2:] in t, k;   # la línea tiene voz pública o, por lo menos, texto en el juego
+    VO[k] = base64.b64encode(open(p, 'rb').read()).decode()
 # mallas y texturas incrustadas: de base64 a datos.bin (los mismos bytes, un cuarto menos); al abrir vuelven a su <script> antes de que corra el juego
 DA = []; PI = []
 def dato(m):
