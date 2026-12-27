@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Copia de index.html para lugares con tope de 32 MB por archivo: los <script> de código van en gzip y se abren al cargar. Datos y texturas quedan iguales; las voces pasan, sin recomprimir el audio, a voces.bin y las mallas y texturas incrustadas a datos.bin (gzip), al lado de la salida.
-   Uso: python3 tools/index_chico.py index.html SALIDA.html"""
+   Uso: python3 tools/index_chico.py index.html SALIDA.html [--sin-cine]"""
 import base64, gzip, json, re, sys
 t = open(sys.argv[1], encoding='utf-8').read(); VO = {}
+if '--sin-cine' in sys.argv:   # la APK del juego: sin la pestaña Cine ni sus voces. El capítulo queda en su lugar, escondido, para no correr los números de las partidas guardadas
+    assert t.count("CAMPS.cine = {") == 1; t = t.replace("CAMPS.cine = {", "const _sinCine = {"); t, n = re.subn(r'<script type="text/plain" data-snd="v_q5[a-z]+">.*?</script>\n?', '', t, flags=re.S); assert n; print('sin cine:', n, 'voces menos')
 def voz(m): VO[m.group(1)] = m.group(2).strip(); return ''
 t = re.sub(r'(id="d_media">)[^<]*', r'\1[]', t)   # en el artefacto no van las copias de modelos/media
 t = re.sub(r'<script type="text/plain" data-snd="(v_[^"]+)">(.*?)</script>\n?', voz, t, flags=re.S); assert VO; L = re.findall(r'<script>(.*?)</script>\n?', t, re.S); i = t.index('<script>'); fin = t.rindex('</script>') + 9
@@ -20,7 +22,9 @@ c = '<script type="text/plain" id="d_cod">' + z + '</script>\n<script type="text
 # voces grabadas por personas reales: no se versionan (voz_privada/, en .gitignore) y solo entran en el paquete propio, encima de las de voz/
 import glob, os
 for p in sorted(glob.glob(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'voz_privada', '*.mp3'))):
-    k = 'v_' + os.path.basename(p)[:-4]; assert k in VO, k; VO[k] = base64.b64encode(open(p, 'rb').read()).decode()
+    k = 'v_' + os.path.basename(p)[:-4]
+    if k.startswith('v_q5') and '--sin-cine' in sys.argv: continue
+    assert k in VO, k; VO[k] = base64.b64encode(open(p, 'rb').read()).decode()
 # mallas y texturas incrustadas: de base64 a datos.bin (los mismos bytes, un cuarto menos); al abrir vuelven a su <script> antes de que corra el juego
 DA = []; PI = []
 def dato(m):

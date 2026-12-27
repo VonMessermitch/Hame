@@ -9,6 +9,8 @@ python3 tools/index_chico.py index.html CONTENIDO/index.html     # deja también
 ANDROID_HOME=/ruta/sdk python3 apk/arma_apk.py CONTENIDO SALIDA.apk
 ```
 
+Con `--sin-cine` sale la APK solo del juego (sin la pestaña Cine, `musica/quinta_copa.mp3`, `bt5.glb` ni los civiles del documental). `VERSION` tiene que ser mayor que la instalada: usar `VERSION=$(date +%s)`, porque las entregadas ya van en segundos.
+
 Para la versión completa, reponer en CONTENIDO/index.html la lista `d_media` con `assets/media.json`: así la calidad media usa las copias a 1024.
 
 - **Completa:** modelos originales, 1,87 GB. **Liviana:** los modelos reducidos del artefacto, 279 MB.
