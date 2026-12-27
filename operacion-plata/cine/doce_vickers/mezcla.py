@@ -55,7 +55,7 @@ for i,h in enumerate(env):
 q=np.interp(np.arange(n)/b,np.arange(len(q)),q)[:,None]; X=VOZ*1.05+MUS*10**(-9*q/20)+EFE*10**(-6*q/20)
 for nom,Y in (('voz',VOZ),('mus',MUS),('efe',EFE)): print(nom,'%.1f dB'%(20*np.log10(rms(Y)+1e-9)),'pico %.2f'%abs(Y).max())
 X.astype(np.float32).tofile(D+'/mez.f32'); w=D+'/mezcla.wav'
-subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(S),'-ac','2','-i',D+'/mez.f32','-af','loudnorm=I=-16:TP=-1.5:LRA=13:linear=true,aresample=44100','-ar',str(S),w],check=True); os.remove(D+'/mez.f32')
+subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(S),'-ac','2','-i',D+'/mez.f32','-af','loudnorm=I=-16:TP=-1.5:LRA=13:linear=true,aresample=44100,alimiter=limit=0.77:level=0:attack=3:release=60','-ar',str(S),w],check=True); os.remove(D+'/mez.f32')
 # subtítulos: una frase por vez, repartidas según su largo
 sub=[]; hms=lambda t:'%02d:%02d:%02d,%03d'%(t//3600,t//60%60,t%60,t*1000%1000)
 for e in T:
