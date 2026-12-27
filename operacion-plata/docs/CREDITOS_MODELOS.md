@@ -239,3 +239,9 @@ Convertidos con `tools/civiles.mjs`: malla entera en `civil_<nombre>.glb` y dos 
 
 ## Calle y vecinos de 1938
 Nueve objetos de calle y cuatro civiles generados con Tripo Studio desde la cuenta del autor del proyecto, corregidos en este repo (`recursos/calle_1938`, `recursos/civiles_1938`).
+
+## Los fantasmas del Miriñay
+- Relieve (`src/12e_mirinay_relieve.js`, hecho con `tools/mirinay_relieve.py`): producido con Copernicus WorldDEM-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto bajo COPERNICUS por la Unión Europea y la ESA; todos los derechos reservados.
+- Río bajo los árboles: © los colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0. El archivo derivado conserva esa licencia.
+- Flora: modelada por código en este repo. Especies y fuentes en `docs/FLORA_MIRINAY.md`.
+- Voces: Fish Audio, voces publicadas con licencia; las brasileñas, de Brasil. Música «Agua quieta»: original, tocada con las muestras CC0 de `recursos/musica/README.md`.

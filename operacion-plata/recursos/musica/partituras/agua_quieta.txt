@@ -1,0 +1,43 @@
+TITULO: Agua quieta
+RITMO: Chamamé lento (6/8 con hemiolas en 3/4)
+TONO: Am
+CORCHEAS_POR_MINUTO: 168
+CARACTER: Orilla al atardecer, sin apuro; el acordeón canta y la guitarra contesta. Original, escrito para «Los fantasmas del Miriñay».
+PATRON_GUITARRA: 1: bajo grave, 2: cuerda pulsada (tercera), 3: apagado breve, 4: bajo alternado, 5: rasguido suave hacia abajo, 6: cuerda pulsada (arpegio apagado)
+
+[INTRO] 1 | Am | G: A3:1 E4:1 A4:1 C5:3 | A: R:6 | pp
+[INTRO] 2 | Dm | G: B4:1 A4:2 F4:3 | A: R:6 | pp
+[INTRO] 3 | E7 | G: G#4:2 B4:2 D5:2 | A: R:6 | p
+[INTRO] 4 | Am | G: C5:3 A4:3 | A: R:4 E4:1 A4:1 | p
+[ESTROFA] 5 | Am | G: C4:3 E4:3 | A: C5:3 B4:1 A4:2 | p
+[ESTROFA] 6 | Am | G: A3:3 C4:3 | A: E5:4 R:1 E5:1 | p
+[ESTROFA] 7 | Dm | G: D4:3 A4:3 | A: F5:2 E5:1 D5:3 | mp
+[ESTROFA] 8 | Dm | G: D4:3 F4:3 | A: A4:4 R:1 A4:1 | p
+[ESTROFA] 9 | G7 | G: G4:3 F4:3 | A: B4:2 D5:2 F5:2 | mp
+[ESTROFA] 10 | C | G: E4:3 G4:3 | A: E5:3 C5:3 | mp
+[ESTROFA] 11 | E7 | G: E4:3 D4:3 | A: B4:2 G#4:1 B4:3 | mp
+[ESTROFA] 12 | Am | G: C4:3 A3:3 | A: A4:4 R:2 | p
+[RESPUESTA] 13 | F | G: A4:1 C5:1 F5:1 E5:3 | A: R:6 | mp
+[RESPUESTA] 14 | C | G: G4:2 E5:2 C5:2 | A: R:6 | mp
+[RESPUESTA] 15 | E7 | G: D5:1 B4:1 G#4:1 B4:3 | A: R:6 | mp
+[RESPUESTA] 16 | Am | G: A4:3 E4:3 | A: R:4 A4:1 C5:1 | mp
+[ESTRIBILLO] 17 | F | G: F4:3 A4:3 | A: C5+F5:3 C5+E5:1 A4+C5:2 | mf
+[ESTRIBILLO] 18 | C | G: E4:3 G4:3 | A: G4+E5:4 R:1 E5:1 | mf
+[ESTRIBILLO] 19 | G7 | G: F4:3 D4:3 | A: B4+D5:2 D5+F5:2 B4+D5:2 | mf
+[ESTRIBILLO] 20 | C | G: E4:3 C4:3 | A: C5+E5:3 E5+G5:3 | mf
+[ESTRIBILLO] 21 | Dm | G: F4:3 A4:3 | A: F5+A5:3 E5+G5:1 D5+F5:2 | mf
+[ESTRIBILLO] 22 | Am | G: E4:3 C4:3 | A: C5+E5:3 A4+C5:3 | mp
+[ESTRIBILLO] 23 | E7 | G: D4:3 E4:3 | A: G#4+B4:2 B4+D5:2 G#4+B4:2 | mp
+[ESTRIBILLO] 24 | Am | G: E4:3 A3:3 | A: A4:5 R:1 | p
+[ESTROFA 2] 25 | Am | G: C4:3 E4:3 | A: E4:1 A4:1 C5:1 E5:3 | p
+[ESTROFA 2] 26 | Dm | G: F4:3 D4:3 | A: D5:2 F5:1 A4:3 | p
+[ESTROFA 2] 27 | G7 | G: D4:3 F4:3 | A: G4:2 B4:2 D5:2 | p
+[ESTROFA 2] 28 | C | G: E4:3 G4:3 | A: C5:5 R:1 | p
+[ESTROFA 2] 29 | F | G: C4:3 F4:3 | A: A4:2 C5:1 F5:3 | mp
+[ESTROFA 2] 30 | Dm | G: F4:3 A4:3 | A: D5:2 F5:1 D5:3 | mp
+[ESTROFA 2] 31 | E7 | G: D4:3 B3:3 | A: B4:3 G#4:3 | p
+[ESTROFA 2] 32 | Am | G: C4:3 E4:3 | A: A4:5 R:1 | p
+[COLA] 33 | Dm | G: A4:1 F4:1 D4:1 F4:3 | A: R:6 | p
+[COLA] 34 | Am | G: E4:1 C4:1 A3:1 C4:3 | A: R:6 | pp
+[COLA] 35 | E7 | G: B3:2 D4:2 G#4:2 | A: R:6 | pp
+[COLA] 36 | Am | G: A4:6 | A: R:6 | pp

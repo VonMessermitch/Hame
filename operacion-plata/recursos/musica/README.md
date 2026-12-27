@@ -52,3 +52,6 @@ Archivos: `quebracho_de_acero.mp3`, `_guitarra.mp3`, `_acordeon.mp3` y `.json`. 
 
 Chamamé en sol mayor, homenaje litoraleño (1:12). Partitura entregada por el autor del juego, en `partituras/kilometro_de_bruma.txt`, tocada sin cambios. Afinado a 435 Hz, con una segunda lengüeta del acordeón 4 cents más arriba, como pide la partitura.
 Archivos: `kilometro_de_bruma.mp3`, `_guitarra.mp3`, `_acordeon.mp3` y `.json`. Mismas muestras CC0. Todavía no se usa en el juego.
+
+## «Agua quieta»
+Chamamé lento en la menor, original, para el final de «Los fantasmas del Miriñay». 1:23. Partitura en `partituras/agua_quieta.txt`, tocada con `tools/toca.py` y las mismas muestras CC0.
