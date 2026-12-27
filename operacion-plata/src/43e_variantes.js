@@ -12,10 +12,11 @@ function varSkin(n) { varBaja(n, async (vale) => { const t = await varImg(VARU.f
 { const p0 = ponSkin; ponSkin = function (q) { p0(q); const b = VARU.base[q._sk.n]; if (b && !TEX[q._sk.n] && TEX[b]) { q.map = TEX[b]; q._sk.u.value = 1; } }; }
 { const t0 = telaMat; telaMat = function (m, U, cor, n, pie) {
   const s = VARU.pide && U.sk === SKA && SKA[n.replace(/p$/, '')] || VARU.pide && U.sk && U.sk[n]; if (!s) return t0(m, U, cor, n, pie);
-  const q = +Object.keys(VARU.base).find((k) => VARU.base[k] === s && (s === 310 || (+k > 312) === (JUEGO.cap % 2 === 1))); if (!q) return t0(m, U, cor, n, pie); varSkin(q); VARU.ult = q; return t0(m, Object.assign({}, U, { sk: { [n]: q } }), cor, n, pie);
+  const q = +Object.keys(VARU.base).find((k) => +k < 316 && VARU.base[k] === s && (s === 310 || (+k > 312) === (JUEGO.cap % 2 === 1))); if (!q) return t0(m, U, cor, n, pie); varSkin(q); VARU.ult = q; return t0(m, Object.assign({}, U, { sk: { [n]: q } }), cor, n, pie);
 }; }
-/* al cambiar de misión se sueltan las que esa misión no usa */
-function varLimpia() { for (const n in VARU.base) if (TEX[n] && n !== '315' && (+n > 312) !== (JUEGO.cap % 2 === 1)) { const t = TEX[n], r = VARU.re[n]; delete TEX[n]; delete VARU.baja[n]; ORI.mem.skins_arg -= t.image.width * t.image.height * 5.34; if (VARU.hd[r]) { VARU.hd[r].forEach((q) => q.dispose()); delete VARU.hd[r]; delete VARU.baja[r]; } cambiaSkins(); t.dispose(); } }
+/* al cambiar de misión se sueltan las que esa misión no usa (316 a 318: paracaidistas, 43g) */
+const varSirve = (n) => +n > 315 ? colActivo() : n === '315' || (+n > 312) === (JUEGO.cap % 2 === 1);
+function varLimpia() { for (const n in VARU.base) if (TEX[n] && !varSirve(n)) { const t = TEX[n], r = VARU.re[n]; delete TEX[n]; delete VARU.baja[n]; ORI.mem.skins_arg -= t.image.width * t.image.height * 5.34; if (VARU.hd[r]) { VARU.hd[r].forEach((q) => q.dispose()); delete VARU.hd[r]; delete VARU.baja[r]; } cambiaSkins(); t.dispose(); } }
 { const s0 = soldado; soldado = function (uni, x, z, o) {
   const c = CAPS[JUEGO.cap]; if (VARU.cap !== c) { VARU.cap = c; VARU.n = 0; varLimpia(); }
   const va = VARU.on && /^arg(_med|_cab|_cabo)?$/.test(uni) && !(o && o.n) && c && c.c !== 'cine' && c.id !== 'col1' && !SALA.on; VARU.ult = 0; VARU.pide = va && (VARU.n++ * 7 % 5) < 3 ? 1 : 0; try { const e = s0(uni, x, z, o); if (VARU.ult === 312) e.vaP = 1; return e; } finally { VARU.pide = 0; }

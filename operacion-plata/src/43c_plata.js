@@ -63,6 +63,7 @@ function plFuncion(e, D) {
   const n = e.g.nom, J = e.g.J, i = e.id, v = (k) => plAz(i, k), H = e.g.H, K = H.kit, uru = !esArg(e.fac), piezas = K ? KITS[K.id][K.vr].p.map((q) => q[0]).join() : '', mochila = /mochila/.test(piezas);
   const z = (y) => plEspalda(n, y), Y = (y) => y - CHY, manta = () => elige2(uru ? PLC.mant_u : PLC.manta, v(20)), elige2 = (L, r) => L[r * L.length | 0], med = /_med$/.test(e.uni), of_ = /_of$/.test(e.uni), sent = /sent|timon|monta|banco|mort/.test(e.modo || '') || /_cab$|tan/.test(e.uni);
   const rol = e.radio ? 'radista' : med ? 'sanitario' : e.n === 'Molina' || of_ && e.arma === 'subfusil' ? 'sargento' : of_ ? 'oficial' : e.arma === 'fm' || e.arma === 'mg' ? 'ametrallador' : !e.n && !sent && e.arma === 'fusil' && i % 9 === 4 ? 'enlace' : 'fusilero'; e.pl.rol = rol;
+  if (esArg(e.fac) && rol !== 'sanitario' && paraOn()) return;   /* paracaidistas: la mochila de lona es de todos (43g) */
   if (sent || !e.arma || !JUEGO.cap) return;   /* sin armas (escenas) y en la bodega, nada encima */
   if (rol === 'ametrallador') { /* cañón de repuesto en su funda de cuero: afinada, con tapa, costura, dos abrazaderas y la correa */
     const zz = z(1.34) - (mochila ? .19 : .055), a = -.5, P = (t, o) => [-Math.sin(a) * t + (o || 0) * Math.cos(a), Y(1.33) + Math.cos(a) * t + (o || 0) * Math.sin(a)], C_ = uru ? 0x33261c : 0x5d3a24, C2 = uru ? 0x1f1814 : 0x3a2416, T_ = (t, d, l, c, dz) => [gC, c, ...P(t), zz + (dz || 0), 0, 0, a, d, l, d];

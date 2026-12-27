@@ -119,10 +119,11 @@ function colSalto(e, si) {
   if (!e.col || !e.colP) return; if (si === !!e.colP.salto) return;
   if (si) {
     quitarKit(e); plQuita(e); const n = e.g.nom, z = Math.min(plEspalda(n, 1.34), plEspalda(n, 1.2), plEspalda(n, 1.42));
-    e.colP.salto = colMalla(e, 'salto', (B, S, J) => { colArnes(B, S, J); colMochila(B, S, J, z); }, 140);
+    e.colP.salto = colMalla(e, e.moc ? 'salto2' : 'salto', (B, S, J) => { colArnes(B, S, J); if (e.moc) colPieza(B, 'ch', gC, 0x8c8464, 0, 1.53, z - .05, .05, .24, .05, 0, 0, HP); /* la cuerda estática, sobre la mochila de lona */ else colMochila(B, S, J, z); }, 140);
   } else { colSaca(e, e.colP.salto); e.colP.salto = null; ponerKit(e); }
 }
 function colParacaidista(e) {
+  if (paraOn()) {   /* 43g: uniforme de la foto, casco, mochila y subfusil */ e.colP = { salto: null }; if (!paraLam()) colTinte(e, 'para2', 'uniform vec3 colO;\n', { colO: colU(0xa28d67) }, 'float ov=m*smoothstep(.4,.41,y);diffuseColor.rgb=mix(diffuseColor.rgb,colO*clamp(.55+l*1.4,.55,1.12),ov*.94);'); if (e.g.H.casco) colMalla(e, 'barbc', colBarbijo, 45); paraMochila(e); return; }
   const i = e.id, v = (k) => plAz(i, k), quien = e.n || '';
   const saco = !quien && v(61) < .34, over = COL_PARA.overol[quien === 'Nievas' ? 0 : (i + 1) % 4]; e.colP = { salto: null };
   /* overol entero, o saco de salto hasta medio muslo con la bombacha abajo */

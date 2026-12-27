@@ -230,3 +230,9 @@ Convertidos con `tools/civiles.mjs`: malla entera en `civil_<nombre>.glb` y dos 
 | civil_abuela.glb | [Old Woman in a Blue Dress](https://sketchfab.com/3d-models/dd3a5bfa459e463bb258fc25323fa2d5) | Azura_SQ | CC BY 4.0 |
 | civil_senora_gris.glb | [Executive in a Gray Suit](https://sketchfab.com/3d-models/fcf37c2c2d764e74b6750ad60f4670f9) | restore50 | CC BY 4.0 |
 | civil_maestra.glb | [Professional Portrait of a Woman in a Gray Suit](https://sketchfab.com/3d-models/1105ac71063c4ed0b62a86bef8571d9e) | restore50 | CC BY 4.0 |
+
+### Paracaidistas de Colonia
+
+- Subfusil (`assets/paraca_arma/`, `tools/arma_paraca.py`): cañón, tuerca, miras, gatillos y cargador de [MP 40 - WW2 Submachine Gun](https://sketchfab.com/3d-models/7ec7e1f9656e4319b8edae0d785699ad), de Moony_State (CC BY 4.0). Cajón de mecanismos, empuñaduras, guardamonte y culata son modelado propio sobre una foto aportada por el dueño del proyecto, que también da la textura.
+- Casco (`assets/paraca/`, `tools/equipo_paraca.py`): Stahlhelm de «Great War helmets», de Volmet (CC BY 4.0), llevado al perfil de la foto.
+- Mochila y uniforme: modelado y láminas propias sobre las fotos de `recursos/paracaidista/`.
