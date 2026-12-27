@@ -1,0 +1,8 @@
+# voces de personas reales y todo lo que las contiene: privado
+audio/voz_privada/
+exports/*con_voz*
+exports/privado/
+# cuadros intermedios
+editing/cuadros/
+__pycache__/
+editing/pincel
