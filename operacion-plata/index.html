@@ -8917,10 +8917,10 @@ function plMat(base, U, civil) {
   m.customProgramCacheKey = () => base.customProgramCacheKey() + (civil ? '_civ' : '_pl'); m.userData.plata = U; return m;
 }
 function plDesgaste(e, D, civil) {
-  const i = e.id, J = e.g.J, propio = e.n, v = (k) => plAz(i, k), claro = 1 + (v(1) - .5) * (propio ? .1 : .3), C = (h) => ({ value: new T.Color(h === undefined ? 0 : h) });
+  const i = e.id, J = e.g.J, propio = e.n, v = (k) => plAz(i, k), ej = e.b === 'A' && !civil, claro = 1 + (v(1) - .5) * (propio ? .1 : ej ? .2 : .3), mt = ej ? .025 : .1, C = (h) => ({ value: new T.Color(h === undefined ? 0 : h) });
   const U = { plW: { value: new T.Vector4((D.m || 0) * (.75 + v(2) * .25), (D.b || 0) * (.45 + v(3) * .75), (D.h || 0) * (.3 + v(4) * .9), !propio && !civil && v(5) < (D.g || 0) ? .9 : 0) },
     plH: { value: new T.Vector4((D.mh || .5) + (v(6) - .5) * .28, (D.bh || .4) + (v(7) - .5) * .2, D.s ? D.s * (.5 + v(8) * .5) : 0, v(9)) },
-    plT: { value: new T.Vector3(claro * (1 + (v(10) - .5) * .1), claro, claro * (1 + (v(11) - .5) * .14)) }, plB: C(D.bc || 0x6a5a44), plC: C(civil && civil.c), plS: C(civil && civil.s), plP: C(civil && civil.p),
+    plT: { value: new T.Vector3(claro * (1 + (v(10) - .5) * mt), claro, claro * (1 + (v(11) - .5) * mt * 1.4)) }, plB: C(D.bc || 0x6a5a44), plC: C(civil && civil.c), plS: C(civil && civil.s), plP: C(civil && civil.p),
     plJ: { value: new T.Vector2(J.neck[1] - .005, Math.abs((J.muL || J.haL || [.55])[0]) - .02) } };
   e.g.malla.material = plMat(e.g.malla.material, U, !!civil);
 }
