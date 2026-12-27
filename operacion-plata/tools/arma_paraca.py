@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage as nd
 S = A + '/assets/paraca_arma/'; os.makedirs(S, exist_ok=True)
 # --- foto enderezada. Todo se mide en estos píxeles: x hacia la boca, y hacia abajo
-E = .00032; OX, OY = 640, 945   # metros por píxel y dónde apoya la palma
+E = .000312; OX, OY = 640, 945   # metros por píxel y dónde apoya la palma. Escala de la Halcón ML-63: 500 mm con la culata plegada, cañón de 170 mm
 X0, Y0, W, H = 262, 566, 1640, 940; TW, TH = 2048, 1536; K = TW / W
 im = Image.open(A + '/recursos/paracaidista/subfusil.jpg').convert('RGB').filter(ImageFilter.MedianFilter(3)); im = im.resize((im.width * 4, im.height * 4), Image.LANCZOS).rotate(-23.4, resample=Image.BICUBIC, expand=True, fillcolor=(232, 228, 228)); f = im.width / 2034
 im = im.crop([int(v * f) for v in (X0, Y0, X0 + W, Y0 + H)]).resize((TW, int(H * K)), Image.LANCZOS); a = np.asarray(im).astype(float) / 255
