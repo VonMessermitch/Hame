@@ -22,6 +22,6 @@ const OIDO = { t: 0, n: 'campo', cand: '', c: 0 };
 function pasoOido(dt) {
   if ((OIDO.t -= dt) > 0) return; OIDO.t = .4; const p = CAM.position, id = CAPS[JUEGO.cap].id || 'p' + JUEGO.cap; let cerca = 0, medio = 0; const y = p.y, up = rayo(p.x, y, p.z, 0, 1, 0, 14) < 13.5 ? rayo(p.x, y, p.z, 0, 1, 0, 14) : 99;
   for (let i = 0; i < 8; i++) { const a = i * PI / 4 + .2, d = rayo(p.x, y, p.z, Math.sin(a), .06, Math.cos(a), 32); if (d < 5) cerca++; else if (d < 31) medio++; }
-  const barco = MUN.barco || id === 'a1' && up < 9; let n = up < 9 ? barco ? 'chapa' : cerca >= 5 && up < 4.6 ? 'cuarto' : cerca + medio >= 5 ? 'nave' : 'campo' : cerca >= 5 ? 'zanja' : cerca + medio >= 5 ? 'calle' : /^a[34]/.test(id) ? 'sierra' : /^a[12]/.test(id) ? 'agua' : 'campo';
+  const barco = MUN.barco || id === 'a1' && up < 9; let n = up < 9 ? barco ? 'chapa' : cerca >= 5 && up < 4.6 ? 'cuarto' : cerca + medio >= 5 ? 'nave' : 'campo' : cerca >= 5 ? 'zanja' : cerca + medio >= 5 ? 'calle' : /^(a[34]|r[234])/.test(id) ? 'sierra' : /^a[12]/.test(id) ? 'agua' : 'campo';
   if (n !== OIDO.cand) { OIDO.cand = n; OIDO.c = 0; } if (++OIDO.c >= 2 && n !== OIDO.n) { OIDO.n = n; SON.lugar(n); }
 }

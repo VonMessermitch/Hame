@@ -72,7 +72,8 @@ const VARIA = (() => {
     a1: P(7, 15, chapa, chapa, ['d_agua', .2], ...barco), a2: P(7, 15, chapa, chapa, ['d_gota', .2], ['d_bengala', .14], ...barco),
     a3p: P(9, 18, viento, viento, campana, madera, puerta, art, fuego, ave, tel),
     a8: P(9, 18, campana, madera, puerta, art, art, tiros, derrumbe, ave, tel),
-    a3: P(9, 19, viento, viento, madera, equipo, puerta, art, ave, tel, alambre, ['d_bengala', .14]), a4: P(7, 14, viento, viento, viento, madera, art) };
+    a3: P(9, 19, viento, viento, madera, equipo, puerta, art, ave, tel, alambre, ['d_bengala', .14]), a4: P(7, 14, viento, viento, viento, madera, art),
+    r1: P(10, 20, viento, equipo, madera, ave, puerta), r2: P(9, 18, viento, viento, viento, equipo, ave), r3: P(9, 18, viento, viento, viento, equipo), r4: P(7, 15, viento, viento, art, tiros, tiros, equipo) };
   let cap = -1, prox = 0, revisa = 0;
   const paso_ = () => {
     if (JUEGO.on) grita();
