@@ -7121,11 +7121,11 @@ const KS = .93, HIP = .93, YES = 1.05, CHY = 1.22, ROD = .5, TOB = .1, ZTB = -.0
 /* sk: textura propia de cada cuerpo (src/43b_skins.js); trae el color definitivo y no se tiñe */
 const SKU = { s_TommyU1: 307, s_TommyU2: 308, s_TommyUM: 309 }, SKA = { s_Soldier14: 301, s_Soldier16: 302, s_Soldier6: 303, s_Cabo: 310 }, SKM = { s_Soldier3: 304, s_Soldier14: 305, s_Soldier6: 306 };   /* ejército y marina */
 const UNI = {
-  arg: { bay: 1, c: ['s_Soldier14', 's_Soldier16'], t: 0x64664a, k: .86, sk: SKA }, arg_of: { c: ['s_Soldier6'], t: 0x686a4e, k: .86, sk: SKA }, arg_med: { c: ['s_Soldier14', 's_Soldier16'], t: 0x64664a, k: .86, sk: SKA },
+  arg: { bay: 1, c: ['s_Soldier14', 's_Soldier16'], t: 0x64584a, k: .86, sk: SKA }, arg_of: { c: ['s_Soldier6'], t: 0x685b4d, k: .86, sk: SKA }, arg_med: { c: ['s_Soldier14', 's_Soldier16'], t: 0x64584a, k: .86, sk: SKA },
   uru: { bay: 1, c: ['s_TommyU1', 's_TommyU2'], t: 0x86845c, k: .82, h: 'adrian', hc: 0x4a4b34, sk: SKU }, uru_of: { c: ['s_Soldier3'], t: 0x8a865e, k: .78 }, uru_med: { c: ['s_TommyUM'], t: 0x86845c, k: .82, h: 'adrian', hc: 0x4a4b34, sk: SKU }, uru_cab: { bay: 1, c: ['s_Soldier3'], t: 0x8c8260, k: .7 },
   /* batallón de infantería de Paysandú: caqui verdoso y el Adrian modelo 35 de aluminio, que se entregaba pintado de verde caqui */ uru_py: { bay: 1, c: ['s_TommyU1', 's_TommyU2'], t: 0x86845c, k: .82, h: 'adrian', hc: 0x4a4b34, sk: SKU }, uru_py_of: { c: ['s_Soldier3'], t: 0x8a865e, k: .78 }, uru_py_med: { c: ['s_TommyUM'], t: 0x86845c, k: .82, h: 'adrian', hc: 0x4a4b34, sk: SKU },
-  /* cabo: el cuerpo del oficial, con su lámina y su gorra */ arg_cabo: { bay: 1, c: ['s_Cabo'], t: 0x64664a, k: .86, sk: SKA },
-  arg_cab: { bay: 1, c: ['s_Soldier14', 's_Soldier16'], t: 0x64664a, k: .86, sk: SKA },
+  /* cabo: el cuerpo del oficial, con su lámina y su gorra */ arg_cabo: { bay: 1, c: ['s_Cabo'], t: 0x64584a, k: .86, sk: SKA },
+  arg_cab: { bay: 1, c: ['s_Soldier14', 's_Soldier16'], t: 0x64584a, k: .86, sk: SKA },
   gua: { c: ['s_Soldier16', 's_Soldier14'], t: 0x8b9296, k: .84 }, gua_of: { c: ['s_Soldier6'], t: 0xa2a7a8, k: .88 }, tan: { c: ['s_Soldier9', 's_Soldier13'], t: 0x4a4a46, k: .8 },
   civ: { c: ['s_Thug1', 's_Thug5'], t: 0x6a5a48, k: .3 }
 };
@@ -14654,7 +14654,7 @@ const limpio = (n, b, z) => quedan(b, z) < n + Math.max(0, (RELOJ - (GUI.t || 0)
 const cerca = (x, z, r) => hyp(JUG.x - x, JUG.z - z) < r;
 /* pelotón: L = [[x,z]…]; orden de defender en su sitio o avanzar */
 function peloton(uni, L, o) { o = o || {}; return L.map((q, i) => soldado(uni === 'arg' && L.length > 3 && i === 1 ? 'arg_cabo' : uni, q[0], q[1], Object.assign({ yaw: o.yaw || 0, arma: q[2] || o.arma || (/^(par|dis)$/.test(uni) ? armaPar(i, L.length) : /^uru/.test(uni) ? i % 8 === 3 ? 'fm' : 'fusil' : i % 4 === 3 ? 'subfusil' : 'fusil'), gran: i % 3 === 0 ? 2 : 0, orden: o.va ? { t: 'def', x: o.va[0] + ra(-(o.an || 6), o.an || 6), z: o.va[1] + ra(-4, 4), r: o.r || 9 } : { t: 'def', x: q[0], z: q[1], r: o.r || 6 } }, o.e))); }
-const vestir = (b) => { JUG.b = b; FP.g.traverse((m) => { if (m.isSkinnedMesh) m.material.color.setHex({ arg: 0xb4b080, gua: 0xe2e6ea, uru: 0xaab8cc, gen: 0xcabf96, chi: 0xb2ac9a }[JUG.fac]); }); };
+const vestir = (b) => { JUG.b = b; FP.g.traverse((m) => { if (m.isSkinnedMesh) m.material.color.setHex({ arg: 0xbaa288, gua: 0xe2e6ea, uru: 0xaab8cc, gen: 0xcabf96, chi: 0xb2ac9a }[JUG.fac]); }); };
 function jugador(fac, L, gr, n) { JUG.fac = fac; tipoFusil(); vestir(FAC[fac].b); equipar(L, gr); JUG.hp = 100; UI.quien = n; }
 /* bombardeo lejano y proyectiles que caen cerca pero no encima del jugador */
 function* bombardeo(o) { while (true) { yield ra(o.a || 2, o.b || 5); const lejos = R() < .6, a = R() * 6.28, d = lejos ? ra(45, 80) : ra(o.min || 13, 28); const x = JUG.x + Math.cos(a) * d, z = JUG.z + Math.sin(a) * d; if (o.zona && !o.zona(x, z)) continue; PROY.push({ t: 1.6, x, z, r: 6, d: o.d || 0, solo: o.solo }); } }

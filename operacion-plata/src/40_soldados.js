@@ -8,11 +8,11 @@ const KS = .93, HIP = .93, YES = 1.05, CHY = 1.22, ROD = .5, TOB = .1, ZTB = -.0
 /* sk: textura propia de cada cuerpo (src/43b_skins.js); trae el color definitivo y no se tiñe */
 const SKU = { s_TommyU1: 307, s_TommyU2: 308, s_TommyUM: 309 }, SKA = { s_Soldier14: 301, s_Soldier16: 302, s_Soldier6: 303, s_Cabo: 310 }, SKM = { s_Soldier3: 304, s_Soldier14: 305, s_Soldier6: 306 };   /* ejército y marina */
 const UNI = {
-  arg: { bay: 1, c: ['s_Soldier14', 's_Soldier16'], t: 0x64664a, k: .86, sk: SKA }, arg_of: { c: ['s_Soldier6'], t: 0x686a4e, k: .86, sk: SKA }, arg_med: { c: ['s_Soldier14', 's_Soldier16'], t: 0x64664a, k: .86, sk: SKA },
+  arg: { bay: 1, c: ['s_Soldier14', 's_Soldier16'], t: 0x64584a, k: .86, sk: SKA }, arg_of: { c: ['s_Soldier6'], t: 0x685b4d, k: .86, sk: SKA }, arg_med: { c: ['s_Soldier14', 's_Soldier16'], t: 0x64584a, k: .86, sk: SKA },
   uru: { bay: 1, c: ['s_TommyU1', 's_TommyU2'], t: 0x86845c, k: .82, h: 'adrian', hc: 0x4a4b34, sk: SKU }, uru_of: { c: ['s_Soldier3'], t: 0x8a865e, k: .78 }, uru_med: { c: ['s_TommyUM'], t: 0x86845c, k: .82, h: 'adrian', hc: 0x4a4b34, sk: SKU }, uru_cab: { bay: 1, c: ['s_Soldier3'], t: 0x8c8260, k: .7 },
   /* batallón de infantería de Paysandú: caqui verdoso y el Adrian modelo 35 de aluminio, que se entregaba pintado de verde caqui */ uru_py: { bay: 1, c: ['s_TommyU1', 's_TommyU2'], t: 0x86845c, k: .82, h: 'adrian', hc: 0x4a4b34, sk: SKU }, uru_py_of: { c: ['s_Soldier3'], t: 0x8a865e, k: .78 }, uru_py_med: { c: ['s_TommyUM'], t: 0x86845c, k: .82, h: 'adrian', hc: 0x4a4b34, sk: SKU },
-  /* cabo: el cuerpo del oficial, con su lámina y su gorra */ arg_cabo: { bay: 1, c: ['s_Cabo'], t: 0x64664a, k: .86, sk: SKA },
-  arg_cab: { bay: 1, c: ['s_Soldier14', 's_Soldier16'], t: 0x64664a, k: .86, sk: SKA },
+  /* cabo: el cuerpo del oficial, con su lámina y su gorra */ arg_cabo: { bay: 1, c: ['s_Cabo'], t: 0x64584a, k: .86, sk: SKA },
+  arg_cab: { bay: 1, c: ['s_Soldier14', 's_Soldier16'], t: 0x64584a, k: .86, sk: SKA },
   gua: { c: ['s_Soldier16', 's_Soldier14'], t: 0x8b9296, k: .84 }, gua_of: { c: ['s_Soldier6'], t: 0xa2a7a8, k: .88 }, tan: { c: ['s_Soldier9', 's_Soldier13'], t: 0x4a4a46, k: .8 },
   civ: { c: ['s_Thug1', 's_Thug5'], t: 0x6a5a48, k: .3 }
 };
