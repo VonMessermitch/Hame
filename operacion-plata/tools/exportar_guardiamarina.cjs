@@ -1,6 +1,6 @@
 /* Guarda el guardiamarina como recurso: recursos/guardiamarina/guardiamarina.glb (malla, esqueleto, pesos, fusil y movimientos), con sus láminas originales adentro.
    Uso: python3 build.py && node tools/exportar_guardiamarina.cjs      (necesita playwright; reusa exportar.cjs y exportar_soldados.cjs) */
-const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), http = require('http'), A = path.dirname(__dirname), R = path.join(A, 'recursos', 'guardiamarina');
+const LIB = require('./solo_libres.cjs'), { chromium } = require('playwright'), fs = require('fs'), path = require('path'), http = require('http'), A = path.dirname(__dirname), R = path.join(A, 'recursos', 'guardiamarina');
 const X = fs.readFileSync(path.join(__dirname, 'exportar.cjs'), 'utf8'), base = X.slice(X.indexOf('  JUEGO.manual = 1'), X.indexOf('  iniciar(4, 0)')), Y = fs.readFileSync(path.join(__dirname, 'exportar_soldados.cjs'), 'utf8');
 let G = Y.slice(Y.indexOf('function guarda('), Y.indexOf("if (process.argv[2] === 'junta')"));
 const cambia = (a, b) => { if (G.split(a).length !== 2) throw Error('cambió exportar_soldados.cjs: ' + a); G = G.replace(a, () => b); };
@@ -17,7 +17,7 @@ async function laminas(b, p) {
   /* las otras dos caras, como variantes del mismo material */
   const V = [mt]; for (const k of [2, 3]) { const m = JSON.parse(JSON.stringify(mt)); m.name = 'uniforme_cara_' + k; m.pbrMetallicRoughness.baseColorTexture = mas('skin_gmar_' + k, lee('skin_gmar_' + k)); V.push(m); J.materials.push(m); }
   J.extensionsUsed = [...(J.extensionsUsed || []), 'KHR_materials_variants']; J.extensions = { KHR_materials_variants: { variants: [1, 2, 3].map((k) => ({ name: 'cara ' + k })) } }; for (const me of J.meshes) for (const q of me.primitives) if (J.materials[q.material] === mt) q.extensions = { KHR_materials_variants: { mappings: V.map((m, k) => ({ material: J.materials.indexOf(m), variants: [k] })) } };
-  J.asset.copyright = 'Cuerpo: Blush Bunny Girl, «Character models from FPS Creator Classic», CC BY 4.0. Fusil: Vasikle, «Mannlicher M95», CC BY 4.0. Uniforme: Operación Plata'; J.asset.generator = 'Operación Plata, exportar_guardiamarina.cjs';
+  J.asset.copyright = 'Cuerpo: Blush Bunny Girl, «Character models from FPS Creator Classic», CC BY 4.0. Fusil: Vasikle, «Mannlicher M95», CC BY 4.0. Uniforme: Operación Plata'; J.asset.copyright += '.' + LIB.credito; J.asset.generator = 'Operación Plata, exportar_guardiamarina.cjs';
   let n = 0; const P = []; B.forEach((u, i) => { J.bufferViews[i].byteOffset = n; J.bufferViews[i].byteLength = u.length; P.push(u, Buffer.alloc(-u.length & 3)); n += u.length + (-u.length & 3); }); J.buffers[0].byteLength = n; let js = Buffer.from(JSON.stringify(J)); js = Buffer.concat([js, Buffer.alloc(-js.length & 3, 32)]);
   const h = Buffer.alloc(20), c = Buffer.alloc(8); [0x46546C67, 2, 28 + js.length + n, js.length, 0x4E4F534A].forEach((v, i) => h.writeUInt32LE(v, i * 4)); c.writeUInt32LE(n, 0); c.writeUInt32LE(0x004E4942, 4); return Buffer.concat([h, js, c, ...P]);
 }
@@ -25,8 +25,8 @@ async function laminas(b, p) {
   const sv = http.createServer((q, r) => { try { r.end(fs.readFileSync(path.join(A, path.normalize('/' + decodeURIComponent(q.url.split('?')[0]))))); } catch (e) { r.statusCode = 404; r.end(); } }); await new Promise((ok) => sv.listen(0, '127.0.0.1', ok));
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 400, height: 200 } }); p.on('pageerror', (e) => console.log('ERROR', e.message));
   try {
-    await p.goto('http://127.0.0.1:' + sv.address().port + '/index.html?d'); await p.waitForFunction('typeof JUEGO!=="undefined"&&JUEGO.listo', null, { timeout: 60000 });
-    const r = await p.evaluate('(async()=>{' + base + "await pideOri(['skins_gmar']);ORI.fijo=1;iniciar(4,0);for(let i=0;i<5;i++)paso(1/30);await pideOri(['skins_gmar']);vaciar();MUN.alt=()=>0;if(!gmarOn())throw Error('faltan las láminas');" + G + ";guarda(['guardiamarina','Guardiamarina de Prefectura','guardiamarina','s_GmASoldier3p','fusil']);return SAL.guardiamarina})()");
+    await LIB.corta(p); await p.goto('http://127.0.0.1:' + sv.address().port + '/index.html?d'); await p.waitForFunction('typeof JUEGO!=="undefined"&&JUEGO.listo', null, { timeout: 60000 });
+    const r = await p.evaluate('(async()=>{' + base + "await pideOri(['skins_gmar']);ORI.fijo=1;iniciar(4,0);for(let i=0;i<5;i++)paso(1/30);await pideOri(['skins_gmar']);vaciar();MUN.alt=()=>0;if(!gmarOn())throw Error('faltan las láminas');" + LIB.codigo + G + ";guarda(['guardiamarina','Guardiamarina de Prefectura','guardiamarina','s_GmASoldier3p','fusil']);return SAL.guardiamarina})()");
     const u = await laminas(Buffer.from(r.b64, 'base64'), p); fs.mkdirSync(R, { recursive: true }); fs.writeFileSync(path.join(R, 'guardiamarina.glb'), u); console.log(r.info.tri, 'tri', u.length >> 10, 'KB', r.info.medida.join(' × '), r.info.clips.join(' '));
   } finally { await b.close(); sv.close(); }
 })().catch((e) => { console.log(e.message); process.exitCode = 1; });

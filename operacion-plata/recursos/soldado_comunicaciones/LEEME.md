@@ -62,4 +62,5 @@ El segundo paso vuelve a pintar las láminas de `modelos/` y borra lo que se hay
 - Cuerpo de base: Soldier 14 (el infante argentino del juego) de [«Character models from FPS Creator Classic»](https://sketchfab.com/3d-models/character-models-from-fps-creator-classic-9d0fd232775a44ccaff45eee24439701), de **Blush Bunny Girl**, licencia **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/). Modificado: quedan la cabeza, las manos y el esqueleto, con otras proporciones; la guerrera y los breeches parten de su malla.
 - Fusil (nodo `arma`): versión liviana de [Mannlicher M95 (Infanterie Repetier-Gewehr M.95)](https://sketchfab.com/3d-models/mannlicher-m95-infanterie-repetier-gewehr-m95-a5387036a8e84edf88fdcc96c7c88f61), de **Vasikle**, licencia **CC BY 4.0**, modificada.
 - Casco, cuello, hombreras, bolsillos, polainas, botines, equipo de línea y pintura de la ropa: propios de Operación Plata.
-- Al usarlo o repartirlo hay que nombrar a las dos fuentes y avisar que está modificado.
+- Movimientos del `.glb`: solo libres. [100STYLE](https://doi.org/10.1145/3522618) (Mason, Starke y Komura, **CC BY 4.0**, adaptado), Universal Animation Library de Quaternius (CC0) y propios. El juego usa además otros que no se pueden repartir sueltos (`tools/solo_libres.cjs`).
+- Al usarlo o repartirlo hay que nombrar a las tres fuentes y avisar que está modificado.

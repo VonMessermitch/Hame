@@ -46,4 +46,5 @@ node tools/exportar_guardiamarina.cjs
 - Cuerpo de base: Soldier 3 de «Character models from FPS Creator Classic», de **Blush Bunny Girl**, licencia **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/). Se cambiaron las proporciones, el esqueleto, la ropa entera y las láminas; quedan la cabeza y las manos.
 - Fusil (nodo `arma`): versión liviana de [Mannlicher M95 (Infanterie Repetier-Gewehr M.95)](https://sketchfab.com/3d-models/mannlicher-m95-infanterie-repetier-gewehr-m95-a5387036a8e84edf88fdcc96c7c88f61), de **Vasikle**, licencia **CC BY 4.0**, modificada. En el Miriñay el juego les da el Mauser 1891.
 - Gorra, blusa, cuello, pañuelo, cinturón, polainas y láminas: propias de Operación Plata.
-- Al usarlo o repartirlo hay que nombrar a las dos fuentes y avisar que está modificado.
+- Movimientos del `.glb`: solo libres. [100STYLE](https://doi.org/10.1145/3522618) (Mason, Starke y Komura, **CC BY 4.0**, adaptado), Universal Animation Library de Quaternius (CC0) y propios. El juego usa además otros que no se pueden repartir sueltos (`tools/solo_libres.cjs`).
+- Al usarlo o repartirlo hay que nombrar a las tres fuentes y avisar que está modificado.
