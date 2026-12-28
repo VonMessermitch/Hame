@@ -289,7 +289,7 @@ function brazos(e, dt, o) {
     if (mo === 'lancha' && e.bv === 3) { pec(nL, .3, .1, .42); agL = cL = corre = 0; DED.L = .5; }
   } else {
     if (W && !e.colgada) W.visible = false; const f = e.fase * 2 * PI, m = Math.sin(f);
-    if (e.manT) { /* 41f: palmas a un punto del mundo o de la herramienta; devuelve 1 derecha, 2 izquierda, 3 las dos */ const q = e.manT(e, dt, nR, nL, _Q[2], _Q[3]); if (q & 1) { hR = _Q[2]; cR = agR = 1; } if (q & 2) { hL = _Q[3]; cL = agL = 1; } }
+    if (e.manT) { /* 41f: palmas a un punto del mundo o de la herramienta; devuelve 1 derecha, 2 izquierda, 3 las dos */ const q = e.manT(e, dt, nR, nL, _Q[2], _Q[3]); if (q & 1) { hR = _Q[2]; cR = agR = 1; } if (q & 2) { hL = _Q[3]; cL = agL = 1; } if (e.codo) { pR = e.codo.R; pL = e.codo.L; } }
     else if (mo === 'acto' && e.act) { const q = e.act, AC = ACTO[q.k]; q.t += dt; AC.m(t, pec, nR, nL, Q.hd, e); if (q.hR) { hR = baseDe(_Q[2], _s.C.set(.5, .75, .15), _s.D.set(-.2, .1, 1)); agR = q.hR; } if (AC.recto) { /* el mate va parado en la palma */ hR = baseDe(_Q[2], _s.C.set(.4, .1, .9).normalize(), EJY); agR = 1; if (q.ob) { q.ob.position.set(.05, -.1, .01).applyQuaternion(hR).add(nR); q.ob.position.y -= .07; q.ob.rotation.set(-.35 * Math.max(0, nR.y - C.y), 0, 0); } } if (AC.palo && q.ob) { _mm[0].copy(nL).sub(nR); q.ob.position.copy(nR); q.ob.quaternion.setFromUnitVectors(EJY, _mm[0].normalize()); } }
     else if (mo === 'cura') { pec(nR, -.09, -.42 + Math.sin(t * 5) * .035, .4); pec(nL, .1, -.42 - Math.sin(t * 5) * .035, .37); DED.R = DED.L = .6; }
     else if (mo === 'timon') { pec(nR, -.2, -.24 + Math.sin(t * .8) * .03, .42); pec(nL, .2, -.24 - Math.sin(t * .8) * .03, .42); DED.R = DED.L = 1; }

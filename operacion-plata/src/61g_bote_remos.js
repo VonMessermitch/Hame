@@ -1,0 +1,97 @@
+/* BOTE DE REMOS · boga de verdad para cualquier misión (hoy, el bote del puesto en el Miriñay). Modelo: assets/bote38 (tools/bote_remos.py)
+     boteRemos(x, z, yaw)      un bote amarrado, con los remos adentro. Es una canoa más de CANS, así que subirCanoa y bajarCanoa sirven igual
+     subirCanoa(c, gente, n)   el primero va a proa, de vigía; los dos siguientes bogan DE ESPALDAS a la proa, un remo por mano
+     boteFisica(B, g, s, dt)   g boga -1..1, s rumbo -1..1 (positivo: hacia +x del bote). Masa, palas que empujan solo adentro del agua, quilla, timón y deriva
+   Marco del bote, en metros: x costado, z a proa, y=0 en la flotación. Las medidas de BR son las del modelo: horquilla a 1,50 m una de otra, 45 cm a popa de la bancada, 24 cm arriba.
+   Una sola cuenta mueve remo, manos, tronco, piernas, espuma, sonido y empuje: el bote avanza cuando las palas tiran. Las canoas de los demás no pasan por acá */
+'use strict';
+const BR = { hz: [-.7, .4], hx: .75, hy: .415, ban: [-.25, .85], yb: .16, piso: -.1, dentro: .615, pala: 1.72, cl: .6, fi: -.44, D: .42, m: 520, Iz: 1000, kX: 19, Ko: 19, vp: 5.6, kR: 165, tapa: null };
+/* al tirar, los codos van para atrás y pegados al cuerpo */ const BR_CODO = { R: new T.Vector3(-.3, -.75, -.7), L: new T.Vector3(.3, -.75, -.7) };
+const _br = nV(8), _brq = nQ(3), _brM = new T.Matrix4();
+/* ---------- la palada. p 0..1: cae el remo a proa, tira con piernas y espalda (0..D), sale, la pala va chata por el aire y vuelve */
+function brazo38(p, e, o) {
+  const a = Math.min(1, Math.abs(e) * 1.25); p = e < 0 ? BR.D - p : p; p -= Math.floor(p); const D = BR.D, q = p < D ? p / D : (p - D) / (1 - D), k = p < D ? lerp(q, q * q * (3 - 2 * q), .55) : q * q * (3 - 2 * q), f = p < D ? lerp(BR.cl, BR.fi, k) : lerp(BR.fi, BR.cl, k), am = .72 + .28 * Math.abs(e);
+  o.f = lerp(.02, f * am, a); /* hundida */ o.s = Math.max(1 - tramo(p, D - .035, D + .035), tramo(p, .965, 1)) * tramo(a, .1, .5) * (p < D ? tramo(p, -.02, .03) * .5 + .5 : 1); /* chata en el aire */ o.c = lerp(1, tramo(p, D + .03, D + .13) * (1 - tramo(p, .84, .95)), tramo(a, .1, .6)); o.v = p < D ? Math.sin(PI * Math.pow(q, .85)) * sgn(e) * (.6 + .4 * Math.abs(e)) : 0; return o;
+}
+/* ---------- física en el marco del bote; w: deriva hacia +x; r: rad/s hacia +x */
+function boteFisica(B, g, s, dt) {
+  const L = B.lado; let a0, a1; if (Math.abs(g) < .12) { a0 = Math.abs(s) > .2 ? -s : 0; a1 = -a0; } else { /* de un lado se afloja, del otro se aprieta */ const k = Math.abs(s); a0 = g * (1 - Math.max(0, s * sgn(g)) * .62); a1 = g * (1 - Math.max(0, -s * sgn(g)) * .62); }
+  const ke = 1 - Math.exp(-dt * 3.2); L[0].e += (cl(a0, -1, 1) - L[0].e) * ke; L[1].e += (cl(a1, -1, 1) - L[1].e) * ke; for (const l of L) if (Math.abs(l.e) < .02 && Math.abs(a0) + Math.abs(a1) < .05) l.e = 0;
+  B.rem = Math.max(Math.abs(L[0].e), Math.abs(L[1].e)); const ri = B.rem > .06 ? .36 + .2 * B.rem : 0; /* 22 a 34 paladas por minuto */ B.f += dt * ri; B.tim += (cl(s, -1, 1) * (B.u < -.15 ? -.6 : .6) - B.tim) * Math.min(1, dt * 3.5);
+  let X = 0, N = 0; for (let i = 0; i < 2; i++) { const l = brazo38(B.f, L[i].e, L[i]), sx = i ? -1 : 1, xb = sx * (BR.hx + BR.pala * Math.cos(l.f)); if (l.s < .05) continue; const V = l.v * BR.vp * (B.fuerza === undefined ? 1 : B.fuerza), sl = V - (B.u - B.r * xb); /* la pala que se mueve menos que el agua frena */ const F = BR.Ko * 2 * l.s * (Math.abs(l.e) < .06 ? 0 : 1) * Math.cos(l.f) * sl * Math.abs(sl) * (sl * l.v < 0 ? .12 : 1) ; l.F = F; X += F; N -= xb * F; }
+  /* casco */ X -= BR.kX * B.u * Math.abs(B.u) + 5 * B.u; const Y = -(260 * B.w * Math.abs(B.w) + 240 * B.w); N += BR.kR * Math.sin(B.tim) * B.u * Math.abs(B.u) * 1.15 - (300 * Math.abs(B.u) + 200 + 800 * Math.abs(B.r)) * B.r - 60 * B.w * B.u;
+  const u0 = B.u; B.u += (X / BR.m + B.w * B.r) * dt; B.w += (Y / BR.m - u0 * B.r) * dt; B.r += N / BR.Iz * dt; B.ax = lerp(B.ax, X / BR.m, Math.min(1, dt * 8));
+  /* cabeceo y rolido: resortes con lo que empujan, el giro y los cuerpos que van y vienen */ const h = Math.min(dt, .04), sw = (L[0].f + L[1].f) * .5; B.pv += ((-B.ax * .016 + (sw - .08) * .012 * B.rem - B.p) * 15 - B.pv * 1.7) * h; B.p += B.pv * h; B.qv += ((-B.u * B.r * .05 + (L[0].s - L[1].s) * .02 * B.rem - B.q) * 11 - B.qv * 1.3) * h; B.q += B.qv * h;
+}
+/* ---------- el bote */
+function boteRemos(x, z, yaw, o) {
+  const c = canoa(x, z, yaw, Object.assign({ vm: 0 }, o)); while (c.g.children.length) c.g.remove(c.g.children[0]); const M = (n) => { const g = modelo(n); g.traverse((q) => { if (q.isMesh) { q.castShadow = n !== 'm_bote38_3'; q.receiveShadow = true; } }); c.g.add(g); return g; };
+  const B = c.b38 = { f: 0, u: 0, w: 0, r: 0, ax: 0, p: 0, pv: 0, q: 0, qv: 0, tim: 0, rem: 0, lado: [{ e: 0, f: 0, s: 0, c: 1, v: 0, a: 0 }, { e: 0, f: 0, s: 0, c: 1, v: 0, a: 0 }], casco: M('m_bote38'), lejos: M('m_bote38_3'), timon: M('m_timon38'), remos: [], charT: 0 };
+  c.casco = B.casco; B.lejos.visible = false; B.timon.position.set(0, 0, -2.6); for (let i = 0; i < 4; i++) { const m = M('m_remo38'); m.i = i; B.remos.push(m); remoAdentro(m); } if (CAB.m_bichero38) { const m = M('m_bichero38'); m.position.set(-.34, .22, .35); m.rotation.set(.03, .09, 0); } if (CAB.m_achic38) { const m = M('m_achic38'); m.position.set(0, -.098, 1.45); }
+  /* el agua no entra: una tapa invisible, a la altura de la flotación, que solo ocupa lugar en la profundidad. El río se dibuja después y no pasa */
+  if (!BR.tapa) { const n = 26, W = new Float32Array(n); B.casco.updateWorldMatrix(true, true); const iv = _brM.copy(c.g.matrixWorld).invert(), v = _br[0]; B.casco.traverse((m) => { if (!m.isMesh) return; const P = m.geometry.attributes.position; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld).applyMatrix4(iv); const k = Math.round((v.z + 2.6) / 5.2 * (n - 1)); if (v.y > .06 && v.y < .17 && k >= 0 && k < n) W[k] = Math.max(W[k], Math.abs(v.x)); } }); const P = [], I = []; let u = 0; for (let k = 0; k < n; k++) { if (!W[k]) { /* sección sin vértices: la de al lado */ let j = k; while (j < n && !W[j]) j++; const b = j < n ? W[j] : 0; W[k] = k ? (W[k - 1] * (j - k) + b) / (j - k + 1) : b; } const w = Math.max(0, W[k] - .035 - .16 * tramo(-2.6 + k / (n - 1) * 5.2, 1.6, 2.4)), Z = -2.6 + k / (n - 1) * 5.2; P.push(-w, .145, Math.max(Z, -2.55), w, .145, Math.max(Z, -2.55)); if (k) I.push(u - 2, u, u - 1, u - 1, u, u + 1); u += 2; } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); g.propia = 0; BR.tapa = g; }
+  { const m = new T.Mesh(BR.tapa.clone(), new T.MeshBasicMaterial({ transparent: true, colorWrite: false, side: T.DoubleSide })); m.renderOrder = -2; m.castShadow = false; c.g.add(m); B.tapa = m; }
+  B.char = charcos38(); return c;
+}
+/* a lo largo, dos por banda, sobre las bancadas */
+function remoAdentro(m) { const i = m.i, sx = i % 2 ? -1 : 1, k = i >> 1; m.position.set(sx * (.47 - k * .1), .195 + k * .035, -.55 - k * .12); m.rotation.set(-.012, -sx * .045, HP); }
+/* ---------- círculos que deja cada pala: una sola malla, color con transparencia por vértice */
+let _tCh = null; function charcos38() {
+  if (!_tCh) { const k = document.createElement('canvas'); k.width = k.height = 64; const x = k.getContext('2d'), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); for (const [a, b] of [[0, .5], [.22, .12], [.42, .08], [.6, .7], [.72, .15], [.84, .38], [1, 0]]) q.addColorStop(a, 'rgba(255,255,255,' + b + ')'); x.fillStyle = q; x.fillRect(0, 0, 64, 64); _tCh = new T.CanvasTexture(k); }
+  const n = 16, g = new T.BufferGeometry(), U = [], I = []; for (let i = 0; i < n; i++) { U.push(0, 0, 1, 0, 1, 1, 0, 1); I.push(i * 4, i * 4 + 2, i * 4 + 1, i * 4, i * 4 + 3, i * 4 + 2); } g.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 12), 3)); g.setAttribute('color', new T.BufferAttribute(new Float32Array(n * 16), 4)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); g.propia = 1;
+  const m = new T.Mesh(g, new T.MeshBasicMaterial({ map: _tCh, vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide })); m.frustumCulled = false; m.renderOrder = 2; m.L = []; m.n = n; MUN.g.add(m); return m;
+}
+function pasoCharcos(m, dt) { const P = m.geometry.attributes.position.array, C = m.geometry.attributes.color.array, L = m.L; if (!L.length && !m.visible) return; for (let i = L.length - 1; i >= 0; i--) if ((L[i].t += dt) > 3.2) L.splice(i, 1); m.visible = L.length > 0; for (let i = 0; i < m.n; i++) { const q = L[i]; for (let j = 0; j < 4; j++) { const k = i * 4 + j, R_ = q ? .16 + q.t * .3 : 0; P[k * 3] = q ? q.x + (j === 0 || j === 3 ? -R_ : R_) : 0; P[k * 3 + 1] = MUN.nivel + .035 + i * .0008; P[k * 3 + 2] = q ? q.z + (j < 2 ? -R_ : R_) : 0; C[k * 4] = .84; C[k * 4 + 1] = .8; C[k * 4 + 2] = .72; C[k * 4 + 3] = q ? .36 * q.k * tramo(q.t, 0, .15) * (1 - tramo(q.t, .7, 3.2)) : 0; } } m.geometry.attributes.position.needsUpdate = m.geometry.attributes.color.needsUpdate = true; }
+/* ---------- la gente */
+const boga38 = (e) => { const p = e.asiento; return p && p.b38 && p.k >= 0 ? p : null; };
+/* eje del remo: de la horquilla a la pala. i: 0 costado +x, 1 costado -x */
+function eje38(l, i, v) { const de = .165 - .012 + l.s * .115 - (1 - l.s) * .02 * 0, ce = Math.cos(de); return v.set((i ? -1 : 1) * Math.cos(l.f) * ce, -Math.sin(de), Math.sin(l.f) * ce); }
+function manoBoga(e, dt, nR, nL, qR, qL) {
+  const p = e.asiento, c = p.c, B = c.b38, E_ = KS * e.g.scale.y; for (let i = 0; i < 2; i++) { const l = B.lado[i], D = eje38(l, i, _br[1]), n = i ? nL : nR, q = i ? qL : qR; /* mira a popa: su derecha es el costado +x del bote */
+    n.set(-((i ? -1 : 1) * BR.hx - D.x * BR.dentro), BR.hy - D.y * BR.dentro - p.y0 + .012, -(BR.hz[p.k] - D.z * BR.dentro - p.z)).multiplyScalar(1 / E_); const m = _br[2].set(D.x, -D.y, D.z); /* hacia el puño, en el marco del hombre */ manoBarra(q, m, _br[3].set(-(i ? -1 : 1) * D.z * .9, .12 - .35 * l.c, 1)); }
+  DED.R = DED.L = 1; return 3;
+}
+/* el de proa: antebrazos sobre las rodillas, la vista en el río */
+function manoVigia(e, dt, nR, nL, qR, qL) { asiMano(e, 1, 0, RELOJ, nR, qR); asiMano(e, 1, 1, RELOJ, nL, qL); DED.R = DED.L = .7; return 3; }
+{ const s0 = subirCanoa; subirCanoa = function (c, uni, n, o) {
+  if (!c.b38) return s0(c, uni, n, o); for (let i = 0; i < n; i++) { const e = typeof uni === 'string' ? soldado(uni, c.x, c.z, Object.assign({ yaw: c.yaw, arma: 'fusil' }, o)) : uni[i], s = c.gente.length, k = s - 1; e.en = c; e.modo = 'banco'; e.mudo = 1; e.incl = e.gir = e.lad = e.rolB = 0; const p = { e, c, s, b38: 1, k: k === 0 || k === 1 ? k : -1, x: 0, z: k === 0 || k === 1 ? BR.ban[k] : s ? -1.8 : 1.66, y0: k === 0 || k === 1 ? BR.piso : s ? BR.piso : .0, yb: k === 0 || k === 1 ? BR.yb : s ? .17 : .2, rem: false }; c.gente.push(p); e.asiento = p; e.nS = null; e.manT = p.k >= 0 ? manoBoga : manoVigia; e.codo = p.k >= 0 ? BR_CODO : null; if (e.arma3) { /* el arma, en el plan, al alcance */ e.colgada = 1; e.sinArma = 1; const W = e.arma3; c.g.add(W); W.visible = true; W.position.set((s % 2 ? -1 : 1) * .3, -.04, Math.min(1.2, p.z + .2)); W.rotation.set(.04, 0, HP * .92); } }
+}; }
+/* cadera en la bancada, talones en el pedalín; con cada palada la pierna empuja y la cadera corre un poco */
+{ const p0 = asiPLA; asiPLA = function (e, esR) {
+  const p = esR === 'banco' && e.asiento; if (!p || !p.b38) return p0(e, esR); const E_ = KS * e.g.scale.y, C = nalgaDe(e), l = e.g.H.L.L, A = p.A || (p.A = [[0, 0, 0, 0], [0, 0, 0, 0], 0, 0, 0, 0, [0, 0]]); const hy = (p.yb - p.y0) / E_ + C.nal - .012 - (l.py || 0); A[2] = hy;
+  if (p.k >= 0) { const L = p.c.b38.lado, sw = ((L[0].f + L[1].f) * .5 - BR.fi) / (BR.cl - BR.fi); A[5] = (.012 + .035 * sw) / E_; for (let i = 0; i < 2; i++) { const a = A[i]; a[0] = (i ? 1 : -1) * .115; a[1] = .685 / E_; a[2] = (i ? 1 : -1) * .12; a[3] = -.42; A[6][i] = .05; } }
+  else { A[5] = 0; for (let i = 0; i < 2; i++) { const a = A[i]; /* la proa es angosta: talones recogidos bajo el banquito */ a[0] = (i ? 1 : -1) * .075; a[1] = (i ? .16 : .1) / E_; a[2] = 0; a[3] = i ? .25 : .4; A[6][i] = .0; } } return A;
+}; }
+const suelta38 = (e) => { const p = e.asiento; if (!p || !p.b38) return; const B = p.c.b38; if (p.k >= 0) for (const i of [0, 1]) remoAdentro(B.remos[p.k * 2 + i]); p.fuera = 1; e.codo = null; e.incl = e.gir = e.lad = 0; e.g.rotation.x = e.g.rotation.z = 0; };
+{ const d0 = dejaRemo; dejaRemo = function (e) { suelta38(e); d0(e); }; }
+/* ---------- cada cuadro: después de pasoCan de siempre, que ya puso a la canoa en su lugar */
+function paso38(c, t, dt) {
+  const B = c.b38, g = c.g, L = B.lado, s = Math.sin(c.yaw), k = Math.cos(c.yaw), D2 = hyp(c.x - CAM.position.x, c.z - CAM.position.z), bogan = c.gente.filter((p) => p.k >= 0 && !p.e.muerto && !p.fuera); B.casco.visible = D2 < 38; B.lejos.visible = !B.casco.visible;
+  g.position.y = MUN.nivel + (nivelMar(c.x, c.z) - MUN.nivel) * .3 + Math.sin(t * 1.3 + c.f) * .012; { /* varado: apoya en el fondo */ const a = MUN.alt(c.x, c.z) + .18; if (a > g.position.y) g.position.y = a; }
+  g.rotation.set(g.rotation.x * .45 + B.p, c.yaw, g.rotation.z * .5 + B.q, 'YXZ'); g.updateMatrixWorld(true); B.timon.rotation.y = B.tim;
+  if (!B.manda) for (const l of L) { l.e += (0 - l.e) * Math.min(1, dt * 3); brazo38(B.f, l.e, l); }
+  for (const p of c.gente) { const e = p.e; if (e.muerto && !p.fuera) suelta38(e); const v = _br[4].set(0, p.y0, p.z).applyMatrix4(g.matrixWorld), a = p.k >= 0 ? -1 : 1; e.x = v.x; e.y = v.y; e.z = v.z; e.yaw = c.yaw + (a < 0 ? PI : 0); e.g.position.copy(v); e.g.rotation.set(g.rotation.x * a, e.yaw, g.rotation.z * a, 'YXZ'); if (e.muerto) continue;
+    if (p.k < 0) { e.incl += (.24 - e.incl) * Math.min(1, dt * 4); continue; } const q = Math.min(1, dt * 14), sw = ((L[0].f + L[1].f) * .5 - BR.fi) / (BR.cl - BR.fi), w = tramo(B.rem, .05, .4); /* el tronco: adelante al clavar, atrás al salir. La espalda abre después que las piernas */ e.incl += (lerp(-.06, lerp(-.52, .36, Math.pow(cl(sw, 0, 1), .85)), w) - e.incl) * q; e.gir += (cl((L[0].f - L[1].f) * .42, -.4, .4) - e.gir) * q; e.rolB = 0; }
+  for (const m of B.remos) { const n = m.i >> 1, i = m.i % 2; if (!bogan.some((p) => p.k === n)) continue; const l = L[i], D = eje38(l, i, _br[1]); m.position.set((i ? -1 : 1) * BR.hx, BR.hy, BR.hz[n]); { const h = B.casco.p['horq' + 'PR'[n] + 'be'[i]]; if (h) /* la horquilla gira con su remo */ h.rotation.y = (i ? 1 : -1) * l.f; } /* la cara de la pala mira a proa y a popa; en el aire va chata */ const y = _br[2].set(0, 1, 0).addScaledVector(D, -D.y).normalize(), x = _br[3].crossVectors(y, D); m.quaternion.setFromRotationMatrix(_brM.makeBasis(x, y, D)).multiply(_brq[0].setFromAxisAngle(_br[5].set(0, 0, 1), (i ? 1 : -1) * l.c * 1.4));
+    if (D2 > 45) continue; const v = _br[4].copy(m.position).addScaledVector(D, BR.pala).applyMatrix4(g.matrixWorld), hay = l.s > .55 && Math.abs(l.e) > .1;
+    if (hay && !m.ag) { m.ag = 1; for (let j = 0; j < [2, 4, 5][CAL.v]; j++) FX.h.pon(v.x + ra(-.08, .08), MUN.nivel + .05, v.z + ra(-.08, .08), ra(-.35, .35), ra(.5, 1.2) * (.5 + Math.abs(l.e) * .5), ra(-.35, .35), ra(.3, .5), .025, .13, 0xb8a88e, .45, -5); if (!n && !i || !n && L[0].e * L[1].e <= 0) SON.en(SON.una(['imp_agua1', 'imp_agua2'], 'vadeo1'), v.x, MUN.nivel, v.z, .2 + .14 * Math.abs(l.e), .16); }
+    else if (!hay && m.ag) { /* sale: queda el remolino y gotea en el camino de vuelta */ m.ag = 0; m.go = .7; if (B.char.L.length < B.char.n) B.char.L.push({ x: v.x, z: v.z, t: 0, k: Math.min(1, .4 + Math.abs(l.e) * .6) }); if (!n && i && R() < .6) SON.en(SON.una(['cr_madera1', 'cr_madera2'], 'cruje2'), c.x, MUN.nivel + .4, c.z, .15, .12); }
+    if (m.go > 0 && !l.s) { m.go -= dt; if (R() < dt * 16) FX.h.pon(v.x, v.y - .04, v.z, 0, -.3, 0, .3, .02, .03, 0xc8bca4, .5, -6); } }
+  const V = B.u, a = cl(Math.abs(V) / 2.2, 0, 1); if (V > .7 && D2 < 45 && R() < dt * 12 * a) { const l = R() < .5 ? 1 : -1, z = ra(1.7, 2.3); FX.h.pon(c.x + s * z + k * l * .35, MUN.nivel + .05, c.z + k * z - s * l * .35, k * l * ra(.3, .6), ra(.1, .35), -s * l * ra(.3, .6), ra(.5, .8), .05, .3, 0xb8a88e, .28 * a, -1.2); }
+  if (!B.est && typeof vpuPlanos === 'function') { const m = B.est = new T.Mesh(vpuPlanos([[0, 0, -4.4, 3.6, 7.4, 1, 0xffffff, 0, 1, 1, 0]]), vpuMat('estela', { opacity: 0, side: T.DoubleSide })); m.renderOrder = 1; MUN.g.add(m); } if (B.est) { B.est.position.set(c.x, MUN.nivel + .03, c.z); B.est.rotation.y = c.yaw; B.est.material.opacity = V > .2 ? a * .6 : 0; B.est.visible = V > .2; } pasoCharcos(B.char, dt);
+}
+{ const p0 = pasoCan; pasoCan = function (t, dt) { p0(t, dt); for (const c of CANS) if (c.b38 && c.g.parent) paso38(c, t, dt); }; }
+/* ---------- el mando: la palanca adelante boga y el bote sigue la mirada; a los costados, el timón y los remos llevan la proa; costado solo, ciaboga; atrás, cía */
+function mandoBote(c, o) {
+  o = o || {}; const B = c.b38, q = { on: 1, rem: 0, km: 0, f: 0 }, P = [2.35, 0, -2.35]; c.via = null; B.manda = 1; let vol = 0;
+  MUN.anim.push((t, dt) => {
+    if (!q.on) { B.manda = 0; return; } const j = JUG, vale = j.st === 'lancha' && !q.quieto; let g = vale ? cl(j.my, -1, 1) : 0, mx = vale ? cl(j.mx, -1, 1) : 0; if (Math.abs(g) < .12) g = 0; if (g < 0) g *= .65; mx = Math.abs(mx) < .28 ? 0 : (mx - sgn(mx) * .28) / .72; vol += (Math.abs(mx) - vol) * Math.min(1, dt * 5);
+    let s = 0; if (mx) s = -mx; else if (g > 0) { const d = angD(c.yaw, j.yaw + PI); s = cl(d * 1.7 - B.r * 1.15, -1, 1) * (Math.abs(d) > .035 ? 1 : .5); } else if (g < 0) s = cl(-B.r * 1.2, -1, 1);
+    const n = Math.max(1, Math.ceil(dt / .034)), y0 = c.yaw; for (let i = 0; i < n; i++) { const h = dt / n; boteFisica(B, g, s, h); const S = Math.sin(c.yaw), K = Math.cos(c.yaw); let vx = S * B.u + K * B.w, vz = K * B.u - S * B.w; const co = q.quieto ? [0, 0] : corriente38(c.x, c.z); c.x += (vx + co[0]) * h; c.z += (vz + co[1]) * h; c.yaw += B.r * h; }
+    /* orilla: cada punta choca por su lado, pierde lo que llevaba contra el barro y el bote gira por el brazo que tiene */
+    if (typeof RIO !== 'undefined') for (const d of P) { const S = Math.sin(c.yaw), K = Math.cos(c.yaw), X = c.x + S * d, Z = c.z + K * d, h = RIO.d(X, Z) + 1.5; if (h <= 0) continue; const [a, b] = RIO.fuera(X, Z), aw = a * K - b * S, au = a * S + b * K; /* afuera, en el marco del bote */ c.x -= a * h * .5; c.z -= b * h * .5; const vn = B.u * au + (B.w + B.r * d) * aw; if (vn > 0) { const J = vn * 1.12 / (1 / BR.m + d * d * aw * aw / BR.Iz); B.u -= J * au / BR.m; B.w -= J * aw / BR.m; B.r -= J * d * aw / BR.Iz; if (vn > .35 && !(q.gol > t)) { q.gol = t + 1.2; SON.en('cr_madera1', X, MUN.nivel + .2, Z, Math.min(.9, .3 + vn * .35)); SON.en('tierra3', X, MUN.nivel, Z, Math.min(.6, vn * .4)); B.pv += (d > 0 ? -1 : 1) * vn * .12; } } B.u *= 1 - Math.min(.3, dt * 1.2); }
+    /* con la palanca de costado la vista acompaña a la proa */ if (vol > .05) j.yaw += angD(y0, c.yaw) * Math.min(1, vol * 1.6); q.rem = B.rem; q.f = B.f; q.km += Math.abs(B.u) * dt; c.v = 0; c.vel = B.u; c.amR = B.rem;
+  }); return q;
+}
+/* el río lleva: 20 cm/s hacia el Uruguay, o sea al sudeste, siempre a lo largo de la orilla más cercana */
+const _co = [0, 0]; function corriente38(x, z) { if (typeof RIO === 'undefined') { _co[0] = _co[1] = 0; return _co; } const [a, b] = RIO.fuera(x, z), k = (-b * .5 + a * .866) * .2 * tramo(-RIO.d(x, z), 1, 7); _co[0] = -b * k; _co[1] = a * k; return _co; }
