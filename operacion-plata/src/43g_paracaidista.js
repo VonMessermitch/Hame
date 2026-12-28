@@ -35,7 +35,7 @@ function paraMochila(e) {
 }; }
 /* ------------------------------------------------ en primera persona, con el mismo sistema que cambia de pistola según el bando */
 const SUBF = { k: 'berg', berg: { a: Object.assign({ bala: null }, ARMAS.subfusil), vaina: EXPU.subfusil }, para: { a: Object.assign({}, ARMAS.subfusil, { n: 'Subfusil Halcón', cap: 42, res: 126, vel: .1 /* 600 por minuto */, disp: .023, dispM: .0065, retro: .3, alc: 260, bala: { v0: 350, k: .0016, cero: 50 } }), vaina: [.03, .085, -.15, 'c', .01],
-  f: { base: [.115, -.19, -.33, .045, .1, .03], mira: [0, -.1105, -.33], boca: [0, .0775, -.41], codoR: [.46, -.36, .1], codoL: [-.34, -.44, .1],
+  f: { base: [.115, -.19, -.33, .045, .1, .03], mira: [0, -.116, -.33], mp: .0176, boca: [0, .0775, -.397], codoR: [.46, -.36, .1], codoL: [-.34, -.44, .1],
     R: { emp: { c: [0, -.004, .012], F: [.02, .16, -.98], N: [-.98, .16, -.02], r: .018, gat: [.003, .012, -.044], pul: [-.018, .03, -.03] }, cerr: { c: [.03, .083, -.106], F: [-.25, .2, -.95], N: [-.9, -.1, .2], r: .012 } },
     L: { sop: { c: [0, -.004, -.168], F: [.34, .12, -.93], N: [.93, .06, .34], eje: [0, 1, 0], r: .024, pul: [.012, .035, -.19] }, carg: { c: [0, -.115, -.185], F: [.42, .15, -.89], N: [.89, .06, .4], eje: [0, 1, 0], r: .019 }, saco: { c: [-.2, -.42, 0], F: [.4, -.2, -.8], N: [.8, .3, 0], eje: [0, 1, 0], r: .018 } } } } };
 function tipoSubfusil(k) { PARA.u.value = paraOn() && (!JUG.fac || esArg(JUG.fac)) ? chiOn() ? 2 : 1 : 0; k = SUBF.k = k || (paraOn() && (!JUG.fac || esArg(JUG.fac)) ? 'para' : 'berg'); const D = SUBF[k]; Object.assign(ARMAS.subfusil, D.a); EXPU.subfusil = D.vaina; if (!D.M) return; FUEGO.subfusil = D.f; FP.M.subfusil = D.M; if (FP.k === 'subfusil') ponerArma('subfusil'); }

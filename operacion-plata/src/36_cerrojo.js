@@ -36,7 +36,7 @@ function chapa(L) { return juntaC(L.map(([x, y, z, w, h, d]) => { const g = new 
   const A5 = (dy) => juntaC([0, 1, 2, 3, 4].map((i) => cartucho(1, .076, .0062).translate((i % 2 - .5) * .0015, -.0262 + i * .0131 + dy, .03)));
   /* juego de cada fusil: balas del peine, chapa, bala de arriba, mano */
   FP.C = {}; for (const k in CERR) {
-    const D = CERR[k], M = D.M = k === 'm95' ? FP.M.fusil : modeloFP(D.modelo), G = AGC[k], F = D.F = Object.assign({}, FUEGO.fusil), a = F.aR = Object.assign({}, FUEGO.fusil.aR); if (k !== 'm95') { M.add(FP.hojaM = FP.hoja.clone()); FP.hojaM.position.set(0, .012, -.955); }
+    const D = CERR[k], M = D.M = k === 'm95' ? FP.M.fusil : modeloFP(D.modelo), G = AGC[k], F = D.F = Object.assign({}, FUEGO.fusil), a = F.aR = Object.assign({}, FUEGO.fusil.aR); if (k === 'mauser') { /* medido en su malla: el guion del Mauser es más bajo y el caño está 11 mm debajo del del Mannlicher */ F.mira = [0, -.0695, -.42]; F.boca = [0, .035, -1.04]; } if (k !== 'm95') { M.add(FP.hojaM = FP.hoja.clone()); FP.hojaM.position.set(0, .012, -.955); }
     for (const n in G) a[n] = agarre(FP.R, G[n]); a.peineB = a.peine; a.pulgB = a.pulg; a.tirar = a.peine;
     const g = D.pe = new T.Group(); g.balas = new T.Mesh(A5(0), lat); g.chapa = new T.Mesh(k === 'm95' ? chapa([[0, 0, .031, .0135, .066, .0014], [-.0072, 0, .018, .0012, .062, .028], [.0072, 0, .018, .0012, .062, .028], [0, -.034, .018, .0135, .0012, .028]]) : chapa([[0, 0, .031, .0125, .07, .0014], [-.0062, 0, .0285, .0012, .07, .006], [.0062, 0, .0285, .0012, .07, .006]]), ace); g.add(g.balas, g.chapa); g.visible = false;
     const t = D.tope = new T.Mesh(cartucho(1, .076, .0062), lat); t.visible = false; M.add(t);
@@ -50,7 +50,7 @@ function chapa(L) { return juntaC(L.map(([x, y, z, w, h, d]) => { const g = new 
   FP.M.fusil_mauser = CERR.mauser.M; tipoFusil();
 }; }
 /* qué fusil lleva el jugador: los argentinos, Mannlicher; los demás, Mauser */
-function tipoFusil(k) { k = CE.k = k || (!JUG.fac || esArg(JUG.fac) ? 'm95' : 'mauser'); const D = CERR[k], A = ARMAS.fusil; A.n = D.n; A.vel = D.vel; A.rec = D.rec; if (!D.M) return; FP.M.fusil = D.M; FUEGO.fusil.aR = D.F.aR; CE.abierto = 0; if (FP.k === 'fusil') ponerArma('fusil'); }
+function tipoFusil(k) { k = CE.k = k || (!JUG.fac || esArg(JUG.fac) ? 'm95' : 'mauser'); const D = CERR[k], A = ARMAS.fusil; A.n = D.n; A.vel = D.vel; A.rec = D.rec; if (!D.M) return; FP.M.fusil = D.M; Object.assign(FUEGO.fusil, { aR: D.F.aR, mira: D.F.mira, boca: D.F.boca, enC: null }); CE.abierto = 0; if (FP.k === 'fusil') ponerArma('fusil'); }
 { const p0 = ponerArma; ponerArma = function (k) { const antes = FP.k; p0(k); if (k === 'fusil') { const D = CERR[CE.k]; FP.arm.add(D.pe); D.pe.visible = false; alFrente(FP.arm); if (antes && antes !== 'fusil' && antes !== 'granada' && JUG.st === 'pie') SON.ui('fz_toma', .4); } }; }
 function caeChapa(x, y, z, vx, vy, k) { const q = CE.cae, M = FP.arm.matrixWorld; FP.arm.updateMatrixWorld(true); q.geometry = CERR[k].pe.chapa.geometry; q.position.set(x, y, z).applyMatrix4(M); q.quaternion.setFromRotationMatrix(M); q.v.set(vx, vy, .1).transformDirection(M).multiplyScalar(hyp(vx, vy)); q.t = 1.4; q.son = 0; q.visible = true; }
 /* k: recarga 0..1 · tk: ciclo del tiro 0..1 */
