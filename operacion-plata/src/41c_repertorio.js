@@ -16,7 +16,7 @@ const corridaRol = (e) => e.g.J.prop && (e.carga || e.sup > .9 || e.orden && e.o
 /* cómo está parado el que no hace nada. e.q0 lo fija un guion ('q_jarra', 'q_cruzado'…; 0 = la de siempre) */
 const PARADO = { oficial: ['q_manos_atras', 'q_jarra', 'q_orgulloso'], mujer: ['q_cruzado', 'q_neutro', 'q_abatido', 'q_mira_arriba'], civil: ['q_bolsillos', 'q_viejo', 'q_cruzado', 'q_abatido', 'q_neutro'], tropa: ['q_neutro', 'q_bolsillos', 'q_mira_arriba', 'q_jarra', 'q_neutro', 'q_manos_atras', 'q_cruzado'] };
 function descansoDe(e, mo, mv) {
-  e.desc = 0; if (!PESO.on || !e.g.J.prop || mo && mo !== 'quieto' || e.arma3 && !e.sinArma && !e.colgada || e.mg || e.mgun || e.radio || e.q0 === 0 || mv > .9) return null; const n = e.q0 || deId(PARADO[/_of$/.test(e.uni) ? 'oficial' : e.muj ? 'mujer' : esCivil(e) ? 'civil' : 'tropa'], e), c = TOMAS[n]; if (c) e.desc = 1; return c || null;
+  e.desc = 0; if (!PESO.on || !e.g.J.prop || mo && mo !== 'quieto' || e.arma3 && !e.sinArma && !e.colgada || e.mg || e.mgun || e.radio || e.q0 === 0 || mv > .9) return null; const n = e.q0 || paradoDe(e, PARADO[/_of$/.test(e.uni) ? 'oficial' : e.muj ? 'mujer' : esCivil(e) ? 'civil' : 'tropa']), c = TOMAS[n]; if (c) e.desc = 1; return c || null;
 }
 const ocioDe = (e) => { const L = OCIOS.filter((q) => TOMAS[q[0]] && (!/_of$/.test(e.uni) || /estira|q_|dolor/.test(q[0])) && (!MUN.nieve || !/piso|recost|codo/.test(q[0]))); return L.length ? L[R() * L.length | 0] : OCIOS[3]; };
 /* una captura que no cierra se usa ida y vuelta */

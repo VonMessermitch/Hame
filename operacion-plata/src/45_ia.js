@@ -117,7 +117,7 @@ const IA = (() => {
   function arrastre(e, px, pz) {
     const h = e.drag; if (h.muerto || h.fuera || RELOJ > e.dragT + 6 || e.sup > 1.9) { e.drag = null; e.tirando = 0; return 0; } if (e.tirando) return 1; const d = hyp(h.x - e.x, h.z - e.z); if (d > 1.3) { e.ag = d < 4 ? 1 : 0; e.tum = 0; irA(e, h.x, h.z); return 1; }
     /* lo saca para atrás, lejos de donde tiran: primero a una cobertura y si no, unos metros */ const tx = px !== undefined ? px : e.x + Math.sin(e.yaw) * 10, tz = pz !== undefined ? pz : e.z + Math.cos(e.yaw) * 10, D = hyp(e.x - tx, e.z - tz) || 1; e.dgx = e.x + (e.x - tx) / D * 5.5; e.dgz = e.z + (e.z - tz) / D * 5.5; if (!ve(e.x, e.y + .7, e.z, e.dgx, e.y + .7, e.dgz)) { e.dgx = e.x + (e.x - tx) / D * 1.8; e.dgz = e.z + (e.z - tz) / D * 1.8; }
-    e.tirando = 1; e.ruta = null; e.dx = undefined; h.ang = Math.atan2(tx - e.x, tz - e.z); e.dragT = RELOJ + 8; return 1;
+    e.tirando = 1; e.ruta = null; e.dx = undefined; h.ang = Math.atan2(tx - e.x, tz - e.z); e.dragT = RELOJ + 8; trasladoIA(e, h, e.veo); /* 41z: solo cómo se ve */ return 1;
   }
   /* -------- el que tiene camino y no avanza (un borde, otro en el paso) suelta todo y vuelve a decidir; si insiste, se planta donde está */
   function vigila(e) {

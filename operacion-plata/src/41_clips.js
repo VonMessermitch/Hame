@@ -36,7 +36,7 @@ const enCub = (e) => e.cub && !e.ruta && hyp(e.x - e.cub.x, e.z - e.cub.z) < 1.9
 const _el = [null, null, undefined, undefined];
 /* cómo recarga cada uno: apurado si le están tirando, con cuidado si está solo, y si no, según su maña. D: lo que tarda */
 const RECD = { recarga_rapida: 2, recarga_tanteo: 2.8, recarga_cuidadosa: 3.4, yt_canon: 4 }, MANA = { fusil: ['recarga', 'recarga_alta', 'recarga_tanteo'], subfusil: ['recarga', 'recarga_golpe', 'recarga_alta', 'recarga_revision'], fm: ['recarga', 'recarga_golpe', 'recarga_revision'], pistola: ['recarga', 'recarga_tanteo'] };
-function manaRec(e, ag) { const cal = !e.obj && e.sup < .1 && RELOJ - (e.veoT || -99) > 5; e.recs = (e.recs || 0) + 1; const n = e.arma === 'fm' && ag ? (e.recs % 4 === 0 ? 'yt_canon' : 'yt_cinta') : ag ? 'recarga_cub' : e.sup > .5 ? 'recarga_rapida' : cal ? (e.id % 2 ? 'recarga_cuidadosa' : 'recarga_tanteo') : (MANA[e.arma] || MANA.fusil)[(e.id + e.recs) % (MANA[e.arma] || MANA.fusil).length]; e.recD = RECD[n] || 0; return n; }
+function manaRec(e, ag) { const cal = !e.obj && e.sup < .1 && RELOJ - (e.veoT || -99) > 5; e.recs = (e.recs || 0) + 1; const n = e.arma === 'fm' && ag && !(e.arma3 && e.arma3.clave === 'q_madsen') ? (e.recs % 4 === 0 ? 'yt_canon' : 'yt_cinta') : ag ? 'recarga_cub' : e.sup > .5 ? 'recarga_rapida' : cal ? (e.id % 2 ? 'recarga_cuidadosa' : 'recarga_tanteo') : (MANA[e.arma] || MANA.fusil)[(e.id + e.recs) % (MANA[e.arma] || MANA.fusil).length]; e.recD = RECD[n] || 0; return n; }
 const PUNTA = { fusil: ['apuntar', 'ap_codo_bajo', 'ap_adelante', 'apuntar', 'ap_codo_alto', 'ap_atras'], subfusil: ['apuntar', 'ap_codo_alto'] }, PUNTAG = { fusil: ['ap_rodilla', 'proteger', 'ap_sentado', 'apuntar_ag'], subfusil: ['ap_rodilla', 'apuntar_ag'] };
 function elegir(e, v, mv) {
   const E = _el, sup = e.sup || 0, ag = e.ag > .5, hayE = e.obj && RELOJ - e.objT < 9 || sup > .25, c = enCub(e) ? e.cub : null, ap = e.ap; let lo, up, tl, tu, bl = blanca(e), fm = e.arma === 'fm', P_; if (!(e.rec > 0)) e.recN = null; else if (!e.recN) e.recN = manaRec(e, ag);
@@ -54,8 +54,8 @@ function elegir(e, v, mv) {
   else if (ag) { lo = up = ap ? fm ? (e.raf > 0 ? 'yt_fuego' : 'yt_alerta') : (P_ = PUNTAG[e.arma]) ? P_[e.id % P_.length] : 'apuntar_ag' : fm && hayE && sup < .6 ? 'yt_vigila' : 'agachado'; if (e.rec > 0) { lo = 'agachado'; up = /_cub|yt_/.test(e.recN) ? e.recN : 'recarga_cub'; if (fm) lo = up; } }
   else if (e.rec > 0) lo = up = /_cub|yt_/.test(e.recN) ? 'recarga' : e.recN;
   else if (ap) lo = up = (P_ = PUNTA[e.arma]) ? P_[e.id % P_.length] : 'apuntar';
-  else if (hayE) { lo = 'alerta'; up = 'cauteloso'; tu = .1 + Math.sin(RELOJ * .8 + e.id) * .04; }
-  else if (e.cansado) lo = up = 'exhausto'; else lo = up = e.arma !== 'fusil' ? (e.id % 2 ? 'idle' : 'alerta') : ['idle', 'descanso', 'reorg', 'alerta'][e.id % 4];
+  else if (hayE || REPOSO.on && e.repo && e.repo.al > .5) { lo = 'alerta'; up = REPOSO.on && e.arma !== 'pistola' ? 'guardia' : 'cauteloso'; tu = .1 + Math.sin(RELOJ * .8 + e.id) * .04; }
+  else if (e.cansado) lo = up = 'exhausto'; else if (REPOSO.on) { E[3] = undefined; porteDe(e, E); lo = E[0]; up = E[1]; tu = E[3]; } else lo = up = e.arma !== 'fusil' ? (e.id % 2 ? 'idle' : 'alerta') : ['idle', 'descanso', 'reorg', 'alerta'][e.id % 4];
   if (e.rec > 0 && /recarga|yt_ca|yt_ci/.test(up)) { tu = -(1 - e.rec); if (lo === up) tl = tu; }
   /* seña u otro gesto suelto: manda el tronco; si está quieto, todo el cuerpo */
   if (e.gesto) { const g = e.gesto; if (ap && !g.f || e.rec > 0 || e.tum) e.gesto = null; else { up = g.n; tu = g.t; if (mv < .4 && !ag && !c || g.f) { lo = up; tl = tu; } } }
