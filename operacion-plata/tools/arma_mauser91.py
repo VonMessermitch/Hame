@@ -2,7 +2,7 @@
 """Fusil Mauser argentino modelo 1891, hecho a partir del «Mannlicher M95» de Vasikle (Sketchfab, CC BY 4.0, ver docs/CREDITOS_MODELOS.md), con el mismo camino que tools/arma_paraca.py.
    Del Mannlicher salen la cola del disparador, el alza de librillo y las dos anillas del portafusil. Caja, guardamano, cañón, cajón de mecanismos, cerrojo, cargador, guardamonte
    y abrazaderas se modelan sobre las medidas del 1891 (1235 mm, cañón de 740). Las texturas son pintadas por este programa: no se usa ninguna foto.
-   python3 tools/arma_mauser91.py     Sale a assets/mauser91/: m_mau91 (primera persona: raiz, cerrojo, percutor), m_mau91_3 (soldados), t340 color, t341 relieve, t342 aspereza y metal."""
+   python3 tools/arma_mauser91.py     Sale a assets/mauser91/: m_mau91 (primera persona: raiz, cerrojo, percutor), m_mau91_3 (soldados), m_bay91* m_env91_3 m_vai91_3 (bayoneta y vaina), t340 color, t341 relieve, t342 aspereza y metal."""
 import sys, os, numpy as np
 AQ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQ); A = os.path.dirname(AQ); H = os.path.dirname(A)
 from leer_glb import glb
@@ -56,11 +56,12 @@ def inscribe():   # punzonada a 4x y bajada: cuesta leerla, como en el fusil
     m = np.asarray(im.resize((780, 92), Image.LANCZOS)) / 255.; s = (slice(650, 742), slice(500, 1280)); luz = np.roll(m, 1, 0) * (1 - m)
     C[s] = C[s] * (1 - .3 * m)[..., None] + (.27 * m + .12 * luz)[..., None]; AL[s] -= 1.3 * m; RU[s] = np.clip(RU[s] + .3 * m, 0, 1); ME[s] *= 1 - .5 * m
 inscribe()
+acero(652, 742, 1470, 1765, (.62, .50, .27), .92, .36, .55, .5); acero(652, 742, 1765, 2048, (.37, .35, .315), .85, .45, .9, 1.)        # bronce del mango de la bayoneta y acero manchado de la funda
 C = np.clip(C, 0, 1); h_ = nd.gaussian_filter(AL, .6); N = np.stack([-nd.sobel(h_, 1), nd.sobel(h_, 0), np.full_like(h_, 2.2)], 2); N /= np.linalg.norm(N, axis=2, keepdims=True)
 def sal(n, x, q, lado=1): im = Image.fromarray((np.clip(x, 0, 1) * 255 + .5).astype('u1')); im = im if lado == 1 else im.resize((TW // lado, TH // lado), Image.LANCZOS); im.save(S + 't%d.jpg' % n, quality=q, optimize=True, subsampling=0 if q > 85 else 2); print(n, os.path.getsize(S + 't%d.jpg' % n) // 1024, 'KB')
 sal(340, C, 90); sal(341, N * .5 + .5, 84); sal(342, np.stack([np.ones_like(RU), RU, ME], 2), 82, 2)
 # ------------------------------------------------ desplegado
-ZONA = {'pav': (20, 760, 960, 240), 'bla': (1015, 760, 470, 240), 'chapa': (1575, 760, 460, 240), 'negro': (1510, 800, 40, 100)}
+ZONA = {'pav': (20, 760, 960, 240), 'bla': (1015, 760, 470, 240), 'chapa': (1575, 760, 460, 240), 'negro': (1510, 800, 40, 100), 'bron': (1480, 662, 275, 70), 'funda': (1775, 662, 263, 70)}
 def uvm(c, a, b):   # metal: a lo largo y alrededor, en metros, dentro de su zona
     x, y, w, h = ZONA[c]; k = 2600.; t = lambda v, m: np.abs((v * k / m) % 2 - 1) * m; a, b = np.asarray(a, float), np.asarray(b, float)
     if c == 'negro': return np.stack([np.full(a.shape, (x + 20) / TW), np.full(a.shape, (y + 50) / TH)], -1)
@@ -268,10 +269,51 @@ def arma(d):   # d: 1 primera persona, 0 soldados
         for q in range(5): o.barra(G, [(-.0145, .0568), (-.0050, .0568), (-.0050, .0576), (-.0145, .0576)], Z(787 + q * 4), Z(789 + q * 4), 'bla')
     else: o.placa(R, [(Z(815), .052), (Z(812), .0600), (Z(786), .0600), (Z(784), .052)], .007, 0, 'bla')
     return o
+# ------------------------------------------------ bayoneta 1891: hoja de 400 mm con vaceo, mango de bronce con estrías, pomo de acero con pico, aro para el cañón y gavilán en gancho
+BO = np.array((0., .0225, -.934))   # origen común con la bayoneta del juego (hoja3): la hoja va a -y y el aro queda hacia -z
+def tira(o, sec, est, c, tapas=(1, 1)):   # sección (x, y) corrida por estaciones (z, x por, y por, y más)
+    sec = np.array(sec, float); n = len(sec); J = np.r_[np.arange(n), 0]; L = np.r_[0, np.cumsum(np.linalg.norm(np.roll(sec, -1, 0) - sec, axis=1))]; A_ = [np.c_[sec[:, 0] * a, sec[:, 1] * b + y, np.full(n, z)] for z, a, b, y in est]; m = n + 1
+    F = [q for i in range(len(est) - 1) for j in range(n) for q in ((i * m + j, i * m + j + 1, (i + 1) * m + j + 1), (i * m + j, (i + 1) * m + j + 1, (i + 1) * m + j))]; o.pon('raiz', np.concatenate([a[J] for a in A_]), uvm(c, np.repeat([-e[0] for e in est], m), np.tile(L, len(est))), F)
+    for k, V, s in ((tapas[0], A_[0], np.sign(est[0][0] - est[-1][0])), (tapas[1], A_[-1], np.sign(est[-1][0] - est[0][0]))):
+        if k: o.pon('raiz', V, uvm(c, V[:, 0], V[:, 1]), afuera(V, oreja(sec), (0, 0, s)))
+def ovalo(w, h, n, e=2.8): t = np.linspace(0, 2 * np.pi, n + 1)[:-1]; return np.c_[w * np.sign(np.cos(t)) * abs(np.cos(t)) ** (2 / e), h * np.sign(np.sin(t)) * abs(np.sin(t)) ** (2 / e)]
+def bola(o, c, r, d, mat='bla'):
+    a, b = np.linspace(-np.pi / 2, np.pi / 2, 9 if d else 4), np.linspace(0, 2 * np.pi, 13 if d else 6); V = np.array([(c[0] + r * np.cos(q) * np.cos(p), c[1] + r * np.sin(q), c[2] + r * np.cos(q) * np.sin(p)) for q in a for p in b]); m = len(b); o.pon('raiz', V, uvm(mat, np.repeat(a, m) * r, np.tile(b, len(a)) * r), [q for i in range(len(a) - 1) for j in range(m - 1) for q in ((i * m + j, i * m + j + 1, (i + 1) * m + j + 1), (i * m + j, (i + 1) * m + j + 1, (i + 1) * m + j))])
+def bayoneta(d, hoja=1, mango=1, vaina=0):
+    o = Obra(); yc, zg = .0035, -.9665   # eje del mango y cara de atrás de la cruz
+    if hoja:
+        S_ = [(.0024, .0115), (.0030, .0092), (.0013, .0070), (.0013, .0018), (.0031, -.0010), (.0003, -.0115)] if d else [(.0028, .0115), (.0028, -.0010), (.0003, -.0115)]; S_ = S_ + [(-x, y) for x, y in S_[::-1]]
+        o_ = [(zg - .003, 1, 1, 0), (zg - .200, .97, .97, 0), (zg - .345, .92, .93, 0), (zg - .372, .85, .80, -.0002), (zg - .390, .66, .50, -.0004), (zg - .400, .40, .24, -.0005), (zg - .4055, .12, .03, -.0006)]; tira(o, S_, [(z, a, b, y + yc) for z, a, b, y in (o_ if d else o_[::2])], 'bla')
+    if mango:
+        n = 20 if d else 8; est, k = [], 14; z0, z1 = zg + .0905, zg + .0005; paso = (z0 - z1) / k
+        panza = lambda z: 1 + .07 * np.sin(np.pi * (z - z1) / (z0 - z1))
+        if d:
+            for i in range(k):
+                for t, q in ((.0, .915), (.22, .985), (.5, 1.), (.78, .985)): z = z0 - (i + t) * paso; est.append((z, q * panza(z), q * panza(z), yc))
+            est.append((z1, .915, .915, yc))
+        else: est = [(z0, .97, .97, yc), ((z0 + z1) / 2, 1.04, 1.04, yc), (z1, .97, .97, yc)]
+        tira(o, ovalo(.0088, .0116, n, 2.6), est, 'bron', (0, 0))
+        # pomo: sigue al mango y termina en un pico hacia abajo
+        zp = zg + .1165; o.placa('raiz', [(z0 - .0005, yc + .0114), (zp - .003, yc + .0118), (zp, yc + .0095), (zp + .0005, yc - .0125), (zp - .0015, yc - .0185), (zp - .0065, yc - .0195), (zp - .0125, yc - .0150), (z0 - .0005, yc - .0118)], .0091, .0016 if d else 0, 'bla')
+        if d:
+            o.placa('raiz', [(zp + .0006, yc + .0110), (zp + .0006, yc + .0121), (z0 + .001, yc + .0117), (z0 + .001, yc + .0108)], .0026, 0, 'negro')   # canal del tetón
+            for s, r_ in ((1, .0042), (-1, .0030)): tornillo(o, s * .0091, yc + .0035, z0 + .0125, r_, 1)   # botón del retén y su tornillo
+        # cruz: chapa que sube hasta el aro
+        cr = [(-.0080, yc - .0135), (.0080, yc - .0135), (.0098, yc), (.0092, yc + .0125), (.0062, .0325), (-.0062, .0325), (-.0092, yc + .0125), (-.0098, yc)]; o.barra('raiz', cr, zg - .0055, zg, 'bla')
+        n = 22 if d else 9; a_ = [(zg - .0068, .0081), (zg - .0068, .0112), (zg - .0060, .0120), (zg + .0002, .0120), (zg + .0010, .0112), (zg + .0010, .0081)] if d else [(zg - .0066, .0081), (zg - .0066, .0118), (zg + .0008, .0118), (zg + .0008, .0081)]; o.torno('raiz', a_ + a_[:1], n, 'bla')
+        G_ = curva([(0, yc - .0110, zg - .0028), (0, yc - .0230, zg - .0035), (0, yc - .0335, zg - .0080), (0, yc - .0385, zg - .0180), (0, yc - .0360, zg - .0280), (0, yc - .0290, zg - .0330)], 4 if d else 1); o.tubo('raiz', G_, np.interp(np.linspace(0, 1, len(G_)), [0, .5, 1], [.0052, .0042, .0032]), 10 if d else 4, 'bla'); bola(o, G_[-1], .0050, d)
+    if vaina:
+        n = 18 if d else 8; z = zg - .0062; tira(o, ovalo(.0064, .0148, n, 2.3), [(z, 1, 1, yc), (z - .004, 1, 1, yc), (z - .0045, .93, .96, yc), *([(z - .092, .905, .91, yc), (z - .0922, .96, .95, yc), (z - .0965, .96, .95, yc), (z - .0967, .90, .905, yc)] if d else []), (z - .110, .90, .90, yc), (z - .300, .80, .80, yc), (z - .380, .70, .62, yc), (z - .410, .55, .32, yc), (z - .418, .45, .20, yc)], 'funda'); bola(o, (0, yc, z - .420), .0042, d, 'funda')
+        o.torno('raiz', [(0, .0030), (.0045, .0030), (.0050, .0052), (.0070, .0048), (.0078, .0030), (.0078, 0.)], 14 if d else 6, 'bla'); P, U, F = o.p['raiz'][-1]; o.p['raiz'].pop()
+        # botón para el tahalí, al costado de afuera (torneado sobre z y girado a x)
+        for P, U, F in [(P, U, F)] + ([o.p['raiz'].pop()] if len(o.p['raiz']) and o.p['raiz'][-1][0][:, 2].max() < .02 and o.p['raiz'][-1][0][:, 2].min() > -.02 else []): o.p['raiz'].append((np.c_[P[:, 2] + .0050, P[:, 1] - EJE + yc, -P[:, 0] + z - .030], U, F))
+    for i, (P, U, F) in enumerate(o.p['raiz']): Q = P - BO; o.p['raiz'][i] = (np.c_[Q[:, 0], Q[:, 2], -Q[:, 1]], U, F)
+    return o
 PUN = .0675   # alto del punto de mira
 if __name__ == '__main__':
     B_ = Bin()
     for nom, d in (('m_mau91', 1), ('m_mau91_3', 0)):
         B_.emite(nom, arma(d).p, 't340', canto=36, orienta=False)
         for q in B_.M[nom]['p'][1:]: q['t'] = [0, EJE, 0]; q['m'][0]['lo'][1] = round(q['m'][0]['lo'][1] - EJE, 5)   # el cerrojo gira sobre el eje del ánima
+    for nom, q in (('m_bay91', (1,)), ('m_bay91_3', (0,)), ('m_env91_3', (0, 0, 1, 1)), ('m_vai91_3', (0, 0, 0, 1)), ('m_vai91', (1, 0, 0, 1))): B_.emite(nom, bayoneta(*q).p, 't340', canto=36, orienta=False)   # hoja, hoja de la tropa, envainada y vaina vacía
     B_.guarda(S + 'mauser91')

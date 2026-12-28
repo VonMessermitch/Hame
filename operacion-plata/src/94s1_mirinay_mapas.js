@@ -85,7 +85,7 @@ function mirGarza(x, z, r) { const rz = MUN.rioZ, dz = RIO.fuera(x, z)[1] > 0 ? 
 /* ------------------------------------------------------------------ gente y armas */
 const enMir = () => !!CAPS[JUEGO.cap] && CAPS[JUEGO.cap].c === 'mirinay';
 /* Prefectura: la marinería de la flota con su ropa de trabajo azul. Brasileños: verde oliva y casco Adrian, sin insignias de un regimiento verdadero */
-Object.assign(UNI, { pre: { c: ['s_Soldier3', 's_Soldier6'], t: 0x343a42, k: .9, sk: SKM }, pre_of: { c: ['s_Soldier6'], t: 0x2a2f38, k: .9, sk: SKM }, bra: { bay: 1, c: ['s_TommyU1', 's_TommyU2'], t: 0x6c6a46, k: .8, h: 'adrian', hc: 0x44462f, sk: SKU, oliva: 1 }, bra_of: { c: ['s_Soldier6'], t: 0x85815a, k: .85, h: 'adrian', hc: 0x44462f, sk: SKM, oliva: 1 } });
+Object.assign(UNI, { pre: { bay: 1, c: ['s_Soldier3', 's_Soldier6'], t: 0x343a42, k: .9, sk: SKM }, pre_of: { c: ['s_Soldier6'], t: 0x2a2f38, k: .9, sk: SKM }, bra: { bay: 1, c: ['s_TommyU1', 's_TommyU2'], t: 0x6c6a46, k: .8, h: 'adrian', hc: 0x44462f, sk: SKU, oliva: 1 }, bra_of: { c: ['s_Soldier6'], t: 0x85815a, k: .85, h: 'adrian', hc: 0x44462f, sk: SKM, oliva: 1 } });
 /* la lámina pintada del uniforme, llevada a verde oliva: se tiñe la tela y quedan la cara, el cuero y las costuras */
 { const t0 = telaMat; telaMat = function (m, U) { const q = t0.apply(this, arguments); if (U.oliva && q._sk && !q._sk.oliva) { q._sk.oliva = 1; ponSkin(q); } return q; }; const p0 = ponSkin; ponSkin = function (q) { p0(q); if (q._sk.oliva && q._sk.u.value) q._sk.u.value = .22; }; }
 Object.assign(FAC, { pre: { b: 'A', mor: 1, av: .3, vista: 90 }, bra: { b: 'U', mor: 1.1, av: .7, vista: 85 } });

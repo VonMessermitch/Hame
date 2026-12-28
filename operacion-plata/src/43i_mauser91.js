@@ -21,7 +21,7 @@ function cartucho91(L, r) {
 { const f0 = hacerFP; hacerFP = function () {
   f0(); const S = CERR.mauser, D = CERR.mau91 = Object.assign({}, S, { modelo: 'm_mau91', n: 'Mauser argentino 1891', c: .084, giro: 1.4 }), M = D.M = modeloFP('m_mau91'), F = D.F = MAU91.f; delete F.enC; F.aR = {}; F.aL = {};
   for (const n in F.R) F.aR[n] = agarre(FP.R, F.R[n]); for (const n in F.L) F.aL[n] = agarre(FP.L, F.L[n]); { const a = F.aR; a.peineB = a.peine; a.pulgB = a.pulg; a.tirar = a.peine; a.saco = FUEGO.fusil.aR.saco; }
-  D.hoja = FP.hoja.clone(); D.hoja.position.set(0, .0135, -.93); D.hoja.visible = false; M.add(D.hoja);
+  D.hoja = modeloFP('m_bay91'); D.hoja.rotation.x = HP; D.hoja.position.set(0, .0225, -.934); D.hoja.visible = false; M.add(D.hoja);
   const lat = S.pe.balas.material, ace = S.pe.chapa.material, g = D.pe = new T.Group(); g.balas = new T.Mesh(juntaC([0, 1, 2, 3, 4].map((i) => cartucho91(.0758, .0061).translate((i % 2 - .5) * .0008, -.0262 + i * .0131, .03))), lat); g.chapa = new T.Mesh(S.pe.chapa.geometry, ace); g.add(g.balas, g.chapa); g.visible = false;
   const t = D.tope = new T.Mesh(cartucho91(.0758, .0061), lat); t.position.set(0, .032, -.139); t.visible = false; M.add(t);
   for (const n in M.p) { const q = M.p[n]; if (q.isObject3D && !q.o) q.o = q.position.clone(); }
@@ -38,3 +38,8 @@ function mau91Tropa() {
 }
 /* el gesto de los soldados con este fusil es el rotativo, no el tiro recto del Mannlicher */
 { const c0 = cerNPC; cerNPC = function (F, u, recto) { return c0(F, u, recto && !enMir()); }; }
+/* la bayoneta del 1891, en la vaina, en la mano y calada: los argentinos de esta campaña la llevan en lugar de la genérica */
+{ const D = { bayoneta3: 'm_env91_3', hoja3: 'm_bay91_3', vaina3: 'm_vai91_3' }, m0 = modelo, c0 = cuerpo, k0 = calarEn; let va = 0; const con = (si, f) => { const v = va; va = si; try { return f(); } finally { va = v; } };
+  modelo = function (n, ...q) { return m0(va && D[n] || n, ...q); };
+  cuerpo = function (uni) { return con(enMir() && /^(pre|arg)/.test(uni), () => c0.apply(this, arguments)); };
+  calarEn = function (e) { return con(enMir() && (e.fac === 'pre' || esArg(e.fac)), () => k0.apply(this, arguments)); }; }
