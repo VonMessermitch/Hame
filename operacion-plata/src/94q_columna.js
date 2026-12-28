@@ -1,6 +1,6 @@
 /* LA NIEVE NO PERDONA · la columna: apertura en negro, la ladera con hombres y mulas, y Moro, el caballo de Luque */
 'use strict';
-const LADERA = [[47, 118], [48, 92], [46.5, 66], [45, 40], [43, 14]], PELO = { mula: [1.5, 1.75, 1.9], parda: [1.15, 1.2, 1.2], moro: [1.7, 2.7, 3.7] };
+const LADERA = [[47, 118], [48, 92], [46.5, 66], [45, 40], [43, 14]], PELO = { mula: [1, 1, 1], parda: [.74, .76, .82], moro: [1.7, 2.7, 3.7] };
 let COLU = [];
 const sacaMula = (h) => { MUN.g.remove(h.g, h.som); if (h.rie) MUN.g.remove(h.rie); MULA.L = MULA.L.filter((q) => q !== h); };
 function cierraColumna() { NEG.style.opacity = 1; for (const q of COLU) q.pa ? sacaMula(q) : q.g && q.g.H ? quitarEnt(q) : MUN.g.remove(q); COLU = []; }

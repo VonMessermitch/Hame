@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Segunda y tercera tanda de modelos gratuitos de Sketchfab (CC-BY y CC0; autores en docs/CREDITOS_MODELOS.md) -> assets/<capa>. No se usa nada que el autor marque «NoAI».
-   Uso: python3 -I tools/sketchfab.py DIR [nieve|pueblo|arboleda|canal|casa|helecho|campo|puerto|rol|nuevos]   con DIR/<clave>/<clave>.glb (los uid están en DESCARGA)."""
+   Uso: python3 -I tools/sketchfab.py DIR [nieve|pueblo|arboleda|canal|casa|helecho|campo|puerto|rol|mula|nuevos]   con DIR/<clave>/<clave>.glb (los uid están en DESCARGA)."""
 import os, sys, json, numpy as np
 AQ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQ)
 from leer_glb import glb
@@ -55,6 +55,8 @@ T = {'nieve': (69, {
   'k_pindo': dict(f='pindo', e=I3, t=(9.2, 1), tri=460, d=.2, pal=(.6, (112, 94, 74), (66, 88, 40))), 'k_rancho': dict(f='rancho', e=I3, t=(8.2, 0), tri=1100, d=.3, luz=1.25), 'k_carreta': dict(sol=0.03, f='carreta', e=I3, t=(3.5, 0), tri=1200, d=.5, luz=(.62, .62, .66)),
   'k_potez': dict(sol=0.05, f='potez', m=[i for i in range(186) if i != 112], e=((.569, 0, .822), Y, (-.822, 0, .569)), t=(14.1, 0), tri=1800, d=.2), 'k_potez_h': dict(f='potez', m=[112], e=((.569, 0, .822), Y, (-.822, 0, .569)), s=1.036, cen=1, tri=60, d=.4),
   'k_camilla': dict(sol=0.015, f='camilla', e=I3, t=(2.2, 0), tri=420, d=1, luz=1.5, lisa=([1, 2], (150, 142, 112))), 'k_frisa': dict(f='frisa', e=I3, t=(4.2, 0), tri=420, d=.5, par=1e-3), 'k_puente': dict(sol=.01, f='puentecol', e=I3, t=(11, 0), tri=2400, d=.25), 'k_mortero': dict(f='mortero', m=[1], e=I3, t=(1.2, 1), tri=560, d=1.2, luz=1.5)}),
+ # la mula: nuestra versión del caballo (tools/mula.py). La copia liviana va sin crin, mechón ni cabezada
+ 'mula': (83, {'k_mula': dict(f='mula', piel=1, e=(Z, Y, -X), s=1., b=(0, 0, 0), t=(2., 1), ml=[0, 1, 4], tri=700, d=1)}),
  # quinta tanda: barco y puerto. La boya viene con un cuadrado de mar que no se usa; de la Maxim quedan aparte el trípode y los cartuchos y el cajón que el autor dejó sueltos en el aire
  'puerto': (77, {
   'j_mina': dict(f='mina', e=I3, t=(1.95, 1), cen=1, tri=420, d=.16, luz=(.5, .52, .5)), 'j_molinete': dict(f='molinete', e=(Z, Y, -X), s=.8, b=(0, 0, 0), tri=800, sol=.012, d=0.168, luz=.85),
@@ -100,10 +102,10 @@ def alturas(P, F):   # para cada triángulo, el punto más bajo de la pieza cone
     y = np.full(c.max() + 1, 1e9); np.minimum.at(y, c, P[F].min(1)[:, 1]); return y[c]
 def capa(k):
     from horno import Horno, muestras, reduce
-    tex, G = T[k]; H = Horno(os.path.join(os.path.dirname(AQ), 'assets', k), tex, 600 if k == 'puerto' else 512 if k in ('rol', 'estacion', 'pathfinder') else 2048)   # la última tanda, a la mitad: la página tiene tope de tamaño
+    tex, G = T[k]; H = Horno(os.path.join(os.path.dirname(AQ), 'assets', k), tex, 600 if k == 'puerto' else 256 if k == 'mula' else 512 if k in ('rol', 'estacion', 'pathfinder') else 2048)   # la última tanda, a la mitad: la página tiene tope de tamaño
     for n, g in G.items():
-        O, j = (g['hecho'](), None) if 'hecho' in g else glb('%s/%s/%s.glb' % (D, g['f'], g['f']), g.get('piel') and k == 'campo')
-        if g.get('piel') and k != 'campo':   # posición de reposo, sin el esqueleto
+        O, j = (g['hecho'](), None) if 'hecho' in g else glb(os.path.dirname(AQ) + '/modelos/mula.glb' if k == 'mula' else '%s/%s/%s.glb' % (D, g['f'], g['f']), g.get('piel') and k in ('campo', 'mula'))
+        if g.get('piel') and k not in ('campo', 'mula'):   # posición de reposo, sin el esqueleto
             a = j['meshes'][0]['primitives'][0]['attributes']['POSITION']; b = open('%s/%s/%s.glb' % (D, g['f'], g['f']), 'rb').read(); L = int.from_bytes(b[12:16], 'little'); q = j['accessors'][a]; v = j['bufferViews'][q['bufferView']]; P = np.lib.stride_tricks.as_strided(np.frombuffer(b[28 + L:], 'u1', (q['count'] - 1) * v.get('byteStride', 12) + 12, v.get('byteOffset', 0) + q.get('byteOffset', 0)), (q['count'], 12), (v.get('byteStride', 12), 1)).copy().view('<f4').astype(float); O = [(O[0][0], P) + O[0][2:]]
         m = g.get('ml', g.get('m')); sel = [i for l in m.values() for i in l] if isinstance(m, dict) else m if m is not None else list(range(len(O))); O = [O[i] for i in sel]; R = np.array(g['e'], float); assert np.linalg.det(R) > 0 or g.get('esp'), n; O = [(o[0], o[1], o[2], o[3][:, ::-1], o[4]) for o in O] if g.get('esp') else O
         if g.get('y'):   # por piezas sueltas enteras: el pie es lo que toca el suelo
@@ -139,7 +141,7 @@ def capa(k):
         elif g.get('par'): V, F = partes(V0, g['tri'], g['par'])
         else: V, F = reduce(V0, g['tri'], g.get('sol') or paso); V = np.clip(V, V0.reshape(-1, 3).min(0), V0.reshape(-1, 3).max(0))   # sin puntas fuera de la caja del original
         H.pon(n, V, F, sp, sn, c, g['d']); print(n, len(V0), '->', len(F), 'desde', V.min(0).round(2), 'hasta', V.max(0).round(2), flush=True)
-    if k in ('puerto', 'rol', 'estacion'): H.cal = 58 if k == 'puerto' else 72
+    if k in ('puerto', 'rol', 'estacion', 'mula'): H.cal = 58 if k == 'puerto' else 72
     H.hornea(); H.guarda()
 def arboleda():   # copas de planos cruzados con recorte: van con su propia textura con transparencia
     from PIL import Image
@@ -205,4 +207,4 @@ def originales():   # los GLB tal cual a modelos/ y la tabla con escala y orient
         if 'pal' in g: G[n]['pal'] = [g['pal'][0], *('#%02x%02x%02x' % c for c in g['pal'][1:])]
     json.dump({'soldados_chile': {'f': 'soldados_chile', 'cuerpos': 1}, **{n: {k: g[k] for k in ('f', 'm', 'e', 't', 's', 'b', 'y', 'cen', 'r', 'h', 'nie', 'tin', 'luz', 'esp', 'lisa', 'pal') if k in g} for n, g in G.items()}}, open(A + '/assets/originales.json', 'w'), separators=(',', ':'), default=lambda o: np.asarray(o).tolist())
     for f in {g['f'] for g in G.values()}: q = '%s/%s/%s.glb' % (D, f, f); shutil.copyfile(q, A + '/modelos/%s.glb' % f) if os.path.getsize(q) < 1e8 else subprocess.run([sys.executable, '-I', AQ + '/separa_texturas.py', q, A + '/modelos', f], check=True)
-for k in QUE: (originales(), nuevos(), nuevos('rol'), nuevos('estacion')) if k == 'originales' else nuevos() if k == 'nuevos' else (capa(k), nuevos(k)) if k in ('rol', 'estacion', 'pathfinder') else helecho() if k == 'helecho' else arboleda() if k == 'arboleda' else capa(k)
+for k in QUE: (originales(), nuevos(), nuevos('rol'), nuevos('estacion'), nuevos('mula')) if k == 'originales' else nuevos() if k == 'nuevos' else (capa(k), nuevos(k)) if k in ('rol', 'estacion', 'pathfinder', 'mula') else helecho() if k == 'helecho' else arboleda() if k == 'arboleda' else capa(k)
