@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Copia de index.html para lugares con tope de 32 MB por archivo: los <script> de código van en gzip y se abren al cargar. Datos y texturas quedan iguales; las voces pasan, sin recomprimir el audio, a voces.bin y las mallas y texturas incrustadas a datos.bin (gzip), al lado de la salida.
-   Uso: python3 tools/index_chico.py index.html SALIDA.html [--sin-cine] [--solo CAMPAÑA]"""
+   Uso: python3 tools/index_chico.py index.html SALIDA.html [--sin-cine] [--solo CAMPAÑA[,CAMPAÑA]] [--caps m1,r1,r4]"""
 import base64, gzip, json, re, sys
 t = open(sys.argv[1], encoding='utf-8').read(); VO = {}
 if '--sin-cine' in sys.argv:   # la APK del juego: sin la pestaña Cine ni sus voces. El capítulo queda en su lugar, escondido, para no correr los números de las partidas guardadas
@@ -9,8 +9,8 @@ SOLO = sys.argv[sys.argv.index('--solo') + 1] if '--solo' in sys.argv else ''
 if SOLO:   # APK de una sola campaña (--solo mirinay). Los capítulos de las otras quedan en su lugar, sin entrar al menú, para no correr los números; sus voces no van
     import os as _o; R_ = _o.path.dirname(_o.path.dirname(_o.path.abspath(__file__))) + '/src/'; ids = lambda f: set(re.findall(r"^\s*(\w+): \['", open(R_ + f, encoding='utf-8').read(), re.M) + re.findall(r"[,{]\s*(\w+): \['", open(R_ + f, encoding='utf-8').read()))
     DAT = {'plata': ['10_datos.js', '14_colonia_datos.js'], 'formosa': ['12_formosa_datos.js'], 'andes': ['13_andes_datos.js'], 'rim22': ['13e_rim22_datos.js'], 'mirinay': ['13f_mirinay_datos.js'], 'cine': ['95q_quinta_copa.js']}
-    mias = set().union(*[ids(f) for f in DAT[SOLO]]); FUERA = set().union(*[ids(f) for k in DAT for f in DAT[k]]) - mias; assert len(mias) > 20; print('solo', SOLO, len(mias), 'líneas propias')
-    cod = "{const S=%r;for(const k in CAMPS)if(k!==S)delete CAMPS[k];if(!CAPS[PROG.cap]||CAPS[PROG.cap].c!==S){PROG.cap=CAPS.findIndex((c)=>c.c===S);PROG.fase=0;}const m=UI.menu;UI.menu=function(q){m(CAMPS[q]?q:undefined);const e=document.querySelector('#camps');e&&e.remove();for(const b of document.querySelectorAll('#panel button'))if(b.textContent==='Animaciones')b.remove();};}" % SOLO
+    mias = set().union(*[ids(f) for q in SOLO.split(',') for f in DAT[q]]); FUERA = set().union(*[ids(f) for k in DAT for f in DAT[k]]) - mias; assert len(mias) > 20; print('solo', SOLO, len(mias), 'líneas propias')
+    cod = "{const S=%s,N=%s;for(const k in CAMPS)if(!S.includes(k))delete CAMPS[k];/* --caps: las misiones que no van salen del menú y de la cadena, pero guardan su número */if(N)for(const c of CAPS)if(!N.includes(c.id))c.c='_';if(!CAPS[PROG.cap]||!S.includes(CAPS[PROG.cap].c)){PROG.cap=CAPS.findIndex((c)=>c.c===S[0]);PROG.fase=0;}const m=UI.menu;UI.menu=function(q){m(CAMPS[q]?q:undefined);const e=document.querySelector('#camps');e&&e.remove();for(const b of document.querySelectorAll('#panel button'))if(b.textContent==='Animaciones')b.remove();};}" % (json.dumps(SOLO.split(',')), json.dumps(sys.argv[sys.argv.index('--caps') + 1].split(',') if '--caps' in sys.argv else None))
     q_ = t.rindex('</script>') + 9; t = t[:q_] + '\n<script>' + cod + '</script>' + t[q_:]
 def voz(m): VO[m.group(1)] = m.group(2).strip(); return ''
 if not SOLO: t = re.sub(r'(id="d_media">)[^<]*', r'\1[]', t)   # en el artefacto no van las copias de modelos/media
