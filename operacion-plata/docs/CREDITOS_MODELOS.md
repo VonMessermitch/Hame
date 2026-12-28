@@ -189,6 +189,9 @@ Son los equivalentes más cercanos con licencia libre: el Mauser 1908 es de la f
 ## Uniformes uruguayos
 `modelos/skin_uru_1.jpg`, `skin_uru_2.jpg` y `skin_uru_med.jpg` son propias del proyecto, pintadas sobre el desplegado de «Character models from FPS Creator Classic», de Blush Bunny Girl (CC BY 4.0). Las arma `tools/skins_uruguay.py`; no van giradas.
 
+## Guardiamarina de Prefectura
+`assets/guardiamarina/`, `modelos/skin_gmar_1.jpg` a `_3`, `relieve_gmar.jpg`, `brillo_gmar.jpg` y `recursos/guardiamarina/`: cabeza, manos y esqueleto de Soldier 3, de «Character models from FPS Creator Classic», de Blush Bunny Girl (CC BY 4.0), modificados. Gorra, blusa, cuello, pañuelo, cinturón, polainas y láminas son propios (`tools/guardiamarina.py`). El `.glb` suelto lleva además el fusil «Mannlicher M95» de Vasikle (CC BY 4.0), aligerado.
+
 ## Formosa a escala real (tanda «estacion»)
 Todos de Sketchfab, CC BY 4.0, salvo los dos últimos. Copias livianas con `tools/sketchfab.py … estacion`.
 

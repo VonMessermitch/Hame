@@ -84,13 +84,14 @@ function mirGarza(x, z, r) { const rz = MUN.rioZ, dz = RIO.fuera(x, z)[1] > 0 ? 
 
 /* ------------------------------------------------------------------ gente y armas */
 const enMir = () => !!CAPS[JUEGO.cap] && CAPS[JUEGO.cap].c === 'mirinay';
-/* Prefectura: la marinería de la flota con su ropa de trabajo azul. Brasileños: verde oliva y casco Adrian, sin insignias de un regimiento verdadero */
-Object.assign(UNI, { pre: { bay: 1, c: ['s_Soldier3', 's_Soldier6'], t: 0x343a42, k: .9, sk: SKM }, pre_of: { c: ['s_Soldier6'], t: 0x2a2f38, k: .9, sk: SKM }, bra: { bay: 1, c: ['s_TommyU1', 's_TommyU2'], t: 0x6c6a46, k: .8, h: 'adrian', hc: 0x44462f, sk: SKU, oliva: 1 }, bra_of: { c: ['s_Soldier6'], t: 0x85815a, k: .85, h: 'adrian', hc: 0x44462f, sk: SKM, oliva: 1 } });
+/* Prefectura: conscriptos con el uniforme de marinero; el suboficial, con la ropa azul de la flota. Brasileños: verde oliva y casco Adrian, sin insignias de un regimiento verdadero */
+Object.assign(UNI, { pre: UNI.guardiamarina /* 43m_guardiamarina.js */, pre_of: { c: ['s_Soldier6'], t: 0x2a2f38, k: .9, sk: { s_Soldier6: 339 } }, bra: { bay: 1, c: ['s_TommyU1', 's_TommyU2'], t: 0x6c6a46, k: .8, h: 'adrian', hc: 0x44462f, sk: SKU, oliva: 1 }, bra_of: { c: ['s_Soldier6'], t: 0x85815a, k: .85, h: 'adrian', hc: 0x44462f, sk: { s_Soldier6: 339 }, oliva: 1 } });
 /* la lámina pintada del uniforme, llevada a verde oliva: se tiñe la tela y quedan la cara, el cuero y las costuras */
 { const t0 = telaMat; telaMat = function (m, U) { const q = t0.apply(this, arguments); if (U.oliva && q._sk && !q._sk.oliva) { q._sk.oliva = 1; ponSkin(q); } return q; }; const p0 = ponSkin; ponSkin = function (q) { p0(q); if (q._sk.oliva && q._sk.u.value) q._sk.u.value = .22; }; }
-Object.assign(FAC, { pre: { b: 'A', mor: 1, av: .3, vista: 90 }, bra: { b: 'U', mor: 1.1, av: .7, vista: 85 } });
+Object.assign(FAC, { pre: { b: 'A', mor: 1, av: .3, vista: 90 }, guardiamarina: { b: 'A', mor: 1, av: .3, vista: 90 }, bra: { b: 'U', mor: 1.1, av: .7, vista: 85 } });
 { const a0 = arma3; arma3 = function (k, fac, uni) { if (enMir() && k === 'fusil' && (fac === 'pre' || esArg(fac))) return mau91Tropa(); return fac === 'bra' || fac === 'pre' ? a0(k, 'uru', uni) : a0.apply(this, arguments); }; }   /* argentinos: Mauser 1891 (43i_mauser91.js); brasileños: el Mauser 1908 */
-{ const k0 = kitPara; kitPara = function (e) { return /^pre/.test(e.uni) ? 'u_guardia' : k0(e); }; }
+{ const j0 = jugador; jugador = function (fac) { j0.apply(this, arguments); GMAR.u.value = /^(pre|guardiamarina)$/.test(fac) && gmarOn() ? 1 : 0; }; }   /* mangas de marinero en primera persona */
+{ const k0 = kitPara; kitPara = function (e) { return /^pre_/.test(e.uni) ? 'u_guardia' : k0(e); }; }
 /* marmita de hierro con tapa y asa */
 function mirOlla(x, y, z) { const g = meshU([[gC, 0x2e2c2a, 0, .15, 0, 0, 0, 0, .34, .26, .34], [gC, 0x3a3834, 0, .295, 0, 0, 0, 0, .36, .03, .36], [gC6, 0x222020, 0, .33, 0, 0, 0, 0, .05, .05, .05], [gC6, 0x222020, -.18, .3, 0, 0, 0, -.35, .015, .2, .015], [gC6, 0x222020, .18, .3, 0, 0, 0, .35, .015, .2, .015], [gC6, 0x222020, 0, .39, 0, 0, 0, HP, .015, .3, .015]]); g.position.set(x, y, z); g.castShadow = true; MUN.g.add(g); return g; }
 { const s0 = UI.sub, T_ = new Map(Object.keys(TRAD_MIR).map((k) => [VOCES[k][1], TRAD_MIR[k]])); UI.sub = function (q, t, d) { const tr = T_.get(t); return s0.call(this, q, tr ? t + ' (' + tr + ')' : t, d); }; }
