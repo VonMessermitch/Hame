@@ -34,3 +34,4 @@ también el archivo correspondiente de acá.
 - **Los agentes no hacen commit.** Integra, prueba y hace commit el coordinador.
 
 - [`aethrion-mrae.md`](aethrion-mrae.md) · **MRAE** · Rigging, esqueletos y animación (agente permanente; runtime en `recursos/mrae/`, guía en `docs/MRAE.md`).
+- [`apex-graficos.md`](apex-graficos.md) · **APEX** · Gráficos en tiempo real: luz, agua, efectos, memoria de video y rendimiento.

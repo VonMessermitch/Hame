@@ -20,6 +20,7 @@ también el archivo correspondiente de acá.
 | [`10-hud-android.md`](10-hud-android.md) | J · HUD y controles Android | Doble pulgar, arrastre, ajustes |
 | [`11-qa-limpieza.md`](11-qa-limpieza.md) | K · QA y limpieza | Congelados, flotantes, atascos, regresión |
 | [`aethrion-mrae.md`](aethrion-mrae.md) | MRAE · Rigging, esqueletos y animación | Director técnico de personajes: esqueletos, IK, piel, locomoción, FP, melee; runtime `recursos/mrae/` y `docs/MRAE.md` |
+| [`apex-graficos.md`](apex-graficos.md) | APEX · Gráficos en tiempo real | Luz, sombras, agua, niebla, humo, tela, materiales, memoria de video y rendimiento; detecta el motor y mide antes y después |
 | [`aethrion-auce-black-sky.md`](aethrion-auce-black-sky.md) | AUCE · Black Sky Director | Modo Battle Royale PvPvE «Operation Black Sky» (fusión de G + F + lore); memoria en `docs/BLACK_SKY_BIBLIA.md` |
 
 ## Cómo usarlos

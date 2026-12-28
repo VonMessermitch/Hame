@@ -17,3 +17,6 @@ Para la versión completa, reponer en CONTENIDO/index.html la lista `d_media` co
 - `plata_debug.keystore` es una clave de depuración, no secreta. No sirve para Google Play.
 - Las APK con `voz_privada/` o `movs/capturas_privadas.json` son de uso personal: no van al repositorio.
 - El envío admite unos 400 MB por archivo: `apk/parte.py` parte la completa en `.zip.001`… (se abren con ZArchiver o 7-Zip desde el `.001`).
+
+## Una sola campaña
+`tools/index_chico.py index.html CONTENIDO/index.html --solo mirinay` deja en el menú esa campaña y saca las voces de las demás. Con `PAQUETE=ar.hame.operacionplata.mirinay NOMBRE="Fantasmas del Miriñay"` al armar, sale una app aparte que se instala al lado de la completa, sin pisarla. En CONTENIDO alcanza con los modelos que piden esas misiones (unos 45 archivos; 392 MB con originales y copias a 1024).

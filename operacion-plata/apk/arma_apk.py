@@ -7,8 +7,10 @@
 import glob, os, shutil, subprocess, sys, tempfile, time, zipfile
 A = os.path.dirname(os.path.abspath(__file__)); SDK = os.environ['ANDROID_HOME']; B = sorted(glob.glob(SDK + '/build-tools/*'))[-1]; J = sorted(glob.glob(SDK + '/platforms/*/android.jar'))[-1]
 con, sal = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]); W = tempfile.mkdtemp(dir=os.path.dirname(sal)); X = lambda *a: subprocess.run(a, check=True, cwd=W, stdout=subprocess.DEVNULL)
+MF = W + '/AndroidManifest.xml'; m_ = open(A + '/AndroidManifest.xml', encoding='utf-8').read()   # PAQUETE y NOMBRE: una app aparte (por ejemplo, una sola campaña) que se instala al lado de la otra sin pisarla
+open(MF, 'w', encoding='utf-8').write(m_.replace('android:label="Operación Plata"', 'android:label="%s"' % os.environ.get('NOMBRE', 'Operación Plata')).replace('".MainActivity"', '"ar.hame.operacionplata.MainActivity"'))
 try:
-    X(B + '/aapt2', 'compile', '--dir', A + '/res', '-o', 'res.zip'); X(B + '/aapt2', 'link', '-o', 'a.apk', '-I', J, '--manifest', A + '/AndroidManifest.xml', '--version-code', os.environ.get('VERSION') or str(int(time.time()) // 60), '--version-name', time.strftime('%Y.%m.%d'), 'res.zip')
+    X(B + '/aapt2', 'compile', '--dir', A + '/res', '-o', 'res.zip'); X(B + '/aapt2', 'link', '-o', 'a.apk', '-I', J, '--manifest', MF, *(['--rename-manifest-package', os.environ['PAQUETE']] if os.environ.get('PAQUETE') else []), '--version-code', os.environ.get('VERSION') or str(int(time.time()) // 60), '--version-name', time.strftime('%Y.%m.%d'), 'res.zip')
     X('javac', '-nowarn', '-parameters', '-source', '11', '-target', '11', '-cp', J, '-d', 'c', *glob.glob(A + '/java/**/*.java', recursive=True)); X(B + '/d8', '--release', '--min-api', '26', '--lib', J, '--output', '.', *glob.glob(W + '/c/**/*.class', recursive=True))
     n = 0
     with zipfile.ZipFile(W + '/a.apk', 'a', allowZip64=False) as z:
