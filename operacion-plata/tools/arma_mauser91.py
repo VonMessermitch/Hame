@@ -56,10 +56,13 @@ def inscribe():   # punzonada a 4x y bajada: cuesta leerla, como en el fusil
     m = np.asarray(im.resize((780, 92), Image.LANCZOS)) / 255.; s = (slice(650, 742), slice(500, 1280)); luz = np.roll(m, 1, 0) * (1 - m)
     C[s] = C[s] * (1 - .3 * m)[..., None] + (.27 * m + .12 * luz)[..., None]; AL[s] -= 1.3 * m; RU[s] = np.clip(RU[s] + .3 * m, 0, 1); ME[s] *= 1 - .5 * m
 inscribe()
+PIEL = A + '/recursos/mauser91/skin.jpg'   # lámina de color pintada a mano sobre las mismas zonas: si está, manda ella
 acero(652, 742, 1470, 1765, (.62, .50, .27), .92, .36, .55, .5); acero(652, 742, 1765, 2048, (.37, .35, .315), .85, .45, .9, 1.)        # bronce del mango de la bayoneta y acero manchado de la funda
+if os.path.exists(PIEL):   # el relieve sigue a lo pintado: rayas, picado y bordes
+    C = np.asarray(Image.open(PIEL).convert('RGB').resize((TW, TH), Image.LANCZOS)) / 255.; lu = C.mean(2); de = lu - nd.gaussian_filter(lu, 7); AL = AL * .35 + np.clip(de, -.2, .2) * np.where(ME > .3, .9, 1.1); RU = np.clip(RU - .5 * np.clip(de, -.15, .15) * (ME > .3), .18, .95)
 C = np.clip(C, 0, 1); h_ = nd.gaussian_filter(AL, .6); N = np.stack([-nd.sobel(h_, 1), nd.sobel(h_, 0), np.full_like(h_, 2.2)], 2); N /= np.linalg.norm(N, axis=2, keepdims=True)
 def sal(n, x, q, lado=1): im = Image.fromarray((np.clip(x, 0, 1) * 255 + .5).astype('u1')); im = im if lado == 1 else im.resize((TW // lado, TH // lado), Image.LANCZOS); im.save(S + 't%d.jpg' % n, quality=q, optimize=True, subsampling=0 if q > 85 else 2); print(n, os.path.getsize(S + 't%d.jpg' % n) // 1024, 'KB')
-sal(340, C, 90); sal(341, N * .5 + .5, 84); sal(342, np.stack([np.ones_like(RU), RU, ME], 2), 82, 2)
+sal(340, C, 90) if not os.path.exists(PIEL) else open(S + 't340.jpg', 'wb').write(open(PIEL, 'rb').read()); sal(341, N * .5 + .5, 84); sal(342, np.stack([np.ones_like(RU), RU, ME], 2), 82, 2)
 # ------------------------------------------------ desplegado
 ZONA = {'pav': (20, 760, 960, 240), 'bla': (1015, 760, 470, 240), 'chapa': (1575, 760, 460, 240), 'negro': (1510, 800, 40, 100), 'bron': (1480, 662, 275, 70), 'funda': (1775, 662, 263, 70)}
 def uvm(c, a, b):   # metal: a lo largo y alrededor, en metros, dentro de su zona

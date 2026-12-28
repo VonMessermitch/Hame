@@ -19,3 +19,16 @@ Ajustes: el punto de mira y la V del alza miden 1 mm más que los reales, para q
 
 ## Repintar la lámina
 `t340.jpg` mide 2048 × 1024. Zonas en píxeles (x, y): culata y caja 0–2048 × 0–430; delantera 0–2048 × 430–650; guardamano 0–440 × 650–742; inscripción 440–1460 × 650–742; bronce 1470–1765 y funda 1765–2048 × 652–742; pavonado 0–1000, acero claro 1000–1500 y chapa del cargador 1560–2048 × 742–1024. No hay que mover las zonas. Ojo: `tools/arma_mauser91.py` vuelve a pintarla.
+
+## Lámina pintada
+`skin.jpg` (2576 × 1288) es la lámina de color aportada por el dueño del proyecto. Si está, el programa la usa tal cual como `t340` y saca de ella el detalle del relieve. Para volver a la pintada por el programa, sacarla de esta carpeta.
+
+## Balística y tamaño
+| | Real | En el juego |
+|---|---|---|
+| Largo | 1235 mm | 1,238 m, en mano y en la tropa |
+| Bala | 13,65 g de punta roma, unos 650 m/s | 650 m/s, pierde cerca del 10 % cada 100 m |
+| Caída con la mira a 100 m | — | +3 cm a 50 m, −28 cm a 200 m, −92 cm a 300 m |
+| Tiempo de vuelo | — | 0,16 s a 100 m, 0,34 s a 200 m |
+
+Peso y velocidad de la bala: [Wikipedia, 7.65×53mm Argentine](https://en.wikipedia.org/wiki/7.65%C3%9753mm_Argentine). La pérdida de velocidad es un cálculo aproximado para una bala de esa forma. La mira real empezaba a más distancia; acá se puso a 100 m por el tamaño de los mapas. Solo vale para el jugador: los soldados siguen con el tiro instantáneo de siempre.

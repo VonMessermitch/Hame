@@ -5,6 +5,9 @@
 Object.assign(FPMAT, { t340: { n: 341, o: 342, e: 1.25 } });
 SENSA.mau91 = Object.assign({}, SENSA.mauser, { peso: 1.35, kr: 1.2, largo: 1.4 });
 const MAU91 = {
+  /* 7,65 × 53 de punta roma: bala de 13,65 g a 650 m/s, unos 2880 J en la boca. k: pierde el 10 % de la velocidad cada 100 m. Mira puesta a 100 m (la real empezaba más lejos: los mapas no llegan a 300)
+     retro: menos que el Mannlicher, que tira una bala más pesada. dano en la boca: baja con la energía que le queda a la bala */
+  a: { bala: { v0: 650, k: .00105, cero: 100 }, dano: 130, alc: 1200, retro: .9 },
   /* cadera, mira (alza y punto en la misma línea), boca y agarres medidos sobre la malla */
   f: { base: [.09, -.108, -.15, .078, .185, .04], lejos: [.115, -.172, -.32, .075, .15, .05], codoR: [.52, -.36, .14], codoL: [-.34, -.5, .1], mira: [0, -.0675, -.42], mp: 0, boca: [0, .0445, -.974],
     R: { emp: { c: [0, -.002, -.012], F: [.05, -.02, -1], N: [-.95, .3, -.05], r: .0185, gat: [.004, -.019, -.094], pul: [-.022, .024, -.05] },
@@ -27,7 +30,7 @@ function cartucho91(L, r) {
   for (const n in M.p) { const q = M.p[n]; if (q.isObject3D && !q.o) q.o = q.position.clone(); }
 }; }
 /* cada fusil con su juego de mira, boca y agarres: el del 1891 entra y sale entero */
-{ const t0 = tipoFusil; let F0 = null; tipoFusil = function (k) { if (!F0) F0 = FUEGO.fusil; FUEGO.fusil = k === 'mau91' && CERR.mau91 ? CERR.mau91.F : F0; t0(k); }; }
+{ const t0 = tipoFusil; let F0 = null, A0 = null; tipoFusil = function (k) { if (!A0) { A0 = {}; for (const q in MAU91.a) A0[q] = ARMAS.fusil[q]; } if (!F0) F0 = FUEGO.fusil; FUEGO.fusil = k === 'mau91' && CERR.mau91 ? CERR.mau91.F : F0; t0(k); Object.assign(ARMAS.fusil, k === 'mau91' ? MAU91.a : A0); }; }
 { const m0 = MANEJO.fusil; MANEJO.fusil = function (k, tk) { const o = m0(k, tk), p = FP.p; if (CE.k === 'mau91' && p.percutor) p.percutor.position.z = p.percutor.o.z + p.cerrojo.position.z - p.cerrojo.o.z; return o; }; }
 { const p0 = pasoManos; pasoManos = function (dt, vel) { const h = CERR.mau91 && CERR.mau91.hoja; if (h) h.visible = FP.hoja.visible; p0(dt, vel); if (h) h.visible = FP.hoja.visible; }; }
 /* tropa: de cerca el modelo entero; de lejos, el de mil triángulos y un solo dibujo */

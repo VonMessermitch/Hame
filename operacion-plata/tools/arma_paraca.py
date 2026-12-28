@@ -39,12 +39,14 @@ B *= 1 + (.05 * gr * (1 - baq) + .035 * ru(1.2) * baq)[..., None]; B += (.055 * 
 PIC = np.zeros((TH, TW)); PIC[:h0] = np.maximum(zona([(600, 962), (690, 962), (572, 1132), (455, 1082)], 3), zona([(1112, 806), (1226, 806), (1240, 1058), (1130, 1058), (1108, 1000)], 3))
 p = 9.; d = np.maximum(np.abs(((xx + yy * .6) / p) % 1 - .5), np.abs(((xx - yy * .6) / p) % 1 - .5)) * 2; d = nd.gaussian_filter(d, .7); B *= (1 - .34 * PIC * np.clip((d - .55) / .4, 0, 1))[..., None]
 pav = 1 - baq; g_ = B.mean(2, keepdims=True); B = B * (1 - .7 * pav[..., None]) + g_ * np.array([.97, 1., 1.06]) * .7 * pav[..., None]; B = np.clip(B * 1.02, 0, 1)   # el reflejo rosado del papel no es del arma
-lum = B.mean(2); alt = (lum - nd.gaussian_filter(lum, 9)) * 1.6 + .05 * gr * .4 - .5 * PIC * np.clip((d - .55) / .4, 0, 1) - .1 * ray
+PIEL = A + '/recursos/paracaidista/subfusil_skin.jpg'   # lámina de color repintada sobre la misma silueta: si está, manda ella y trae su propio picado
+if os.path.exists(PIEL): B = np.asarray(Image.open(PIEL).convert('RGB').resize((TW, TH), Image.LANCZOS)) / 255.; PIC = PIC * 0
+lum = B.mean(2); alt = (lum - nd.gaussian_filter(lum, 9)) * (.6 if os.path.exists(PIEL) else 1.6) + .05 * gr * .4 - .5 * PIC * np.clip((d - .55) / .4, 0, 1) - .1 * ray
 gx, gy = nd.sobel(nd.gaussian_filter(alt, .8), 1), nd.sobel(nd.gaussian_filter(alt, .8), 0); N = np.stack([-gx, gy, np.full_like(gx, 1.5)], 2); N /= np.linalg.norm(N, axis=2, keepdims=True)
 gasta = np.clip((lum - .3) * 1.6, 0, 1) * pav; ru_ = np.clip((.5 + .06 * gr + .08 * ru(40) - .2 * gasta) * pav + (.66 + .05 * gr) * baq, .2, 1); me = .82 * pav
 med = PX(636, 922); q = np.hypot(xx - med[0], yy - med[1]) < 30 * K; ru_[q] = .34; me[q] = .85
 sal = lambda n, x, q: (Image.fromarray((np.clip(x, 0, 1) * 255 + .5).astype('u1')).save(S + 't%d.jpg' % n, quality=q, optimize=True, subsampling=0), print(n, os.path.getsize(S + 't%d.jpg' % n) // 1024, 'KB'))
-sal(320, B, 92); sal(321, N * .5 + .5, 88); sal(322, np.stack([np.ones_like(ru_), ru_, me], 2), 82)
+sal(320, B, 92) if not os.path.exists(PIEL) else open(S + 't320.jpg', 'wb').write(open(PIEL, 'rb').read()); sal(321, N * .5 + .5, 88); sal(322, np.stack([np.ones_like(ru_), ru_, me], 2), 82)
 # --- malla. Coordenadas de trabajo en píxeles de la foto (x, y, z) con z hacia la derecha del arma
 def uv(x, y): x = np.asarray(x, float); return np.stack([(x - X0) * K / TW, (np.asarray(y, float) - Y0) * K / TH], -1)
 LIS = {'pav': (350, 0), 'var': (1050, 0), 'baq': (1720, 0)}
