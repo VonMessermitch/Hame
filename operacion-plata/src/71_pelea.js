@@ -30,10 +30,10 @@ const MEZCLA = (() => {
   /* orugas, motor por dentro y agua contra el casco: grabaciones (tools/lazos_audio.py). Antes se hacían por código y en el teléfono zumbaban */
   /* bucles propios: se crean al sonar y se sueltan si callan */
   const L = {};
-  const rueda = (k, n, v, rate, x, z, lp) => { const q = SON.nodo(); let h = L[k]; if (!q) return; if (v < .004) { if (h) { h.g.gain.setTargetAtTime(0, q.C.currentTime, .15); if (!h.mudo) h.mudo = RELOJ; else if (RELOJ - h.mudo > 1.5 || RELOJ < h.mudo) { try { h.s.stop(); } catch (e) { } h.g.disconnect(); delete L[k]; } } return; }
+  const rueda = (k, n, v, rate, x, z, lp) => { const q = SON.nodo(); let h = L[k]; if (!q) return; if (v < .004) { if (h) { h.g.gain.setTargetAtTime(0, q.C.currentTime, .15); if (!h.mudo) h.mudo = RELOJ; else if (RELOJ - h.mudo > 1.5 || RELOJ < h.mudo) { SON.apaga(h); delete L[k]; } } return; }
     const t = q.C.currentTime; if (!h) { const b = SON.muestra(n); if (!b) return; h = L[k] = { s: q.C.createBufferSource(), f: q.C.createBiquadFilter(), g: q.C.createGain(), p: q.C.createStereoPanner ? q.C.createStereoPanner() : null, mudo: 0 }; h.s.buffer = b; h.s.loop = true; h.f.type = 'lowpass'; h.g.gain.value = 0; h.s.connect(h.f); h.f.connect(h.g); if (h.p) { h.g.connect(h.p); h.p.connect(q.E); } else h.g.connect(q.E); h.s.start(0, Math.random() * h.s.buffer.duration); }
     h.mudo = 0; h.g.gain.setTargetAtTime(v, t, .12); h.s.playbackRate.setTargetAtTime(rate, t, .15); h.f.frequency.setTargetAtTime(lp || 12000, t, .2); if (h.p) h.p.pan.setTargetAtTime(x === undefined ? 0 : SON.paneo(x, z), t, .1); };
-  M.parar = () => { for (const k in L) { try { L[k].s.stop(); L[k].g.disconnect(); } catch (e) { } delete L[k]; } M.golpe = M.k = 0; M.cap = -1; };
+  M.parar = () => { for (const k in L) { SON.apaga(L[k]); delete L[k]; } M.golpe = M.k = 0; M.cap = -1; };
 
   /* ---------------- la batalla de lejos: cada capa con su reloj, todas bajo la misma oleada */
   const RELOJES = {}; const toca = (k, seg) => { if (RELOJES[k] === undefined || RELOJES[k] - RELOJ > seg * 3) RELOJES[k] = RELOJ + Math.random() * seg; if (RELOJ < RELOJES[k]) return false; RELOJES[k] = RELOJ + seg * ra(.55, 1.55); return true; };
@@ -82,7 +82,7 @@ const MEZCLA = (() => {
     const s = RELOJ * .13 + JUEGO.cap * 1.7, ola = cl(.62 + .55 * Math.sin(s) * Math.sin(s * .37 + 1), .12, 1.1);
     let k = ola * (JUG.st === 'cine' ? .45 : 1) * (RELOJ < VOZ.hasta ? .55 : 1) * (1 - .75 * Math.min(1, M.golpe));
     if (JUG.st === 'veh') k *= .55; if (JUEGO.cap === 1) { /* la costa se oye más a medida que la lancha llega, y se corta justo antes */ const q = tramo(-JUG.z, -220, -30); k *= JUG.z < 26 && JUG.z > 15 ? .25 : .45 + .75 * q; }
-    if (OIDO.n === 'cuarto' || OIDO.n === 'nave') k *= .65; M.k = k;
+    if (/cuarto|nave|madera|bodega|tunel/.test(OIDO.n)) k *= .65; M.k = k;
     lejos(P, k);
     /* el ambiente del capítulo también afloja cuando algo revienta al lado */
     const am = 1 - .6 * Math.min(1, M.golpe); SON.pesa('fuego', am); SON.pesa('voces', am * (.7 + .5 * ola)); SON.pesa('olas', am);

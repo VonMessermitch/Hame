@@ -22,7 +22,7 @@ const SONCOL = (() => {
   /* un golpe suelto con tono y filtro propios, en su lugar del mundo (SON.en no deja cambiar el tono) */
   const golpe = (n, x, y, z, v, rate, lp) => { const q = SON.nodo(), b = SON.muestra(n); if (!q || !b) return; const C = CAM.position, d = hyp(x - C.x, y - C.y, z - C.z); let g = v / (1 + d / 8); if (d > 3 && tapado(x, y, z)) { g *= .5; lp = Math.min(lp || 16000, 1200); } if (g < .012) return;
     const s = q.C.createBufferSource(), f = q.C.createBiquadFilter(), a = q.C.createGain(); s.buffer = b; s.playbackRate.value = rate * ra(.92, 1.08); f.type = 'lowpass'; f.frequency.value = lp || 16000; a.gain.value = g; s.connect(f); f.connect(a); if (q.C.createStereoPanner) { const p = q.C.createStereoPanner(); p.pan.value = SON.paneo(x, z); a.connect(p); p.connect(q.E); } else a.connect(q.E); s.start(); anota(n); };
-  const parar = () => { for (const k in M.lazos) { const h = M.lazos[k]; try { h.s.stop(); h.g.disconnect(); } catch (e) { } delete M.lazos[k]; } for (const k in fac) delete fac[k]; if (M.activo) { M.activo = 0; SON.pesa('grillos', 1); SON.pesa('olas', 1); } };
+  const parar = () => { for (const k in M.lazos) { SON.apaga(M.lazos[k]); delete M.lazos[k]; } for (const k in fac) delete fac[k]; if (M.activo) { M.activo = 0; SON.pesa('grillos', 1); SON.pesa('olas', 1); } };
 
   /* ---------------- suelos */
   let POL = null; const polis = () => { if (POL) return POL; POL = {}; for (const k of ['avenida', 'piedra', 'vereda']) POL[k] = COLO[k].map((p) => { const P = p.map(colPts), X = P[0].map((q) => q[0]), Z = P[0].map((q) => q[1]); return { P, b: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)] }; }); return POL; };

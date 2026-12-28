@@ -11,7 +11,7 @@ const BLU = (() => {
   const listo = () => { if (M.ok) return 1; let n = 0; for (const p of PIEZAS) if (SON.hay(p)) n++; return (M.ok = n === PIEZAS.length ? 1 : 0); };
   /* bucle sin chasquido: se descarta el relleno del MP3 y la cola se funde con el principio */
   const bucles = new Map(), bucle = (C, n) => { let o = bucles.get(n); if (o) return o; const a = SON.muestra(n); if (!a) return null; const sr = a.sampleRate, m = sr * .06 | 0, f = sr * .35 | 0, L = a.length - f - m * 2; o = C.createBuffer(1, L, sr); const x = a.getChannelData(0), y = o.getChannelData(0); for (let i = 0; i < L; i++) y[i] = x[i + m]; for (let i = 0; i < f; i++) { const k = i / f; y[i] = x[i + m] * Math.sqrt(k) + x[i + m + L] * Math.sqrt(1 - k); } bucles.set(n, o); return o; };
-  const suelta = (k, h) => { try { h.s.stop(); } catch (e) { } h.g.disconnect(); M.N.delete(k); };
+  const suelta = (k, h) => { SON.apaga(h); M.N.delete(k); };
   /* una capa de un carro; con volumen cero se apaga sola y a los 1,2 s se suelta */
   const capa = (q, k, n, vol, rate, pan, lp) => {
     let h = M.N.get(k); const t = q.C.currentTime;

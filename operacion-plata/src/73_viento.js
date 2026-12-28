@@ -6,7 +6,7 @@ const VIENTO = (() => {
   /* lo que sopla cuando no hay CLIMA: capítulo del Plata → [fuerza 0-1, hojas, lona] */
   const PLATA = [[.22, 0, .1], [.55, 0, .6], [.45, 0, .3], [.3, .15, .15], [.32, .1, .2], [.34, .1, .2], [.48, .8, .35], [.52, .15, .25], [.5, .1, .8]];
   /* cuánto entra del viento según dónde está uno: [volumen, corte del filtro, rendijas] */
-  const SITIO = { campo: [1, 18000, .5], sierra: [1.1, 18000, .6], agua: [1, 16000, .7], calle: [.85, 9000, 1], zanja: [.6, 3200, .6], nave: [.34, 1100, .9], cuarto: [.24, 700, 1], chapa: [.3, 520, .8] };
+  const SITIO = { campo: [1, 18000, .5], sierra: [1.1, 18000, .6], agua: [1, 16000, .7], calle: [.85, 9000, 1], zanja: [.6, 3200, .6], nave: [.34, 1100, .9], cuarto: [.24, 700, 1], chapa: [.3, 520, .8], abierto: [1.05, 18000, .5], madera: [.24, 800, 1], bodega: [.2, 500, 1], tunel: [.3, 900, 1] };
   let bus = null, filtro = null, de = null;
   const red = (C, E) => { if (de === C) return; de = C; bus = C.createGain(); filtro = C.createBiquadFilter(); filtro.type = 'lowpass'; filtro.Q.value = .3; filtro.frequency.value = 18000; bus.connect(filtro); filtro.connect(E); for (const k in V.capas) delete V.capas[k]; };
   /* capa: nombre → buffer + filtro + volumen + paneo. Se crea cuando hace falta y se apaga sola si queda muda */
@@ -14,7 +14,7 @@ const VIENTO = (() => {
   let ahora = 0;
   const pon = (nom, v, b, tipo, fr, q, pan, rate, suave) => { const n = SON.nodo(); if (!n) return; let c = V.capas[nom]; if (v < .004) { if (!c) return; if (!c.mudo) { c.mudo = RELOJ; c.g.gain.setTargetAtTime(0, ahora, .4); } else if (RELOJ - c.mudo > 3 || RELOJ < c.mudo) { try { c.s.stop(); } catch (e) { } c.g.disconnect(); delete V.capas[nom]; } return; }
     if (!c) { const m = SON.muestra(b); if (!m) return; c = capa(n.C, nom, m, tipo, fr, q); } c.mudo = 0; const s = suave || .18; c.g.gain.setTargetAtTime(v, ahora, s); if (c.f && fr) c.f.frequency.setTargetAtTime(fr, ahora, s); if (c.p && pan !== undefined) c.p.pan.setTargetAtTime(pan, ahora, .3); if (rate) c.s.playbackRate.setTargetAtTime(rate, ahora, .3); };
-  V.parar = () => { for (const k in V.capas) { const c = V.capas[k]; try { c.s.stop(); c.g.disconnect(); } catch (e) { } delete V.capas[k]; } V.w = V.raf = 0; SON.pesa('viento', 1); };
+  V.parar = () => { for (const k in V.capas) { SON.apaga(V.capas[k]); delete V.capas[k]; } V.w = V.raf = 0; SON.pesa('viento', 1); };
   let t = 0, rafQ = 0, arriba = 0, crujido = 3, rumbo = 0, fase = 0;
   const paso_ = (dt) => {
     if ((t -= dt) > 0) return; t = .09; const n = SON.nodo(); if (!n) return; ahora = n.C.currentTime;
@@ -32,11 +32,11 @@ const VIENTO = (() => {
     pon('viento_a', W * (.55 + raf * .5) * 1.5, 'w_viento', 'lowpass', 900 + 5200 * W, .4, cl(pan * .6 - .3, -1, 1), .97 + raf * .06, .4);
     pon('viento_b', W * (.35 + raf * .75) * 1.3, 'w_viento2', 'lowpass', 700 + 6000 * W, .4, cl(pan * .6 + .35, -1, 1), 1.02, .5);
     /* hojas, pasto y tierra que corre: el soplido agudo de la muestra de viento */
-    const ho = P ? P[1] : OIDO.n === 'campo' ? .5 : .15, ti = V.tierra * (.35 + W); pon('hojas', alta ? ho * g * W * .5 + ti * .25 : 0, 'viento', 'highpass', 1900 + raf * 500, .5, pan * .5, 1, .5);
+    const ho = P ? P[1] : OIDO.n === 'campo' || OIDO.n === 'abierto' ? .5 : .15, ti = V.tierra * (.35 + W); pon('hojas', alta ? ho * g * W * .5 + ti * .25 : 0, 'viento', 'highpass', 1900 + raf * 500, .5, pan * .5, 1, .5);
     /* ventisca: la misma, más abierta, va y viene con la ráfaga */
     pon('ventisca', V.nieve * W * (.3 + raf * .7), 'viento', 'highpass', 700, .5, pan, .94, .4);
     /* lluvia: sobre la calle o el pasto; sobre chapa; y desde adentro del casco, que retumba */
-    const ll = V.lluvia, techo = OIDO.n === 'cuarto' || OIDO.n === 'nave';
+    const ll = V.lluvia, techo = /cuarto|nave|madera|bodega|tunel/.test(OIDO.n);
     pon('lluvia', SON.enAmbiente('lluvia') ? 0 : ll * (casco ? .1 : techo ? .15 : .6), 'lluvia', null, 0, 0, 0, 1, .5);
     pon('ll_techo', ll * (casco ? .7 : techo || OIDO.n === 'chapa' || JUG.st === 'lancha' || JUG.st === 'torreta' ? .55 : OIDO.n === 'calle' ? .15 : 0), 'w_techo', 'lowpass', casco ? 900 : techo ? 2600 : 9000, .5, .2, 1, .5);
     /* la muestra de viento del capítulo respira con las rachas */

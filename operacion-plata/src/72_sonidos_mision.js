@@ -47,7 +47,7 @@ const VARIA = (() => {
   /* después del tiro: cerrojo del Mannlicher, vaina que cae en piso duro y, al aire libre, la cola que vuelve de lejos */
   const tira = disparar; disparar = function () { const j = JUG, k = j.arma, antes = j.bal[k]; tira(); if (j.bal[k] !== antes - 1) return;
     if (k === 'fusil') { if (duro()) luego(1.05, () => suelto('vaina', .22));
-      if (/campo|sierra|calle/.test(OIDO.n) && cada('cola', 2.5) && SON.hay('fusil_cola')) luego(.2, () => ui('fusil_cola', .16, .05)); }
+      if (/campo|abierto|sierra|calle/.test(OIDO.n) && cada('cola', 2.5) && SON.hay('fusil_cola')) luego(.2, () => ui('fusil_cola', .16, .05)); }
     else if (duro() && cada('vaina', .45)) luego(.4, () => suelto('vaina', .18)); };
   const torreta = tiroTorreta; tiroTorreta = function (v) { torreta(v); if (cada('vaina_t', .5)) luego(.35, () => suelto('vaina', .2)); };
   /* impactos cercanos, según el material; la tela y el agua no */
@@ -84,7 +84,7 @@ const VARIA = (() => {
     if (RELOJ < prox && prox - RELOJ < 30) return; prox = RELOJ + ra(m.min, m.max);
     if (RELOJ < VOZ.hasta + .5) { prox = RELOJ + 2; return; }   /* no se pisa a nadie que esté hablando */
     const [lista, v] = m.L[R() * m.L.length | 0], l = lista.split(' '); if (/art_/.test(lista) && typeof BATALLA !== 'undefined' && BATALLA.truena) return; /* la artillería ya la pone 86, con su fogonazo */ if (!l.some(SON.hay)) return;
-    const a = R() * PI * 2, d = ra(7, 18), bajo = /cuarto|nave/.test(OIDO.n) && /art|viento|tiro|rafaga|alondra/.test(lista) ? .5 : 1;
+    const a = R() * PI * 2, d = ra(7, 18), bajo = /cuarto|nave|madera|bodega|tunel/.test(OIDO.n) && /art|viento|tiro|rafaga|alondra/.test(lista) ? .5 : 1;
     en(otra('det', l), CAM.position.x + Math.sin(a) * d, CAM.position.y, CAM.position.z + Math.cos(a) * d, v * bajo * (1 + d / 16), .05);
   };
   const oido = pasoOido; pasoOido = function (dt) { oido(dt); paso_(); };

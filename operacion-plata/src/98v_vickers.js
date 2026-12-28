@@ -57,7 +57,7 @@ const VKV = (() => {
     for (let i = 0; i < 2; i++) { const v = L[i], d = v ? v.vkd : 99, yo = v && JUG.st === 'veh' && JUG.veh === v, k = v ? cl(Math.abs(v.v) / v.D.v, 0, 1) : 0, g = v && d < 90 ? (yo ? .8 : 1) / (1 + d / 13) * cl(1.3 - d / 70, 0, 1) : 0, car = v ? cl(k * .75 + v.gas * .5, 0, 1) : 0, lp = 14000 / (1 + d / 24), y = v || CAM.position;
       nodo('r' + i, 'vk_ral', g * .62 * (1 - car * .85), .96 + car * .3, y, lp); nodo('m' + i, 'vk_marcha', g * .95 * tramo(car, .04, .7), .8 + car * .34 + (v ? v.gas * .05 : 0), y, lp); nodo('o' + i, 'vk_oruga', g * .8 * tramo(k + (v ? Math.abs(v.giro || 0) * .25 : 0), .03, .55), .82 + k * .36, y, lp); }
   };
-  M.parar = () => { for (const k in M.L) { try { M.L[k].s.stop(); M.L[k].g.disconnect(); } catch (e) { } delete M.L[k]; } };
+  M.parar = () => { for (const k in M.L) { SON.apaga(M.L[k]); delete M.L[k]; } };
   { const c = SON.callar; SON.callar = () => { c(); M.parar(); }; }
   { const p0 = paso; paso = function (dt) { p0(dt); if (VEH.some((v) => v.tipo === 'vk34')) motores(dt); else for (const k in M.L) nodo(k, '', 0); vainas(dt); }; }
   return M;

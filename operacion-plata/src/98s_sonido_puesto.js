@@ -13,7 +13,7 @@ const SONPUE = (() => {
     if (v < .004) { if (!h) return; h.g.gain.setTargetAtTime(0, t, .25); if (h.mudo === undefined) h.mudo = RELOJ; else if (RELOJ - h.mudo > 1.5 || RELOJ < h.mudo) { try { h.s.stop(); } catch (e) { } h.g.disconnect(); delete M.lazos[k]; } return; }
     if (!h) { const b = SON.muestra(n); if (!b) return; h = M.lazos[k] = { s: q.C.createBufferSource(), g: q.C.createGain(), f: tipo ? q.C.createBiquadFilter() : null, p: q.C.createStereoPanner ? q.C.createStereoPanner() : null }; h.s.buffer = b; h.s.loop = true; h.s.playbackRate.value = rate || 1; let o = h.s; if (h.f) { h.f.type = tipo; h.f.frequency.value = hz; o.connect(h.f); o = h.f; } o.connect(h.g); h.g.gain.value = 0; if (h.p) { h.g.connect(h.p); h.p.connect(q.E); } else h.g.connect(q.E); h.s.start(0, Math.random() * b.duration); }
     h.mudo = undefined; h.v = v; h.g.gain.setTargetAtTime(v, t, .25); if (h.p) h.p.pan.setTargetAtTime(x === undefined ? 0 : SON.paneo(x, z), t, .15); };
-  const parar = () => { for (const k in M.lazos) { const h = M.lazos[k]; try { h.s.stop(); h.g.disconnect(); } catch (e) { } delete M.lazos[k]; } if (M.activo) { M.activo = 0; SON.pesa('grillos', 1); } };
+  const parar = () => { for (const k in M.lazos) { SON.apaga(M.lazos[k]); delete M.lazos[k]; } if (M.activo) { M.activo = 0; SON.pesa('grillos', 1); } };
 
   /* ---------------- suelos: madera en los pisos de adentro y arriba de lo apilado, barro en la orilla, tierra en la traza y el patio, pasto afuera (el agua la resuelve pisada()) */
   const adentro = (x, z) => Math.abs(x + 6) < 6.5 && Math.abs(z - 2) < 3.7 || Math.abs(x - 24) < 4.4 && Math.abs(z - 6) < 6.4;
