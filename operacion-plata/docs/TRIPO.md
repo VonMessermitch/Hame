@@ -105,3 +105,7 @@ Se reparten en `src/97fa_calle38.js`: Montevideo, Plaza Independencia, Formosa, 
 
 ## Plancha de civiles
 Joven, señora, nene y obrero: `modelos/tripo_civiles.glb`, con `tools/tripo_civiles.py` (caras en `tools/tripo_caras.py`). Son figuras quietas de `DESFILE` (`src/46_desfile.js`): respiran y siguen con la cabeza al jugador. Fuente en `recursos/civiles_1938/`.
+
+## Campamento y gente de campo
+Dos generaciones HD v3.5 con textura de 2K, 28/12/2026. Campamento: tarea `01a2bb1d-1937-7aef-9f01-2dc47eaef833`, modelo `01a2bb1e-23d0-7738-a80f-c9f5db455f77`. Gente: tarea `01a2bb1d-39b0-7a92-82af-e74623ff767a`, modelo `01a2bb1e-5050-72dc-80f4-a302d06d4226`.
+Se separan y corrigen con `tools/tripo_campo.py` (`modelos/tripo_campamento.glb`, `modelos/tripo_campo.glb`) y se reparten en `src/97fb_campamento.js`: Formosa, Andes y Miriñay. La fogata reemplaza a la anterior en todos los fogones de `fogon()`. Fuentes en `recursos/campamento_1938/` y `recursos/campo_1939/`.

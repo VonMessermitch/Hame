@@ -1,6 +1,6 @@
 # Lo que falta y conviene hacer con Tripo
 
-Revisión del 28/12/2026. Todavía no se gastó ningún crédito en esta lista. Se dibujaron 29 piezas que hoy salen por código y se miró cuáles se ven pobres de cerca.
+Revisión del 28/12/2026. La plancha 3 (gente de campo) y una plancha de campamento (pava, fogata, fuego, tienda y saco de dormir) ya están hechas y puestas en el juego. Se dibujaron 29 piezas que hoy salen por código y se miró cuáles se ven pobres de cerca.
 
 ![Piezas por código, con sus triángulos](tripo_faltantes.jpg)
 
@@ -10,11 +10,16 @@ Revisión del 28/12/2026. Todavía no se gastó ningún crédito en esta lista. 
 |---|---|---|---|---|
 | 1 | Plancha «Río y campamento» | canoa (384 triángulos), carpa de tropa (124), carpa sanitaria (772), leña, mesa de telégrafo (680) | Formosa, Andes, Miriñay | 40 |
 | 2 | Plancha «Carga de mula» | agrega albardón, cajones, sogas y el cañón de montaña desarmado | El paso de los Andes | 40 |
-| 3 | Plancha «Gente de campo» | agrega paisano, arriero, mujer y canoero | Formosa, Andes, Miriñay | 40 |
+| 3 | **Hecho.** Plancha «Gente de campo» | agrega paisano, arriero, mujer y canoero | Formosa, Andes, Miriñay | 40 |
 | 4 | Hidroavión | biplano de 2.064 triángulos | Montevideo | 40 |
 | 5 | Barco varado | casco de 120 triángulos, son cajas | playa de Montevideo | 40 |
+| 6 | Plancha «Zapadores» | agrega pala, pico, escalera de trinchera, periscopio, hacha con tronco, carretel de alambre, pasarela de tablas, cizalla y balde; hoy no hay ninguna herramienta de mano | Formosa, Miriñay, Montevideo | 40 |
+| 7 | Plancha «Rancho de tropa» | agrega cocina de campaña rodante, mesa larga con bancos, bidón de agua con canilla, bolsa de galleta, jarro y plato de lata, damajuana, parrilla y pila de leña | Andes, Formosa, Miriñay | 40 |
+| 8 | Plancha «Campo» | agrega tranquera, tramo de alambrado, bebedero, palenque, recado de montar, fardo, tambo de lata, banco y gallinero; hoy los corrales son cajas | Miriñay, Formosa, Mendoza | 40 |
 
-Total: 200. Cada uno son 30 de malla HD v3.5 más 10 de textura 2K, según la tabla de referencia del repo; hay que confirmarlo en Tripo Studio. Con HD v3.1 serían 25 cada uno, 125 en total.
+Orden aconsejado para lo que falta: 1, 6, 7, 2, 8, 4, 5. Las 1, 6 y 7 se ven en casi todas las misiones.
+
+Quedan 7 pedidos: 280. Cada uno son 30 de malla HD v3.5 más 10 de textura 2K, según la tabla de referencia del repo; hay que confirmarlo en Tripo Studio. Con HD v3.1 serían 25 cada uno, 175 en total.
 
 ## Lo que no hace falta pedir
 
