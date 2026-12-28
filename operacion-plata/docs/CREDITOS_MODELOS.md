@@ -192,6 +192,9 @@ Son los equivalentes más cercanos con licencia libre: el Mauser 1908 es de la f
 ## Guardiamarina de Prefectura
 `assets/guardiamarina/`, `modelos/skin_gmar_1.jpg` a `_3`, `relieve_gmar.jpg`, `brillo_gmar.jpg` y `recursos/guardiamarina/`: cabeza, manos y esqueleto de Soldier 3, de «Character models from FPS Creator Classic», de Blush Bunny Girl (CC BY 4.0), modificados. Gorra, blusa, cuello, pañuelo, cinturón, polainas y láminas son propios (`tools/guardiamarina.py`). El `.glb` suelto lleva además el fusil «Mannlicher M95» de Vasikle (CC BY 4.0), aligerado.
 
+## Soldado de Comunicaciones
+`assets/soldado_com/`, `modelos/skin_com_1.jpg` a `_3`, `relieve_com.jpg`, `brillo_com.jpg` y `recursos/soldado_comunicaciones/`: cabeza, manos, esqueleto y punto de partida de la guerrera y los breeches de Soldier 14, de [«Character models from FPS Creator Classic»](https://sketchfab.com/3d-models/character-models-from-fps-creator-classic-9d0fd232775a44ccaff45eee24439701), de Blush Bunny Girl (CC BY 4.0), modificados. Casco, cuello, hombreras, bolsillos, polainas, botines, equipo de línea y pintura de la ropa son propios (`tools/soldado_comunicaciones.py`). El `.glb` suelto lleva además el fusil «Mannlicher M95» de Vasikle (CC BY 4.0), aligerado.
+
 ## Formosa a escala real (tanda «estacion»)
 Todos de Sketchfab, CC BY 4.0, salvo los dos últimos. Copias livianas con `tools/sketchfab.py … estacion`.
 
