@@ -245,3 +245,4 @@ Nueve objetos de calle y cuatro civiles generados con Tripo Studio desde la cuen
 - Río bajo los árboles: © los colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0. El archivo derivado conserva esa licencia.
 - Flora: modelada por código en este repo. Especies y fuentes en `docs/FLORA_MIRINAY.md`.
 - Voces: Fish Audio, voces publicadas con licencia; las brasileñas, de Brasil. Música «Agua quieta»: original, tocada con las muestras CC0 de `recursos/musica/README.md`.
+- Mauser argentino modelo 1891 (`assets/mauser91/`, `tools/arma_mauser91.py`): cola del disparador, alza de librillo y anillas del portafusil de [Mannlicher M95 (Infanterie Repetier-Gewehr M.95)](https://sketchfab.com/3d-models/mannlicher-m95-infanterie-repetier-gewehr-m95-a5387036a8e84edf88fdcc96c7c88f61), de Vasikle (CC BY 4.0), modificadas. Caja, cañón, cajón de mecanismos, cerrojo, cargador y texturas: propios. Las fotos de referencia se usaron solo para medir.

@@ -9,7 +9,7 @@ CAPS.push(
 const MIB = () => PROG.mir || (PROG.mir = {});   /* bajas: los que no vuelven a la tercera · carta, bote */
 const mirAviso = '<p style="opacity:.75;max-width:60ch">Historia alternativa. No existió una incursión brasileña en el Miriñay. El puesto, sus hombres y la fuerza que lo ataca son inventados; el recodo del río es el verdadero.</p>';
 const mirAmb = (o) => SON.ambiente(Object.assign({ ranas_b: .16, grillos_b: .14, w_agua: .16, viento: .08 }, o));
-const fogel = (L, gr) => { jugador('pre', L || ['fusil'], gr || 0, 'Cabo Segundo Fogel'); tipoFusil('mauser'); ARMAS.fusil.n = 'Mauser argentino 1909'; FP.g.traverse((m) => { if (m.isSkinnedMesh) m.material.color.setHex(0x8290ac); }); };
+const fogel = (L, gr) => { jugador('pre', L || ['fusil'], gr || 0, 'Cabo Segundo Fogel'); tipoFusil('mau91'); FP.g.traverse((m) => { if (m.isSkinnedMesh) m.material.color.setHex(0x8290ac); }); };
 const mirQ = (u, x, z, y, n, o) => { const e = quietoA(u, x, z, y, Object.assign({ n, siempre: 1 }, o)); if (!o || !o.arma) quitarKit(e); return e; };
 /* charlas que dispara el jugador: van una detrás de la otra, nunca mezcladas */
 let mirQn = 0, mirQa = 0, mirQg = null;

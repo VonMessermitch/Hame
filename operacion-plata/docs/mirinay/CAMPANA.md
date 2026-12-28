@@ -32,7 +32,7 @@ Recodo del río Miriñay en 29°40' S, 57°35' O.
 | Fusiles de Prefectura | No se afirma dotación. En la historia son fusiles de instrucción que dejó el Ejército |
 | Verde oliva brasileño | Los decretos [20.754 de 1931](https://www2.camara.leg.br/legin/fed/decret/1930-1939/decreto-20754-4-dezembro-1931-506847-republicacao-84313-pe.html) y [22.817 de 1933](https://www2.camara.leg.br/legin/fed/decret/1930-1939/decreto-22817-12-junho-1933-513307-republicacao-80244-pe.html) hablan de «kaki azeitonado» |
 | Casco Adrian brasileño | Propuesta sin fuente confirmada |
-| Fusil Mauser 1908 brasileño y 1909 argentino | Mismo modelo 3D de Mauser 98 largo para los dos |
+| Fusil argentino Mauser 1891, brasileño Mauser 1908 | El 1891 es un modelo propio (`recursos/mauser91/LEEME.md`), pero que Prefectura lo usara es propuesta |
 
 ## Reglas que respeta
 - La fuerza atacante se cuenta: las bajas de la misión II achican la de la III. Llega remando o por el monte del oeste, y se retira cuando pierde el objetivo. Nadie la persigue al otro lado.
