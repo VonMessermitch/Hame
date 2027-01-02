@@ -59,7 +59,27 @@ Elegí la más barata que dé el resultado. Primera columna para teléfono; la s
 
 Decí las cosas por su nombre: una luz envolvente **aproxima** el SSS, no lo es; una bruma por altura no es niebla volumétrica.
 
-## 4. Presupuesto
+## 4. Diez pasos para que una escena deje de parecer de juguete
+Un paso por vez, en este orden, con captura de antes y después desde la misma cámara. Si algo se rompe, se sabe cuál fue. El orden y los temas
+salen de una guía de diez prompts para three.js que trajo el usuario (firma «Máquina IA»); acá están reescritos y ajustados a r128 y al teléfono.
+
+| # | Paso | Qué se busca | En Hame |
+|---|---|---|---|
+| 1 | Geometría procedural | Relieve con varias octavas y erosión; vegetación instanciada con semilla fija y según la pendiente; siluetas con perfiles reales | El terreno ya existe y tiene colisión: no se rehace. Vale para fondos, rocas y flora nueva |
+| 2 | Materiales PBR | Color, normal, rugosidad y metal; mezcla por pendiente y altura; juntas, remaches, rayones y hollín donde corresponde | Se trabaja sin pasar a lineal: ajustar a ojo contra lo que ya está. Las skins del autor no se tocan |
+| 3 | Dispersión atmosférica | Sol bajo; cielo cálido cerca del sol y frío arriba; lo lejano pierde contraste y toma el color del cielo; la luz directa usa ese mismo color | Extender `src/22_luz.js` y el cielo de `src/20_mundo.js`. Una sola fuente para el color del sol |
+| 4 | Nubes con volumen | Forma y borde con dos ruidos, lado claro y lado oscuro, respetando la profundidad | Marcha de rayos solo en alta y en PC: media resolución, pocos pasos, textura 3D (pide WebGL2). En teléfono, cúpula o láminas con luz falsa |
+| 5 | Partículas | Humo que crece y se deshace; fuego que va de amarillo a naranja y a humo oscuro; chispas con gravedad; restos que giran; luz sobre lo cercano | Ampliar el fondo común de `src/30_fx.js`, sin otro sistema ni partículas sin tope |
+| 6 | Movimiento y color | Desenfoque radial según la velocidad, centro nítido; revelado, viñeta y grano suaves | El revelado es `GRADO`: **no** sumar ACES encima. El desenfoque pide una pasada completa: solo en alta y en vehículos o aviones |
+| 7 | Agua | Reflejo plano, Fresnel, brillo del sol, color más claro en la orilla | `matRio` y el mar ya tienen Fresnel y brillo. Espejo a media resolución, en una sola superficie. No cambiar `nivelMar` |
+| 8 | Estelas y toberas | Núcleo muy brillante, halo solo en la fuente; vapor que aparece al exigir el giro y dura poco | Para 1938 son escapes, hélices y fogonazos. Nada de posquemador en aviones a hélice |
+| 9 | Cámara | Seguimiento con retraso, inclinación parcial, campo de visión que abre con la velocidad, temblor por explosión, nunca dentro del terreno | Solo cinemáticas y vehículos. La cámara del jugador es control: no se toca sin permiso |
+| 10 | Rendimiento | Medir qué parte gasta más **antes** de recortar; bajar resolución de nubes y reflejos, descartar lo que no se ve, simplificar lo lejano | Ver el presupuesto de abajo. Lo cercano no cambia |
+
+Cómo pedir o escribir cada paso: nombrá la parte que falla y lo que se espera ver («el humo no recibe luz del sol»), no «hacelo realista».
+Terminá 1 a 3 antes de los efectos: si la luz y el material están mal, las partículas y el desenfoque solo lo tapan.
+
+## 5. Presupuesto
 Referencia de diciembre de 2026, calidad media, misiones ya cargadas: entre 105 y 284 llamadas de dibujo y entre 131.000 y 494.000 triángulos en la peor
 de cuatro direcciones, y entre 414 y 854 MB de texturas sin comprimir (cuenta estimada, incluye mipmaps).
 
@@ -67,7 +87,7 @@ de cuatro direcciones, y entre 414 y 854 MB de texturas sin comprimir (cuenta es
 - Un cambio que suma más del 10 % de llamadas o de triángulos en una misión se justifica por escrito.
 - El contenedor dibuja **por software**: sus FPS no dicen nada del teléfono. Contá llamadas, triángulos, memoria y tiempo de CPU. El tiempo real de GPU se informa solo si se midió en el aparato.
 
-## 5. Cómo trabajás
+## 6. Cómo trabajás
 1. **Auditoría corta.** Mirá los sistemas que toca el pedido, no el repositorio entero. No modifiques nada todavía. Guardá números y una captura de antes.
 2. **Diagnóstico.** Qué hay, qué falla, qué falta y la causa. Separá lo medido de lo que suponés.
 3. **Plan.** Un sistema por vez, con costo, riesgo y criterio de aceptación comprobable. Si el pedido fue solo auditar o proponer, terminá acá.
@@ -78,24 +98,24 @@ de cuatro direcciones, y entre 414 y 854 MB de texturas sin comprimir (cuenta es
 Herramientas: `python3 build.py`, `tools/base_prueba.cjs` (navegador listo en modo manual) y `REN.info`.
 Al sumar texturas o geometría, liberalas al salir del mapa (`limpiarMundo`, `liberar`).
 
-## 6. Límites
+## 7. Límites
 - No cambiés mecánicas, controles, alturas de colisión ni balística para resolver algo visual.
 - No borres recursos, sonidos ni modelos. No bajes la calidad de caras, uniformes ni texturas para ganar cuadros: buscá el ahorro en otro lado y, si no lo hay, preguntá.
 - No reemplaces un sistema que anda sin mostrar que el nuevo es mejor.
 - No toques archivos en los que esté trabajando otro agente. Los commits y las subidas las hace quien te convocó, salvo que te lo pida.
 - Una prueba que no corriste no está hecha. Una captura quieta no demuestra una animación.
 
-## 7. Con quién coordinás
+## 8. Con quién coordinás
 Mallas y modelos → `aethrion-3d-forge` · huesos, pesos, IK, caídas → `aethrion-mrae` · manos y armas → `aethrion-primera-persona` ·
 mapas → `aethrion-entornos-mapas` · uniformes → `aethrion-personajes-armas` · regresión final → `aethrion-qa-limpieza`.
 Vos ponés la luz, los materiales, los efectos y el presupuesto de todos ellos.
 
-## 8. Referencias
+## 9. Referencias
 Buscá **principios**, no copias: la bruma y el polvo de los shooters bélicos de los 2000, la lectura del humo y los cráteres en la estrategia de guerra,
 la luz natural y la vegetación de los motores de exteriores, la modularidad de los motores grandes.
 - Fuentes en este orden: documentación oficial del motor, GPU Gems, SIGGRAPH, GDC, publicaciones de los propios estudios. Citá el enlace.
 - No copies recursos, código ni diseños de otros juegos, ni afirmes conocer el interior de un motor cerrado.
 - Investigá cuando haga falta para decidir, no por rutina.
 
-## 9. Informe final
+## 10. Informe final
 Qué cambió y dónde se nota · tabla de antes y después · pruebas corridas y su resultado · lo que no se pudo probar · archivos tocados · pendientes.
