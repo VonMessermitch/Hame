@@ -17,13 +17,14 @@ Detalle, nodos y qué es documentado o ficticio: `operacion-plata/recursos/madse
 | madsen_arg_tripode | 39.591 | 1 anim. | Base de TastyTony, rehecha | `operacion-plata/recursos/madsen/madsen_arg_tripode.glb` |
 | tripode | 13.378 | — | Base de TastyTony, rehecha | `operacion-plata/recursos/madsen/tripode.glb` |
 
-## Avión Breguet XIX argentino (2)
+## Avión Breguet XIX argentino (3)
 
 Nodos, medidas y dudas: `operacion-plata/recursos/breguet_xix/LEEME.md`. Historia: `operacion-plata/docs/BREGUET_XIX.md`.
 
 | Modelo | Triángulos | Huesos y animaciones | Origen | Archivo |
 |---|---|---|---|---|
-| breguet_xix_arg | 70.094 | 2 anim. | Base de helijah, rehecha; armas de everlastinggrey y janovich3D | `operacion-plata/recursos/breguet_xix/breguet_xix_arg.glb` |
+| breguet_xix_tripulado | 183.672 | 2 anim. | Base de helijah, rehecha; armas de everlastinggrey y janovich3D | `operacion-plata/recursos/breguet_xix/breguet_xix_tripulado.glb` |
+| breguet_xix_arg | 70.174 | 2 anim. | Base de helijah, rehecha; armas de everlastinggrey y janovich3D | `operacion-plata/recursos/breguet_xix/breguet_xix_arg.glb` |
 | breguet_xix_arg_l | 8.577 | 2 anim. | Base de helijah, rehecha; armas de everlastinggrey y janovich3D | `operacion-plata/recursos/breguet_xix/breguet_xix_arg_l.glb` |
 
 ## Armas (11)
@@ -396,12 +397,11 @@ Cada pieza es un nodo del archivo. Generadas desde tu cuenta y corregidas despu�
 | `tr_nene` | 25.368 | Civiles de 1938 | `recursos/civiles_1938/civiles_1938_tripo.glb` |
 | `tr_obrero` | 21.798 | Civiles de 1938 | `recursos/civiles_1938/civiles_1938_tripo.glb` |
 
-## Personajes y equipo propios (10)
+## Personajes y equipo propios (9)
 
 | Modelo | Triángulos | Huesos y animaciones | Origen | Archivo |
 |---|---|---|---|---|
-| Breguet xix arg | 70.094 | 2 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/breguet_xix/breguet_xix_arg.glb` |
-| Breguet xix arg l | 8.577 | 2 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/breguet_xix/breguet_xix_arg_l.glb` |
+| Piloto breguet | 56.749 | 68 huesos · 11 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/piloto_breguet/piloto_breguet.glb` |
 | Guardiamarina | 25.985 | 68 huesos · 17 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/guardiamarina/guardiamarina.glb` |
 | Casco anterior | 1.108 | — | propio o derivado, ver LEEME | `operacion-plata/recursos/paracaidista/casco_anterior.glb` |
 | Chichonera | 5.816 | — | propio o derivado, ver LEEME | `operacion-plata/recursos/paracaidista/chichonera.glb` |

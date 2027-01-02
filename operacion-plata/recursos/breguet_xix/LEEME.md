@@ -6,6 +6,7 @@ Biplaza de observación y bombardeo con motor Lorraine-Dietrich 12Eb de 450 HP. 
 |---|---|---|---|---|
 | `breguet_xix_arg.glb` | Detalle: motor completo, cabinas, armas | 79.173 | 4096 (sombra, aspereza y metal a 2048) | 7,5 MB (armas: láminas propias de 1024) |
 | `breguet_xix_arg_l.glb` | Liviana para el juego, sin interior ni motor detallados | 8.577 | 2048 (1024) | 1,5 MB |
+| `breguet_xix_tripulado.glb` | La de detalle con piloto y artillero, en los nodos `piloto` y `observador` | 183.672 | Las mismas, más las de la tripulación | 12,3 MB |
 
 Se rehacen en menos de un minuto con `python3 tools/breguet_xix.py --base BASE.glb --armas CARPETA` (con `MESHOPT` apuntando a la carpeta de meshoptimizer; `--boceto` usa láminas chicas, `--solo g` o `--solo l` hace una sola). `BASE.glb` es el modelo de helijah y `CARPETA` tiene `t92.glb` y `vjan.glb`, las dos armas; los tres se acreditan abajo y no están en el repositorio. `tools/breguet_xix_armas.py` adapta las armas, `tools/breguet_xix_malla.py` arma los sólidos y `tools/breguet_xix_piel.py` pinta y escribe.
 
@@ -62,7 +63,9 @@ Dudas abiertas:
 - El plano de tres vistas no muestra el Lorraine: trae otro morro, dos montantes por lado, ruedas con guardabarros y puntas de ala redondas. Se usó para las proporciones. Además la imagen está deformada: el alto de las vistas de frente y planta está achicado alrededor del 6 %.
 - En las fotos hay dos bultos claros, junto a la pata del tren y sobre la raíz del ala inferior, que no se identificaron. No están modelados.
 
-`vista_previa.jpg` es anterior al cambio de armas; las actuales se ven en `vista_armas.jpg`.
+`vista_previa.jpg` es anterior al cambio de armas; las actuales se ven en `vista_armas.jpg` (con las miras delanteras anteriores) y en `vista_tripulado.jpg`.
+
+La tripulación sale de `tools/piloto_breguet.py`. El `observador` gira con la `torreta`. El puesto trasero no tiene piso modelado: sus pies no apoyan en nada, aunque desde afuera no se ve.
 
 ## Fuentes
 - E. R. Dick, «La profesionalización del Ejército (1923-1928)», *Investigaciones y Ensayos* 69, 2020: [PDF](https://portal.amelica.org/ameli/journal/237/2371293006/2371293006.pdf).
@@ -76,3 +79,5 @@ Las imágenes son de terceros: sirvieron para medir y comparar, y no están en e
 Basado en [Breguet XIX Point d'Interrogation](https://sketchfab.com/3d-models/0489b562e50a4d0ea7cec75959c873ae) de **helijah**, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), modificado.
 
 Armas, también CC BY 4.0 y modificadas: [Type 92 (Lewis) aircraft machine gun](https://sketchfab.com/3d-models/16fa605f24334ff3803a73a5e984d6d8), de everlastinggrey, y [Vicker's Machine gun (ww1)](https://sketchfab.com/3d-models/fd9943363a5b47128e8a99777d7e70b7), de janovich3D.
+
+Tripulación: créditos en `../piloto_breguet/LEEME.md`.

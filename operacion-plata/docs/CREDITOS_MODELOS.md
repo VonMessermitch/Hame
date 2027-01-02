@@ -260,5 +260,8 @@ Cinco piezas de campamento y cuatro personas generadas con Tripo Studio desde la
 ## Equipo de aviador argentino
 `recursos/equipo_aviador_1927/` (`tools/equipo_aviador.py`): plancha generada con Tripo Studio (cuenta del autor), separada y corregida. Fuentes en su README.
 
+## Aviador del Breguet XIX
+`recursos/piloto_breguet/` y `recursos/breguet_xix/breguet_xix_tripulado.glb` (`tools/piloto_breguet.py`): cabeza, manos y esqueleto de [Character models from FPS Creator Classic](https://sketchfab.com/3d-models/character-models-from-fps-creator-classic-9d0fd232775a44ccaff45eee24439701), de Blush Bunny Girl (CC BY 4.0), modificado; equipo de vuelo generado con Tripo y corregido; movimientos de 100STYLE (CC BY 4.0), Quaternius (CC0) y propios.
+
 ## Breguet XIX argentino
 `recursos/breguet_xix/` (`tools/breguet_xix.py`): basado en [Breguet XIX Point d'Interrogation](https://sketchfab.com/3d-models/0489b562e50a4d0ea7cec75959c873ae), de helijah (CC BY 4.0), modificado: se midieron alas, fuselaje, cola y ruedas, y se rehicieron todas las mallas y texturas. Morro, motor, cabinas, bombas y pintura: propios. Armas adaptadas de [Type 92 (Lewis) aircraft machine gun](https://sketchfab.com/3d-models/16fa605f24334ff3803a73a5e984d6d8), de everlastinggrey, y [Vicker's Machine gun (ww1)](https://sketchfab.com/3d-models/fd9943363a5b47128e8a99777d7e70b7), de janovich3D (las dos CC BY 4.0). Las fotos de referencia se usaron solo para medir.
