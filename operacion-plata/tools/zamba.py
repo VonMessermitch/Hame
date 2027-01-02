@@ -18,9 +18,10 @@ for f in glob.glob(GD + '/**/samples/*.wav', recursive=True):
     w = x[3000:68536]; F = np.abs(np.fft.rfft(w * np.hanning(len(w)), 1 << 19)); df = S / (1 << 19); c = []   # afinación medida en los dos primeros armónicos
     for h in (1, 2): i, j = int(m2f(k) * h * .965 / df), int(m2f(k) * h * 1.036 / df); q = i + F[i:j].argmax(); c.append((F[q], 1200 * np.log2(q * df / h / m2f(k))))
     GUI[k] = (x / np.sqrt(np.mean(x[:S // 3] ** 2)) * .16, sum(a * b for a, b in c) / sum(a for a, b in c))
+CENTRO = {47: -21.5, 50: -22.5, 54: -10.1, 55: -23.7, 57: -18.6, 59: -17.1, 60: -16.0, 62: -22.7, 64: -17.3, 66: -14.7, 67: -17.8, 69: -15.9, 71: -17.4, 72: -20.0, 74: -15.9, 76: -18.5, 79: -8.6}   # cents: centro de las dos lengüetas, medido en ESTUDIO_MUSICA; el banco afina sólo la de arriba y deja el acordeón bajo
 ACO = []; AFINA = 0   # cents sobre la afinación a 440: toca.py la baja para temas de época
 for a in re.finditer(r'<region> sample=(\S.*?\.wav) pitch_keycenter=(\d+) lokey=(\d+) hikey=(\d+) tune=(-?\d+)\s+loop_start=(\d+) loop_end=(\d+)', open(glob.glob(AD + '/**/*.sfz', recursive=True)[0]).read()):
-    x = wav(glob.glob(AD + '/**/' + a[1], recursive=True)[0]); l0, l1 = int(a[6]), int(a[7]); ACO.append((int(a[3]), int(a[4]), int(a[2]), int(a[5]), x / np.sqrt(np.mean(x[l0:l1] ** 2)) * .13, l0, l1))
+    x = wav(glob.glob(AD + '/**/' + a[1], recursive=True)[0]); l0, l1 = int(a[6]), int(a[7]); ACO.append((int(a[3]), int(a[4]), int(a[2]), CENTRO[int(a[2])], x / np.sqrt(np.mean(x[l0:l1] ** 2)) * .13, l0, l1))
 VUELTA = {}   # la misma nota seguida alterna dos muestras vecinas, así no suena a máquina
 def cuerda(k, d, v, cents=None, palma=0):   # palma: cuerda tapada con el canto de la mano
     q = sorted(GUI, key=lambda c: (abs(c - k), c))[:2]; VUELTA[k] = VUELTA.get(k, -1) + 1; q = q[VUELTA[k] % 2 if cents is None and abs(q[1] - k) <= 2 else 0]; x, c = GUI[q]; r = 2 ** ((k - q) / 12 - c / 1200 + AFINA / 1200); n = int((d + .3) * S); t = np.arange(n) * r

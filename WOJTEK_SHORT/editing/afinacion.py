@@ -13,6 +13,6 @@ for d in sorted(os.listdir(I)):
             if s>b[0]:b=(s,c)
         r.append((k,round(float(b[1]),2)))
     J[d]={a[0]:a[1] for a in r};m=np.median([a[1] for a in r]);print(d,'mediana',m,'fuera:',[a for a in r if abs(a[1])>.25])
-# acordeón: dos lengüetas por nota engañan a la medida; se usa la afinación que publica el banco (archivo .sfz)
-J['acordeon']={47:.34,50:.38,54:.23,55:.30,57:.32,59:.19,60:.28,62:.26,64:.30,66:.26,67:.29,69:.20,71:.07,72:.26,74:.16,76:.22,79:.10}
+# acordeón: dos lengüetas por nota; se usa el centro entre las dos, medido por ESTUDIO_MUSICA/prepara.py (el banco afina sólo la de arriba y deja todo bajo)
+J['acordeon']={47: 0.215, 50: 0.225, 54: 0.101, 55: 0.237, 57: 0.186, 59: 0.171, 60: 0.16, 62: 0.227, 64: 0.173, 66: 0.147, 67: 0.178, 69: 0.159, 71: 0.174, 72: 0.2, 74: 0.159, 76: 0.185, 79: 0.086}
 json.dump(J,open(os.path.dirname(os.path.abspath(__file__))+'/afinacion.json','w'))
