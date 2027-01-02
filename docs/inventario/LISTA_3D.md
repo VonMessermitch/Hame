@@ -1,6 +1,6 @@
 # Lista de modelos 3D
 
-476 modelos y piezas en archivo. No cuenta copias livianas, originales sin limpiar ni planchas enteras. Se rehace con `python3 docs/inventario/lista_3d.py`.
+475 modelos y piezas en archivo. No cuenta copias livianas, originales sin limpiar ni planchas enteras. Se rehace con `python3 docs/inventario/lista_3d.py`.
 
 Lo que se arma por código (edificios modulares, trincheras, uniformes, criaturas, barcos) no tiene archivo: está en [INVENTARIO.md](INVENTARIO.md). Autores, enlaces y licencias: `operacion-plata/docs/CREDITOS_MODELOS.md`. Lo que falta: `operacion-plata/docs/TRIPO_FALTANTES.md`.
 
@@ -286,7 +286,7 @@ Listos para otro proyecto en cuanto a forma. Algunos movimientos son de Mixamo: 
 | Sable de oficial | 1.603 | — | propio o derivado | `assets/models/formosa/sable_oficial.glb` |
 | Vaina del sable | 1.294 | — | propio o derivado | `assets/models/formosa/vaina_sable.glb` |
 
-## Piezas hechas con Tripo (87)
+## Piezas hechas con Tripo (86)
 
 Cada pieza es un nodo del archivo. Generadas desde tu cuenta y corregidas después.
 
@@ -345,34 +345,33 @@ Cada pieza es un nodo del archivo. Generadas desde tu cuenta y corregidas despu�
 | `cm_arriero` | 36.000 | Gente de campo | `recursos/campo_1939/campo_1939.glb` |
 | `cm_mujer` | 36.000 | Gente de campo | `recursos/campo_1939/campo_1939.glb` |
 | `cm_canoero` | 36.000 | Gente de campo | `recursos/campo_1939/campo_1939.glb` |
-| `i_canoa` | 9.000 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
-| `i_carpa` | 14.000 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
-| `i_hospital` | 16.000 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
-| `i_lenia` | 14.000 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
-| `i_telegrafo` | 14.000 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
-| `i_tripode` | 8.000 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
-| `i_red` | 16.000 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
-| `i_remos` | 7.000 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
-| `i_barril` | 4.500 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
-| `i_bidon_a` | 4.000 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
-| `i_bidon_b` | 4.000 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
+| `i_canoa` | 3.890 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
+| `i_carpa` | 12.384 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
+| `i_hospital` | 22.872 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
+| `i_lenia` | 13.998 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
+| `i_telegrafo` | 5.788 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
+| `i_tripode` | 3.424 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
+| `i_remos` | 1.104 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
+| `i_barril` | 2.326 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
+| `i_bidon_a` | 614 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
+| `i_bidon_b` | 702 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
 | `z_pala` | 4.500 | Zapadores | `recursos/zapadores_1939/zapadores_1939.glb` |
 | `z_pico` | 4.500 | Zapadores | `recursos/zapadores_1939/zapadores_1939.glb` |
 | `z_hacha` | 9.000 | Zapadores | `recursos/zapadores_1939/zapadores_1939.glb` |
-| `z_escalera` | 7.000 | Zapadores | `recursos/zapadores_1939/zapadores_1939.glb` |
-| `z_periscopio` | 5.000 | Zapadores | `recursos/zapadores_1939/zapadores_1939.glb` |
-| `z_carretel` | 20.000 | Zapadores | `recursos/zapadores_1939/zapadores_1939.glb` |
-| `z_pasarela` | 8.000 | Zapadores | `recursos/zapadores_1939/zapadores_1939.glb` |
+| `z_escalera` | 956 | Zapadores | `recursos/zapadores_1939/zapadores_1939.glb` |
+| `z_periscopio` | 1.380 | Zapadores | `recursos/zapadores_1939/zapadores_1939.glb` |
+| `z_carretel` | 7.486 | Zapadores | `recursos/zapadores_1939/zapadores_1939.glb` |
+| `z_pasarela` | 1.816 | Zapadores | `recursos/zapadores_1939/zapadores_1939.glb` |
 | `z_cizalla` | 5.000 | Zapadores | `recursos/zapadores_1939/zapadores_1939.glb` |
 | `z_balde` | 8.000 | Zapadores | `recursos/zapadores_1939/zapadores_1939.glb` |
-| `y_cocina` | 24.000 | Rancho de tropa | `recursos/rancho_tropa_1939/rancho_tropa_1939.glb` |
-| `y_mesa` | 6.000 | Rancho de tropa | `recursos/rancho_tropa_1939/rancho_tropa_1939.glb` |
-| `y_banco_a` | 3.500 | Rancho de tropa | `recursos/rancho_tropa_1939/rancho_tropa_1939.glb` |
-| `y_banco_b` | 3.500 | Rancho de tropa | `recursos/rancho_tropa_1939/rancho_tropa_1939.glb` |
-| `y_tanque` | 11.000 | Rancho de tropa | `recursos/rancho_tropa_1939/rancho_tropa_1939.glb` |
-| `y_parrilla` | 18.000 | Rancho de tropa | `recursos/rancho_tropa_1939/rancho_tropa_1939.glb` |
+| `y_cocina` | 8.710 | Rancho de tropa | `recursos/rancho_tropa_1939/rancho_tropa_1939.glb` |
+| `y_mesa` | 940 | Rancho de tropa | `recursos/rancho_tropa_1939/rancho_tropa_1939.glb` |
+| `y_banco_a` | 604 | Rancho de tropa | `recursos/rancho_tropa_1939/rancho_tropa_1939.glb` |
+| `y_banco_b` | 604 | Rancho de tropa | `recursos/rancho_tropa_1939/rancho_tropa_1939.glb` |
+| `y_tanque` | 2.832 | Rancho de tropa | `recursos/rancho_tropa_1939/rancho_tropa_1939.glb` |
+| `y_parrilla` | 3.840 | Rancho de tropa | `recursos/rancho_tropa_1939/rancho_tropa_1939.glb` |
 | `y_galleta` | 11.000 | Rancho de tropa | `recursos/rancho_tropa_1939/rancho_tropa_1939.glb` |
-| `y_vajilla` | 10.000 | Rancho de tropa | `recursos/rancho_tropa_1939/rancho_tropa_1939.glb` |
+| `y_vajilla` | 3.060 | Rancho de tropa | `recursos/rancho_tropa_1939/rancho_tropa_1939.glb` |
 | `y_damajuana` | 11.000 | Rancho de tropa | `recursos/rancho_tropa_1939/rancho_tropa_1939.glb` |
 | `y_lenia` | 9.000 | Rancho de tropa | `recursos/rancho_tropa_1939/rancho_tropa_1939.glb` |
 | `tr_joven` | 23.152 | Civiles de 1938 | `recursos/civiles_1938/civiles_1938_tripo.glb` |

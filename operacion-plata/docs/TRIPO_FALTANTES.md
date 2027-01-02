@@ -17,7 +17,7 @@ Revisión del 28/12/2026. La plancha 3 (gente de campo) y una plancha de campame
 | 7 | **Hecho.** Plancha «Rancho de tropa» | agrega cocina de campaña rodante, mesa larga con bancos, bidón de agua con canilla, bolsa de galleta, jarro y plato de lata, damajuana, parrilla y pila de leña | Andes, Formosa, Miriñay | 40 |
 | 8 | Plancha «Campo» | agrega tranquera, tramo de alambrado, bebedero, palenque, recado de montar, fardo, tambo de lata, banco y gallinero; hoy los corrales son cajas | Miriñay, Formosa, Mendoza | 40 |
 
-Las 1, 6 y 7 se hicieron el 2/1/2027 (`recursos/rio_1939`, `zapadores_1939`, `rancho_tropa_1939`; se separan con `tools/tripo_planchas.py` y se ponen con `src/97fc_rio_rancho.js`). La carpa sanitaria se pidió sin cruz roja. Orden aconsejado para lo que falta: 2, 8, 4, 5.
+Las 1, 6 y 7 se hicieron el 2/1/2027 y se corrigieron pieza por pieza contra fotos de época (fuentes en cada README) (`recursos/rio_1939`, `zapadores_1939`, `rancho_tropa_1939`; se separan con `tools/tripo_planchas.py` y se ponen con `src/97fc_rio_rancho.js`). La carpa sanitaria se pidió sin cruz roja. Orden aconsejado para lo que falta: 2, 8, 4, 5.
 
 Quedan 4 pedidos: 160. Cada uno son 30 de malla HD v3.5 más 10 de textura 2K, según la tabla de referencia del repo; hay que confirmarlo en Tripo Studio. Con HD v3.1 serían 25 cada uno, 100 en total.
 
