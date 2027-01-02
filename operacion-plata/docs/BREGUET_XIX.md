@@ -40,7 +40,7 @@ Las fuentes generales dan envergadura de unos 14,83 m, largo de 9,5 a 9,6 m y su
 - **3/9/1937:** radiados de servicio por decreto N.º 113208 [1].
 
 ## Colores
-No se halló un documento argentino con los colores. Sirven de guía la tapa del libro de Giani y el perfil de la maqueta de Omega Models que pasó el usuario: verde oliva, escarapela en el fuselaje, número blanco y timón con la bandera. En las fotos en blanco y negro la escarapela se ve como un disco claro, porque el celeste de entonces sale casi blanco o porque llevaba otra terminación: queda como duda.
+No se halló un documento argentino con los colores. Sirven de guía la tapa del libro de Giani y el perfil de la maqueta de Omega Models que pasó el usuario: verde oliva, escarapela en el fuselaje, número blanco y timón con la bandera. En las fotos en blanco y negro la escarapela se ve como un disco claro, quizás porque la película de entonces aclaraba el celeste, o porque llevaba otra terminación: queda como duda.
 
 ## Sin confirmar
 - Qué unidades los tuvieron año por año.

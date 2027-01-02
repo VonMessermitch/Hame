@@ -256,3 +256,6 @@ Cinco piezas de campamento y cuatro personas generadas con Tripo Studio desde la
 - Flora: modelada por código en este repo. Especies y fuentes en `docs/FLORA_MIRINAY.md`.
 - Voces: Fish Audio, voces publicadas con licencia; las brasileñas, de Brasil. Música «Agua quieta»: original, tocada con las muestras CC0 de `recursos/musica/README.md`.
 - Mauser argentino modelo 1891 (`assets/mauser91/`, `tools/arma_mauser91.py`): cola del disparador, alza de librillo y anillas del portafusil de [Mannlicher M95 (Infanterie Repetier-Gewehr M.95)](https://sketchfab.com/3d-models/mannlicher-m95-infanterie-repetier-gewehr-m95-a5387036a8e84edf88fdcc96c7c88f61), de Vasikle (CC BY 4.0), modificadas. Caja, cañón, cajón de mecanismos, cerrojo, cargador y texturas: propios. Las fotos de referencia se usaron solo para medir.
+
+## Breguet XIX argentino
+`recursos/breguet_xix/` (`tools/breguet_xix.py`): basado en [Breguet XIX Point d'Interrogation](https://sketchfab.com/3d-models/0489b562e50a4d0ea7cec75959c873ae), de helijah (CC BY 4.0), modificado: se midieron alas, fuselaje, cola y ruedas, y se rehicieron todas las mallas y texturas. Morro, motor, cabinas, armas y pintura: propios. Las fotos de referencia se usaron solo para medir.

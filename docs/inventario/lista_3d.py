@@ -58,6 +58,8 @@ def tabla(tit, filas, nota='', cab=('Modelo', 'Triángulos', 'Huesos y animacion
 arch = subprocess.run(['git', '-C', str(R), 'ls-files', '-co', '--exclude-standard', '*.glb'], capture_output=True, text=True).stdout.split()
 mad = [f for f in arch if f.startswith(OP + 'recursos/madsen/')]
 if mad: tabla('Madsen argentina y variantes', [(Path(f).stem, *dato(f), 'Base de TastyTony, rehecha', f'`{f}`') for f in mad], 'Detalle, nodos y qué es documentado o ficticio: `operacion-plata/recursos/madsen/LEEME.md`.')
+brg = [f for f in arch if f.startswith(OP + 'recursos/breguet_xix/')]
+if brg: tabla('Avión Breguet XIX argentino', [(Path(f).stem, *dato(f), 'Base de helijah, rehecha', f'`{f}`') for f in brg], 'Nodos, medidas y dudas: `operacion-plata/recursos/breguet_xix/LEEME.md`. Historia: `operacion-plata/docs/BREGUET_XIX.md`.')
 mod = {Path(f).stem: f for f in arch if re.fullmatch(OP + r'modelos/\w+\.glb', f)}; visto = set()
 for t, d in TIPO.items():
     F = [(n, *dato(mod[k]), AUT.get(k, 'ver créditos'), f'`{mod[k]}`') for k, n in d.items() if k in mod]; visto |= d.keys() & mod.keys(); tabla(t, F)

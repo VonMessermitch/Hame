@@ -1,6 +1,6 @@
 # Lista de modelos 3D
 
-475 modelos y piezas en archivo. No cuenta copias livianas, originales sin limpiar ni planchas enteras. Se rehace con `python3 docs/inventario/lista_3d.py`.
+479 modelos y piezas en archivo. No cuenta copias livianas, originales sin limpiar ni planchas enteras. Se rehace con `python3 docs/inventario/lista_3d.py`.
 
 Lo que se arma por código (edificios modulares, trincheras, uniformes, criaturas, barcos) no tiene archivo: está en [INVENTARIO.md](INVENTARIO.md). Autores, enlaces y licencias: `operacion-plata/docs/CREDITOS_MODELOS.md`. Lo que falta: `operacion-plata/docs/TRIPO_FALTANTES.md`.
 
@@ -16,6 +16,15 @@ Detalle, nodos y qué es documentado o ficticio: `operacion-plata/recursos/madse
 | madsen_arg_superior_corto | 29.277 | 1 anim. | Base de TastyTony, rehecha | `operacion-plata/recursos/madsen/madsen_arg_superior_corto.glb` |
 | madsen_arg_tripode | 39.591 | 1 anim. | Base de TastyTony, rehecha | `operacion-plata/recursos/madsen/madsen_arg_tripode.glb` |
 | tripode | 13.378 | — | Base de TastyTony, rehecha | `operacion-plata/recursos/madsen/tripode.glb` |
+
+## Avión Breguet XIX argentino (2)
+
+Nodos, medidas y dudas: `operacion-plata/recursos/breguet_xix/LEEME.md`. Historia: `operacion-plata/docs/BREGUET_XIX.md`.
+
+| Modelo | Triángulos | Huesos y animaciones | Origen | Archivo |
+|---|---|---|---|---|
+| breguet_xix_arg | 53.740 | 2 anim. | Base de helijah, rehecha | `operacion-plata/recursos/breguet_xix/breguet_xix_arg.glb` |
+| breguet_xix_arg_l | 8.341 | 2 anim. | Base de helijah, rehecha | `operacion-plata/recursos/breguet_xix/breguet_xix_arg_l.glb` |
 
 ## Armas (11)
 
@@ -379,10 +388,12 @@ Cada pieza es un nodo del archivo. Generadas desde tu cuenta y corregidas despu�
 | `tr_nene` | 25.368 | Civiles de 1938 | `recursos/civiles_1938/civiles_1938_tripo.glb` |
 | `tr_obrero` | 21.798 | Civiles de 1938 | `recursos/civiles_1938/civiles_1938_tripo.glb` |
 
-## Personajes y equipo propios (8)
+## Personajes y equipo propios (10)
 
 | Modelo | Triángulos | Huesos y animaciones | Origen | Archivo |
 |---|---|---|---|---|
+| Breguet xix arg | 53.740 | 2 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/breguet_xix/breguet_xix_arg.glb` |
+| Breguet xix arg l | 8.341 | 2 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/breguet_xix/breguet_xix_arg_l.glb` |
 | Guardiamarina | 25.985 | 68 huesos · 17 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/guardiamarina/guardiamarina.glb` |
 | Casco anterior | 1.108 | — | propio o derivado, ver LEEME | `operacion-plata/recursos/paracaidista/casco_anterior.glb` |
 | Chichonera | 5.816 | — | propio o derivado, ver LEEME | `operacion-plata/recursos/paracaidista/chichonera.glb` |
