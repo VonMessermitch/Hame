@@ -493,7 +493,7 @@
    "a": 56,
    "texto": "6",
    "pie": "SANDÍAS MENOS",
-   "y": 300,
+   "y": 1010,
    "cuerpo": 170,
    "fijo": 1
   },
@@ -502,7 +502,7 @@
    "a": 56.5,
    "texto": "8",
    "pie": "SANDÍAS MENOS",
-   "y": 300,
+   "y": 1010,
    "cuerpo": 170,
    "fijo": 1
   },
@@ -511,7 +511,7 @@
    "a": 57,
    "texto": "11",
    "pie": "SANDÍAS MENOS",
-   "y": 300,
+   "y": 1010,
    "cuerpo": 170,
    "fijo": 1
   }
