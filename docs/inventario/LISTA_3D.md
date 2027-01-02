@@ -1,8 +1,21 @@
 # Lista de modelos 3D
 
-440 modelos y piezas en archivo. No cuenta copias livianas, originales sin limpiar ni planchas enteras. Se rehace con `python3 docs/inventario/lista_3d.py`.
+476 modelos y piezas en archivo. No cuenta copias livianas, originales sin limpiar ni planchas enteras. Se rehace con `python3 docs/inventario/lista_3d.py`.
 
 Lo que se arma por código (edificios modulares, trincheras, uniformes, criaturas, barcos) no tiene archivo: está en [INVENTARIO.md](INVENTARIO.md). Autores, enlaces y licencias: `operacion-plata/docs/CREDITOS_MODELOS.md`. Lo que falta: `operacion-plata/docs/TRIPO_FALTANTES.md`.
+
+## Madsen argentina y variantes (6)
+
+Detalle, nodos y qué es documentado o ficticio: `operacion-plata/recursos/madsen/LEEME.md`.
+
+| Modelo | Triángulos | Huesos y animaciones | Origen | Archivo |
+|---|---|---|---|---|
+| madsen_arg_1926 | 29.682 | 1 anim. | Base de TastyTony, rehecha | `operacion-plata/recursos/madsen/madsen_arg_1926.glb` |
+| madsen_arg_cinta | 39.526 | — | Base de TastyTony, rehecha | `operacion-plata/recursos/madsen/madsen_arg_cinta.glb` |
+| madsen_arg_inferior | 30.169 | 1 anim. | Base de TastyTony, rehecha | `operacion-plata/recursos/madsen/madsen_arg_inferior.glb` |
+| madsen_arg_superior_corto | 29.277 | 1 anim. | Base de TastyTony, rehecha | `operacion-plata/recursos/madsen/madsen_arg_superior_corto.glb` |
+| madsen_arg_tripode | 39.591 | 1 anim. | Base de TastyTony, rehecha | `operacion-plata/recursos/madsen/madsen_arg_tripode.glb` |
+| tripode | 13.378 | — | Base de TastyTony, rehecha | `operacion-plata/recursos/madsen/tripode.glb` |
 
 ## Armas (11)
 
@@ -273,7 +286,7 @@ Listos para otro proyecto en cuanto a forma. Algunos movimientos son de Mixamo: 
 | Sable de oficial | 1.603 | — | propio o derivado | `assets/models/formosa/sable_oficial.glb` |
 | Vaina del sable | 1.294 | — | propio o derivado | `assets/models/formosa/vaina_sable.glb` |
 
-## Piezas hechas con Tripo (57)
+## Piezas hechas con Tripo (87)
 
 Cada pieza es un nodo del archivo. Generadas desde tu cuenta y corregidas después.
 
@@ -332,6 +345,36 @@ Cada pieza es un nodo del archivo. Generadas desde tu cuenta y corregidas despu�
 | `cm_arriero` | 36.000 | Gente de campo | `recursos/campo_1939/campo_1939.glb` |
 | `cm_mujer` | 36.000 | Gente de campo | `recursos/campo_1939/campo_1939.glb` |
 | `cm_canoero` | 36.000 | Gente de campo | `recursos/campo_1939/campo_1939.glb` |
+| `i_canoa` | 9.000 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
+| `i_carpa` | 14.000 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
+| `i_hospital` | 16.000 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
+| `i_lenia` | 14.000 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
+| `i_telegrafo` | 14.000 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
+| `i_tripode` | 8.000 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
+| `i_red` | 16.000 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
+| `i_remos` | 7.000 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
+| `i_barril` | 4.500 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
+| `i_bidon_a` | 4.000 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
+| `i_bidon_b` | 4.000 | Río y campamento | `recursos/rio_1939/rio_1939.glb` |
+| `z_pala` | 4.500 | Zapadores | `recursos/zapadores_1939/zapadores_1939.glb` |
+| `z_pico` | 4.500 | Zapadores | `recursos/zapadores_1939/zapadores_1939.glb` |
+| `z_hacha` | 9.000 | Zapadores | `recursos/zapadores_1939/zapadores_1939.glb` |
+| `z_escalera` | 7.000 | Zapadores | `recursos/zapadores_1939/zapadores_1939.glb` |
+| `z_periscopio` | 5.000 | Zapadores | `recursos/zapadores_1939/zapadores_1939.glb` |
+| `z_carretel` | 20.000 | Zapadores | `recursos/zapadores_1939/zapadores_1939.glb` |
+| `z_pasarela` | 8.000 | Zapadores | `recursos/zapadores_1939/zapadores_1939.glb` |
+| `z_cizalla` | 5.000 | Zapadores | `recursos/zapadores_1939/zapadores_1939.glb` |
+| `z_balde` | 8.000 | Zapadores | `recursos/zapadores_1939/zapadores_1939.glb` |
+| `y_cocina` | 24.000 | Rancho de tropa | `recursos/rancho_tropa_1939/rancho_tropa_1939.glb` |
+| `y_mesa` | 6.000 | Rancho de tropa | `recursos/rancho_tropa_1939/rancho_tropa_1939.glb` |
+| `y_banco_a` | 3.500 | Rancho de tropa | `recursos/rancho_tropa_1939/rancho_tropa_1939.glb` |
+| `y_banco_b` | 3.500 | Rancho de tropa | `recursos/rancho_tropa_1939/rancho_tropa_1939.glb` |
+| `y_tanque` | 11.000 | Rancho de tropa | `recursos/rancho_tropa_1939/rancho_tropa_1939.glb` |
+| `y_parrilla` | 18.000 | Rancho de tropa | `recursos/rancho_tropa_1939/rancho_tropa_1939.glb` |
+| `y_galleta` | 11.000 | Rancho de tropa | `recursos/rancho_tropa_1939/rancho_tropa_1939.glb` |
+| `y_vajilla` | 10.000 | Rancho de tropa | `recursos/rancho_tropa_1939/rancho_tropa_1939.glb` |
+| `y_damajuana` | 11.000 | Rancho de tropa | `recursos/rancho_tropa_1939/rancho_tropa_1939.glb` |
+| `y_lenia` | 9.000 | Rancho de tropa | `recursos/rancho_tropa_1939/rancho_tropa_1939.glb` |
 | `tr_joven` | 23.152 | Civiles de 1938 | `recursos/civiles_1938/civiles_1938_tripo.glb` |
 | `tr_senora` | 24.254 | Civiles de 1938 | `recursos/civiles_1938/civiles_1938_tripo.glb` |
 | `tr_nene` | 25.368 | Civiles de 1938 | `recursos/civiles_1938/civiles_1938_tripo.glb` |
