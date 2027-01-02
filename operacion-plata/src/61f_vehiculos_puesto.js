@@ -168,7 +168,7 @@ function vpuPasoCaballos(t, dt) {
   const m0 = mapaPuesto; mapaPuesto = function () {
     VPU.T.length = 0; VPU.C = []; VPU.animC = 0;
     /* los dos atados pasan a ser animales vivos si el caballo grande está cargado; si no, queda la pieza de siempre */
-    const L = DECO.puesto, vivo = ORI.on.k_caballo && ORI.f.caballo; if (vivo) DECO.puesto = L.filter((q) => q[0] !== 'k_caballo');
+    const L = DECO.puesto, vivo = cabF(); if (vivo) DECO.puesto = L.filter((q) => q[0] !== 'k_caballo');
     try { m0.apply(this, arguments); } finally { DECO.puesto = L; }
     MUN.anim.unshift(vpuPasoCamiones);
     if (!VPU.oye) { VPU.oye = 1; const t0 = PELEA.tiro; PELEA.tiro = (x, z) => { t0(x, z); vpuTiro(x, z, .09); }; }

@@ -151,7 +151,7 @@ function colAirePerro(x, z, o) {
   return p;
 }
 function colAireCaballo(x, z, yaw) {
-  if (!(ORI.on.k_caballo && ORI.f.caballo)) return; const h = mula(x, z, yaw, { pelo: [.6, .48, .4] }); daVoz('k_caballo', h.g); const c = { tipo: 'caballo', x, z, sus: 0, cd: 0 }; COLAI.animales.push(c);
+  if (!(cabF())) return; const h = mula(x, z, yaw, { pelo: [.6, .48, .4] }); daVoz('k_caballo', h.g); const c = { tipo: 'caballo', x, z, sus: 0, cd: 0 }; COLAI.animales.push(c);
   MUN.anim.push((t, dt) => { if (!dt) return; const d = hyp(JUG.x - h.x, JUG.z - h.z); h.g.visible = h.som.visible = hyp(h.x - CAM.position.x, h.z - CAM.position.z) < 90; if (!h.g.visible) return; c.cd -= dt;
     if (d < 7 && JUG.st === 'pie' && !colAireAgach()) h.yaw += cl(angD(h.yaw, Math.atan2(JUG.x - h.x, JUG.z - h.z)), -dt * .7, dt * .7);
     if (c.cd <= 0 && JUG.st === 'pie' && d < 9 && hyp(JUG.vx, JUG.vz) > 4.2) { c.cd = 14; c.sus = 1; SON.en('a_caballo' + (1 + (R() * 3 | 0)), h.x, h.y + 1.6, h.z, 1, .08); vigRuido(h.x, h.z, 18); }

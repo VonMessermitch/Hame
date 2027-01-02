@@ -1,6 +1,6 @@
 # Lista de modelos 3D
 
-492 modelos y piezas en archivo. No cuenta copias livianas, originales sin limpiar ni planchas enteras. Se rehace con `python3 docs/inventario/lista_3d.py`.
+493 modelos y piezas en archivo. No cuenta copias livianas, originales sin limpiar ni planchas enteras. Se rehace con `python3 docs/inventario/lista_3d.py`.
 
 Lo que se arma por código (edificios modulares, trincheras, uniformes, criaturas, barcos) no tiene archivo: está en [INVENTARIO.md](INVENTARIO.md). Autores, enlaces y licencias: `operacion-plata/docs/CREDITOS_MODELOS.md`. Lo que falta: `operacion-plata/docs/TRIPO_FALTANTES.md`.
 
@@ -153,11 +153,12 @@ Nodos, medidas y dudas: `operacion-plata/recursos/breguet_xix/LEEME.md`. Histori
 | Valija | 1.940 | — | alina-lotz | `operacion-plata/modelos/valija.glb` |
 | Valijas y viaje | 9.332 | — | thomas.rynne | `operacion-plata/modelos/viaje.glb` |
 
-## Animales (11)
+## Animales (12)
 
 | Modelo | Triángulos | Huesos y animaciones | Origen | Archivo |
 |---|---|---|---|---|
-| Caballo ensillado | 32.124 | 65 huesos · 1 anim. | Ayan | `operacion-plata/modelos/caballo.glb` |
+| Caballo criollo con silla militar | 38.408 | 65 huesos · 1 anim. | Ayan | `operacion-plata/modelos/caballo_criollo.glb` |
+| Caballo ensillado (base anterior) | 32.124 | 65 huesos · 1 anim. | Ayan | `operacion-plata/modelos/caballo.glb` |
 | Mula de carga | 19.536 | 65 huesos · 1 anim. | Ayan | `operacion-plata/modelos/mula.glb` |
 | Vaca | 9.546 | 55 huesos · 5 anim. | Rukh3D | `operacion-plata/modelos/vaca.glb` |
 | Oveja | 2.290 | 38 huesos · 1 anim. | kenchoo | `operacion-plata/modelos/oveja.glb` |
@@ -401,11 +402,6 @@ Cada pieza es un nodo del archivo. Generadas desde tu cuenta y corregidas despu�
 
 | Modelo | Triángulos | Huesos y animaciones | Origen | Archivo |
 |---|---|---|---|---|
-| Bofors 40mm | 17.520 | 1 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/vickers_bofors/bofors_40mm.glb` |
-| Vickers antiaereo | 110.214 | 1 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/vickers_bofors/vickers_antiaereo.glb` |
-| Vickers antiaereo l | 13.671 | 1 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/vickers_bofors/vickers_antiaereo_l.glb` |
-| Vickers asalto | 103.366 | 1 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/vickers_bofors/vickers_asalto.glb` |
-| Vickers asalto l | 12.586 | 1 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/vickers_bofors/vickers_asalto_l.glb` |
 | Guardiamarina | 25.985 | 68 huesos · 17 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/guardiamarina/guardiamarina.glb` |
 | Casco anterior | 1.108 | — | propio o derivado, ver LEEME | `operacion-plata/recursos/paracaidista/casco_anterior.glb` |
 | Chichonera | 5.816 | — | propio o derivado, ver LEEME | `operacion-plata/recursos/paracaidista/chichonera.glb` |
@@ -415,6 +411,11 @@ Cada pieza es un nodo del archivo. Generadas desde tu cuenta y corregidas despu�
 | Reserva y paquete | 2.060 | — | propio o derivado, ver LEEME | `operacion-plata/recursos/paracaidista/reserva_y_paquete.glb` |
 | Piloto breguet | 56.749 | 68 huesos · 11 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/piloto_breguet/piloto_breguet.glb` |
 | Soldado comunicaciones | 32.363 | 68 huesos · 17 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/soldado_comunicaciones/soldado_comunicaciones.glb` |
+| Bofors 40mm | 17.520 | 1 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/vickers_bofors/bofors_40mm.glb` |
+| Vickers antiaereo | 110.214 | 1 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/vickers_bofors/vickers_antiaereo.glb` |
+| Vickers antiaereo l | 13.671 | 1 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/vickers_bofors/vickers_antiaereo_l.glb` |
+| Vickers asalto | 103.366 | 1 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/vickers_bofors/vickers_asalto.glb` |
+| Vickers asalto l | 12.586 | 1 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/vickers_bofors/vickers_asalto_l.glb` |
 
 ## Armas, soldados y otros de Aethrion (29)
 
