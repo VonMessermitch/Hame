@@ -1,0 +1,523 @@
+{
+ "titulo": "¿Y si a un tanquecito le ponemos un Bofors?",
+ "idioma": "es",
+ "fps": 24,
+ "ancho": 1080,
+ "alto": 1920,
+ "total": 69,
+ "tomas": [
+  {
+   "id": "t01",
+   "en": 0,
+   "fuente": "tomas/t01.mkv"
+  },
+  {
+   "id": "t02",
+   "en": 4,
+   "fuente": "tomas/t02.mkv"
+  },
+  {
+   "id": "t03",
+   "en": 9,
+   "fuente": "tomas/t03.mkv"
+  },
+  {
+   "id": "t04",
+   "en": 15,
+   "fuente": "tomas/t04.mkv"
+  },
+  {
+   "id": "t05",
+   "en": 19.5,
+   "fuente": "tomas/t05.mkv"
+  },
+  {
+   "id": "t06",
+   "en": 22.5,
+   "fuente": "tomas/t06.mkv"
+  },
+  {
+   "id": "t07",
+   "en": 27.5,
+   "fuente": "tomas/t07.mkv"
+  },
+  {
+   "id": "t08",
+   "en": 32.5,
+   "fuente": "tomas/t08.mkv"
+  },
+  {
+   "id": "t09",
+   "en": 38.0,
+   "fuente": "tomas/t09.mkv"
+  },
+  {
+   "id": "t10",
+   "en": 43.0,
+   "fuente": "tomas/t10.mkv"
+  },
+  {
+   "id": "t11",
+   "en": 49.0,
+   "fuente": "tomas/t11.mkv"
+  },
+  {
+   "id": "t12",
+   "en": 51.5,
+   "fuente": "tomas/t12.mkv"
+  },
+  {
+   "id": "t13",
+   "en": 57.0,
+   "fuente": "tomas/t13.mkv"
+  },
+  {
+   "id": "t14",
+   "en": 59.5,
+   "fuente": "tomas/t14.mkv"
+  },
+  {
+   "id": "t15",
+   "en": 66.0,
+   "fuente": "tomas/t15.mkv"
+  }
+ ],
+ "voz": {
+  "n01": {
+   "en": 0.3,
+   "archivo": "audio/voz_privada/n01.wav",
+   "texto": "¿Qué pasa si a este tanquecito... le clavamos un cañón Bofors?"
+  },
+  "n02": {
+   "en": 4.15,
+   "archivo": "audio/voz_privada/n02.wav",
+   "texto": "Vickers argentino: 3,8 toneladas, dos tripulantes... y lugar libre: cero."
+  },
+  "n03": {
+   "en": 9.02,
+   "archivo": "audio/voz_privada/n03.wav",
+   "texto": "El cañón, sin ruedas, pesa casi media tonelada. O sea... una vaca. Con retroceso."
+  },
+  "n04": {
+   "en": 15.1,
+   "archivo": "audio/voz_privada/n04.wav",
+   "texto": "Problema uno: ¿aguanta?"
+  },
+  "n05": {
+   "en": 16.55,
+   "archivo": "audio/voz_privada/n05.wav",
+   "texto": "Aguanta. Llorando... pero aguanta."
+  },
+  "n06": {
+   "en": 19.58,
+   "archivo": "audio/voz_privada/n06.wav",
+   "texto": "Problema dos: ¿dónde va la gente?"
+  },
+  "n07": {
+   "en": 21.4,
+   "archivo": "audio/voz_privada/n07.wav",
+   "texto": "Afuera."
+  },
+  "n08": {
+   "en": 22.58,
+   "archivo": "audio/voz_privada/n08.wav",
+   "texto": "Problema tres: ¡tirar de costado!"
+  },
+  "n09": {
+   "en": 26.0,
+   "archivo": "audio/voz_privada/n09.wav",
+   "texto": "Uf... casi, eh."
+  },
+  "n10": {
+   "en": 27.65,
+   "archivo": "audio/voz_privada/n10.wav",
+   "texto": "Bueno. Ahora, ¡bien hecho!"
+  },
+  "n11": {
+   "en": 29.4,
+   "archivo": "audio/voz_privada/n11.wav",
+   "texto": "El antiaéreo: torre abierta y 32 tiros."
+  },
+  "n12": {
+   "en": 32.65,
+   "archivo": "audio/voz_privada/n12.wav",
+   "texto": "Tira dos por segundo. Es un metrónomo... que odia las sandías."
+  },
+  "n13": {
+   "en": 39.0,
+   "archivo": "audio/voz_privada/n13.wav",
+   "texto": "¿Cuánto dura la munición? 16 segundos."
+  },
+  "n14": {
+   "en": 41.55,
+   "archivo": "audio/voz_privada/n14.wav",
+   "texto": "Después... se saluda."
+  },
+  "n15": {
+   "en": 43.1,
+   "archivo": "audio/voz_privada/n15.wav",
+   "texto": "El de asalto: cañón corto y torre cerrada. Enemigo natural: la pared."
+  },
+  "n16": {
+   "en": 49.05,
+   "archivo": "audio/voz_privada/n16.wav",
+   "texto": "Y ahora, ¡los dos! Música, maestro."
+  },
+  "n17": {
+   "en": 57.75,
+   "archivo": "audio/voz_privada/n17.wav",
+   "texto": "El caballo no tiene comentarios."
+  },
+  "n18": {
+   "en": 59.6,
+   "archivo": "audio/voz_privada/n18.wav",
+   "texto": "Y Hungría lo hizo en serio: 135 Nimród, con Bofors de 40."
+  },
+  "n19": {
+   "en": 64.45,
+   "archivo": "audio/voz_privada/n19.wav",
+   "texto": "Pero pesaban casi el triple."
+  },
+  "n20": {
+   "en": 66.1,
+   "archivo": "audio/voz_privada/n20.wav",
+   "texto": "Conclusión: hace falta más tanque."
+  },
+  "n21": {
+   "en": 67.95,
+   "archivo": "audio/voz_privada/n21.wav",
+   "texto": "O más cañón."
+  }
+ },
+ "palabras": "palabras.json",
+ "y_subtitulos": 1490,
+ "letras": 24,
+ "rotulos": [
+  {
+   "fuente": "Oswald-Bold",
+   "separa": 2,
+   "borde": 5,
+   "de": -0.3,
+   "a": 2.45,
+   "texto": "¿AGUANTA?",
+   "y": 305,
+   "cuerpo": 150,
+   "estilo": "golpe"
+  },
+  {
+   "de": -0.3,
+   "a": 3.9,
+   "texto": "FICCIÓN · SIMULACIÓN 3D",
+   "y": 200,
+   "fuente": "Oswald-SemiBold",
+   "cuerpo": 40,
+   "separa": 3,
+   "estilo": "suave",
+   "borde": 2,
+   "sombra": 6
+  },
+  {
+   "de": 15.05,
+   "a": 19.4,
+   "texto": "PROBLEMA 1 DE 3",
+   "y": 255,
+   "cuerpo": 78,
+   "estilo": "sello",
+   "color": "oro",
+   "fuente": "Oswald-Bold",
+   "separa": 2,
+   "borde": 5
+  },
+  {
+   "de": 19.55,
+   "a": 22.4,
+   "texto": "PROBLEMA 2 DE 3",
+   "y": 255,
+   "cuerpo": 78,
+   "estilo": "sello",
+   "color": "oro",
+   "fuente": "Oswald-Bold",
+   "separa": 2,
+   "borde": 5
+  },
+  {
+   "de": 22.55,
+   "a": 26.2,
+   "texto": "PROBLEMA 3 DE 3",
+   "y": 255,
+   "cuerpo": 78,
+   "estilo": "sello",
+   "color": "oro",
+   "fuente": "Oswald-Bold",
+   "separa": 2,
+   "borde": 5
+  },
+  {
+   "de": 24.6,
+   "a": 27.4,
+   "texto": "EXAGERADO A PROPÓSITO",
+   "y": 350,
+   "fuente": "Oswald-SemiBold",
+   "cuerpo": 40,
+   "separa": 3,
+   "estilo": "suave",
+   "borde": 2,
+   "sombra": 6
+  },
+  {
+   "de": 28.5,
+   "a": 31.9,
+   "texto": "VERSIÓN 1: ANTIAÉREO",
+   "y": 260,
+   "cuerpo": 84,
+   "estilo": "sello",
+   "color": "oro",
+   "fuente": "Oswald-Bold",
+   "separa": 2,
+   "borde": 5
+  },
+  {
+   "de": 28.7,
+   "a": 31.9,
+   "texto": "VEHÍCULO INVENTADO",
+   "y": 365,
+   "fuente": "Oswald-SemiBold",
+   "cuerpo": 40,
+   "separa": 3,
+   "estilo": "suave",
+   "borde": 2,
+   "sombra": 6
+  },
+  {
+   "de": 43.15,
+   "a": 46.9,
+   "texto": "VERSIÓN 2: ASALTO",
+   "y": 260,
+   "cuerpo": 90,
+   "estilo": "sello",
+   "color": "oro",
+   "fuente": "Oswald-Bold",
+   "separa": 2,
+   "borde": 5
+  },
+  {
+   "de": 43.35,
+   "a": 46.9,
+   "texto": "VEHÍCULO INVENTADO",
+   "y": 365,
+   "fuente": "Oswald-SemiBold",
+   "cuerpo": 40,
+   "separa": 3,
+   "estilo": "suave",
+   "borde": 2,
+   "sombra": 6
+  },
+  {
+   "de": 47.9,
+   "a": 48.95,
+   "texto": "BOFORS 1 · PARED 0",
+   "y": 260,
+   "cuerpo": 100,
+   "estilo": "golpe",
+   "color": "crema",
+   "fuente": "Oswald-Bold",
+   "separa": 2,
+   "borde": 5
+  },
+  {
+   "de": 49.1,
+   "a": 51.45,
+   "texto": "ANTIAÉREO vs. ASALTO",
+   "y": 235,
+   "cuerpo": 88,
+   "estilo": "golpe",
+   "color": "oro",
+   "fuente": "Oswald-Bold",
+   "separa": 2,
+   "borde": 5
+  },
+  {
+   "de": 59.7,
+   "a": 65.9,
+   "texto": "DATO REAL",
+   "y": 235,
+   "cuerpo": 80,
+   "estilo": "sello",
+   "color": "oro",
+   "fuente": "Oswald-Bold",
+   "separa": 2,
+   "borde": 5
+  },
+  {
+   "fuente": "Oswald-Bold",
+   "separa": 2,
+   "borde": 5,
+   "color": "oro",
+   "de": 33,
+   "a": 37.9,
+   "texto": "120 TIROS POR MINUTO",
+   "y": 240,
+   "cuerpo": 88,
+   "estilo": "sello"
+  },
+  {
+   "de": 33.2,
+   "a": 37.9,
+   "texto": "CADENCIA TEÓRICA",
+   "y": 340,
+   "fuente": "Oswald-SemiBold",
+   "cuerpo": 40,
+   "separa": 3,
+   "estilo": "suave",
+   "borde": 2,
+   "sombra": 6
+  }
+ ],
+ "contadores": [
+  {
+   "de": 4.7,
+   "a": 6.3,
+   "desde": 0,
+   "hasta": 3.8,
+   "dec": 1,
+   "tras": " t",
+   "pie": "VICKERS ARGENTINO",
+   "dura": 0.5
+  },
+  {
+   "de": 6.3,
+   "a": 7.4,
+   "texto": "2",
+   "pie": "TRIPULANTES"
+  },
+  {
+   "de": 7.5,
+   "a": 8.95,
+   "texto": "0",
+   "pie": "LUGAR LIBRE",
+   "color": [
+    255,
+    96,
+    72
+   ]
+  },
+  {
+   "de": 10.6,
+   "a": 12.25,
+   "desde": 0,
+   "hasta": 475,
+   "tras": " kg",
+   "pie": "EL CAÑÓN SOLO (APROX.)",
+   "dura": 0.8,
+   "cuerpo": 170,
+   "ancho": 700
+  },
+  {
+   "de": 13.05,
+   "a": 14.45,
+   "texto": "= 1 VACA",
+   "pie": "UNA VACA PROMEDIO (ESTIMADO)",
+   "cuerpo": 170,
+   "ancho": 740
+  },
+  {
+   "de": 38.05,
+   "a": 40.25,
+   "desde": 32,
+   "hasta": 0,
+   "recto": 1,
+   "t0": 38.1,
+   "dura": 2.1,
+   "pie": "TIROS A BORDO · CÁMARA RÁPIDA",
+   "ancho": 740
+  },
+  {
+   "de": 40.25,
+   "a": 42.9,
+   "texto": "16 s",
+   "pie": "32 TIROS A 2 POR SEGUNDO",
+   "color": [
+    255,
+    96,
+    72
+   ],
+   "ancho": 680
+  },
+  {
+   "de": 53,
+   "a": 53.5,
+   "texto": "1",
+   "pie": "SANDÍAS MENOS",
+   "y": 300,
+   "cuerpo": 170,
+   "fijo": 1
+  },
+  {
+   "de": 53.5,
+   "a": 54,
+   "texto": "2",
+   "pie": "SANDÍAS MENOS",
+   "y": 300,
+   "cuerpo": 170,
+   "fijo": 1
+  },
+  {
+   "de": 54,
+   "a": 54.5,
+   "texto": "3",
+   "pie": "SANDÍAS MENOS",
+   "y": 300,
+   "cuerpo": 170,
+   "fijo": 1
+  },
+  {
+   "de": 54.5,
+   "a": 55,
+   "texto": "4",
+   "pie": "SANDÍAS MENOS",
+   "y": 300,
+   "cuerpo": 170,
+   "fijo": 1
+  },
+  {
+   "de": 55,
+   "a": 55.5,
+   "texto": "5",
+   "pie": "SANDÍAS MENOS",
+   "y": 300,
+   "cuerpo": 170,
+   "fijo": 1
+  },
+  {
+   "de": 55.5,
+   "a": 56,
+   "texto": "6",
+   "pie": "SANDÍAS MENOS",
+   "y": 300,
+   "cuerpo": 170,
+   "fijo": 1
+  },
+  {
+   "de": 56,
+   "a": 56.5,
+   "texto": "8",
+   "pie": "SANDÍAS MENOS",
+   "y": 300,
+   "cuerpo": 170,
+   "fijo": 1
+  },
+  {
+   "de": 56.5,
+   "a": 57,
+   "texto": "11",
+   "pie": "SANDÍAS MENOS",
+   "y": 300,
+   "cuerpo": 170,
+   "fijo": 1
+  }
+ ],
+ "audio": {
+  "musica": "audio/musica.wav",
+  "efectos": "audio/efectos.wav"
+ }
+}

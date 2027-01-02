@@ -1,0 +1,7 @@
+# voces de personas reales y todo video que las contenga: privado
+audio/voz_privada/
+exportado/privado/
+exportado/*con_voz*
+# intermedios
+cuadros/
+__pycache__/
