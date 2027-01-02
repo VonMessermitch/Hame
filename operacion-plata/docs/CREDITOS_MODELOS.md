@@ -260,6 +260,9 @@ Cinco piezas de campamento y cuatro personas generadas con Tripo Studio desde la
 ## Equipo de aviador argentino
 `recursos/equipo_aviador_1927/` (`tools/equipo_aviador.py`): plancha generada con Tripo Studio (cuenta del autor), separada y corregida. Fuentes en su README.
 
+## Vickers de asalto y antiaéreo
+`recursos/vickers_bofors/` (`tools/vickers_bofors.py`): vehículos de ficción sobre [Vickers M1933](https://sketchfab.com/3d-models/vickers-m1933-af01a2296b6b448aa3c83c5554b59c62), de Jonas Prunskus (CC BY 4.0), modificado. Cañón medido sobre [Mobile Anti Aircraft Gun 40mm](https://sketchfab.com/3d-models/2ca7a58415fb472399716013d4d34785), de artfletch (CC BY 4.0). El tubo de asalto es inventado.
+
 ## Aviador del Breguet XIX
 `recursos/piloto_breguet/` y `recursos/breguet_xix/breguet_xix_tripulado.glb` (`tools/piloto_breguet.py`): cabeza, manos y esqueleto de [Character models from FPS Creator Classic](https://sketchfab.com/3d-models/character-models-from-fps-creator-classic-9d0fd232775a44ccaff45eee24439701), de Blush Bunny Girl (CC BY 4.0), modificado; equipo de vuelo generado con Tripo y corregido; movimientos de 100STYLE (CC BY 4.0), Quaternius (CC0) y propios.
 

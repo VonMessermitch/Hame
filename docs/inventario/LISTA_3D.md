@@ -1,6 +1,6 @@
 # Lista de modelos 3D
 
-487 modelos y piezas en archivo. No cuenta copias livianas, originales sin limpiar ni planchas enteras. Se rehace con `python3 docs/inventario/lista_3d.py`.
+492 modelos y piezas en archivo. No cuenta copias livianas, originales sin limpiar ni planchas enteras. Se rehace con `python3 docs/inventario/lista_3d.py`.
 
 Lo que se arma por código (edificios modulares, trincheras, uniformes, criaturas, barcos) no tiene archivo: está en [INVENTARIO.md](INVENTARIO.md). Autores, enlaces y licencias: `operacion-plata/docs/CREDITOS_MODELOS.md`. Lo que falta: `operacion-plata/docs/TRIPO_FALTANTES.md`.
 
@@ -23,9 +23,9 @@ Nodos, medidas y dudas: `operacion-plata/recursos/breguet_xix/LEEME.md`. Histori
 
 | Modelo | Triángulos | Huesos y animaciones | Origen | Archivo |
 |---|---|---|---|---|
-| breguet_xix_tripulado | 183.672 | 2 anim. | Base de helijah, rehecha; armas de everlastinggrey y janovich3D | `operacion-plata/recursos/breguet_xix/breguet_xix_tripulado.glb` |
 | breguet_xix_arg | 70.174 | 2 anim. | Base de helijah, rehecha; armas de everlastinggrey y janovich3D | `operacion-plata/recursos/breguet_xix/breguet_xix_arg.glb` |
 | breguet_xix_arg_l | 8.577 | 2 anim. | Base de helijah, rehecha; armas de everlastinggrey y janovich3D | `operacion-plata/recursos/breguet_xix/breguet_xix_arg_l.glb` |
+| breguet_xix_tripulado | 183.672 | 2 anim. | Base de helijah, rehecha; armas de everlastinggrey y janovich3D | `operacion-plata/recursos/breguet_xix/breguet_xix_tripulado.glb` |
 
 ## Armas (11)
 
@@ -397,11 +397,15 @@ Cada pieza es un nodo del archivo. Generadas desde tu cuenta y corregidas despu�
 | `tr_nene` | 25.368 | Civiles de 1938 | `recursos/civiles_1938/civiles_1938_tripo.glb` |
 | `tr_obrero` | 21.798 | Civiles de 1938 | `recursos/civiles_1938/civiles_1938_tripo.glb` |
 
-## Personajes y equipo propios (9)
+## Personajes y equipo propios (14)
 
 | Modelo | Triángulos | Huesos y animaciones | Origen | Archivo |
 |---|---|---|---|---|
-| Piloto breguet | 56.749 | 68 huesos · 11 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/piloto_breguet/piloto_breguet.glb` |
+| Bofors 40mm | 17.520 | 1 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/vickers_bofors/bofors_40mm.glb` |
+| Vickers antiaereo | 110.214 | 1 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/vickers_bofors/vickers_antiaereo.glb` |
+| Vickers antiaereo l | 13.671 | 1 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/vickers_bofors/vickers_antiaereo_l.glb` |
+| Vickers asalto | 103.366 | 1 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/vickers_bofors/vickers_asalto.glb` |
+| Vickers asalto l | 12.586 | 1 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/vickers_bofors/vickers_asalto_l.glb` |
 | Guardiamarina | 25.985 | 68 huesos · 17 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/guardiamarina/guardiamarina.glb` |
 | Casco anterior | 1.108 | — | propio o derivado, ver LEEME | `operacion-plata/recursos/paracaidista/casco_anterior.glb` |
 | Chichonera | 5.816 | — | propio o derivado, ver LEEME | `operacion-plata/recursos/paracaidista/chichonera.glb` |
@@ -409,6 +413,7 @@ Cada pieza es un nodo del archivo. Generadas desde tu cuenta y corregidas despu�
 | Mochila anterior | 2.092 | — | propio o derivado, ver LEEME | `operacion-plata/recursos/paracaidista/mochila_anterior.glb` |
 | Paracaidista libre | 32.465 | 68 huesos · 1 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/paracaidista/paracaidista_libre.glb` |
 | Reserva y paquete | 2.060 | — | propio o derivado, ver LEEME | `operacion-plata/recursos/paracaidista/reserva_y_paquete.glb` |
+| Piloto breguet | 56.749 | 68 huesos · 11 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/piloto_breguet/piloto_breguet.glb` |
 | Soldado comunicaciones | 32.363 | 68 huesos · 17 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/soldado_comunicaciones/soldado_comunicaciones.glb` |
 
 ## Armas, soldados y otros de Aethrion (29)
