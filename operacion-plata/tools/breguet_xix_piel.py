@@ -144,7 +144,7 @@ def numeros_png():
         if len(c) == 1: dig(c, i * W + 50, 156)
         else: dig(c[0], i * W + (2 if c[0] == '1' else 8), 112); dig(c[1], i * W + (118 if c[0] == '1' else 134), 114)
     A = np.asarray(I.resize((W * 5, H), Image.LANCZOS)); r = np.random.default_rng(5); n = gaussian_filter(r.random(A.shape), 3); n = (n - n.mean()) / n.std(); R = np.zeros(A.shape + (4,), np.uint8); R[..., :3] = (BLANCO * 255 * (1 + .03 * n[..., None])).clip(0, 255); R[..., 3] = A; return R
-def escribe(av, lam, ruta, an, suelo, cg):
+def escribe(av, lam, ruta, an, suelo, cg, armas):
     B = bytearray(); BV, AC, MS, ND = [], [], [], []
     def vista(b, t=None):
         while len(B) % 4: B.append(0)
@@ -166,6 +166,12 @@ def escribe(av, lam, ruta, an, suelo, cg):
             P = np.concatenate([p.P[p.F].reshape(-1, 3) for p in G]) - d['piv']; N = np.concatenate([p.N.reshape(-1, 3) for p in G]); U = np.concatenate([(p.panio.uv if mat == 0 else (p.U * [.2, 1] + [.2, 0] if mat == 2 else p.U))[p.F].reshape(-1, 2) for p in G]); A = np.c_[P, N, U].astype(np.float32); _, i, v = np.unique(np.round(A, 4), axis=0, return_index=True, return_inverse=True); A = A[i]; v = v.ravel(); F = v.reshape(-1, 3); F = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]; tri += len(F); info[n] = len(F)
             prim.append(dict(attributes=dict(POSITION=acc(A[:, :3], 'VEC3', 34962, True), NORMAL=acc(uni(A[:, 3:6]).astype(np.float32), 'VEC3', 34962), TEXCOORD_0=acc(A[:, 6:], 'VEC2', 34962)), indices=acc(F.ravel().astype(np.uint16 if len(A) < 65536 else np.uint32), 'SCALAR', 34963), material=mat))
         MS.append(dict(name=n, primitives=prim)); nd['mesh'] = len(MS) - 1
+    MA = []
+    for i, (k, ((P, N, U, F), ims)) in enumerate(armas.items()):     # armas importadas: una malla y un material por tipo
+        t_ = 1024 if av.f else 512; b0 = len(IM); IM += [jpg(np.asarray(Image.fromarray(m).resize((t_, t_), Image.LANCZOS)), 88) for m in ims]; tri += len(F) * sum(a[1] == k for a in av.A); info[k] = len(F)
+        MA.append(dict(name=k, pbrMetallicRoughness=dict(baseColorTexture=dict(index=b0), metallicRoughnessTexture=dict(index=b0 + 1)), normalTexture=dict(index=b0 + 2))); MS.append(dict(name=k, primitives=[dict(attributes=dict(POSITION=acc(P.astype(np.float32), 'VEC3', 34962, True), NORMAL=acc(N.astype(np.float32), 'VEC3', 34962), TEXCOORD_0=acc(U.astype(np.float32), 'VEC2', 34962)), indices=acc(F.ravel().astype(np.uint16 if len(P) < 65536 else np.uint32), 'SCALAR', 34963), material=3 + i)]))
+        for n, q_, pa, pos, g_ in av.A:
+            if q_ == k: ND.append(dict(name=n, mesh=len(MS) - 1, translation=[float(v) for v in pos - av.N[pa]['piv']], rotation=[0, float(np.sin(np.radians(g_ / 2))), 0, float(np.cos(np.radians(g_ / 2)))])); ND[ind[pa]].setdefault('children', []).append(len(ND) - 1)
     Q = lambda e, g: [float(v) for v in np.r_[np.asarray(e, float) * np.sin(np.radians(g) / 2), np.cos(np.radians(g) / 2)]]; AN = []
     def anima(nom, pistas):
         S, C = [], []
@@ -173,8 +179,8 @@ def escribe(av, lam, ruta, an, suelo, cg):
         AN.append(dict(name=nom, samplers=S, channels=C))
     anima('helice', [('helice', [0, .1, .2, .3, .4], (0, 0, 1), [0, -90, -180, -270, -360])]); T = [0, .5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5]; m = lambda *g: list(g) + [0] * (11 - len(g))
     anima('mandos', [('aleron_der', T, (1, 0, 0), m(0, 16, 0, -16, 0)), ('aleron_izq', T, (1, 0, 0), m(0, -16, 0, 16, 0)), ('elevador_der', T, (1, 0, 0), m(0, 0, 0, 0, 0, 20, 0, -18, 0)), ('elevador_izq', T, (1, 0, 0), m(0, 0, 0, 0, 0, 20, 0, -18, 0)), ('timon', T, (0, 1, 0), m(0, 0, 0, 0, 0, 0, 0, 22, 0, -22, 0))])
-    tx = lambda i: dict(index=i); J = dict(asset=dict(version='2.0', generator='tools/breguet_xix.py', copyright='Basado en "Breguet XIX Point d\'Interrogation" de helijah (CC BY 4.0), modificado'), scene=0, scenes=[dict(nodes=[0])], nodes=ND, meshes=MS, accessors=AC, bufferViews=BV, images=IM, samplers=[dict(magFilter=9729, minFilter=9987, wrapS=10497, wrapT=10497)], textures=[dict(source=i, sampler=0) for i in range(4)], animations=AN,
-        materials=[dict(name='piel', pbrMetallicRoughness=dict(baseColorTexture=tx(0), metallicRoughnessTexture=tx(2)), normalTexture=tx(1), occlusionTexture=tx(2)), dict(name='vidrio', alphaMode='BLEND', doubleSided=True, pbrMetallicRoughness=dict(baseColorFactor=[.75, .85, .85, .22], metallicFactor=0, roughnessFactor=.08)), dict(name='numero', alphaMode='MASK', alphaCutoff=.5, pbrMetallicRoughness=dict(baseColorTexture=tx(3), metallicFactor=0, roughnessFactor=.7))], buffers=[dict(byteLength=0)])
+    tx = lambda i: dict(index=i); J = dict(asset=dict(version='2.0', generator='tools/breguet_xix.py', copyright='Basado en "Breguet XIX Point d\'Interrogation" de helijah, "Type 92 (Lewis) aircraft machine gun" de everlastinggrey y "Vicker\'s Machine gun (ww1)" de janovich3D (CC BY 4.0), modificados'), scene=0, scenes=[dict(nodes=[0])], nodes=ND, meshes=MS, accessors=AC, bufferViews=BV, images=IM, samplers=[dict(magFilter=9729, minFilter=9987, wrapS=10497, wrapT=10497)], textures=[dict(source=i, sampler=0) for i in range(len(IM))], animations=AN,
+        materials=[dict(name='piel', pbrMetallicRoughness=dict(baseColorTexture=tx(0), metallicRoughnessTexture=tx(2)), normalTexture=tx(1), occlusionTexture=tx(2)), dict(name='vidrio', alphaMode='BLEND', doubleSided=True, pbrMetallicRoughness=dict(baseColorFactor=[.75, .85, .85, .22], metallicFactor=0, roughnessFactor=.08)), dict(name='numero', alphaMode='MASK', alphaCutoff=.5, pbrMetallicRoughness=dict(baseColorTexture=tx(3), metallicFactor=0, roughnessFactor=.7))] + MA, buffers=[dict(byteLength=0)])
     while len(B) % 4: B.append(0)
     J['buffers'][0]['byteLength'] = len(B); j = json.dumps(J, separators=(',', ':'), ensure_ascii=False).encode(); j += b' ' * (-len(j) % 4)
     with open(ruta, 'wb') as f: f.write(struct.pack('<III', 0x46546C67, 2, 28 + len(j) + len(B)) + struct.pack('<II', len(j), 0x4E4F534A) + j + struct.pack('<II', len(B), 0x4E4942) + B)

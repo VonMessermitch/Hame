@@ -24,6 +24,12 @@ Biplaza francés de reconocimiento y bombardeo, sesquiplano (ala de abajo mucho 
 | Bombas del B2 | contenedor interno: 32 de 12 kg, 8 de 50 kg o 2 de 200 kg | [1] |
 | Usadas acá | bombas de 10 kg (1929 y 1930); en 1929 también de 50 y 100 kg | [2] [3] |
 
+La Aviación Militar usaba bombas de 200, 100, 50 y 10 kg: hay foto de las cuatro en la pág. 28 del Boletín 4/2014 [2].
+
+## Tripulación y equipo
+- El paracaídas vino como equipo normal de los 39 Breguet y desde 1926 su uso era obligatorio en la práctica [7]. Hacia 1930 el tipo usual era el de asiento [8].
+- Fotos argentinas muestran casco de cuero forrado en piel, antiparras, traje de cuero con cuello de piel, arnés de lona clara y un tubo acústico para hablar entre los dos puestos. El modelo 3D está en `recursos/equipo_aviador_1927/`.
+
 ## Medidas
 Las fuentes generales dan envergadura de unos 14,83 m, largo de 9,5 a 9,6 m y superficie alar de unos 50 m². El alto varía de 3,39 a 3,69 m según la fuente. Ninguna de esas cifras sale de un documento argentino.
 
@@ -32,6 +38,7 @@ Las fuentes generales dan envergadura de unos 14,83 m, largo de 9,5 a 9,6 m y su
 - **Paraná:** escuadrilla de exploración del Grupo N.º 4 de Observación, con los números **29 y 32** en septiembre de 1930 [2].
 
 ## Hechos
+- **12/4/1927:** el ministro de Guerra, general Agustín P. Justo, sale despedido de un Breguet XIX por la turbulencia y se salva con el paracaídas. Pilotaba el capitán Victorino Martínez de Alegría, en un vuelo de cinco aviones desde Córdoba. Las fuentes no coinciden en la altura: 1.000 o 2.200 m [9] [10]. Según otra, se puso el paracaídas por insistencia del mecánico Alfredo Razeto [11].
 - **31/8/1928:** dos aviones, el 25 y el 33, chocan al despegar en Campo de Mayo [5].
 - **4/10/1929:** una escuadrilla de 13 aviones, con varios Breguet, va de El Palomar a Carhué para prácticas de tiro y bombardeo en Epecuén [3].
 - **6/9/1930:** los Breguet vuelan sobre Buenos Aires durante el golpe de Estado. Efectivos de El Palomar sacan de un polvorín ochenta bombas de 10 kg para ellos. El teniente Eduardo Ruiz, con el subteniente Enrique Lafrenz de observador, vuela a Mercedes a entregar un parte. Los números 29 y 32 salen de Paraná, pasan la noche en Baradero y llegan el 7 a El Palomar [2].
@@ -54,3 +61,8 @@ No se halló un documento argentino con los colores. Sirven de guía la tapa del
 4. [Boletín 3 de la Dirección de Estudios Históricos](https://www.argentina.gob.ar/sites/default/files/2022/09/boletin-direccion-de-estudios-historicos-03.pdf): cartas y entrevista de Ambrosio Taravella.
 5. [Aviation Safety Network, ficha 349877](https://asn.flightsafety.org/wikibase/349877). Leída solo en el resumen del buscador: la página no abrió.
 6. [Bureau of Aircraft Accidents Archives, Breguet 19](https://www.baaa-acro.com/aircraft/breguet-19).
+7. [Origen del paracaidismo militar argentino](https://www.argentina.gob.ar/noticias/origen-del-paracaidismo-militar-argentino-1941-1952), argentina.gob.ar.
+8. [«The airman's emergency exit»](https://www.motorsportmagazine.com/archive/article/january-1930/38/the-airmans-emergency-exit/), *Motor Sport*, enero de 1930.
+9. [«El ministro que se perdió en el aire»](https://www.lanacion.com.ar/sociedad/el-ministro-que-se-perdio-en-el-aire-nid2140358/), *La Nación*.
+10. [«Historias de vuelo: el ministro que se cayó del avión»](https://aeroblogargentino.blogspot.com/2014/12/historias-de-vuelo-el-ministro-que-se.html), Aeroblog Argentino.
+11. [«El día que Razeto le salvó la vida al presidente de la Nación»](https://caserosysugente.com.ar/2020/08/31/el-dia-que-razeto-le-salvo-la-vida-al-presidente-de-la-nacion/), Caseros y su Gente.

@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Breguet XIX A.2 del Ejército Argentino con motor Lorraine-Dietrich 12Eb. Escribe recursos/breguet_xix/breguet_xix_arg.glb y breguet_xix_arg_l.glb.
-   Uso: python3 tools/breguet_xix.py --base BASE.glb [--salida DIR] [--boceto] [--solo g|l]
+   Uso: python3 tools/breguet_xix.py --base BASE.glb --armas CARPETA [--salida DIR] [--boceto] [--solo g|l]
    BASE.glb: «Breguet XIX Point d'Interrogation» de helijah (Sketchfab 0489b562e50a4d0ea7cec75959c873ae, CC BY 4.0). De ahí se miden los perfiles de las alas,
-   las secciones del fuselaje y el contorno de la cola; las mallas se tejen de nuevo. Morro, motor, armas, cabinas, tren y montantes son propios.
+   las secciones del fuselaje y el contorno de la cola; las mallas se tejen de nuevo. La Vickers y las Lewis salen de dos modelos CC BY (ver breguet_xix_armas.py). Morro, motor, cabinas, tren y montantes son propios.
    Marco de trabajo: metros, x a la derecha del piloto, y arriba, morro a -z, en línea de vuelo. Al escribir se apoya en el suelo con la cola abajo."""
 import sys, os, argparse; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from scipy.optimize import brentq
 from breguet_xix_malla import *
 from breguet_xix_piel import lamina, escribe
+from breguet_xix_armas import carga
 from leer_glb import glb
 AQUI = os.path.dirname(os.path.abspath(__file__)); EJE = .27; C60 = np.cos(np.pi / 3); S60 = np.sin(np.pi / 3)
 RUEDA = V(1.04, -1.42, -2.72); RR = .405; BIS_AL = -1.285; BIS_T = 3.872; BIS_E = 3.79; X0A, X1A = 2.6, 6.2
@@ -40,7 +41,7 @@ class Base:
 # ───────────── avión
 class Avion:
     def __init__(s, base, fino):
-        s.b, s.f, s.N = base, fino, {}; Z, W, B, T = base.fuselaje(); s.FZ, s.FW, s.FB, s.FT = Z, W, B, T
+        s.b, s.f, s.N, s.A = base, fino, {}, []; Z, W, B, T = base.fuselaje(); s.FZ, s.FW, s.FB, s.FT = Z, W, B, T
         s.nodo('fuselaje'); s.fuselaje(); s.morro(); s.radiador(); s.cabinas(); s.alas(); s.cabane(); s.montantes(); s.cola(); s.tren(); s.helice(); s.motor(); s.vickers(); s.torreta(); s.bombas(); s.numeros()
         for n, p in dict(punto_piloto=(0, .72, -1.02), punto_observador=(0, .72, .25), punto_boca_fija=(-.30, .845, -3.33), punto_helice=(0, EJE, -4.62)).items(): s.nodo(n, p, 'fuselaje')
     def nodo(s, n, piv=(0, 0, 0), padre='avion'): s.N[n] = dict(piv=V(*piv), padre=padre, L=[])
@@ -279,11 +280,15 @@ class Avion:
     # ── armas del A.2
     def vickers(s):
         q = s.q; s.nodo('ametralladora_fija', (-.30, .845, -2.2), 'fuselaje'); c = V(-.30, .845, 0); L = []; n = q(12, 6)
-        L += [torno([(.0, .012), (.008, .012), (.012, 0), (.021, 0), (.021, .05), (.029, .06), (.029, .07), (.038, .08), (.038, .58), (.03, .60)], c + V(0, 0, -3.33), (0, 0, 1), n, 'arma')]; L += caja(c + V(0, -.02, -2.50), (.062, .135, .50), 'arma', q(.008, 0)) + caja(c + V(0, -.005, -2.235), (.05, .09, .035), 'arma', q(.006, 0)) + caja(c + V(0, -.145, -2.55), (.075, .13, .22), 'chapa', q(.008, 0)) + caja(c + V(0, -.16, -2.95), (.03, .14, .05), 'acero', 0)
+        L += caja(c + V(0, -.145, -2.72), (.075, .15, .20), 'chapa', q(.008, 0)) + caja(c + V(0, -.11, -2.86), (.03, .18, .05), 'acero', 0) + caja(c + V(0, -.12, -2.40), (.03, .16, .05), 'acero', 0)
         if s.f:
-            L += [torno([(.0385, 0), (.0405, .003), (.0405, .010), (.0385, .013)], c + V(0, 0, z), (0, 0, 1), 12, 'arma') for z in np.arange(-3.22, -2.78, .045)]; L += tubo([c + V(.035, .0, -2.42), c + V(.062, 0, -2.42), c + V(.066, .035, -2.46)], .008, 6, 'acero') + caja(c + V(0, .065, -2.33), (.014, .035, .02), 'acero', .003) + caja(c + V(-.04, .02, -2.58), (.03, .05, .11), 'laton', .004) + caja(c + V(.0, .052, -3.02), (.006, .03, .012), 'acero')
+            L += caja(c + V(-.052, .0, -2.72), (.035, .045, .10), 'laton', .004) + tubo([c + V(0, .065, -3.20), c + V(0, .105, -3.20)], .004, 5, 'acero') + tubo([c + V(.022 * np.cos(a), .118 + .022 * np.sin(a), -2.40) for a in np.linspace(0, 2 * np.pi, 15)], .0028, 5, 'acero', 1, False) + tubo([c + V(0, .06, -2.40), c + V(0, .096, -2.40)], .004, 5, 'acero')
+            for k in range(8):    # ranuras de la camisa: el arma de avión se enfría con aire
+                for z in np.arange(-3.16, -2.78, .062): L += caja(c + giro((0, 0, 1), 45 * k + 22.5) @ V(0, .0480, 0) + V(0, .0212, z), (.013, .0035, .040), 'goma', 0, giro((0, 0, 1), 45 * k + 22.5))
+            s.A.append(('vickers', 'vickers', 'ametralladora_fija', c + V(0, 0, -3.33), 0))
+        else: L += [torno([(0, 0), (.019, 0), (.019, .05)], c + V(0, 0, -3.33), (0, 0, 1), 6, 'arma'), torno([(0, 0), (.040, 0), (.049, .03), (.049, .57), (.03, .59)], c + V(0, .021, -3.28), (0, 0, 1), 8, 'arma')] + caja(c + V(0, .010, -2.50), (.045, .095, .42), 'arma', 0)
         s.mete('ametralladora_fija', L)
-    def lewis(s, c):
+    def lewis(s, c):    # de esta versión propia solo se usan los tambores de repuesto de la cabina
         q = s.q; n = q(10, 5); L = [torno([(.0, .012), (.006, .012), (.008, 0), (.014, 0), (.014, .06), (.011, .07), (.013, .30), (.016, .56), (.02, .60)], c + V(0, 0, -.80), (0, 0, 1), n, 'arma')]; L += caja(c + V(0, -.004, -.03), (.050, .078, .36), 'arma', q(.008, 0)) + tubo([c + V(0, -.034, -.62), c + V(0, -.034, -.2)], .011, q(8, 4), 'arma')
         L += [torno([(.0, .062), (.05, .060), (.108, .052), (.112, .045), (.112, .006), (.100, .0), (.0, .0)][::-1], c + V(0, .042, -.03), (0, 1, 0), q(22, 9), 'tambor')]
         if s.f:
@@ -291,6 +296,10 @@ class Avion:
             L += tubo([c + V(0, .104, -.03), c + V(0, .118, -.03)], .018, 9, 'arma') + tubo([c + V(-.035, -.03, .17), c + V(-.035, .03, .235), c + V(.035, .03, .235), c + V(.035, -.03, .17)], .009, 7, 'arma') + tubo([c + V(0, -.04, .06), c + V(0, -.115, .085)], [.014, .016], 7, 'madera') + caja(c + V(0, .055, .135), (.008, .05, .012), 'acero', .002) + tubo([c + V(0, .012, -.72), c + V(0, .055, -.72)], .004, 5, 'acero')
             L += [torno([(.0145, 0), (.019, .004), (.019, .012), (.0145, .016)], c + V(0, 0, z), (0, 0, 1), 9, 'arma') for z in (-.70, -.42)]
         return L
+    def miras(s, c):     # anillo atrás y veleta adelante, como en la foto del artillero (Boletín DEH 4/2014, p. 31)
+        if not s.f: return []
+        a = np.linspace(0, 2 * np.pi, 17); L = tubo([c + V(0, .01, -.24), c + V(0, .105, -.24)], .0045, 6, 'acero') + [tubo([c + V(R * np.cos(k), .135 + R * np.sin(k), -.24) for k in a], .0028, 5, 'acero', 1, False)[0] for R in (.030, .008)] + [p for g in (45, 135, 225, 315) for p in tubo([c + V(.008 * np.cos(np.radians(g)), .135 + .008 * np.sin(np.radians(g)), -.24), c + V(.03 * np.cos(np.radians(g)), .135 + .03 * np.sin(np.radians(g)), -.24)], .0016, 4, 'acero')]
+        return L + caja(c + V(0, .008, -.76), (.026, .03, .05), 'arma', .004) + tubo([c + V(0, .02, -.76), c + V(0, .125, -.76)], .0045, 6, 'acero') + caja(c + V(0, .10, -.735), (.003, .034, .055), 'acero', 0) + tubo([c + V(0, .125, -.76), c + V(0, .138, -.76)], .008, 8, 'laton')
     def torreta(s):      # anillo Scarff: aro giratorio, arco de elevación y dos Lewis
         q = s.q; yc, zc = .895, .25; r = .41; m = q(36, 14); aro = lambda R_, y, rr, k=5, a0=0, a1=360: tubo([(R_ * np.sin(a), y, zc + R_ * np.cos(a)) for a in np.radians(np.linspace(a0, a1, m + 1))], rr, k, 'acero', 1, False)
         F = [torno([(r + .035, -.03), (r + .045, -.01), (r + .03, .004), (r - .03, .004), (r - .045, -.02), (r - .03, -.03), (r + .035, -.03)], (0, yc, zc), (0, 1, 0), m, 'chapa_verde')]; s.mete('fuselaje', F)
@@ -301,16 +310,17 @@ class Avion:
         T += tubo(ar(np.radians(24)), .013, q(7, 4), 'acero', 1) + [p for sx in (-1, 1) for p in caja((sx * r * .97, piv[1] - .005, piv[2]), (.045, .085, .10), 'acero', q(.01, 0)) + (tubo([(sx * r * .97, piv[1] + .02, piv[2] + .05), (sx * r * .8, piv[1] + .10, piv[2] + .25)], .006, 5, 'acero') if s.f else [])]
         s.mete('torreta', T); top = V(0, piv[1] + .30 * np.sin(np.radians(24)), piv[2] + .36 * np.cos(np.radians(24))); s.nodo('ametralladoras', top, 'torreta')
         # Las armas miran a popa con la torreta en cero: el giro de la torreta las lleva a los lados
-        h = .085; W = s.lewis(V(0, 0, 0)); A = caja((0, .03, 0), (.30, .028, .07), 'acero', q(.006, 0)) + tubo([(0, -.02, 0), (0, .03, 0)], .022, q(10, 5), 'acero') + [p for sx in (-1, 1) for p in copia(W, t=(sx * .125, h, -.02))]
+        h = .085; W = [] if s.f else s.lewis(V(0, h, .0)) + caja((0, h - .085, .05), (.026, .10, .04), 'madera', 0) + tubo([(0, h - .05, .285), (0, h + .06, .275)], .017, 5, 'madera') + caja((0, h, .20), (.03, .05, .16), 'arma', 0); A = caja((0, .03, 0), (.30, .028, .07), 'acero', q(.006, 0)) + tubo([(0, -.02, 0), (0, .03, 0)], .022, q(10, 5), 'acero') + [p for sx in (-1, 1) for p in tubo([(sx * .125, .03, 0), (sx * .125, h - .02, 0)], .014, q(8, 4), 'acero') + s.miras(V(sx * .125, h, -.02)) + copia(W, t=(sx * .125, 0, 0))]
+        for n, sx in s.f * (('lewis_izq', 1), ('lewis_der', -1)): s.A.append((n, 'lewis', 'ametralladoras', top + V(sx * .125, h, .02), 180))
         s.mete('ametralladoras', copia(A, np.diag([-1., 1, -1]), top)); s.nodo('punto_boca_torreta', top + V(0, h, .82), 'ametralladoras')
     def bombas(s):     # lanzabombas exterior bajo el ala inferior: nodo aparte, se oculta entero
-        q = s.q; s.nodo('portabombas', (0, -.6, -2.2), 'ala_inferior'); n = q(12, 6); B = [torno([(0, -.30), (.03, -.285), (.065, -.24), (.082, -.16), (.082, .05), (.055, .22), (.022, .36), (0, .365)], (0, 0, 0), (0, 0, 1), n, 'bomba')]
-        for k in range(4): B += caja((0, .07, .30), (.006, .12, .14), 'bomba', 0) if k == 0 else copia(B[1:2], giro((0, 0, 1), 90 * k))
-        if s.f: B += [torno([(.085, 0), (.088, .004), (.088, .03), (.085, .034)], (0, 0, -.10), (0, 0, 1), 12, 'acero'), torno([(.11, .0), (.113, 0), (.113, .09), (.11, .09), (.11, 0)], (0, 0, .30), (0, 0, 1), 16, 'bomba', quiebre=30)]; B += [torno([(0, -.045), (.012, -.04), (.016, 0)], (0, 0, -.30), (0, 0, 1), 8, 'laton')]
+        q = s.q; s.nodo('portabombas', (0, -.6, -2.2), 'ala_inferior'); n = q(12, 6); B = [torno([(0, -.30), (.014, -.295), (.030, -.25), (.043, -.18), (.050, -.10), (.050, .08), (.046, .09), (.046, .14), (.030, .22), (.018, .30), (0, .305)], (0, 0, 0), (0, 0, 1), n, 'bomba')]
+        for k in range(4): B += caja((0, .030, .245), (.004, .058, .12), 'bomba', 0) if k == 0 else copia(B[1:2], giro((0, 0, 1), 90 * k))
+        if s.f: B += [torno([(.051, 0), (.0535, .004), (.0535, .022), (.051, .026)], (0, 0, -.04), (0, 0, 1), 12, 'acero'), torno([(.056, .0), (.058, 0), (.058, .075), (.056, .075), (.056, 0)], (0, 0, .23), (0, 0, 1), 16, 'bomba', quiebre=30)]; B += [torno([(0, -.045), (.012, -.04), (.016, 0)], (0, 0, -.30), (0, 0, 1), 8, 'laton')]
         j = 0
         for lado, sg in (('izq', -1), ('der', 1)):
             for x in (1.45, 1.85):
-                yl = s.yala(0, x, -2.25)[0]; j += 1; c = V(sg * x, yl - .20, -2.25); R = [p for z in (-2.45, -2.05) for p in tubo([(sg * x, s.yala(0, x, z)[0] + .02, z), (sg * x, yl - .09, z)], .012, q(6, 3), 'acero', .7)] + caja((sg * x, yl - .10, -2.25), (.05, .035, .62), 'chapa_verde', q(.006, 0)); s.mete('portabombas', R); s.nodo(f'bomba_{j}', c, 'portabombas'); s.mete(f'bomba_{j}', copia(B, t=c)); s.nodo(f'punto_bomba_{j}', c, 'portabombas')
+                yl = s.yala(0, x, -2.25)[0]; j += 1; c = V(sg * x, yl - .17, -2.25); R = [p for z in (-2.45, -2.05) for p in tubo([(sg * x, s.yala(0, x, z)[0] + .02, z), (sg * x, yl - .09, z)], .012, q(6, 3), 'acero', .7)] + caja((sg * x, yl - .10, -2.25), (.05, .035, .62), 'chapa_verde', q(.006, 0)); s.mete('portabombas', R); s.nodo(f'bomba_{j}', c, 'portabombas'); s.mete(f'bomba_{j}', copia(B, t=c)); s.nodo(f'punto_bomba_{j}', c, 'portabombas')
     # ── cabinas
     def cabinas(s):
         if not s.f:
@@ -351,7 +361,7 @@ class Avion:
 def reposo():     # ángulo de tres puntos: ruedas y patín tocan el suelo a la vez
     r = V(RUEDA[1], RUEDA[2]); p = V(-.5545, 4.32); h = lambda a: (p[0] * np.cos(a) - p[1] * np.sin(a)) - (r[0] * np.cos(a) - r[1] * np.sin(a) - RR); a = brentq(h, 0, .4); return a, r[0] * np.cos(a) - r[1] * np.sin(a) - RR
 if __name__ == '__main__':
-    a = argparse.ArgumentParser(); a.add_argument('--base', required=True); a.add_argument('--salida', default=os.path.join(AQUI, '..', 'recursos', 'breguet_xix')); a.add_argument('--boceto', action='store_true'); a.add_argument('--solo'); g = a.parse_args(); os.makedirs(g.salida, exist_ok=True); base = Base(g.base); an, suelo = reposo(); print('cola abajo %.2f°' % np.degrees(an))
+    a = argparse.ArgumentParser(); a.add_argument('--base', required=True); a.add_argument('--salida', default=os.path.join(AQUI, '..', 'recursos', 'breguet_xix')); a.add_argument('--boceto', action='store_true'); a.add_argument('--solo'); a.add_argument('--armas', required=True, help='carpeta con t92.glb y vjan.glb'); g = a.parse_args(); os.makedirs(g.salida, exist_ok=True); base = Base(g.base); an, suelo = reposo(); print('cola abajo %.2f°' % np.degrees(an))
     for nom, fino, tam in (('breguet_xix_arg', True, 1024 if g.boceto else 4096), ('breguet_xix_arg_l', False, 512 if g.boceto else 2048)):
         if g.solo and (g.solo == 'g') != fino: continue
-        av = Avion(base, fino); L = lamina(av, tam, fino); escribe(av, L, os.path.join(g.salida, nom + '.glb'), an, suelo, V(0, .0, -2.30))
+        av = Avion(base, fino); L = lamina(av, tam, fino); escribe(av, L, os.path.join(g.salida, nom + '.glb'), an, suelo, V(0, .0, -2.30), carga(g.armas) if fino else {})

@@ -1,6 +1,6 @@
 # Lista de modelos 3D
 
-479 modelos y piezas en archivo. No cuenta copias livianas, originales sin limpiar ni planchas enteras. Se rehace con `python3 docs/inventario/lista_3d.py`.
+487 modelos y piezas en archivo. No cuenta copias livianas, originales sin limpiar ni planchas enteras. Se rehace con `python3 docs/inventario/lista_3d.py`.
 
 Lo que se arma por código (edificios modulares, trincheras, uniformes, criaturas, barcos) no tiene archivo: está en [INVENTARIO.md](INVENTARIO.md). Autores, enlaces y licencias: `operacion-plata/docs/CREDITOS_MODELOS.md`. Lo que falta: `operacion-plata/docs/TRIPO_FALTANTES.md`.
 
@@ -23,8 +23,8 @@ Nodos, medidas y dudas: `operacion-plata/recursos/breguet_xix/LEEME.md`. Histori
 
 | Modelo | Triángulos | Huesos y animaciones | Origen | Archivo |
 |---|---|---|---|---|
-| breguet_xix_arg | 53.740 | 2 anim. | Base de helijah, rehecha | `operacion-plata/recursos/breguet_xix/breguet_xix_arg.glb` |
-| breguet_xix_arg_l | 8.341 | 2 anim. | Base de helijah, rehecha | `operacion-plata/recursos/breguet_xix/breguet_xix_arg_l.glb` |
+| breguet_xix_arg | 70.094 | 2 anim. | Base de helijah, rehecha; armas de everlastinggrey y janovich3D | `operacion-plata/recursos/breguet_xix/breguet_xix_arg.glb` |
+| breguet_xix_arg_l | 8.577 | 2 anim. | Base de helijah, rehecha; armas de everlastinggrey y janovich3D | `operacion-plata/recursos/breguet_xix/breguet_xix_arg_l.glb` |
 
 ## Armas (11)
 
@@ -295,7 +295,7 @@ Listos para otro proyecto en cuanto a forma. Algunos movimientos son de Mixamo: 
 | Sable de oficial | 1.603 | — | propio o derivado | `assets/models/formosa/sable_oficial.glb` |
 | Vaina del sable | 1.294 | — | propio o derivado | `assets/models/formosa/vaina_sable.glb` |
 
-## Piezas hechas con Tripo (86)
+## Piezas hechas con Tripo (94)
 
 Cada pieza es un nodo del archivo. Generadas desde tu cuenta y corregidas después.
 
@@ -325,6 +325,14 @@ Cada pieza es un nodo del archivo. Generadas desde tu cuenta y corregidas despu�
 | `u_hacha` | 280 | Equipo uruguayo | `recursos/equipo_uruguayo/equipo_uruguayo.glb` |
 | `u_cartucheras` | 320 | Equipo uruguayo | `recursos/equipo_uruguayo/equipo_uruguayo.glb` |
 | `u_municion` | 240 | Equipo uruguayo | `recursos/equipo_uruguayo/equipo_uruguayo.glb` |
+| `traje` | 16.000 | Equipo de aviador argentino, 1927 | `recursos/equipo_aviador_1927/equipo_aviador_1927.glb` |
+| `arnes` | 14.000 | Equipo de aviador argentino, 1927 | `recursos/equipo_aviador_1927/equipo_aviador_1927.glb` |
+| `casco` | 14.000 | Equipo de aviador argentino, 1927 | `recursos/equipo_aviador_1927/equipo_aviador_1927.glb` |
+| `antiparras` | 9.000 | Equipo de aviador argentino, 1927 | `recursos/equipo_aviador_1927/equipo_aviador_1927.glb` |
+| `guantes` | 12.010 | Equipo de aviador argentino, 1927 | `recursos/equipo_aviador_1927/equipo_aviador_1927.glb` |
+| `botas` | 14.000 | Equipo de aviador argentino, 1927 | `recursos/equipo_aviador_1927/equipo_aviador_1927.glb` |
+| `paracaidas` | 12.000 | Equipo de aviador argentino, 1927 | `recursos/equipo_aviador_1927/equipo_aviador_1927.glb` |
+| `tubo_acustico` | 9.000 | Equipo de aviador argentino, 1927 | `recursos/equipo_aviador_1927/equipo_aviador_1927.glb` |
 | `r_escombros` | 1.300 | Ruinas y coberturas | `recursos/ruinas/ruinas.glb` |
 | `r_adoquines` | 900 | Ruinas y coberturas | `recursos/ruinas/ruinas.glb` |
 | `r_carga` | 1.100 | Ruinas y coberturas | `recursos/ruinas/ruinas.glb` |
@@ -392,8 +400,8 @@ Cada pieza es un nodo del archivo. Generadas desde tu cuenta y corregidas despu�
 
 | Modelo | Triángulos | Huesos y animaciones | Origen | Archivo |
 |---|---|---|---|---|
-| Breguet xix arg | 53.740 | 2 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/breguet_xix/breguet_xix_arg.glb` |
-| Breguet xix arg l | 8.341 | 2 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/breguet_xix/breguet_xix_arg_l.glb` |
+| Breguet xix arg | 70.094 | 2 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/breguet_xix/breguet_xix_arg.glb` |
+| Breguet xix arg l | 8.577 | 2 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/breguet_xix/breguet_xix_arg_l.glb` |
 | Guardiamarina | 25.985 | 68 huesos · 17 anim. | propio o derivado, ver LEEME | `operacion-plata/recursos/guardiamarina/guardiamarina.glb` |
 | Casco anterior | 1.108 | — | propio o derivado, ver LEEME | `operacion-plata/recursos/paracaidista/casco_anterior.glb` |
 | Chichonera | 5.816 | — | propio o derivado, ver LEEME | `operacion-plata/recursos/paracaidista/chichonera.glb` |

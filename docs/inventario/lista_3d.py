@@ -59,7 +59,7 @@ arch = subprocess.run(['git', '-C', str(R), 'ls-files', '-co', '--exclude-standa
 mad = [f for f in arch if f.startswith(OP + 'recursos/madsen/')]
 if mad: tabla('Madsen argentina y variantes', [(Path(f).stem, *dato(f), 'Base de TastyTony, rehecha', f'`{f}`') for f in mad], 'Detalle, nodos y qué es documentado o ficticio: `operacion-plata/recursos/madsen/LEEME.md`.')
 brg = [f for f in arch if f.startswith(OP + 'recursos/breguet_xix/')]
-if brg: tabla('Avión Breguet XIX argentino', [(Path(f).stem, *dato(f), 'Base de helijah, rehecha', f'`{f}`') for f in brg], 'Nodos, medidas y dudas: `operacion-plata/recursos/breguet_xix/LEEME.md`. Historia: `operacion-plata/docs/BREGUET_XIX.md`.')
+if brg: tabla('Avión Breguet XIX argentino', [(Path(f).stem, *dato(f), 'Base de helijah, rehecha; armas de everlastinggrey y janovich3D', f'`{f}`') for f in brg], 'Nodos, medidas y dudas: `operacion-plata/recursos/breguet_xix/LEEME.md`. Historia: `operacion-plata/docs/BREGUET_XIX.md`.')
 mod = {Path(f).stem: f for f in arch if re.fullmatch(OP + r'modelos/\w+\.glb', f)}; visto = set()
 for t, d in TIPO.items():
     F = [(n, *dato(mod[k]), AUT.get(k, 'ver créditos'), f'`{mod[k]}`') for k, n in d.items() if k in mod]; visto |= d.keys() & mod.keys(); tabla(t, F)
@@ -74,7 +74,7 @@ for g, tit, nota in (('soldados', 'Soldados con esqueleto y movimientos', 'Listo
     vistos = {v['archivo'] for v in J.values()}; tabla(tit + ': otros archivos', [(Path(f).stem, *dato(f), 'ver LEEME', f'`{f}`') for f in arch if f.startswith(f'{M}{g}/') and Path(f).name not in vistos])
 
 P = []
-for f, n in (('recursos/equipo_argentino/equipo_argentino.glb', 'Equipo argentino'), ('recursos/equipo_uruguayo/equipo_uruguayo.glb', 'Equipo uruguayo'), ('recursos/ruinas/ruinas.glb', 'Ruinas y coberturas'), ('recursos/calle_1938/calle_1938.glb', 'Calle de 1938'), ('recursos/campamento_1938/campamento_1938.glb', 'Campamento'), ('recursos/campo_1939/campo_1939.glb', 'Gente de campo'), ('recursos/rio_1939/rio_1939.glb', 'Río y campamento'), ('recursos/zapadores_1939/zapadores_1939.glb', 'Zapadores'), ('recursos/rancho_tropa_1939/rancho_tropa_1939.glb', 'Rancho de tropa'), ('recursos/civiles_1938/civiles_1938_tripo.glb', 'Civiles de 1938')):
+for f, n in (('recursos/equipo_argentino/equipo_argentino.glb', 'Equipo argentino'), ('recursos/equipo_uruguayo/equipo_uruguayo.glb', 'Equipo uruguayo'), ('recursos/equipo_aviador_1927/equipo_aviador_1927.glb', 'Equipo de aviador argentino, 1927'), ('recursos/ruinas/ruinas.glb', 'Ruinas y coberturas'), ('recursos/calle_1938/calle_1938.glb', 'Calle de 1938'), ('recursos/campamento_1938/campamento_1938.glb', 'Campamento'), ('recursos/campo_1939/campo_1939.glb', 'Gente de campo'), ('recursos/rio_1939/rio_1939.glb', 'Río y campamento'), ('recursos/zapadores_1939/zapadores_1939.glb', 'Zapadores'), ('recursos/rancho_tropa_1939/rancho_tropa_1939.glb', 'Rancho de tropa'), ('recursos/civiles_1938/civiles_1938_tripo.glb', 'Civiles de 1938')):
     P += [(f'`{a}`', t, n, f'`{f}`') for a, t in nodos(f) if not a.endswith('_l')]
 tabla('Piezas hechas con Tripo', P, 'Cada pieza es un nodo del archivo. Generadas desde tu cuenta y corregidas después.', ('Pieza', 'Triángulos', 'Grupo', 'Archivo'))
 tabla('Personajes y equipo propios', [(Path(f).stem.replace('_', ' ').capitalize(), *dato(f), 'propio o derivado, ver LEEME', f'`{f}`') for f in arch if f.startswith(OP + 'recursos/') and f not in mad])

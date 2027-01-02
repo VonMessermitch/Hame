@@ -4,10 +4,10 @@ Biplaza de observación y bombardeo con motor Lorraine-Dietrich 12Eb de 450 HP. 
 
 | Archivo | Qué es | Triángulos | Lámina | Peso |
 |---|---|---|---|---|
-| `breguet_xix_arg.glb` | Detalle: motor completo, cabinas, armas | 53.740 | 4096 (sombra, aspereza y metal a 2048) | 5,3 MB |
-| `breguet_xix_arg_l.glb` | Liviana para el juego, sin interior ni motor detallados | 8.341 | 2048 (1024) | 1,5 MB |
+| `breguet_xix_arg.glb` | Detalle: motor completo, cabinas, armas | 79.093 | 4096 (sombra, aspereza y metal a 2048) | 7,5 MB (armas: láminas propias de 1024) |
+| `breguet_xix_arg_l.glb` | Liviana para el juego, sin interior ni motor detallados | 8.577 | 2048 (1024) | 1,5 MB |
 
-Se rehacen en menos de un minuto con `python3 tools/breguet_xix.py --base BASE.glb` (`--boceto` usa láminas chicas, `--solo g` o `--solo l` hace una sola). `BASE.glb` es el modelo de helijah acreditado abajo; no está en el repositorio. `tools/breguet_xix_malla.py` arma los sólidos y `tools/breguet_xix_piel.py` pinta y escribe.
+Se rehacen en menos de un minuto con `python3 tools/breguet_xix.py --base BASE.glb --armas CARPETA` (con `MESHOPT` apuntando a la carpeta de meshoptimizer; `--boceto` usa láminas chicas, `--solo g` o `--solo l` hace una sola). `BASE.glb` es el modelo de helijah y `CARPETA` tiene `t92.glb` y `vjan.glb`, las dos armas; los tres se acreditan abajo y no están en el repositorio. `tools/breguet_xix_armas.py` adapta las armas, `tools/breguet_xix_malla.py` arma los sólidos y `tools/breguet_xix_piel.py` pinta y escribe.
 
 La lámina de 4096 se justifica por el tamaño: con 15 m de envergadura da 278 píxeles por metro, lo justo para ver remaches y costillas. Las dos mitades del avión comparten pintura.
 
@@ -45,20 +45,24 @@ Número: viene el 7. El material `numero` tiene una tira con 5, 7, 9, 12 y 29; s
 Animaciones: `helice` (una vuelta en 0,4 s, en bucle) y `mandos` (5 s: alerones, elevadores, timón).
 
 ## De dónde sale cada cosa
-- **De la base:** se midieron los perfiles de las dos alas, las secciones y el largo del fuselaje (5 % más angosto), la línea del timón, la planta de la cola y la posición de las ruedas. Las mallas se tejieron de nuevo; no queda ningún triángulo ni textura del original.
-- **Propio, por programa:** morro y motor, hélice, radiador, puntas de ala, montantes, cabane, tren, cabinas, armas, bombas y toda la pintura.
+- **De la base:** se midieron los perfiles de las dos alas, las secciones y el largo del fuselaje (5 % más angosto), la línea del timón, la planta de la cola y la posición de las ruedas. Las mallas se tejieron de nuevo; no queda ningún triángulo ni textura del avión original.
+- **Armas, de dos modelos de Sketchfab adaptados:** la Lewis parte de una Type 92 japonesa, copia de la Lewis de avión sin camisa: se sacó el cilindro de la boca, se oscureció el metal y se agregaron las miras. La Vickers parte de una terrestre refrigerada por agua: se sacaron manijas, mira y salidas de agua, y se agregaron ranuras de ventilación, miras, soportes y caja de munición. La versión liviana usa formas simples propias con medidas parecidas.
+- **Propio, por programa:** morro y motor, hélice, radiador, puntas de ala, montantes, cabane, tren, cabinas, bombas, anillo de la torreta y toda la pintura del avión.
 
 ## Qué es documentado y qué no
 - **Por documentos:** motor de 12 cilindros en W, una Vickers fija sincronizada y dos Lewis gemelas en afuste Scarff (Dick, 2020). Los números 1 a 25 eran A.2 y los 26 a 39, B.2.
 - **Por fotos argentinas** (formación de los números 7, 5 y 9): tres jorobas en el capó, escapes de la bancada central a la derecha, radiador bajo el morro, montante único abierto en los extremos, ruedas de rayos sin tapa, timón redondeado con la bandera y el sol, número detrás de la escarapela, palancas de alerón sobre el ala.
+- **Por fotos argentinas de las armas** (Boletín 4/2014): Lewis gemelas sin camisa con anillo de puntería delante del tambor y mira en la punta (pág. 31); bomba de 10 kg, cilindro fino de punta ojival (pág. 28).
 - **Por fotos de aparatos belgas del mismo tipo:** chapa acanalada adelante y tela atrás, aro del observador, forma de la cabane, puntas de ala en diagonal.
-- **Interpretado:** colores exactos, interior de las cabinas, tablero, lado de la Vickers, recorrido de los cables, tamaño y lugar del número del ala (las fotos muestran números ahí, sin que se lea bien su orientación), detalle del motor.
+- **Interpretado:** colores exactos, interior de las cabinas, tablero, lado de la Vickers, recorrido de los cables, tamaño y lugar del número del ala (las fotos muestran números ahí, sin que se lea bien su orientación), detalle del motor, forma de las ranuras y soportes de la Vickers, veletas de las Lewis, medidas exactas de la bomba.
 - **Lanzabombas:** un testimonio de 1930 los menciona, pero no se encontró su forma ni su lugar. Acá van debajo del ala inferior, como en una foto belga. El B.2 argentino llevaba las bombas en un contenedor interno, que no está modelado.
 
 Dudas abiertas:
 - En las fotos la escarapela es un disco claro liso. El modelo sigue el perfil a color, celeste, blanco y celeste: es posible que la película de la época haya aclarado el celeste, pero no está confirmado.
 - El plano de tres vistas no muestra el Lorraine: trae otro morro, dos montantes por lado, ruedas con guardabarros y puntas de ala redondas. Se usó para las proporciones. Además la imagen está deformada: el alto de las vistas de frente y planta está achicado alrededor del 6 %.
 - En las fotos hay dos bultos claros, junto a la pata del tren y sobre la raíz del ala inferior, que no se identificaron. No están modelados.
+
+`vista_previa.jpg` es anterior al cambio de armas; las actuales se ven en `vista_armas.jpg`.
 
 ## Fuentes
 - E. R. Dick, «La profesionalización del Ejército (1923-1928)», *Investigaciones y Ensayos* 69, 2020: [PDF](https://portal.amelica.org/ameli/journal/237/2371293006/2371293006.pdf).
@@ -70,3 +74,5 @@ Las imágenes son de terceros: sirvieron para medir y comparar, y no están en e
 
 ## Crédito
 Basado en [Breguet XIX Point d'Interrogation](https://sketchfab.com/3d-models/0489b562e50a4d0ea7cec75959c873ae) de **helijah**, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), modificado.
+
+Armas, también CC BY 4.0 y modificadas: [Type 92 (Lewis) aircraft machine gun](https://sketchfab.com/3d-models/16fa605f24334ff3803a73a5e984d6d8), de everlastinggrey, y [Vicker's Machine gun (ww1)](https://sketchfab.com/3d-models/fd9943363a5b47128e8a99777d7e70b7), de janovich3D.
