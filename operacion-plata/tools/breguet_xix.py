@@ -299,7 +299,8 @@ class Avion:
     def miras(s, c):     # anillo atrás y veleta adelante, como en la foto del artillero (Boletín DEH 4/2014, p. 31)
         if not s.f: return []
         a = np.linspace(0, 2 * np.pi, 17); L = tubo([c + V(0, .01, -.24), c + V(0, .105, -.24)], .0045, 6, 'acero') + [tubo([c + V(R * np.cos(k), .135 + R * np.sin(k), -.24) for k in a], .0028, 5, 'acero', 1, False)[0] for R in (.030, .008)] + [p for g in (45, 135, 225, 315) for p in tubo([c + V(.008 * np.cos(np.radians(g)), .135 + .008 * np.sin(np.radians(g)), -.24), c + V(.03 * np.cos(np.radians(g)), .135 + .03 * np.sin(np.radians(g)), -.24)], .0016, 4, 'acero')]
-        return L + caja(c + V(0, .008, -.76), (.026, .03, .05), 'arma', .004) + tubo([c + V(0, .02, -.76), c + V(0, .125, -.76)], .0045, 6, 'acero') + caja(c + V(0, .10, -.735), (.003, .034, .055), 'acero', 0) + tubo([c + V(0, .125, -.76), c + V(0, .138, -.76)], .008, 8, 'laton')
+        # delantera: poste fino, más delgado arriba, con una perlita (foto del Boletín n.º 4, p. 31)
+        return L + caja(c + V(0, .006, -.76), (.022, .022, .034), 'arma', .004) + tubo([c + V(0, .012, -.76), c + V(0, .07, -.76), c + V(0, .131, -.76)], [.0042, .0032, .0018], 8, 'acero') + [torno([(0, -.0046), (.0032, -.0032), (.0046, 0), (.0032, .0032), (0, .0046)], c + V(0, .135, -.76), (0, 1, 0), 10, 'acero')]
     def torreta(s):      # anillo Scarff: aro giratorio, arco de elevación y dos Lewis
         q = s.q; yc, zc = .895, .25; r = .41; m = q(36, 14); aro = lambda R_, y, rr, k=5, a0=0, a1=360: tubo([(R_ * np.sin(a), y, zc + R_ * np.cos(a)) for a in np.radians(np.linspace(a0, a1, m + 1))], rr, k, 'acero', 1, False)
         F = [torno([(r + .035, -.03), (r + .045, -.01), (r + .03, .004), (r - .03, .004), (r - .045, -.02), (r - .03, -.03), (r + .035, -.03)], (0, yc, zc), (0, 1, 0), m, 'chapa_verde')]; s.mete('fuselaje', F)

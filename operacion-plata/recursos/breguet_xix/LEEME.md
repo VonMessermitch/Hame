@@ -4,7 +4,7 @@ Biplaza de observación y bombardeo con motor Lorraine-Dietrich 12Eb de 450 HP. 
 
 | Archivo | Qué es | Triángulos | Lámina | Peso |
 |---|---|---|---|---|
-| `breguet_xix_arg.glb` | Detalle: motor completo, cabinas, armas | 79.093 | 4096 (sombra, aspereza y metal a 2048) | 7,5 MB (armas: láminas propias de 1024) |
+| `breguet_xix_arg.glb` | Detalle: motor completo, cabinas, armas | 79.173 | 4096 (sombra, aspereza y metal a 2048) | 7,5 MB (armas: láminas propias de 1024) |
 | `breguet_xix_arg_l.glb` | Liviana para el juego, sin interior ni motor detallados | 8.577 | 2048 (1024) | 1,5 MB |
 
 Se rehacen en menos de un minuto con `python3 tools/breguet_xix.py --base BASE.glb --armas CARPETA` (con `MESHOPT` apuntando a la carpeta de meshoptimizer; `--boceto` usa láminas chicas, `--solo g` o `--solo l` hace una sola). `BASE.glb` es el modelo de helijah y `CARPETA` tiene `t92.glb` y `vjan.glb`, las dos armas; los tres se acreditan abajo y no están en el repositorio. `tools/breguet_xix_armas.py` adapta las armas, `tools/breguet_xix_malla.py` arma los sólidos y `tools/breguet_xix_piel.py` pinta y escribe.
@@ -54,7 +54,7 @@ Animaciones: `helice` (una vuelta en 0,4 s, en bucle) y `mandos` (5 s: alerones,
 - **Por fotos argentinas** (formación de los números 7, 5 y 9): tres jorobas en el capó, escapes de la bancada central a la derecha, radiador bajo el morro, montante único abierto en los extremos, ruedas de rayos sin tapa, timón redondeado con la bandera y el sol, número detrás de la escarapela, palancas de alerón sobre el ala.
 - **Por fotos argentinas de las armas** (Boletín 4/2014): Lewis gemelas sin camisa con anillo de puntería delante del tambor y mira en la punta (pág. 31); bomba de 10 kg, cilindro fino de punta ojival (pág. 28).
 - **Por fotos de aparatos belgas del mismo tipo:** chapa acanalada adelante y tela atrás, aro del observador, forma de la cabane, puntas de ala en diagonal.
-- **Interpretado:** colores exactos, interior de las cabinas, tablero, lado de la Vickers, recorrido de los cables, tamaño y lugar del número del ala (las fotos muestran números ahí, sin que se lea bien su orientación), detalle del motor, forma de las ranuras y soportes de la Vickers, veletas de las Lewis, medidas exactas de la bomba.
+- **Interpretado:** colores exactos, interior de las cabinas, tablero, lado de la Vickers, recorrido de los cables, tamaño y lugar del número del ala (las fotos muestran números ahí, sin que se lea bien su orientación), detalle del motor, forma de las ranuras y soportes de la Vickers, medidas exactas de la bomba.
 - **Lanzabombas:** un testimonio de 1930 los menciona, pero no se encontró su forma ni su lugar. Acá van debajo del ala inferior, como en una foto belga. El B.2 argentino llevaba las bombas en un contenedor interno, que no está modelado.
 
 Dudas abiertas:
